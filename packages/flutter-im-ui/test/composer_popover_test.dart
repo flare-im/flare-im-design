@@ -55,6 +55,30 @@ void main() {
   );
 
   testWidgets(
+    'a retained emoji callback cannot write into the next controller',
+    (tester) async {
+      final first = TextEditingController();
+      final second = TextEditingController(text: 'other');
+      final scroll = ScrollController();
+      addTearDown(first.dispose);
+      addTearDown(second.dispose);
+      addTearDown(scroll.dispose);
+      await tester.pumpWidget(chat(controller: first, scroll: scroll));
+      await tester.tap(strokeGlyph('emoji'));
+      await tester.pumpAndSettle();
+      final insert = tester
+          .widget<FlareEmojiStickerPicker>(find.byType(FlareEmojiStickerPicker))
+          .onInsertEmoji!;
+      await tester.pumpWidget(chat(controller: second, scroll: scroll));
+      insert('alien');
+      await tester.pumpAndSettle();
+      expect(second.text, 'other');
+      expect(find.byType(FlareEmojiStickerPicker), findsNothing);
+    },
+    variant: desktop,
+  );
+
+  testWidgets(
     'the emoji popover opens upwards above the composer at its key, 400 '
     'wide, over the timeline; a tap outside closes it and focus goes back to '
     'the key',

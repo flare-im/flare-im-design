@@ -39,29 +39,39 @@ extension _FlareComposerPanels on FlareComposerState {
       panel == _ComposerPanel.emoji ? _emojiTrigger : _moreTrigger;
 
   /// The emoji or "+" panel itself.
-  Widget _panelBody(_ComposerPanel panel, {required bool mobile}) =>
-      panel == _ComposerPanel.emoji
-      ? FlareEmojiStickerPicker(
-          onInsertEmoji: _insertEmoji,
-          onSendSticker: widget.disabled || widget.onSendSticker == null
-              ? null
-              : _sendSticker,
-          stickerDisabledReason: _sendDisabledReason,
-          recentEmoji: _recentEmoji,
-          onClose: () {
-            dismissPanel();
-            _triggerOf(panel).requestFocus();
-          },
-        )
-      : FlareComposerActionPanel(
-          actions: _resolvedActions,
-          disabledReason: _sendDisabledReason,
-          onAction: _activatePanelAction,
-          loading: widget.actionPanelLoading,
-          formFactor: mobile
-              ? FlareComposerPanelFormFactor.mobile
-              : FlareComposerPanelFormFactor.desktop,
-        );
+  Widget _panelBody(_ComposerPanel panel, {required bool mobile}) {
+    final revision = _panelRevision;
+    bool current() => mounted && revision == _panelRevision && _panel == panel;
+    return panel == _ComposerPanel.emoji
+        ? FlareEmojiStickerPicker(
+            onInsertEmoji: (key) {
+              if (current()) _insertEmoji(key);
+            },
+            onSendSticker: widget.disabled || widget.onSendSticker == null
+                ? null
+                : (package, sticker) {
+                    if (current()) _sendSticker(package, sticker);
+                  },
+            stickerDisabledReason: _sendDisabledReason,
+            recentEmoji: _recentEmoji,
+            onClose: () {
+              if (!current()) return;
+              dismissPanel();
+              _triggerOf(panel).requestFocus();
+            },
+          )
+        : FlareComposerActionPanel(
+            actions: _resolvedActions,
+            disabledReason: _sendDisabledReason,
+            onAction: (action) {
+              if (current()) _activatePanelAction(action);
+            },
+            loading: widget.actionPanelLoading,
+            formFactor: mobile
+                ? FlareComposerPanelFormFactor.mobile
+                : FlareComposerPanelFormFactor.desktop,
+          );
+  }
 
   /// A phone panel below the tools. Escape (an attached keyboard) closes it
   /// and puts focus back on its key.
@@ -72,7 +82,11 @@ extension _FlareComposerPanels on FlareComposerState {
         _triggerOf(panel).requestFocus();
       },
     },
-    child: _panelBody(panel, mobile: true),
+    child: Focus(
+      autofocus: true,
+      skipTraversal: true,
+      child: _panelBody(panel, mobile: true),
+    ),
   );
 
   /// Opens [panel] as a popover at its key, upwards from it (P6-4). It floats
@@ -203,8 +217,8 @@ extension _FlareComposerPanels on FlareComposerState {
 
   /// Focus that arrives while a key is down came by the keyboard (Tab).
   void _focusEdgeChanged() {
-    if (_focusNode.hasFocus && _phone && _panel == _ComposerPanel.mention) {
-      dismissPanel();
+    if (_focusNode.hasFocus && _phone && _panel != null) {
+      _resumeEditing();
     }
     final next = !_focusNode.hasFocus
         ? _FocusEdge.idle

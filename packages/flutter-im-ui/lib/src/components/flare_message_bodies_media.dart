@@ -487,6 +487,7 @@ class FlareFileMessage extends StatelessWidget {
       saved: saved,
       pct: pct,
       progress: progress,
+      still: flareReduceMotion(context),
       downloadLabel: issue?.action ?? strings.download,
     );
     return _tap(
@@ -514,22 +515,37 @@ class FlareFileMessage extends StatelessWidget {
                       color: c.textPrimary,
                     ),
                   ),
-                  if (sub.isNotEmpty)
-                    Text(
-                      sub,
+                  if (sub.isNotEmpty || downloading && pct == 0)
+                    DefaultTextStyle.merge(
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: FlareSizes.fontSizeSm,
                         color: c.messageMetaForeground,
                       ),
+                      child: downloading && pct == 0
+                          ? Stack(
+                              alignment: AlignmentDirectional.centerStart,
+                              children: [
+                                Visibility.maintain(
+                                  visible: false,
+                                  child: Text(sub),
+                                ),
+                                Text(progress),
+                              ],
+                            )
+                          : Text(sub),
                     ),
                 ],
               ),
             ),
             if (key != null) ...[
               const SizedBox(width: FlareSizes.spacingXs),
-              key,
+              FlareContentTransition(
+                changeKey: (status, downloadState?.onCancel != null),
+                motion: FlareContentMotion.peer,
+                child: key,
+              ),
             ],
           ],
         ),
@@ -616,6 +632,7 @@ class FlareFileMessage extends StatelessWidget {
     required bool saved,
     required int pct,
     required String progress,
+    required bool still,
     required String downloadLabel,
   }) {
     if (downloadState?.isUnavailable == true) return null;
@@ -631,14 +648,15 @@ class FlareFileMessage extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              SizedBox.square(
-                dimension: FlareSizes.iconSizeLg,
-                child: CircularProgressIndicator(
-                  value: pct > 0 ? pct / 100 : null,
-                  strokeWidth: 2,
-                  color: c.primary,
+              if (pct > 0 || !still)
+                SizedBox.square(
+                  dimension: FlareSizes.iconSizeLg,
+                  child: CircularProgressIndicator(
+                    value: pct > 0 ? pct / 100 : null,
+                    strokeWidth: 2,
+                    color: c.primary,
+                  ),
                 ),
-              ),
               FlareIcon('close', size: FlareSizes.iconSizeSm, color: c.primary),
             ],
           ),
@@ -656,11 +674,13 @@ class FlareFileMessage extends StatelessWidget {
           tooltip: false,
           child: SizedBox.square(
             dimension: FlareSizes.iconSizeMd,
-            child: CircularProgressIndicator(
-              value: pct > 0 ? pct / 100 : null,
-              strokeWidth: 2,
-              color: c.primary,
-            ),
+            child: pct == 0 && still
+                ? FlareIcon('clock', color: c.primary)
+                : CircularProgressIndicator(
+                    value: pct > 0 ? pct / 100 : null,
+                    strokeWidth: 2,
+                    color: c.primary,
+                  ),
           ),
         ),
       );

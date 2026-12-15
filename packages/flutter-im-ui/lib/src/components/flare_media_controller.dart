@@ -8,6 +8,9 @@ import '../models/image_gallery.dart';
 import '../models/message_content.dart';
 import 'flare_media_image.dart';
 import 'flare_image_preview.dart';
+import 'flare_message_list.dart' show FlareMessageList;
+import 'media_dialog.dart';
+import 'flare_route_scope.dart';
 import 'flare_video_player.dart';
 import 'flare_voice_player.dart';
 import 'media_source.dart';
@@ -310,7 +313,9 @@ bool flareOpenImage(
   VoidCallback? onReveal,
   ValueListenable<FlareMediaDownloadState?>? downloadState,
 }) {
-  final gallery = FlareImageGalleryScope.maybeOf(context);
+  if (!canShowMediaDialog(context)) return false;
+  final owner = context.findAncestorStateOfType<_GalleryOwner>();
+  final gallery = owner?.widget;
   final items = gallery?.items;
   final start = items == null || messageId == null
       ? null
@@ -328,9 +333,15 @@ bool flareOpenImage(
   final reveal = gallery.reveal;
   final stateOf = gallery.downloadStateOf;
   final retryImage = gallery.retryImage;
+  if (!items[start].image.sameSourceAs(image) &&
+      !identical(items[start].image, image)) {
+    return false;
+  }
+  final scope = owner!.open();
   unawaited(
     FlareImagePreview.presentGallery(
       context,
+      scope: scope,
       images: [for (final item in items) item.image],
       initialIndex: start,
       retryImageAt: retryImage == null ? null : (i) => retryImage(items[i]),
@@ -339,7 +350,7 @@ bool flareOpenImage(
       downloadStateAt: stateOf == null ? null : (i) => stateOf(items[i]),
       authorAt: (i) => items[i].senderName,
       timeLabelAt: (i) => items[i].timeLabel,
-    ),
+    ).whenComplete(() => owner.release(scope)),
   );
   return true;
 }
@@ -347,7 +358,7 @@ bool flareOpenImage(
 /// Gives the bodies below it the gallery of the timeline they are drawn in.
 ///
 /// Internal: not exported from the package.
-class FlareImageGalleryScope extends InheritedWidget {
+class FlareImageGalleryScope extends StatefulWidget {
   const FlareImageGalleryScope({
     super.key,
     required this.items,
@@ -355,9 +366,10 @@ class FlareImageGalleryScope extends InheritedWidget {
     this.reveal,
     this.downloadStateOf,
     this.retryImage,
-    required super.child,
+    required this.child,
   });
 
+  final Widget child;
   final List<FlareImageGalleryItem> items;
   final Future<FlareImageContent?> Function(FlareImageGalleryItem)? retryImage;
 
@@ -377,16 +389,91 @@ class FlareImageGalleryScope extends InheritedWidget {
   )?
   downloadStateOf;
 
-  static FlareImageGalleryScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<FlareImageGalleryScope>();
+  @override
+  State<FlareImageGalleryScope> createState() => _GalleryOwner();
+}
+
+/// Follow the timeline, not a recycled source tile. The open strip is a
+/// snapshot, so losing any of its pictures must also remove its thumbnail.
+class _GalleryOwner extends MediaDialogOwner<FlareImageGalleryScope> {
+  String? _videoId;
+  FlareVideoContent? _video;
+
+  FlareRouteScope watchVideo(String id, FlareVideoContent video) {
+    _videoId = id;
+    _video = video;
+    return activeVideo = FlareRouteScope();
+  }
+
+  void releaseVideo(FlareRouteScope scope) {
+    if (!identical(scope, activeVideo)) return;
+    activeVideo = null;
+    _videoId = null;
+    _video = null;
+  }
+
+  void _checkVideo() {
+    final scope = activeVideo;
+    if (scope == null) return;
+    final list = context.findAncestorWidgetOfExactType<FlareMessageList>();
+    final row = list?.messages.where((m) => m.id == _videoId).firstOrNull;
+    final current = row?.content;
+    if (row != null &&
+        !row.isDeleted &&
+        !row.isRecalled &&
+        !row.isEphemeral &&
+        current is FlareVideoContent &&
+        current.url == _video?.url &&
+        (current.url.isNotEmpty || current.localPath == _video?.localPath))
+      return;
+    scope.revoke();
+    releaseVideo(scope);
+  }
+
+  FlareRouteScope? _scope;
+  List<FlareImageGalleryItem> _snapshot = const [];
+
+  FlareRouteScope open() {
+    _scope?.revoke();
+    _snapshot = widget.items;
+    return _scope = FlareRouteScope();
+  }
+
+  void release(FlareRouteScope scope) {
+    if (!identical(scope, _scope)) return;
+    _scope = null;
+    _snapshot = const [];
+  }
 
   @override
-  bool updateShouldNotify(FlareImageGalleryScope oldWidget) =>
-      !identical(items, oldWidget.items) ||
-      retryImage != oldWidget.retryImage ||
-      (download == null) != (oldWidget.download == null) ||
-      (reveal == null) != (oldWidget.reveal == null) ||
-      (downloadStateOf == null) != (oldWidget.downloadStateOf == null);
+  void didUpdateWidget(FlareImageGalleryScope oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _checkVideo();
+    final scope = _scope;
+    if (scope == null || identical(widget.items, oldWidget.items)) return;
+    final current = {
+      for (final item in widget.items) (item.messageId, item.index): item.image,
+    };
+    for (final item in _snapshot) {
+      final image = current[(item.messageId, item.index)];
+      if (identical(image, item.image) ||
+          image?.sameSourceAs(item.image) == true)
+        continue;
+      scope.revoke();
+      release(scope);
+      break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+
+  @override
+  void dispose() {
+    _scope?.revoke();
+    activeVideo?.revoke();
+    super.dispose();
+  }
 }
 
 /// Opens [video] in the kit player, which starts playing it. The player
@@ -398,10 +485,14 @@ class FlareImageGalleryScope extends InheritedWidget {
 void flarePresentVideo(
   BuildContext context,
   FlareVideoContent video, {
+  String? messageId,
   VoidCallback? onDownload,
   VoidCallback? onReveal,
   ValueListenable<FlareMediaDownloadState?>? downloadState,
 }) {
+  if (!canShowMediaDialog(context)) return;
+  final owner = context.findAncestorStateOfType<_GalleryOwner>();
+  final scope = messageId == null ? null : owner?.watchVideo(messageId, video);
   unawaited(
     FlareVideoPlayer.present(
       context,
@@ -411,12 +502,13 @@ void flarePresentVideo(
       onDownload: onDownload,
       onReveal: onReveal,
       downloadState: downloadState,
-    ),
+    ).whenComplete(() {
+      if (scope != null) owner?.releaseVideo(scope);
+    }),
   );
 }
 
-/// Message [id]'s entry of [states]: notifies when any entry changes, and
-/// reads its own.
+/// Notify the open preview only when its own download changes.
 ///
 /// Internal: not exported from the package.
 ValueListenable<FlareMediaDownloadState?> flareMediaDownloadEntry(
@@ -424,8 +516,9 @@ ValueListenable<FlareMediaDownloadState?> flareMediaDownloadEntry(
   String id,
 ) => _MediaDownloadEntry(states, id);
 
-class _MediaDownloadEntry implements ValueListenable<FlareMediaDownloadState?> {
-  const _MediaDownloadEntry(this._states, this._id);
+class _MediaDownloadEntry extends ChangeNotifier
+    implements ValueListenable<FlareMediaDownloadState?> {
+  _MediaDownloadEntry(this._states, this._id);
 
   final ValueListenable<Map<String, FlareMediaDownloadState>> _states;
   final String _id;
@@ -433,21 +526,29 @@ class _MediaDownloadEntry implements ValueListenable<FlareMediaDownloadState?> {
   @override
   FlareMediaDownloadState? get value => _states.value[_id];
 
-  @override
-  void addListener(VoidCallback listener) => _states.addListener(listener);
+  FlareMediaDownloadState? _previous;
+
+  void _sync() {
+    final next = value;
+    if (_previous == next) return;
+    _previous = next;
+    notifyListeners();
+  }
 
   @override
-  void removeListener(VoidCallback listener) =>
-      _states.removeListener(listener);
+  void addListener(VoidCallback listener) {
+    if (!hasListeners) {
+      _previous = value;
+      _states.addListener(_sync);
+    }
+    super.addListener(listener);
+  }
 
   @override
-  bool operator ==(Object other) =>
-      other is _MediaDownloadEntry &&
-      identical(other._states, _states) &&
-      other._id == _id;
-
-  @override
-  int get hashCode => Object.hash(identityHashCode(_states), _id);
+  void removeListener(VoidCallback listener) {
+    super.removeListener(listener);
+    if (!hasListeners) _states.removeListener(_sync);
+  }
 }
 
 /// Gives the bubbles below it the list's [FlareMediaController], and the live

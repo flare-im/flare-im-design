@@ -4,6 +4,7 @@ import '../models/directory_data.dart'
     show FlareButtonVariant, FlareSettingsItem, FlareSettingKind;
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'composer/attachment_frame.dart';
 import 'flare_button.dart';
 import 'flare_icon_button.dart';
 import 'flare_media_upload.dart';
@@ -142,13 +143,13 @@ class FlareComposerMediaPreview extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 44),
                   child: InkWell(
                     onTap: onPreview == null ? null : () => onPreview!(item.id),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: MediaQuery.sizeOf(context).height * 0.37,
-                      ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: MediaQuery.sizeOf(context).height * 0.37,
                       child: Image(
                         image: image,
                         fit: BoxFit.contain,
+                        frameBuilder: attachmentFrame,
                         errorBuilder: (context, error, stack) =>
                             const SizedBox(height: 44),
                       ),

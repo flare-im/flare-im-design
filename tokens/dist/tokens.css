@@ -350,6 +350,12 @@
   --flare-size-component-menu-scale: 0.977;
   --flare-size-component-tool-panel-scale: 0.976;
   --flare-size-component-tool-panel-offset: 5px;
+  --flare-size-component-tray-min-offset: 12px;
+  --flare-size-component-tray-max-offset: 22px;
+  --flare-size-component-voice-offset: 10px;
+  --flare-size-component-voice-scale: 0.97;
+  --flare-size-component-voice-hint-offset: 16px;
+  --flare-size-component-voice-tip-offset: 5px;
   --flare-size-component-push-offset: 30px;
   --flare-size-component-back-offset: 16px;
   --flare-size-component-thread-offset: 4px;
@@ -427,6 +433,9 @@
   --flare-opacity-send-disabled: 0.38;
   --flare-opacity-menu: 0.25;
   --flare-opacity-tool-panel: 0.30;
+  --flare-opacity-tray: 0.58;
+  --flare-opacity-voice: 0.38;
+  --flare-opacity-voice-hint: 0.12;
   --flare-opacity-peer: 0.58;
   --flare-opacity-push: 0.38;
   --flare-opacity-back: 0.52;

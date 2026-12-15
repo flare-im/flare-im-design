@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
+import 'flare_content_transition.dart';
+import 'flare_overlay.dart' show flareReduceMotion;
 import 'flare_voice_seek_bar.dart';
 import 'icon_control.dart';
 
@@ -126,9 +128,7 @@ class FlareVoicePlayer extends StatelessWidget {
               FlareSizes.spacing2sm,
               FlareSizes.spacing2sm - _targetInset,
               FlareSizes.spacing2sm,
-              transcript != null && transcriptOpen
-                  ? FlareSizes.spacing2sm
-                  : FlareSizes.spacing2sm - _targetInset,
+              FlareSizes.spacing2sm - _targetInset,
             )
           : EdgeInsets.zero,
       decoration: framed
@@ -145,7 +145,7 @@ class FlareVoicePlayer extends StatelessWidget {
           Row(
             children: [
               // The target's trailing inset is the gap to the waveform.
-              _playButton(colors, strings),
+              _playButton(colors, strings, flareReduceMotion(context)),
               if (!failed) ...[
                 Expanded(child: _waveform(colors)),
                 const SizedBox(width: FlareSizes.spacingSm),
@@ -208,29 +208,48 @@ class FlareVoicePlayer extends StatelessWidget {
                 ),
               ),
             ),
-            if (transcriptOpen)
-              Container(
-                margin: const EdgeInsets.only(top: FlareSizes.spacingSm),
-                padding: const EdgeInsets.only(top: FlareSizes.spacingSm),
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: colors.borderPrimary,
-                      style: BorderStyle.solid,
-                    ),
-                  ),
-                ),
-                child: Text(
-                  transcript!,
-                  style: TextStyle(
-                    color: colors.textSecondary,
-                    fontSize: 13,
-                    height: FlareSizes.lineHeightNormal,
-                  ),
-                ),
-              ),
+            _transcript(context, colors),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _transcript(BuildContext context, FlareColors colors) {
+    final body = !transcriptOpen
+        ? const SizedBox.shrink()
+        : Container(
+            margin: const EdgeInsets.only(top: FlareSizes.spacingSm),
+            padding: EdgeInsets.only(
+              top: FlareSizes.spacingSm,
+              bottom: framed ? _targetInset : 0,
+            ),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(
+                  color: colors.borderPrimary,
+                  style: BorderStyle.solid,
+                ),
+              ),
+            ),
+            child: Text(
+              transcript!,
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontSize: 13,
+                height: FlareSizes.lineHeightNormal,
+              ),
+            ),
+          );
+    if (flareReduceMotion(context)) return body;
+    return AnimatedSize(
+      alignment: AlignmentDirectional.topStart,
+      duration: transcriptOpen ? FlareMotion.normal : FlareMotion.fast,
+      curve: transcriptOpen ? FlareMotion.normalCurve : FlareMotion.fastCurve,
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        heightFactor: 1,
+        child: body,
       ),
     );
   }
@@ -243,7 +262,7 @@ class FlareVoicePlayer extends StatelessWidget {
   /// How far the play control's touch target reaches past its key.
   static const double _targetInset = (FlareSizes.touchTarget - _key) / 2;
 
-  Widget _playButton(FlareColors colors, FlareStrings strings) {
+  Widget _playButton(FlareColors colors, FlareStrings strings, bool still) {
     // In a message bubble the disc is the bubble's accent (white on an
     // outgoing bubble), the glyph whichever of white or the brand reads on it.
     final glyphColor =
@@ -253,7 +272,9 @@ class FlareVoicePlayer extends StatelessWidget {
         ? Colors.white
         : colors.messageOutgoingBackground;
     return FlareIconControl(
-      label: failed
+      label: loading
+          ? strings.loading
+          : failed
           ? strings.retry
           : playing
           ? strings.pause
@@ -287,24 +308,30 @@ class FlareVoicePlayer extends StatelessWidget {
                       )
                     : null,
               ),
-              child: loading
-                  ? SizedBox.square(
-                      dimension: _glyph,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
+              child: FlareContentTransition(
+                changeKey: (loading, failed, playing),
+                motion: FlareContentMotion.peer,
+                child: loading
+                    ? still
+                          ? FlareIcon('clock', size: _glyph, color: glyphColor)
+                          : SizedBox.square(
+                              dimension: _glyph,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: glyphColor,
+                              ),
+                            )
+                    : FlareIcon.themed(
+                        failed
+                            ? 'refresh'
+                            : playing
+                            ? 'pause'
+                            : 'play',
+                        filled: !failed,
+                        size: _glyph,
                         color: glyphColor,
                       ),
-                    )
-                  : FlareIcon.themed(
-                      failed
-                          ? 'refresh'
-                          : playing
-                          ? 'pause'
-                          : 'play',
-                      filled: !failed,
-                      size: _glyph,
-                      color: glyphColor,
-                    ),
+              ),
             ),
             if (unplayed && !playing)
               Positioned(

@@ -71,6 +71,94 @@ void main() {
   });
 
   group('gallery preview', () {
+    final viewer = find.byType(InteractiveViewer);
+    int pages = 0;
+    int closed = 0;
+    Future<void> gestureHost(WidgetTester tester) async {
+      pages = closed = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: FlareImagePreview(
+            show: true,
+            imageSrc: 'one',
+            galleryCount: 3,
+            galleryIndex: 1,
+            onNext: () => pages++,
+            onPrevious: () => pages--,
+            onClose: () => closed++,
+            imageBuilder: (_, _) => const SizedBox.expand(),
+          ),
+        ),
+      );
+    }
+
+    testWidgets(
+      'horizontal lock follows the finger, cancellation never pages or closes',
+      (tester) async {
+        await gestureHost(tester);
+        final start = tester.getCenter(viewer);
+        final pointer = await tester.startGesture(start);
+        await pointer.moveBy(const Offset(-40, 0));
+        await pointer.moveBy(const Offset(-90, 8));
+        await tester.pump();
+        expect(tester.getCenter(viewer).dx, lessThan(start.dx - 60));
+        expect(tester.getCenter(viewer).dy, start.dy);
+        await pointer.moveBy(const Offset(-5, 140));
+        await tester.pump();
+        expect(tester.getCenter(viewer).dy, start.dy);
+        await pointer.cancel();
+        await tester.pumpAndSettle();
+        expect([pages, closed], [0, 0]);
+        expect(tester.getCenter(viewer), start);
+      },
+    );
+
+    testWidgets(
+      'a second finger owns the pinch, even after crossing the close threshold',
+      (tester) async {
+        await gestureHost(tester);
+        final start = tester.getCenter(viewer);
+        final one = await tester.startGesture(start);
+        await one.moveBy(const Offset(0, 40));
+        await one.moveBy(const Offset(0, 100));
+        await tester.pump();
+        expect(tester.getCenter(viewer).dy, greaterThan(start.dy));
+        final two = await tester.startGesture(start + const Offset(60, 140));
+        await two.moveBy(const Offset(80, 0));
+        await tester.pump();
+        await two.up();
+        await one.up();
+        await tester.pumpAndSettle();
+        expect([pages, closed], [0, 0]);
+        expect(tester.getCenter(viewer), start);
+      },
+    );
+
+    testWidgets(
+      'a new pointer takes over a returning pull at its displayed offset',
+      (tester) async {
+        await gestureHost(tester);
+        final start = tester.getCenter(viewer);
+        final pointer = await tester.startGesture(start);
+        await pointer.moveBy(const Offset(0, 30));
+        await pointer.moveBy(const Offset(0, 45));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        await pointer.up();
+        await tester.pump();
+        await tester.pump(FlareMotion.fast ~/ 4);
+        final partial = tester.getCenter(viewer);
+        expect(partial.dy, inExclusiveRange(start.dy, start.dy + 72));
+        final grab = await tester.startGesture(partial);
+        await tester.pump(FlareMotion.fast);
+        expect(tester.getCenter(viewer), partial);
+        await grab.cancel();
+        await tester.pumpAndSettle();
+        expect(tester.getCenter(viewer), start);
+        expect([pages, closed], [0, 0]);
+      },
+    );
+
     final images = [
       for (var i = 0; i < 3; i++)
         FlareImageContent(url: 'https://cdn.example/$i.jpg'),

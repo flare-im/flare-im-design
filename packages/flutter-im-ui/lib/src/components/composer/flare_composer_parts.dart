@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../tokens/flare_strings.dart';
 import '../../tokens/flare_tokens.dart';
 import '../action_icon.dart';
+import '../flare_content_transition.dart';
 import '../flare_icon.dart';
+import '../flare_overlay.dart' show flareReduceMotion;
 import '../icon_control.dart';
 
 /// A round icon button used across the composer toolbar (attach, emoji, voice,
@@ -90,7 +92,7 @@ class FlareComposerSendButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = flareReduceMotion(context);
     // An IconButton like every other key in the tool row: same target, same
     // ink, same hit-testing. Only the colour differs, and only by state.
     // Web uses a 34px desktop column inside a 36px-high control. Keeping the
@@ -112,22 +114,26 @@ class FlareComposerSendButton extends StatelessWidget {
       ),
       icon: Semantics(
         hint: active && !busy ? null : disabledReason,
-        child: !busy
-            ? FlareIcon.themed(
-                'send',
-                color: colors.primaryText.withValues(
-                  alpha: active ? 1 : FlareOpacity.sendDisabled,
+        child: FlareContentTransition(
+          changeKey: (busy, active),
+          motion: FlareContentMotion.peer,
+          child: !busy
+              ? FlareIcon.themed(
+                  'send',
+                  color: colors.primaryText.withValues(
+                    alpha: active ? 1 : FlareOpacity.sendDisabled,
+                  ),
+                )
+              : reduceMotion
+              ? Icon(Icons.schedule_outlined, color: colors.primaryText)
+              : SizedBox.square(
+                  dimension: glyph,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: colors.primary,
+                  ),
                 ),
-              )
-            : reduceMotion
-            ? Icon(Icons.schedule_outlined, color: colors.primaryText)
-            : SizedBox.square(
-                dimension: glyph,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: colors.primary,
-                ),
-              ),
+        ),
       ),
     );
   }

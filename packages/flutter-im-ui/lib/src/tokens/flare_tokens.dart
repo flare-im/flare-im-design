@@ -2443,6 +2443,12 @@ abstract final class FlareSizes {
   static const double componentMenuScale = 0.977;
   static const double componentToolPanelScale = 0.976;
   static const double componentToolPanelOffset = 5.0;
+  static const double componentTrayMinOffset = 12.0;
+  static const double componentTrayMaxOffset = 22.0;
+  static const double componentVoiceOffset = 10.0;
+  static const double componentVoiceScale = 0.97;
+  static const double componentVoiceHintOffset = 16.0;
+  static const double componentVoiceTipOffset = 5.0;
   static const double componentPushOffset = 30.0;
   static const double componentBackOffset = 16.0;
   static const double componentThreadOffset = 4.0;
@@ -2736,6 +2742,9 @@ abstract final class FlareOpacity {
   static const double sendDisabled = 0.38;
   static const double menu = 0.25;
   static const double toolPanel = 0.3;
+  static const double tray = 0.58;
+  static const double voice = 0.38;
+  static const double voiceHint = 0.12;
   static const double peer = 0.58;
   static const double push = 0.38;
   static const double back = 0.52;

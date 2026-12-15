@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:extended_text_field/extended_text_field.dart';
@@ -23,8 +24,9 @@ import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 import 'flare_icon.dart';
 import 'flare_action_menu.dart';
+import 'flare_content_transition.dart';
 import 'flare_overlay.dart'
-    show flareOverlayDefaultMaxHeight, flareOverlayScopes;
+    show flareOverlayDefaultMaxHeight, flareOverlayScopes, flareReduceMotion;
 import 'composer/flare_composer_action_panel.dart';
 import 'composer/flare_composer_parts.dart';
 import '../models/directory_data.dart' show FlareMentionCandidate;
@@ -43,6 +45,7 @@ part 'composer/flare_composer_controller.dart';
 part 'flare_composer_format_bar.dart';
 part 'flare_composer_layout.dart';
 part 'flare_composer_panels.dart';
+part 'composer/flare_composer_tray.dart';
 part 'composer/flare_composer_voice.dart';
 part 'composer/voice_feedback.dart';
 
@@ -228,8 +231,12 @@ class FlareComposerState extends State<FlareComposer> {
   late FocusNode _focusNode;
   late bool _ownsFocusNode;
   _ComposerPanel? _panel;
+  int _panelRevision = 0;
+  bool _returnToKeyboard = false;
   bool _phone = false;
-  bool _expanded = false;
+  // Only an explicit resize interpolates. Sending or switching chats resets it.
+  bool? _resizeTarget;
+  bool get _expanded => _resizeTarget == true;
   bool _richMode = false;
   bool _formatLevelsOpen = false;
   RichComposerFormatting _formatting = const RichComposerFormatting();
@@ -326,8 +333,10 @@ class FlareComposerState extends State<FlareComposer> {
     }
     if (textChanged && !_suppressTyping) widget.onTyping?.call(value.text);
     if (typedAt != null && _availableMentionCandidates.isNotEmpty) {
+      final revision = _panelRevision;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted &&
+            revision == _panelRevision &&
             _controller.value == value &&
             _availableMentionCandidates.isNotEmpty) {
           if (_phone) _focusNode.unfocus();
@@ -347,16 +356,32 @@ class FlareComposerState extends State<FlareComposer> {
       (text.isNotEmpty, text.contains('\n'));
 
   void _focusInput() {
+    final conversation = widget.conversationKey;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _focusNode.requestFocus();
+      if (mounted &&
+          widget.conversationKey == conversation &&
+          _panel == null &&
+          !widget.disabled) {
+        _focusNode.requestFocus();
+      }
     });
   }
 
   void _closeTransientPanels() {
+    _panelRevision++;
+    _returnToKeyboard = false;
     _panel = null;
     _typedMentionOffset = null;
     _formatLevelsOpen = false;
     _schedulePopoverClose();
+  }
+
+  void _resumeEditing() {
+    if (_panel == null) return;
+    setState(() {
+      _closeTransientPanels();
+      _returnToKeyboard = true;
+    });
   }
 
   void _togglePanel(_ComposerPanel panel, {required bool hideKeyboard}) {
@@ -372,7 +397,7 @@ class FlareComposerState extends State<FlareComposer> {
     _focusNode.unfocus();
     setState(() {
       _closeTransientPanels();
-      _expanded = !_expanded;
+      _resizeTarget = !_expanded;
     });
   }
 
@@ -437,7 +462,7 @@ class FlareComposerState extends State<FlareComposer> {
     final mention = '@${current.name} ';
     final range = _typedMentionRange(_controller.value);
     if (_typedMentionOffset != null && range == null) return;
-    setState(_closeTransientPanels);
+    _resumeEditing();
     if (range != null) {
       _controller.value = TextEditingValue(
         text: _controller.text.replaceRange(range.start, range.end, mention),
@@ -492,7 +517,7 @@ class FlareComposerState extends State<FlareComposer> {
       _focusInput();
     }
     if (widget.controller != oldWidget.controller) {
-      if (_panel == _ComposerPanel.mention) _closeTransientPanels();
+      _closeTransientPanels();
       _controller.removeListener(_changed);
       if (_ownsController) _controller.dispose();
       _ownsController = widget.controller == null;
@@ -515,7 +540,7 @@ class FlareComposerState extends State<FlareComposer> {
     if (widget.conversationKey != oldWidget.conversationKey) {
       if (_ownsController) _clearWithoutTyping();
       _closeTransientPanels();
-      _expanded = false;
+      _resizeTarget = null;
       _formatting = const RichComposerFormatting();
       _richMode = false;
     }
@@ -560,7 +585,7 @@ class FlareComposerState extends State<FlareComposer> {
       );
       _clearWithoutTyping();
       setState(() {
-        _expanded = false;
+        _resizeTarget = null;
         _closeTransientPanels();
       });
       return;
@@ -586,7 +611,7 @@ class FlareComposerState extends State<FlareComposer> {
     if (controller.text == input) _clearWithoutTyping();
     if (widget.replyTo != null) widget.onCancelReply?.call();
     setState(() {
-      _expanded = false;
+      _resizeTarget = null;
       _closeTransientPanels();
     });
   }
@@ -700,20 +725,31 @@ class FlareComposerState extends State<FlareComposer> {
     // form factor so a narrow desktop pane still opens above the editor.
     return SafeArea(
       top: false,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final m = _Metrics.of(
-            constraints.maxWidth,
-            _keyCount,
-            micExtra: _voiceTool ? _voiceTarget - 44 : 0,
-            mobile: FlarePlatform.usesMobileComposerPanels(context),
-          );
-          _phone = m.mobile && !m.wide;
-          return _phone
-              ? _phoneComposer(context, m, colors)
-              : _composerBand(m, colors);
-        },
-      ),
+      child: Builder(builder: (context) => _layout(context, colors)),
     );
+  }
+
+  Widget _layout(BuildContext context, FlareColors colors) {
+    final mobile = FlarePlatform.usesMobileComposerPanels(context);
+    final media = mobile ? MediaQuery.of(context) : null;
+    final band = LayoutBuilder(
+      builder: (context, constraints) {
+        final m = _Metrics.of(
+          constraints.maxWidth,
+          _keyCount,
+          micExtra: _voiceTool ? _voiceTarget - 44 : 0,
+          mobile: mobile,
+        );
+        _phone = m.mobile && !m.wide;
+        return media == null
+            ? _composerBand(m, colors)
+            : _phoneComposer(context, m, colors, media);
+      },
+    );
+    // Keep raw window updates outside the layout boundary. A covered editor
+    // must not repaint its caret until its new pane has been measured.
+    return mobile
+        ? MediaQuery.fromView(view: View.of(context), child: band)
+        : band;
   }
 }

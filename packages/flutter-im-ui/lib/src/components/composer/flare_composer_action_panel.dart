@@ -8,6 +8,7 @@ import '../action_icon.dart' show flarePhoneControls;
 import '../flare_filter_tabs.dart';
 import '../flare_icon.dart' show flareIconNames;
 import '../flare_icon_tile.dart';
+import '../flare_overlay.dart' show flareReduceMotion;
 import '../flare_skeleton.dart';
 
 /// Where a "+" tile comes from: a built-in [feature] the app's feature
@@ -296,7 +297,7 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = flareReduceMotion(context);
     final skeletons = [
       if (widget.loading)
         for (var i = 0; i < widget.crossAxisCount; i++)
@@ -659,7 +660,15 @@ class _FadeInState extends State<_FadeIn> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    if (widget.animate) _controller.forward();
+    if (widget.animate) {
+      _controller.animateTo(1, curve: FlareMotion.fastCurve);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (flareReduceMotion(context)) _controller.value = 1;
   }
 
   @override

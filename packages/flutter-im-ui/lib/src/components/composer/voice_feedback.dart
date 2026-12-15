@@ -1,5 +1,7 @@
 part of '../flare_composer.dart';
 
+const _tipDuration = Duration(milliseconds: 1800);
+
 extension _VoiceFeedback on FlareComposerState {
   Widget _voiceFeedback(BuildContext overlay, OverlayChildLayoutInfo info) {
     final voice = _held;
@@ -50,10 +52,15 @@ extension _VoiceFeedback on FlareComposerState {
             child: Material(
               type: MaterialType.transparency,
               child: tip != null
-                  ? _tipBubble(tip, arrow, colors)
-                  : ListenableBuilder(
-                      listenable: voice!,
-                      builder: (_, _) => _recordingBubble(voice, arrow, colors),
+                  ? _VoiceEntry(
+                      key: ObjectKey(_tipTimer),
+                      effect: _VoiceEffect.tip,
+                      child: _tipBubble(tip, arrow, colors),
+                    )
+                  : ValueListenableBuilder<int>(
+                      valueListenable: voice!.elapsedSeconds,
+                      builder: (_, seconds, _) =>
+                          _recordingBubble(voice, seconds, arrow, colors),
                     ),
             ),
           ),
@@ -119,11 +126,13 @@ extension _VoiceFeedback on FlareComposerState {
 
   Widget _recordingBubble(
     VoiceCapture voice,
+    int seconds,
     double arrow,
     FlareColors colors,
   ) {
     final signal = _cancelVoice ? colors.error : colors.primary;
-    final reduced = MediaQuery.disableAnimationsOf(context);
+    Widget wave(List<double> levels) =>
+        FlareVoiceWaveform(levels: levels, color: Colors.white, maxHeight: 32);
     final meter = Row(
       children: [
         if (_cancelVoice) ...[
@@ -131,15 +140,18 @@ extension _VoiceFeedback on FlareComposerState {
           const SizedBox(width: 8),
         ],
         Expanded(
-          child: FlareVoiceWaveform(
-            levels: reduced ? List.filled(32, 0) : voice.levels,
-            color: Colors.white,
-            maxHeight: 32,
+          child: RepaintBoundary(
+            child: _cancelVoice || flareReduceMotion(context)
+                ? wave(List.filled(32, 0))
+                : ListenableBuilder(
+                    listenable: voice,
+                    builder: (_, _) => wave(voice.levels),
+                  ),
           ),
         ),
         const SizedBox(width: 14),
         Text(
-          flareVoiceClock(voice.duration ~/ 1000),
+          flareVoiceClock(seconds),
           style: const TextStyle(
             color: Colors.white,
             fontSize: 17,
@@ -150,10 +162,14 @@ extension _VoiceFeedback on FlareComposerState {
       ],
     );
     final hint = _releaseHint(voice, colors);
+    Widget bubble(Widget content) => _VoiceEntry(
+      key: ObjectKey(voice),
+      effect: _VoiceEffect.bubble,
+      immediate: _cancelVoice,
+      child: _bubble(signal, arrow, content),
+    );
     if (_mouse) {
-      return _bubble(
-        signal,
-        arrow,
+      return bubble(
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [meter, const SizedBox(height: 9), hint],
@@ -163,23 +179,20 @@ extension _VoiceFeedback on FlareComposerState {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _bubble(
-          signal,
-          arrow,
+        bubble(
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 40),
             child: meter,
           ),
         ),
         const SizedBox(height: 20),
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-          decoration: BoxDecoration(
-            color: colors.bgPrimary,
-            boxShadow: FlareShadows.of(Theme.of(context).brightness).card,
-            borderRadius: BorderRadius.circular(FlareSizes.radius2xl),
+        _VoiceEntry(
+          effect: _VoiceEffect.hint,
+          immediate: _cancelVoice,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+            child: hint,
           ),
-          child: hint,
         ),
       ],
     );
@@ -233,4 +246,133 @@ extension _VoiceFeedback on FlareComposerState {
       ],
     );
   }
+}
+
+enum _VoiceEffect { tip, bubble, hint, draft }
+
+/// Presentation only. A new gesture, an interruption or a sent clip removes
+/// the previous subtree immediately, independently of the recording clock.
+class _VoiceEntry extends StatefulWidget {
+  const _VoiceEntry({
+    super.key,
+    required this.effect,
+    required this.child,
+    this.immediate = false,
+  });
+
+  final _VoiceEffect effect;
+  final Widget child;
+  final bool immediate;
+
+  @override
+  State<_VoiceEntry> createState() => _VoiceEntryState();
+}
+
+class _VoiceEntryState extends State<_VoiceEntry>
+    with SingleTickerProviderStateMixin {
+  late final _progress = AnimationController(
+    vsync: this,
+    duration: switch (widget.effect) {
+      _VoiceEffect.hint => FlareMotion.normal,
+      _ => FlareMotion.fast,
+    },
+  );
+  bool _settled = false;
+  Timer? _fadeOut;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.immediate ||
+        flareReduceMotion(context) ||
+        !TickerMode.valuesOf(context).enabled) {
+      _settle();
+    } else if (!_settled && _progress.isDismissed && !_progress.isAnimating) {
+      _progress.forward();
+      if (widget.effect == _VoiceEffect.tip) {
+        // Hold the settled hint without scheduling frames. The composer's
+        // original timer still owns dismissal, even with animations off.
+        _fadeOut = Timer(_tipDuration - FlareMotion.fast, _progress.reverse);
+      }
+    }
+  }
+
+  @override
+  void didUpdateWidget(_VoiceEntry oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.immediate) _settle();
+  }
+
+  void _settle() {
+    _settled = true;
+    _fadeOut?.cancel();
+    _progress.stop();
+  }
+
+  @override
+  void dispose() {
+    _fadeOut?.cancel();
+    _progress.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _progress,
+    child: widget.child,
+    builder: (context, child) {
+      final t = _settled ? 1.0 : _progress.value;
+      final fastUnits =
+          _progress.duration!.inMilliseconds / FlareMotion.fast.inMilliseconds;
+      final fast = FlareMotion.fastCurve.transform(math.min(1, t * fastUnits));
+      switch (widget.effect) {
+        case _VoiceEffect.tip:
+          return Transform.translate(
+            offset: _progress.status == AnimationStatus.reverse
+                ? Offset.zero
+                : Offset(0, FlareSizes.componentVoiceTipOffset * (1 - fast)),
+            child: Opacity(
+              opacity: fast,
+              alwaysIncludeSemantics: true,
+              child: child,
+            ),
+          );
+        case _VoiceEffect.bubble:
+          return Transform.translate(
+            offset: Offset(0, FlareSizes.componentVoiceOffset * (1 - fast)),
+            child: Transform.scale(
+              scale: 1 - (1 - FlareSizes.componentVoiceScale) * (1 - fast),
+              child: Opacity(
+                opacity: 1 - (1 - FlareOpacity.voice) * (1 - fast),
+                child: child,
+              ),
+            ),
+          );
+        case _VoiceEffect.hint:
+          final normal = FlareMotion.normalCurve.transform(t);
+          return Transform.translate(
+            offset: Offset(
+              0,
+              FlareSizes.componentVoiceHintOffset * (1 - normal),
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: FlareColors.of(context).bgPrimary.withValues(
+                  alpha: 1 - (1 - FlareOpacity.voiceHint) * (1 - fast),
+                ),
+                boxShadow: FlareShadows.of(Theme.of(context).brightness).card,
+                borderRadius: BorderRadius.circular(FlareSizes.radius2xl),
+              ),
+              child: child,
+            ),
+          );
+        case _VoiceEffect.draft:
+          return Opacity(
+            opacity: fast,
+            alwaysIncludeSemantics: true,
+            child: child,
+          );
+      }
+    },
+  );
 }

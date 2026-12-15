@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import '../models/directory_data.dart';
+import 'composer/attachment_frame.dart';
 import 'flare_button.dart';
 import 'flare_icon.dart';
 import 'flare_image_upload_slot.dart';
@@ -190,6 +191,7 @@ class FlareMediaUpload extends StatelessWidget {
                     : Image(
                         image: image,
                         fit: BoxFit.cover,
+                        frameBuilder: showPicker ? null : attachmentFrame,
                         errorBuilder: (_, _, _) =>
                             const Center(child: FlareIcon('image')),
                       ),

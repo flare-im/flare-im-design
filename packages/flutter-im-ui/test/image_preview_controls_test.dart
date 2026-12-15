@@ -4,6 +4,176 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  final viewer = find.byType(InteractiveViewer);
+  final platform =
+      TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher;
+  void reduce(bool value) {
+    platform.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+      disableAnimations: value,
+    );
+    addTearDown(platform.clearAccessibilityFeaturesTestValue);
+  }
+
+  testWidgets(
+    'one media dialog enters normal, leaves fast and drops outgoing actions',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Text('thread'))),
+      );
+      final origin = tester.element(find.text('thread'));
+      void show() => FlareImagePreview.present(
+        origin,
+        imageSrc: 'sample',
+        imageBuilder: (_, _) => const ColoredBox(color: Colors.green),
+      );
+      show();
+      show();
+      await tester.pump();
+      final route = ModalRoute.of(tester.element(viewer))!;
+      expect(route.transitionDuration, FlareMotion.normal);
+      expect(route.reverseTransitionDuration, FlareMotion.fast);
+      expect(route.animation!.value, 0);
+      await tester.pump(FlareMotion.normal ~/ 2);
+      expect(route.animation!.value, inExclusiveRange(0, 1));
+      await tester.pump(FlareMotion.normal ~/ 2);
+      expect(route.animation!.value, 1);
+      Navigator.of(origin).pop();
+      await tester.pump();
+      expect(viewer.hitTestable(), findsNothing);
+      await tester.pump(FlareMotion.fast);
+      await tester.pumpAndSettle();
+      expect(viewer, findsNothing);
+      expect(find.text('thread'), findsOneWidget);
+    },
+  );
+
+  testWidgets('revocation before the first frame removes the barrier', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: Text('thread'))),
+    );
+    final origin = tester.element(find.text('thread'));
+    final scope = FlareRouteScope();
+    FlareImagePreview.presentGallery(
+      origin,
+      images: const [FlareImageContent(url: 'local')],
+      scope: scope,
+    );
+    scope.revoke();
+    await tester.pumpAndSettle();
+    expect(viewer, findsNothing);
+    expect(ModalRoute.of(origin)!.isCurrent, isTrue);
+    expect(find.text('thread').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('revoking during exit blanks the outgoing picture', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: Text('thread'))),
+    );
+    final origin = tester.element(find.text('thread'));
+    final scope = FlareRouteScope();
+    FlareImagePreview.presentGallery(
+      origin,
+      images: const [FlareImageContent(url: 'local')],
+      scope: scope,
+    );
+    await tester.pumpAndSettle();
+    Navigator.of(origin).pop();
+    await tester.pump();
+    await tester.pump(FlareMotion.fast ~/ 4);
+    expect(viewer, findsOneWidget);
+    scope.revoke();
+    await tester.pump(FlareMotion.fast ~/ 4);
+    expect(viewer, findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text('thread'), findsOneWidget);
+  });
+
+  testWidgets(
+    'disable in-flight gallery motion and revoke even under a covering route',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Text('thread'))),
+      );
+      final origin = tester.element(find.text('thread'));
+      final scope = FlareRouteScope();
+      FlareImagePreview.presentGallery(
+        origin,
+        images: const [FlareImageContent(url: 'local')],
+        scope: scope,
+      );
+      await tester.pump();
+      final route = ModalRoute.of(tester.element(viewer))!;
+      await tester.pump(FlareMotion.normal ~/ 2);
+      reduce(true);
+      await tester.pump();
+      expect(route.animation!.value, 1);
+      reduce(false);
+      await tester.pump();
+      expect(route.animation!.value, 1);
+      Navigator.of(
+        origin,
+      ).push(MaterialPageRoute<void>(builder: (_) => const Text('cover')));
+      await tester.pump();
+      scope.revoke();
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(InteractiveViewer, skipOffstage: false), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.text('cover'), findsOneWidget);
+      Navigator.of(origin).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('thread'), findsOneWidget);
+    },
+  );
+
+  for (final disabled in [false, true]) {
+    testWidgets('double tap keeps its local focal point, reduced=$disabled', (
+      tester,
+    ) async {
+      reduce(disabled);
+      Widget image(String src) => MaterialApp(
+        home: FlareImagePreview(
+          show: true,
+          imageSrc: src,
+          imageBuilder: (_, _) => const SizedBox.expand(),
+        ),
+      );
+      await tester.pumpWidget(image('first'));
+      final controller = tester
+          .widget<InteractiveViewer>(viewer)
+          .transformationController!;
+      const focal = Offset(112, 123);
+      final tap = tester.getTopLeft(viewer) + focal;
+      await tester.tapAt(tap);
+      await tester.pump(const Duration(milliseconds: 70));
+      await tester.tapAt(tap);
+      await tester.pump();
+      if (!disabled) {
+        expect(controller.value.getMaxScaleOnAxis(), 1);
+        await tester.pump(FlareMotion.normal ~/ 2);
+        expect(controller.value.getMaxScaleOnAxis(), inExclusiveRange(1, 2));
+        expect((controller.toScene(focal) - focal).distance, lessThan(.01));
+        reduce(true);
+        await tester.pump();
+      }
+      expect(controller.value.getMaxScaleOnAxis(), 2);
+      expect((controller.toScene(focal) - focal).distance, lessThan(.01));
+      await tester.pumpWidget(image('replacement'));
+      expect(
+        tester
+            .widget<InteractiveViewer>(viewer)
+            .transformationController!
+            .value,
+        Matrix4.identity(),
+      );
+      await tester.pump(kDoubleTapTimeout);
+    });
+  }
+
   testWidgets(
     'C133 C158 the live download changes from cancel to the verified file',
     (tester) async {

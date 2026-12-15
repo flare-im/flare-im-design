@@ -9,9 +9,12 @@ import '../models/message_content.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_button.dart';
+import 'flare_content_transition.dart';
 import 'flare_icon.dart';
 import 'flare_icon_button.dart';
+import 'flare_overlay.dart' show flareReduceMotion;
 import 'icon_control.dart';
+import 'media_dialog.dart';
 import 'media_issue.dart' show flareMediaIssueLabel;
 import 'media_source.dart';
 
@@ -110,10 +113,9 @@ class FlareVideoPlayer extends StatefulWidget {
           saved: state?.isSaved ?? false,
           downloadIssue: flareMediaIssueLabel(state, FlareStrings.of(ctx)),
         );
-    return showGeneralDialog(
-      context: context,
-      barrierColor: Colors.black,
-      pageBuilder: (ctx, _, __) => downloadState == null
+    return showMediaDialog(
+      context,
+      (ctx) => downloadState == null
           ? player(ctx, null)
           : ValueListenableBuilder<FlareMediaDownloadState?>(
               valueListenable: downloadState,
@@ -128,11 +130,16 @@ class FlareVideoPlayer extends StatefulWidget {
 
 class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
   VideoPlayerController? _player;
+  (bool, bool, Size)? _frame;
   bool _failed = false;
+  bool _closing = false;
   int _generation = 0;
 
   bool get _kitPlays =>
-      widget.show && widget.playerBuilder == null && widget.onPlay == null;
+      widget.show &&
+      !_closing &&
+      widget.playerBuilder == null &&
+      widget.onPlay == null;
 
   @override
   void initState() {
@@ -166,6 +173,7 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
     _generation++;
     final player = _player;
     _player = null;
+    _frame = null;
     if (player == null) return;
     player.removeListener(_onValue);
     unawaited(player.dispose());
@@ -188,11 +196,17 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
     try {
       await player.initialize();
       if (!mounted || generation != _generation) return;
+      if (player.value.hasError) return _fail(player);
       await player.play();
     } catch (_) {
-      if (!mounted || generation != _generation) return;
-      setState(() => _failed = true);
+      _fail(player);
     }
+  }
+
+  void _fail(VideoPlayerController player) {
+    if (!mounted || _player != player) return;
+    _stop();
+    setState(() => _failed = true);
   }
 
   void _retry() {
@@ -203,17 +217,29 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
   void _onValue() {
     final player = _player;
     if (player == null || !mounted) return;
-    setState(() => _failed = _failed || player.value.hasError);
+    final value = player.value;
+    if (value.hasError) {
+      // A notifying controller cannot be disposed inside its own listener.
+      scheduleMicrotask(() => _fail(player));
+      return;
+    }
+    // The scrubber and the clock subscribe directly to playback progress.
+    final frame = (value.isInitialized, value.isPlaying, value.size);
+    if (_frame != frame) setState(() => _frame = frame);
   }
 
   Future<void> _togglePlay() async {
     final player = _player;
     if (player == null || !player.value.isInitialized) return;
-    if (player.value.isPlaying) {
-      await player.pause();
-    } else {
-      // At the end, play starts over.
-      await player.play();
+    try {
+      if (player.value.isPlaying) {
+        await player.pause();
+      } else {
+        // At the end, play starts over.
+        await player.play();
+      }
+    } catch (_) {
+      _fail(player);
     }
   }
 
@@ -241,11 +267,13 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
         child: SizedBox.square(
           dimension: FlareSizes.touchTarget,
           child: Center(
-            child: CircularProgressIndicator(
-              value: pct > 0 ? pct / 100 : null,
-              color: Colors.white,
-              strokeWidth: 2,
-            ),
+            child: pct == 0 && flareReduceMotion(context)
+                ? const FlareIcon('clock', color: Colors.white)
+                : CircularProgressIndicator(
+                    value: pct > 0 ? pct / 100 : null,
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
           ),
         ),
       );
@@ -267,6 +295,19 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
   @override
   Widget build(BuildContext context) {
     if (!widget.show) return const SizedBox.shrink();
+    if (_closing) return const ColoredBox(color: Colors.black);
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop || !mounted) return;
+        // Disposal at route teardown would leave audio live through the fade.
+        _stop();
+        setState(() => _closing = true);
+      },
+      child: _surface(),
+    );
+  }
+
+  Widget _surface() {
     final strings = FlareStrings.of(context);
     final top = MediaQuery.of(context).padding.top;
     final mediaKey = _mediaKey(strings);
@@ -333,7 +374,13 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
         alignment: Alignment.center,
         children: [
           _poster(),
-          const CircularProgressIndicator(color: Colors.white),
+          if (flareReduceMotion(context))
+            Text(strings.loading, style: const TextStyle(color: Colors.white))
+          else
+            CircularProgressIndicator(
+              color: Colors.white,
+              semanticsLabel: strings.loading,
+            ),
         ],
       );
     }
@@ -352,14 +399,20 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
                     aspectRatio: value.aspectRatio,
                     child: VideoPlayer(player),
                   ),
-                  if (!playing)
-                    const IgnorePointer(
-                      child: FlareIcon(
-                        'play',
-                        color: Colors.white,
-                        size: FlareSizes.iconSizeXl + FlareSizes.spacingMd,
-                      ),
-                    ),
+                  FlareContentTransition(
+                    changeKey: playing,
+                    motion: FlareContentMotion.peer,
+                    child: playing
+                        ? const SizedBox.shrink()
+                        : const IgnorePointer(
+                            child: FlareIcon(
+                              'play',
+                              color: Colors.white,
+                              size:
+                                  FlareSizes.iconSizeXl + FlareSizes.spacingMd,
+                            ),
+                          ),
+                  ),
                 ],
               ),
             ),
@@ -373,17 +426,22 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
             ),
             child: Row(
               children: [
-                FlareIconButton(
-                  icon: playing ? 'pause' : 'play',
-                  semanticLabel: playing ? strings.pause : strings.play,
-                  onPressed: () => unawaited(_togglePlay()),
-                  tintColor: Colors.white,
-                  customSize: FlareSizes.touchTarget,
+                FlareContentTransition(
+                  changeKey: playing,
+                  motion: FlareContentMotion.peer,
+                  child: FlareIconButton(
+                    icon: playing ? 'pause' : 'play',
+                    semanticLabel: playing ? strings.pause : strings.play,
+                    onPressed: () => unawaited(_togglePlay()),
+                    tintColor: Colors.white,
+                    customSize: FlareSizes.touchTarget,
+                  ),
                 ),
                 const SizedBox(width: FlareSizes.spacingSm),
                 Expanded(
                   child: VideoProgressIndicator(
                     player,
+                    key: ObjectKey(player),
                     allowScrubbing: true,
                     colors: const VideoProgressColors(
                       playedColor: Colors.white,
@@ -393,12 +451,15 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
                   ),
                 ),
                 const SizedBox(width: FlareSizes.spacingMd),
-                Text(
-                  '${_clock(value.position)} / ${_clock(value.duration)}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: FlareSizes.fontSizeSm,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                ValueListenableBuilder<VideoPlayerValue>(
+                  valueListenable: player,
+                  builder: (_, progress, _) => Text(
+                    '${_clock(progress.position)} / ${_clock(progress.duration)}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: FlareSizes.fontSizeSm,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ],

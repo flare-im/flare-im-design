@@ -53,7 +53,7 @@ class _FlareStaticImageState extends State<FlareStaticImage> {
     _image = null;
     _failed = false;
     // Ask providers to decode a bounded preview. The first delivered frame is
-    // cloned below and the listener is detached before an animation can tick.
+    // retained below and the listener is detached before an animation can tick.
     final previewProvider = ResizeImage.resizeIfNeeded(256, 256, widget.image);
     final stream = previewProvider.resolve(
       createLocalImageConfiguration(context),
@@ -61,20 +61,20 @@ class _FlareStaticImageState extends State<FlareStaticImage> {
     late final ImageStreamListener listener;
     listener = ImageStreamListener(
       (info, synchronousCall) {
-        final frozen = info.image.clone();
-        stream.removeListener(listener);
         if (!mounted || _listener != listener) {
-          frozen.dispose();
+          info.dispose();
           return;
         }
+        _detach();
         setState(() {
           _image?.dispose();
-          _image = frozen;
+          _image = info.image;
         });
       },
       onError: (Object error, StackTrace? stackTrace) {
-        stream.removeListener(listener);
-        if (mounted && _listener == listener) setState(() => _failed = true);
+        if (!mounted || _listener != listener) return;
+        _detach();
+        setState(() => _failed = true);
       },
     );
     _stream = stream;

@@ -11,6 +11,45 @@ Widget _host(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets('reduce motion finishes a newly loaded tile without replay', (
+    tester,
+  ) async {
+    Widget host(bool loaded) => _host(
+      FlareComposerActionPanel(
+        actions: [
+          const FlareComposerAction(id: 'file', icon: 'file'),
+          if (loaded)
+            const FlareComposerAction(id: 'poll', icon: 'vote', label: 'Poll'),
+        ],
+      ),
+    );
+    final platform = tester.binding.platformDispatcher;
+    addTearDown(platform.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(host(false));
+    await tester.pumpWidget(host(true));
+    double alpha() => tester
+        .widgetList<FadeTransition>(
+          find.ancestor(
+            of: find.text('Poll'),
+            matching: find.byType(FadeTransition),
+          ),
+        )
+        .first
+        .opacity
+        .value;
+    expect(alpha(), 0);
+    await tester.pump(FlareMotion.fast ~/ 2);
+    expect(alpha(), inExclusiveRange(0, 1));
+    platform.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    await tester.pump();
+    expect(alpha(), 1);
+    platform.clearAccessibilityFeaturesTestValue();
+    await tester.pump();
+    expect(alpha(), 1);
+  });
+
   testWidgets('loading adds one row of skeleton squares after the tiles', (
     tester,
   ) async {

@@ -2596,6 +2596,12 @@ public enum FlareSizes {
     public static let componentMenuScale: CGFloat = 0.977
     public static let componentToolPanelScale: CGFloat = 0.976
     public static let componentToolPanelOffset: CGFloat = 5.0
+    public static let componentTrayMinOffset: CGFloat = 12.0
+    public static let componentTrayMaxOffset: CGFloat = 22.0
+    public static let componentVoiceOffset: CGFloat = 10.0
+    public static let componentVoiceScale: CGFloat = 0.97
+    public static let componentVoiceHintOffset: CGFloat = 16.0
+    public static let componentVoiceTipOffset: CGFloat = 5.0
     public static let componentPushOffset: CGFloat = 30.0
     public static let componentBackOffset: CGFloat = 16.0
     public static let componentThreadOffset: CGFloat = 4.0
@@ -2625,6 +2631,9 @@ public enum FlareOpacity {
     public static let sendDisabled: Double = 0.38
     public static let menu: Double = 0.25
     public static let toolPanel: Double = 0.3
+    public static let tray: Double = 0.58
+    public static let voice: Double = 0.38
+    public static let voiceHint: Double = 0.12
     public static let peer: Double = 0.58
     public static let push: Double = 0.38
     public static let back: Double = 0.52

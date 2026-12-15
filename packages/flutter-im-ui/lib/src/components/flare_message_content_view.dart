@@ -516,6 +516,7 @@ class FlareMessageContentView extends StatelessWidget {
                     flarePresentVideo(
                       context,
                       c,
+                      messageId: messageId,
                       onDownload: onMediaDownload == null
                           ? null
                           : () => onMediaDownload!(c),

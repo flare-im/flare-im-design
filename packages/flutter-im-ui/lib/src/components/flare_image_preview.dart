@@ -10,6 +10,8 @@ import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
 import 'flare_icon_button.dart';
 import 'flare_route_scope.dart';
+import 'flare_overlay.dart' show flareReduceMotion;
+import 'media_dialog.dart';
 import 'media_issue.dart' show flareMediaIssueLabel;
 
 part 'flare_image_gallery.dart';
@@ -156,12 +158,9 @@ class FlareImagePreview extends StatefulWidget {
           onReveal: state?.isUnavailable == true ? null : onReveal,
           imageBuilder: imageBuilder,
         );
-    return showGeneralDialog(
-      context: context,
-      // The viewer paints its own black, which fades while the image is
-      // pulled down to close, showing the screen underneath.
-      barrierColor: Colors.transparent,
-      pageBuilder: (ctx, _, __) => downloadState == null
+    return showMediaDialog(
+      context,
+      (ctx) => downloadState == null
           ? preview(ctx, null)
           : ValueListenableBuilder<FlareMediaDownloadState?>(
               valueListenable: downloadState,
@@ -191,23 +190,21 @@ class FlareImagePreview extends StatefulWidget {
     String? Function(int index)? timeLabelAt,
     Future<FlareImageContent?> Function(int index)? retryImageAt,
   }) {
-    return showGeneralDialog(
-      context: context,
-      barrierColor: Colors.transparent,
-      pageBuilder: (ctx, _, __) {
-        final gallery = _FlareImageGallery(
-          images: images,
-          initialIndex: initialIndex,
-          onClose: () => Navigator.of(ctx).maybePop(),
-          onDownload: onDownload,
-          onReveal: onReveal,
-          downloadStateAt: downloadStateAt,
-          authorAt: authorAt,
-          timeLabelAt: timeLabelAt,
-          retryImageAt: retryImageAt,
-        );
-        return scope?.guard(ctx, gallery) ?? gallery;
-      },
+    if (images.isEmpty || scope?.revoked == true) return Future.value();
+    return showMediaDialog(
+      context,
+      (ctx) => _FlareImageGallery(
+        images: images,
+        initialIndex: initialIndex,
+        onClose: () => Navigator.of(ctx).maybePop(),
+        onDownload: onDownload,
+        onReveal: onReveal,
+        downloadStateAt: downloadStateAt,
+        authorAt: authorAt,
+        timeLabelAt: timeLabelAt,
+        retryImageAt: retryImageAt,
+      ),
+      scope: scope,
     );
   }
 
@@ -215,92 +212,254 @@ class FlareImagePreview extends StatefulWidget {
   State<FlareImagePreview> createState() => _FlareImagePreviewState();
 }
 
-class _FlareImagePreviewState extends State<FlareImagePreview> {
+class _FlareImagePreviewState extends State<FlareImagePreview>
+    with SingleTickerProviderStateMixin {
   final _transform = TransformationController();
   final _viewer = GlobalKey();
-  int _turns = 0;
+  final _pointers = <int>{};
+  late final AnimationController _motion;
 
-  void _rotate() {
-    _transform.value = Matrix4.identity();
-    setState(() {
-      _turns = (_turns + 1) % 4;
-      _dragging = false;
-      _drag = _sideways = 0;
-    });
+  @override
+  void initState() {
+    super.initState();
+    _motion = AnimationController(vsync: this)..addListener(_tick);
   }
 
-  /// How far a one-finger swipe at normal size has pulled the image down, and
-  /// how far it has moved sideways (a sideways swipe pages a gallery).
-  double _drag = 0;
-  double _sideways = 0;
+  Matrix4Tween? _zoom;
+  Offset _tap = Offset.zero;
+  Offset _pull = Offset.zero;
+  Offset _release = Offset.zero;
+  Axis? _axis;
+  int _turns = 0;
   bool _dragging = false;
 
   bool get _pages => (widget.galleryCount ?? 0) > 1;
+  bool get _atNormalSize => _transform.value.getMaxScaleOnAxis() <= 1.01;
+  bool get _canZoom => !widget.loading && widget.zoomMax > 1;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (flareReduceMotion(context) && _motion.isAnimating) _motion.value = 1;
+  }
+
+  @override
+  void didUpdateWidget(FlareImagePreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final page = widget.galleryIndex;
+    final previous = oldWidget.galleryIndex;
+    if (page == previous &&
+        widget.imageSrc == oldWidget.imageSrc &&
+        widget.show == oldWidget.show &&
+        widget.allowLocalFile == oldWidget.allowLocalFile)
+      return;
+    final dx = _pull.dx;
+    _reset();
+    // A swipe commits the new index on release. Only the remaining distance
+    // to its slot is animated. Keys and thumbnail jumps remain immediate.
+    if (page != null &&
+        previous != null &&
+        dx != 0 &&
+        (page - previous).abs() == 1 &&
+        (page - previous) * dx < 0) {
+      _pull = Offset(
+        dx + (page - previous) * MediaQuery.sizeOf(context).width,
+        0,
+      );
+      _settle();
+    }
+  }
 
   @override
   void dispose() {
+    _motion.dispose();
     _transform.dispose();
     super.dispose();
   }
 
-  bool get _atNormalSize => _transform.value.getMaxScaleOnAxis() <= 1.01;
+  void _reset() {
+    _motion.stop();
+    _zoom = null;
+    _dragging = false;
+    _axis = null;
+    _turns = 0;
+    _pull = Offset.zero;
+    _transform.value = Matrix4.identity();
+  }
 
-  bool get _canZoom => !widget.loading && widget.zoomMax > 1;
+  void _rotate() {
+    final turns = (_turns + 1) % 4;
+    setState(() {
+      _reset();
+      _turns = turns;
+    });
+  }
 
-  void _toggleZoom() {
-    final size = _viewer.currentContext?.size;
-    if (size == null) return;
+  void _tick() {
+    final zoom = _zoom;
+    if (zoom != null) {
+      _transform.value = zoom.transform(_motion.value);
+    } else {
+      setState(() => _pull = _release * (1 - _motion.value));
+    }
+  }
+
+  void _settle() {
+    if (_pull == Offset.zero) return;
+    _zoom = null;
+    _release = _pull;
+    if (flareReduceMotion(context)) {
+      setState(() => _pull = Offset.zero);
+      return;
+    }
+    _motion.value = 0;
+    _motion.animateTo(
+      1,
+      duration: FlareMotion.fast,
+      curve: FlareMotion.fastCurve,
+    );
+  }
+
+  void _toggleZoom([Offset? tap]) {
+    final box = _viewer.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    _motion.stop();
     final scale = (_atNormalSize ? 2.0 : 1.0).clamp(
       widget.zoomMin,
       widget.zoomMax,
     );
-    final offset = size.center(Offset.zero) * (1 - scale);
-    _transform.value = Matrix4.diagonal3Values(scale, scale, 1)
+    final focal = tap == null
+        ? box.size.center(Offset.zero)
+        : box.globalToLocal(tap);
+    final offset = focal * (1 - scale);
+    final target = Matrix4.diagonal3Values(scale, scale, 1)
       ..setTranslationRaw(offset.dx, offset.dy, 0);
+    if (tap == null || flareReduceMotion(context)) {
+      _transform.value = target;
+      return;
+    }
+    _zoom = Matrix4Tween(begin: _transform.value, end: target);
+    _motion.value = 0;
+    _motion.animateTo(
+      1,
+      duration: FlareMotion.normal,
+      curve: FlareMotion.normalCurve,
+    );
+  }
+
+  void _down(PointerDownEvent event) {
+    _motion.stop();
+    _pointers.add(event.pointer);
+    if (_pointers.length > 1) {
+      _dragging = false;
+      if (_pull != Offset.zero) setState(() => _pull = Offset.zero);
+    }
   }
 
   void _onStart(ScaleStartDetails details) {
-    _dragging = details.pointerCount == 1 && _atNormalSize;
-    _sideways = 0;
+    _dragging =
+        details.pointerCount == 1 && _pointers.length == 1 && _atNormalSize;
+    _axis = null;
   }
 
   void _onUpdate(ScaleUpdateDetails details) {
     if (!_dragging || details.pointerCount != 1) return;
-    _sideways += details.focalPointDelta.dx;
-    final next = (_drag + details.focalPointDelta.dy).clamp(
-      0.0,
-      double.infinity,
-    );
-    if (next != _drag) setState(() => _drag = next);
+    final delta = details.focalPointDelta;
+    if (delta == Offset.zero) return;
+    _axis ??= delta.dx.abs() > delta.dy.abs() ? Axis.horizontal : Axis.vertical;
+    if (_axis == Axis.horizontal) {
+      if (!_pages) return;
+      final width = MediaQuery.sizeOf(context).width;
+      final dx = (_pull.dx + delta.dx).clamp(
+        widget.onNext == null ? 0.0 : -width,
+        widget.onPrevious == null ? 0.0 : width,
+      );
+      setState(() => _pull = Offset(dx, 0));
+    } else {
+      final dy = (_pull.dy + delta.dy).clamp(
+        0.0,
+        MediaQuery.sizeOf(context).height,
+      );
+      setState(() => _pull = Offset(0, dy));
+    }
   }
 
   void _onEnd(ScaleEndDetails details) {
     if (!_dragging) return;
     _dragging = false;
     final velocity = details.velocity.pixelsPerSecond;
-    if (_pages &&
-        _drag < FlareSizes.touchTarget &&
-        (_sideways.abs() > FlareSizes.touchTarget * 1.5 ||
-            velocity.dx.abs() > 700) &&
-        (_sideways.abs() > _drag || velocity.dx.abs() > velocity.dy.abs())) {
-      // Sideways, not down: a swipe to the left shows the next image.
-      final page = (_sideways < 0 || velocity.dx < -700)
-          ? widget.onNext
-          : widget.onPrevious;
-      if (_drag != 0) setState(() => _drag = 0);
+    if (_axis == Axis.horizontal &&
+        _pull.dx != 0 &&
+        (_pull.dx.abs() > FlareSizes.touchTarget * 1.5 ||
+            (velocity.dx.abs() > 700 && velocity.dx * _pull.dx > 0))) {
+      final page = _pull.dx < 0 ? widget.onNext : widget.onPrevious;
       page?.call();
+    } else if (widget.onClose != null &&
+        _pull.dy > 0 &&
+        (_pull.dy > MediaQuery.sizeOf(context).height * 0.12 ||
+            velocity.dy > 700)) {
+      widget.onClose!();
       return;
     }
-    final height = MediaQuery.sizeOf(context).height;
-    final flung = details.velocity.pixelsPerSecond.dy > 700;
-    final close = widget.onClose;
-    if (close != null && (_drag > height * 0.12 || (flung && _drag > 0))) {
-      // The image leaves from where it was let go.
-      close();
-      return;
-    }
-    // Not far enough: it settles back.
-    if (_drag != 0) setState(() => _drag = 0);
+    _settle();
+  }
+
+  Widget _stage() => Listener(
+    onPointerDown: _down,
+    onPointerUp: (event) => _pointers.remove(event.pointer),
+    onPointerCancel: (event) {
+      _pointers.remove(event.pointer);
+      _dragging = false;
+      _settle();
+    },
+    child: GestureDetector(
+      onTap: _pull == Offset.zero ? widget.onClose : _settle,
+      onDoubleTapDown: _canZoom
+          ? (details) => _tap = details.globalPosition
+          : null,
+      onDoubleTap: _canZoom ? () => _toggleZoom(_tap) : null,
+      child: Transform.translate(
+        offset: _pull,
+        child: Center(
+          child: widget.loading
+              ? flareReduceMotion(context)
+                    ? const FlareIcon('image', color: Colors.white)
+                    : const CircularProgressIndicator(color: Colors.white)
+              : _zoomableImage(),
+        ),
+      ),
+    ),
+  );
+
+  // Only the adjacent thumbnail is needed during a swipe. The full original
+  // and its download controls belong exclusively to the selected index.
+  Widget _neighbor() {
+    final gallery = context.findAncestorWidgetOfExactType<_FlareImageGallery>();
+    final index = widget.galleryIndex;
+    if (gallery == null || index == null) return const SizedBox.shrink();
+    final direction = _pull.dx < 0 ? 1 : -1;
+    final adjacent = index + direction;
+    if (adjacent < 0 || adjacent >= gallery.images.length)
+      return const SizedBox.shrink();
+    final src = flarePictureSource(gallery.images[adjacent]);
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Transform.translate(
+          offset: Offset(
+            _pull.dx + direction * MediaQuery.sizeOf(context).width,
+            0,
+          ),
+          child: Center(
+            child: flareMediaImage(
+              src.src,
+              allowLocalFile: src.local,
+              fit: BoxFit.contain,
+              placeholder: const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -309,8 +468,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
     final strings = FlareStrings.of(context);
     final height = MediaQuery.sizeOf(context).height;
     // The backdrop fades as the image is pulled down.
-    final fade = height <= 0 ? 0.0 : (_drag / height).clamp(0.0, 0.6);
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final fade = height <= 0 ? 0.0 : (_pull.dy / height).clamp(0.0, 0.6);
     final close = widget.onClose;
     final previous = widget.onPrevious;
     final next = widget.onNext;
@@ -324,26 +482,8 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
               child: ClipRect(
                 child: Stack(
                   children: [
-                    Positioned.fill(
-                      child: GestureDetector(
-                        onTap: widget.onClose,
-                        onDoubleTap: _canZoom ? _toggleZoom : null,
-                        child: AnimatedContainer(
-                          duration: _dragging || reduceMotion
-                              ? Duration.zero
-                              : FlareMotion.fast,
-                          curve: FlareMotion.fastCurve,
-                          transform: Matrix4.translationValues(0, _drag, 0),
-                          child: Center(
-                            child: widget.loading
-                                ? const CircularProgressIndicator(
-                                    color: Colors.white,
-                                  )
-                                : _zoomableImage(),
-                          ),
-                        ),
-                      ),
-                    ),
+                    Positioned.fill(child: _stage()),
+                    if (_pull.dx != 0) Positioned.fill(child: _neighbor()),
                     if (_pages) ...[
                       Positioned(
                         left: FlareSizes.spacingSm,
@@ -502,7 +642,11 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
       child:
           widget.imageBuilder?.call(context, widget.imageSrc) ??
           _PreviewOriginal(
-            key: ValueKey(widget.imageSrc),
+            key: ValueKey((
+              widget.imageSrc,
+              widget.allowLocalFile,
+              widget.thumbnailOnly,
+            )),
             original: widget.thumbnailOnly ? '' : widget.imageSrc,
             local: widget.allowLocalFile,
             thumbnail: widget.thumbnailUrl,
@@ -523,10 +667,11 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
         return Stack(
           alignment: Alignment.center,
           children: [
-            CircularProgressIndicator(
-              value: widget.progressPct > 0 ? widget.progressPct / 100 : null,
-              color: Colors.white,
-            ),
+            if (widget.progressPct > 0 || !flareReduceMotion(context))
+              CircularProgressIndicator(
+                value: widget.progressPct > 0 ? widget.progressPct / 100 : null,
+                color: Colors.white,
+              ),
             _circleButton('close', strings.mediaCancelSave, widget.onCancel),
           ],
         );
@@ -568,29 +713,33 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
   Widget _progress(int pct) {
     final strings = FlareStrings.of(context);
     return Semantics(
-      label: '${strings.downloading} $pct%',
+      label: pct > 0 ? '${strings.downloading} $pct%' : strings.downloading,
       excludeSemantics: true,
       child: SizedBox.square(
         dimension: FlareSizes.touchTarget,
         child: Stack(
           alignment: Alignment.center,
           children: [
-            SizedBox(
-              width: 38,
-              height: 38,
-              child: CircularProgressIndicator(
-                value: pct > 0 ? pct / 100 : null,
-                color: Colors.white,
-                strokeWidth: 2,
+            if (pct == 0 && flareReduceMotion(context))
+              const FlareIcon('clock', color: Colors.white)
+            else
+              SizedBox(
+                width: 38,
+                height: 38,
+                child: CircularProgressIndicator(
+                  value: pct > 0 ? pct / 100 : null,
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
               ),
-            ),
-            Text(
-              '$pct',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: FlareSizes.fontSize2xs,
+            if (pct > 0)
+              Text(
+                '$pct',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: FlareSizes.fontSize2xs,
+                ),
               ),
-            ),
           ],
         ),
       ),

@@ -24,6 +24,7 @@ class VoiceCapture extends ChangeNotifier with WidgetsBindingObserver {
 
   static const _limitBytes = FlareInlineVoice.limitSeconds * 32000;
   int get duration => _bytes ~/ 32;
+  final elapsedSeconds = ValueNotifier<int>(0);
   bool get tooShort => duration < 250;
   bool get atLimit => _bytes >= _limitBytes;
   int get remaining => FlareInlineVoice.limitSeconds - duration ~/ 1000;
@@ -32,7 +33,9 @@ class VoiceCapture extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> detach() => _stopRecorder();
 
   void _refresh() {
-    if (!_disposed) notifyListeners();
+    if (_disposed) return;
+    elapsedSeconds.value = duration ~/ 1000;
+    notifyListeners();
   }
 
   @override
@@ -297,6 +300,7 @@ class VoiceCapture extends ChangeNotifier with WidgetsBindingObserver {
     _timer?.cancel();
     unawaited(_stopRecorder());
     _player.dispose();
+    elapsedSeconds.dispose();
     if (_path != null && !sending) unawaited(_delete(_path!));
     super.dispose();
   }

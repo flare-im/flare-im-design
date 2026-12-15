@@ -491,6 +491,7 @@ void main() {
     final collapsedHeight = tester.getSize(find.byType(FlareComposer)).height;
     await tester.tap(find.byKey(const ValueKey('composer-resize-action')));
     await tester.pump();
+    await tester.pump(FlareMotion.normal);
     expect(
       tester.getSize(find.byType(FlareComposer)).height,
       greaterThan(collapsedHeight),

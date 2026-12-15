@@ -3,6 +3,95 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../tokens/flare_tokens.dart';
+import '../flare_overlay.dart' show flareReduceMotion;
+
+/// Interpolate only the spare writing space. The field can always grow past
+/// that minimum in the same frame as a paste, line break or IME update.
+class ComposerDraftSpace extends StatefulWidget {
+  const ComposerDraftSpace({
+    super.key,
+    required this.target,
+    required this.compact,
+    required this.builder,
+  });
+
+  final bool? target;
+  final bool compact;
+  final Widget Function(int minLines) builder;
+
+  @override
+  State<ComposerDraftSpace> createState() => _ComposerDraftSpaceState();
+}
+
+class _ComposerDraftSpaceState extends State<ComposerDraftSpace>
+    with SingleTickerProviderStateMixin {
+  static const _lines = 6;
+  double get _end => widget.target == true && !widget.compact ? 1 : 0;
+  late final _progress = AnimationController(vsync: this, value: _end);
+
+  bool get _enabled =>
+      !flareReduceMotion(context) &&
+      TickerMode.valuesOf(context).enabled &&
+      View.of(context).viewInsets.bottom == 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_enabled) _finish();
+  }
+
+  void _finish() {
+    if (_progress.isAnimating || _progress.value != _end) {
+      _progress.value = _end;
+    }
+  }
+
+  @override
+  void didUpdateWidget(ComposerDraftSpace oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.compact != oldWidget.compact ||
+        widget.target == null ||
+        !_enabled) {
+      _finish();
+    } else if (oldWidget.target != widget.target) {
+      final opening = _end > 0;
+      final duration = opening ? FlareMotion.normal : FlareMotion.fast;
+      _progress.animateTo(
+        _end,
+        duration: duration * (_progress.value - _end).abs(),
+        curve: opening
+            ? FlareMotion.normalCurve
+            : FlareMotion.fastCurve.flipped,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final line =
+        MediaQuery.textScalerOf(context).scale(FlareSizes.fontSize2xl) *
+        FlareSizes.lineHeightNormal;
+    return AnimatedBuilder(
+      animation: _progress,
+      builder: (_, _) => ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: _progress.isAnimating
+              ? line * (1 + (_lines - 1) * _progress.value)
+              : 0,
+        ),
+        child: widget.builder(_progress.value == 1 ? _lines : 1),
+      ),
+    );
+  }
+}
+
 /// Whether a wide composer moves its keys to a row of their own below the
 /// field (P6-1). Only the text's one-line width, the width the field and the
 /// keys share, the keys' width and a line break decide it — never the layout

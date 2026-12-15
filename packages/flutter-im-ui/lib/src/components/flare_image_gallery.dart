@@ -37,10 +37,6 @@ class _FlareImageGallery extends StatefulWidget {
 class _FlareImageGalleryState extends State<_FlareImageGallery> {
   late int _index = widget.initialIndex.clamp(0, widget.images.length - 1);
 
-  /// The strip outlives the page: each image is a new preview, the strip
-  /// keeps its scroll and follows the image on screen.
-  final _strip = GlobalKey();
-
   @override
   Widget build(BuildContext context) {
     if (widget.images.isEmpty) return const SizedBox.shrink();
@@ -59,8 +55,6 @@ class _FlareImageGalleryState extends State<_FlareImageGallery> {
     final download = state?.isUnavailable == true ? null : widget.onDownload;
     final reveal = state?.isUnavailable == true ? null : widget.onReveal;
     return FlareImagePreview(
-      // A new image starts at normal size.
-      key: ValueKey(index),
       show: true,
       imageSrc: picture.src,
       thumbnailOnly: !picture.local && image.url.trim().isEmpty,
@@ -82,7 +76,6 @@ class _FlareImageGalleryState extends State<_FlareImageGallery> {
       timeLabel: widget.timeLabelAt?.call(index),
       footer: widget.images.length > 1
           ? _GalleryStrip(
-              key: _strip,
               images: widget.images,
               selected: index,
               onSelect: (i) => setState(() => _index = i),
@@ -104,7 +97,6 @@ class _FlareImageGalleryState extends State<_FlareImageGallery> {
 /// strip scrolls the one on screen to its middle.
 class _GalleryStrip extends StatefulWidget {
   const _GalleryStrip({
-    super.key,
     required this.images,
     required this.selected,
     required this.onSelect,
@@ -120,6 +112,14 @@ class _GalleryStrip extends StatefulWidget {
 
 class _GalleryStripState extends State<_GalleryStrip> {
   final _scroll = ScrollController();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (flareReduceMotion(context) && _scroll.hasClients) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _follow(false));
+    }
+  }
+
   static const _tile = FlareSizes.touchTarget;
   static const _gap = FlareSizes.spacingSm;
 
@@ -152,7 +152,7 @@ class _GalleryStripState extends State<_GalleryStrip> {
       position.minScrollExtent,
       position.maxScrollExtent,
     );
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = flareReduceMotion(context);
     if (animate && !reduceMotion) {
       _scroll.animateTo(
         target,

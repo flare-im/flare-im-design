@@ -52,6 +52,60 @@ void main() {
   setUpAll(() => FlareEmojiStickerCatalog.instance.ensureLoaded());
 
   testWidgets(
+    'a pending typed @ cannot reopen for an equal draft in another chat',
+    (tester) async {
+      final first = await _phone(tester);
+      final next = FlareComposerController();
+      addTearDown(next.dispose);
+      first.value = next.value = const TextEditingValue(
+        text: '@',
+        selection: TextSelection.collapsed(offset: 1),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            appBar: AppBar(),
+            body: Column(
+              children: [
+                const Spacer(),
+                FlareComposer(
+                  controller: next,
+                  conversationKey: 'next',
+                  mentionCandidates: _members,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(_picker, findsNothing);
+      expect(next.text, '@');
+    },
+  );
+
+  testWidgets(
+    'a short landscape panel yields to the editor, even during a switch',
+    (tester) async {
+      await _phone(tester);
+      tester.view.physicalSize = const Size(560, 320);
+      await tester.pump();
+      await tester.tap(strokeGlyph('add'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(_button);
+      await tester.pump();
+      expect(find.byType(FlareComposerActionPanel), findsNothing);
+      expect(tester.getBottomLeft(_picker).dy, 320);
+      await tester.pump(FlareMotion.fast);
+      await tester.tap(_editor);
+      await tester.pumpAndSettle();
+      expect(_picker, findsNothing);
+      expect(tester.getBottomLeft(find.byType(FlareComposer)).dy, 320);
+    },
+  );
+
+  testWidgets(
     'X016 Everyone requires an intact picker token, including beside a namesake',
     (tester) async {
       final controller = await _phone(

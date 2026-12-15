@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:extended_text_field/extended_text_field.dart';
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +11,90 @@ import 'glyph_finder.dart';
 Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
 void main() {
+  for (final grid in [false, true]) {
+    testWidgets(
+      'attachment frame keeps its slot and decodes once, grid=$grid',
+      (tester) async {
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        final provider = MemoryImage(Uint8List(1));
+        final frame = Completer<ImageInfo>();
+        imageCache.putIfAbsent(
+          provider,
+          () => OneFrameImageStreamCompleter(frame.future),
+        );
+        addTearDown(() => imageCache.evict(provider));
+        final items = [
+          FlareMediaUploadItem(
+            id: 'one',
+            name: 'photo',
+            state: FlareImageUploadState.selected,
+            statusText: 'ready',
+            image: provider,
+          ),
+          if (grid)
+            const FlareMediaUploadItem(
+              id: 'two',
+              name: 'other',
+              state: FlareImageUploadState.selected,
+              statusText: 'ready',
+            ),
+        ];
+        final send = find.byKey(const ValueKey('confirm'));
+        Future<void> show() => tester.pumpWidget(
+          _host(
+            FlareComposerMediaPreview(
+              items: items,
+              onRemove: (_) {},
+              onSend: () => fail('no automatic send'),
+              onCancel: () {},
+              sendKey: const ValueKey('confirm'),
+            ),
+          ),
+        );
+        await show();
+        final slot = tester.getRect(send);
+        final image = find.byType(Image);
+        final state = tester.state(image);
+        final pixels = await tester.runAsync(
+          () => createTestImage(width: 123, height: 72),
+        );
+        frame.complete(ImageInfo(image: pixels!));
+        await tester.pump();
+        await tester.pump();
+        expect(tester.getRect(send), slot);
+        final fade = find.descendant(
+          of: image,
+          matching: find.byType(FadeTransition),
+        );
+        double alpha() => tester.widget<FadeTransition>(fade).opacity.value;
+        final start = alpha();
+        expect(start, lessThan(1));
+        await tester.pump(FlareMotion.fast ~/ 2);
+        expect(alpha(), allOf(greaterThan(start), lessThan(1)));
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        await tester.pump();
+        expect(alpha(), 1);
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+        await show();
+        expect(alpha(), 1);
+        expect(tester.state(image), same(state));
+        expect(
+          tester
+              .widget<RawImage>(
+                find.descendant(of: image, matching: find.byType(RawImage)),
+              )
+              .image!
+              .width,
+          123,
+        );
+        expect(tester.getRect(send), slot);
+      },
+    );
+  }
+
   group('FlareComposer', () {
     testWidgets('send is disabled until there is text, then sends and clears', (
       tester,

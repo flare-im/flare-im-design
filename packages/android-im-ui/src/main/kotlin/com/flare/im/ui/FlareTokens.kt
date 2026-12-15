@@ -2083,6 +2083,12 @@ object FlareSizes {
     const val componentMenuScale: Float = 0.977f
     const val componentToolPanelScale: Float = 0.976f
     val componentToolPanelOffset: Dp = 5.dp
+    val componentTrayMinOffset: Dp = 12.dp
+    val componentTrayMaxOffset: Dp = 22.dp
+    val componentVoiceOffset: Dp = 10.dp
+    const val componentVoiceScale: Float = 0.97f
+    val componentVoiceHintOffset: Dp = 16.dp
+    val componentVoiceTipOffset: Dp = 5.dp
     val componentPushOffset: Dp = 30.dp
     val componentBackOffset: Dp = 16.dp
     val componentThreadOffset: Dp = 4.dp
@@ -2112,6 +2118,9 @@ object FlareOpacity {
     const val sendDisabled: Float = 0.38f
     const val menu: Float = 0.25f
     const val toolPanel: Float = 0.3f
+    const val tray: Float = 0.58f
+    const val voice: Float = 0.38f
+    const val voiceHint: Float = 0.12f
     const val peer: Float = 0.58f
     const val push: Float = 0.38f
     const val back: Float = 0.52f

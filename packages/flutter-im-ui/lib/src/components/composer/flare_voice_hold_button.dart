@@ -74,7 +74,7 @@ class _FlareVoiceHoldButtonState extends State<FlareVoiceHoldButton> {
       onSlide: (cancel) => setState(() => _willCancel = cancel),
       onEnd: _finish,
       onInterrupt: () => _finish(true),
-      child: Container(
+      builder: (_) => Container(
         constraints: const BoxConstraints(minHeight: 48),
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -99,7 +99,7 @@ class _FlareVoiceHoldButtonState extends State<FlareVoiceHoldButton> {
 class VoicePress extends StatefulWidget {
   const VoicePress({
     super.key,
-    required this.child,
+    required this.builder,
     required this.onStart,
     required this.onSlide,
     required this.onEnd,
@@ -108,7 +108,7 @@ class VoicePress extends StatefulWidget {
     this.touchThreshold = 80,
   });
 
-  final Widget child;
+  final Widget Function(bool down) builder;
   final ValueChanged<bool> onStart, onSlide, onEnd;
   final ValueChanged<bool>? onTap;
   final VoidCallback onInterrupt;
@@ -127,7 +127,7 @@ class VoicePressState extends State<VoicePress> with WidgetsBindingObserver {
 
   void _begin(PointerDownEvent event) {
     if (_down != null || event.buttons != kPrimaryButton) return;
-    _down = event;
+    setState(() => _down = event);
     _focus = FocusManager.instance.primaryFocus;
     FocusManager.instance.addListener(_focusChanged);
     WidgetsBinding.instance.addObserver(this);
@@ -189,6 +189,10 @@ class VoicePressState extends State<VoicePress> with WidgetsBindingObserver {
   }
 
   void reset() {
+    if (_down != null) setState(_clear);
+  }
+
+  void _clear() {
     if (_down == null) return;
     FocusManager.instance.removeListener(_focusChanged);
     _focus = null;
@@ -211,7 +215,7 @@ class VoicePressState extends State<VoicePress> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    reset();
+    _clear();
     super.dispose();
   }
 
@@ -233,7 +237,7 @@ class VoicePressState extends State<VoicePress> with WidgetsBindingObserver {
               (_) {},
             ),
       },
-      child: widget.child,
+      child: widget.builder(_down != null),
     ),
   );
 }

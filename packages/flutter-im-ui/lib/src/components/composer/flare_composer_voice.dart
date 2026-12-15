@@ -47,7 +47,7 @@ extension _FlareComposerVoice on FlareComposerState {
     _tipTimer?.cancel();
     _tip = message;
     _voicePortal.show();
-    _tipTimer = Timer(const Duration(milliseconds: 1800), _hideVoiceTip);
+    _tipTimer = Timer(_tipDuration, _hideVoiceTip);
   }
 
   void _voiceTip(bool mouse) {
@@ -60,15 +60,19 @@ extension _FlareComposerVoice on FlareComposerState {
     final enabled = !widget.disabled && widget.onVoiceSend != null;
     final label = widget.voiceLabel ?? strings.composerVoice;
     void handsFree() => _beginVoice(null);
-    final icon = _tool(
+    Widget icon(bool down) => _tool(
       _cancelVoice ? 'close' : 'mic',
       label,
       enabled ? handsFree : null,
       compact: metrics.wide,
-      active: _held != null,
-      activeColor: _cancelVoice ? FlareColors.of(context).errorText : null,
+      active: down || _held != null,
+      activeColor: _cancelVoice
+          ? FlareColors.of(context).errorText
+          : down
+          ? FlareColors.of(context).primary
+          : null,
     );
-    if (!enabled) return icon;
+    if (!enabled) return icon(false);
     // Only the press recognizer sees physical clicks. The button keeps its
     // keyboard focus and accessibility activation independent of the pointer.
     return OverlayPortal.overlayChildLayoutBuilder(
@@ -91,10 +95,10 @@ extension _FlareComposerVoice on FlareComposerState {
             if (voice != null) _release(voice, cancel);
           },
           onInterrupt: () => _held?.interrupt(),
-          child: MergeSemantics(
+          builder: (down) => MergeSemantics(
             child: Semantics(
               hint: strings.voiceHoldButtonLabel,
-              child: FlareHitSlop(minSize: _voiceTarget, child: icon),
+              child: FlareHitSlop(minSize: _voiceTarget, child: icon(down)),
             ),
           ),
         ),
@@ -207,14 +211,19 @@ extension _FlareComposerVoice on FlareComposerState {
     return widget.onVoiceSend!(path, ms);
   }
 
-  Widget _draftBar(VoiceCapture voice) => voiceDraftBar(
-    capture: voice,
-    sendBlocked: widget.sendBlocked,
-    onSend: (path, ms) => _sendVoice(voice, path, ms),
-    onKeyboard: () {
-      final active = mounted && voice == _voice;
-      _closeVoice(voice);
-      if (active) _focusInput();
-    },
+  Widget _draftBar(VoiceCapture voice) => _VoiceEntry(
+    key: ObjectKey(voice),
+    effect: _VoiceEffect.draft,
+    immediate: voice.duration == 0,
+    child: voiceDraftBar(
+      capture: voice,
+      sendBlocked: widget.sendBlocked,
+      onSend: (path, ms) => _sendVoice(voice, path, ms),
+      onKeyboard: () {
+        final active = mounted && voice == _voice;
+        _closeVoice(voice);
+        if (active) _focusInput();
+      },
+    ),
   );
 }

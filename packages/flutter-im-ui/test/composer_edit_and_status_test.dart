@@ -14,6 +14,88 @@ const _strings = FlareStrings();
 /// Editing a sent message and a conversation that takes no messages: the Vue
 /// composer's `editing` / `editPreview` / `clear-edit` and `statusHint`.
 void main() {
+  testWidgets('the strip resizes alone and swaps targets with one live tree', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final draft = TextEditingController.fromValue(
+      const TextEditingValue(
+        text: 'original draft',
+        selection: TextSelection(baseOffset: 2, extentOffset: 5),
+      ),
+    );
+    final edit = TextEditingController(text: 'editing');
+    addTearDown(draft.dispose);
+    addTearDown(edit.dispose);
+    final original = draft.value;
+    var cancels = 0;
+    Future<void> show({bool editing = false, String? reply}) =>
+        tester.pumpWidget(
+          _host(
+            FlareComposer(
+              controller: editing ? edit : draft,
+              editing: editing,
+              editPreview: 'before',
+              onClearEdit: () => cancels++,
+              replyTo: reply == null
+                  ? null
+                  : FlareReplyTarget(
+                      messageId: reply,
+                      senderName: 'Ann',
+                      summary: reply,
+                    ),
+              onCancelReply: () => fail('old target retained its action'),
+            ),
+          ),
+        );
+    double height() => tester.getSize(find.byType(FlareComposer)).height;
+    await show();
+    final compact = height();
+    final input = find.byType(ExtendedTextField);
+    final state = tester.state(input);
+    await show(reply: 'quoted');
+    expect(height(), compact);
+    await tester.pump(FlareMotion.normal ~/ 2);
+    final middle = height();
+    expect(middle, greaterThan(compact));
+    await tester.pump(FlareMotion.normal ~/ 2);
+    final full = height();
+    expect(full, greaterThan(middle));
+
+    await show(editing: true);
+    expect(height(), full);
+    expect(find.text('quoted'), findsNothing);
+    expect(find.byType(FlareComposerReplyStrip), findsOneWidget);
+    final fade = find
+        .ancestor(
+          of: find.byType(FlareComposerReplyStrip),
+          matching: find.byType(FadeTransition),
+        )
+        .first;
+    double alpha() => tester.widget<FadeTransition>(fade).opacity.value;
+    final start = alpha();
+    expect(start, lessThan(1));
+    await tester.pump(FlareMotion.fast ~/ 2);
+    expect(alpha(), allOf(greaterThan(start), lessThan(1)));
+    await tester.tap(find.bySemanticsLabel(_strings.composerCancelEdit));
+    expect(cancels, 1);
+    await show();
+    expect(find.byType(FlareComposerReplyStrip), findsNothing);
+    expect(height(), full);
+    await tester.pump(FlareMotion.fast ~/ 2);
+    expect(height(), allOf(greaterThan(compact), lessThan(full)));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pump();
+    expect(height(), compact);
+    expect(draft.value, original);
+    expect(tester.state(input), same(state));
+    await show(reply: 'again');
+    expect(height(), full);
+    tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+    await tester.pump();
+    expect(height(), full);
+  });
   test(
     'rich edit needs permission and restorable source, copy uses plain text',
     () {

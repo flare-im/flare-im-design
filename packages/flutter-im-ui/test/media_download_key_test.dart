@@ -1,5 +1,7 @@
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flare_im_design/src/components/media_source.dart';
+import 'package:flare_im_design/src/components/flare_media_controller.dart'
+    show flareMediaDownloadEntry;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/video_player.dart';
@@ -11,6 +13,11 @@ import 'package:video_player/video_player.dart';
 // time sits on the trailing edge.
 
 const _strings = FlareStrings();
+
+class _Downloads extends ValueNotifier<Map<String, FlareMediaDownloadState>> {
+  _Downloads() : super({});
+  bool get listening => hasListeners;
+}
 
 const _downloading = FlareMediaDownloadState(
   status: FlareMediaDownloadStatus.downloading,
@@ -133,6 +140,149 @@ void main() {
   });
 
   group('file card key', () {
+    testWidgets('unknown progress keeps the file action at the same position', (
+      tester,
+    ) async {
+      Widget file(bool pending) => _host(
+        Center(
+          child: FlareFileMessage(
+            name: 'A.pdf',
+            size: '1.4 MB',
+            ext: 'PDF',
+            onDownload: () {},
+            downloadState: pending
+                ? FlareMediaDownloadState(
+                    status: FlareMediaDownloadStatus.downloading,
+                    onCancel: () {},
+                  )
+                : null,
+          ),
+        ),
+      );
+      await tester.pumpWidget(file(false));
+      final start = tester.getCenter(_cardGlyph('download'));
+      await tester.pumpWidget(file(true));
+      expect(tester.getCenter(_cardGlyph('close')), start);
+      expect(find.textContaining(_strings.downloading), findsOneWidget);
+    });
+
+    test('an unrelated download does not refresh the current preview', () {
+      final states = _Downloads();
+      addTearDown(states.dispose);
+      final entry = flareMediaDownloadEntry(states, 'a');
+      var calls = 0;
+      void listen() => calls++;
+      entry.addListener(listen);
+      states.value = {'b': _downloading};
+      expect(calls, 0);
+      states.value = {'a': _downloading, 'b': _saved};
+      expect(calls, 1);
+      states.value = {'a': _downloading};
+      expect(calls, 1);
+      entry.removeListener(listen);
+      expect(states.listening, isFalse);
+    });
+
+    testWidgets(
+      'file slot replaces hit and semantics immediately, only glyph fades',
+      (tester) async {
+        final actions = <String>[];
+        Widget card(FlareMediaDownloadState? state) => _host(
+          FlareFileMessage(
+            name: 'Notes',
+            size: '1 KB',
+            downloadState: state,
+            onDownload: () => actions.add('download'),
+            onReveal: () => actions.add('reveal'),
+          ),
+        );
+        await tester.pumpWidget(card(null));
+        final before = tester.getCenter(_cardGlyph('download'));
+        final press = await tester.startGesture(before);
+        await tester.pumpWidget(card(_saved));
+        await press.up();
+        expect(actions, isEmpty);
+        expect(_cardGlyph('download'), findsNothing);
+        expect(tester.getCenter(_cardGlyph('folder')), before);
+        final fade = find.ancestor(
+          of: _cardGlyph('folder'),
+          matching: find.byType(FadeTransition),
+        );
+        double opacity() =>
+            tester.widgetList<FadeTransition>(fade).first.opacity.value;
+        expect(opacity(), lessThan(1));
+        await tester.pump(FlareMotion.fast ~/ 2);
+        expect(opacity(), inExclusiveRange(0, 1));
+        await tester.tap(_cardGlyph('folder'));
+        expect(actions, ['reveal']);
+        await tester.pump(FlareMotion.fast ~/ 2);
+        expect(opacity(), 1);
+        await tester.pumpWidget(card(_unavailable));
+        expect(_cardGlyph('folder'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'unknown progress has text, no number and no ticker when reduced',
+      (tester) async {
+        final platform = tester.binding.platformDispatcher;
+        addTearDown(platform.clearAccessibilityFeaturesTestValue);
+        const pending = FlareMediaDownloadState(
+          status: FlareMediaDownloadStatus.downloading,
+        );
+        await tester.pumpWidget(
+          _host(
+            FlareFileMessage(
+              name: 'Notes',
+              size: '1 KB',
+              downloadState: pending,
+              onDownload: () {},
+            ),
+          ),
+        );
+        expect(find.textContaining(_strings.downloading), findsOneWidget);
+        expect(find.textContaining('%'), findsNothing);
+        expect(
+          tester
+              .widget<CircularProgressIndicator>(
+                find.byType(CircularProgressIndicator),
+              )
+              .value,
+          isNull,
+        );
+        platform.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        await tester.pump();
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        await tester.pumpAndSettle();
+        expect(tester.binding.transientCallbackCount, 0);
+      },
+    );
+
+    testWidgets(
+      'a preview never invents zero percent for an unknown download',
+      (tester) async {
+        final platform = tester.binding.platformDispatcher;
+        addTearDown(platform.clearAccessibilityFeaturesTestValue);
+        platform.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        await tester.pumpWidget(
+          _host(
+            FlareImagePreview(
+              show: true,
+              imageSrc: 'photo',
+              downloading: true,
+              onDownload: () {},
+              imageBuilder: (_, _) => const SizedBox.expand(),
+            ),
+          ),
+        );
+        expect(find.text('0'), findsNothing);
+        expect(find.bySemanticsLabel(_strings.downloading), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+      },
+    );
+
     testWidgets(
       'C158 a cancellable save keeps progress and does not open the document',
       (tester) async {
@@ -360,6 +510,31 @@ void main() {
       Navigator.of(tester.element(find.byType(FlareImagePreview))).pop();
       await tester.pumpAndSettle();
       await closed;
+    });
+
+    testWidgets('a removed source vanishes even during gallery exit', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _Chat([
+          _incoming(
+            'img',
+            const FlareImageContent(url: 'https://media.example/full.jpg'),
+          ),
+        ]),
+      );
+      await tester.tap(find.byType(FlareImageMessage));
+      await tester.pumpAndSettle();
+      final image = find.byType(FlareImagePreview);
+      Navigator.of(tester.element(image)).pop();
+      await tester.pump();
+      await tester.pump(FlareMotion.fast ~/ 4);
+      expect(image, findsOneWidget);
+      await tester.pumpWidget(_Chat([]));
+      await tester.pump(FlareMotion.fast ~/ 4);
+      expect(image, findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.byType(FlareMessageList), findsOneWidget);
     });
 
     testWidgets('image preview: download, progress, folder, without closing', (

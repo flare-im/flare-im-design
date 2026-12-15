@@ -25,6 +25,68 @@ Future<void> _type(WidgetTester tester, String text) async {
 
 void main() {
   group('FlareComposer send result', () {
+    testWidgets('busy and failure replace the glyph without delaying the key', (
+      tester,
+    ) async {
+      final pending = Completer<bool>();
+      var sends = 0;
+      var cleared = 0;
+      final controller = TextEditingController(text: 'answer');
+      addTearDown(controller.dispose);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(
+        _host(
+          FlareComposer(
+            controller: controller,
+            replyTo: const FlareReplyTarget(
+              senderName: 'Ann',
+              summary: 'quoted',
+            ),
+            onCancelReply: () => cleared++,
+            onSend: (_) {
+              sends++;
+              return pending.future;
+            },
+          ),
+        ),
+      );
+      final send = find.byType(FlareComposerSendButton);
+      final key = find.descendant(of: send, matching: find.byType(IconButton));
+      final fade = find.descendant(
+        of: send,
+        matching: find.byType(FadeTransition),
+      );
+      double alpha() => tester.widget<FadeTransition>(fade).opacity.value;
+      final bounds = tester.getRect(send);
+      await tester.tap(send);
+      await tester.pump();
+      expect(tester.widget<IconButton>(key).onPressed, isNull);
+      expect(strokeGlyph('send'), findsNothing);
+      expect(alpha(), lessThan(1));
+      await tester.pump(FlareMotion.fast ~/ 2);
+      await tester.tap(send);
+      expect(sends, 1);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      await tester.pump();
+      expect(alpha(), 1);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+      await tester.pump();
+      expect(alpha(), 1);
+      pending.complete(false);
+      await tester.pump();
+      expect(tester.widget<IconButton>(key).onPressed, isNotNull);
+      expect(alpha(), lessThan(1));
+      expect(find.text('quoted'), findsOneWidget);
+      expect(cleared, 0);
+      expect(controller.text, 'answer');
+      await tester.pump(FlareMotion.fast);
+      expect(alpha(), 1);
+      expect(tester.getRect(send), bounds);
+    });
     testWidgets('a pending send shows busy, ignores repeats, clears on true', (
       tester,
     ) async {

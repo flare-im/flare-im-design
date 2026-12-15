@@ -86,6 +86,79 @@ void main() {
 
   Finder send() => strokeGlyph('send');
 
+  testWidgets('only the resize key interpolates blank lines, never IME text', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final controller = TextEditingController(text: 'draft');
+    final focus = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focus.dispose);
+    await pumpComposer(
+      tester,
+      controller: controller,
+      focus: focus,
+      width: 390,
+    );
+    final input = find.byType(ExtendedTextField);
+    final state = tester.state(input);
+    final resize = find.byKey(const ValueKey('composer-resize-action'));
+    double height() => tester.getSize(input).height;
+    final compact = height();
+    final order = tester
+        .widgetList<IconButton>(find.byType(IconButton))
+        .map((key) => key.tooltip)
+        .toList();
+    await tester.tap(resize);
+    await tester.pump();
+    expect(height(), compact);
+    await tester.pump(FlareMotion.normal ~/ 2);
+    final halfway = height();
+    expect(halfway, greaterThan(compact));
+    await tester.pump(FlareMotion.normal ~/ 2);
+    final expanded = height();
+    expect(expanded, greaterThan(halfway));
+    await tester.tap(resize);
+    await tester.pump();
+    await tester.pump(FlareMotion.fast ~/ 2);
+    final shrinking = height();
+    expect(shrinking, allOf(greaterThan(compact), lessThan(expanded)));
+    await tester.tap(resize);
+    await tester.pump();
+    expect(height(), closeTo(shrinking, .01));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pump();
+    expect(height(), expanded);
+    await tester.tap(resize);
+    await tester.pump();
+    expect(height(), compact);
+    tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+    await tester.tap(input);
+    await tester.pump();
+    const composing = TextEditingValue(
+      text: '粘贴\n中文\npin',
+      selection: TextSelection.collapsed(offset: 9),
+      composing: TextRange(start: 6, end: 9),
+    );
+    tester.testTextInput.updateEditingValue(composing);
+    await tester.pump();
+    final lines = height();
+    expect(lines, allOf(greaterThan(compact), lessThan(expanded)));
+    await tester.pump(FlareMotion.normal);
+    expect(height(), lines);
+    expect(controller.value, composing);
+    expect(focus.hasFocus, isTrue);
+    expect(tester.state(input), same(state));
+    expect(
+      tester
+          .widgetList<IconButton>(find.byType(IconButton))
+          .map((k) => k.tooltip),
+      order,
+    );
+  });
+
   testWidgets(
     'a wide composer moves its keys below by measured width and back, keeping '
     'the same field, focus, selection, composition and draft',
