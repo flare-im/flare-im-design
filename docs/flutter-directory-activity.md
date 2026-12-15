@@ -30,7 +30,7 @@ Flutter为本轮范围，Vue/SwiftUI/Compose对应卡片已核对，未自动改
 2026-10-19补充：仅圈子feed视觉组件与页面选择已窄更新原Alice App，1360×932桌面及391×932手机宽度的
 明暗真实界面、更多动作、发布及可见范围弹层已电脑检查。目录/活动业务增量不随本次发布；手机宽度不等于真机。
 原会话/业务数据、FFI、原生Runner、entitlements和原bundle完整备份保留；见
-[运行验收§8.14](../../flare-im-deploy/docs/flutter-console-full-acceptance-2026-10-18.md)。
+运行验收§8.14（`flare-im-deploy/docs/flutter-console-full-acceptance-2026-10-18.md`）。
 
 ## 圈子对齐 Vue（2026-11-18）
 
