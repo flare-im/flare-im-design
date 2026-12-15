@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+part 'message_sheet_drag.dart';
+
 const _phone = Size(402, 874);
 const _desktop = Size(1280, 800);
 
@@ -55,6 +57,7 @@ Animation<double> _progress(WidgetTester tester, Finder child) =>
     ModalRoute.of(tester.element(child))!.animation!;
 
 void main() {
+  _messageSheetDragTests();
   testWidgets(
     'a held drag stays under the finger and settles without motion on release',
     (tester) async {

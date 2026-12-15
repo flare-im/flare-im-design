@@ -5,10 +5,12 @@ import '../models/message_menu_layout.dart';
 import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_message_action_key.dart';
 import 'flare_icon.dart';
 import 'flare_bottom_sheet.dart';
 import 'flare_message_reaction_picker.dart';
 import 'flare_overlay.dart';
+import 'flare_route_scope.dart';
 
 /// One action a message's menus offer: the kit's standard actions and a host's
 /// own. Where it goes — the quick row, the list or the red section — follows
@@ -285,8 +287,10 @@ class FlareMessageActionSheet extends StatelessWidget {
   /// Shows the sheet on the kit's message sheet
   /// ([FlareSheetPresentation.message]): at the bottom on every form factor,
   /// centred and at most `messageSheetMaxWidth` wide on a wide window.
+  /// Revoking [scope] dismisses the sheet and prevents further selection.
   static Future<FlareMessageMenuSelection?> show(
     BuildContext context, {
+    FlareRouteScope? scope,
     FlareMessageActionAvailability availability =
         const FlareMessageActionAvailability(),
     FlareMessageContent? content,
@@ -298,10 +302,21 @@ class FlareMessageActionSheet extends StatelessWidget {
     String? label,
     String? emptyText,
   }) {
+    void select(BuildContext sheet, FlareMessageMenuSelection selection) {
+      // A second activation can arrive before the first pop disposes the
+      // sheet. Never pop the chat or a route that has since covered it.
+      if (!sheet.mounted ||
+          scope?.revoked == true ||
+          ModalRoute.isCurrentOf(sheet) != true)
+        return;
+      Navigator.pop(sheet, selection);
+    }
+
     // The list of actions is the whole panel, so its name is spoken but not
     // drawn.
     return FlareBottomSheet.show<FlareMessageMenuSelection>(
       context,
+      scope: scope,
       title: label ?? FlareStrings.of(context).messageActionSheetLabel,
       titleHidden: true,
       presentation: FlareSheetPresentation.message,
@@ -315,12 +330,10 @@ class FlareMessageActionSheet extends StatelessWidget {
         selectedReactions: selectedReactions,
         label: label,
         emptyText: emptyText,
-        onAction: (id) => Navigator.of(
-          sheetContext,
-        ).pop(FlareMessageMenuSelection.action(id)),
-        onReact: (reaction) => Navigator.of(
-          sheetContext,
-        ).pop(FlareMessageMenuSelection.reaction(reaction)),
+        onAction: (id) =>
+            select(sheetContext, FlareMessageMenuSelection.action(id)),
+        onReact: (reaction) =>
+            select(sheetContext, FlareMessageMenuSelection.reaction(reaction)),
       ),
     );
   }
@@ -465,13 +478,15 @@ class FlareMessageActionSheet extends StatelessWidget {
   /// touch target for both.
   Widget _quickAction(FlareMessageMenuEntry entry, FlareColors colors) {
     final enabled = entry.enabled;
+    final tap = enabled && onAction != null ? () => onAction!(entry.id) : null;
     return Semantics(
       button: true,
       enabled: enabled,
       label: entry.label,
+      onTap: tap,
       excludeSemantics: true,
-      child: InkWell(
-        onTap: enabled && onAction != null ? () => onAction!(entry.id) : null,
+      child: FlareMessageActionKey(
+        onTap: tap,
         borderRadius: BorderRadius.circular(FlareSizes.radiusXl),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -529,13 +544,15 @@ class FlareMessageActionSheet extends StatelessWidget {
         : danger
         ? colors.errorText
         : colors.textPrimary;
+    final tap = enabled && onAction != null ? () => onAction!(entry.id) : null;
     return Semantics(
       button: true,
       enabled: enabled,
       label: entry.label,
+      onTap: tap,
       excludeSemantics: true,
-      child: InkWell(
-        onTap: enabled && onAction != null ? () => onAction!(entry.id) : null,
+      child: FlareMessageActionKey(
+        onTap: tap,
         borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
         child: Stack(
           children: [

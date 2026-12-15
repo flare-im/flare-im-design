@@ -104,7 +104,7 @@ class _ActionMenuRowState extends State<_ActionMenuRow> {
           SizedBox(width: gap),
         ],
         Expanded(
-          child: _menuLabel(
+          child: FlareAnchoredMenu.label(
             context,
             Column(
               mainAxisSize: MainAxisSize.min,
@@ -137,7 +137,7 @@ class _ActionMenuRowState extends State<_ActionMenuRow> {
         ),
         if (badge != null) ...[
           const SizedBox(width: FlareSizes.spacingSm),
-          _menuLabel(
+          FlareAnchoredMenu.label(
             context,
             Text(
               badge,

@@ -353,6 +353,7 @@
   --flare-size-component-push-offset: 30px;
   --flare-size-component-back-offset: 16px;
   --flare-size-component-thread-offset: 4px;
+  --flare-size-component-sent-offset: 9px;
   --flare-size-component-inspector-offset: 22px;
   --flare-size-component-register-offset: 7px;
   --flare-size-component-login-offset: 5px;
@@ -430,6 +431,7 @@
   --flare-opacity-push: 0.38;
   --flare-opacity-back: 0.52;
   --flare-opacity-thread: 0.48;
+  --flare-opacity-sent: 0.32;
   --flare-opacity-inspector: 0.34;
   --flare-opacity-form: 0.48;
   --flare-opacity-search: 0.48;

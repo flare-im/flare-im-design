@@ -76,6 +76,88 @@ Future<TestGesture> _hover(WidgetTester tester, Finder target) async {
 void main() {
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
 
+  double alpha(WidgetTester tester, Finder target) => tester
+      .widgetList<FadeTransition>(
+        find.ancestor(of: target, matching: find.byType(FadeTransition)),
+      )
+      .fold<double>(1, (value, fade) => value * fade.opacity.value);
+
+  testWidgets(
+    'toolbar crosses the gap, reverses locally and retires hits immediately',
+    variant: desktop,
+    (tester) async {
+      final replies = <String>[];
+      await tester.pumpWidget(_host([_message('gap')], reply: replies.add));
+      final bubble = tester.getRect(_surface('gap'));
+      final mouse = await _hover(tester, _surface('gap'));
+      expect(alpha(tester, _toolbar), 0);
+      final bar = tester.getRect(_toolbar);
+      await mouse.moveTo(Offset((bubble.right + bar.left) / 2, bar.center.dy));
+      await tester.pump(FlareMotion.fast ~/ 2);
+      final middle = alpha(tester, _toolbar);
+      expect(middle, closeTo(FlareMotion.fastCurve.transform(.5), .001));
+      await mouse.moveTo(bar.center);
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(alpha(tester, _toolbar), 1);
+      final reply = find.bySemanticsLabel(
+        const FlareStrings().messageActionReply,
+      );
+      expect(reply.hitTestable(), findsOneWidget);
+      await mouse.moveTo(const Offset(1, 500));
+      await tester.pump();
+      expect(_toolbar.hitTestable(), findsNothing);
+      expect(
+        tester.semantics.simulatedAccessibilityTraversal().map((n) => n.label),
+        isNot(contains(const FlareStrings().messageActionReply)),
+      );
+      await tester.pump(FlareMotion.fast ~/ 2);
+      final closing = alpha(tester, _toolbar);
+      expect(closing, inExclusiveRange(0, 1));
+      await mouse.moveTo(bar.center);
+      await tester.pump();
+      expect(alpha(tester, _toolbar), closing);
+      await tester.pump(FlareMotion.fast);
+      expect(alpha(tester, _toolbar), 1);
+      await tester.tap(reply);
+      expect(replies, ['gap']);
+      await mouse.moveTo(const Offset(1, 500));
+      await tester.pumpAndSettle();
+      expect(_toolbar, findsNothing);
+      expect(tester.getRect(_surface('gap')), bubble);
+    },
+  );
+
+  testWidgets(
+    'reducing motion interrupts the toolbar and never restarts it',
+    variant: desktop,
+    (tester) async {
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      void motion(bool off) =>
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              FakeAccessibilityFeatures(disableAnimations: off);
+      await tester.pumpWidget(_host([_message('reduce')]));
+      final mouse = await _hover(tester, _surface('reduce'));
+      await tester.pump(FlareMotion.fast ~/ 3);
+      expect(alpha(tester, _toolbar), inExclusiveRange(0, 1));
+      motion(true);
+      await tester.pump();
+      expect(alpha(tester, _toolbar), 1);
+      motion(false);
+      await tester.pump();
+      expect(alpha(tester, _toolbar), 1);
+      await mouse.moveTo(const Offset(1, 500));
+      await tester.pump();
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(alpha(tester, _toolbar), inExclusiveRange(0, 1));
+      motion(true);
+      await tester.pump();
+      expect(_toolbar, findsNothing);
+      expect(tester.hasRunningAnimations, isFalse);
+    },
+  );
+
   for (final self in [false, true]) {
     testWidgets(
       'toolbar stays beside the ${self ? 'outgoing' : 'incoming'} bubble',
@@ -372,6 +454,98 @@ void main() {
     },
   );
 
+  for (final reduce in [false, true]) {
+    testWidgets(
+      'More, reactions and two Escapes retrace keyboard focus without a command, reduce=$reduce',
+      variant: desktop,
+      (tester) async {
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            FakeAccessibilityFeatures(disableAnimations: reduce);
+        final calls = <String>[];
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: FlareMessageList(
+                currentUserId: 'me',
+                messages: [_message('target')],
+                onReact: (_, emoji) => calls.add(emoji),
+                menu: FlareMessageMenuSource(
+                  availability: (_) => const FlareMessageActionAvailability(
+                    canReact: true,
+                    canReply: true,
+                  ),
+                  perform: (_, id) => calls.add(id),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tabToAction(tester, 'more');
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        final reactions = find.text(
+          const FlareStrings().messageActionReactions,
+        );
+        expect(reactions, findsOneWidget);
+        final original = tester.getRect(reactions);
+        await tester.sendKeyEvent(LogicalKeyboardKey.end);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        await tester.pump(FlareMotion.fast ~/ 2);
+        expect(reactions, findsNothing, reason: 'no trailing old menu');
+        await tester.pumpAndSettle();
+        expect(find.byType(FlareMessageReactionPicker), findsOneWidget);
+        expect(reactions, findsNothing);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pump();
+        await tester.pump(FlareMotion.fast ~/ 2);
+        expect(find.byType(FlareMessageReactionPicker), findsNothing);
+        await tester.pumpAndSettle();
+        expect(find.byType(FlareMessageReactionPicker), findsNothing);
+        expect(tester.getRect(reactions), original);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(reactions, findsNothing);
+        expect(calls, isEmpty);
+        expect(action('more'), findsOneWidget);
+        expect(
+          Focus.of(tester.element(action('more'))).hasPrimaryFocus,
+          isTrue,
+        );
+      },
+    );
+
+    testWidgets(
+      'keyboard reaction picker returns focus to the same toolbar key, reduce=$reduce',
+      variant: desktop,
+      (tester) async {
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            FakeAccessibilityFeatures(disableAnimations: reduce);
+        await tester.pumpWidget(_host([_message('keyboard')]));
+        await tabToAction(tester, 'smile');
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.byType(FlareMessageReactionPicker), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.byType(FlareMessageReactionPicker), findsNothing);
+        expect(action('smile'), findsOneWidget);
+        expect(
+          Focus.of(tester.element(action('smile'))).hasPrimaryFocus,
+          isTrue,
+        );
+      },
+    );
+  }
+
   testWidgets(
     'keyboard activation opens react choices and selects a quick reaction',
     variant: desktop,
@@ -397,6 +571,117 @@ void main() {
     matching: find.byWidgetPredicate(
       (w) => w is FlareIconButton && w.icon == icon,
     ),
+  );
+
+  testWidgets(
+    'losing the reaction permission revokes the open toolbar picker',
+    variant: desktop,
+    (tester) async {
+      final reactions = <String>[];
+      Widget host({required bool enabled}) => _host(
+        [_message('safe')],
+        canReact: enabled,
+        react: (_, emoji) => reactions.add(emoji),
+      );
+      await tester.pumpWidget(host(enabled: true));
+      await _hover(tester, _surface('safe'));
+      await tester.tap(key('smile'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FlareMessageReactionPicker), findsOneWidget);
+      await tester.pumpWidget(host(enabled: false));
+      await tester.pump();
+      expect(find.byType(FlareMessageReactionPicker), findsNothing);
+      expect(reactions, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'one selection mark changes locally, bulk and coalesced changes stay still',
+    variant: desktop,
+    (tester) async {
+      final rows = [
+        for (final id in ['a', 'b', 'c', 'd']) _message(id),
+      ];
+      Widget host(Set<String> ids, {bool selecting = true}) => MaterialApp(
+        home: Scaffold(
+          body: FlareMessageList(
+            currentUserId: 'me',
+            messages: rows,
+            multiSelectMode: selecting,
+            selectedIds: ids,
+          ),
+        ),
+      );
+      double mark(String id) {
+        final glyph = find.descendant(
+          of: _row(id),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is Icon &&
+                (w.icon == Icons.check_circle_rounded ||
+                    w.icon == Icons.radio_button_unchecked),
+          ),
+        );
+        expect(glyph, findsOneWidget);
+        return alpha(tester, glyph);
+      }
+
+      void steady() {
+        for (final row in rows) {
+          expect(mark(row.id), 1, reason: 'unexpected fade on ${row.id}');
+        }
+      }
+
+      await tester.pumpWidget(host({}, selecting: false));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(host({'a'}));
+      steady();
+      await tester.pumpWidget(host({'a', 'b'}));
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(mark('a'), 1);
+      expect(mark('b'), inExclusiveRange(0, 1));
+      await tester.pumpWidget(host({'a', 'b', 'c', 'd'}));
+      steady();
+      await tester.pumpWidget(host({}));
+      steady();
+      await tester.pumpWidget(host({'b'}));
+      await tester.pump(FlareMotion.fast);
+      await tester.pumpWidget(host({'d'}));
+      steady();
+      await tester.pumpWidget(host({'a', 'b'}));
+      steady();
+    },
+  );
+
+  testWidgets(
+    'toggling one message fades just its mark and changes selection immediately',
+    variant: desktop,
+    (tester) async {
+      Widget host(bool selected) => MaterialApp(
+        home: Scaffold(
+          body: FlareMessageBubble(
+            message: _message('check'),
+            currentUserId: 'me',
+            multiSelectMode: true,
+            selected: selected,
+          ),
+        ),
+      );
+      await tester.pumpWidget(host(false));
+      final before = tester.getRect(_surface('check'));
+      await tester.pumpWidget(host(true));
+      final check = find.byIcon(Icons.check_circle_rounded);
+      expect(check, findsOneWidget);
+      expect(alpha(tester, _surface('check')), 1);
+      expect(alpha(tester, check), lessThan(1));
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(alpha(tester, check), inExclusiveRange(0, 1));
+      expect(tester.getRect(_surface('check')), before);
+      await tester.pumpWidget(host(false));
+      expect(check, findsNothing);
+      await tester.pump(FlareMotion.fast);
+      expect(alpha(tester, find.byIcon(Icons.radio_button_unchecked)), 1);
+    },
   );
 
   testWidgets(

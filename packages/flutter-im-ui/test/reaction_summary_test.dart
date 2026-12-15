@@ -4,6 +4,123 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('first and last reactions and removal preserve the reader', (
+    tester,
+  ) async {
+    final controller = FlareMessageListController();
+    addTearDown(controller.dispose);
+    Future<void> render({int? reacting, int? removed}) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            height: 400,
+            child: FlareMessageList(
+              controller: controller,
+              currentUserId: 'me',
+              messages: [
+                for (var i = 0; i < 40; i++)
+                  if (i != removed)
+                    FlareMessageData(
+                      id: 'm$i',
+                      senderId: 'peer',
+                      senderName: 'Peer',
+                      content: FlareTextContent('row $i'),
+                      timeLabel: '14:32',
+                      reactions: [
+                        if (i == reacting)
+                          const FlareReactionGroup(emoji: 'OK', count: 1),
+                      ],
+                    ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await render();
+    await tester.pumpAndSettle();
+    controller.scroll.jumpTo(500);
+    await tester.pumpAndSettle();
+    final anchor = controller.readingAnchor!;
+    final index = int.parse(anchor.id.substring(1));
+    final row = find.byKey(ValueKey(anchor.id));
+    for (final reacting in <int?>[index, null]) {
+      await render(reacting: reacting);
+      expect(tester.getTopLeft(row).dy, closeTo(anchor.offset, 0.5));
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(tester.getTopLeft(row).dy, closeTo(anchor.offset, 0.5));
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(tester.getTopLeft(row).dy, closeTo(anchor.offset, 0.5));
+    }
+    final next = find.byKey(ValueKey('m${index + 1}'));
+    final before = tester.getTopLeft(next);
+    await render(removed: index);
+    expect(row, findsNothing);
+    expect(tester.getTopLeft(next).dy, closeTo(before.dy, 0.5));
+  });
+
+  testWidgets('one changed reaction fades without replacing the body or '
+      'delaying counts and selection', (tester) async {
+    final toggles = <String>[];
+    Future<void> show(List<FlareReactionGroup> reactions) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlareMessageBubble(
+            message: FlareMessageData(
+              id: 'one',
+              senderId: 'alice',
+              senderName: 'Alice',
+              content: const FlareTextContent('stable body'),
+              timeLabel: '11:58',
+              reactions: reactions,
+            ),
+            currentUserId: 'me',
+            onReact: (_, value) => toggles.add(value),
+          ),
+        ),
+      ),
+    );
+    final changing = find.descendant(
+      of: find.byType(FlareReactionSummary),
+      matching: find.byWidgetPredicate(
+        (w) => w is FadeTransition && w.opacity.value < 1,
+      ),
+    );
+    const a = FlareReactionGroup(emoji: 'A', count: 1);
+    const b = FlareReactionGroup(emoji: 'B', count: 1);
+    await show([]);
+    final body = tester.element(find.text('stable body'));
+    final before = tester.getRect(find.byType(FlareMessageBubble));
+    await show([a]);
+    final withFooter = tester.getRect(find.byType(FlareMessageBubble));
+    expect(changing, findsOneWidget);
+    expect(tester.element(find.text('stable body')), same(body));
+    await tester.tap(find.text('A 1'));
+    expect(toggles, ['A']);
+    await tester.pump(FlareMotion.fast ~/ 2);
+    expect(tester.getRect(find.byType(FlareMessageBubble)), withFooter);
+    await tester.pump(FlareMotion.fast ~/ 2);
+    await show([const FlareReactionGroup(emoji: 'A', count: 2)]);
+    expect(find.text('A 2'), findsOneWidget);
+    expect(changing, findsNothing);
+    await show([
+      const FlareReactionGroup(emoji: 'A', count: 2, reactedBySelf: true),
+    ]);
+    expect(changing, findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('A 2')),
+      isSemantics(isSelected: true),
+    );
+    await show([a]);
+    expect(changing, findsOneWidget);
+    await show([]);
+    expect(changing, findsNothing);
+    expect(tester.element(find.text('stable body')), same(body));
+    expect(tester.getRect(find.byType(FlareMessageBubble)), before);
+    await show([a, b]);
+    expect(changing, findsNothing, reason: 'multiple inserts are static');
+  });
+
   testWidgets('narrow touch footer wraps without overlapping targets', (
     tester,
   ) async {

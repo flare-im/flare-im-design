@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 
 import 'dart:async';
@@ -27,16 +28,24 @@ import 'flare_icon.dart';
 import 'flare_locate_highlight_scope.dart';
 import 'flare_media_controller.dart';
 import 'flare_message_bubble.dart';
+import 'flare_message_motion_scope.dart';
+import 'flare_message_status.dart';
+import 'flare_overlay.dart' show flareReduceMotion;
 import 'flare_message_content_view.dart';
 import 'flare_action_menu.dart';
 import 'flare_message_action_sheet.dart';
 import 'flare_message_menu.dart';
 import 'flare_message_reaction_picker.dart';
+import 'flare_route_scope.dart';
 import 'flare_scroll_to_latest.dart';
 import 'flare_unread_divider.dart';
 
+part 'flare_message_list_controller.dart';
+part 'flare_message_list_view.dart';
 part 'flare_message_list_scroll.dart';
+part 'flare_message_list_entry.dart';
 part 'flare_message_list_rows.dart';
+part 'flare_message_list_menu.dart';
 
 /// The virtualised message thread — grouping, load-older, multi-select, media
 /// state. Spec: Message/MessageList (`FlareMessageList`).
@@ -89,6 +98,7 @@ class FlareMessageList extends StatefulWidget {
   const FlareMessageList({
     super.key,
     required this.messages,
+    this.entry,
     required this.currentUserId,
     this.conversationKind = FlareConversationKind.single,
     this.multiSelectMode = false,
@@ -144,6 +154,10 @@ class FlareMessageList extends StatefulWidget {
   });
 
   final List<FlareMessageData> messages;
+
+  /// A single, locally created append in this update. The occurrence belongs
+  /// to the send, never to a row key or an acknowledgement.
+  final ({String rowId, Object occurrence})? entry;
   final String currentUserId;
   final FlareConversationKind conversationKind;
   final bool multiSelectMode;
@@ -249,7 +263,8 @@ class FlareMessageList extends StatefulWidget {
   onMediaDownload;
 
   /// Refresh a failed original using the host's current message access.
-  final Future<FlareImageContent?> Function(FlareImageGalleryItem)? onRetryImage;
+  final Future<FlareImageContent?> Function(FlareImageGalleryItem)?
+  onRetryImage;
 
   /// The folder key that replaces the download key once [mediaDownloadStates]
   /// says a message's media is saved on this device (`done`): the host shows
@@ -345,69 +360,12 @@ class FlareMessageList extends StatefulWidget {
   State<FlareMessageList> createState() => _FlareMessageListState();
 }
 
-/// The host's handle on one [FlareMessageList]: its scroll position
-/// ([scroll]) and [scrollToMessage].
-///
-/// Pass one to [FlareMessageList.controller] and [dispose] it with the state
-/// that made it; a list without one makes its own.
-///
-/// The list shows a quoted message that is loaded by itself and only reports a
-/// quote it cannot reach ([FlareMessageList.onLocateMessage]).
-/// [scrollToMessage] is the way back from that report: the host reads the
-/// history holding the message and asks the list to show it, so the reader
-/// taps the quote once.
-class FlareMessageListController {
-  /// The list's scroll position, for a host that reads or drives it. Made and
-  /// released here; the list never takes another.
-  final ScrollController scroll = ScrollController();
-
-  /// Row index by every id the rows of the list's last build answer to, so
-  /// [scrollToMessage] answers for the rows that are loaded now.
-  Map<String, int> _rows = const {};
-
-  /// The list being driven, while one is mounted.
-  _FlareMessageListState? _list;
-
-  /// Brings the message [id] into the middle of the list, the way tapping a
-  /// quote of a loaded message does: no animation under reduced motion, and
-  /// the list stops following the newest message. A row answers both to its
-  /// own [FlareMessageData.id] and to the core id it was drawn from
-  /// ([FlareMessageData.serverId]), so the id a quote reported
-  /// ([FlareMessageList.onLocateMessage]) goes back in unchanged.
-  ///
-  /// Returns whether the list holds that row. False — and nothing moves —
-  /// when the message is not in the loaded window, so a host that has just
-  /// read older history can tell "shown" from "not in this conversation";
-  /// false too while no list is mounted, before the first build and after the
-  /// list is gone.
-  bool scrollToMessage(String id) {
-    final list = _list;
-    final index = _rows[id];
-    if (list == null || index == null || !list._canLocate(id)) return false;
-    unawaited(list._scrollToRow(index));
-    return true;
-  }
-
-  /// The rows of [list]'s latest build, by every id they answer to.
-  void _attach(_FlareMessageListState list, Map<String, int> rows) {
-    _list = list;
-    _rows = rows;
-  }
-
-  /// [list] is gone (disposed, or handed another controller): answer false
-  /// again rather than scroll a list that is not there.
-  void _detach(_FlareMessageListState list) {
-    if (!identical(_list, list)) return;
-    _list = null;
-    _rows = const {};
-  }
-
-  /// Releases [scroll]. Call it from the host state's `dispose`.
-  void dispose() => scroll.dispose();
-}
-
 class _FlareMessageListState extends State<FlareMessageList>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  Object? _spent;
+  FlareMessageEntry? _entry;
+  bool _bulk = false;
+
   /// The row a jump landed on wears a mark for one window
   /// (`spec/locate-highlight-vectors.json`). The list owns the clock; the
   /// marked row reads it. One row at a time — restarting the clock moves the
@@ -608,8 +566,17 @@ class _FlareMessageListState extends State<FlareMessageList>
   @override
   void initState() {
     super.initState();
+    _spent = widget.entry?.occurrence;
+    WidgetsBinding.instance.addObserver(this);
     _detachedSinceRows = widget.hasNewer;
     _awaitingInitialLatest = _initialSyncPending;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) return;
+    _cancelMenu();
+    _finishEntry();
   }
 
   @override
@@ -620,6 +587,8 @@ class _FlareMessageListState extends State<FlareMessageList>
     final onScreen = TickerMode.valuesOf(context).enabled;
     if (_onScreen && !onScreen) unawaited(_media.stopVoice());
     _onScreen = onScreen;
+    if (flareReduceMotion(context) || !onScreen) _finishEntry();
+    if (!onScreen) _cancelMenu();
   }
 
   @override
@@ -637,7 +606,7 @@ class _FlareMessageListState extends State<FlareMessageList>
         _ownMedia = null;
       }
     }
-    final surviving = widget.messages.map((m) => m.id).toSet();
+    final surviving = _updateMotion(oldWidget);
     if (widget.hasNewer) _detachedSinceRows = true;
     if (oldWidget.conversationId != widget.conversationId) {
       // Another conversation: the voice message playing belonged to the last.
@@ -687,8 +656,7 @@ class _FlareMessageListState extends State<FlareMessageList>
     if (!widget.hasNewer) _jumpRequested = false;
     _rowKeys.removeWhere((id, _) => !surviving.contains(id));
     _publishDownloadStates();
-    _openPendingSheet();
-    _refreshPointerMenu();
+    _refreshMenu(oldWidget);
     if (oldWidget.loadingOlder && !widget.loadingOlder ||
         oldWidget.messages.firstOrNull?.id != widget.messages.firstOrNull?.id ||
         oldWidget.olderError != widget.olderError)
@@ -704,63 +672,17 @@ class _FlareMessageListState extends State<FlareMessageList>
   final Set<String> _prefetchQueue = {};
   bool _prefetchScheduled = false;
 
-  /// A long press that found no snapshot: the sheet opens when the host's
-  /// snapshot for this row arrives, if it does soon — for the album picture
-  /// the press was on, if any.
-  ({String id, DateTime at, int? picture})? _pendingSheet;
-
-  /// The album picture a press is on while it lasts (see
-  /// [FlareMediaScope.pressPicture]): the menu that press opens saves or
-  /// locates that picture only.
-  ({String id, int index})? _pressedPicture;
-  static const _pendingSheetWindow = Duration(seconds: 5);
-
-  /// The items of the open pointer menu, and the message it is open for: the
-  /// host's snapshot can arrive or change while the menu is open, and the menu
-  /// follows it in place (see [_refreshPointerMenu]).
+  _MessageMenuTarget? _menuTarget;
   final ValueNotifier<List<FlareActionItem>> _pointerItems = ValueNotifier(
     const [],
   );
-  FlareMessageData? _pointerMessage;
-
-  /// The album picture the open pointer menu acts on, if any.
-  int? _pointerPicture;
-
-  /// Whether the open pointer menu has asked the host for its message's
-  /// snapshot since it last showed entries: it asks once each time it is left
-  /// without one, and not again on every rebuild that still finds none.
-  bool _pointerAsked = false;
-
-  /// Opens the sheet a long press asked for once its snapshot is there.
-  void _openPendingSheet() {
-    final pending = _pendingSheet;
-    final menu = widget.menu;
-    if (pending == null || menu == null) return;
-    if (DateTime.now().difference(pending.at) > _pendingSheetWindow) {
-      _pendingSheet = null;
-      return;
-    }
-    final message = widget.messages
-        .where((m) => m.id == pending.id)
-        .firstOrNull;
-    if (message == null) {
-      _pendingSheet = null;
-      return;
-    }
-    final availability = menu.availability(message);
-    if (availability == null) return;
-    _pendingSheet = null;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        unawaited(
-          _showMenuSheet(menu, message, availability, picture: pending.picture),
-        );
-      }
-    });
-  }
+  ({int pointer, Offset position})? _menuPress;
+  ({String id, int index})? _pressedPicture;
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _finishEntry();
     _locateClock.dispose();
     _handle._detach(this);
     _ownedHandle.dispose();
@@ -770,6 +692,7 @@ class _FlareMessageListState extends State<FlareMessageList>
     if (hostMedia != null) unawaited(hostMedia.stopVoice());
     _ownMedia?.dispose();
     _downloadStates.dispose();
+    _cancelMenu();
     _pointerItems.dispose();
     super.dispose();
   }
@@ -801,111 +724,7 @@ class _FlareMessageListState extends State<FlareMessageList>
   }
 
   @override
-  Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
-    _indexTimeline();
-    // The rows a host handle answers for are this build's rows.
-    _handle._attach(this, _locatable);
-    _measureBottomAfterFrame();
-    final newBelow = _newBelow;
-    final latest = flareMessageListLatestEntry(
-      hasNewer: widget.hasNewer,
-      handled: widget.onJumpToLatest != null,
-      belowCount: newBelow,
-    );
-    return FlareLocateHighlightScope(
-      messageId: _locatedId,
-      elapsedMs: _locateElapsed,
-      reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
-      child: FlareMediaScope(
-        controller: _media,
-        downloadStates: _downloadStates,
-        pressPicture: (id, index) =>
-            _pressedPicture = index == null ? null : (id: id, index: index),
-        child: FlareImageGalleryScope(
-          items: _gallery(),
-          retryImage: widget.onRetryImage,
-          download: widget.onMediaDownload == null
-              ? null
-              : _downloadGalleryPicture,
-          reveal: widget.onMediaReveal == null ? null : _revealGalleryPicture,
-          downloadStateOf: _galleryPictureState,
-          // The chat canvas the four kits share (`message.canvas`, Vue
-          // `--flare-component-chat-window-bg`): the white incoming bubble is
-          // drawn by its fill against this grey.
-          child: ColoredBox(
-            color: colors.messageCanvas,
-            child: widget.messages.isEmpty
-                ? Center(child: _emptyWindow())
-                : Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth:
-                                  FlareSizes.messageTimelineContentMaxWidth,
-                            ),
-                            child: NotificationListener<Notification>(
-                              onNotification: (n) {
-                                // Content that grew or shrank without a
-                                // scroll moves the end of the timeline.
-                                if (n is ScrollMetricsNotification) {
-                                  if (n.depth == 0) {
-                                    _measureBottom(n.metrics);
-                                    _fill(n.metrics);
-                                  }
-                                  return false;
-                                }
-                                if (n is! ScrollNotification || n.depth != 0)
-                                  return false;
-                                // The reader's own drag: the place is
-                                // theirs again, not the located row's.
-                                if (n is ScrollStartNotification &&
-                                    n.dragDetails != null) {
-                                  _locatedHoldId = null;
-                                  _pagingHeld = false;
-                                }
-                                // The reader scrolling the list (a drag or
-                                // a wheel) ends a hold on the answer.
-                                if (n is UserScrollNotification &&
-                                    n.direction != ScrollDirection.idle) {
-                                  _pagingHeld = false;
-                                  _tellBottom(_bottom.readerMoved());
-                                }
-                                if (n is ScrollUpdateNotification) {
-                                  if (n.dragDetails != null)
-                                    _askForPages(n.metrics);
-                                  _syncFollow(n.metrics);
-                                  _measureBottom(n.metrics);
-                                } else if (n is ScrollEndNotification) {
-                                  _syncFollow(n.metrics);
-                                  _measureBottom(n.metrics);
-                                }
-                                return false;
-                              },
-                              child: _timelineScrollView(colors),
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (latest.shown)
-                        PositionedDirectional(
-                          end: FlareSizes.spacingMd,
-                          bottom: FlareSizes.spacingMd,
-                          child: FlareScrollToLatest(
-                            count: latest.count,
-                            onTap: () => _onLatestKey(latest.action),
-                          ),
-                        ),
-                    ],
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _buildView(context);
 
   List<FlareImageGalleryItem>? _galleryItems;
   List<FlareMessageData>? _galleryMessages;

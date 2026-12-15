@@ -678,7 +678,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 | 交互 | 时长 / 曲线 | reduced-motion |
 |---|---|---|
 | 页面压栈 | 平台原生（iOS push、Android 共享轴、Web 200 ms `transitions.normal` 右入） | 淡入 |
-| 面板出现 | `transitions.slow` 260 ms 自下而上；遮罩淡入 | 淡入 |
+| 面板出现 | `transitions.slow` 260 ms 自下而上，消息操作面板保持实色，遮罩按 `transitions.fast` 150 ms 淡入 | 面板和遮罩直接到终态，保留拖动控制 |
 | 按钮按下 | 缩放 0.98 + 底色加深，`transitions.fast` | 只变色 |
 | 结果图标 | 出现时缩放 0.6→1，`transitions.spring` | 无 |
 | 开红包 | 開键翻转 0.8 s 循环 | 转圈 |

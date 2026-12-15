@@ -2446,6 +2446,7 @@ abstract final class FlareSizes {
   static const double componentPushOffset = 30.0;
   static const double componentBackOffset = 16.0;
   static const double componentThreadOffset = 4.0;
+  static const double componentSentOffset = 9.0;
   static const double componentInspectorOffset = 22.0;
   static const double componentRegisterOffset = 7.0;
   static const double componentLoginOffset = 5.0;
@@ -2739,6 +2740,7 @@ abstract final class FlareOpacity {
   static const double push = 0.38;
   static const double back = 0.52;
   static const double thread = 0.48;
+  static const double sent = 0.32;
   static const double inspector = 0.34;
   static const double form = 0.48;
   static const double search = 0.48;

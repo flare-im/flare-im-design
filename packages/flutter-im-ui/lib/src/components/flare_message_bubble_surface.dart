@@ -55,25 +55,41 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
     // a failed message shows no mark.
     final receipt = _self && !_failedBadge;
     final onBubble = layout.tone == FlareMessageMetaTone.onOutgoing;
-    // Read in the row's label; its keys are the row's custom actions.
+    final edited =
+        message.edited ||
+        message.lifecycle?.mutation == FlareMessageMutationState.edited;
+    final meta = FlareMessageMeta(
+      timestamp: message.timeLabel,
+      edited: edited,
+      status: receipt ? message.status : null,
+      lifecycle: receipt ? message.lifecycle : null,
+      ephemeral:
+          message.lifecycle?.ephemeral ?? FlareMessageEphemeralState.none,
+      placement: layout.placement,
+      wrap: wrap,
+      group: _group,
+      readSummary: receipt && _group ? message.readSummary : null,
+      tint: onBubble ? colors.messageOutgoingForeground : null,
+      onReadReceiptOpen: b.onReadReceiptOpen == null || b.multiSelectMode
+          ? null
+          : () => b.onReadReceiptOpen!(message),
+    );
+    // The retry control replaces the mark but must not move the time.
+    if (!_failedBadge) return ExcludeSemantics(child: meta);
+    final side = !_group
+        ? FlareMessageStatus.compactSize
+        : wrap
+        ? FlareSizes.touchTarget
+        : FlareSizes.componentReadReceiptRingSize;
     return ExcludeSemantics(
-      child: FlareMessageMeta(
-        timestamp: message.timeLabel,
-        edited:
-            message.edited ||
-            message.lifecycle?.mutation == FlareMessageMutationState.edited,
-        status: receipt ? message.status : null,
-        lifecycle: receipt ? message.lifecycle : null,
-        ephemeral:
-            message.lifecycle?.ephemeral ?? FlareMessageEphemeralState.none,
-        placement: layout.placement,
-        wrap: wrap,
-        group: _group,
-        readSummary: receipt && _group ? message.readSummary : null,
-        tint: onBubble ? colors.messageOutgoingForeground : null,
-        onReadReceiptOpen: b.onReadReceiptOpen == null || b.multiSelectMode
-            ? null
-            : () => b.onReadReceiptOpen!(message),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: meta),
+          if (edited || message.timeLabel.isNotEmpty)
+            const SizedBox(width: FlareSizes.spacingXs),
+          SizedBox.square(dimension: side),
+        ],
       ),
     );
   }
@@ -83,17 +99,11 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
   /// row's own padding below it, and a square must not reach into the next
   /// message.
   double _belowKeyRoom(FlareMessageMetaLayout layout) {
-    final ring =
-        layout.placement == FlareMessageMetaPlacement.below &&
-        b.onReadReceiptOpen != null &&
-        flareMessageReceiptPresentation(
-              self: _self,
-              status: _status,
-              group: _group,
-              readSummary: message.readSummary,
-            ).ring !=
-            null;
-    if (b.multiSelectMode || !ring) return 0;
+    if (layout.placement != FlareMessageMetaPlacement.below ||
+        !_self ||
+        !_group ||
+        b.onReadReceiptOpen == null)
+      return 0;
     return math.max(
       0,
       (FlareSizes.touchTarget - FlareSizes.componentReadReceiptRingSize) / 2 -
@@ -150,7 +160,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
     final voice =
         surface == FlareMessageSurface.bubble && key.contentType == 'audio';
     final hasMeta = _hasMeta && !_hasReactions;
-    final body = _content(surface);
+    final body = FlareMessageMotionScope.body(context, _content(surface));
 
     /// [frame] with the meta row under it at the trailing edge, the side
     /// controls beside the frame.

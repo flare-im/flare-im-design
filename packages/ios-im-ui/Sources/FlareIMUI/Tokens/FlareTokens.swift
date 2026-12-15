@@ -2599,6 +2599,7 @@ public enum FlareSizes {
     public static let componentPushOffset: CGFloat = 30.0
     public static let componentBackOffset: CGFloat = 16.0
     public static let componentThreadOffset: CGFloat = 4.0
+    public static let componentSentOffset: CGFloat = 9.0
     public static let componentInspectorOffset: CGFloat = 22.0
     public static let componentRegisterOffset: CGFloat = 7.0
     public static let componentLoginOffset: CGFloat = 5.0
@@ -2628,6 +2629,7 @@ public enum FlareOpacity {
     public static let push: Double = 0.38
     public static let back: Double = 0.52
     public static let thread: Double = 0.48
+    public static let sent: Double = 0.32
     public static let inspector: Double = 0.34
     public static let form: Double = 0.48
     public static let search: Double = 0.48

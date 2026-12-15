@@ -283,7 +283,7 @@ class FlareActionMenu extends StatefulWidget {
         ),
       );
     }
-    return _presentPanel<String>(
+    return FlareAnchoredMenu.show<String>(
       context,
       menu: true,
       anchor: anchor,
@@ -316,40 +316,13 @@ class FlareActionMenu extends StatefulWidget {
     required WidgetBuilder builder,
     Rect? anchor,
     Size? size,
-  }) => _presentPanel<T>(
+  }) => FlareAnchoredMenu.show<T>(
     context,
     menu: false,
     builder: builder,
     anchor: anchor,
     size: size,
   );
-
-  static Future<T?> _presentPanel<T>(
-    BuildContext context, {
-    required WidgetBuilder builder,
-    required bool menu,
-    Rect? anchor,
-    Size? size,
-  }) {
-    final navigator = Navigator.of(context);
-    final themes = InheritedTheme.capture(from: context, to: navigator.context);
-    final themed = _themeOf(context);
-    return navigator.push<T>(
-      _ActionMenuRoute<T>(
-        menu: menu,
-        anchor: _overlayRect(navigator, anchor ?? _globalRect(context)),
-        barrierLabel: FlareStrings.of(context).close,
-        reduceMotion: flareReduceMotion(context),
-        builder: (routeContext) => themes.wrap(
-          themed(
-            size == null
-                ? builder(routeContext)
-                : _FramedPanel(size: size, child: builder(routeContext)),
-          ),
-        ),
-      ),
-    );
-  }
 
   /// Routes are built under the navigator, above any FlareTheme the trigger
   /// sits in: this carries it over so a menu keeps the trigger's brand and
@@ -609,7 +582,7 @@ class _ActionMenuPanelState extends State<_ActionMenuPanel> {
     if (widget.onClose case final close?) {
       close(item.id);
     } else {
-      Navigator.of(context).pop(item.id);
+      FlareAnchoredMenu.close(context, item.id, replacing: item.submenu);
     }
   }
 

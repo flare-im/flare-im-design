@@ -79,6 +79,216 @@ void main() {
   });
 
   group('FlareMessageBubble', () {
+    final changing = find.byWidgetPredicate(
+      (w) => w is FadeTransition && w.opacity.value < 1,
+    );
+    testWidgets('status changes fade only the latest mark and stop instantly', (
+      tester,
+    ) async {
+      Future<void> show(
+        FlareMessageDeliveryStatus status, {
+        bool reduce = false,
+      }) => tester.pumpWidget(
+        _host(
+          MediaQuery(
+            data: MediaQueryData(disableAnimations: reduce),
+            child: FlareMessageStatus(status: status),
+          ),
+        ),
+      );
+      final mark = find.descendant(
+        of: find.byType(FlareMessageStatus),
+        matching: changing,
+      );
+      await show(FlareMessageDeliveryStatus.pending);
+      expect(mark, findsNothing);
+      await show(FlareMessageDeliveryStatus.sending);
+      final first = tester.widget<FadeTransition>(mark).opacity.value;
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(
+        tester.widget<FadeTransition>(mark).opacity.value,
+        greaterThan(first),
+      );
+      await show(FlareMessageDeliveryStatus.sent);
+      expect(mark, findsOneWidget);
+      await show(FlareMessageDeliveryStatus.read);
+      expect(find.byKey(FlareMessageStatus.doubleCheckKey), findsOneWidget);
+      expect(mark, findsOneWidget);
+      await show(FlareMessageDeliveryStatus.read, reduce: true);
+      expect(mark, findsNothing);
+      await show(FlareMessageDeliveryStatus.read);
+      expect(mark, findsNothing);
+      await tester.pump(FlareMotion.fast);
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+
+    testWidgets('failed and retrying keep the text and timestamp in place', (
+      tester,
+    ) async {
+      var retries = 0;
+      Future<void> show(FlareMessageDeliveryStatus status) => tester.pumpWidget(
+        _host(
+          SizedBox(
+            width: 300,
+            child: FlareMessageBubble(
+              message: _msg(
+                'm',
+                'me',
+                FlareTextContent('abcdefghij ' * 8),
+                status: status,
+              ),
+              currentUserId: 'me',
+              onResend: (_) => retries++,
+            ),
+          ),
+        ),
+      );
+      final body = find.byKey(FlareMessageBubble.bubbleSurfaceKey);
+      await show(FlareMessageDeliveryStatus.sending);
+      final frame = tester.getRect(body);
+      final time = tester.getRect(find.text('14:32'));
+      await show(FlareMessageDeliveryStatus.failed);
+      expect(tester.getRect(body), frame);
+      expect(tester.getRect(find.text('14:32')), time);
+      final retry = tester.getCenter(find.byKey(FlareMessageStatus.retryKey));
+      await tester.tapAt(retry);
+      expect(retries, 1);
+      await show(FlareMessageDeliveryStatus.sending);
+      expect(tester.getRect(body), frame);
+      expect(tester.getRect(find.text('14:32')), time);
+      await tester.tapAt(retry);
+      expect(retries, 1);
+    });
+
+    testWidgets('retry fits beside a long body and avatar on a narrow phone', (
+      tester,
+    ) async {
+      Future<void> show(FlareMessageDeliveryStatus status) => tester.pumpWidget(
+        _host(
+          SizedBox(
+            width: 300,
+            child: FlareMessageBubble(
+              message: _msg(
+                'm',
+                'me',
+                FlareTextContent('x' * 62),
+                status: status,
+              ),
+              currentUserId: 'me',
+              rowPresentation: const FlareMessageRowPresentation(
+                reserveAvatarSpace: true,
+                showAvatar: true,
+              ),
+              onResend: (_) {},
+            ),
+          ),
+        ),
+      );
+      final body = find.byKey(FlareMessageBubble.bubbleSurfaceKey);
+      await show(FlareMessageDeliveryStatus.sending);
+      final frame = tester.getRect(body);
+      await show(FlareMessageDeliveryStatus.failed);
+      expect(tester.getRect(body), frame);
+      expect(
+        tester.getRect(find.byKey(FlareMessageStatus.retryKey)).right,
+        lessThan(frame.left),
+      );
+    });
+
+    testWidgets('a single edit fades only the marker, a batch is static', (
+      tester,
+    ) async {
+      FlareMessageData row(String id, bool edited) => FlareMessageData(
+        id: id,
+        senderId: 'a',
+        senderName: 'A',
+        content: FlareTextContent('$id $edited'),
+        timeLabel: '14:32',
+        edited: edited,
+      );
+      final messages = [row('first', false), row('second', false)];
+      Future<void> show() => tester.pumpWidget(
+        _host(
+          FlareMessageList(messages: List.of(messages), currentUserId: 'me'),
+        ),
+      );
+      final fades = find.descendant(
+        of: find.byType(FlareMessageBubble),
+        matching: changing,
+      );
+      await show();
+      await tester.pumpAndSettle();
+      messages[0] = row('first', true);
+      await show();
+      expect(fades, findsOneWidget);
+      expect(
+        find.descendant(of: fades, matching: find.textContaining('已编辑')),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(of: find.text('14:32'), matching: changing),
+        findsNothing,
+      );
+      await tester.pump(FlareMotion.fast);
+      expect(fades, findsNothing);
+      messages[0] = row('first', false);
+      messages[1] = row('second', true);
+      await show();
+      expect(find.text('second true'), findsOneWidget);
+      expect(fades, findsNothing);
+    });
+
+    for (final removal in ['recall', 'delete', 'expiry']) {
+      testWidgets(
+        '$removal removes stale body, actions and semantics immediately',
+        (tester) async {
+          var replies = 0;
+          Future<void> show([FlareMessageLifecycle? lifecycle]) =>
+              tester.pumpWidget(
+                _host(
+                  FlareMessageBubble(
+                    message: FlareMessageData(
+                      id: 'm',
+                      senderId: 'me',
+                      senderName: 'Me',
+                      content: const FlareTextContent('sensitive'),
+                      lifecycle: lifecycle,
+                    ),
+                    surface: FlareMessageSurface.bubble,
+                    currentUserId: 'me',
+                    onLongPress: (_) => replies++,
+                  ),
+                ),
+              );
+          await show();
+          final position = tester.getCenter(find.text('sensitive'));
+          expect(find.bySemanticsLabel(RegExp('sensitive')), findsWidgets);
+          await show(switch (removal) {
+            'recall' => const FlareMessageLifecycle(
+              mutation: FlareMessageMutationState.recalled,
+            ),
+            'delete' => const FlareMessageLifecycle(
+              mutation: FlareMessageMutationState.deleted,
+            ),
+            _ => const FlareMessageLifecycle(
+              ephemeral: FlareMessageEphemeralState.expired,
+            ),
+          });
+          expect(find.text('sensitive'), findsNothing);
+          expect(find.bySemanticsLabel(RegExp('sensitive')), findsNothing);
+          final content = find.descendant(
+            of: find.byType(FlareMessageBubble),
+            matching: changing,
+          );
+          expect(content, findsOneWidget);
+          await tester.pump(FlareMotion.fast);
+          expect(content, findsNothing);
+          await tester.longPressAt(position);
+          expect(replies, 0);
+        },
+      );
+    }
+
     testWidgets('own message shows delivery status', (tester) async {
       await tester.pumpWidget(
         _host(

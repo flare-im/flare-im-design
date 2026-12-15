@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_message_action_key.dart';
 import 'flare_action_menu.dart';
+import 'flare_route_scope.dart';
 
 /// Quick reactions the sheet offers when the host passes none; the same set on
 /// every platform.
@@ -42,19 +44,22 @@ class FlareMessageReactionStrip extends StatelessWidget {
     Widget key(int index) {
       final emoji = reactions[index];
       final chosen = selected.contains(emoji);
+      final tap = onReact == null ? null : () => onReact!(emoji);
       // The prototype's sheet cells: r14, 58 × 44 (S3).
       final shape = BorderRadius.circular(FlareSizes.radiusXl);
       return Semantics(
         key: keyOf(emoji),
         button: true,
         selected: chosen,
+        enabled: tap != null,
+        onTap: tap,
         label: emoji,
         excludeSemantics: true,
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(
+          child: FlareMessageActionKey(
             autofocus: autofocus && index == 0,
-            onTap: onReact == null ? null : () => onReact!(emoji),
+            onTap: tap,
             borderRadius: shape,
             child: Container(
               // Filling a picker the keys share its width; on a sheet each is
@@ -124,12 +129,16 @@ class FlareMessageReactionPicker extends StatelessWidget {
     super.key,
     this.reactions = flareQuickReactions,
     this.selected = const {},
+    this.submenu = false,
   });
 
   final List<String> reactions;
 
   /// The viewer's own reactions, outlined.
   final Set<String> selected;
+
+  /// Escape returns to the parent menu without leaving this surface behind.
+  final bool submenu;
 
   /// What [show] completes with when Escape closed the picker.
   static const String escaped = '';
@@ -140,13 +149,22 @@ class FlareMessageReactionPicker extends StatelessWidget {
   static Future<String?> show(
     BuildContext context, {
     Rect? anchor,
+    FlareRouteScope? scope,
+    bool submenu = false,
     List<String> reactions = flareQuickReactions,
     Set<String> selected = const {},
-  }) => FlareActionMenu.showPanel<String>(
+  }) => FlareAnchoredMenu.show<String>(
     context,
+    menu: true,
     anchor: anchor,
-    builder: (_) =>
-        FlareMessageReactionPicker(reactions: reactions, selected: selected),
+    builder: (route) {
+      final picker = FlareMessageReactionPicker(
+        reactions: reactions,
+        selected: selected,
+        submenu: submenu,
+      );
+      return scope?.guard(route, picker) ?? picker;
+    },
   );
 
   @override
@@ -156,7 +174,7 @@ class FlareMessageReactionPicker extends StatelessWidget {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () =>
-            Navigator.of(context).pop(escaped),
+            FlareAnchoredMenu.close(context, escaped, replacing: submenu),
       },
       child: Semantics(
         container: true,
@@ -179,13 +197,17 @@ class FlareMessageReactionPicker extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(FlareSizes.spacingXs),
-                child: FocusTraversalGroup(
-                  child: FlareMessageReactionStrip(
-                    reactions: reactions,
-                    selected: selected,
-                    fill: true,
-                    autofocus: true,
-                    onReact: (emoji) => Navigator.of(context).pop(emoji),
+                child: FlareAnchoredMenu.label(
+                  context,
+                  FocusTraversalGroup(
+                    child: FlareMessageReactionStrip(
+                      reactions: reactions,
+                      selected: selected,
+                      fill: true,
+                      autofocus: true,
+                      onReact: (emoji) =>
+                          FlareAnchoredMenu.close(context, emoji),
+                    ),
                   ),
                 ),
               ),

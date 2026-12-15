@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -13,6 +15,8 @@ import 'flare_modal.dart';
 import 'flare_overlay.dart';
 import 'flare_route_scope.dart';
 import 'flare_screen_header.dart';
+
+part 'flare_bottom_sheet_route.dart';
 
 /// How a [FlareBottomSheet] appears (spec `presentation`).
 enum FlareSheetPresentation {
@@ -233,6 +237,9 @@ class FlareBottomSheet extends StatelessWidget {
         asModal: asModal,
         isDismissible: dismissible,
         enableDrag: dismissible && busy == null,
+        drag: message && dismissible && busy == null
+            ? _MessageSheetDrag()
+            : null,
         modalBarrierColor: message
             ? FlareColors.of(context).messageSheetScrim
             : FlareColors.of(context).scrim,
@@ -503,102 +510,6 @@ class FlareBottomSheet extends StatelessWidget {
         MediaQuery.viewInsetsOf(context).bottom + margin,
       ),
       child: frame,
-    );
-  }
-}
-
-class _SheetRoute<T> extends ModalBottomSheetRoute<T>
-    with FlareOverlayMotion<T> {
-  _SheetRoute({
-    required BuildContext context,
-    required this.responsive,
-    required bool asModal,
-    required super.builder,
-    required super.isDismissible,
-    required super.enableDrag,
-    required super.modalBarrierColor,
-    required super.constraints,
-  }) : reduceMotion = flareReduceMotion(context),
-       _scopes = flareOverlayScopes(context),
-       super(
-         isScrollControlled: true,
-         useSafeArea: true,
-         backgroundColor: Colors.transparent,
-         elevation: 0,
-         barrierLabel: MaterialLocalizations.of(context).scrimLabel,
-         barrierOnTapHint: MaterialLocalizations.of(
-           context,
-         ).scrimOnTapHint(MaterialLocalizations.of(context).bottomSheetLabel),
-         sheetAnimationStyle: AnimationStyle(
-           duration: asModal ? FlareMotion.fast : FlareMotion.slow,
-           reverseDuration: FlareMotion.fast,
-           curve: FlareMotion.slowCurve,
-           reverseCurve: FlareMotion.fastCurve.flipped,
-         ),
-       );
-
-  @override
-  final bool reduceMotion;
-  final bool responsive;
-  final Widget Function(Widget) _scopes;
-
-  // Keep one route across resize. On phones Material owns the drag and
-  // settles the very same clock as the scrim, even for responsive prompts.
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) => _scopes(
-    Builder(
-      builder: (inner) {
-        if (!responsive || flareCapabilitiesOf(inner).bottomSheet) {
-          return super.buildPage(inner, animation, secondaryAnimation);
-        }
-        return SafeArea(
-          child: FadeTransition(
-            opacity: animation.drive(CurveTween(curve: FlareMotion.fastCurve)),
-            child: Material(
-              type: MaterialType.transparency,
-              child: Builder(builder: builder),
-            ),
-          ),
-        );
-      },
-    ),
-  );
-
-  @override
-  Curve get barrierCurve => Interval(
-    0,
-    FlareMotion.fast.inMilliseconds / transitionDuration.inMilliseconds,
-    curve: FlareMotion.fastCurve,
-  );
-}
-
-/// Blocks the scrim, Escape and back while the sheet is not dismissible or
-/// while the host's busy flag is up. Material routes the scrim through
-/// `Navigator.maybePop`, so this guard holds for it too.
-class _PopGuard extends StatelessWidget {
-  const _PopGuard({
-    required this.dismissible,
-    required this.busy,
-    required this.child,
-  });
-
-  final bool dismissible;
-  final ValueListenable<bool>? busy;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final busy = this.busy;
-    if (busy == null) return PopScope(canPop: dismissible, child: child);
-    return ValueListenableBuilder<bool>(
-      valueListenable: busy,
-      builder: (_, isBusy, child) =>
-          PopScope(canPop: dismissible && !isBusy, child: child!),
-      child: child,
     );
   }
 }

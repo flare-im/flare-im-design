@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+part 'message_menu_validity.dart';
+
 /// FlareMessageList.menu: the long-press sheet and the pointer menu are drawn
 /// from one entry list (messageMenuEntries), the host's snapshot is read
 /// synchronously, rows coming on screen are prefetched, and both menus hand
@@ -51,6 +53,11 @@ class _HostState extends State<_Host> {
     ...widget.snapshots,
   };
 
+  String conversation = 'first';
+  String window = 'latest';
+  bool allowed = true;
+  List<FlareMessageData> messages = [_msg('m1', 'one'), _msg('m2', 'two')];
+
   void arrive(String id) => setState(() => snapshots[id] = _snapshot);
 
   void change(String id, FlareMessageActionAvailability snapshot) =>
@@ -69,7 +76,10 @@ class _HostState extends State<_Host> {
     home: Scaffold(
       body: FlareMessageList(
         currentUserId: 'me',
-        messages: [_msg('m1', 'one'), _msg('m2', 'two')],
+        conversationId: conversation,
+        windowId: window,
+        canLocateMessage: (_) => allowed,
+        messages: messages,
         onReact: (m, emoji) => widget.log.add('react ${m.id} $emoji'),
         menu: FlareMessageMenuSource(
           availability: (m) => snapshots[m.id],
@@ -97,6 +107,7 @@ Finder get _pointerMenu => find.byWidgetPredicate(
 );
 
 void main() {
+  _menuValidityTests();
   const strings = FlareStrings();
   final message = _msg('m1', 'one');
   final source = FlareMessageMenuSource(

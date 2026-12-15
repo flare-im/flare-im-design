@@ -70,7 +70,7 @@ export 'src/application/application_composition.dart';
 
 // Moments (社交圈子)
 // Phase C — general / contacts
-export 'src/components/flare_action_menu.dart';
+export 'src/components/flare_action_menu.dart' hide FlareAnchoredMenu;
 export 'src/components/flare_announcement_banner.dart';
 export 'src/components/flare_announcement_read_bar.dart';
 export 'src/components/flare_avatar.dart';

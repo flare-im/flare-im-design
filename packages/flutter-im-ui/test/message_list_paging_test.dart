@@ -7,11 +7,60 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'glyph_finder.dart';
+import 'message_entry_fixture.dart';
 
 /// The shared paging table (`spec/message-list-paging-vectors.json`): what the
 /// two ends of the list draw, when the list asks for a page by itself, and what
 /// the floating key at the bottom does. The four kits read the same table.
 void main() {
+  for (final reason in ['paging', 'hidden viewport', 'scrolling']) {
+    testWidgets(
+      'entry is consumed while $reason and never waits to scroll in',
+      (tester) async {
+        final controller = FlareMessageListController();
+        addTearDown(controller.dispose);
+        final rows = [for (var i = 0; i < 40; i++) entryRow('history $i')];
+        final token = Object();
+        final height = reason == 'hidden viewport' ? 0.0 : 320.0;
+        await showEntry(
+          tester,
+          rows,
+          controller: controller,
+          newer: reason == 'paging',
+          height: height,
+        );
+        await tester.pumpAndSettle();
+        final drag = reason == 'scrolling'
+            ? await tester.startGesture(
+                tester.getCenter(find.byType(FlareMessageList)),
+              )
+            : null;
+        await drag?.moveBy(const Offset(0, 60));
+        await tester.pump();
+        final anchor = controller.readingAnchor;
+        final next = [...rows, entryRow('draft')];
+        await showEntry(
+          tester,
+          next,
+          controller: controller,
+          token: token,
+          height: height,
+        );
+        expect(entryLayers(tester), isEmpty);
+        if (reason == 'paging') {
+          expect(controller.readingAnchor, anchor);
+        }
+        await drag?.up();
+        await tester.pumpAndSettle();
+        await showEntry(tester, next, controller: controller, token: token);
+        controller.scroll.jumpTo(0);
+        await tester.pump();
+        expect(entryLayers(tester), isEmpty);
+        if (reason != 'paging') expect(controller.readingAnchor, isNull);
+      },
+    );
+  }
+
   final table =
       jsonDecode(
             File(

@@ -7,6 +7,7 @@ import '../models/message_surface.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_hit_slop.dart';
+import 'flare_message_change.dart';
 import 'flare_message_status.dart';
 
 enum FlareMessageMetaDensity { compact, normal }
@@ -92,10 +93,12 @@ class FlareMessageMeta extends StatelessWidget {
     final strings = FlareStrings.of(context);
     final colors = FlareColors.of(context);
     final resolvedEphemeral = lifecycle?.ephemeral ?? ephemeral;
+    final changed =
+        edited || lifecycle?.mutation == FlareMessageMutationState.edited;
+    final protected = resolvedEphemeral != FlareMessageEphemeralState.none;
     final labels = <String>[
       if (timestamp.isNotEmpty) timestamp,
-      if (edited || lifecycle?.mutation == FlareMessageMutationState.edited)
-        strings.messageEdited,
+      if (changed && protected) strings.messageEdited,
       if (_ephemeralLabel(strings, resolvedEphemeral).isNotEmpty)
         _ephemeralLabel(strings, resolvedEphemeral),
     ];
@@ -124,28 +127,31 @@ class FlareMessageMeta extends StatelessWidget {
             group: group,
             readSummary: readSummary,
           );
+    Widget text(String label) => Text(
+      label,
+      maxLines: largeText ? null : 1,
+      overflow: largeText ? TextOverflow.visible : TextOverflow.fade,
+      softWrap: largeText,
+      style: textStyle,
+    );
     final children = <Widget>[
-      if (labels.isNotEmpty)
-        Text(
-          labels.join(' · '),
-          maxLines: largeText ? null : 1,
-          overflow: largeText ? TextOverflow.visible : TextOverflow.fade,
-          softWrap: largeText,
-          style: textStyle,
+      if (labels.isNotEmpty || changed)
+        Wrap(
+          children: [
+            if (labels.isNotEmpty) text(labels.join(' · ')),
+            if (!protected)
+              FlareMessageChange(
+                value: changed ? true : null,
+                child: changed
+                    ? text(
+                        '${timestamp.isEmpty ? '' : ' · '}${strings.messageEdited}',
+                      )
+                    : const SizedBox.shrink(),
+              ),
+          ],
         ),
-      if (receipt.ring case final ring?)
-        _ring(context, strings, ring, onBubble ?? colors.messageStatusRead)
-      else if (receipt.mark case final mark?)
-        FlareMessageStatus(
-          // A group message without a ring keeps the single check.
-          status: mark == FlareMessageReceiptMark.check
-              ? FlareMessageDeliveryStatus.sent
-              : state!,
-          variant: FlareMessageStatusVariant.compact,
-          tint: onBubble,
-          onResend: onResend,
-          resendDisabledReason: resendDisabledReason,
-        ),
+      if (state != null)
+        _receipt(context, strings, receipt, state, onBubble, colors),
     ];
 
     return ConstrainedBox(
@@ -166,6 +172,47 @@ class FlareMessageMeta extends StatelessWidget {
                 ],
               ],
             ),
+    );
+  }
+
+  Widget _receipt(
+    BuildContext context,
+    FlareStrings strings,
+    FlareMessageReceiptPresentation receipt,
+    FlareMessageDeliveryStatus state,
+    Color? onBubble,
+    FlareColors colors,
+  ) {
+    final ring = receipt.ring;
+    final mark = ring != null
+        ? _ring(context, strings, ring, onBubble ?? colors.messageStatusRead)
+        : FlareMessageStatus(
+            status: receipt.mark == FlareMessageReceiptMark.check
+                ? FlareMessageDeliveryStatus.sent
+                : state,
+            variant: FlareMessageStatusVariant.compact,
+            tint: onBubble,
+            onResend: onResend,
+            resendDisabledReason: resendDisabledReason,
+          );
+    if (!group) return mark;
+    // A passive check has the ring's geometry, never its hit target.
+    // A shared footer owns its square even while selection disables it.
+    // Standalone metadata has no row to lend touch room either.
+    final separate =
+        wrap ||
+        (onReadReceiptOpen != null &&
+            context.findAncestorWidgetOfExactType<FlareHitSlopRegion>() ==
+                null);
+    final side = separate
+        ? FlareSizes.touchTarget
+        : FlareSizes.componentReadReceiptRingSize;
+    return FlareMessageChange(
+      value: ring != null,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: side, minHeight: side),
+        child: Center(widthFactor: 1, heightFactor: 1, child: mark),
+      ),
     );
   }
 

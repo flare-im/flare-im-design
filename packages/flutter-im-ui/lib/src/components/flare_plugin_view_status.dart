@@ -34,12 +34,14 @@ class _StatusBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final label = block.label;
+    final card = context.findAncestorWidgetOfExactType<FlareMessageBubble>();
     final labelStyle = TextStyle(
       fontSize: FlareSizes.fontSizeMd,
       color: colors.textSecondary,
     );
     return LayoutBuilder(
       builder: (context, constraints) {
+        var wraps = false;
         if (constraints.hasBoundedWidth) {
           final padding =
               FlareSizes.spacing2xs * 2 +
@@ -68,46 +70,47 @@ class _StatusBlock extends StatelessWidget {
                     .clamp(0.0, double.infinity)
                     .toDouble(),
               );
-          final wraps = text.didExceedMaxLines;
+          wraps = text.didExceedMaxLines;
           text.dispose();
-          if (wraps) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (label != null) ...[
-                  Text(label, style: labelStyle),
-                  const SizedBox(height: FlareSizes.spacingSm),
-                ],
-                FlareStatusBanner(
-                  key: const ValueKey('flare-plugin-status'),
-                  text: flarePluginStatusText(
-                    block.text,
-                    unmapped: block.unmapped,
-                    strings: FlareStrings.of(context),
-                    where: label ?? 'status',
-                  ),
-                  tone: block.unmapped
-                      ? FlareStatusTone.neutral
-                      : FlareStatusTone.values.byName(block.tone.name),
-                  dot: false,
-                ),
-              ],
-            );
-          }
         }
-        return Row(
+        const key = ValueKey('flare-plugin-status');
+        final status = wraps
+            ? FlareStatusBanner(
+                key: key,
+                text: flarePluginStatusText(
+                  block.text,
+                  unmapped: block.unmapped,
+                  strings: FlareStrings.of(context),
+                  where: label ?? 'status',
+                ),
+                tone: block.unmapped
+                    ? FlareStatusTone.neutral
+                    : FlareStatusTone.values.byName(block.tone.name),
+                dot: false,
+              )
+            : _ToneTag(
+                key: key,
+                text: block.text,
+                tone: block.tone,
+                unmapped: block.unmapped,
+              );
+        return Flex(
+          direction: wraps ? Axis.vertical : Axis.horizontal,
+          mainAxisSize: wraps ? MainAxisSize.min : MainAxisSize.max,
+          crossAxisAlignment: wraps
+              ? CrossAxisAlignment.stretch
+              : CrossAxisAlignment.center,
+          spacing: FlareSizes.spacingSm,
           children: [
-            if (label != null) ...[
-              Text(label, style: labelStyle),
-              const SizedBox(width: FlareSizes.spacingSm),
-            ],
-            _ToneTag(
-              key: const ValueKey('flare-plugin-status'),
-              text: block.text,
-              tone: block.tone,
-              unmapped: block.unmapped,
-            ),
+            if (label != null) Text(label, style: labelStyle),
+            if (card == null || block.unmapped)
+              status
+            else
+              FlareMessageChange(
+                key: ValueKey(label),
+                value: (block.text, block.tone),
+                child: status,
+              ),
           ],
         );
       },

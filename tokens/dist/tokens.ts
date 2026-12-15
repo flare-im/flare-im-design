@@ -621,6 +621,7 @@ export const flareDesignTokens = {
       "pushOffset": "30px",
       "backOffset": "16px",
       "threadOffset": "4px",
+      "sentOffset": "9px",
       "inspectorOffset": "22px",
       "registerOffset": "7px",
       "loginOffset": "5px",
@@ -717,6 +718,7 @@ export const flareDesignTokens = {
     "push": "0.38",
     "back": "0.52",
     "thread": "0.48",
+    "sent": "0.32",
     "inspector": "0.34",
     "form": "0.48",
     "search": "0.48"

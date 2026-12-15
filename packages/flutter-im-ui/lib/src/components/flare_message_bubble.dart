@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -20,11 +21,15 @@ import 'flare_avatar.dart';
 import 'flare_ephemeral_message.dart';
 import 'flare_hit_slop.dart';
 import 'flare_icon_button.dart';
+import 'flare_message_change.dart';
+import 'flare_overlay.dart';
+import 'flare_route_scope.dart';
 import 'flare_message_reaction_picker.dart';
 import 'flare_message_card_shell.dart';
 import 'flare_message_content_view.dart';
 import 'flare_locate_highlight_scope.dart';
 import 'flare_message_meta.dart';
+import 'flare_message_motion_scope.dart';
 import 'flare_upload_progress.dart';
 import 'flare_message_status.dart';
 import 'flare_reaction_summary.dart';
@@ -229,10 +234,25 @@ class FlareMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (message.lifecycle?.ephemeral == FlareMessageEphemeralState.expired) {
-      return _NoticeLine(FlareStrings.of(context).messageExpired);
-    }
-    if (message.isEphemeral && !message.isDeleted && !message.isRecalled) {
+    final expired =
+        message.lifecycle?.ephemeral == FlareMessageEphemeralState.expired;
+    // A previously resolved surface must never bypass a tombstone.
+    final removed = expired || message.isDeleted || message.isRecalled;
+    return FlareMessageChange(
+      key: ValueKey((conversationId, message.id)),
+      value: removed ? (expired, message.lifecycle?.mutation) : null,
+      child: removed
+          ? _NoticeLine(
+              expired
+                  ? FlareStrings.of(context).messageExpired
+                  : _noticeText(context),
+            )
+          : _visible(context),
+    );
+  }
+
+  Widget _visible(BuildContext context) {
+    if (message.isEphemeral) {
       return _FlareMessageRow(bubble: this, surface: FlareMessageSurface.card);
     }
     final surface =
@@ -277,6 +297,35 @@ class _FlareMessageRow extends StatefulWidget {
 class _FlareMessageRowState extends State<_FlareMessageRow> {
   bool _hovered = false;
   bool _focused = false;
+  ({int pointer, Offset start})? _touch;
+
+  void _release(PointerEvent event) {
+    if (mounted && _touch?.pointer == event.pointer) {
+      setState(() => _touch = null);
+    }
+  }
+
+  // InkWell waits for the tap deadline. Give touch users the pressed
+  // colour from contact, without taking over the scroll or reply gesture.
+  Widget _pressFeedback(Widget child) => Listener(
+    onPointerDown: (event) {
+      if (_touch == null && event.kind == PointerDeviceKind.touch) {
+        setState(
+          () => _touch = (pointer: event.pointer, start: event.position),
+        );
+      }
+    },
+    onPointerMove: (event) {
+      final touch = _touch;
+      if (touch != null &&
+          (touch.start - event.position).distance > kTouchSlop) {
+        _release(event);
+      }
+    },
+    onPointerCancel: _release,
+    onPointerUp: _release,
+    child: child,
+  );
 
   FlareMessageBubble get b => widget.bubble;
   FlareMessageData get message => b.message;
@@ -330,20 +379,16 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
             size: _HoverToolbar.sizeFor(_toolbarCount),
             // Keep the same room while hidden: hovering must never reflow a
             // long message, its timestamp, or the rows below it.
-            child: _hovered || _focused
-                ? _HoverToolbar(
-                    key: FlareMessageBubble.hoverToolbarKey,
-                    selected: {
-                      for (final group in message.reactions)
-                        if (group.reactedBySelf) group.emoji,
-                    },
-                    onReact: _toolbarReact
-                        ? (emoji) => b.onReact!(message, emoji)
-                        : null,
-                    onReply: _toolbarReply ? () => b.onReply!(message) : null,
-                    onMore: _hasMenu ? _openMenuAt : null,
-                  )
-                : null,
+            child: _HoverToolbar(
+              key: ValueKey((b.conversationId, b.currentUserId, message.id)),
+              visible: _hovered || _focused,
+              message: message,
+              onReact: _toolbarReact
+                  ? (emoji) => b.onReact!(message, emoji)
+                  : null,
+              onReply: _toolbarReply ? () => b.onReply!(message) : null,
+              onMore: _hasMenu ? _openMenuAt : null,
+            ),
           );
 
     final row = LayoutBuilder(
@@ -375,12 +420,15 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(right: FlareSizes.spacingSm),
-                child: Icon(
-                  b.selected
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked,
-                  color: b.selected ? colors.primary : colors.textTertiary,
-                  size: 22,
+                child: FlareMessageChange(
+                  value: b.selected,
+                  child: Icon(
+                    b.selected
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked,
+                    color: b.selected ? colors.primary : colors.textTertiary,
+                    size: 22,
+                  ),
                 ),
               ),
               Expanded(child: row),
@@ -390,7 +438,11 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
 
     final pointerMenu = capabilities.contextMenu && !selecting && _hasMenu;
     final body = Container(
-      color: b.selected ? colors.messageSelectedBackground : Colors.transparent,
+      color: b.selected
+          ? colors.messageSelectedBackground
+          : _touch != null && !selecting && b.onLongPress != null
+          ? colors.bgHover
+          : Colors.transparent,
       // The desktop column is 880 inside the 912 timeline; a phone's gutter is
       // the prototype thread's 11 (T6).
       padding: EdgeInsets.symmetric(
@@ -410,6 +462,9 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     Widget gestures = InkWell(
       // The hover affordance belongs to the compact actions, not a full-width
       // timeline highlight. Selection keeps its explicit background above.
+      highlightColor: !selecting && b.onLongPress != null
+          ? Colors.transparent
+          : null,
       hoverColor: toolbarAvailable ? Colors.transparent : null,
       focusColor: toolbarAvailable ? Colors.transparent : null,
       onTap: selecting ? () => b.onToggleSelect?.call(message) : null,
@@ -421,6 +476,9 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
           : null,
       child: FlareHitSlopRegion(child: body),
     );
+    if (!selecting && b.onLongPress != null) {
+      gestures = _pressFeedback(gestures);
+    }
     if (toolbarAvailable) {
       gestures = Focus(
         onFocusChange: (focused) => setState(() => _focused = focused),
@@ -546,7 +604,9 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
             selecting: b.multiSelectMode,
           )
         : _surface(context, colors, pane, toolbar: toolbar);
-    final content = !_hasReactions || message.isEphemeral
+    // Keep the body mounted across the first/last reaction. In particular,
+    // a card's presentation and focus belong to the row, not its footer.
+    final content = message.isEphemeral
         ? surface
         : ConstrainedBox(
             constraints: BoxConstraints(
@@ -555,7 +615,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
             child: _BubbleColumn(
               end: self,
               textDirection: Directionality.of(context),
-              fitLast: true,
+              fitLast: _hasReactions,
               metaGap: FlareSizes.spacingXs,
               children: [surface, _reactionFooter(colors, toolbar)],
             ),
@@ -610,7 +670,9 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
         onToggle: b.onReact == null || b.multiSelectMode
             ? null
             : (emoji) => b.onReact!(message, emoji),
-        trailing: !_hasMeta ? null : _meta(colors, layout, wrap: true),
+        trailing: !_hasReactions || !_hasMeta
+            ? null
+            : _meta(colors, layout, wrap: true),
         trailingOnOwnLine: actionRoom > 0,
       ),
     );
@@ -620,11 +682,12 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
   /// side and, for the viewer's own failed message, the red badge between
   /// the two (spec `markRules.mark`).
   Widget _withActions(Widget surface, Widget? toolbar) {
-    if (toolbar == null && !_failedBadge) return surface;
+    if (toolbar == null && !_self) return surface;
     const gap = SizedBox(width: FlareSizes.spacingSm);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (_self) SizedBox(width: _failedBadge ? 0 : _retrySpace),
         if (_self && toolbar != null) ...[toolbar, gap],
         if (_failedBadge) ...[_failedStatus(), gap],
         Flexible(child: surface),
@@ -647,12 +710,14 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     ),
   );
 
+  static const _retrySpace = FlareSizes.iconSizeMd + FlareSizes.spacingSm;
+
   /// The room beside the surface: the toolbar's and the failed badge's.
   double _toolbarSpace(Widget? toolbar) =>
       (toolbar == null
           ? 0
           : _HoverToolbar.sizeFor(_toolbarCount).width + FlareSizes.spacingSm) +
-      (_failedBadge ? FlareSizes.iconSizeMd + FlareSizes.spacingSm : 0);
+      (_self ? _retrySpace : 0);
 
   /// Incoming controls sit after the frame, but its footer still ends at the
   /// frame's edge. Outgoing footers already share their frame's trailing edge.

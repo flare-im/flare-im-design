@@ -5,6 +5,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flare_im_design/src/components/flare_locate_highlight_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/rendering.dart' show OpacityLayer;
+import 'message_entry_fixture.dart';
 
 /// A window the host replaces as a whole and a locate that lands in it
 /// (`spec/message-list-paging-vectors.json` `locateAfterReplace`), on the
@@ -13,6 +15,135 @@ import 'package:flutter_test/flutter_test.dart';
 /// lands while the list is still scrolling to it. Rows keep their own height;
 /// the viewport is the table's.
 void main() {
+  testWidgets(
+    'an inactive app consumes the occurrence and ends an in-flight entry',
+    (tester) async {
+      final old = entryRow('history');
+      final rows = [old, entryRow('draft')];
+      final token = Object();
+      await showEntry(tester, [old]);
+      await tester.pumpAndSettle();
+      await showEntry(tester, rows, token: token);
+      expect(entryLayers(tester), hasLength(1));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      try {
+        await tester.pump();
+        expect(entryLayers(tester), isEmpty);
+        await showEntry(tester, [...rows, entryRow('second')], token: Object());
+        expect(entryLayers(tester), isEmpty);
+      } finally {
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+      }
+      await tester.pump();
+      expect(entryLayers(tester), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'only the new body paints at +9 and .32, keeps its hit box and consumes once',
+    (tester) async {
+      final old = entryRow('history');
+      final row = entryRow('draft');
+      final token = Object();
+      await showEntry(tester, [old]);
+      await tester.pumpAndSettle();
+      await showEntry(tester, [old, row], token: token);
+      final layer = entryLayers(tester).single;
+      final bubble = tester.getRect(find.byType(FlareMessageBubble).last);
+      final content = tester.getRect(find.byType(FlareMessageContentView).last);
+      final time = tester.getRect(find.byType(FlareMessageMeta).last);
+      final start = layer.offset.dy;
+      expect(
+        find.byType(FlareMessageContentView).last.hitTestable(),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(milliseconds: 75));
+      final middle = tester.layers.whereType<OpacityLayer>().singleWhere(
+        (l) =>
+            l.alpha ==
+            (255 * (.32 + .68 * FlareMotion.fastCurve.transform(.5))).round(),
+      );
+      expect(
+        start - middle.offset.dy,
+        closeTo(9 * FlareMotion.fastCurve.transform(.5), .01),
+      );
+      expect(tester.getRect(find.byType(FlareMessageMeta).last), time);
+      await tester.pump(const Duration(milliseconds: 75));
+      expect(tester.binding.transientCallbackCount, 0);
+      expect(tester.getRect(find.byType(FlareMessageBubble).last), bubble);
+      expect(
+        tester.getRect(find.byType(FlareMessageContentView).last),
+        content,
+      );
+      expect(entryLayers(tester), isEmpty);
+      await showEntry(tester, [old, entryRow('draft')], token: token);
+      expect(entryLayers(tester), isEmpty);
+      await showEntry(tester, [old, entryRow('s3')], token: token);
+      expect(entryLayers(tester), isEmpty);
+      expect(tester.binding.transientCallbackCount, 0);
+    },
+  );
+
+  for (final reason in [
+    'first',
+    'window',
+    'batch',
+    'author',
+    'denied',
+    'background',
+    'reduced',
+    'merged',
+  ]) {
+    testWidgets('discard $reason without replay on rebuild', (tester) async {
+      final token = Object();
+      final old = entryRow('history');
+      final rows = [
+        old,
+        if (reason == 'batch') entryRow('other'),
+        entryRow('draft', sender: reason == 'author' ? 'ann' : 'me'),
+      ];
+      if (reason != 'first') {
+        await showEntry(tester, [
+          old,
+        ], window: reason == 'window' ? 'old' : 'latest');
+        await tester.pumpAndSettle();
+      }
+      await showEntry(
+        tester,
+        rows,
+        token: token,
+        allowed: reason != 'denied',
+        enabled: reason != 'background',
+        reduced: reason == 'reduced',
+      );
+      if (reason == 'merged') {
+        expect(entryLayers(tester), hasLength(1));
+        await showEntry(tester, [old, entryRow('s1')]);
+      }
+      expect(entryLayers(tester), isEmpty);
+      await showEntry(tester, rows, token: token);
+      expect(entryLayers(tester), isEmpty);
+    });
+  }
+
+  testWidgets('runtime reduce stops immediately and never catches up', (
+    tester,
+  ) async {
+    final rows = [entryRow('history'), entryRow('draft')];
+    final token = Object();
+    await showEntry(tester, [rows.first]);
+    await tester.pumpAndSettle();
+    await showEntry(tester, rows, token: token);
+    expect(entryLayers(tester), hasLength(1));
+    await tester.pump(const Duration(milliseconds: 30));
+    await showEntry(tester, rows, token: token, reduced: true);
+    expect(tester.binding.transientCallbackCount, 0);
+    await showEntry(tester, rows, token: token);
+    expect(entryLayers(tester), isEmpty);
+  });
+
   final table =
       jsonDecode(
             File(

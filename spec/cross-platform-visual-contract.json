@@ -1044,7 +1044,7 @@
           ]
         },
         "flutter": {
-          "file": "packages/flutter-im-ui/lib/src/components/flare_message_list.dart",
+          "file": "packages/flutter-im-ui/lib/src/components/flare_message_list_view.dart",
           "require": [
             "ColoredBox\\(\\s*color: colors\\.messageCanvas"
           ],

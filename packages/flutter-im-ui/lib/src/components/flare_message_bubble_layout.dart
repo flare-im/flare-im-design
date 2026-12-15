@@ -2,17 +2,18 @@ part of 'flare_message_bubble.dart';
 
 /// The pointer hover toolbar of a message row: react (the reaction picker, in
 /// one step), reply and more (the message menu), the Vue kit's set.
-class _HoverToolbar extends StatelessWidget {
+class _HoverToolbar extends StatefulWidget {
   const _HoverToolbar({
     super.key,
-    this.selected = const {},
+    required this.visible,
+    required this.message,
     this.onReact,
     this.onReply,
     this.onMore,
   });
 
-  /// The viewer's own reactions, outlined in the picker.
-  final Set<String> selected;
+  final bool visible;
+  final FlareMessageData message;
   final ValueChanged<String>? onReact;
   final VoidCallback? onReply;
   final ValueChanged<Offset>? onMore;
@@ -24,6 +25,111 @@ class _HoverToolbar extends StatelessWidget {
   static Size sizeFor(int actionCount) =>
       Size(actionCount * _key + 2, _key + 2);
 
+  @override
+  State<_HoverToolbar> createState() => _HoverToolbarState();
+}
+
+class _HoverToolbarState extends State<_HoverToolbar>
+    with TickerProviderStateMixin {
+  AnimationController? _fade;
+  FlareRouteScope? _picker;
+  bool _visitingMenu = false;
+
+  bool get _visible => widget.visible || _picker != null || _visitingMenu;
+  bool get _animate =>
+      !flareReduceMotion(context) && TickerMode.valuesOf(context).enabled;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_fade != null && !_animate) _stop();
+  }
+
+  @override
+  void didUpdateWidget(_HoverToolbar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final wasVisible = oldWidget.visible || _picker != null || _visitingMenu;
+    if (widget.onReact == null) {
+      _picker?.revoke();
+      _picker = null;
+    }
+    if (_visible != wasVisible) _transition();
+  }
+
+  void _transition() {
+    if (!_animate) return _stop();
+    final target = _visible ? 1.0 : 0.0;
+    final fade = _fade ??= AnimationController(vsync: this, value: 1 - target);
+    final distance = (target - fade.value).abs();
+    if (distance == 0) return _stop();
+    fade
+        .animateTo(
+          target,
+          duration: FlareMotion.fast * distance,
+          curve: _visible
+              ? FlareMotion.fastCurve
+              : FlareMotion.fastCurve.flipped,
+        )
+        .then((_) {
+          if (mounted && identical(fade, _fade)) setState(_stop);
+        });
+  }
+
+  void _stop() {
+    _fade?.dispose();
+    _fade = null;
+  }
+
+  @override
+  void dispose() {
+    _picker?.revoke();
+    _stop();
+    super.dispose();
+  }
+
+  // Keep the original keyboard target mounted while focus visits its picker.
+  Future<void> _react(BuildContext trigger) async {
+    if (_picker != null || !_visible) return;
+    final box = trigger.findRenderObject() as RenderBox?;
+    final scope = _picker = FlareRouteScope();
+    try {
+      final picked = await FlareMessageReactionPicker.show(
+        trigger,
+        scope: scope,
+        anchor: box == null || !box.hasSize
+            ? null
+            : box.localToGlobal(Offset.zero) & box.size,
+        selected: {
+          for (final group in widget.message.reactions)
+            if (group.reactedBySelf) group.emoji,
+        },
+      );
+      if (mounted &&
+          !scope.revoked &&
+          picked != null &&
+          picked != FlareMessageReactionPicker.escaped) {
+        widget.onReact?.call(picked);
+      }
+    } finally {
+      if (mounted && identical(scope, _picker)) {
+        setState(() {
+          _picker = null;
+          if (!widget.visible) _transition();
+        });
+      }
+    }
+  }
+
+  void _openMore(BuildContext trigger) {
+    final route = ModalRoute.of(context);
+    widget.onMore!(_anchorOf(trigger));
+    if (mounted &&
+        route?.isCurrent == false &&
+        HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty) {
+      setState(() => _visitingMenu = true);
+    }
+  }
+
   static Offset _anchorOf(BuildContext context) {
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return Offset.zero;
@@ -32,6 +138,38 @@ class _HoverToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!_visible && _fade == null) return const SizedBox.shrink();
+    // Keep the keyboard's focus node mounted, but neither painted nor
+    // actionable. Let the route restore it before releasing the toolbar.
+    if (_visitingMenu && ModalRoute.isCurrentOf(context) == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            _visitingMenu &&
+            ModalRoute.of(context)?.isCurrent == true) {
+          setState(() => _visitingMenu = false);
+        }
+      });
+    }
+    return Offstage(
+      offstage: _visitingMenu,
+      child: IgnorePointer(
+        ignoring: !_visible,
+        child: ExcludeSemantics(
+          excluding: !_visible,
+          child: ExcludeFocus(
+            excluding: !_visible,
+            child: FadeTransition(
+              opacity: _fade ?? kAlwaysCompleteAnimation,
+              alwaysIncludeSemantics: true,
+              child: _tools(context),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tools(BuildContext context) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
     Widget key(String icon, String label, void Function(BuildContext) onTap) =>
@@ -39,10 +177,13 @@ class _HoverToolbar extends StatelessWidget {
           builder: (context) => _ToolbarButton(
             icon: icon,
             label: label,
-            onPressed: () => onTap(context),
+            onPressed: () {
+              if (_visible && !_visitingMenu) onTap(context);
+            },
           ),
         );
     return Material(
+      key: FlareMessageBubble.hoverToolbarKey,
       type: MaterialType.transparency,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -56,29 +197,15 @@ class _HoverToolbar extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (onReact != null)
-                key('smile', strings.addReaction, (context) async {
-                  final box = context.findRenderObject() as RenderBox?;
-                  final picked = await FlareMessageReactionPicker.show(
-                    context,
-                    anchor: box == null || !box.hasSize
-                        ? null
-                        : box.localToGlobal(Offset.zero) & box.size,
-                    selected: selected,
-                  );
-                  if (picked != null &&
-                      picked != FlareMessageReactionPicker.escaped) {
-                    onReact!(picked);
-                  }
-                }),
-              if (onReply != null)
-                key('reply', strings.messageActionReply, (_) => onReply!()),
-              if (onMore != null)
+              if (widget.onReact != null)
+                key('smile', strings.addReaction, _react),
+              if (widget.onReply != null)
                 key(
-                  'more',
-                  strings.more,
-                  (context) => onMore!(_anchorOf(context)),
+                  'reply',
+                  strings.messageActionReply,
+                  (_) => widget.onReply!(),
                 ),
+              if (widget.onMore != null) key('more', strings.more, _openMore),
             ],
           ),
         ),

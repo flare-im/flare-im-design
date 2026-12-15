@@ -2086,6 +2086,7 @@ object FlareSizes {
     val componentPushOffset: Dp = 30.dp
     val componentBackOffset: Dp = 16.dp
     val componentThreadOffset: Dp = 4.dp
+    val componentSentOffset: Dp = 9.dp
     val componentInspectorOffset: Dp = 22.dp
     val componentRegisterOffset: Dp = 7.dp
     val componentLoginOffset: Dp = 5.dp
@@ -2115,6 +2116,7 @@ object FlareOpacity {
     const val push: Float = 0.38f
     const val back: Float = 0.52f
     const val thread: Float = 0.48f
+    const val sent: Float = 0.32f
     const val inspector: Float = 0.34f
     const val form: Float = 0.48f
     const val search: Float = 0.48f

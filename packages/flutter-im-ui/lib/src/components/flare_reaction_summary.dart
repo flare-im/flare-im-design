@@ -8,11 +8,12 @@ import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
+import 'flare_message_change.dart';
 
 /// Compact reaction pills with separate touch slots and an optional trailing
 /// message timestamp/receipt. The footer can wrap without separating the
 /// first reaction line from the message surface.
-class FlareReactionSummary extends StatelessWidget {
+class FlareReactionSummary extends StatefulWidget {
   const FlareReactionSummary({
     super.key,
     required this.reactions,
@@ -35,7 +36,12 @@ class FlareReactionSummary extends StatelessWidget {
   static const double _pillHeight = 22;
 
   @override
-  Widget build(BuildContext context) {
+  State<FlareReactionSummary> createState() => _FlareReactionSummaryState();
+
+  Widget _build(BuildContext context, String? changed) {
+    if (reactions.isEmpty && hideAdd && trailing == null) {
+      return const SizedBox.shrink();
+    }
     final colors = FlareColors.of(context);
     final touch = !flareCapabilitiesOf(context).hover;
     final children = [
@@ -45,6 +51,8 @@ class FlareReactionSummary extends StatelessWidget {
           colors,
           touch: touch,
           label: '${reaction.emoji} ${reaction.count}',
+          emoji: reaction.emoji,
+          animate: changed == reaction.emoji,
           selected: reaction.reactedBySelf,
           button: onToggle != null,
           onPressed: onToggle == null ? null : () => onToggle!(reaction.emoji),
@@ -76,6 +84,8 @@ class FlareReactionSummary extends StatelessWidget {
     required String label,
     required bool button,
     required VoidCallback? onPressed,
+    String? emoji,
+    bool animate = false,
     bool? selected,
     String? icon,
   }) {
@@ -85,7 +95,7 @@ class FlareReactionSummary extends StatelessWidget {
         : active
         ? colors.primaryText
         : colors.textSecondary;
-    final pill = Container(
+    final visual = Container(
       constraints: BoxConstraints(
         minWidth: touch ? FlareSizes.touchTargetMin : _pillHeight,
         minHeight: _pillHeight,
@@ -118,7 +128,15 @@ class FlareReactionSummary extends StatelessWidget {
               ),
       ),
     );
+    final pill = emoji == null
+        ? visual
+        : FlareMessageChange(
+            value: animate ? selected : null,
+            inserted: animate,
+            child: visual,
+          );
     return MergeSemantics(
+      key: emoji == null ? null : ValueKey(emoji),
       child: Semantics(
         label: label,
         selected: selected,
@@ -154,6 +172,33 @@ class FlareReactionSummary extends StatelessWidget {
       ),
     );
   }
+}
+
+class _FlareReactionSummaryState extends State<FlareReactionSummary> {
+  String? _changed;
+
+  @override
+  void didUpdateWidget(FlareReactionSummary oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.reactions, widget.reactions)) return;
+    final prior = {
+      for (final item in oldWidget.reactions)
+        item.emoji: (item.reactedBySelf, item.count),
+    };
+    String? changed;
+    var changes = 0;
+    for (final item in widget.reactions) {
+      final before = prior.remove(item.emoji);
+      if (before == (item.reactedBySelf, item.count)) continue;
+      changes++;
+      if (before?.$1 != item.reactedBySelf) changed = item.emoji;
+    }
+    changes += prior.length;
+    if (changes > 0) _changed = changes == 1 ? changed : null;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget._build(context, _changed);
 }
 
 class _ReactionFlow extends MultiChildRenderObjectWidget {

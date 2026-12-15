@@ -6,6 +6,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 import 'flare_icon.dart';
+import 'flare_message_change.dart';
 import 'icon_control.dart';
 
 /// Batch actions a host may expose over a multi-selection of messages.
@@ -135,6 +136,31 @@ class FlareMessageBatchToolbar extends StatelessWidget {
   final VoidCallback? onSelectAll;
   final VoidCallback? onClearSelection;
   final VoidCallback? onExit;
+
+  /// One measured bottom slot. The draft stays mounted and keeps its
+  /// footprint. Wrapped actions can grow the slot once, never per frame.
+  static Widget slot({
+    required Widget composer,
+    required FlareMessageBatchToolbar? toolbar,
+  }) => IndexedStack(
+    index: toolbar == null ? 0 : 1,
+    alignment: Alignment.bottomCenter,
+    children: [
+      ExcludeFocus(
+        excluding: toolbar != null,
+        child: TickerMode(enabled: toolbar == null, child: composer),
+      ),
+      FlareMessageChange(
+        value: toolbar == null ? null : true,
+        child: toolbar == null
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.all(FlareSizes.spacingSm),
+                child: SafeArea(top: false, child: toolbar),
+              ),
+      ),
+    ],
+  );
 
   /// The meta's count of selected messages the forward keys leave out.
   static const Key unforwardableKey = ValueKey('flare-batch-unforwardable');

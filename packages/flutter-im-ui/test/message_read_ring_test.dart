@@ -21,6 +21,124 @@ void main() {
   const strings = FlareStrings();
   final ring = find.byKey(FlareMessageMeta.readRingKey);
 
+  testWidgets('standalone group metadata reserves the fallback tap square', (
+    tester,
+  ) async {
+    var opened = 0;
+    Future<void> show(FlareMessageReadSummary? summary) => tester.pumpWidget(
+      _host(
+        FlareMessageMeta(
+          timestamp: '10:00',
+          group: true,
+          status: FlareMessageDeliveryStatus.sent,
+          placement: FlareMessageMetaPlacement.below,
+          readSummary: summary,
+          onReadReceiptOpen: () => opened++,
+        ),
+      ),
+    );
+    await show(null);
+    final meta = find.byType(FlareMessageMeta);
+    final frame = tester.getRect(meta);
+    await show(_partial);
+    expect(tester.getRect(meta), frame);
+    expect(tester.getSize(ring), const Size.square(FlareSizes.touchTarget));
+    await tester.tap(ring);
+    expect(opened, 1);
+  });
+
+  testWidgets('disabled group receipts keep their slot without a hit target', (
+    tester,
+  ) async {
+    var opened = 0;
+    Future<void> show(bool selecting) => tester.pumpWidget(
+      _host(
+        FlareMessageBubble(
+          message: const FlareMessageData(
+            id: 'group',
+            senderId: 'me',
+            senderName: 'Me',
+            timeLabel: '10:00',
+            content: FlareTextContent('group content'),
+            readSummary: _partial,
+            reactions: [FlareReactionGroup(emoji: 'OK', count: 1)],
+          ),
+          currentUserId: 'me',
+          conversationKind: FlareConversationKind.group,
+          multiSelectMode: selecting,
+          onReadReceiptOpen: (_) => opened++,
+        ),
+      ),
+    );
+    await show(false);
+    final meta = find.byType(FlareMessageMeta);
+    final before = tester.getSize(meta);
+    await tester.tap(ring);
+    expect(opened, 1);
+    await show(true);
+    expect(tester.getSize(meta), before);
+    await tester.tap(ring);
+    expect(opened, 1);
+  });
+
+  for (final withReaction in [false, true]) {
+    testWidgets('the group check reserves the ring and touch room '
+        '(reaction $withReaction)', (tester) async {
+      var opened = 0;
+      Future<void> show(FlareMessageReadSummary? summary) => tester.pumpWidget(
+        _host(
+          FlareMessageBubble(
+            message: FlareMessageData(
+              id: 'card',
+              senderId: 'me',
+              senderName: 'Me',
+              content: const FlareCardContent(userId: 'u', title: 'Alice'),
+              timeLabel: '12:00',
+              readSummary: summary,
+              reactions: [
+                if (withReaction)
+                  const FlareReactionGroup(emoji: 'A', count: 1),
+              ],
+            ),
+            currentUserId: 'me',
+            conversationKind: FlareConversationKind.group,
+            onReadReceiptOpen: (_) => opened++,
+          ),
+        ),
+      );
+      final row = find.byType(FlareMessageBubble);
+      await show(null);
+      final before = tester.getRect(row);
+      final beforeTime = tester.getRect(find.text('12:00'));
+      final check = tester.getCenter(find.byType(FlareMessageStatus));
+      await tester.tapAt(check);
+      expect(opened, 0);
+      await show(_partial);
+      expect(tester.getRect(row), before);
+      expect(tester.getRect(find.text('12:00')), beforeTime);
+      expect(tester.getCenter(ring), check);
+      final fade = find.ancestor(
+        of: ring,
+        matching: find.byWidgetPredicate(
+          (w) => w is FadeTransition && w.opacity.value < 1,
+        ),
+      );
+      expect(fade, findsOneWidget);
+      await tester.tapAt(check.translate(0, FlareSizes.touchTarget / 2 - 1));
+      expect(opened, 1);
+      await tester.pump(FlareMotion.fast);
+      await show(
+        const FlareMessageReadSummary(readCount: 5, unreadCount: 0, total: 5),
+      );
+      expect(fade, findsNothing);
+      expect(tester.getRect(row), before);
+      await show(null);
+      await tester.tapAt(check);
+      expect(opened, 1);
+      expect(tester.getRect(row), before);
+    });
+  }
+
   testWidgets('without a listener the ring is an image named by its summary', (
     tester,
   ) async {

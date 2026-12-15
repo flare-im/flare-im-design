@@ -6,6 +6,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
 import 'flare_hit_slop.dart';
+import 'flare_message_change.dart';
 
 /// The receipt status a bubble draws (the core SDK's MessageReceiptView
 /// status, or the visual projection of the lifecycle): five states, with no
@@ -85,6 +86,8 @@ class _MessageCheckPainter extends CustomPainter {
 /// its size. With [resendDisabledReason] (offline, say) it stays a badge, does
 /// not retry, and says why on hover, on a tap and to screen readers.
 class FlareMessageStatus extends StatelessWidget {
+  static const compactSize = 12.0;
+
   /// Locates the read double-check glyph (tests, golden hooks).
   static const Key doubleCheckKey = ValueKey('flare-message-double-check');
 
@@ -123,7 +126,7 @@ class FlareMessageStatus extends StatelessWidget {
       status: effectiveStatus,
     ).mark!;
     final compact = variant == FlareMessageStatusVariant.compact;
-    final dim = compact ? 12.0 : 16.0;
+    final dim = compact ? compactSize : 16.0;
     // A failed badge that cannot retry says only that the send failed.
     final label = mark == FlareMessageReceiptMark.failed && onResend == null
         ? strings.messageFailed
@@ -178,7 +181,7 @@ class FlareMessageStatus extends StatelessWidget {
         message: label,
         triggerMode: TooltipTriggerMode.manual,
         excludeFromSemantics: true,
-        child: glyph,
+        child: FlareMessageChange(value: mark, child: glyph),
       ),
     );
   }
@@ -188,7 +191,9 @@ class FlareMessageStatus extends StatelessWidget {
     FlareMessageReceiptMark mark,
     double badge,
   ) {
-    final dim = variant == FlareMessageStatusVariant.compact ? 12.0 : 16.0;
+    final dim = variant == FlareMessageStatusVariant.compact
+        ? compactSize
+        : 16.0;
     final pendingColor = tint ?? colors.messageStatusPending;
     switch (mark) {
       case FlareMessageReceiptMark.dots:

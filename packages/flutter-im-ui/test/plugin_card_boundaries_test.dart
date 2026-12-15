@@ -7,6 +7,64 @@ Widget _card(FlarePluginView child) => MaterialApp(
 );
 
 void main() {
+  testWidgets('same-card status updates replace only the current badge and '
+      'revocation drops it immediately', (tester) async {
+    late FlarePluginViewModel view;
+    FlareContentRegistry.register(
+      'status-test',
+      (_, _, _) => FlarePluginView(view: view),
+    );
+    addTearDown(() => FlareContentRegistry.unregister('status-test'));
+    Future<void> show(String value, {bool available = true}) {
+      view = FlarePluginViewModel(
+        available: available,
+        title: 'Check-in',
+        blocks: [FlarePluginStatusBlock(text: value)],
+      );
+      return tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FlareMessageBubble(
+              currentUserId: 'me',
+              surface: FlareMessageSurface.card,
+              message: FlareMessageData(
+                id: 'one',
+                senderId: 'u',
+                senderName: 'User',
+                content: const FlareGenericContent(
+                  contentType: 'status-test',
+                  label: 'Check-in',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final fading = find.descendant(
+      of: find.byType(FlarePluginView),
+      matching: find.byWidgetPredicate(
+        (w) => w is FadeTransition && w.opacity.value < 1,
+      ),
+    );
+    await show('Waiting');
+    final before = tester.state(find.byType(FlarePluginView));
+    expect(find.text('Waiting'), findsOneWidget);
+    expect(fading, findsNothing);
+    await show('Finished');
+    expect(tester.state(find.byType(FlarePluginView)), same(before));
+    expect(find.text('Waiting'), findsNothing);
+    expect(find.text('Finished'), findsOneWidget);
+    expect(fading, findsOneWidget);
+    await tester.pump(FlareMotion.fast ~/ 2);
+    expect(fading, findsOneWidget);
+    await show('Finished', available: false);
+    expect(find.text('Finished'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Finished')), findsNothing);
+    expect(fading, findsNothing);
+  });
+
   testWidgets('X199 replies stay live from start until the exact end', (
     tester,
   ) async {
