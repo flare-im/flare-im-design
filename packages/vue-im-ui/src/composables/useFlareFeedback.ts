@@ -11,6 +11,10 @@ export interface FlareConfirmOptions {
   target?: string;
   confirmText?: string;
   cancelText?: string;
+  /** Re-evaluate before dispatch, including a second attempt after a failed request. */
+  disabled?: () => boolean;
+  /** Discard the question if its owner or target goes away. */
+  signal?: AbortSignal;
   /** Ask for a reason (an audit reason) before the confirm key works; `action` receives it. Vue only. */
   reason?: FlareConfirmReason;
   /** Text the person types to confirm (the target's name or code) before the confirm key works. Vue only. */
@@ -92,17 +96,22 @@ export function createFlareFeedback(): FlareFeedback {
 
   const confirm: FlareConfirm = (options) => {
     // One dialog at a time: a newer request replaces an idle one, which counts as cancelled.
-    if (confirmRequest.value?.busy) return Promise.resolve(false);
+    if (options.signal?.aborted || confirmRequest.value?.busy) return Promise.resolve(false);
     if (confirmRequest.value) close(false);
     return new Promise<boolean>((resolve) => {
-      settle = resolve;
+      const abort = () => close(false);
+      options.signal?.addEventListener("abort", abort, { once: true });
+      settle = result => {
+        options.signal?.removeEventListener("abort", abort);
+        resolve(result);
+      };
       confirmRequest.value = { id: ++nextRequestId, options, busy: false, error: "" };
     });
   };
 
   async function accept(input: FlareConfirmInput = { reason: "" }): Promise<void> {
     const request = confirmRequest.value;
-    if (!request || request.busy) return;
+    if (!request || request.busy || request.options.disabled?.()) return;
     if (!request.options.action) {
       close(true);
       return;
@@ -110,9 +119,9 @@ export function createFlareFeedback(): FlareFeedback {
     confirmRequest.value = { ...request, busy: true, error: "" };
     try {
       await request.options.action(input);
-      close(true);
+      if (confirmRequest.value?.id === request.id) close(true);
     } catch (error) {
-      confirmRequest.value = { ...request, busy: false, error: flareErrorText(error) };
+      if (confirmRequest.value?.id === request.id) confirmRequest.value = { ...request, busy: false, error: flareErrorText(error) };
     }
   }
 

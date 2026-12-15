@@ -190,3 +190,19 @@ describe("FlareMyInvitePanel", () => {
     expect(wrapper.get(".flare-my-invite__empty").text()).toBe("还没有人通过你的邀请码加入");
   });
 });
+
+it("P108 limits inviter details to visible profiles and retries independently", async () => {
+  const retry = vi.fn();
+  const { host, events, state, button } = mountPanel({
+    maxDepthShown: 1, inviter: { id: "inviter", name: "Inviting Sam" }, onRetryInviter: retry,
+  });
+  await button("Inviting Sam")!.trigger("click");
+  expect(events).toEqual(["select:inviter"]);
+  state.value = { ...state.value, inviterFailed: true };
+  await nextTick();
+  await button("Retry")!.trigger("click");
+  expect(retry).toHaveBeenCalledOnce();
+  state.value = { ...state.value, showProfiles: false };
+  await nextTick();
+  expect(host.text()).not.toContain("Invited you");
+});

@@ -15,6 +15,7 @@ import type { PluginMessageEnvelope } from "@flareim/core-sdk/plugin-ui";
 import { pluginUiDirectoryKey, pluginUiErrorTextKey, pluginUiHostKey, pluginUiOpenPageKey, pluginUiSessionKey } from "./context";
 import CorePluginBundle from "./CorePluginBundle.vue";
 import { corePluginBundleResultData } from "./pluginBundle";
+import { openPollDraft } from "./pollDraft";
 import { composerDirectPage, type ComposerPluginItem, type PluginPostedCard } from "./composerMenu";
 import { pluginPagePostedCard } from "./pluginPage";
 
@@ -28,6 +29,8 @@ const props = defineProps<{
   resolveUser?: FlarePluginResolveUser;
   /** The conversation's type for a web bundle form's hello (`single`, `group`, ...). */
   conversationType?: string;
+  conversationName?: string;
+  memberCount?: number;
   /** Web task editors can opt into a full page; compact sheet remains the default. */
   presentation?: "sheet" | "page";
 }>();
@@ -62,7 +65,16 @@ function prepareBundleNavigation(target: FlarePluginBundleNavigation): (() => vo
 const declarative = ref<ReadonlySet<string>>(new Set());
 const itemKey = (item: ComposerPluginItem) => `${item.pluginId}\u0000${item.contributionId}`;
 const bundleOffered = ref(false);
-const bundleShown = computed(() => Boolean(pluginHost.bundles && props.item && bundleOffered.value
+const isPoll = computed(() => props.item?.pluginId === "plugin.poll" && props.item.contributionId === "plugin.poll.compose");
+const canBeAnonymous = computed(() => props.conversationType === "group" && (props.memberCount ?? 0) >= 3);
+const disabledToggles = computed(() => isPoll.value && !canBeAnonymous.value
+  ? { anonymous: t("app.plugin.pollAnonymousLimit") } : undefined);
+let draft: ReturnType<typeof openPollDraft> | undefined;
+const pollFields = shallowRef<{
+  values?: Record<string, unknown>;
+  onDraftChange(values: Record<string, unknown>): void;
+}>();
+const bundleShown = computed(() => Boolean(!isPoll.value && pluginHost.bundles && props.item && bundleOffered.value
   && !declarative.value.has(itemKey(props.item))));
 const bundleTitle = ref("");
 function bundleFallback(): void {
@@ -85,7 +97,11 @@ const loading = ref(false);
 /** Opening the page an entry is only a way into: the sheet keeps its loading state, never the one key. */
 const directing = ref(false);
 const pageMode = computed(() => props.presentation === "page");
-const title = computed(() => (bundleShown.value ? bundleTitle.value : view.value.title) || props.item?.label || "");
+const title = computed(() => {
+  const action = props.item?.label ?? "", name = props.conversationName?.trim();
+  if (props.conversationName !== undefined) return name ? t("app.plugin.composerTitle", { action, name }) : action;
+  return (bundleShown.value ? bundleTitle.value : view.value.title) || action;
+});
 const retryable = computed(() => !view.value.available && (!view.value.unavailableReason || view.value.unavailableReason === "catalog_unreachable"));
 let generation = 0;
 onBeforeUnmount(() => { generation++; });
@@ -103,7 +119,8 @@ function message(item: ComposerPluginItem): PluginMessageEnvelope {
 const formAction = computed<FlarePluginAction | undefined>(() => {
   if (!view.value.available || !view.value.inputs?.length) return undefined;
   const collecting = view.value.actions.filter((action) => action.form?.length);
-  return collecting.find((action) => action.style === "primary") ?? collecting[0];
+  const target = collecting.find((action) => action.style === "primary") ?? collecting[0];
+  return target?.disabledReason != null ? undefined : target;
 });
 const formInputs = computed<FlarePluginInput[]>(() => (formAction.value?.form ?? [])
   .map((id) => view.value.inputs?.find((input) => input.id === id))
@@ -117,6 +134,7 @@ async function load(): Promise<void> {
   busyActionId.value = undefined; error.value = ""; formErrors.value = []; confirming.value = null;
   view.value = { available: false, title: item?.label ?? "", fields: [], actions: [] };
   bundleTitle.value = ""; bundleOffered.value = false; directing.value = false;
+  draft = undefined; pollFields.value = undefined;
   loading.value = Boolean(host && item);
   if (!host || !item) return;
   const result = await host.present(message(item), undefined, "composer-action");
@@ -124,6 +142,11 @@ async function load(): Promise<void> {
   loading.value = false;
   view.value = result;
   bundleOffered.value = result.bundle === true;
+  if (isPoll.value && formAction.value?.id === "create" && props.conversationId) {
+    const current = openPollDraft(host, props.conversationId);
+    draft = current;
+    pollFields.value = { values: current.values, onDraftChange: values => { current.values = values; } };
+  }
   // Only a way into one page: open it now, no sheet with one key. A failure leaves the entry drawn, with its error.
   const direct = composerDirectPage(result);
   if (!direct) return;
@@ -135,11 +158,17 @@ async function load(): Promise<void> {
 async function invoke(id: string, payload: FlarePluginActionPayload): Promise<boolean> {
   const host = session.value, item = props.item, mine = generation;
   if (!host || !item || busyActionId.value || !view.value.available) return false;
+  const poll = draft, submitted = poll?.values, conversationId = props.conversationId;
+  if (isPoll.value && id === "create" && (!poll || formAction.value?.id !== id ||
+    (payload.formValues?.anonymous === true && !canBeAnonymous.value))) return false;
   busyActionId.value = id; error.value = ""; formErrors.value = [];
   let done = false;
   try {
     const outcome = await host.invokeAction(message(item), id, { conversationId: props.conversationId, userGesture: true,
       ...(payload.formValues ? { formValues: payload.formValues } : {}), ...(payload.selection ? { selection: payload.selection } : {}) });
+    const posted = outcome.kind === "operation" && outcome.response.success === true
+      ? pluginPagePostedCard(outcome.response.data, conversationId) : null;
+    if (posted && id === "create" && poll && poll.values === submitted) delete poll.values;
     if (mine !== generation) return false;
     if (outcome.kind === "formErrors") { formErrors.value = outcome.errors; return false; }
     // A payment the viewer did not confirm keeps the sheet; one the host could not run says so.
@@ -151,7 +180,6 @@ async function invoke(id: string, payload: FlarePluginActionPayload): Promise<bo
     if (outcome.kind === "operation") {
       if (outcome.response.success === false) { error.value = outcome.message || t("pluginRuntime.rejected"); return false; }
       if (outcome.response.success !== true) return false;
-      const posted = pluginPagePostedCard(outcome.response.data, props.conversationId);
       if (!posted && outcome.response.data && typeof outcome.response.data === "object" && Object.prototype.hasOwnProperty.call(outcome.response.data, "posted")) return false;
       if (posted) emit("posted", posted);
     }
@@ -216,6 +244,9 @@ watch(() => [props.item, props.conversationId, session.value], () => { void load
       <FlarePluginView v-if="preface" :view="preface" embedded inset="sheetTop" :resolve-user="resolver" />
       <FlarePluginForm
         :inputs="formInputs"
+        v-bind="pollFields"
+        :distinct-options="isPoll"
+        :disabled-toggles="disabledToggles"
         :errors="formErrors"
         :submit-label="formAction.label"
         :busy="Boolean(busyActionId)"

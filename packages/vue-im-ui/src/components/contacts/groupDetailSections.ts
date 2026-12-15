@@ -12,6 +12,8 @@ export interface GroupDetailSectionsContext {
   canEditRemark: boolean;
   /** Not-yet-answered join requests, shown as a badge. */
   requestCount: number;
+  notifyLabel: string;
+  notifyDetail?: string;
   /** 查找聊天记录 (I6), given only when the host opens the chat's history search. */
   searchHistoryLabel?: string;
 }
@@ -64,9 +66,8 @@ export function groupDetailSections(m: FlareGroupDetailModel, ctx: GroupDetailSe
           detail: m.myRemarkName || t("group.notSet"),
         }] : []),
         { key: "myNickname", label: t("group.myNickname"), icon: "edit", kind: ctx.canEditNickname ? "navigation" : "value", detail: m.myNickname || t("group.notSet") },
-        m.myMuted === null
-          ? { key: "notif", label: t("group.muteNotif"), icon: "mute", kind: "value", detail: t("group.settingUnavailable") }
-          : { key: "notif", label: t("group.muteNotif"), icon: "mute", kind: "toggle", value: m.myMuted },
+        { key: "notif", label: ctx.notifyLabel, icon: "notification", kind: m.notifyMode ? "navigation" : "value",
+          disabled: m.savingNotifyMode, detail: ctx.notifyDetail ?? t("group.settingUnavailable") },
         m.myPinned === null
           ? { key: "pin", label: t("group.pinGroup"), icon: "pin", kind: "value", detail: t("group.settingUnavailable") }
           : { key: "pin", label: t("group.pinGroup"), icon: "pin", kind: "toggle", value: m.myPinned },

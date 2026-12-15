@@ -2,6 +2,7 @@
 import { computed, getCurrentInstance, provide, ref, watch } from "vue";
 import { parseRichDoc } from "../../../utils/richDoc";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
+import FlareButton from "../../general/FlareButton.vue";
 import FlareRichDocBlocks from "./FlareRichDocBlocks.vue";
 import { FLARE_RICH_DOC_SPOILERS } from "./richDocContext";
 
@@ -21,6 +22,7 @@ const props = withDefaults(defineProps<{
   title?: string;
   self?: boolean;
   selectable?: boolean;
+  canSelectCode?: boolean;
 }>(), { docJson: null, plainText: "", title: "", self: false, selectable: false });
 const emit = defineEmits<{ (e: "linkClick", href: string): void }>();
 
@@ -61,8 +63,9 @@ function onKeydown(event: KeyboardEvent) {
 <template>
   <div class="fm-rich" :class="{ 'is-self': self, selectable }" @click="onClick" @keydown="onKeydown">
     <p v-if="title.trim()" class="fm-rich__title">{{ title.trim() }}</p>
-    <FlareRichDocBlocks v-if="blocks && blocks.length" :blocks="blocks" :self="self" />
+    <FlareRichDocBlocks v-if="blocks && blocks.length" :blocks="blocks" :self="self" :can-select-code="canSelectCode" />
     <p v-else class="fm-rich__plain">{{ fallback }}</p>
+    <FlareButton v-if="revealed" appearance="text" :label="t('messageSpoilerHide')" @click.stop="revealed = false" />
   </div>
 </template>
 

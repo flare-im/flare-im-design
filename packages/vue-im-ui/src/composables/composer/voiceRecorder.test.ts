@@ -2,6 +2,27 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createWebVoiceRecorderAdapter } from "./voiceRecorder";
 afterEach(() => vi.unstubAllGlobals());
+it("X069 streams absolute 100 ms peaks across audio frames and skips paused samples", async () => {
+  const postMessage = vi.fn();
+  const port = { postMessage, onmessage: (_event: { data: boolean }) => {} };
+  const register = vi.fn();
+  vi.stubGlobal("AudioWorkletProcessor", class { port = port; });
+  vi.stubGlobal("registerProcessor", register);
+  vi.stubGlobal("sampleRate", 1000);
+  await import("./voicePeaks.worklet.js" as string);
+  const processor = new register.mock.calls[0][1]();
+  const frame = (length: number, value: number) => processor.process([[new Float32Array(length).fill(value)]]);
+  frame(100, 1);
+  port.onmessage({ data: true });
+  frame(60, -0.75);
+  port.onmessage({ data: false });
+  frame(100, 1);
+  port.onmessage({ data: true });
+  frame(40, 0.25);
+  frame(100, 2);
+  expect(postMessage.mock.calls).toEqual([[0.75], [1]]);
+});
+
 it("releases microphone tracks if constructing MediaRecorder fails", async () => {
   const stop=vi.fn();
   vi.stubGlobal("navigator",{mediaDevices:{getUserMedia:vi.fn().mockResolvedValue({getTracks:()=>[{stop}]})}});

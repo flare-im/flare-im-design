@@ -15,7 +15,7 @@
       @dragstart="blockExport"
     >
       <div class="image-preview-modal__toolbar">
-        <div class="image-preview-modal__toolbar-left">
+        <div v-if="!protectedContent" class="image-preview-modal__toolbar-left">
           <button
             type="button"
             class="image-preview-modal__icon-btn"
@@ -68,8 +68,9 @@
             <n-icon aria-hidden="true" :size="20" :component="flareIcons.rotate" />
           </button>
         </div>
-        <div v-if="author || timeLabel" class="image-preview-modal__meta">
+        <div v-if="!protectedContent && (author || timeLabel || fileName)" class="image-preview-modal__meta">
           <span v-if="author" class="image-preview-modal__author">{{ author }}</span>
+          <span v-if="fileName" class="image-preview-modal__author" :title="fileName">{{ fileName }}</span>
           <span v-if="timeLabel" class="image-preview-modal__time">{{ timeLabel }}</span>
         </div>
         <span v-if="pages" class="image-preview-modal__position" role="status" aria-live="polite">
@@ -102,7 +103,9 @@
 
       <div class="image-preview-modal__body" @click.stop>
         <div v-if="!imageSrc.trim()" class="image-preview-modal__state" :role="loading ? 'status' : 'alert'">
+          <img v-if="thumbnail" class="image-preview-modal__fallback" :src="thumbnail" :alt="alt" />
           <span>{{ loading ? strings.loading : strings.error }}</span>
+          <button v-if="!loading && retryOriginal" type="button" class="image-preview-modal__retry" @click="retryImage">{{ strings.retry }}</button>
         </div>
         <div v-else class="image-preview-modal__stage" :data-image-state="imageState">
           <div v-if="downloading" class="image-preview-modal__progress" role="status" aria-live="polite">
@@ -127,12 +130,13 @@
             :class="{ 'is-swiping': scale <= 1 }"
             tabindex="0"
             @wheel.prevent="onWheel"
-            @pointerdown="onPointerDown"
-            @pointermove="onPointerMove"
-            @pointerup="onPointerUp"
-            @pointercancel="cancelSwipe"
+            @dblclick.stop="toggleZoom"
+            @pointerdown="onPointerDown($event); startTransform($event)"
+            @pointermove="onPointerMove($event); moveTransform($event)"
+            @pointerup="onPointerUp($event); endTransform($event)"
+            @pointercancel="cancelSwipe(); endTransform($event)"
           >
-            <div class="image-preview-modal__transform" :style="[transformStyle, { translate: drag ? `0 ${drag}px` : undefined }]">
+            <div class="image-preview-modal__transform" :class="{ 'is-rotated': rotateDeg % 180 !== 0 }" :style="[transformStyle, drag ? { translate: `0 ${drag}px` } : {}]">
               <img
                 ref="imageRef"
                 :src="imageSrc"
@@ -147,6 +151,7 @@
           </div>
           <div v-if="loading || imageState === 'loading'" class="image-preview-modal__state image-preview-modal__state--overlay" role="status" aria-live="polite">{{ strings.loading }}</div>
           <div v-else-if="imageState === 'error'" class="image-preview-modal__state image-preview-modal__state--overlay" role="alert">
+            <img v-if="thumbnail && thumbnail !== imageSrc" class="image-preview-modal__fallback" :src="thumbnail" :alt="alt" />
             <span>{{ strings.error }}</span>
             <button type="button" class="image-preview-modal__retry" @click="retryImage">{{ strings.retry }}</button>
           </div>
@@ -239,6 +244,9 @@ const props = withDefaults(
     /** Who sent the picture on screen and when, as the timeline shows them (P6-9). */
     author?: string;
     timeLabel?: string;
+    fileName?: string;
+    thumbnail?: string;
+    retryOriginal?: () => void;
     /** In a gallery: a thumbnail address per picture ("" draws a placeholder); two or more add a strip (`select`). */
     thumbnails?: readonly string[];
   }>(),
@@ -291,7 +299,7 @@ const canTransform = computed(
   () => props.show && !props.loading && imageState.value === 'ready' && Boolean(props.imageSrc.trim()),
 );
 
-const { scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel } =
+const { toggleZoom, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel } =
   useImagePreviewZoom(props, viewportRef, canTransform);
 
 const { pages, hasPrevious, hasNext, positionText, positionLabel, drag, backdrop, onPointerDown, onPointerMove, onPointerUp, cancelSwipe } =
@@ -329,6 +337,7 @@ function onImageError() {
 function retryImage() {
   imageState.value = 'loading';
   emit('retry');
+  if (props.retryOriginal) return props.retryOriginal();
   const image = imageRef.value;
   if (!image) return;
   const source = image.src;
@@ -374,6 +383,7 @@ watch(
   (open) => {
     if (typeof document === 'undefined') return;
     if (open) {
+      resetView();
       imageState.value = 'loading';
       listenVisualViewport();
       void nextTick(() => viewportRef.value?.focus());
@@ -384,13 +394,12 @@ watch(
   { immediate: true },
 );
 
+watch(() => props.galleryIndex, resetView);
 watch(
   () => props.imageSrc,
   () => {
     imageState.value = 'loading';
-    scale.value = 1;
-    rotateDeg.value = 0;
-    viewportRef.value?.scrollTo({ left: 0, top: 0 });
+    resetView();
   },
 );
 </script>

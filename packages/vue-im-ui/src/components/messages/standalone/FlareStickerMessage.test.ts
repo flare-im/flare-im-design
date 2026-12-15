@@ -85,11 +85,14 @@ describe("FlareStickerMessage", () => {
     expect(w.find(".fm-sticker__thumb").exists()).toBe(false);
   });
 
-  it("keeps the frozen first frame when the sticker does not play or its address never comes", async () => {
+  it("freezes a paused sticker and labels a failed animation for sighted and screen reader users", async () => {
     const still = mount(FlareStickerMessage, { props: { animated: false, loadSrc: async () => "https://cdn.test/cat.gif" } });
     const lost = mount(FlareStickerMessage, { props: { animated: true, loadSrc: async () => undefined } });
     await flushPromises();
     expect(still.find(".fm-sticker__thumb").exists()).toBe(true);
-    expect(lost.find(".fm-sticker__thumb").exists()).toBe(true);
+    const failure = lost.get("[role=img]");
+    expect(failure.text()).toMatch(/贴纸加载失败|sticker/i);
+    expect(failure.attributes("aria-label")).toBe(failure.text());
+    expect(lost.find("[aria-busy]").exists()).toBe(false);
   });
 });

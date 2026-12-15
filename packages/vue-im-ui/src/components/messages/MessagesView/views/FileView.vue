@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance } from "vue";
+import { cancelMediaSaveKey } from "../../../../shared/config/messageMenu";
+import { inject, computed, getCurrentInstance } from "vue";
 import type { ContentElem } from "../../../../utils/contentElem";
 import type { MessageMediaDownloadUiState } from "../../MessageBubble.vue";
 import { pickNestedPayload } from "../../../../utils/contentElem";
@@ -63,6 +64,7 @@ const lifecycle = computed<CardState>(() => {
   if (props.mediaAction === "openFolder") return "openFolder";
   return "idle";
 });
+const cancelSave = inject(cancelMediaSaveKey, null);
 const state = computed<CardState | "unavailable">(() => {
   if (lifecycle.value !== "idle") return lifecycle.value;
   if (!props.mediaAction && !resolvedFile.url.value && !resolvedFile.loading.value) return "unavailable";
@@ -93,6 +95,7 @@ function bodyListeners(): Record<string, () => void> {
       :ext="fileExt"
       :description="description"
       :state="state"
+      :cancel-save="cancelSave ?? undefined"
       v-on="{ ...downloadListeners, ...bodyListeners() }"
     />
   </div>

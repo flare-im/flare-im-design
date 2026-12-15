@@ -72,6 +72,14 @@ describe("VideoPlayerModal download key", () => {
     expect(saves).toBe(1);
   });
 
+  it("cancels an active save when the host supports it", () => {
+    let cancelled = 0;
+    mountPlayer({ onDownload: () => undefined, downloading: true, cancelSave: () => { cancelled++; } });
+    document.querySelector<HTMLButtonElement>('button[aria-label="取消保存"]')!.click();
+    expect(cancelled).toBe(1);
+    expect(downloadKey()).toBeNull();
+  });
+
   it("shows the progress instead of the key while downloading", () => {
     mountPlayer({ onDownload: () => undefined, downloading: true, progressPct: 42 });
     expect(downloadKey()).toBeNull();

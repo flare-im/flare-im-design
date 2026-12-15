@@ -25,6 +25,8 @@ export interface PluginFormInputState {
   selectionOf(input: FlarePluginInput): SchemaSelection | undefined;
   directoryOptions(input: FlarePluginInput): SchemaSelection["options"];
   errorText(input: FlarePluginInput): string | undefined;
+  readonly disabledToggles?: Readonly<Record<string, string>>;
+  optionErrorIndex(input: FlarePluginInput): number | undefined;
   choicesOf(input: FlarePluginInput): { value: string; label: string }[];
   rowsOf(id: string): string[];
   chosenNames(id: string): string;
@@ -140,6 +142,7 @@ const selectControl = computed(() => {
   return rule.control;
 });
 /** R6: the plugin's help under the field (caption, secondary); filters stay one line. */
+const invalidOption = computed(() => props.state.optionErrorIndex(props.input));
 const help = computed(() => (props.state.presentation === "filters" ? undefined : props.input.help || undefined));
 const moneyRangeHint = computed(() => {
   const money = props.input.money;
@@ -487,14 +490,14 @@ function filePolicyHint(input: FlarePluginInput): string {
     :native="native"
     v-else-if="input.kind === 'toggle'"
     :error="state.errorText(input)"
-    :hint="help"
+    :hint="state.disabledToggles?.[input.id] || help"
     :data-input-id="input.id"
   >
     <label class="flare-plugin-form__toggle">
       <span>{{ input.label }}</span>
       <FlareSwitch
         :model-value="Boolean(state.draft[input.id])"
-        :disabled="state.busy"
+        :disabled="state.busy || Boolean(state.disabledToggles?.[input.id])"
         @update:model-value="(v: boolean) => state.set(input.id, v)"
       />
     </label>
@@ -627,7 +630,7 @@ function filePolicyHint(input: FlarePluginInput): string {
     :label="input.label"
     :label-placement="state.presentation === 'filters' ? 'left' : undefined"
     :required="input.required"
-    :error="state.errorText(input)"
+    :error="invalidOption === undefined ? state.errorText(input) : undefined"
     :hint="help"
     :data-input-id="input.id"
   >
@@ -638,13 +641,15 @@ function filePolicyHint(input: FlarePluginInput): string {
         class="flare-plugin-form__option"
         data-option-row="true"
       >
-        <FlareInput
-          :model-value="row"
-          :placeholder="input.placeholder"
-          :aria-label="`${input.label} ${index + 1}`"
-          :disabled="state.busy"
-          @update:model-value="(v: string) => state.setRow(input.id, index, v)"
-        />
+        <FlareFormField :error="invalidOption === index ? state.errorText(input) : undefined">
+          <FlareInput
+            :model-value="row"
+            :placeholder="input.placeholder"
+            :aria-label="`${input.label} ${index + 1}`"
+            :disabled="state.busy"
+            @update:model-value="(v: string) => state.setRow(input.id, index, v)"
+          />
+        </FlareFormField>
         <FlareIconButton
           :icon="removeIcon"
           :ariaLabel="t('pluginForm.removeOption')"
@@ -699,98 +704,4 @@ function filePolicyHint(input: FlarePluginInput): string {
   </FlareFormField>
 </template>
 
-<style scoped>
-.flare-plugin-form__chips { display: flex; flex: 1; flex-wrap: wrap; gap: var(--flare-size-spacing-sm); min-width: 0; }
-.flare-plugin-form__selection {
-  display: contents;
-}
-.flare-plugin-form__selection.has-bulk-action {
-  display: flex;
-  align-items: center;
-  gap: var(--flare-size-spacing-sm);
-  min-width: 0;
-  width: 100%;
-}
-.flare-plugin-form__selection.has-chips { align-items: flex-start; }
-.flare-plugin-form__toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--flare-size-spacing-md);
-  font-size: var(--flare-size-font-size-sm);
-  color: var(--flare-color-text-primary);
-}
-.flare-plugin-form__datetime {
-  display: grid;
-  width: 100%;
-  min-width: 0;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-  gap: var(--flare-size-spacing-sm);
-}
-.flare-plugin-form__datetime-control {
-  width: 100%;
-  min-width: 0;
-}
-.flare-plugin-form__datetime > * {
-  width: 100%;
-  min-width: 0;
-}
-.flare-plugin-form__options {
-  display: grid;
-  gap: var(--flare-size-spacing-xs);
-  justify-items: start;
-}
-.flare-plugin-form__option {
-  display: flex;
-  align-items: center;
-  gap: var(--flare-size-spacing-xs);
-  width: 100%;
-}
-.flare-plugin-form__option > :first-child {
-  flex: 1;
-  min-width: 0;
-}
-.flare-plugin-form__money {
-  display: flex;
-  align-items: center;
-  gap: var(--flare-size-spacing-sm);
-  width: 100%;
-  min-width: 0;
-}
-
-.flare-plugin-form__money > :first-child {
-  flex: 1;
-  min-width: 0;
-}
-.flare-plugin-form__currency {
-  flex: none;
-  color: var(--flare-color-text-secondary);
-  font-size: var(--flare-size-font-size-lg);
-}
-.flare-plugin-form__location {
-  display: flex;
-  align-items: center;
-  gap: var(--flare-size-spacing-sm);
-  width: 100%;
-  min-width: 0;
-  min-height: var(--flare-size-layout-touch-target);
-}
-.flare-plugin-form__location-icon { display: inline-flex; flex: none; color: var(--flare-color-text-secondary); }
-.flare-plugin-form__location-text { display: grid; flex: 1; min-width: 0; gap: 2px; }
-.flare-plugin-form__location-place { font-size: var(--flare-size-font-size-lg); color: var(--flare-color-text-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.flare-plugin-form__location-detail { font-size: var(--flare-size-font-size-sm); color: var(--flare-color-text-secondary); }
-.flare-plugin-form__location-keys { display: flex; flex: none; gap: var(--flare-size-spacing-xs); }
-.flare-plugin-form__members {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--flare-size-spacing-sm);
-}
-.flare-plugin-form__chosen {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: var(--flare-size-font-size-lg);
-  color: var(--flare-color-text-primary);
-}
-.flare-plugin-form__chosen--hint { font-size: var(--flare-size-font-size-md); color: var(--flare-color-text-secondary); }
-</style>
+<style scoped src="./plugin-form/plugin-form-input.css"></style>

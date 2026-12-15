@@ -5,6 +5,7 @@
  * use under it and 收回 at the end. Selecting a row asks to take it back (the kit's confirm); once confirmed the consent
  * is revoked (`capability.plugin_capability_consent_revoke`) and the plugin asks again next time.
  */
+import { formatRecordTime } from "@flareim/design-vue/utils";
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import {
   FlareEmptyState,
@@ -24,7 +25,7 @@ export interface CorePluginConsentPort {
   capabilityConsents(request?: { pluginId?: string }): Promise<Record<string, unknown>>;
   revokeCapabilityConsent(request: { pluginId: string; capability?: string }): Promise<Record<string, unknown>>;
 }
-interface Consent { pluginId: string; capability: string; level: number }
+interface Consent { pluginId: string; capability: string; level?: number; grantedAtMs?: number }
 
 const props = defineProps<{
   port: CorePluginConsentPort | null;
@@ -35,12 +36,15 @@ const props = defineProps<{
    * `revokeShort` is a row's trailing word (撤销); `revoke` confirms it.
    */
   texts: {
+    grantedAt: (time: string) => string;
+    locationCoarse: string; locationFine: string; locationUnknown: string;
+    callAudio: string; callScreen: string; callUnknown: string;
     notice: string; allowed: string; empty: string; emptyHint: string;
     revokeTitle: string; revokeDescription: string; revoke: string; revokeShort: string; failed: string; revokeFailed?: string;
   };
 }>();
 
-const { t } = useFlareI18n();
+const { t, locale } = useFlareI18n();
 const confirm = useFlareConfirm();
 const consents = shallowRef<Consent[]>([]);
 const loaded = ref(false);
@@ -53,9 +57,10 @@ onBeforeUnmount(() => { disposed = true; generation += 1; });
 function read(value: unknown): Consent[] {
   const list = (value as { consents?: unknown } | null)?.consents;
   return Array.isArray(list) ? list.flatMap((entry) => {
-    const c = entry as { pluginId?: unknown; capability?: unknown; level?: unknown };
-    return typeof c.pluginId === "string" && typeof c.capability === "string"
-      ? [{ pluginId: c.pluginId, capability: c.capability, level: typeof c.level === "number" ? c.level : 0 }] : [];
+    const c = entry as { pluginId?: unknown; capability?: unknown; level?: unknown; grantedAtMs?: unknown } | null;
+    return typeof c?.pluginId === "string" && c.pluginId && typeof c.capability === "string" && c.capability
+      ? [{ pluginId: c.pluginId, capability: c.capability, level: typeof c.level === "number" ? c.level : undefined,
+        grantedAtMs: typeof c.grantedAtMs === "number" ? c.grantedAtMs : undefined }] : [];
   }) : [];
 }
 async function load(): Promise<void> {
@@ -78,16 +83,26 @@ watch(() => props.port, () => { consents.value = []; loaded.value = false; void 
 const key = (c: Consent) => `${c.pluginId}\u0000${c.capability}`;
 /** What it may use: the kit's capability key (a level-1 location is the fine one). */
 function labelKey(c: Consent) {
-  return flareCapabilityLabelKey(c.capability, c.capability === "locationOnce" ? { precision: c.level >= 1 ? "fine" : "coarse" } : null);
+  return flareCapabilityLabelKey(c.capability, c.capability === "locationOnce" ? { precision: c.level === 1 ? "fine" : "coarse" } : null);
 }
-const capabilityText = (c: Consent): string => t(`capability.label.${labelKey(c)}`);
-const sections = computed<FlareSettingsSection[]>(() => [{
-  title: props.texts.allowed,
-  items: consents.value.map((c): FlareSettingsItem => ({
-    key: key(c), label: props.pluginName?.(c.pluginId) ?? c.pluginId, sub: capabilityText(c), icon: flareCapabilityIcon(labelKey(c)), tile: true,
-    detail: props.texts.revokeShort, kind: "navigation", disabled: loading.value,
-  })),
-}]);
+function capabilityText(c: Consent) {
+  const labels = props.texts;
+  if (c.capability === "locationOnce") return c.level === 0 ? labels.locationCoarse : c.level === 1 ? labels.locationFine : labels.locationUnknown;
+  if (c.capability === "rtcSession" && c.level !== 1)
+    return c.level === 0 ? labels.callAudio : c.level === 2 ? labels.callScreen : labels.callUnknown;
+  return t(`capability.label.${labelKey(c)}`);
+}
+const sections = computed<FlareSettingsSection[]>(() => consents.value.map((c, i) => {
+  const time = formatRecordTime(c.grantedAtMs, locale.value);
+  return {
+    title: i === 0 ? props.texts.allowed : undefined, separated: false,
+    items: [{
+      key: key(c), label: props.pluginName?.(c.pluginId) ?? c.pluginId, sub: capabilityText(c), icon: flareCapabilityIcon(labelKey(c)), tile: true,
+      detail: props.texts.revokeShort, kind: "navigation", disabled: loading.value,
+    }],
+    footer: time ? props.texts.grantedAt(time) : undefined,
+  };
+}));
 async function select(item: FlareSettingsItem): Promise<void> {
   const consent = consents.value.find((c) => key(c) === item.key);
   const port = props.port;

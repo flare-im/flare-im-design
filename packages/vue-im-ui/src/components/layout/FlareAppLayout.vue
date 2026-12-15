@@ -112,7 +112,7 @@ const detailVisible = computed(() => props.hasDetail && (effectivePaneMode.value
   : effectiveDetailMode.value === 'overlay' || (effectiveDetailMode.value === 'inline' && effectivePaneMode.value === 'triplePane')));
 watch([effectivePaneMode, effectiveDetailMode], ([paneMode, detailMode]) => emit("layoutChange", { paneMode, detailMode }), { immediate: true });
 // One pane showing something other than the list is a page beyond the destination's root.
-useFlareDestinationDepth(() => effectivePaneMode.value === "singlePane" && Boolean(slots.primary) && props.activePane !== "primary");
+useFlareDestinationDepth(() => Boolean(slots.primary) && props.activePane !== "primary");
 const style = computed(() => ({
   "--flare-app-primary-width": `${Math.max(0, props.primaryWidth)}px`,
   "--flare-app-detail-width": `${Math.max(0, props.detailWidth)}px`,

@@ -52,6 +52,16 @@ const fact = (label: string) => {
 };
 
 describe("FlareAccessDiagnostics", () => {
+  it("locks routing independently of retry after a failed reread", async () => {
+    const onPin = vi.fn();
+    mountPage({ status: healthy, accessPoints: lines, pinDisabled: true, onPin, onRefresh: vi.fn() });
+    const pin = row("ap-sg-1").get("button");
+    expect(pin.attributes("disabled")).toBeDefined();
+    await pin.trigger("click");
+    expect(onPin).not.toHaveBeenCalled();
+    expect(button("立即刷新")!.attributes("disabled")).toBeUndefined();
+  });
+
   it("discloses the exported data and prevents overlapping routing actions", async () => {
     const onPin = vi.fn();
     mountPage({ status: healthy, accessPoints: lines, switching: true, onPin, onRefresh: vi.fn(), onExportDiagnostics: vi.fn() });

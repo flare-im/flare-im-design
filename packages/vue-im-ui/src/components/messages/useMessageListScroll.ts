@@ -465,6 +465,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   async function scrollToMessage(
     targetMessageId: string,
     smooth = true,
+    offset?: number,
   ): Promise<boolean> {
     const askedId = String(targetMessageId ?? "").trim();
     if (!askedId) return false;
@@ -506,8 +507,14 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
       `[data-message-id="${escapeSelectorValue(targetId)}"]`,
     );
     if (!el) return false;
-    el.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
-    markLocated(el, message);
+    if (offset !== undefined && root) {
+      root.scrollTop += el.getBoundingClientRect().top - root.getBoundingClientRect().top - offset;
+      updateVirtualViewport(root);
+      syncAtBottomState(root);
+    } else {
+      el.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+      markLocated(el, message);
+    }
     return true;
   }
 
@@ -766,5 +773,6 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     scrollToBottom,
     onLocateMessage,
     scrollToMessage,
+    readingPosition: anchor.readingPosition,
   };
 }

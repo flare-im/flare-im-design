@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { h, nextTick } from "vue";
+import { h, nextTick, reactive } from "vue";
 import { flushPromises } from "@vue/test-utils";
+import { flareAppMessagesEnUS, registerFlareMessages } from "@flareim/design-vue/i18n";
 import { FlareButton, FlareDangerConfirm, FlareEmptyState, FlarePluginForm, FlarePluginView } from "@flareim/design-vue";
 import {
   CLOSED_COMPOSER_MENU, PluginComposerSheet, composerDirectPage, composerPanelActions, parseComposerMenu, pluginPostedCard,
   routeComposerAction, useComposerMenu, type ComposerPluginItem,
 } from "../src/index";
+import type { PluginUiSession } from "@flareim/core-sdk/plugin-ui";
+import { openPollDraft } from "../src/pollDraft";
 import { deferred, fakePort, mountWithSession, unmountAll } from "./support";
 
 const item: ComposerPluginItem = { id: "plugin:acme.task.create", kind: "plugin", pluginId: "acme.task", contributionId: "acme.task.create", label: "Task", order: 130 };
@@ -33,6 +36,71 @@ function render(port = fakePort(), props: Record<string, unknown> = {}, director
 }
 
 describe("PluginComposerSheet", () => {
+  it("X160 X169 shows the destination and rechecks anonymity at submit", async () => {
+    const poll = { ...item, pluginId: "plugin.poll", contributionId: "plugin.poll.compose", label: "Poll" };
+    const port = fakePort({ presentMessage: vi.fn(async () => formView()) });
+    registerFlareMessages("en-US", flareAppMessagesEnUS);
+    const props = reactive({ item: poll, conversationName: " Ann ", conversationType: "group", memberCount: 3 });
+    const { wrapper } = render(port, props);
+    await flushPromises();
+    expect(document.body.textContent).toContain("Poll · Send to Ann");
+    const form = () => wrapper.getComponent(FlarePluginForm);
+    expect(form().props("disabledToggles")).toBeUndefined();
+    props.memberCount = 2;
+    await nextTick();
+    expect(form().props("disabledToggles")?.anonymous).toBeTruthy();
+    form().vm.$emit("submit", { anonymous: true });
+    expect(port.invokeAction).not.toHaveBeenCalled();
+    props.memberCount = 3;
+    props.conversationType = "single";
+    await nextTick();
+    expect(form().props("disabledToggles")?.anonymous).toBeTruthy();
+    form().vm.$emit("submit", { anonymous: false });
+    expect(port.invokeAction).toHaveBeenCalledWith(expect.objectContaining({ conversationId: "group-1", formValues: { anonymous: false } }));
+  });
+
+  it("X268 keeps the last 32 opened chats within one login and isolates stale writes", () => {
+    const account = {} as PluginUiSession;
+    const first = openPollDraft(account, "0");
+    first.values = { title: "First" };
+    for (let i = 1; i < 32; i++) openPollDraft(account, String(i)).values = { title: String(i) };
+    expect(openPollDraft(account, "0")).toBe(first);
+    openPollDraft(account, "32");
+    expect(openPollDraft(account, "1").values).toBeUndefined();
+    const other = openPollDraft({} as PluginUiSession, "0");
+    first.values = { title: "Late" };
+    expect(other.values).toBeUndefined();
+  });
+
+  it("X268 restores per chat after presentation and clears only the successfully submitted version", async () => {
+    const poll = { ...item, pluginId: "plugin.poll", contributionId: "plugin.poll.compose" };
+    const answer = deferred<unknown>();
+    const port = fakePort({ presentMessage: vi.fn(async () => formView({ bundle: true })),
+      invokeAction: vi.fn(() => answer.promise) });
+    const props = reactive({ item: poll, conversationId: "group-1" });
+    const { wrapper } = render(port, props);
+    const form = () => wrapper.getComponent(FlarePluginForm);
+    const open = async (id: string) => { props.conversationId = id; await flushPromises(); };
+    await flushPromises();
+    expect(form().props("distinctOptions")).toBe(true);
+    form().vm.$emit("draft-change", { title: "Old" });
+    await open("group-2");
+    expect(form().props("values")).toBeUndefined();
+    await open("group-1");
+    expect(form().props("values")).toEqual({ title: "Old" });
+    form().vm.$emit("submit", { title: "Old" });
+    form().vm.$emit("draft-change", { title: "New" });
+    answer.resolve({ kind: "operation", response: { success: true, requestId: "req-9", data: { posted } } });
+    await flushPromises();
+    await open("group-2");
+    await open("group-1");
+    expect(form().props("values")).toEqual({ title: "New" });
+    form().vm.$emit("submit", { title: "New" });
+    await flushPromises();
+    await open("group-2");
+    await open("group-1");
+    expect(form().props("values")).toBeUndefined();
+  });
   it("opens an entry that is only one page action at once, with no one-key sheet (no plugin id involved)", async () => {
     const entry = { available: true, title: "Packet", fields: [], stateVersion: 0,
       actions: [{ id: "compose", label: "Send", target: { kind: "page", page: "acme.task.page.compose" } }] };

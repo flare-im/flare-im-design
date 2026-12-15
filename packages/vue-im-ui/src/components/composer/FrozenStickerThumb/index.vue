@@ -22,6 +22,7 @@ const props = withDefaults(
   },
 );
 
+const emit = defineEmits<{ ready: [loaded: boolean]; failed: [] }>();
 const rootRef = ref<HTMLElement | null>(null);
 const displaySrc = ref("");
 const resolvedSrc = ref("");
@@ -46,6 +47,9 @@ async function resolveSource(): Promise<string> {
 }
 
 async function load(): Promise<void> {
+  const my = ++gen;
+  emit("ready", false);
+  displaySrc.value = resolvedSrc.value = "";
   if (!props.src && !props.loadSrc) {
     displaySrc.value = "";
     resolvedSrc.value = "";
@@ -56,10 +60,10 @@ async function load(): Promise<void> {
     displaySrc.value = direct ? (peekFrozenStickerDataUrl(direct, props.messageSize) ?? "") : "";
     return;
   }
-  const my = ++gen;
-  const u = await resolveSource();
+  const u = await resolveSource().catch(() => "");
   if (my !== gen) return;
   if (!u) {
+    emit("failed");
     displaySrc.value = "";
     resolvedSrc.value = "";
     return;
@@ -68,6 +72,7 @@ async function load(): Promise<void> {
   const next = await freezeStickerToStaticDataUrl(u, props.messageSize);
   if (my !== gen) return;
   displaySrc.value = next;
+  if (!next) emit("failed");
 }
 
 watch([() => props.src, () => props.loadSrc, visible], load, { immediate: true });
@@ -151,6 +156,9 @@ onBeforeUnmount(() => {
     </template>
     <img
       v-else-if="displaySrc"
+      :key="displaySrc"
+      @load="emit('ready', true)"
+      @error="emit('ready', false); emit('failed')"
       class="frozen-sticker-thumb"
       :src="displaySrc"
       :alt="alt ?? ''"

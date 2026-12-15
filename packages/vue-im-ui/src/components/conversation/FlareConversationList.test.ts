@@ -16,6 +16,13 @@ function mountList(items: ReturnType<typeof item>[], props: Record<string, unkno
 }
 
 describe("FlareConversationList virtualization", () => {
+  it("reports the virtualized list offset to its window", async () => {
+    const wrapper = mountList(Array.from({ length: 1000 }, (_, i) => item(i)), { scrollOffset: 0 });
+    Object.defineProperty(wrapper.element, "clientHeight", { value: 320 });
+    wrapper.element.scrollTop = 840;
+    await wrapper.trigger("scroll");
+    expect(wrapper.emitted("update:scrollOffset")).toEqual([[840]]);
+  });
   it("keeps short lists complete", () => {
     const wrapper = mountList(Array.from({ length: 10 }, (_, index) => item(index)));
     expect(wrapper.findAll("[data-row]")).toHaveLength(10);

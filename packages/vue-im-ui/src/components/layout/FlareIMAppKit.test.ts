@@ -158,6 +158,26 @@ describe("FlareIMAppKit", () => {
     shell.unmount();
   });
 
+  it("counts a split selection on a wide screen and yields the narrow rail only while drilled in", async () => {
+    for (const width of [1200, 700]) {
+      const pane = ref("content");
+      const shell = await mountShell(width, { activeNavigationId: "chats", onNavigate: () => { pane.value = "primary"; } }, () =>
+        h(FlareAppLayout as Component, { activePane: pane.value }, { primary: () => "List", content: () => "Chat" }));
+      if (width === 1200) {
+        shell.getComponent(FlareAdaptiveNavigation).vm.$emit("navigate", "chats");
+        expect(pane.value).toBe("primary");
+      } else {
+        expect(shell.findComponent(FlareAdaptiveNavigation).exists()).toBe(false);
+        expect(shell.get(".flare-app-layout").attributes("data-pane-mode")).toBe("singlePane");
+        pane.value = "primary";
+      }
+      await shell.vm.$nextTick();
+      await shell.vm.$nextTick();
+      expect(shell.findComponent(FlareAdaptiveNavigation).exists()).toBe(true);
+      shell.unmount();
+    }
+  });
+
   it("keeps the rail beside a page with a way back on wider layouts", async () => {
     const shell = await mountShell(1200, { activeNavigationId: "contacts" }, () => h(FlareScreen as Component, { title: "Ivy Chen", back: true }));
     expect(shell.getComponent(FlareAdaptiveNavigation).props("presentation")).toBe("rail");

@@ -1,20 +1,21 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { DownloadOutline } from "../../shared/icon-glyphs";
+import { computed, ref, watch } from "vue";
+import type { MessageMenuConfig } from "../../shared/config/messageMenu";
+import { CloseOutline, DownloadOutline } from "../../shared/icon-glyphs";
 import { flareIcons } from "../../shared/icons";
 import { useResolvedMediaUrl } from "../../composables/useMediaResolver";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import { downloadUrlWithFileName } from "../../utils/browserDownload";
-import { flareImageGalleryAlt, flareImageGalleryRequest, type FlareImageGalleryItem } from "../../utils/imageGallery";
+import { imageInfoIsMotion } from "../../utils/motionImage";
+import { flareImageGalleryItems, flareImageGalleryAlt, flareImageGalleryRequest, type FlareImageGalleryItem } from "../../utils/imageGallery";
 import { imageGroupItemFileName, imageGroupItemThumbnailRequest, imageThumbnailRequest } from "../../utils/imageRequests";
 import { formatMessageTime, timelineDateLabel } from "../../shared/timeline-label";
 import ImagePreviewModal from "../message-preview/ImagePreviewModal.vue";
 import type { TimelineImageGallery } from "./timelineImageGallery";
 
 // The full-screen preview of a message list's gallery: one picture at a time, at the address its body resolved —
-// or resolved here when its body is not drawn — with the download its body offers. An album's picture is always
-// saved by the browser, as its album saves it.
-const props = defineProps<{ gallery: TimelineImageGallery }>();
+// or resolved here when its body is not drawn. Save actions follow the visible picture.
+const props = defineProps<{ gallery: TimelineImageGallery; menuConfig?: MessageMenuConfig; currentUserId?: string }>();
 const { t, locale } = useFlareI18n();
 
 const current = computed(() => {
@@ -22,28 +23,56 @@ const current = computed(() => {
   return at == null ? null : props.gallery.pictures.value[at] ?? null;
 });
 const entry = computed(() => (current.value ? props.gallery.entry(current.value) : undefined));
-const request = computed(() => (current.value && !entry.value?.fullUrl ? flareImageGalleryRequest(current.value) : null));
+const message = computed(() => current.value ? props.gallery.messageOf(current.value) : undefined);
+const original = computed(() => current.value && flareImageGalleryRequest(current.value));
+const retrying = ref(false);
+watch(current, () => { retrying.value = false; });
+watch(() => props.currentUserId, () => props.gallery.close());
+const stillCurrent = computed(() => {
+  if (!current.value) return true;
+  const items = message.value ? flareImageGalleryItems([message.value]) : [];
+  const now = items.find(value => value.index === current.value?.index);
+  return !!now && JSON.stringify(flareImageGalleryRequest(now)) === JSON.stringify(original.value);
+});
+watch(stillCurrent, valid => { if (!valid) props.gallery.close(); });
+const request = computed(() => {
+  if (retrying.value && original.value) return { ...original.value, skipLocalPreview: true };
+  return !entry.value?.fullUrl ? original.value : null;
+});
 const resolved = useResolvedMediaUrl(request);
-const src = computed(() => entry.value?.fullUrl || resolved.url.value);
-const alt = computed(() => entry.value?.alt || (current.value ? flareImageGalleryAlt(current.value) : "") || t("mediaMessage.image"));
+function retryOriginal() {
+  retrying.value = true;
+  resolved.retry();
+}
+const src = computed(() => (!retrying.value && entry.value?.fullUrl) || resolved.url.value);
+const alt = computed(() => {
+  const text = entry.value?.alt || (current.value ? flareImageGalleryAlt(current.value) : "") || t("mediaMessage.image");
+  return imageInfoIsMotion(current.value?.image) && !text.includes(t("imageAnimated")) ? text + " " + t("imageAnimated") : text;
+});
+const transfer = computed(() => message.value && props.menuConfig?.mediaSave?.(message.value,
+  current.value?.kind === "imageGroupItem" ? current.value.index : undefined));
+const canSave = computed(() => message.value && props.menuConfig?.availability?.(message.value)?.canSave !== false);
+const busy = computed(() => transfer.value?.downloading ?? Boolean(entry.value?.downloading));
 const download = computed<(() => void) | null>(() => {
+  if (props.menuConfig?.mediaSave) return canSave.value && !transfer.value?.saved ? transfer.value?.run ?? null : null;
   if (entry.value) return entry.value.download;
   const item = current.value;
   const url = src.value;
   if (item?.kind !== "imageGroupItem" || !url) return null;
   return () => void downloadUrlWithFileName(url, imageGroupItemFileName(item.image, item.index));
 });
-const reveal = computed(() => entry.value?.reveal ?? null);
-const primaryIcon = computed(() => (reveal.value ? flareIcons.folder : download.value ? DownloadOutline : undefined));
+const reveal = computed(() => props.menuConfig?.mediaSave
+  ? (canSave.value && transfer.value?.saved ? transfer.value.run : null) : entry.value?.reveal ?? null);
+const primaryIcon = computed(() => transfer.value?.cancel ? CloseOutline : (reveal.value ? flareIcons.folder : download.value ? DownloadOutline : undefined));
 const primaryTitle = computed(() =>
-  reveal.value ? t("common.showInFolder") : download.value ? t("media.downloadImage") : "",
+  transfer.value?.cancel ? t("media.cancelSave") : reveal.value ? t("common.showInFolder") : download.value ? t("media.downloadImage") : "",
 );
 function primaryAction(): void {
-  if (reveal.value) reveal.value();
+  if (transfer.value?.cancel) transfer.value.cancel();
+  else if (reveal.value) reveal.value();
   else download.value?.();
 }
 // P6-9: who sent the picture on screen and when, from its own message.
-const message = computed(() => (current.value ? props.gallery.messageOf(current.value) : undefined));
 const author = computed(() => String(message.value?.senderDisplayName ?? "").trim() || message.value?.senderId || "");
 const timeLabel = computed(() => {
   const at = message.value?.createdAt;
@@ -54,7 +83,7 @@ const timeLabel = computed(() => {
 // A thumbnail is what its body drew, else a thumbnail address the message carries; none is a placeholder. The
 // strip never asks the host's resolver, so a long gallery opens without a lookup per picture.
 function thumbnailOf(item: FlareImageGalleryItem): string {
-  const drawn = props.gallery.entry(item)?.fullUrl;
+  const drawn = props.gallery.entry(item)?.thumbnail || props.gallery.entry(item)?.fullUrl;
   if (drawn) return drawn;
   const request = item.kind === "image"
     ? imageThumbnailRequest(item.image, item.messageId)
@@ -80,12 +109,15 @@ const show = computed({
     :gallery-index="gallery.position.value ?? undefined"
     :gallery-count="gallery.pictures.value.length"
     :author="author"
+    :file-name="transfer?.fileName"
+    :thumbnail="entry?.thumbnail"
+    :retry-original="original?.fileId && original.kind !== 'imageThumbnail' ? retryOriginal : undefined"
     :time-label="timeLabel"
     :thumbnails="thumbnails"
     :primary-action-icon="primaryIcon"
     :primary-action-title="primaryTitle"
-    :primary-action-disabled="Boolean(entry?.downloading)"
-    :downloading="Boolean(entry?.downloading)"
+    :primary-action-disabled="busy && !transfer?.cancel"
+    :downloading="busy"
     @primary-action="primaryAction"
     @previous="gallery.page(-1)"
     @next="gallery.page(1)"

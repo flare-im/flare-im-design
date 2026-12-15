@@ -50,8 +50,10 @@
          宽度取 sheetWidth token。 -->
     <FlareDrawer :open="drawerOpen" :title="record.drawerTitle" @close="drawerOpen = false">
       <div class="im-fwd-drawer">
-        <ol class="im-fwd-list">
-          <li v-for="(it, i) in record.items" :key="itemKey(it, i)" class="im-fwd-item">
+        <FlareSearchBar v-model="query" :placeholder="t('forward.search')" />
+        <FlareEmptyState v-if="!matches.length" :title="t('noResults')" />
+        <ol v-else class="im-fwd-list">
+          <li v-for="(it, i) in matches" :key="itemKey(it, i)" class="im-fwd-item">
             <div class="im-fwd-item__top">
               <div
                 class="im-fwd-item__avatar"
@@ -71,7 +73,7 @@
               <PlainTextEmojiRich :text="previewLine(it)" />
             </p>
             <div v-if="shouldShowContentEmbed(it)" class="im-fwd-item__embed">
-              <ContentView :content="flareForwardItemContent(it)" :is-self="false" />
+              <ContentView :content="flareForwardItemContent(it)" :is-self="false" preview-mode inert />
             </div>
           </li>
         </ol>
@@ -81,7 +83,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import type { ContentElem } from "../../../../utils/contentElem";
 import { asRecord, readNumber, readString } from "../../../../utils/contentData";
 import {
@@ -94,6 +96,8 @@ import {
 } from "../../../../utils/forwardRecord";
 import { useFlareI18n } from "../../../../shared/i18n/useFlareI18n";
 import { useFlareContentSelection } from "../../../../shared/message-renderers";
+import FlareSearchBar from "../../../general/FlareSearchBar.vue";
+import FlareEmptyState from "../../../general/FlareEmptyState.vue";
 import FlareDrawer from "../../../general/FlareDrawer.vue";
 import ContentView from "../ContentView.vue";
 import PlainTextEmojiRich from "../../../shared/PlainTextEmojiRich.vue";
@@ -120,6 +124,14 @@ const ariaSingleLabel = computed(() => previewLine(record.value.items[0] ?? {}))
 
 const senderLabel = (it: FlareForwardItemRecord) => flareForwardSender(it, locale.value);
 const previewLine = (it: FlareForwardItemRecord) => flareForwardPreviewLine(it, locale.value);
+
+const query = ref("");
+watch([drawerOpen, () => props.content], () => { query.value = ""; });
+const matches = computed(() => {
+  const term = query.value.trim().toLowerCase();
+  return term ? record.value.items.filter(it => senderLabel(it).toLowerCase().includes(term) ||
+    previewLine(it).toLowerCase().includes(term)) : record.value.items;
+});
 
 function shouldShowContentEmbed(it: FlareForwardItemRecord): boolean {
   const c = asRecord(it.content);

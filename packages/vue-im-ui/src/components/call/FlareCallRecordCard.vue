@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import FlareButton from "../general/FlareButton.vue";
 import FlareModal from "../general/FlareModal.vue";
 import FlareIcon from "../general/FlareIcon.vue";
@@ -33,6 +33,9 @@ const props = withDefaults(
     joinedCount?: number;
     /** The viewer started this call. */
     viewerIsInitiator: boolean;
+    /** The host's visible conversation title and timeline time for direct call details. */
+    peer?: string;
+    timeLabel?: string;
     /** Host-decided: a group call in progress the viewer is not in. */
     canJoin: boolean;
     /** Host-decided: calls are available for this conversation. */
@@ -80,19 +83,29 @@ const statusText = computed(() =>
 );
 const mediaText = computed(() => (props.media === "video" ? t("callRecord.video") : t("callRecord.voice")));
 const actionLabel = computed(() => (action.value === "join" ? t("callRecord.join") : t("callRecord.callBack")));
+const mediaLabel = computed(() => status.value === "duration"
+  ? `${mediaText.value} · ${t(props.viewerIsInitiator ? "callRecordDirectionOutgoing" : "callRecordDirectionIncoming")}`
+  : mediaText.value);
 // The group is named by what the card says; the button inside names itself.
-const accessibleName = computed(() => t("callRecord.label", { media: mediaText.value, status: statusText.value }));
+const accessibleName = computed(() => t("callRecord.label", { media: mediaLabel.value, status: statusText.value }));
 
+const details = ref(false);
 const confirming = ref(false);
+watch([action, () => props.busy, () => props.media], () => {
+  details.value = false;
+  confirming.value = false;
+});
 function confirmCallBack() {
   confirming.value = false;
   if (!props.busy && action.value === "callBack") emit("callBack");
 }
 function onCardAction() {
-  if (action.value === "callBack") onAction();
+  if (action.value === "callBack" && !props.busy) details.value = true;
 }
 function onAction() {
   if (props.busy || !action.value) return;
+  if (!details.value) return;
+  details.value = false;
   if (action.value === "join") emit("join");
   else confirming.value = true;
 }
@@ -117,7 +130,7 @@ function onAction() {
     </span>
     <span class="flare-call-record__body" aria-hidden="true">
       <span class="flare-call-record__status" data-call-record-status="true">{{ statusText }}</span>
-      <span class="flare-call-record__media">{{ mediaText }}</span>
+      <span class="flare-call-record__media">{{ mediaLabel }}</span>
     </span>
     <FlareButton
       v-if="action === 'join'"
@@ -127,9 +140,18 @@ function onAction() {
       :label="actionLabel"
       :loading="busy"
       :data-call-record-action="action"
-      @click="onAction"
+      @click="details = true"
     />
   </div>
+  <FlareModal :open="details" :title="`${t('callRecordDetails')} · ${mediaText}`" @close="details = false">
+    <p v-if="scope === 'single' && peer">{{ peer }}</p>
+    <p v-if="scope === 'single' && timeLabel">{{ timeLabel }}</p>
+    <p>{{ statusText }}</p>
+    <template #footer>
+      <FlareButton variant="secondary" :label="t('common.cancel')" @click="details = false" />
+      <FlareButton :label="action === 'join' ? t('callRecordJoinCall') : actionLabel" :disabled="busy || !action" @click="onAction" />
+    </template>
+  </FlareModal>
   <FlareModal :open="confirming" :title="`${actionLabel} · ${mediaText}`" @close="confirming = false">
     <p>{{ t('callRecord.confirmCallBack', { media: mediaText }) }}</p>
     <template #footer>

@@ -28,11 +28,11 @@ const stickerAsset = computed(() => {
 
 const loadSrc = computed(() => {
   const { packageId, stickerId } = stickerAsset.value;
-  if (stickerUrl.value || !stickerId) return undefined;
+  if (!stickerId) return undefined;
   return async () => (await resolveStickerUrlByPackageAndId(packageId, stickerId)) ?? undefined;
 });
 
-const fallbackText = computed(() => t("preview.sticker"));
+const fallbackText = computed(() => t("stickerLoadFailed"));
 </script>
 
 <template>
@@ -43,7 +43,7 @@ const fallbackText = computed(() => t("preview.sticker"));
       :height="stickerAsset.height"
       :load-src="loadSrc"
       :animated="Boolean(playAnimated)"
-      :fallback-text="stickerUrl || loadSrc ? '' : fallbackText"
+      :fallback-text="fallbackText"
       :alt="t('common.sticker')"
     />
   </div>

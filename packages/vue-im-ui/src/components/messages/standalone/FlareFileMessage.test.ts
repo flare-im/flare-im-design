@@ -19,6 +19,16 @@ function mountFile(props: Record<string, unknown>) {
 }
 
 describe("FlareFileMessage trailing key", () => {
+  it("cancels the active transfer without starting another save", async () => {
+    let cancelled = 0;
+    const file = mountFile({ state: "downloading", cancelSave: () => { cancelled++; } });
+    const key = file.get("button.dl");
+    expect(key.attributes("aria-label")).toBe("取消保存");
+    await key.trigger("click");
+    expect(cancelled).toBe(1);
+    expect(file.emitted("download")).toBeUndefined();
+  });
+
   it("downloads while the file is not saved", async () => {
     const file = mountFile({ state: "idle" });
     const key = file.find("button.dl");

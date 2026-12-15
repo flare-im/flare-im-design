@@ -39,6 +39,63 @@ function setup(host: Partial<MessageMediaSaveHost>, messages = [fileMessage("m1"
 }
 
 describe("useMessageMediaSaves", () => {
+  it("waits for cancellation and save settlement, then permits saving again", async () => {
+    let reject!: (error: Error) => void;
+    let resolve!: (accepted: boolean) => void;
+    const save = vi.fn(async () => ({ fileName: "saved.pdf" })).mockImplementationOnce(() => new Promise((_, fail) => { reject = fail; }));
+    const cancel = vi.fn(() => new Promise<boolean>(done => { resolve = done; }));
+    const { saves, list } = setup({ save, cancel });
+    const transfer = () => saves.menuConfig.mediaSave?.(list.value[0])!;
+    const pending = saves.onMediaAction("m1", "download");
+    transfer().cancel?.();
+    expect(transfer().cancel).toBeUndefined();
+    reject(new Error("aborted"));
+    await flush();
+    expect(transfer().downloading).toBe(true);
+    resolve(true);
+    await pending;
+    expect(saves.states.value.m1).toBeUndefined();
+    await saves.onMediaAction("m1", "download");
+    expect(transfer().fileName).toBe("saved.pdf");
+  });
+
+  it("restores the cancel action after a rejection and expires it after settlement", async () => {
+    let finish!: () => void;
+    let active!: () => boolean;
+    const { saves, list } = setup({
+      save: () => new Promise<void>(done => { finish = done; }),
+      cancel: async (_source, _message, current) => { active = current; return false; },
+    });
+    const transfer = () => saves.menuConfig.mediaSave?.(list.value[0])!;
+    const pending = saves.onMediaAction("m1", "download");
+    transfer().cancel?.();
+    expect(active()).toBe(true);
+    await flush();
+    expect(transfer().cancel).toBeTypeOf("function");
+    finish();
+    await pending;
+    expect(active()).toBe(false);
+  });
+
+  it("restores each audio message from its own receipt even for a shared clip", async () => {
+    const voice = (id: string) => ({
+      ...fileMessage(id, "clip"), content: { contentType: "audio", audio: { audioId: "clip" } },
+    } as MessageLike);
+    const { saves } = setup({ isSaved: async (_key, _source, row) => row.clientMsgId === "permitted" },
+      [voice("permitted"), voice("denied")]);
+    await flush();
+    expect(saves.states.value.permitted).toBe("openFolder");
+    expect(saves.states.value.denied).toBeUndefined();
+  });
+
+  it("a receipt wins if the download completes during cancellation", async () => {
+    const { saves, list } = setup({ cancel: async () => true });
+    const pending = saves.onMediaAction("m1", "download");
+    saves.menuConfig.mediaSave?.(list.value[0])?.cancel?.();
+    await pending;
+    expect(saves.states.value.m1).toBe("openFolder");
+  });
+
   it("sends a received audio file through the shared save lifecycle and preserves its metadata", async () => {
     const voice = {
       ...fileMessage("voice-message", "voice-1"),
@@ -94,7 +151,7 @@ describe("useMessageMediaSaves", () => {
   it("shows an already saved file as a folder when its message shows up", async () => {
     const { saves, host } = setup({ isSaved: vi.fn(async (key: string) => key === "f1") });
     await flush();
-    expect(host.isSaved).toHaveBeenCalledWith("f1");
+    expect(host.isSaved).toHaveBeenCalledWith("f1", expect.objectContaining({ fileId: "f1" }), expect.anything());
     expect(saves.states.value.m1).toBe("openFolder");
   });
 
@@ -151,10 +208,12 @@ describe("useMessageMediaSaves", () => {
       content: { contentType: "image_group", image_group: { images: [{ imageId: "p0" }, { imageId: "p1" }, { imageId: "p2" }] } },
     } as MessageLike;
     const save = vi.fn(async (): Promise<void | false> => undefined);
-    const { saves, host } = setup({ save, isSaved: vi.fn(async (key: string) => key === "p2") }, [album]);
+    const { saves, host } = setup({ save, isSaved: vi.fn(async (key: string) => key === "p2" ? { fileName: "third.gif" } : false as const) }, [album]);
     // Three pictures, three questions in turn.
     await flush(); await flush(); await flush();
     const ctx = (pictureIndex?: number) => ({ message: album, pictureIndex }) as never;
+    expect(saves.menuConfig.mediaSave?.(album, 2)?.fileName).toBe("third.gif");
+    expect(saves.menuConfig.mediaSave?.(album, 1)?.fileName).toBeUndefined();
     expect(saves.menuConfig.resolveMediaAction?.(ctx(2))).toBe("locate");
     expect(saves.menuConfig.resolveMediaAction?.(ctx(1))).toBe("save");
     // The album as a whole has no key of its own until one picture is acted on.

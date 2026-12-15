@@ -91,7 +91,7 @@ export function useMessageBubbleMeta(
   /** The row's reading unit (spec/message-receipt-vectors.json labels): sender, summary, time, mark or ring label. */
   function bubbleA11yLabel(): string {
     const status = showMessageStatus.value ? flareMessageReceiptLabel(receipt.value, t) : "";
-    const summary = previewTextFromMessageContent(props.message.content, locale.value) || props.message.textPreview || "";
+    const summary = props.message.content?.contentType === "rich_text" ? t("preview.richText") : previewTextFromMessageContent(props.message.content, locale.value) || props.message.textPreview || "";
     return flareMessageAccessibilityLabel(
       [senderLabel.value, summary, timeText(props.message.createdAt || props.message.clientCreatedAt), status],
       locale.value,

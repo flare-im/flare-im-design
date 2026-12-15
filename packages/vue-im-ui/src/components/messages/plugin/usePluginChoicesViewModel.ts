@@ -6,6 +6,7 @@ import {
   type FlarePluginActionPayload,
   type FlarePluginChoicesBlock,
 } from "../../../shared/contracts/plugin-ui";
+import { flareServerNowMs } from "../../../shared/server-clock";
 import type { PluginViewProps } from "./usePluginView";
 import type { usePluginViewState } from "./usePluginViewState";
 
@@ -18,8 +19,17 @@ const ascending = (a: number, b: number) => a - b;
 export function usePluginChoicesViewModel(props: PluginViewProps, state: ReturnType<typeof usePluginViewState>, run: Run) {
   const drafts = reactive(new Map<number, number[]>());
   const pending = ref<PendingChoice | null>(null);
+  const lastEnd = ref(0);
+  const timeEnded = () => { lastEnd.value = flareServerNowMs(); };
+  function replyEnded() {
+    // A timer invalidates the drawn keys. Check server time afresh on tap after sleep.
+    const now = Math.max(lastEnd.value, flareServerNowMs());
+    return props.view.blocks?.some(block => block.kind === "time" && block.countdown &&
+      block.endMs != null && block.endMs > block.atMs && now >= block.endMs);
+  }
   const writable = (block: FlarePluginChoicesBlock) =>
-    Boolean(state.instance?.vnode.props?.onAction && block.action && !block.action.disabledReason && !block.closed);
+    Boolean(state.instance?.vnode.props?.onAction && block.action && !block.action.disabledReason && !block.closed &&
+      (block.multiple || block.action.id !== "rsvp" || !replyEnded()));
   const interactive = (block: FlarePluginChoicesBlock, index: number) =>
     writable(block) && !state.locked.value && pending.value?.block !== index;
 
@@ -72,5 +82,5 @@ export function usePluginChoicesViewModel(props: PluginViewProps, state: ReturnT
   function revert(actionId?: string) {
     if (!actionId || actionId === pending.value?.actionId) pending.value = null;
   }
-  return { choiceState, pick, submit, cancel: (index: number) => drafts.delete(index), reset, revert };
+  return { choiceState, timeEnded, replyEnded, pick, submit, cancel: (index: number) => drafts.delete(index), reset, revert };
 }

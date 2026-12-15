@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance } from "vue";
+import { computed, getCurrentInstance, ref } from "vue";
 import type {
   MessageEphemeralState,
   MessageLifecycle,
@@ -69,6 +69,8 @@ const receipt = computed(() => flareMessageReceiptPresentation({
 }));
 const ring = computed(() => (hasReceipt.value ? receipt.value.ring : null));
 const ringLabel = computed(() => (ring.value ? flareMessageReadRingLabel(ring.value, t) : ""));
+const hovered = ref(false);
+const focused = ref(false);
 const ringButtonLabel = computed(() => `${ringLabel.value}${flareListSeparator(locale.value)}${t("message.readRingOpen")}`);
 const ringTappable = computed(() => Boolean(instance?.vnode.props?.onReadReceiptOpen));
 /** The sector of a partly read ring: from 12 o'clock clockwise by the read fraction, in a 0..16 box. */
@@ -104,9 +106,14 @@ const showMark = computed(() => hasReceipt.value && !ring.value && effectiveStat
       :role="ringTappable ? undefined : 'img'"
       :aria-label="ringTappable ? ringButtonLabel : ringLabel"
       :title="ringLabel"
+      @mouseenter="hovered = true"
+      @mouseleave="hovered = false"
+      @focus="focused = true"
+      @blur="focused = false"
       :data-read-ring="ring.state"
       v-on="ringTappable ? { click: (event: MouseEvent) => { event.stopPropagation(); emit('readReceiptOpen'); } } : {}"
     >
+      <span v-if="hovered || focused" class="message-meta-row__tip" role="tooltip">{{ ringLabel }}</span>
       <svg class="message-meta-row__ring-glyph" viewBox="0 0 16 16" aria-hidden="true">
         <template v-if="ring.state === 'all'">
           <circle cx="8" cy="8" r="7.25" class="message-meta-row__ring-fill" />
@@ -128,6 +135,20 @@ const showMark = computed(() => hasReceipt.value && !ring.value && effectiveStat
 </template>
 
 <style scoped>
+.message-meta-row__ring { position: relative; }
+.message-meta-row__tip {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  z-index: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--flare-color-bg-primary);
+  color: var(--flare-color-text-primary);
+  border-radius: var(--flare-size-radius-sm);
+  padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-sm);
+}
+
 .message-meta-row {
   display: flex;
   width: fit-content;

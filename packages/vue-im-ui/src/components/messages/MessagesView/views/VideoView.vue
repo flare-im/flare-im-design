@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { cancelMediaSaveKey } from "../../../../shared/config/messageMenu";
+import { inject, computed, ref, watch } from "vue";
 import type { ContentElem } from "../../../../utils/contentElem";
 import { pickNestedPayload } from "../../../../utils/contentElem";
 import { asRecord, readNumber, readString } from "../../../../utils/contentData";
@@ -26,6 +27,7 @@ const emit = defineEmits<{ (event: "media-action", action: "download" | "openFol
 const saved = computed(() =>
   props.mediaAction === "openFolder" || props.mediaState === "openFolder" || props.mediaState === "downloaded",
 );
+const cancelSave = inject(cancelMediaSaveKey, null);
 const canDownload = computed(() => props.mediaAction === "download" && !saved.value);
 const { t } = useFlareI18n();
 
@@ -224,6 +226,7 @@ watch(
       :loading="resolvedVideo.loading.value"
       :poster="displayPosterUrl"
       :title="title"
+      :cancel-save="cancelSave ?? undefined"
       :downloading="mediaState === 'downloading'"
       :saved="saved"
       v-on="playerListeners"

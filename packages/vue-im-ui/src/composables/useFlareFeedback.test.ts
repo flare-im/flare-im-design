@@ -5,6 +5,29 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../design-system/provider/FlareUiProvider.vue";
 import { createFlareFeedback, FLARE_TOAST_LIMIT, useFlareConfirm, useFlareToast } from "./useFlareFeedback";
 
+it("ignores disabled confirmation and late completion after the owner leaves", async () => {
+  const feedback = createFlareFeedback();
+  let disabled = true;
+  let finish!: () => void;
+  const action = vi.fn(() => new Promise<void>(resolve => { finish = resolve; }));
+  const controller = new AbortController();
+  const first = feedback.confirm({
+    title: "First", description: "Question", action, signal: controller.signal, disabled: () => disabled,
+  });
+  await feedback.accept();
+  expect(action).not.toHaveBeenCalled();
+  disabled = false;
+  const pending = feedback.accept();
+  controller.abort();
+  expect(await first).toBe(false);
+  const next = feedback.confirm({ title: "Next", description: "Question" });
+  finish();
+  await pending;
+  expect(feedback.confirmRequest.value?.options.title).toBe("Next");
+  feedback.cancel();
+  expect(await next).toBe(false);
+});
+
 afterEach(() => vi.useRealTimers());
 
 describe("a caught error is a toast by itself", () => {

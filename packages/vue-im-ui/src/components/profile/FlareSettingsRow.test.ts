@@ -4,6 +4,18 @@ import { mount } from '@vue/test-utils';
 import Row from './FlareSettingsRow.vue';
 
 describe('shared settings row', () => {
+  it('marks the stored choice and prevents selection while disabled', async () => {
+    const item = { key: 'all', label: 'Everyone', kind: 'select' as const, value: true };
+    const row = mount(Row, { props: { item } });
+    expect(row.attributes('aria-pressed')).toBe('true');
+    await row.trigger('click');
+    expect(row.emitted('select')).toEqual([[item]]);
+    await row.setProps({ item: { ...item, disabled: true, value: false } });
+    expect(row.attributes('aria-pressed')).toBe('false');
+    await row.trigger('click');
+    expect(row.emitted('select')).toHaveLength(1);
+  });
+
   it('associates toggle help with one named switch and keeps whole-row activation', async () => {
     const item = { key: 'stranger', label: 'Messages', kind: 'toggle' as const, value: false, detail: 'People outside your contacts.' };
     const row = mount(Row, { props: { item } });

@@ -5,7 +5,7 @@ import { pickNestedPayload } from "../../../../utils/contentElem";
 import { asRecord, readString } from "../../../../utils/contentData";
 import FlareRichTextMessage from "../../standalone/FlareRichTextMessage.vue";
 
-const props = defineProps<{ content: ContentElem; isSelf: boolean }>();
+const props = defineProps<{ content: ContentElem; isSelf: boolean; canSelectCode?: boolean }>();
 
 const payload = computed(() => {
   const nested = pickNestedPayload(props.content, "rich_text");
@@ -21,5 +21,5 @@ const title = computed(() => readString(payload.value, "title"));
 </script>
 
 <template>
-  <FlareRichTextMessage :doc-json="docJson" :plain-text="plainText" :title="title" :self="isSelf" selectable />
+  <FlareRichTextMessage :doc-json="docJson" :plain-text="plainText" :title="title"  :self="isSelf" :can-select-code="canSelectCode" />
 </template>

@@ -35,6 +35,8 @@ const props = defineProps<{
   submitEdit?: (kind: "name" | "announcement" | "nickname", value: string) => Promise<void>;
   joinRequests?: FlareGroupJoinRequestView[];
   loadingJoinRequests?: boolean;
+  joinRequestsError?: string;
+  moreMembers?: boolean;
   inviteCode?: string;
   inviteUrl?: string;
   submitRemarkName?: (value: string) => Promise<void>;
@@ -59,7 +61,8 @@ const emit = defineEmits<{
   (e: "toggleMuteAll", value: boolean): void;
   (e: "setFlag", key: "onlyAdminCanAtAll" | "onlyAdminCanPin" | "shareCardPermission" | "forbidGroupFriendRequests", value: boolean): void;
   (e: "requestFriend", userId: string): void;
-  (e: "toggleMyMuted", value: boolean): void;
+  (e: "setNotifyMode", value: NonNullable<FlareGroupDetailModel["notifyMode"]>): void;
+  (e: "loadMoreMembers"): void;
   (e: "toggleMyPinned", value: boolean): void;
   (e: "loadJoinRequests"): void;
   (e: "respondRequest", requestId: string, accept: boolean): void;
@@ -94,6 +97,12 @@ const entries = computed(() => new Set<GroupManagementEntry>(groupManagementEntr
 const can = (entry: GroupManagementEntry): boolean => entries.value.has(entry);
 const groupName = computed(() => model.value?.myRemarkName || model.value?.name || t("group.title"));
 
+const notifyLabel = computed(() => flareMeAppCopy(locale.value, "groupDetail.notifyMode"));
+const notifyOptions = computed(() => ([
+  { value: "all", label: flareMeAppCopy(locale.value, "groupDetail.notifyAll") },
+  { value: "mentions", label: flareMeAppCopy(locale.value, "groupDetail.notifyMentions") },
+  { value: "muted", label: flareMeAppCopy(locale.value, "groupDetail.notifyMuted") },
+] as const).map(option => ({ ...option, disabled: model.value?.savingNotifyMode })));
 const settingsSections = computed<FlareSettingsSection[]>(() => model.value
   ? groupDetailSections(model.value, {
     t,
@@ -101,6 +110,8 @@ const settingsSections = computed<FlareSettingsSection[]>(() => model.value
     canEditNickname: canEditNickname(),
     canEditRemark: Boolean(props.submitRemarkName),
     requestCount: props.joinRequests?.length ?? 0,
+    notifyLabel: notifyLabel.value,
+    notifyDetail: notifyOptions.value.find(option => option.value === model.value?.notifyMode)?.label,
     searchHistoryLabel: listens("onSearchHistory") ? flareMeAppCopy(locale.value, "chat.searchHistory") : undefined,
   })
   : []);
@@ -112,7 +123,8 @@ const openRoster = () => memberSheets.value?.openRoster();
 
 function onSettingSelect(item: FlareSettingsItem) {
   const sheets = settingsSheets.value;
-  if (item.key === "editName" && can("editName")) sheets?.openEdit("name");
+  if (item.key === "notif" && model.value?.notifyMode && !model.value.savingNotifyMode) sheets?.openNotifications();
+  else if (item.key === "editName" && can("editName")) sheets?.openEdit("name");
   else if (item.key === "myRemarkName" && props.submitRemarkName) sheets?.openEdit("remark");
   else if (item.key === "myNickname" && canEditNickname()) sheets?.openEdit("nickname");
   else if (item.key === "announcement") sheets?.openAnnouncement();
@@ -137,7 +149,6 @@ function onFootSelect(item: FlareSettingsItem) {
   else if (item.key.startsWith("extra:")) emit("extraAction", item.key.slice("extra:".length));
 }
 function onSettingToggle(item: FlareSettingsItem, value: boolean) {
-  if (item.key === "notif") return emit("toggleMyMuted", value);
   if (item.key === "pin") return emit("toggleMyPinned", value);
   if (item.key === "discoverable" && can("discoverable")) emit("toggleDiscoverable", value);
   else if (item.key === "muteAll" && can("muteAll")) emit("toggleMuteAll", value);
@@ -202,6 +213,11 @@ const previewMembers = computed(() => {
       :can-edit-announcement="can('editAnnouncement')"
       :submit-edit="submitEdit"
       :submit-remark-name="submitRemarkName"
+      :notify-label="notifyLabel"
+      :notify-options="notifyOptions"
+      @set-notify-mode="emit('setNotifyMode', $event)"
+      :join-requests-error="joinRequestsError"
+      @load-join-requests="emit('loadJoinRequests')"
       :join-requests="joinRequests"
       :loading-join-requests="loadingJoinRequests"
       :invite-code="inviteCode"
@@ -217,6 +233,8 @@ const previewMembers = computed(() => {
       ref="memberSheets"
       :model="model"
       :host-search="listens('onSearchMembers')"
+      :more-members="moreMembers"
+      @load-more-members="emit('loadMoreMembers')"
       :member-search-loading="memberSearchLoading"
       :member-search-error="memberSearchError"
       :invitable-contacts="invitableContacts"

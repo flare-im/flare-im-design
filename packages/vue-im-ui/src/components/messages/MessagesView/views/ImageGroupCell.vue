@@ -10,6 +10,7 @@ import MsgIcon from "../../standalone/MsgIcon.vue";
 export interface ImageGroupCellResolution {
   index: number;
   fullUrl: string;
+  thumbnail: string;
   fileName: string;
   alt: string;
 }
@@ -42,8 +43,8 @@ function imageFailed(): void {
 
 watch(url, () => { failed.value = false; });
 watch(
-  () => resolvedFull.url.value || resolvedThumbnail.url.value,
-  (fullUrl) => emit("resolved", { index: props.index, fullUrl, fileName: fileName.value, alt: alt.value }),
+  [resolvedFull.url, resolvedThumbnail.url],
+  ([fullUrl, thumbnail]) => emit("resolved", { index: props.index, fullUrl, thumbnail, fileName: fileName.value, alt: alt.value }),
   { immediate: true },
 );
 </script>

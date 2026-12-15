@@ -25,6 +25,7 @@ const props = defineProps<{
   pictureMediaAction?: (index: number) => "download" | "openFolder" | null;
   /** The row is in multi-select: every control in the content is inert and a tap selects the row. */
   selectionMode?: boolean;
+  canSelectCode?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -67,6 +68,7 @@ const intentListeners = computed(() => (props.selectionMode ? {} : {
     :media-state="mediaState"
     :picture-media-action="pictureMediaAction"
     :selection-mode="selectionMode"
+    :can-select-code="canSelectCode"
     v-on="intentListeners"
     @locate-message="emit('locate-message', $event)"
     @media-action="(action: 'download' | 'openFolder', picture?: number) => picture === undefined ? emit('media-action', action) : emit('media-action', action, picture)"

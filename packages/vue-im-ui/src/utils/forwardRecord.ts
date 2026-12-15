@@ -65,6 +65,8 @@ export function flareForwardSenderInitial(item: FlareForwardItemRecord): string 
  * (Markdown to plain text, emoji-pack keys in the reader's language) — else its content's summary, else "[转发]".
  */
 export function flareForwardPreviewLine(item: FlareForwardItemRecord, locale: string = currentFlareRuntimeLocale()): string {
+  const source = asRecord(item.content);
+  if (source.contentType === "placeholder") return getContentDecodedPreview(source as ContentElem, locale);
   const words = readString(item, "plainText").trim();
   const plain = words
     ? getContentDecodedPreview({ contentType: "text", text: { text: words, mentions: [] } } as ContentElem, locale).trim()

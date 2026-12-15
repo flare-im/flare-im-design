@@ -145,6 +145,7 @@ export function usePluginViewActions(
     )
       return;
     const proceed = () => {
+      if (action.id === "rsvp" && payload.selection && choices.replyEnded()) return;
       if (flarePluginDrawnInputs(action, bound.value).length) {
         formRowContext.value = null;
         let rowValues: Record<string, unknown> | undefined;
@@ -205,6 +206,7 @@ export function usePluginViewActions(
     const action = formAction.value;
     const carry = formCarry.value;
     if (!action || locked.value || action.disabledReason || (carry?.payload.selection && !instance?.vnode.props?.onAction)) return;
+    if (action.id === "rsvp" && carry?.payload.selection && choices.replyEnded()) return;
     formSubmitted.value = true;
     dispatchForm(action, carry?.payload ?? {}, values, carry?.before);
   }

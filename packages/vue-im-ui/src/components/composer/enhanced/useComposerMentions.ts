@@ -28,7 +28,8 @@ function richMentionTrigger(root: HTMLElement | null): Range | undefined {
 
 /** The composer's mentions: the roster is the host's; the picker filters and the composer inserts. */
 export function useComposerMentions(
-  props: { readonly mentionCandidates: FlareComposerMentionCandidate[] },
+  props: { readonly mentionCandidates: FlareComposerMentionCandidate[]; conversationKey?: string;
+    capabilities?: { mentionEveryone?: boolean }; editing?: boolean },
   context: {
     t: ReturnType<typeof useFlareI18n>["t"];
     root: Ref<HTMLElement | null>;
@@ -105,7 +106,7 @@ export function useComposerMentions(
     if (!context.userEditPending() || editingBlocked.value || mentionMenuOpen.value) return;
     if (useRichEditor.value && !context.mobilePanels.value) return;
     // 名册还没到 → 这次不弹(下次输入会再试);这个会话根本不支持 @ → 永远不弹。
-    if (!pickerCandidates.value.length || !mentionToolAvailable.value) return;
+    if ((!pickerCandidates.value.length && props.capabilities?.mentionEveryone !== true) || !mentionToolAvailable.value) return;
     const index = typedMentionIndex(next, previous);
     if (index < 0) return;
     const trigger = useRichEditor.value ? richMentionTrigger(root.value) : undefined;
@@ -118,8 +119,27 @@ export function useComposerMentions(
     typedMentionContext.value = { prefix: next.slice(0, index + 1), suffix: next.slice(index + 1), trigger };
   });
 
+  // An inserted @everyone is distinct from typed text and a member with the same name.
+  let picks: { start: number; end: number }[] = [];
+  watch([() => props.conversationKey, () => props.editing], () => { picks = []; });
+  watch(value, (text, previous) => {
+    if (!picks.length) return;
+    let start = 0;
+    while (start < text.length && text[start] === previous[start]) start++;
+    const shift = text.length - previous.length;
+    let end = previous.length;
+    while (end > start && end + shift > start && text[end + shift - 1] === previous[end - 1]) end--;
+    picks = picks.flatMap(pick => pick.start >= end
+      ? [{ start: pick.start + shift, end: pick.end + shift }]
+      : pick.end <= start ? [pick] : []);
+  }, { flush: "sync" });
+  function mentionsEveryone() {
+    return !!picks.length && props.capabilities?.mentionEveryone !== false && mentionToolAvailable.value;
+  }
+
   function onMentionPick(picked: FlareMentionCandidate): void {
     if (!mentionMenuOpen.value || editingBlocked.value || !mentionToolAvailable.value) return;
+    if (picked.isEveryone && props.capabilities?.mentionEveryone === false) return;
     const name = picked.isEveryone ? t("common.everyone") : pickerCandidates.value.find(c => c.id === picked.id)?.name;
     if (!name) return;
     const typed = typedMentionContext.value;
@@ -136,10 +156,24 @@ export function useComposerMentions(
       node.setSelectionRange(typed.prefix.length - 1, typed.prefix.length + query.length);
     }
     // The SDK recognizes the roster's display name and the localized everyone token.
-    insertAtCursor(`@${name} `, true);
+    const token = `@${name}`;
+    const before = value.value;
+    const key = props.conversationKey;
+    const offset = textarea()?.selectionStart ?? (typed ? typed.prefix.length - 1 : undefined);
+    insertAtCursor(`${token} `, true);
+    if (!picked.isEveryone) return;
+    void nextTick(() => {
+      if (key !== props.conversationKey || before === value.value) return;
+      let start = offset;
+      if (start === undefined) {
+        start = 0;
+        while (start < before.length && before[start] === value.value[start]) start++;
+      }
+      if (value.value.startsWith(token, start)) picks.push({ start, end: start + token.length });
+    });
   }
   return {
-    mentionPickerRef, typedMentionContext, typedMentionQuery, pickerCandidates,
+    mentionsEveryone, mentionPickerRef, typedMentionContext, typedMentionQuery, pickerCandidates,
     closeMention, openMentionPicker, onMentionPick,
   };
 }

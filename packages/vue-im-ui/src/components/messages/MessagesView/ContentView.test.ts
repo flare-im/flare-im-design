@@ -181,7 +181,7 @@ describe("media bodies: File / Image / Video", () => {
     const img = w.get(".fm-img");
     expect(img.classes()).toContain("fm-img--flex");
     expect(w.get(".fm-img img").attributes("src")).toBe("https://cdn.example.com/a.gif");
-    expect(w.get(".fm-img .badge").text()).toBe("GIF");
+    expect(w.get(".fm-img .badge").text()).toBe("动图");
     expect(w.get(".im-media-caption").text()).toBe("动图");
   });
   it("image → a failed load becomes a retry placeholder; the next tap retries instead of opening", async () => {

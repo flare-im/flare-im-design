@@ -171,6 +171,7 @@ export function buildMessageContextSheetModel(
   // menuConfig 仍可**关掉**某个动作（宿主定制），但不能打开规则不允许的动作。
   // The host's snapshot of the core's availability narrows it the same way: a
   // plugin card the core will not forward offers no "forward".
+  const grant = merged.availability?.(message);
   const can = narrowMessageActionAvailability(
     messageActionAvailability(message, {
       currentUserId,
@@ -180,14 +181,15 @@ export function buildMessageContextSheetModel(
       isFailed: ctx.isFailed,
       multiSelectMode: false,
     }),
-    merged.availability?.(message),
+    grant,
   );
   const mediaAction = can.canSave && ctx.hasDownloadableMedia ? merged.resolveMediaAction?.(ctx) : null;
+  const transfer = mediaAction ? merged.mediaSave?.(message, pictureIndex) : undefined;
   const offered: Array<[MessageMenuActionId, boolean]> = [
     ["resend", can.canResend],
     ["reply", can.canReply],
     ["forward", can.canForward],
-    ["save", mediaAction === "save"],
+    ["save", mediaAction === "save" && !transfer?.downloading],
     ["locate", mediaAction === "locate"],
     ["copy", can.canCopy],
     ["multiSelect", can.canMultiSelect],
@@ -201,10 +203,18 @@ export function buildMessageContextSheetModel(
     ["deleteSelf", can.canDelete],
   ];
   const items = new Map<string, MessageMenuSheetItem>();
+  if (transfer?.cancel && isMessageMenuActionEnabled(merged, "save", ctx)) {
+    items.set("cancelSave", { key: "cancelSave", label: menuLabelText("media.cancelSave", t), icon: "close" });
+  }
   for (const [id, allowed] of offered) {
     if (!allowed || !isMessageMenuActionEnabled(merged, id, ctx)) continue;
     const blocked = id === "resend" ? merged.retryUnavailableReason : undefined;
-    items.set(id, { key: id, label: menuLabel(id, t), icon: MENU_ICON[id], ...(blocked ? { disabled: true, disabledReason: blocked } : {}) });
+    const body = message.content?.contentType;
+    const titleCopy = id === "copy" && (body === "card" || body === "link_card" || body === "announcement");
+    if (id === "copy" && grant?.canCopy && (body === "text" || body === "rich_text")) {
+      items.set("selectText", { key: "selectText", label: menuLabelText("message.selectText", t), icon: "copy" });
+    }
+    items.set(id, { key: id, label: titleCopy ? menuLabelText("messageActionCopyTitle", t) : menuLabel(id, t), icon: MENU_ICON[id], ...(blocked ? { disabled: true, disabledReason: blocked } : {}) });
   }
   for (const action of resolveMessageActionExtensions(extensions, ctx)) {
     if (items.has(action.id)) continue;

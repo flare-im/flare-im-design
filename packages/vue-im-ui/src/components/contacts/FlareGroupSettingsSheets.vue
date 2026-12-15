@@ -9,6 +9,7 @@ import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareQRCard from "../profile/FlareQRCard.vue";
 import FlareBottomSheet from "../general/FlareBottomSheet.vue";
 import FlareFormSheet from "../general/FlareFormSheet.vue";
+import FlareStatusBanner from "../general/FlareStatusBanner.vue";
 import FlareButton from "../general/FlareButton.vue";
 import FlareInput from "../general/FlareInput.vue";
 import FlareRadioGroup from "../form/FlareRadioGroup.vue";
@@ -28,11 +29,16 @@ const props = defineProps<{
   submitRemarkName?: (value: string) => Promise<void>;
   joinRequests?: FlareGroupJoinRequestView[];
   loadingJoinRequests?: boolean;
+  joinRequestsError?: string;
+  notifyLabel: string;
+  notifyOptions: { value: NonNullable<FlareGroupDetailModel["notifyMode"]>; label: string; disabled?: boolean }[];
   inviteCode?: string;
   inviteUrl?: string;
   loadingInviteLink?: boolean;
 }>();
 const emit = defineEmits<{
+  (e: "loadJoinRequests"): void;
+  (e: "setNotifyMode", mode: NonNullable<FlareGroupDetailModel["notifyMode"]>): void;
   (e: "updateName", value: string): void;
   (e: "updateAnnouncement", value: string): void;
   (e: "updateMyNickname", value: string): void;
@@ -105,6 +111,14 @@ function savePolicy() {
 
 // ── Join requests and the invite link ───────────────────────────────────────
 const requestsOpen = ref(false);
+const notifyOpen = ref(false);
+watch(() => props.model?.capabilities?.canManageJoinRequests, allowed => { if (!allowed) requestsOpen.value = false; });
+function chooseNotification(value: string) {
+  const choice = props.notifyOptions.find(option => option.value === value);
+  if (!choice || choice.disabled || !props.model?.notifyMode) return;
+  notifyOpen.value = false;
+  if (value !== props.model.notifyMode) emit("setNotifyMode", choice.value);
+}
 const inviteLinkOpen = ref(false);
 const copied = ref(false);
 async function copyInviteCode(code = props.inviteCode) {
@@ -122,6 +136,7 @@ defineExpose({
   openEdit,
   openAnnouncement,
   openPolicy,
+  openNotifications: () => { notifyOpen.value = true; },
   openRequests: () => { requestsOpen.value = true; },
   openInviteLink: () => { inviteLinkOpen.value = true; },
 });
@@ -154,10 +169,14 @@ defineExpose({
     </div>
   </FlareBottomSheet>
 
+  <FlareBottomSheet :open="notifyOpen" :title="notifyLabel" @close="notifyOpen = false">
+    <FlareRadioGroup :options="notifyOptions" :model-value="model?.notifyMode ?? ''" vertical option-layout="list" @change="chooseNotification" />
+  </FlareBottomSheet>
   <FlareBottomSheet :open="requestsOpen" :title="t('group.joinRequests')" max-height="80vh" @close="requestsOpen = false">
     <div class="flare-group-detail__sheet">
-      <div v-if="loadingJoinRequests" class="flare-group-detail__empty-row">{{ t("group.loading") }}</div>
-      <div v-else-if="!requests.length" class="flare-group-detail__empty-row">{{ t("group.noRequests") }}</div>
+      <FlareStatusBanner v-if="joinRequestsError && !loadingJoinRequests" tone="danger" :text="joinRequestsError" :action-text="t('common.retry')" @action="emit('loadJoinRequests')" />
+      <div v-if="loadingJoinRequests && !requests.length" class="flare-group-detail__empty-row">{{ t("group.loading") }}</div>
+      <div v-else-if="!requests.length && !joinRequestsError" class="flare-group-detail__empty-row">{{ t("group.noRequests") }}</div>
       <div v-else class="flare-group-detail__list">
         <div v-for="r in requests" :key="r.requestId" class="flare-group-detail__req">
           <FlareAvatar :user-id="r.applicantId" :display-name="r.applicantName" :avatar-url="r.avatarUrl" :size="36" />

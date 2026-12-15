@@ -44,6 +44,12 @@ export function formatMessageTime(timestamp: number, locale: string): string {
   return formatter(locale, "time").format(new Date(timestamp));
 }
 
+/** Full local date and time for account activity. Missing and invalid records have no time label. */
+export function formatRecordTime(timestamp: number | undefined, locale: string): string | undefined {
+  if (!timestamp || !Number.isSafeInteger(timestamp) || timestamp < 0 || timestamp > 8.64e15) return;
+  return formatter(locale, "date").format(timestamp) + " " + formatMessageTime(timestamp, locale);
+}
+
 function formatDay(date: Date, locale: string, now: Date): string {
   return formatter(locale, date.getFullYear() === now.getFullYear() ? "day" : "date").format(date);
 }

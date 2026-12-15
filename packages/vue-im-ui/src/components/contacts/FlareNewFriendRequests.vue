@@ -52,9 +52,9 @@ const canView = computed(() => Boolean(instance?.vnode.props?.onView));
       </component>
       <div class="flare-new-friends__actions">
         <template v-if="r.direction === 'outgoing'">
-          <span class="flare-new-friends__status">{{ t('newFriends.pending') }}</span>
+          <span class="flare-new-friends__status">{{ t(r.outgoingPending ? 'newFriends.pending' : 'newFriendRequestsProcessed') }}</span>
           <FlareButton
-            v-if="canWithdraw"
+            v-if="r.outgoingPending && canWithdraw"
             variant="quiet"
             size="sm"
             :label="withdrawLabel || t('newFriends.withdraw')"

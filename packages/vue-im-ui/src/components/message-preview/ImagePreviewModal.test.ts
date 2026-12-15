@@ -8,6 +8,38 @@ import ImagePreviewModal from "./ImagePreviewModal.vue";
 afterEach(() => setFlareRuntimeLocale('zh-CN'));
 
 describe("image preview opened from a thumbnail", () => {
+  it("re-centers double-click zoom and pinch, refits quarter turns and resets on the next picture", async () => {
+    const wrapper = mount(ImagePreviewModal, { attachTo: document.body, props: {
+      show: true, imageSrc: "blob:one", galleryIndex: 0, galleryCount: 2, fileName: "local.png", zoomMax: 1.75,
+    } });
+    try {
+      await flushPromises();
+      expect(document.body.textContent).toContain("local.png");
+      const viewport = document.querySelector<HTMLElement>(".image-preview-modal__viewport")!;
+      const transform = viewport.querySelector<HTMLElement>(".image-preview-modal__transform")!;
+      const image = viewport.querySelector("img")!;
+      Object.defineProperty(image, "naturalWidth", { value: 100 });
+      image.dispatchEvent(new Event("load"));
+      await flushPromises();
+      viewport.dispatchEvent(new MouseEvent("dblclick"));
+      await flushPromises();
+      expect(transform.style.transform).toContain("scale(1.75)");
+      viewport.dispatchEvent(new MouseEvent("dblclick"));
+      viewport.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, clientX: 0 }));
+      viewport.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 2, clientX: 80 }));
+      viewport.dispatchEvent(new PointerEvent("pointermove", { pointerId: 2, clientX: 120 }));
+      await flushPromises();
+      expect(transform.style.transform).toContain("scale(1.5)");
+      const buttons = document.querySelectorAll<HTMLButtonElement>(".image-preview-modal__toolbar-left button");
+      buttons[buttons.length - 1].click();
+      await flushPromises();
+      expect(transform.style.transform).toBe("rotate(90deg) scale(1)");
+      expect(transform.classList.contains("is-rotated")).toBe(true);
+      await wrapper.setProps({ galleryIndex: 1, fileName: "second.png" });
+      expect(transform.style.transform).toBe("rotate(0deg) scale(1)");
+      expect(document.body.textContent).toContain("second.png");
+    } finally { wrapper.unmount(); }
+  });
   it("dismisses a gallery on a downward swipe only at normal zoom, and ignores multi-touch", async () => {
     const wrapper = mount(ImagePreviewModal, { attachTo: document.body, props: {
       show: true, imageSrc: "blob:one", galleryIndex: 0, galleryCount: 2,
@@ -45,6 +77,7 @@ describe("image preview opened from a thumbnail", () => {
       await flushPromises();
       const surface = document.querySelector('.image-preview-modal')!;
       expect(surface.querySelector('button[aria-label=Export]')).toBeNull();
+      expect(surface.querySelector('.image-preview-modal__toolbar-left')).toBeNull();
       const menu = new Event('contextmenu', { bubbles: true, cancelable: true });
       expect(surface.querySelector('img')!.dispatchEvent(menu)).toBe(false);
     } finally { wrapper.unmount(); }

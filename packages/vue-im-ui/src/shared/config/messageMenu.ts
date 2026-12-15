@@ -1,5 +1,8 @@
+import type { InjectionKey, ComputedRef } from "vue";
 import type { MessageLike } from "../contracts/messageRow";
 import type { MessageActionAvailability } from "../../utils/messageActionAvailability";
+
+export const cancelMediaSaveKey: InjectionKey<ComputedRef<(() => void) | undefined>> = Symbol("cancelMediaSave");
 
 export type MessageMenuActionId =
   | "react"
@@ -63,6 +66,13 @@ export type MessageMenuAvailability = (message: MessageLike) => Partial<MessageA
 export interface MessageMenuConfig {
   actions?: MessageMenuActionsConfig;
   resolveVisible?: (ctx: MessageMenuResolveContext) => MessageMenuActionsConfig | void;
+  mediaSave?: (message: MessageLike, index?: number) => {
+    fileName?: string;
+    downloading: boolean;
+    saved: boolean;
+    cancel?: () => void;
+    run: () => void;
+  } | undefined;
   resolveMediaAction?: (
     ctx: MessageMenuResolveContext,
   ) => MessageMenuMediaAction | null | void;
@@ -98,6 +108,7 @@ export function mergeMessageMenuConfig(...layers: Array<MessageMenuConfig | unde
   const actions: MessageMenuActionsConfig = { ...DEFAULT_MESSAGE_MENU_ACTIONS };
   const resolveVisibleList: NonNullable<MessageMenuConfig["resolveVisible"]>[] = [];
   const availabilityList: MessageMenuAvailability[] = [];
+  let mediaSave: MessageMenuConfig["mediaSave"];
   let resolveMediaAction: MessageMenuConfig["resolveMediaAction"];
   let retryUnavailableReason: string | undefined;
 
@@ -105,6 +116,7 @@ export function mergeMessageMenuConfig(...layers: Array<MessageMenuConfig | unde
     if (!layer) continue;
     if (layer.actions) Object.assign(actions, layer.actions);
     if (layer.resolveVisible) resolveVisibleList.push(layer.resolveVisible);
+    if (layer.mediaSave) mediaSave = layer.mediaSave;
     if (layer.resolveMediaAction) resolveMediaAction = layer.resolveMediaAction;
     if (layer.availability) availabilityList.push(layer.availability);
     if (layer.retryUnavailableReason) retryUnavailableReason = layer.retryUnavailableReason;
@@ -141,7 +153,7 @@ export function mergeMessageMenuConfig(...layers: Array<MessageMenuConfig | unde
           return Object.keys(merged).length > 0 ? merged : undefined;
         };
 
-  return { actions, resolveVisible, resolveMediaAction, availability, retryUnavailableReason };
+  return { actions, resolveVisible, mediaSave, resolveMediaAction, availability, retryUnavailableReason };
 }
 
 /**

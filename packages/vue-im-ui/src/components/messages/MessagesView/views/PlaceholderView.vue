@@ -23,8 +23,7 @@ const preview = computed(() => {
   if (reason && BURN_REASON_TOKENS.some((token) => reason.includes(token))) {
     return t("placeholder.burned");
   }
-  const fallback = readString(nested.value, "fallbackText", "text");
-  if (fallback) return fallback;
+  // Sender-provided text is not safe to show for an unavailable message.
   return getContentDecodedPreview(props.content) || t("placeholder.fallback");
 });
 </script>

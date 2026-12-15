@@ -51,6 +51,8 @@ export interface FlareMeServices {
   items: FlareSettingsItem[];
   /** Every visible service in the SDK's directory order. */
   catalog: FlareSettingsItem[];
+  /** Loaded only when the row enters a displayed directory batch, never on quick tiles. */
+  summaries?: ReadonlyMap<string, () => Promise<string | undefined>>;
   hidden: FlareSettingsItem[];
   groups: ReadonlyMap<string, FlareServiceGroup>;
   /** Draw the 常用服务 heading. */
@@ -112,7 +114,7 @@ function summaryOf(summaries: FlareMeMenuSummaries | undefined, id: string): str
 /**
  * The page from the SDK's menu. A built-in item reads `labels[id]`, else the kit copy in `locale` (the runtime locale
  * by default; moments reads 我的动态); a plugin item reads its title, else `meMenu.pluginFallback`, and carries the
- * upgrade tag when the SDK says it needs one. Only records read `summaries[id]`: a service never shows a summary.
+ * upgrade tag when the SDK says it needs one. Only records read `summaries[id]`: service summaries belong only to FlareServiceCenter.
  * Icons go through {@link flareIconNameOrFallback} (no name draws the fallback too). Unknown kinds and built-in ids
  * are dropped, and of two items with one id the first is kept. Every row is keyed by the item id.
  */

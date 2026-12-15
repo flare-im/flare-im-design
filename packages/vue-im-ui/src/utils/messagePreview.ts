@@ -132,7 +132,15 @@ export function getContentDecodedPreview(
         || readString(pickNestedPayload(decoded, "custom"), "description", "text")
         || resolveFlareMessage(locale, "preview.custom");
     case "placeholder":
-      return readString(pickNestedPayload(decoded, "placeholder"), "fallbackText") || resolveFlareMessage(locale, "preview.placeholder");
+      switch (pickNestedPayload(decoded, "placeholder").reason ?? decoded.reason) {
+        case "e2e_placeholder":
+        case "e2e_ciphertext": return resolveFlareMessage(locale, "placeholderEncrypted");
+        case "decrypt_failed": return resolveFlareMessage(locale, "placeholderDecryptFailed");
+        case "external": return resolveFlareMessage(locale, "placeholderExternal");
+        case "imported": return resolveFlareMessage(locale, "placeholderImported");
+        case "migration": return resolveFlareMessage(locale, "placeholderMigration");
+        default: return resolveFlareMessage(locale, "preview.placeholder");
+      }
     default:
       return "";
   }
@@ -300,7 +308,7 @@ function storedPreviewPayloadVisual(payload: StoredPreviewPayload, locale?: stri
           resolveFlareMessage(locale, "preview.custom"),
       );
     case "im.preview.placeholder":
-      return textPreview(readString(args, "t") || resolveFlareMessage(locale, "preview.placeholder"));
+      return textPreview(resolveFlareMessage(locale, "preview.placeholder"));
     case "im.preview.unknown":
       return textPreview(resolveFlareMessage(locale, "preview.unknown"));
     default:
@@ -423,6 +431,7 @@ export type MessageTextSource = {
 
 /** Plain-text extraction for copy/reply preview with no host runtime dependency. */
 export function getMessageText(message: MessageTextSource): string {
+  if (message.content?.contentType === "placeholder") return previewTextFromMessageContent(message.content);
   const summary = customSummary(message.content);
   if (summary) return summary;
   const data = (message.content as { data?: Record<string, unknown> } | undefined)?.data ?? {};

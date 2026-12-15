@@ -37,6 +37,8 @@ const props = withDefaults(
     accessPoints?: readonly FlareAccessPoint[];
     /** A pin or unpin is in flight. */
     switching?: boolean;
+    /** A stale directory can still be inspected, but its pin controls are not actionable. */
+    pinDisabled?: boolean;
     /** `access.refresh` is in flight. */
     refreshing?: boolean;
     /** The `outcome` of the last `access.refresh`. */
@@ -316,7 +318,7 @@ watch(
                 v-if="pinOffered(row)"
                 size="sm"
                 variant="secondary"
-                :disabled="busy"
+                :disabled="busy || pinDisabled"
                 :label="pinLabel(row)"
                 :aria-label="`${pinLabel(row)} ${row.accessPointId}`"
                 @click="togglePin(row)"

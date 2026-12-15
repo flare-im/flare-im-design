@@ -45,8 +45,12 @@ const audio = ref<HTMLAudioElement | null>(null);
 const playing = ref(false);
 const playbackPending = ref(false);
 const playbackMs = ref(0);
+const scrub = ref<number>();
+const position = computed(() => Math.min(elapsedMs.value, Math.max(0, scrub.value ?? playbackMs.value)));
+const remaining = computed(() => elapsedMs.value - position.value);
+const clock = (ms: number) => `${formatVoiceDuration(ms)}.${Math.floor(ms / 100) % 10}`;
 const holding = ref(false);
-const { recording, paused, requestPending, elapsedMs, preview, previewUrl, hasSession, atLimit, maxMs } = props.recorder;
+const { recording, paused, requestPending, elapsedMs, levels, preview, previewUrl, hasSession, atLimit, maxMs } = props.recorder;
 /** Shorter than this is not a message (the shared 250 ms floor). */
 const MIN_VOICE_MS = 250;
 const idle = computed(() => !recording.value && !paused.value && !requestPending.value && !hasSession.value);
@@ -84,12 +88,18 @@ async function togglePlayback(): Promise<void> {
   finally { if (mine === playbackGeneration) playbackPending.value = false; }
 }
 function seek(value: number): void {
+  scrub.value = undefined;
   const node = audio.value;
-  if (!node) return;
-  const seconds = value / 1000;
-  try { node.currentTime = seconds; playbackMs.value = seconds * 1000; } catch { /* Not yet seekable. */ }
+  if (!node || props.submitting || !preview.value) return;
+  const seconds = Math.max(0, Math.min(value, elapsedMs.value)) / 1000;
+  try { node.currentTime = seconds; playbackMs.value = seconds * 1000; } catch { emit("previewFailed"); }
 }
-watch(previewUrl, () => { pausePlayback(); playbackMs.value = 0; });
+function ended() {
+  playing.value = false;
+  playbackMs.value = 0;
+  scrub.value = undefined;
+}
+watch(previewUrl, () => { pausePlayback(); ended(); });
 watch(hasSession, (session) => { if (!session && !preview.value) confirmingDiscard.value = false; });
 watch(() => props.submitting, (busy) => { if (busy) pausePlayback(); });
 onBeforeUnmount(pausePlayback);
@@ -137,6 +147,9 @@ function finishHold(): void {
         <span>{{ requestPending ? t('composer.requestingMicrophone') : recording ? t('composer.pauseRecording') : t('composer.startRecording') }}</span>
         <time v-if="recording">{{ shown }}</time>
       </FlareButton>
+      <span v-if="recording" class="voice-levels" aria-hidden="true">
+        <i v-for="(peak, i) in levels" :key="i" :style="{ height: (10 + peak * 90) + '%' }" />
+      </span>
       <span v-if="idle" class="voice-limit">{{ t('composer.voiceMaxDuration', { seconds: Math.round(maxMs / 1000) }) }}</span>
       <FlareIconButton v-if="hasSession || requestPending" size="md" :icon="flareIcons.delete" :disabled="submitting" :title="t('composer.discardRecording')" :ariaLabel="t('composer.discardRecording')" @click="askDiscard" />
     </template>
@@ -144,17 +157,25 @@ function finishHold(): void {
       <div class="voice-preview">
         <FlareIconButton size="md" :icon="playing ? flareIcons.pause : flareIcons.play" :disabled="!preview || submitting" :title="t('composer.previewRecording')" :ariaLabel="t('composer.previewRecording')" :toggle="true" :active="playing" :aria-busy="playbackPending" @click="togglePlayback" />
         <div class="voice-scrubber">
-          <time aria-hidden="true">{{ formatVoiceDuration(playbackMs) }} / {{ shown }}</time>
-          <FlareSlider class="voice-seek" :min="0" :max="elapsedMs" :model-value="playbackMs" :disabled="!preview || submitting" :aria-label="t('composer.seekRecording')" :aria-value-text="t('composer.voicePlaybackPosition', { current: formatVoiceDuration(playbackMs), total: shown })" @update:model-value="seek" />
+          <time aria-hidden="true">{{ formatVoiceDuration(position) }} −{{ formatVoiceDuration(remaining) }}</time>
+          <span class="voice-levels" aria-hidden="true">
+            <i v-for="(peak, i) in levels" :key="i" :style="{ height: (10 + peak * 90) + '%' }" :class="{ 'is-played': i * elapsedMs < position * levels.length }" />
+          </span>
+          <FlareSlider class="voice-seek" :min="0" :max="elapsedMs" :model-value="position"
+            :disabled="!preview || submitting || !elapsedMs" :aria-label="t('composer.seekRecording')"
+            :aria-value-text="t('voicePreviewTime', { elapsed: clock(position), remaining: clock(remaining) })"
+            @update:model-value="scrub = $event" @change="seek" @pointercancel="scrub = undefined"
+            @keydown.left.prevent="seek(position - 100)" @keydown.right.prevent="seek(position + 100)"
+          />
         </div>
       </div>
       <div class="voice-review-actions">
         <FlareIconButton size="md" :icon="flareIcons.delete" :disabled="submitting" :title="t('composer.discardRecording')" :ariaLabel="t('composer.discardRecording')" @click="askDiscard" />
-        <FlareIconButton v-if="hasSession" size="md" :icon="flareIcons.mic" :disabled="submitting || atLimit" :title="t('composer.resumeRecording')" :ariaLabel="t('composer.resumeRecording')" @click="emit('resume')" />
+        <FlareIconButton v-if="hasSession && !atLimit" size="md" :icon="flareIcons.mic" :disabled="submitting" :title="t('composer.resumeRecording')" :ariaLabel="t('composer.resumeRecording')" @click="emit('resume')" />
         <FlareIconButton size="md" variant="solid" :icon="flareIcons.send" :disabled="!preview || sendBlocked || submitting || tooShort" :aria-busy="submitting" :title="offlineHint || sendLabel" :ariaLabel="sendLabel" :aria-description="offlineHint" @click="emit('send')" />
       </div>
     </template>
-    <audio v-if="previewUrl" ref="audio" :src="previewUrl" @timeupdate="playbackMs = (audio?.currentTime ?? 0) * 1000" @ended="playing = false" @pause="playing = false" />
+    <audio v-if="previewUrl" ref="audio" :src="previewUrl" @timeupdate="playbackMs = (audio?.currentTime ?? 0) * 1000" @ended="ended" @pause="playing = false" />
   </section>
   <p v-if="offlineHint" role="status" class="voice-offline">{{ offlineHint }}</p>
 </template>
@@ -172,6 +193,10 @@ function finishHold(): void {
 .composer-voice-inline audio { display: none; }
 .voice-preview { display: flex; flex: 1; align-items: center; min-width: 0; gap: var(--voice-control-gap); }
 .voice-scrubber { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: center; min-width: var(--flare-size-layout-touch-target); height: var(--flare-size-layout-touch-target); }
+.voice-levels { display: flex; flex: 1; align-items: center; gap: 1px; height: var(--flare-size-icon-size-md); color: var(--flare-color-primary-text); }
+.voice-levels i { flex: 1; background: currentColor; border-radius: var(--flare-size-radius-full); }
+.voice-scrubber .voice-levels { position: absolute; inset: auto 0 0; pointer-events: none; }
+.voice-scrubber i:not(.is-played) { opacity: .35; }
 .voice-scrubber time { position: absolute; inset: 0 0 auto; text-align: center; line-height: 1; pointer-events: none; }
 .voice-seek { width: 100%; min-width: 0; min-height: var(--flare-size-layout-touch-target); margin: 0; height: var(--flare-size-layout-touch-target); box-sizing: border-box; padding: 0; cursor: pointer; }
 .voice-review-actions { display: flex; align-items: center; gap: var(--voice-control-gap); }
@@ -188,5 +213,11 @@ function finishHold(): void {
 .voice-recording-dot { width: var(--flare-size-spacing-xs); height: var(--flare-size-spacing-xs); border-radius: var(--flare-size-radius-full); background: var(--flare-color-error); animation: voice-record-pulse 1s ease-in-out infinite alternate; }
 @keyframes voice-record-pulse { to { opacity: 0.35; } }
 @container flare-composer (max-width: 639px) { .composer-voice-inline { padding-inline: 0; } }
+@container flare-composer (max-width: 22em) {
+  .composer-voice-inline.is-preview { flex-wrap: wrap; }
+  .is-preview .voice-preview { display: contents; }
+  .is-preview .voice-scrubber { order: -1; flex-basis: 100%; }
+  .voice-review-actions { margin-inline-start: auto; }
+}
 @media (prefers-reduced-motion: reduce) { .voice-recording-dot { animation: none; } }
 </style>

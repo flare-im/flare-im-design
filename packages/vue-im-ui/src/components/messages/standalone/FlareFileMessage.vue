@@ -20,6 +20,7 @@ const props = withDefaults(
     ext?: string;
     description?: string;
     state?: FileState;
+    cancelSave?: () => void;
     downloadLabel?: string;
   }>(),
   { name: "file", size: "", ext: "", description: "", state: "idle", downloadLabel: "" },
@@ -43,7 +44,7 @@ const actionLabel = computed(() => {
   if (saved.value) return t("common.showInFolder");
   switch (props.state) {
     case "downloading":
-      return t("messageMenu.downloadingMedia");
+      return props.cancelSave ? t("media.cancelSave") : t("messageMenu.downloadingMedia");
     case "unavailable":
       return t("mediaMessage.noDownloadUrl");
     default:
@@ -51,11 +52,12 @@ const actionLabel = computed(() => {
   }
 });
 const actionIcon = computed(() => (saved.value ? "folder" : "download"));
-const actionDisabled = computed(() => props.state === "downloading");
+const actionDisabled = computed(() => props.state === "downloading" && !props.cancelSave);
 
 function onAction(): void {
   if (actionDisabled.value) return;
-  if (saved.value) emit("reveal");
+  if (props.state === "downloading") props.cancelSave?.();
+  else if (saved.value) emit("reveal");
   else emit("download");
 }
 </script>
@@ -92,7 +94,8 @@ function onAction(): void {
       :title="actionLabel"
       @click.stop="onAction"
     >
-      <span v-if="state === 'downloading'" class="spin" aria-hidden="true" />
+      <MsgIcon v-if="state === 'downloading' && cancelSave" name="close" size="md" />
+      <span v-else-if="state === 'downloading'" class="spin" aria-hidden="true" />
       <MsgIcon v-else :name="actionIcon" size="md" />
     </button>
     <span v-if="state === 'downloading'" class="bar" aria-hidden="true"><span /></span>

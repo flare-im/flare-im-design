@@ -11985,7 +11985,8 @@
       "kits": [
         "android",
         "flutter",
-        "ios"
+        "ios",
+        "vue"
       ]
     },
     "myInviteJoined": {
@@ -12424,7 +12425,8 @@
       "kits": [
         "android",
         "flutter",
-        "ios"
+        "ios",
+        "vue"
       ]
     },
     "noTransfers": {

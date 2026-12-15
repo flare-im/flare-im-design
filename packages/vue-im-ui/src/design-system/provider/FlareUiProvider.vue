@@ -104,6 +104,7 @@ onBeforeUnmount(() => feedback.dispose());
           :reason="confirmRequest.options.reason"
           :confirm-phrase="confirmRequest.options.confirmPhrase"
           :busy="confirmRequest.busy"
+          :disabled="confirmRequest.options.disabled?.()"
           :error="confirmRequest.error || undefined"
           @confirm="feedback.accept"
           @cancel="feedback.cancel"

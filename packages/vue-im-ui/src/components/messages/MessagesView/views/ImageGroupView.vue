@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watchEffect } from "vue";
+import { imageInfoIsMotion } from "../../../../utils/motionImage";
 import { DownloadOutline } from "../../../../shared/icon-glyphs";
 import { flareIcons } from "../../../../shared/icons";
 import type { ContentElem } from "../../../../utils/contentElem";
@@ -30,7 +31,7 @@ const payload = computed(() => {
   return Object.keys(nested).length ? nested : (props.content as Record<string, unknown>);
 });
 const rawImages = computed(() => readArray(payload.value, "images").map(asRecord));
-const images = computed(() => rawImages.value.map((image) => ({ alt: readString(image, "description", "title") })));
+const images = computed(() => rawImages.value.map((image) => ({ animated: imageInfoIsMotion(image), alt: readString(image, "description", "title") })));
 const description = computed(() => readString(payload.value, "description"));
 
 const resolved = reactive(new Map<number, ImageGroupCellResolution>());
@@ -57,6 +58,7 @@ watchEffect(() => {
     const browser = !action && value.fullUrl ? () => void downloadUrlWithFileName(value.fullUrl, value.fileName) : null;
     gallery.report(messageId, value.index, {
       fullUrl: value.fullUrl,
+      thumbnail: value.thumbnail,
       alt: value.alt,
       download: action === "download" ? () => emit("media-action", "download", value.index) : browser,
       reveal: action === "openFolder" ? () => emit("media-action", "openFolder", value.index) : null,

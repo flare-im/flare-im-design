@@ -25,6 +25,7 @@ export interface VoiceRecorder {
   /** A microphone request is in flight (permission prompt). */
   requestPending: Ref<boolean>;
   elapsedMs: Ref<number>;
+  levels: ComputedRef<number[]>;
   preview: Ref<VoiceRecordingPayload | null>;
   previewUrl: Ref<string>;
   /** A capture session exists (recording or paused), so resume is possible. */
@@ -61,6 +62,21 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
   const paused = ref(false);
   const requestPending = ref(false);
   const elapsedMs = ref(0);
+  const peaks = ref<number[]>([]);
+  const levels = computed(() => {
+    const samples = peaks.value;
+    const bars = Array<number>(32).fill(0);
+    if (!paused.value) {
+      const tail = samples.slice(-bars.length);
+      return bars.slice(tail.length).concat(tail);
+    }
+    if (samples.length <= bars.length) return samples.slice();
+    samples.forEach((peak, i) => {
+      const index = Math.floor(i * bars.length / samples.length);
+      bars[index] = Math.max(bars[index], peak);
+    });
+    return bars;
+  });
   const preview = ref<VoiceRecordingPayload | null>(null);
   const previewUrl = ref("");
   const sessionPresent = ref(false);
@@ -110,6 +126,7 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
     session = null;
     sessionPresent.value = false;
     chunks = [];
+    peaks.value = [];
     startedAt = 0;
     accumulatedMs = 0;
     recording.value = false;
@@ -138,6 +155,10 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
       startedAt = Date.now();
       elapsedMs.value = 0;
       paused.value = false;
+      peaks.value = [];
+      opened.onPeak?.(peak => {
+        if (mine === request && recording.value && peaks.value.length < Math.ceil(maxMs / 100)) peaks.value.push(peak);
+      });
       opened.onData((chunk) => {
         if (mine !== request) return;
         chunks.push(chunk);
@@ -245,7 +266,7 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
     cancel();
   });
 
-  return { recording, paused, requestPending, elapsedMs, preview, previewUrl, hasSession, atLimit, maxMs, start, pause, resume, finalize, cancel, clearPreview };
+  return { recording, paused, requestPending, elapsedMs, levels, preview, previewUrl, hasSession, atLimit, maxMs, start, pause, resume, finalize, cancel, clearPreview };
 }
 
 export function formatVoiceDuration(ms: number): string {

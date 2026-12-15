@@ -18,6 +18,8 @@ class FakeSession implements FlareVoiceCaptureSession {
   resume() { this.state = "recording"; }
   requestData() { this.data?.(new Blob(["chunk"])); }
   stop() { this.state = "inactive"; this.stopped?.(); }
+  peak?: (level: number) => void;
+  onPeak(callback: (peak: number) => void) { this.peak = callback; }
   onData(cb: (chunk: BlobPart) => void) { this.data = cb; }
   onStop(cb: () => void) { this.stopped = cb; }
   onError(cb: () => void) { this.errored = cb; }
@@ -38,6 +40,17 @@ function setup(a: FlareVoiceRecorderAdapter, onError = vi.fn()) {
 afterEach(() => { host?.unmount(); host = undefined; vi.restoreAllMocks(); });
 
 describe("useVoiceRecorder", () => {
+  it("shows the last 32 peaks, then the entire recording frozen on pause", async () => {
+    const session = new FakeSession();
+    const { recorder } = setup(adapter(session));
+    await recorder.start();
+    session.peak!(1);
+    for (let i = 0; i < 40; i++) session.peak!(0);
+    expect(recorder.levels.value).toEqual(Array(32).fill(0));
+    recorder.pause();
+    session.peak!(.5);
+    expect(recorder.levels.value).toEqual([1, ...Array(31).fill(0)]);
+  });
   it("pauses when hidden or unfocused, retaining the preview until explicit resume", async () => {
     const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
     const session = new FakeSession();

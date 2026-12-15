@@ -59,7 +59,7 @@ describe("the composer and the platform pickers", () => {
     await flushPromises();
 
     expect(pickFiles).toHaveBeenCalledWith({ accept: ["video/*"] });
-    expect(composer.emitted("files-drop")).toEqual([[[file]]]);
+    expect(composer.emitted("files-drop")).toEqual([[[file], "picker"]]);
     const fileOnly = setup({ pickFiles }, { activePanel: "more", actions: [{ id: "file" }] });
     expect(fileOnly.find('[data-action-id="video"]').exists()).toBe(false);
     const nativeHost = setup({ pickFiles }, {
@@ -68,6 +68,17 @@ describe("the composer and the platform pickers", () => {
     await nativeHost.get('[data-action-id="video"]').trigger("click");
     expect(nativeHost.emitted("build")).toEqual([["create_video"]]);
     expect(pickFiles).toHaveBeenCalledTimes(1);
+  });
+
+  it("X042 opens the multi-photo picker from the plus panel and hands both files to preview", async () => {
+    const photos = [picture(), picture()];
+    const pickImages = vi.fn(async () => platformOk(photos.map(file => ({ file, name: file.name }))));
+    const composer = setup({ pickImages }, { activePanel: "more", actions: [{ id: "image" }] });
+    await composer.get('[data-action-id="image"]').trigger("click");
+    await flushPromises();
+    expect(pickImages).toHaveBeenCalledWith({ multiple: true });
+    expect(composer.emitted("files-drop")).toEqual([[photos, "picker"]]);
+    expect(composer.emitted("send")).toBeUndefined();
   });
 
   it("asks the platform for pictures and reports what came back", async () => {

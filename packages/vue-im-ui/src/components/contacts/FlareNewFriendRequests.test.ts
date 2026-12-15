@@ -7,7 +7,7 @@ import type { FlareFriendRequest } from "../../shared/contracts";
 import FlareNewFriendRequests from "./FlareNewFriendRequests.vue";
 
 const incoming: FlareFriendRequest = { id: "r1", name: "Ann", message: "Hi" };
-const outgoing: FlareFriendRequest = { id: "r2", name: "Bob", message: "Let's connect", direction: "outgoing" };
+const outgoing: FlareFriendRequest = { id: "r2", name: "Bob", message: "Let's connect", direction: "outgoing", outgoingPending: true };
 
 type RequestsProps = {
   items: FlareFriendRequest[];
@@ -100,4 +100,10 @@ it("keeps pending and retry states scoped to the request id without changing the
   await wrapper.get(".flare-new-friends__error button").trigger("click");
   expect(wrapper.emitted("retry")).toEqual([[other]]);
   expect(wrapper.emitted("accept")).toBeUndefined();
+});
+
+it("P033 P034 keeps processed requests readable without withdrawal", () => {
+  const wrapper = mountRequests({ items: [{ ...outgoing, outgoingPending: false }], onWithdraw: () => {} });
+  expect(wrapper.text()).toMatch(/已处理|Processed/i);
+  expect(wrapper.find(".flare-new-friends__actions button").exists()).toBe(false);
 });

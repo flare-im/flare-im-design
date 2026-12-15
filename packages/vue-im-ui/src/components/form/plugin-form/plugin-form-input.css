@@ -1,0 +1,93 @@
+.flare-plugin-form__chips { display: flex; flex: 1; flex-wrap: wrap; gap: var(--flare-size-spacing-sm); min-width: 0; }
+.flare-plugin-form__selection {
+  display: contents;
+}
+.flare-plugin-form__selection.has-bulk-action {
+  display: flex;
+  align-items: center;
+  gap: var(--flare-size-spacing-sm);
+  min-width: 0;
+  width: 100%;
+}
+.flare-plugin-form__selection.has-chips { align-items: flex-start; }
+.flare-plugin-form__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--flare-size-spacing-md);
+  font-size: var(--flare-size-font-size-sm);
+  color: var(--flare-color-text-primary);
+}
+.flare-plugin-form__datetime {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--flare-size-spacing-sm);
+}
+.flare-plugin-form__datetime-control {
+  width: 100%;
+  min-width: 0;
+}
+.flare-plugin-form__datetime > * {
+  width: 100%;
+  min-width: 0;
+}
+.flare-plugin-form__options {
+  display: grid;
+  gap: var(--flare-size-spacing-xs);
+  justify-items: start;
+}
+.flare-plugin-form__option {
+  display: flex;
+  align-items: center;
+  gap: var(--flare-size-spacing-xs);
+  width: 100%;
+}
+.flare-plugin-form__option > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.flare-plugin-form__money {
+  display: flex;
+  align-items: center;
+  gap: var(--flare-size-spacing-sm);
+  width: 100%;
+  min-width: 0;
+}
+
+.flare-plugin-form__money > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.flare-plugin-form__currency {
+  flex: none;
+  color: var(--flare-color-text-secondary);
+  font-size: var(--flare-size-font-size-lg);
+}
+.flare-plugin-form__location {
+  display: flex;
+  align-items: center;
+  gap: var(--flare-size-spacing-sm);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--flare-size-layout-touch-target);
+}
+.flare-plugin-form__location-icon { display: inline-flex; flex: none; color: var(--flare-color-text-secondary); }
+.flare-plugin-form__location-text { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.flare-plugin-form__location-place { font-size: var(--flare-size-font-size-lg); color: var(--flare-color-text-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.flare-plugin-form__location-detail { font-size: var(--flare-size-font-size-sm); color: var(--flare-color-text-secondary); }
+.flare-plugin-form__location-keys { display: flex; flex: none; gap: var(--flare-size-spacing-xs); }
+.flare-plugin-form__members {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flare-size-spacing-sm);
+}
+.flare-plugin-form__chosen {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--flare-size-font-size-lg);
+  color: var(--flare-color-text-primary);
+}
+.flare-plugin-form__chosen--hint { font-size: var(--flare-size-font-size-md); color: var(--flare-color-text-secondary); }

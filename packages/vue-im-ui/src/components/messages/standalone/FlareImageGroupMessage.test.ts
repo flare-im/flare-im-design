@@ -11,6 +11,12 @@ const album = (count: number) =>
   Array.from({ length: count }, (_, index) => ({ src: `https://cdn.example/${index}.jpg`, alt: index === 0 ? "封面" : "" }));
 
 describe("image-group body", () => {
+  it("names animated images on screen and on the picture button", () => {
+    const wrapper = mount(FlareImageGroupMessage, { props: { images: [{ ...album(1)[0], animated: true }] } });
+    expect(wrapper.get(".badge").text()).toBe("动图");
+    expect(wrapper.get("button").attributes("aria-label")).toContain("动图");
+  });
+
   it("lays tiles out by the shared rule and covers the last with the count not drawn", () => {
     const four = mount(FlareImageGroupMessage, { props: { images: album(4) } });
     expect(four.find(".fm-album__grid").attributes("style")).toContain("--fm-album-columns: 2");

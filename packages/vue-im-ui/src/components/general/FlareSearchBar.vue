@@ -17,6 +17,8 @@ const props = withDefaults(
      * cancels whatever is pending, so a search never runs for words nobody is looking at any more.
      */
     debounce?: number;
+    /** Local filters retain the last confirmed text while an IME replaces a word. */
+    committedOnly?: boolean;
     /**
      * `filled`(默认)是自带浅色圆角底的那颗药丸 —— 浮在内容之上的搜索用它。
      * `quiet` 不画底、不画圆角:一条常驻在列表顶上的搜索,用药丸时会和它下面的筛选、
@@ -43,6 +45,8 @@ const strings = computed(() => ({
 }));
 const emit = defineEmits<{
   (e: "update:modelValue", v: string): void;
+  /** A composition invalidates remote results before the first input event. */
+  (e: "composing"): void;
   (e: "submit"): void;
   (e: "clear"): void;
   (e: "activate"): void;
@@ -98,16 +102,29 @@ onBeforeUnmount(() => {
 // `compositionend`; Safari and Firefox send `compositionend` and then one more `input` with the same
 // text. That trailing input is the same commit, not a second one.
 let committed: string | null = null;
+let composing = false;
+function startComposition() {
+  composing = true;
+  committed = null;
+  cancelPending();
+  emit("composing");
+}
 function onInput(e: Event) {
   const value = (e.target as HTMLInputElement).value;
+  if (composing || (e as InputEvent).isComposing) {
+    if (!props.committedOnly) emit("update:modelValue", value);
+    cancelPending();
+    return;
+  }
   emit("update:modelValue", value);
-  if ((e as InputEvent).isComposing) { cancelPending(); return; }
   if (committed === value) { committed = null; return; }
   committed = null;
   scheduleSearch(value);
 }
 function onCompositionEnd(e: CompositionEvent) {
   committed = (e.target as HTMLInputElement).value;
+  composing = false;
+  if (props.modelValue !== committed) emit("update:modelValue", committed);
   scheduleSearch(committed);
 }
 function clear() {
@@ -117,7 +134,7 @@ function clear() {
   if (searches.value) emit("search", "");
 }
 function submit(event: KeyboardEvent) {
-  if (event.isComposing || event.keyCode === 229) return;
+  if (composing || event.isComposing || event.keyCode === 229) return;
   // Return means now: whatever was waiting for the typing to settle happens at once.
   cancelPending();
   if (props.dismissesKeyboardOnOutsideTap) input.value?.blur();
@@ -163,6 +180,7 @@ function cancel() {
       autocorrect="off"
       autocapitalize="off"
       @input="onInput"
+      @compositionstart="startComposition"
       @compositionend="onCompositionEnd"
       @keydown="listbox?.onKeydown($event)"
       @keydown.enter.prevent="submit"

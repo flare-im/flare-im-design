@@ -60,15 +60,17 @@ const unavailable = computed(() => !thumbUrl.value && !resolving.value);
 
 const description = computed(() => readString(payload.value, "description", "caption", "title"));
 const isMotion = computed(() => imageInfoIsMotion(payload.value as { animated?: boolean; format?: number; mimeType?: string }));
-const badge = computed(() => (isMotion.value && !props.playAnimated ? "GIF" : ""));
+const badge = computed(() => isMotion.value ? t("imageAnimated") : "");
+const alt = computed(() => [...new Set([description.value || t("mediaMessage.image"), badge.value])].join(" ").trim());
 
 const gallery = injectTimelineImageGallery();
 watchEffect((onCleanup) => {
   const messageId = props.messageId;
   if (!gallery || !messageId) return;
   gallery.report(messageId, 0, {
-    fullUrl: fullUrl.value,
-    alt: description.value,
+    fullUrl: resolvedFull.url.value,
+    thumbnail: resolvedThumb.url.value,
+    alt: alt.value,
     download: canDownload.value ? () => emit("media-action", "download") : null,
     reveal: canReveal.value ? () => emit("media-action", "openFolder") : null,
     downloading: props.mediaState === "downloading",
@@ -94,7 +96,7 @@ function fallbackFromLocal(url: string): void {
     <FlareImageMessage
       v-else
       :src="thumbUrl"
-      :alt="description"
+      :alt="alt"
       :badge="badge"
       :loading="resolving"
       max-width="min(290px, 75cqw)"
@@ -106,7 +108,7 @@ function fallbackFromLocal(url: string): void {
     <ImagePreviewModal
       v-model:show="previewOpen"
       :image-src="fullUrl"
-      :alt="description || t('mediaMessage.image')"
+      :alt="alt"
       :primary-action-icon="primaryIcon"
       :primary-action-title="primaryTitle"
       :primary-action-disabled="mediaState === 'downloading'"

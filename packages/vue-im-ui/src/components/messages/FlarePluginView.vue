@@ -9,6 +9,8 @@ import type { FlarePluginFormError, FlarePluginFormSection, FlarePluginImageSour
 // from the title row's ⋯ key; an unavailable reason adds its line, led by the envelope's displayName.
 export interface FlarePluginViewProps {
   view: FlarePluginViewModel;
+  /** Collapse long choice lists on message cards until the reader expands them. */
+  summarizeChoices?: boolean;
   encodeQr?: (token: string) => Promise<string>;
   /** Kit icon name before the title. */
   icon?: string;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import ImageBadge from "./ImageBadge.vue";
 import MsgIcon from "./MsgIcon.vue";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
 
@@ -83,7 +84,7 @@ function onClick(): void {
       <MsgIcon name="image" size="lg" />
       <small v-if="placeholderText">{{ placeholderText }}</small>
     </span>
-    <span v-if="badge && showImage" class="badge">{{ badge }}</span>
+    <ImageBadge v-if="badge && showImage">{{ badge }}</ImageBadge>
   </button>
 </template>
 <style scoped>
@@ -94,5 +95,4 @@ function onClick(): void {
 .fm-img--flex img { width: auto; height: auto; min-height: 132px; max-width: 100%; max-height: var(--fm-img-max-h); object-fit: contain; }
 .ph { display: grid; place-items: center; gap: var(--flare-size-spacing-2xs); padding: var(--flare-size-spacing-md); color: var(--flare-color-text-secondary); }
 .ph small { font-size: var(--flare-size-font-size-xs); color: var(--flare-color-text-tertiary); text-align: center; }
-.badge { position: absolute; right: var(--flare-size-spacing-sm); bottom: var(--flare-size-spacing-sm); padding: 2px var(--flare-size-spacing-2xs); border-radius: var(--flare-size-radius-sm); background: rgba(0, 0, 0, 0.55); color: #fff; font-size: var(--flare-size-font-size-xs); line-height: 1.3; }
 </style>

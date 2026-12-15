@@ -36,7 +36,7 @@ export * from "./messageRows";
 export * from "./mediaResolveRequest";
 export { createMessageMediaPreviews } from "./messageMediaPreviews";
 export * from "./messageMedia";
-export { formatConversationTime, formatMessageTime, formatRelativeTime, timelineDateLabel } from "../shared/timeline-label";
+export { formatConversationTime, formatMessageTime, formatRecordTime, formatRelativeTime, timelineDateLabel } from "../shared/timeline-label";
 export { flareServerClockOffset, flareServerNow, flareServerNowMs, setFlareServerClockOffset } from "../shared/server-clock";
 export type { ComposerStickerAssetRegistration, ComposerStickerItem, ComposerStickerPack, ComposerStickerPackRegistration } from "../components/composer/ComposerEmojiStickerPopover/composerStickers";
 export {

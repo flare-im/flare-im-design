@@ -154,6 +154,7 @@ export interface FlareComposerAction<TIcon = string> extends Omit<FlareActionIte
   hint?: string;
   /** `feature`, `plugin`, or omitted for a host's own tile. An unknown icon name draws `plugin`. */
   kind?: FlareComposerActionKind;
+  group?: "attachment" | "interaction";
 }
 
 /** Business availability supplied by the host; omitted means all actions are available. */
@@ -173,7 +174,18 @@ export interface FlareComposerCapabilities {
    * (这个示例 app 就给了),@ 会跟着被静默摘掉。
    */
   mentions?: boolean;
+  /** Whether the host offers the special @everyone candidate. */
+  mentionEveryone?: boolean;
 }
+
+/** In-memory only. The host scopes this map to one login and application. */
+export type FlareDraftSelections = Map<string, {
+  text: string;
+  start: number;
+  end: number;
+  backward: boolean;
+  paths?: [number[], number[]];
+}>;
 
 export interface ResolveComposerActionsOptions<TIcon = string> {
   defaults: readonly FlareComposerAction<TIcon>[];

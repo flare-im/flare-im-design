@@ -14,6 +14,8 @@ const props = withDefaults(defineProps<{
   text?: string;
   self?: boolean;
   selectable?: boolean;
+  /** Display literal emoji and formatting markers in a text selection surface. */
+  plain?: boolean;
   /** Mention runs to emphasize (plain, non-markdown text only). */
   mentions?: readonly FlareTextMentionSpan[];
 }>(), { text: "", selectable: false, mentions: () => [] });
@@ -40,7 +42,8 @@ function onClick(event: MouseEvent) {
 
 <template>
   <div class="fm-text im-text" :class="{ 'is-self': self, selectable, 'im-text--lone-emoji': loneEmoji || unknownEmoji }" @click="onClick">
-    <FlareEmojiMessage v-if="loneEmoji" :load-src="loneEmoji.loadUrl" :alt="loneEmoji.key" animated />
+    <p v-if="plain" class="fm-text__plain">{{ text }}</p>
+    <FlareEmojiMessage v-else-if="loneEmoji" :load-src="loneEmoji.loadUrl" :alt="loneEmoji.key" animated />
     <span v-else-if="unknownEmoji" class="im-emoji-bracket">{{ formatEmojiPackBracket(unknownEmoji.key) }}</span>
     <p v-else-if="mentionSegments.length" class="fm-text__plain"><template v-for="(segment, index) in mentionSegments" :key="index"><span
       v-if="segment.mention"

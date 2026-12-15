@@ -80,7 +80,7 @@ export function useMessageBubbleMediaAction(
     if (!showMenuChrome.value) return null;
     const merged = mergeMessageMenuConfig(props.menuConfig);
     const ctx = buildMessageMenuContext(props.message, props.currentUserId, pictureIndex);
-    if (!ctx.hasDownloadableMedia) return null;
+    if (!ctx.hasDownloadableMedia || merged.availability?.(props.message)?.canSave === false) return null;
     const id = merged.resolveMediaAction?.(ctx);
     if (!id || !isMessageMenuActionEnabled(merged, id, ctx)) return null;
     return id;
@@ -99,7 +99,8 @@ export function useMessageBubbleMediaAction(
     if (!["image", "video"].includes(contentType.value)) {
       return null;
     }
-    const stateModel = mediaStateModel(props.mediaDownloadState ?? "idle");
+    if (props.menuConfig?.availability?.(props.message)?.canSave === false) return null;
+    const stateModel = mediaStateModel(props.mediaDownloadState || "idle");
     if (stateModel) return stateModel;
     return resolvedMediaActionId.value ? mediaActionModel(resolvedMediaActionId.value) : null;
   });
@@ -113,7 +114,8 @@ export function useMessageBubbleMediaAction(
   // Files show the action inline; pictures and videos offer it inside their full-screen preview and player.
   const fileInlineMediaAction = computed<MediaHoverActionModel | null>(() => {
     if (!["file", "image", "video"].includes(contentType.value)) return null;
-    const stateModel = mediaStateModel(props.mediaDownloadState ?? "idle");
+    if (props.menuConfig?.availability?.(props.message)?.canSave === false) return null;
+    const stateModel = mediaStateModel(props.mediaDownloadState || "idle");
     if (stateModel) return stateModel;
     return resolvedMediaActionId.value ? mediaActionModel(resolvedMediaActionId.value) : null;
   });

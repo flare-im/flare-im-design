@@ -26,6 +26,26 @@ async function openVoiceFromMore(wrapper: ReturnType<typeof setup>) {
 afterEach(() => { wrappers.splice(0).forEach(w => w.unmount()); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe("FlareComposer interaction boundaries", () => {
+  it("forwards clipboard images without replacing the draft and leaves text-only paste alone", async () => {
+    const props = reactive({ modelValue: "draft", imagePasteEnabled: true, sendBlocked: false });
+    const wrapper = setup(props);
+    const paste = (files: File[]) => {
+      const event = new Event("paste", { bubbles: true, cancelable: true });
+      Object.defineProperty(event, "clipboardData", { value: { files, getData: () => "text" } });
+      wrapper.get("textarea").element.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const image = new File(["image"], "image.png", { type: "image/png" });
+    expect(paste([])).toBe(false);
+    expect(paste([image])).toBe(true);
+    expect(wrapper.emitted("image-paste")).toEqual([[image]]);
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    props.sendBlocked = true;
+    await nextTick();
+    expect(paste([image])).toBe(false);
+    expect(wrapper.emitted("image-paste")).toHaveLength(1);
+  });
+
   it.each([
     ["NotAllowedError", "麦克风权限未开启"],
     ["NotFoundError", "未检测到麦克风"],
@@ -61,6 +81,47 @@ describe("FlareComposer interaction boundaries", () => {
     frames.splice(0).forEach(callback => callback(0));
     expect(document.activeElement).toBe(field);
   });
+  it("restores backward selection only for a matching draft in the same login", async () => {
+    const props = reactive({ conversationKey: "a", modelValue: "words", draftSelections: new Map() });
+    const wrapper = setup(props);
+    const input = () => wrapper.get<HTMLTextAreaElement>("textarea").element;
+    const move = async (key: string, text: string) => {
+      props.conversationKey = key;
+      props.modelValue = text;
+      await nextTick();
+      await nextTick();
+    };
+    await nextTick();
+    input().setSelectionRange(1, 4, "backward");
+    await move("b", "other");
+    await move("a", "words");
+    expect([input().selectionStart, input().selectionEnd, input().selectionDirection]).toEqual([1, 4, "backward"]);
+    await move("b", "other");
+    await move("a", "changed".slice(0, 5));
+    expect(input().selectionStart).toBe(5);
+    input().setSelectionRange(1, 2);
+    props.draftSelections = new Map();
+    await nextTick(); await nextTick();
+    expect(input().selectionStart).toBe(5);
+  });
+
+  it.each(["picked", "typed", "edited", "revoked"])("marks only authorized, intact everyone picks (%s)", async mode => {
+    const capabilities = reactive({ mentions: true, mentionEveryone: true });
+    const wrapper = setup({ capabilities, mentionCandidates: [{ userId: "x", label: "X" }] });
+    const input = wrapper.get("textarea");
+    if (mode !== "typed") {
+      await wrapper.get('[aria-label="@"]').trigger("click");
+      await wrapper.get('[role="option"]').trigger("click");
+    }
+    if (mode === "edited") await input.setValue("changed");
+    if (mode === "typed" || mode === "edited") await input.setValue("@所有人 ");
+    if (mode === "revoked") capabilities.mentionEveryone = false;
+    await nextTick();
+    await input.trigger("keydown", { key: "Enter" });
+    expect(wrapper.emitted("send")?.[0]?.[1]).toBe(mode === "picked" ? true : undefined);
+    expect(wrapper.emitted("send")).toHaveLength(1);
+  });
+
   it.each(listFlareLocales())("inserts the Core mention-all token from the %s picker", async (locale) => {
     const wrapper = setup({ mentionCandidates: [{ userId: "user-42", label: "Bob" }] }, undefined, locale);
     const everyone = resolveFlareMessage(locale, "common.everyone");
@@ -286,7 +347,7 @@ describe("FlareComposer interaction boundaries", () => {
     expect(wrapper.get("textarea").attributes("disabled")).toBeDefined();
   });
   it("keeps a file drag inside the existing surface and blocks drops in read-only mode", async () => {
-    const props = reactive({ fileDropEnabled: true, readOnly: false });
+    const props = reactive({ fileDropEnabled: true, fileDropBlocked: false, readOnly: false });
     const wrapper = setup(props);
     const file = new File(["image"], "review.png", { type: "image/png" });
     const dataTransfer = { types: ["Files"], files: [file], dropEffect: "none" };
@@ -294,6 +355,11 @@ describe("FlareComposer interaction boundaries", () => {
     expect(wrapper.get('[data-flare-surface-owner="composer"]').classes()).toContain("composer-field--drag-over");
     await wrapper.get("footer").trigger("drop", { dataTransfer });
     expect(wrapper.emitted("files-drop")).toEqual([[[file]]]);
+    props.fileDropBlocked = true;
+    await nextTick();
+    await wrapper.get("footer").trigger("drop", { dataTransfer });
+    expect(wrapper.emitted("files-drop")).toHaveLength(1);
+    props.fileDropBlocked = false;
     expect(wrapper.find(".composer-drop-hint").exists()).toBe(false);
     props.readOnly = true;
     await nextTick();

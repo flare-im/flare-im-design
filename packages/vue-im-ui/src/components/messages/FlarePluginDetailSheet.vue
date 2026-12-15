@@ -6,7 +6,7 @@ import FlareScreen from "../layout/FlareScreen.vue";
 import FlareStatusBanner from "../general/FlareStatusBanner.vue";
 import FlareButton from "../general/FlareButton.vue";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
-import FlarePluginView from "./FlarePluginView.vue";
+import FlarePluginView, { type FlarePluginViewProps } from "./FlarePluginView.vue";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { usePluginPaging } from "./plugin/pluginPaging";
 import {
@@ -33,6 +33,8 @@ const props = withDefaults(
     /** Long record browsing: phone page / desktop full-height drawer. */
     presentation?: "sheet" | "page";
     view?: FlarePluginViewModel;
+    formChangeActions?: ReadonlyArray<string>;
+    formInitialValues?: FlarePluginViewProps["formInitialValues"];
     loading?: boolean;
     /** Loading failed: the host's text with a retry key. */
     error?: string;
@@ -122,6 +124,8 @@ const { nextCursor, pageBusy, loadMore } = usePluginPaging({
       <FlarePluginView
         v-if="state === 'loaded' && view"
         :view="view"
+        :form-change-actions="formChangeActions"
+        :form-initial-values="formInitialValues"
         embedded
         :form-presentation="pageMode ? 'page' : 'sheet'"
         :resolve-user="resolveUser"

@@ -66,6 +66,7 @@ const props = withDefaults(
     pictureMediaAction?: (index: number) => "download" | "openFolder" | null;
     /** The row is in multi-select: the content's controls do not respond. */
     selectionMode?: boolean;
+    canSelectCode?: boolean;
   }>(),
   {
     isSelf: false,
@@ -140,7 +141,8 @@ const customRendererProps = computed(() => {
     conversationId,
     senderId,
     senderName,
-    ...(props.selectionMode ? { selectionMode: true } : {}),
+    ...(props.selectionMode || outerSelection() ? { selectionMode: true } : {}),
+    ...(props.previewMode ? { previewMode: true } : {}),
   };
 });
 
@@ -241,7 +243,7 @@ const fallbackType = computed(() => String(decoded.value?.contentType ?? ""));
     />
     <LinkCardView v-else-if="viewType === 'linkCard' && viewProps" v-bind="viewProps" />
     <ForwardView v-else-if="viewType === 'forward' && viewProps" v-bind="viewProps" />
-    <RichTextView v-else-if="viewType === 'richText' && viewProps" v-bind="viewProps" />
+    <RichTextView v-else-if="viewType === 'richText' && viewProps" :key="messageId" v-bind="viewProps" :can-select-code="canSelectCode && !previewMode && !selectionMode" />
     <ImageGroupView
       v-else-if="viewType === 'imageGroup' && viewProps"
       v-bind="viewProps"

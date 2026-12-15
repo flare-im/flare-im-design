@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { NPopover } from "naive-ui";
 import type { MessageMenuPresentation } from "../../composables/chat/useMessageMenuInteraction";
 import type { MessageMenuConfig } from "../../shared/config/messageMenu";
 import type { MessageLike } from "../../shared/contracts/messageRow";
-import { getMessageText } from "../../utils/messagePreview";
+import { messageCopyBody } from "../../utils/messageActionAvailability";
+import FlareTextMessage from "./standalone/FlareTextMessage.vue";
 import { flareAlbumPictureIndex } from "../../utils/messageMedia";
 import {
   buildMessageContextSheetModel,
@@ -95,7 +96,21 @@ const useBottomSheet = computed(() => props.presentation === "bottomSheet");
 // At most the messageSheetMaxHeightRatio of the visible height; the sheet grows with its content below that.
 const SHEET_MAX_HEIGHT = "calc(var(--flare-size-component-message-sheet-max-height-ratio) * 100dvh)";
 
+const selectingText = ref(false);
+const selectableText = computed(() => sheetModel.value.list.some(item => item.key === "selectText")
+  ? messageCopyBody(props.message) : "");
+
+watch([() => props.message.timelineKey, selectableText], () => { selectingText.value = false; });
+
 function dispatch(key: string): void {
+  if (key === "cancelSave") {
+    props.menuConfig?.mediaSave?.(props.message, pressedPicture.value)?.cancel?.();
+    return;
+  }
+  if (key === "selectText") {
+    selectingText.value = !!selectableText.value;
+    return;
+  }
   const action = resolveMessageMenuAction(props.message, key);
   if (action.type === "noop") return;
   switch (action.event) {
@@ -133,7 +148,8 @@ function dispatch(key: string): void {
     }
     case "copy": {
       const id = action.payload as string;
-      const text = getMessageText(props.message);
+      const offered = [...sheetModel.value.quick, ...sheetModel.value.list].some(item => item.key === "copy");
+      const text = offered ? messageCopyBody(props.message) : "";
       if (!text || typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
         emit("copy", id, false);
         break;
@@ -246,6 +262,10 @@ defineExpose({ openMenu });
     <div ref="anchorRef" class="message-menu-anchor" :class="{ 'has-reactions': hasReactions, 'is-menu-open': menuOpen }" @contextmenu="onContextMenu">
       <slot />
     </div>
+    <FlareBottomSheet v-if="selectingText" open :title="t('message.selectText')" @close="selectingText = false">
+      <FlareTextMessage v-if="selectableText" :text="selectableText" selectable plain />
+      <span v-else role="status">{{ t("message.textUnavailable") }}</span>
+    </FlareBottomSheet>
     <FlareBottomSheet
       v-if="useBottomSheet && sheetMounted"
       :open="sheetOpen"

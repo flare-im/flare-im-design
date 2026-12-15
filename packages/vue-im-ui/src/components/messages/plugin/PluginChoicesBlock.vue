@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import FlareButton from "../../general/FlareButton.vue";
 import FlareIcon from "../../general/FlareIcon.vue";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
@@ -11,6 +11,7 @@ import { flarePluginChoiceCap, type FlarePluginChoicesBlock } from "../../../sha
 // holds back stays in the list, dimmed and aria-disabled, so the reader can still find it.
 const props = defineProps<{
   block: FlarePluginChoicesBlock;
+  summarize?: boolean;
   /** The indices drawn as chosen: the optimistic submit, the draft or the view's selection. */
   selected: ReadonlyArray<number>;
   interactive: boolean;
@@ -25,6 +26,19 @@ const emit = defineEmits<{ (e: "pick", index: number): void; (e: "submit"): void
 const { t } = useFlareI18nOptional();
 
 const chosen = computed(() => new Set(props.selected));
+const expanded = ref(false);
+watch(() => props.block, () => { expanded.value = false; });
+const collapsed = computed(() => props.summarize && !expanded.value && props.block.options.length > 3);
+const options = computed(() => {
+  const all = props.block.options;
+  if (!collapsed.value) return all;
+  const visible = new Set(props.selected.slice(0, 3));
+  for (const option of all) {
+    if (visible.size >= 3) break;
+    visible.add(option.index);
+  }
+  return all.filter(option => visible.has(option.index));
+});
 const held = computed(() => new Set(props.capped ?? []));
 const boxes = computed(() => props.block.multiple && (props.interactive || props.offline));
 const showControls = computed(() => props.block.multiple
@@ -47,7 +61,7 @@ const percentOf = (percent: number | undefined) => Math.min(100, Math.max(0, per
   <div class="flare-plugin-choices" :class="{ 'is-results': block.showResults }" :role="block.multiple ? 'group' : undefined">
     <component
       :is="interactive ? 'button' : 'div'"
-      v-for="option in block.options"
+      v-for="option in options"
       :key="option.index"
       class="flare-plugin-choices__option"
       :class="{ 'is-selected': chosen.has(option.index), 'is-interactive': interactive, 'is-capped': interactive && held.has(option.index), 'is-offline': offline }"
@@ -89,6 +103,13 @@ const percentOf = (percent: number | undefined) => Math.min(100, Math.max(0, per
         <span class="flare-plugin-choices__votes" data-choice-votes="true">{{ t("pluginView.votes", { count: option.count ?? 0 }) }}</span>
       </span>
     </component>
+    <FlareButton
+      v-if="collapsed"
+      variant="secondary"
+      :label="t(chosen.size > 3 ? 'pluginView.seeAllSelected' : 'pluginView.seeAll', { count: block.options.length, selected: chosen.size })"
+      data-choices-expand
+      @click="expanded = true"
+    />
     <div v-if="showControls && block.action"
          class="flare-plugin-choices__submit" :class="{ 'is-single': !block.multiple }">
       <FlareButton

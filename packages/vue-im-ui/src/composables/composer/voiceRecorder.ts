@@ -20,6 +20,8 @@ export interface FlareVoiceCaptureSession {
   requestData(): void;
   /** Stop capturing; `onStop` fires once the last chunk is delivered. */
   stop(): void;
+  /** Optional 100 ms PCM peaks, normalized to 0–1. */
+  onPeak?(callback: (peak: number) => void): void;
   onData(callback: (chunk: BlobPart) => void): void;
   onStop(callback: () => void): void;
   onError(callback: () => void): void;
@@ -62,9 +64,13 @@ export function createWebVoiceRecorderAdapter(options: FlareWebVoiceRecorderOpti
         : { stream: await navigator.mediaDevices.getUserMedia({ audio: true }) };
       const { stream } = acquired;
       let released = false;
+      let audio: AudioContext | undefined;
+      let meter: AudioWorkletNode | undefined;
       const release = () => {
         if (released) return;
         released = true;
+        meter?.port.close();
+        if (audio) void audio.close().catch(() => {});
         try { stream.getTracks().forEach(track => track.stop()); }
         finally { acquired.release?.(); }
       };
@@ -72,12 +78,29 @@ export function createWebVoiceRecorderAdapter(options: FlareWebVoiceRecorderOpti
       let recorder: MediaRecorder;
       try { recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream); }
       catch (error) { release(); throw error; }
+      if (typeof AudioContext !== "undefined" && typeof AudioWorkletNode !== "undefined") {
+        try {
+          audio = new AudioContext();
+          await audio.audioWorklet.addModule(new URL("./voicePeaks.worklet.js", import.meta.url));
+          meter = new AudioWorkletNode(audio, "flare-voice-peaks", { channelCount: 1, channelCountMode: "explicit", numberOfOutputs: 0 });
+          audio.createMediaStreamSource(stream).connect(meter);
+        } catch {
+          // Some WebViews allow MediaRecorder but disallow worklets. Keep recording without synthetic peaks.
+          if (audio) void audio.close().catch(() => {});
+          audio = meter = undefined;
+        }
+      }
       const session: FlareVoiceCaptureSession = {
         get mimeType() { return recorder.mimeType || mimeType; },
         get state() { return recorder.state; },
-        start: (timesliceMs) => recorder.start(timesliceMs),
-        pause: () => recorder.pause(),
-        resume: () => recorder.resume(),
+        onPeak(callback) { if (meter) meter.port.onmessage = event => callback(event.data); },
+        start(timesliceMs) {
+          recorder.start(timesliceMs);
+          if (audio?.state === "suspended") void audio.resume().catch(() => {});
+          meter?.port.postMessage(true);
+        },
+        pause() { recorder.pause(); meter?.port.postMessage(false); },
+        resume() { recorder.resume(); meter?.port.postMessage(true); },
         requestData: () => recorder.requestData(),
         stop: () => { if (recorder.state !== "inactive") recorder.stop(); },
         onData: (callback) => { recorder.ondataavailable = (event) => { if (event.data.size > 0) callback(event.data); }; },

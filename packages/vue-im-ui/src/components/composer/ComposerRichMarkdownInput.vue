@@ -56,6 +56,21 @@ const activeHeadingLevel = ref<RichHeadingLevel | null>(null);
 const stickyInlineMode = ref(false);
 const stickyHeadingMode = ref(false);
 let savedRange: Range | null = null;
+let pendingDirection: boolean | undefined;
+function restoreDraftRange(range: Range, backward: boolean) {
+  savedRange = range;
+  pendingDirection = backward;
+  if (document.activeElement === editorRef.value) applyDraftRange();
+}
+function applyDraftRange() {
+  const range = savedRange;
+  if (pendingDirection === undefined || !range || !isRangeInsideEditor(range)) return;
+  const backward = pendingDirection;
+  pendingDirection = undefined;
+  if (backward && window.getSelection()?.setBaseAndExtent) {
+    window.getSelection()?.setBaseAndExtent(range.endContainer, range.endOffset, range.startContainer, range.startOffset);
+  } else restoreRange(range);
+}
 
 function formatState(): RichMarkdownFormatState {
   const active = new Set(activeInlineMarks.value);
@@ -104,6 +119,7 @@ function renderValue(source: string): void {
   const active = document.activeElement === editor;
   const segments = parseRichText(source, parseOptions());
   savedRange = null;
+  pendingDirection = undefined;
   editor.replaceChildren();
   for (const segment of segments) appendSegment(editor, segment);
   if (active) placeCaretAtEnd();
@@ -619,6 +635,7 @@ function onPaste(event: ClipboardEvent): void {
 }
 
 function onEditorFocus(): void {
+  applyDraftRange();
   rememberSelection();
   emit("focus");
 }
@@ -657,6 +674,9 @@ onBeforeUnmount(() => {
 });
 
 defineExpose({
+  selection: commandRange,
+  serialize: serializeEditor,
+  restore: restoreDraftRange,
   applyFormat,
   applyHeadingLevel,
   focus,

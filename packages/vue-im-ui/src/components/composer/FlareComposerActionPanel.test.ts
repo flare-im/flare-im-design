@@ -19,6 +19,27 @@ function mountSheet(props: Record<string, unknown> = {}, locale: "zh-CN" | "en-U
 }
 
 describe("FlareComposerActionPanel", () => {
+  it("filters a mixed SDK list, resets the page, and returns unknown items to All after revocation", async () => {
+    const props = reactive({ columns: 1, rows: 1, actions: [
+      { id: "file" }, { id: "poll", group: "interaction" }, { id: "unknown" }, { id: "image" },
+    ] });
+    const panel = mountSheet(props);
+    const ids = () => panel.findAll("[data-action-id]").map(tile => tile.attributes("data-action-id"));
+    const tabs = () => panel.findAll('[role="tab"]');
+    await tabs()[1]!.trigger("click");
+    expect(ids()).toEqual(["file", "image"]);
+    await panel.findAll(".flare-action-panel__dots button")[1]!.trigger("click");
+    await tabs()[0]!.trigger("click");
+    expect(ids()).toEqual(["file", "poll", "unknown", "image"]);
+    expect(panel.findAll(".flare-action-panel__dots button")[0]!.attributes("aria-current")).toBe("page");
+    await tabs()[2]!.trigger("click");
+    expect(ids()).toEqual(["poll"]);
+    props.actions.splice(1, 1);
+    await nextTick();
+    expect(tabs()).toHaveLength(0);
+    expect(ids()).toEqual(["file", "unknown", "image"]);
+  });
+
   it("defaults to the built-in features in panel order, each with its glyph and t() label", () => {
     const sheet = mountSheet();
     const ids = sheet.findAll("button").map((b) => b.attributes("data-action-id"));

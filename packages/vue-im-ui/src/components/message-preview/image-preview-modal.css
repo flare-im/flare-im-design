@@ -287,7 +287,6 @@
 }
 
 .image-preview-modal__viewport {
-  overflow: auto;
   max-width: 100%;
   max-height: 100%;
   width: 100%;
@@ -297,15 +296,21 @@
   justify-content: center;
   outline: none;
   overscroll-behavior: contain;
-  touch-action: pan-x pan-y pinch-zoom;
+  container-type: size;
+  touch-action: none;
+  overflow: hidden;
 }
 
 .image-preview-modal__viewport:focus-visible { outline: 2px solid white; outline-offset: -2px; }
 
-/* At normal scale the preview handles both axes. Leave pinch zoom to the browser. */
-.image-preview-modal__viewport.is-swiping {
-  touch-action: pinch-zoom;
-  overflow: hidden;
+.image-preview-modal__transform.is-rotated .image-preview-modal__img {
+  max-width: 100cqh;
+  max-height: 100cqw;
+}
+.image-preview-modal__fallback {
+  max-width: 80%;
+  max-height: 60%;
+  object-fit: contain;
 }
 
 .image-preview-modal__transform {

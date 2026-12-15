@@ -85,6 +85,7 @@ const {
     v-else-if="block.kind === 'choices'"
     :block="block"
     v-bind="choices.choiceState(block, index)"
+    :summarize="ctx.props.summarizeChoices"
     data-block="choices"
     @pick="(option: number) => choices.pick(block as FlarePluginChoicesBlock, index, option)"
     @cancel="choices.cancel(index)"
@@ -112,6 +113,7 @@ const {
     :strings="strings"
     :format-time="formatTime"
     data-block="time"
+    @ended="choices.timeEnded"
   />
   <!-- Host business presenters keep the same form, confirmation and action pipeline. -->
   <div v-else-if="block.kind === 'rows'" class="flare-plugin-view__rows">

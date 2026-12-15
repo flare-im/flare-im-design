@@ -28,6 +28,8 @@ export interface FlareContact {
 }
 
 export interface FlareFriendRequest {
+  /** Only a confirmed pending outgoing request may be withdrawn. */
+  outgoingPending?: boolean;
   /** 这条**申请**的 id(用来回应它),不是人的 id。 */
   id: string;
   /**
@@ -69,10 +71,11 @@ export interface FlareUserProfile {
 /**
  * - `navigation`: opens a page or a picker (a button with a chevron; `detail` shows the current value).
  * - `toggle`: a switch.
+ * - `select`: one choice in a set, with `value` marking the checked row.
  * - `action`: runs in place, such as clearing history or signing out (a button without a chevron).
  * - `value`: read-only information (not a control; ignores taps).
  */
-export type FlareSettingKind = "navigation" | "toggle" | "value" | "action";
+export type FlareSettingKind = "navigation" | "toggle" | "select" | "value" | "action";
 
 export interface FlareSettingsItem {
   disabled?: boolean;
@@ -162,7 +165,8 @@ export interface FlareGroupDetailModel {
   myRemarkName?: string;
   /** Viewer's per-group notification/pin preference. */
   /** The viewer's own notification and pin settings; `null` when they could not be read, so no state is claimed. */
-  myMuted: boolean | null;
+  notifyMode: "all" | "mentions" | "muted" | null;
+  savingNotifyMode?: boolean;
   myPinned: boolean | null;
   /** How people join; null when the host does not know. */
   joinPolicy: FlareGroupJoinPolicy | null;

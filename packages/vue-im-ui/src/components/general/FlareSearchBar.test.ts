@@ -157,3 +157,22 @@ describe("FlareSearchBar", () => {
     expect(document.activeElement).toBe(bar.get("input").element);
   });
 });
+
+it("P206 P207 invalidates on composition start and commits a replacement once", async () => {
+  const search = vi.fn();
+  const bar = setup({ modelValue: "old", committedOnly: true }, { onSearch: search });
+  const input = bar.get("input");
+  await input.setValue("old2");
+  await input.trigger("compositionstart");
+  expect(bar.emitted("composing")).toHaveLength(1);
+  await input.setValue("pinyin");
+  vi.advanceTimersByTime(350);
+  expect(search).not.toHaveBeenCalled();
+  expect(bar.emitted("update:modelValue")).toEqual([["old2"]]);
+  await input.trigger("compositionend");
+  await input.trigger("input");
+  vi.advanceTimersByTime(299);
+  expect(search).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(1);
+  expect(search.mock.calls).toEqual([["pinyin"]]);
+});

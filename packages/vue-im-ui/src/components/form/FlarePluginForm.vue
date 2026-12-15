@@ -21,6 +21,7 @@ import {
   flarePluginFormValues,
   flarePluginIssueText,
   flarePluginMaxItems,
+  flarePluginMaxLength,
   flarePluginMinRows,
   flarePluginFileValue,
   flarePluginIsUpload,
@@ -55,6 +56,10 @@ const props = withDefaults(
     selectionLabels?: SchemaSelectionLabels;
     /** Initial values by input id; an input without one starts from its default. */
     values?: Record<string, unknown>;
+    /** Require every original option row to be nonempty and distinct. */
+    distinctOptions?: boolean;
+    /** Toggles forced off by the host, with the reason shown beside the switch. */
+    disabledToggles?: Readonly<Record<string, string>>;
     /** Original record when a host opens a form with a proposed edit already applied. */
     baselineValues?: Record<string, unknown>;
     /** The host's errors (UiFormError). */
@@ -117,6 +122,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: "submit", values: Record<string, unknown>): void;
   (e: "cancel"): void;
+  (e: "draft-change", values: Record<string, unknown>): void;
   (e: "selection-search", id: string, query: string): void;
   (e: "selection-retry", id: string): void;
   (e: "selection-more", id: string): void;
@@ -282,6 +288,7 @@ function reset(): void {
   for (const id of Object.keys(localFiles)) delete localFiles[id];
   for (const key of Object.keys(draft)) delete draft[key];
   Object.assign(draft, flarePluginDraft(props.inputs, props.values));
+  enforceToggles();
   for (const input of props.inputs) {
     if (
       (props.selections?.[input.id] ||
@@ -349,6 +356,13 @@ watch(
 
 const { selectionOf, validSelection, directoryOptions } = usePluginFormSelections(props, draft, (request) => emit("reference-load", request));
 
+function enforceToggles(): void {
+  for (const input of props.inputs)
+    if (input.kind === "toggle" && props.disabledToggles?.[input.id] && draft[input.id])
+      set(input.id, false);
+}
+watch(() => props.disabledToggles, enforceToggles);
+
 function set(id: string, value: unknown): void {
   const changed = !Object.is(draft[id], value);
   draft[id] = value;
@@ -363,6 +377,28 @@ function set(id: string, value: unknown): void {
     editedSinceErrors.add(dependent.id);
   }
   for (const dependent of dependents) if (flarePluginIsUpload(dependent.kind)) fileAction(dependent, "invalidate");
+  if (changed && instance?.vnode.props?.onDraftChange) {
+    const values: Record<string, unknown> = {};
+    for (const input of visibleInputs.value) {
+      if (!["text", "options", "toggle", "select", "number", "datetime"].includes(input.kind)) continue;
+      const entry = draft[input.id];
+      values[input.id] = Array.isArray(entry) ? [...entry] : entry;
+    }
+    emit("draft-change", values);
+  }
+}
+
+function optionError(input: FlarePluginInput) {
+  const rows = draft[input.id];
+  if (!props.distinctOptions || input.kind !== "options" || !Array.isArray(rows)) return;
+  const seen = new Set<string>(), limit = flarePluginMaxLength(input);
+  for (const [index, row] of rows.entries()) {
+    const value = String(row ?? "").trim();
+    const issue = !value ? "required" : seen.has(value) ? "duplicateItem"
+      : limit !== undefined && [...value].length > limit ? "tooLong" : undefined;
+    if (issue) return { index, text: flarePluginIssueText(issue, input, strings.value) };
+    seen.add(value);
+  }
 }
 
 /** The text under an input: the host's first error for it, else the client's issue once it may show. */
@@ -379,6 +415,8 @@ function errorText(input: FlarePluginInput): string | undefined {
   if (!attempted.value && !edited.has(input.id)) return undefined;
   if (directory && !directory.loading && !validSelection(input))
     return props.selectionLabels?.unavailable || strings.value.invalid;
+  const row = optionError(input);
+  if (row) return row.text;
   const issue = flarePluginCheckInput(input, draft[input.id]);
   return issue ? flarePluginIssueText(issue, input, strings.value) : undefined;
 }
@@ -387,9 +425,12 @@ async function focusField(id: string): Promise<void> {
   await nextTick();
   if (props.busy) return;
   const field = [...(fieldsElement.value?.querySelectorAll<HTMLElement>('[data-input-id]') ?? [])].find(node => node.dataset.inputId === id);
-  const control = field?.querySelector<HTMLElement>('input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex="0"]');
+  const input = visibleInputs.value.find(item => item.id === id);
+  const row = input && optionError(input);
+  const target = row ? field?.querySelectorAll<HTMLElement>("[data-option-row]")[row.index] : field;
+  const control = target?.querySelector<HTMLElement>('input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex="0"]');
   control?.focus({ preventScroll: true });
-  field?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
+  target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
 }
 
 function submit(): void {
@@ -397,7 +438,7 @@ function submit(): void {
   attempted.value = true;
   const firstInvalid = visibleInputs.value.find(
       (input) =>
-        flarePluginCheckInput(input, draft[input.id]) || !validSelection(input) || props.validateField?.(input.id, draft),
+        optionError(input) || flarePluginCheckInput(input, draft[input.id]) || !validSelection(input) || props.validateField?.(input.id, draft),
   );
   if (firstInvalid) { void focusField(firstInvalid.id); return; }
   const values = flarePluginFormValues(props.inputs, draft);
@@ -515,6 +556,10 @@ const fieldState: PluginFormInputState = {
   selectionOf,
   directoryOptions,
   errorText,
+  get disabledToggles() { return props.disabledToggles; },
+  optionErrorIndex(input) {
+    return attempted.value || edited.has(input.id) ? optionError(input)?.index : undefined;
+  },
   choicesOf,
   rowsOf,
   chosenNames,
@@ -677,119 +722,4 @@ defineExpose({ submit, nativeInto });
   </FlareBottomSheet>
 </template>
 
-<style scoped>
-/* R6: a plugin form's labels are text.primary (the kit's form-label seam). */
-.flare-plugin-form {
-  --flare-component-form-label-color: var(--flare-color-text-primary);
-  display: flex;
-  flex-direction: column;
-  gap: var(--flare-size-spacing-lg);
-  width: 100%;
-  box-sizing: border-box;
-  padding: var(--flare-size-spacing-md) var(--flare-size-spacing-lg)
-    var(--flare-size-spacing-xl);
-}
-/* R6: fields 16 apart. */
-.flare-plugin-form__fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--flare-size-spacing-lg);
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.flare-plugin-form__section { min-width: 0; flex: none; }
-.flare-plugin-form__section + .flare-plugin-form__section { margin-top: var(--flare-size-spacing-sm); }
-.flare-plugin-form__section-title { margin: 0 0 var(--flare-size-spacing-md); color: var(--flare-color-text-primary); font-size: var(--flare-size-font-size-md); font-weight: var(--flare-size-font-weight-semibold); }
-.flare-plugin-form__section-fields { display: flex; flex-direction: column; gap: var(--flare-size-spacing-lg); }
-.flare-plugin-form__section-fields.has-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--flare-size-layout-primary-pane-min-width), calc((100% - var(--flare-size-spacing-lg)) / 2))), 1fr)); align-items: start; }
-.flare-plugin-form__field { min-width: 0; }
-.flare-plugin-form__field.is-wide, .flare-plugin-form__section-fields > .flare-plugin-form__documents { grid-column: 1 / -1; }
-.flare-plugin-form.is-materials .flare-plugin-form__fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--flare-size-layout-primary-pane-min-width)), 1fr));
-  align-items: start;
-}
-.flare-plugin-form.is-embedded {
-  padding: 0;
-}
-/* §12.9: inputs are 48 high on a phone (the kit Input's large size), 40 on a pointer. */
-.flare-plugin-form.is-phone:not(.flare-plugin-form--filters) :deep(.flare-input__field.is-single-line) { min-height: var(--flare-size-layout-control-height-lg); }
-/* §6.3: capture slots in a grid, 2 columns on a phone and 3 elsewhere, 12 apart. */
-.flare-plugin-form__documents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--flare-size-spacing-md); min-width: 0; }
-.flare-plugin-form__documents.is-phone { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.flare-plugin-form__photos { margin: 0; font-size: var(--flare-size-font-size-sm); color: var(--flare-color-text-secondary); }
-/* R2.2 / R6: an inline form's submit — natural width, at least 120, on a pointer; on a phone pinned to the bottom
-   over the safe area, full width 48. */
-.flare-plugin-form.is-embedded:not(.flare-plugin-form--filters) .flare-plugin-form__actions { flex-wrap: wrap; }
-.flare-plugin-form.is-embedded:not(.flare-plugin-form--filters) .flare-plugin-form__actions:not(.is-phone) > .flare-button { flex: none; min-width: var(--flare-size-component-action-min-width); }
-.flare-plugin-form.is-embedded:not(.flare-plugin-form--filters) .flare-plugin-form__actions.is-phone {
-  position: sticky;
-  bottom: 0;
-  z-index: var(--flare-z-index-sticky);
-  margin-inline: calc(var(--flare-size-spacing-lg) * -1);
-  padding: var(--flare-size-spacing-md) var(--flare-size-spacing-lg) calc(var(--flare-size-spacing-md) + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--flare-color-border-secondary);
-  background: var(--flare-color-bg-primary);
-}
-.flare-plugin-form.is-embedded:not(.flare-plugin-form--filters) .flare-plugin-form__actions.is-phone > .flare-button { min-height: var(--flare-size-layout-control-height-lg); }
-.flare-plugin-form.is-page {
-  height: 100%;
-  min-height: 0;
-  gap: 0;
-  padding: 0;
-}
-.flare-plugin-form.is-page .flare-plugin-form__fields {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: var(--flare-size-spacing-md) var(--flare-size-spacing-lg);
-}
-.flare-plugin-form.is-page .flare-plugin-form__uploading { margin: 0; text-align: end; font-size: var(--flare-size-font-size-sm); color: var(--flare-color-text-secondary); }
-.flare-plugin-form__error {
-  flex: none;
-  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-lg);
-}
-.flare-plugin-form.is-page .flare-plugin-form__actions {
-  flex: none;
-  padding: var(--flare-size-spacing-md) var(--flare-size-spacing-lg);
-  padding-bottom: max(var(--flare-size-spacing-md), env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--flare-color-border-primary);
-  background: var(--flare-color-bg-primary);
-}
-.flare-plugin-form__error {
-  margin: 0;
-}
-.flare-plugin-form__actions {
-  display: flex;
-  gap: var(--flare-size-spacing-md);
-}
-.flare-plugin-form__actions > * {
-  flex: 1;
-}
-.flare-plugin-form--filters {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  padding: var(--flare-size-spacing-xs) 0;
-  gap: var(--flare-size-spacing-md);
-}
-.flare-plugin-form--filters .flare-plugin-form__fields {
-  flex: 1 1 320px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-}
-.flare-plugin-form--filters .flare-plugin-form__actions {
-  align-self: flex-end;
-  flex-wrap: wrap;
-  gap: var(--flare-size-spacing-sm);
-}
-.flare-plugin-form--filters .flare-plugin-form__actions > * {
-  flex: none;
-}
-.flare-plugin-form--filters .flare-plugin-form__error {
-  flex-basis: 100%;
-}
-</style>
+<style scoped src="./plugin-form/plugin-form.css"></style>

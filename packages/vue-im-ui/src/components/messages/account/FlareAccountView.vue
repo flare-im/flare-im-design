@@ -87,7 +87,10 @@ const allActions = computed(() => {
   });
 });
 const detailTitle = computed(() => String(presentation.value.detailTitle ?? presentation.value.sectionTitle ?? t("account.entryDetails")));
-const extraView = computed<FlarePluginViewModel>(() => ({ ...props.view, presentation: undefined, title: "", fields: isWallet.value ? props.view.fields.slice(entries.value.length ? 0 : 1).map(field => ({ ...field, value: hidden.value ? "••••" : field.value })) : [], actions: [], menuActions: [], inputs: [], blocks: extras.value, detail: false }));
+const extraView = computed<FlarePluginViewModel>(() => ({ ...props.view, presentation: undefined, title: "",
+  fields: isWallet.value ? display.value.fields.slice(entries.value.length ? 0 : 1)
+    .map(field => hidden.value ? { label: field.label, value: "••••" } : field) : [],
+  actions: [], menuActions: [], inputs: [], blocks: extras.value, detail: false }));
 const hasInformation = computed(() => extras.value.length > 0 || (isWallet.value && extraView.value.fields.length > 0));
 const receiptView = computed<FlarePluginViewModel>(() => ({ ...props.view, presentation: undefined, title: "", actions: primaryActions.value, menuActions: [], detail: false }));
 // Slots group only actions the resolved view actually exposes. Conditional follow-up
@@ -329,7 +332,7 @@ function forwardFileAction(event: FlarePluginFileAction): void { emit("fileActio
       <div v-if="informationOpen" class="flare-account-view__detail" data-account-information-panel="true"><FlarePluginView :file-states="fileStates" :onFileAction="instance?.vnode.props?.onFileAction ? forwardFileAction : undefined" :view="extraView" embedded :resolve-user="resolveUser" :viewer-id="viewerId" /></div>
     </FlareBottomSheet>
     <FlareBottomSheet :open="Boolean(active)" :title="detailTitle" show-close max-height="80vh" @close="selected = undefined">
-      <div v-if="active && detailView" class="flare-account-view__detail"><p class="flare-account-view__detail-label">{{ active.block.columns[0]?.label }}</p><p class="flare-account-view__detail-amount">{{ hidden && (isWallet || presentation.maskRowAmounts === true) ? '••••' : active.amount }}</p><FlarePluginView :file-states="fileStates" :onFileAction="instance?.vnode.props?.onFileAction ? forwardFileAction : undefined" :view="detailView" embedded :busy-action-id="busyActionId" :error="error" :form-errors="formErrors" :settle-token="settleToken" :members="members" :members-loading="membersLoading" :members-revision="membersRevision" :members-error="membersError" :on-member-search="instance?.vnode.props?.onMemberSearch ? forwardMemberSearch : undefined" :on-members-retry="instance?.vnode.props?.onMembersRetry ? forwardMembersRetry : undefined" :offline="offline" :onAction="instance?.vnode.props?.onAction ? detailAction : undefined" /></div>
+      <div v-if="active && detailView" class="flare-account-view__detail"><p class="flare-account-view__detail-label">{{ active.block.columns[0]?.label }}</p><p class="flare-account-view__detail-amount" :aria-label="hidden && (isWallet || presentation.maskRowAmounts === true) ? t('account.balanceHidden') : undefined">{{ hidden && (isWallet || presentation.maskRowAmounts === true) ? '••••' : active.amount }}</p><FlarePluginView :file-states="fileStates" :onFileAction="instance?.vnode.props?.onFileAction ? forwardFileAction : undefined" :view="detailView" embedded :busy-action-id="busyActionId" :error="error" :form-errors="formErrors" :settle-token="settleToken" :members="members" :members-loading="membersLoading" :members-revision="membersRevision" :members-error="membersError" :on-member-search="instance?.vnode.props?.onMemberSearch ? forwardMemberSearch : undefined" :on-members-retry="instance?.vnode.props?.onMembersRetry ? forwardMembersRetry : undefined" :offline="offline" :onAction="instance?.vnode.props?.onAction ? detailAction : undefined" /></div>
     </FlareBottomSheet>
   </div>
 </template>

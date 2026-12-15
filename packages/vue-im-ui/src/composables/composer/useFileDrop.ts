@@ -1,3 +1,4 @@
+import { hasFlareModalSurface } from "../../shared/useModalSurface";
 import { computed, ref, type ComputedRef, type Ref } from "vue";
 
 export interface UseFileDropOptions {
@@ -24,7 +25,8 @@ function isFileDrag(event: DragEvent): boolean {
 /** Depth-counted drag tracking so nested children never flicker the drop hint. */
 export function useFileDrop(options: UseFileDropOptions): FileDropHandlers {
   const depth = ref(0);
-  const active = computed(() => options.enabled() && options.accepts() && depth.value > 0);
+  const accepts = () => options.accepts() && !hasFlareModalSurface();
+  const active = computed(() => options.enabled() && accepts() && depth.value > 0);
   return {
     active,
     depth,
@@ -38,14 +40,14 @@ export function useFileDrop(options: UseFileDropOptions): FileDropHandlers {
     onDragOver(event) {
       if (!options.enabled() || !isFileDrag(event)) return;
       event.preventDefault();
-      if (event.dataTransfer) event.dataTransfer.dropEffect = options.accepts() ? "copy" : "none";
+      if (event.dataTransfer) event.dataTransfer.dropEffect = accepts() ? "copy" : "none";
     },
     onDrop(event) {
       depth.value = 0;
       if (!options.enabled() || !isFileDrag(event)) return;
       event.preventDefault();
       const files = Array.from(event.dataTransfer?.files ?? []);
-      if (options.accepts() && files.length) options.onFiles(files);
+      if (accepts() && files.length) options.onFiles(files);
     },
   };
 }

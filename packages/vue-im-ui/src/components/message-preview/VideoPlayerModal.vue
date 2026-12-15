@@ -19,6 +19,7 @@ const props = withDefaults(
     title?: string;
     /** A save is in progress: the download key shows `progressPct` instead. */
     downloading?: boolean;
+    cancelSave?: () => void;
     progressPct?: number;
     /** The video is saved on this device: the key shows it in its folder (`reveal`) instead of downloading it again. */
     saved?: boolean;
@@ -97,7 +98,8 @@ watch(() => props.show, (open) => {
             <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="flareIcons.folder" />
           </button>
           <template v-else-if="handlesDownload()">
-            <span v-if="downloading" class="video-player-modal__progress" role="status" aria-live="polite">{{ progressLabel }}</span>
+            <button v-if="downloading && cancelSave" type="button" class="video-player-modal__close" :title="t('media.cancelSave')" :aria-label="t('media.cancelSave')" @click="cancelSave()"><n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="CloseOutline" /></button>
+            <span v-else-if="downloading" class="video-player-modal__progress" role="status" aria-live="polite">{{ progressLabel }}</span>
             <button
               v-else
               type="button"

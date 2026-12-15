@@ -51,6 +51,48 @@ const errorOf = (wrapper: ReturnType<typeof render>["wrapper"], id: string) => {
 };
 
 describe("FlarePluginForm (spec/plugin-view-vectors.json → form)", () => {
+  it("X170 X171 focuses the title then the first blank or duplicate original option", async () => {
+    const drafts: unknown[] = [];
+    const { wrapper, submits } = render({
+      inputs: [{ id: "title", kind: "text", label: "Question", required: true },
+        { id: "options", kind: "options", label: "Choices", min: 2, max: 5 },
+        { id: "pass", kind: "password", label: "Pass" }],
+      values: { options: ["one", "", "two", " one "], pass: "private" },
+      distinctOptions: true, onDraftChange: (value: unknown) => drafts.push(value),
+    });
+    const submit = async () => { await wrapper.get("form").trigger("submit"); await flushPromises(); };
+    const title = field(wrapper, "title").get("input");
+    const rows = wrapper.findAll("[data-option-row] input");
+    await submit();
+    expect(document.activeElement).toBe(title.element);
+    await title.setValue("Vote");
+    expect(drafts.at(-1)).toEqual({ title: "Vote", options: ["one", "", "two", " one "] });
+    await submit();
+    expect(document.activeElement).toBe(rows[1].element);
+    const required = errorOf(wrapper, "options");
+    await rows[1].setValue("o ne");
+    await submit();
+    expect(document.activeElement).toBe(rows[3].element);
+    expect(errorOf(wrapper, "options")).not.toBe(required);
+    expect(submits).toEqual([]);
+    await rows[3].setValue(" o  ne ");
+    await submit();
+    expect(submits[0].options).toEqual(["one", "o ne", "two", "o  ne"]);
+  });
+
+  it("X169 drops a saved anonymous choice when the live count falls below the limit", async () => {
+    const { wrapper, state, submits } = render({
+      inputs: [{ id: "anonymous", kind: "toggle", label: "Anonymous" }], values: { anonymous: true },
+    });
+    state.disabledToggles = { anonymous: "Need three" };
+    await flushPromises();
+    const toggle = field(wrapper, "anonymous").get("[role=switch]");
+    expect(toggle.attributes("aria-checked")).toBe("false");
+    expect(toggle.attributes("disabled")).toBeDefined();
+    expect(wrapper.text()).toContain("Need three");
+    await wrapper.get("form").trigger("submit");
+    expect(submits).toEqual([{ anonymous: false }]);
+  });
   it("keeps draft values when labels and choice captions change with the locale", async () => {
     const title = { id: "title", kind: "text", label: "Title", placeholder: "Title" };
     const visibility = { id: "visibility", kind: "select", label: "Visibility", choices: [{ value: "all", label: "Everyone" }] };

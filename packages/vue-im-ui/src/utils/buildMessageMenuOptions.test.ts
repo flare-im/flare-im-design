@@ -16,6 +16,36 @@ const keys = (omit?: readonly string[]) =>
   buildMessageMenuItems(message, "me", config, undefined, omit).map((item) => item.id);
 
 describe("buildMessageMenuItems", () => {
+  it("offers only original card titles and requires explicit permission for selecting body text", () => {
+    const copy = (data: Record<string, unknown>, contentType = "card", canCopy = true) =>
+      buildMessageMenuItems({ ...message, content: { contentType, data } }, "me",
+        { availability: () => ({ canCopy }) }, key => key).find(item => item.id === "copy");
+    expect(copy({ title: "  ", description: "hidden" })).toBeUndefined();
+    expect(copy({ title: "user", id: "user" })).toBeUndefined();
+    expect(copy({ title: "https://example.org", url: "https://example.org" }, "link_card")).toBeUndefined();
+    expect(copy({ title: "card" }, "card", false)).toBeUndefined();
+    expect(copy({ title: "Ada" })?.label).toMatch(/复制标题|Copy title/);
+    const selection = (canCopy?: boolean, enabled = true) => buildMessageMenuItems(message, "me",
+      { actions: { copy: enabled }, availability: () => ({ canCopy }) }).some(item => item.id === "selectText");
+    expect(selection()).toBe(false);
+    expect(selection(false)).toBe(false);
+    expect(selection(true, false)).toBe(false);
+    expect(selection(true)).toBe(true);
+  });
+  it("replaces audio save with cancellation and offers locate only after completion", () => {
+    const voice = { ...message, messageType: 3, content: { contentType: "audio", data: { audioId: "clip" } } };
+    const actions = (saving: boolean, allowed: boolean) => buildMessageMenuItems(voice, "me", {
+      availability: () => ({ canSave: allowed }),
+      resolveMediaAction: () => saving ? "save" : "locate",
+      mediaSave: () => ({ downloading: saving, saved: !saving, cancel: saving ? () => undefined : undefined, run: () => undefined }),
+    }).map(item => item.id);
+    expect(actions(true, true)).toContain("cancelSave");
+    expect(actions(true, true)).not.toContain("save");
+    expect(actions(true, false)).not.toContain("cancelSave");
+    expect(actions(false, true)).toContain("locate");
+    expect(actions(false, false)).not.toContain("locate");
+  });
+
   it("offers rich editing only with an unambiguous original source and a permitted edit", () => {
     const rich = (data: Record<string, unknown>, allowed = true) =>
       buildMessageMenuItems({ ...message, messageType: 15, content: { contentType: "rich_text", data } }, "ivy",

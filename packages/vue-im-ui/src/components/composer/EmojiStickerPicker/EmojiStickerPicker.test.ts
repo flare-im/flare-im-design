@@ -5,6 +5,7 @@ import { defineComponent, h, nextTick, reactive, type Component } from "vue";
 import { COMPOSER_CLASSIC_STICKER_ITEMS } from "../ComposerEmojiStickerPopover/composerStickers";
 import { useFlareI18nProvider } from "../../../shared/i18n/useFlareI18n";
 import { COMPOSER_EMOJI_ITEMS } from "../ComposerEmojiStickerPopover/composerEmojiAssets";
+import FrozenStickerThumb from "../FrozenStickerThumb/index.vue";
 import EmojiStickerPicker from "./index.vue";
 
 function mountPicker(locale: "zh-CN" | "en-US", props: Record<string, unknown> = {}) {
@@ -23,6 +24,18 @@ describe("EmojiStickerPicker", () => {
       .mockReturnValueOnce(new Promise<string>(resolve => { finish = resolve; }));
     try {
       const sticker = () => host.get(".asset-cell--sticker");
+      expect(sticker().attributes("disabled")).toBeDefined();
+      await sticker().trigger("click");
+      expect(loader).not.toHaveBeenCalled();
+      const frame = () => sticker().getComponent(FrozenStickerThumb);
+      frame().vm.$emit("ready", true);
+      await nextTick();
+      expect(sticker().attributes("disabled")).toBeUndefined();
+      frame().vm.$emit("ready", false);
+      await nextTick();
+      expect(sticker().attributes("disabled")).toBeDefined();
+      frame().vm.$emit("ready", true);
+      await nextTick();
       await sticker().trigger("click");
       props.disabled = true;
       props.disabledReason = "网络已断开，恢复连接后可发送";
@@ -42,6 +55,8 @@ describe("EmojiStickerPicker", () => {
       props.disabled = false;
       props.disabledReason = "";
       props.activeTab = "sticker";
+      await nextTick();
+      frame().vm.$emit("ready", true);
       await nextTick();
       await sticker().trigger("click");
       await flushPromises();

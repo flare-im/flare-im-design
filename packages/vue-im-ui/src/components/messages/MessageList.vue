@@ -310,7 +310,7 @@ defineExpose({
       <FlareIcon name="reply" :size="20" />
     </span>
     <div v-if="fileDragging" class="message-list__drop-hint" role="status">{{ t('composer.dropFiles') }}</div>
-    <TimelineGalleryPreview :gallery="imageGallery" />
+    <TimelineGalleryPreview :gallery="imageGallery" :menu-config="menuConfig" :current-user-id="currentUserId" />
   </div>
 </template>
 

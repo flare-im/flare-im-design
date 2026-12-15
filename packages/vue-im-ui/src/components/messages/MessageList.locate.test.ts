@@ -43,7 +43,7 @@ function mountList(messages = [message("1", "ivy", 0), message("2", "me", 1), me
     slots: { default: () => h(MessageList as Component, { currentUserId: "me", messages }) },
   });
   const list = host.findComponent(MessageList as Component);
-  return { host, api: list.vm as unknown as { scrollToMessage(id: string, smooth?: boolean): Promise<boolean> } };
+  return { host, api: list.vm as unknown as { readingPosition(): { messageId: string; offset: number } | undefined; scrollToMessage(id: string, smooth?: boolean, offset?: number): Promise<boolean> } };
 }
 
 const marked = (host: ReturnType<typeof mountList>["host"]) =>
@@ -52,6 +52,20 @@ const marked = (host: ReturnType<typeof mountList>["host"]) =>
 describe("the mark a located row wears", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+
+  it("P187 restores the first visible row to its prior offset", async () => {
+    const { host, api } = mountList();
+    const root = host.get(".message-list").element;
+    const row = host.get(".message-row[data-message-id]").element;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 40, 400, 400));
+    const bounds = vi.spyOn(row, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 25, 400, 70));
+    const position = api.readingPosition()!;
+    expect(position).toMatchObject({ offset: -15 });
+    bounds.mockReturnValue(new DOMRect(0, 145, 400, 70));
+    expect(await api.scrollToMessage(position.messageId, false, position.offset)).toBe(true);
+    expect(root.scrollTop).toBe(120);
+    host.unmount();
+  });
 
   it("shows one confirmed row after a foreign client collision between pending and ACK", () => {
     const pending = {...message("pending", "me", 0), serverId: "shared", clientMsgId: "shared", conversationId: "c", timelineKey: "client:shared", localState: {isLocal: true, sending: true}};

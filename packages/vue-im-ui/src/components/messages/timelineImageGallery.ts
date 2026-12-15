@@ -9,6 +9,7 @@ import { flareImageGalleryItems, flareImageGalleryStart, type FlareImageGalleryI
  */
 export interface TimelineImageEntry {
   fullUrl: string;
+  thumbnail?: string;
   alt: string;
   download: (() => void) | null;
   reveal?: (() => void) | null;

@@ -11,9 +11,10 @@ import { listMessageMediaDownloadSources, type MessageMediaDownloadSource } from
  */
 export interface MessageMediaSaveHost {
   /** Save the file. Return false if a browser handles the download without a filesystem receipt. */
-  save(source: MessageMediaDownloadSource, message: MessageLike): Promise<void | false>;
+  save(source: MessageMediaDownloadSource, message: MessageLike): Promise<void | false | { fileName: string }>;
+  cancel?(source: MessageMediaDownloadSource, message: MessageLike, current: () => boolean): Promise<boolean>;
   /** Whether `key` is saved on this device and still there. Asked once per key when its message shows up. */
-  isSaved(key: string): Promise<boolean>;
+  isSaved(key: string, source: MessageMediaDownloadSource, message: MessageLike): Promise<boolean | { fileName: string }>;
   /**
    * Shows the saved file of `key` — in the file manager, or wherever the platform can say it is. False when the file
    * is gone: its key becomes a download again.
@@ -42,6 +43,7 @@ export function useMessageMediaSaves(options: {
   host: MessageMediaSaveHost;
   /** The signed-in user: a local path in their own message may be the save source. */
   currentUserId?: () => string | undefined;
+  conversationId?: () => string;
 }): MessageMediaSaves {
   const saved = reactive(new Set<string>());
   const downloading = reactive(new Set<string>());
@@ -50,6 +52,29 @@ export function useMessageMediaSaves(options: {
   /** The album picture each album message last acted on. */
   const lastPicture = reactive(new Map<string, number>());
   const asked = new Set<string>();
+  const names = reactive(new Map<string, string>());
+  const cancellations = reactive(new Map<string, Promise<boolean>>());
+  let epoch = 0;
+
+  // Voice clips and album cells need their own message authorization even with a reused file id.
+  function keyOf(source: MessageMediaDownloadSource) {
+    return source.kind === "audio" || source.imageIndex !== undefined ? source.downloadKey : source.fileId;
+  }
+  function remember(key: string, receipt: boolean | void | { fileName: string }) {
+    if (receipt === false) return;
+    saved.add(key);
+    if (typeof receipt === "object" && receipt.fileName) names.set(key, receipt.fileName);
+    moved.delete(key);
+  }
+  function cancel(key: string, source: MessageMediaDownloadSource, message: MessageLike) {
+    if (!options.host.cancel || !downloading.has(key) || cancellations.has(key)) return;
+    const current = (): boolean => cancellations.get(key) === pending && downloading.has(key);
+    const pending: Promise<boolean> = options.host.cancel(source, message, current).catch(() => false);
+    cancellations.set(key, pending);
+    void pending.then(accepted => {
+      if (!accepted && cancellations.get(key) === pending) cancellations.delete(key);
+    });
+  }
 
   function sourcesOf(message: MessageLike): MessageMediaDownloadSource[] {
     return listMessageMediaDownloadSources(message, { currentUserId: options.currentUserId?.() });
@@ -71,8 +96,8 @@ export function useMessageMediaSaves(options: {
   const states = computed(() => {
     const out: Record<string, MessageMediaDownloadUiState> = {};
     for (const message of options.messages()) {
-      const key = sourceOf(message)?.fileId;
-      const state = key ? stateOf(key) : undefined;
+      const source = sourceOf(message);
+      const state = source ? stateOf(keyOf(source)) : undefined;
       if (state) out[resolveMessageId(message)] = state;
     }
     return out;
@@ -80,15 +105,27 @@ export function useMessageMediaSaves(options: {
 
   // One question per key, one at a time: a long history must not fan out a lookup per row at once.
   let queue: Promise<void> = Promise.resolve();
+  watch([() => options.currentUserId?.(), () => options.conversationId?.()], () => {
+    epoch++;
+    for (const index of [asked, names, saved, downloading, cancellations, moved, failed, lastPicture]) index.clear();
+    queue = Promise.resolve();
+  }, { flush: "sync" });
   watch(
-    () => options.messages().flatMap((message) => sourcesOf(message).map((source) => source.fileId)),
-    (keys) => {
-      for (const key of keys) {
+    () => {
+      options.conversationId?.();
+      options.currentUserId?.();
+      return options.messages().flatMap(message => sourcesOf(message).map(source => ({ source, message })));
+    },
+    (entries) => {
+      const started = epoch;
+      for (const { message, source } of entries) {
+        const key = keyOf(source);
         if (asked.has(key)) continue;
         asked.add(key);
         queue = queue.then(async () => {
-          if (saved.has(key) || downloading.has(key)) return;
-          if (await options.host.isSaved(key).catch(() => false)) saved.add(key);
+          if (started !== epoch || saved.has(key) || downloading.has(key)) return;
+          const found = await options.host.isSaved(source.fileId, source, message).catch(() => false);
+          if (started === epoch && !downloading.has(key) && !failed.has(key) && !moved.has(key)) remember(key, found);
         });
       }
     },
@@ -96,42 +133,60 @@ export function useMessageMediaSaves(options: {
   );
 
   async function download(message: MessageLike, source: MessageMediaDownloadSource): Promise<void> {
-    const key = source.fileId;
+    const key = keyOf(source);
+    const started = epoch;
     if (downloading.has(key)) return;
     downloading.add(key);
     failed.delete(key);
     try {
-      if (await options.host.save(source, message) !== false) {
-        saved.add(key);
-        moved.delete(key);
-      }
+      const receipt = await options.host.save(source, message);
+      if (started === epoch) remember(key, receipt);
     } catch {
-      // Said in place on the message; the key stays a download.
-      failed.add(key);
+      const cancelled = started === epoch && await cancellations.get(key);
+      if (started === epoch && !cancelled) failed.add(key);
     } finally {
-      downloading.delete(key);
+      if (started === epoch) {
+        downloading.delete(key);
+        cancellations.delete(key);
+      }
     }
   }
 
   async function onMediaAction(messageId: string, action: "download" | "openFolder", pictureIndex?: number): Promise<void> {
     const message = options.messages().find((m) => resolveMessageId(m) === messageId);
     const source = message ? sourceOf(message, pictureIndex) : undefined;
-    if (!message || !source) return;
+    if (!message || !source || message.isRecalled) return;
     if (source.imageIndex !== undefined) lastPicture.set(messageId, source.imageIndex);
-    if (action === "download" || !saved.has(source.fileId)) {
+    const started = epoch;
+    const key = keyOf(source);
+    if (action === "download" || !saved.has(key)) {
       await download(message, source);
       return;
     }
-    if (!(await options.host.reveal(source.fileId, source, message).catch(() => true))) {
-      saved.delete(source.fileId);
-      moved.add(source.fileId);
+    if (!(await options.host.reveal(source.fileId, source, message).catch(() => true)) && started === epoch) {
+      names.delete(key);
+      saved.delete(key);
+      moved.add(key);
     }
   }
 
   const menuConfig: MessageMenuConfig = {
+    mediaSave(message, index) {
+      const source = sourceOf(message, index);
+      if (!source) return undefined;
+      const key = keyOf(source);
+      const busy = downloading.has(key);
+      return {
+        fileName: names.get(key) || source.sourcePath?.split(/[\\/]/).pop(),
+        downloading: busy,
+        cancel: busy && options.host.cancel && !cancellations.has(key) ? () => cancel(key, source, message) : undefined,
+        saved: stateOf(key) === "openFolder",
+        run: () => void onMediaAction(resolveMessageId(message), saved.has(key) ? "openFolder" : "download", index),
+      };
+    },
     resolveMediaAction: (ctx: MessageMenuResolveContext) => {
-      const key = sourceOf(ctx.message, ctx.pictureIndex)?.fileId;
-      return key && stateOf(key) === "openFolder" ? "locate" : "save";
+      const source = sourceOf(ctx.message, ctx.pictureIndex);
+      return source && stateOf(keyOf(source)) === "openFolder" ? "locate" : "save";
     },
   };
 

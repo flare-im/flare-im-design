@@ -3,6 +3,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import {
   resolveApplicationResponsiveMode,
   resolveNavigationVisit,
+  resolveNavigationWidth,
+  resolvePaneMode,
   type FlareApplicationResponsiveMode,
   type FlareIMAppConfiguration,
   type FlareNavigationIntent,
@@ -133,7 +135,7 @@ onBeforeUnmount(() => {
 
 const responsiveMode = computed<FlareApplicationResponsiveMode | undefined>(() =>
   width.value === undefined ? undefined : resolveApplicationResponsiveMode(width.value));
-provideFlareShell(responsiveMode);
+
 const mobile = computed(() => responsiveMode.value === "mobile");
 
 // Every destination opened so far stays mounted; one whose navigation item is gone is dropped, and when that was the
@@ -157,8 +159,15 @@ const depths = ref<Record<string, number>>({});
 function onDepth(id: string, depth: number): void {
   if ((depths.value[id] ?? 0) !== depth) depths.value = { ...depths.value, [id]: depth };
 }
-const navigationHidden = computed(() => mobile.value &&
-  ((depths.value[props.activeNavigationId] ?? 0) > 0 || keyboardViewportHeight.value !== undefined));
+// Budget the rail even when hidden, so removing it cannot trigger a resize loop.
+const navigationHidden = computed(() => {
+  if (mobile.value && keyboardViewportHeight.value !== undefined) return true;
+  if (!depths.value[props.activeNavigationId] || !responsiveMode.value || !width.value) return false;
+  return mobile.value || resolvePaneMode(width.value, false, {
+    navigationWidth: resolveNavigationWidth(responsiveMode.value),
+  }) === "singlePane";
+});
+provideFlareShell(computed(() => navigationHidden.value ? "mobile" : responsiveMode.value));
 function forwardNavigation(...args: [id: string, source?: MouseEvent]): void {
   const [id] = args;
   // The active root again: while it shows a page beyond its root, `navigate` to it asks the host for its root page;
@@ -190,7 +199,7 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
     @focusout="measureAfterFocus"
   >
     <header v-if="mobile && $slots.appBar" class="flare-im-app-kit__app-bar"><slot name="appBar" /></header>
-    <div v-if="responsiveMode && !mobile" class="flare-im-app-kit__rail">
+    <div v-if="responsiveMode && !mobile && !navigationHidden" class="flare-im-app-kit__rail">
       <FlareAdaptiveNavigation
         ref="rail"
         :groups="configuration.navigation"

@@ -16,6 +16,8 @@ export { default as FlareConversationHeader } from "./messages/ConversationHeade
 export { default as FlareMessageBubble } from "./messages/MessageBubble.vue";
 export { default as FlareMessageList } from "./messages/MessageList.vue";
 export { default as FlareMessageContentView } from "./messages/MessageContentView.vue";
+export { default as FlareTextMessageView } from "./messages/MessagesView/views/TextView.vue";
+export { default as FlareLinkCardMessageView } from "./messages/MessagesView/views/LinkCardView.vue";
 export { default as FlareInfoMessageView } from "./messages/MessagesView/views/InfoCardView.vue";
 export { default as FlareMessageStatus } from "./messages/MessageStatus.vue";
 export { default as FlareMessageMeta } from "./messages/MessageMeta.vue";

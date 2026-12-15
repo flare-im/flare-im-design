@@ -36,6 +36,19 @@ const merged = {
   },
 } as unknown as ContentElem;
 
+it("filters only visible names and summaries of the current merged record", async () => {
+  mountForward();
+  await host!.get(".im-fwd-card").trigger("click");
+  await nextTick();
+  const field = document.querySelector<HTMLInputElement>(".im-fwd-drawer input")!;
+  for (const [query, count] of [["  ADA ", 2], ["ship", 1], ["nested hello", 0], ["m1", 0], ["", 3]] as const) {
+    field.value = query;
+    field.dispatchEvent(new Event("input"));
+    await nextTick();
+    expect(document.querySelectorAll(".im-fwd-item")).toHaveLength(count);
+  }
+});
+
 function mountForward() {
   const handlers: Array<() => boolean> = [];
   const adapter = {

@@ -26,7 +26,7 @@ const contact = { id: "u1", name: "Ada Chen", avatarUrl: undefined };
 const group = {
   id: "g1", name: "设计组", announcement: "", memberCount: 2, isOwner: false, isAdmin: false,
   members: [{ id: "u1", name: "Ada" }, { id: "u2", name: "Bo" }],
-  joinPolicy: "anyone" as const, muteAll: false, myMuted: false, myPinned: false, myNickname: "",
+  joinPolicy: "anyone" as const, muteAll: false, notifyMode: "all" as const, myPinned: false, myNickname: "",
 };
 
 afterEach(() => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useListScrollOffset } from "../../composables/useListScrollOffset";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchPostEffect } from "vue";
 import type { FlareConversationListSection, FlareConversationRowModel } from "../../shared/contracts/conversation";
 import type { ConversationActionCapabilities, FlareConversationAction } from "../../shared/contracts/conversation-actions";
@@ -73,6 +74,8 @@ const entries = computed<ConversationListEntry[]>(() => {
   });
 });
 const itemCount = computed(() => entries.value.filter((entry) => entry.kind === "item").length);
+const scrollOffset = defineModel<number>("scrollOffset");
+const rememberOffset = useListScrollOffset(root, scrollOffset, () => !props.loading && itemCount.value > 0, onScroll);
 const virtualized = computed(() => itemCount.value >= props.virtualizeAbove);
 
 function entryHeight(entry: ConversationListEntry): number {
@@ -237,7 +240,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="im-conv-list" role="list" @scroll.passive="onScroll" @keydown="onKeydown">
+  <div ref="root" class="im-conv-list" role="list" @scroll.passive="onScroll(); rememberOffset()" @keydown="onKeydown">
     <FlareEmptyState v-if="loading" class="im-conv-list__state" loading :title="t('conversation.loading')" />
     <div v-else-if="!itemCount" class="im-conv-list__state">
       <slot name="empty"><FlareEmptyState icon="chats" :title="t('conversation.emptyTitle')" /></slot>

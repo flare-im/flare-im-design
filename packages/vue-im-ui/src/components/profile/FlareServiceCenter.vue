@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** The host owns navigation. Search spans the current directory and leaves the selected category intact. */
-import { computed, getCurrentInstance, ref } from "vue";
+import { computed, getCurrentInstance, ref, watch } from "vue";
 import type { FlareSettingsItem, FlareSettingsSection } from "../../shared/contracts";
 import { useFlareI18nOptional, useFlareLocaleOptional } from "../../shared/i18n/useFlareI18n";
 import { flareMeAppCopy, flareServiceGroupLabel, type FlareMeServices, type FlareServiceGroup } from "../../utils/meMenu";
@@ -45,7 +45,7 @@ const overflow = computed(() => tabs.value.slice(shown).find(tab => tab.value ==
 const choices = computed<FlareSettingsSection[]>(() => [{
   items: tabs.value.map(tab => ({ key: tab.value, label: tab.label, kind: "action", current: tab.value === selected.value })),
 }]);
-const sections = computed<FlareSettingsSection[]>(() => {
+const matches = computed<FlareSettingsSection[]>(() => {
   if (query.value) {
     const items = directory.value.filter(item => item.label.toLowerCase().includes(query.value));
     return items.length ? [{ items }] : [];
@@ -57,6 +57,33 @@ const sections = computed<FlareSettingsSection[]>(() => {
   }
   return result;
 });
+const batch = 20;
+const limit = ref(batch);
+watch([query, selected], () => { limit.value = batch; });
+const page = computed(() => {
+  let remaining = limit.value;
+  const sections: FlareSettingsSection[] = [];
+  for (const section of matches.value) {
+    if (remaining > 0) sections.push({ ...section, items: section.items.slice(0, remaining) });
+    remaining -= section.items.length;
+  }
+  return { sections, more: remaining < 0 };
+});
+const details = ref(new Map<string, string>());
+watch(() => props.services?.summaries, () => { details.value = new Map(); }, { flush: "sync" });
+watch([page, () => props.services?.summaries], ([current, loaders]) => {
+  const cache = details.value;
+  for (const { items } of current.sections) for (const { key } of items) {
+    const load = loaders?.get(key);
+    if (!load || cache.has(key)) continue;
+    cache.set(key, "");
+    void load().then(text => { if (text?.trim()) cache.set(key, text); }).catch(() => { /* Keep the title. */ });
+  }
+}, { immediate: true });
+const sections = computed(() => page.value.sections.map(section => ({
+  ...section, items: section.items.map(item => details.value.get(item.key)
+    ? { ...item, detail: details.value.get(item.key), detailBelow: true } : item),
+})));
 function selectCategory(item: FlareSettingsItem) {
   category.value = item.key;
   sheet.value = false;
@@ -93,6 +120,7 @@ function selectCategory(item: FlareSettingsItem) {
       v-else icon="search" :title="copy(query ? 'me.servicesNoMatch' : 'me.servicesEmpty')"
       :description="copy('me.servicesNoMatchHint')"
     />
+    <FlareButton v-if="page.more" variant="text" :label="t('common.loadMore')" @click="limit += batch" />
     <div v-if="instance?.vnode.props?.onPermissions" class="flare-service-center__permissions">
       <FlareSettingsRow
         :item="{ key: 'pluginConsents', icon: 'key', tile: true, label: copy('settings.servicePermissions'), detail: copy('settings.servicePermissionsScope') }"

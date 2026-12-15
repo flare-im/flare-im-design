@@ -185,7 +185,9 @@ defineExpose({ focusFirst, focusLast, focusContact });
           :data-group-id="g.id"
           :current="Boolean(activeId) && g.id === activeId"
           @select="emit('selectGroup', g)"
-        />
+        >
+          <template v-if="$slots.groupTrailing" #trailing><slot name="groupTrailing" :group="g" /></template>
+        </FlareContactItem>
       </div>
     </div>
     <nav

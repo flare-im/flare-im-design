@@ -87,7 +87,6 @@ export function offeredComposerMenu(menu: ComposerMenu, availableActions: Compos
 export function resolveChatComposerMenu(menu: ComposerMenu, availableActions: ComposerHostActions): ComposerMenu {
   const seen = new Set<string>();
   const actions = offeredComposerMenu(menu, availableActions).actions.filter(item => {
-    if (item.kind === "feature" && (item.id === "image" || item.id === "voice")) return false;
     if (seen.has(item.id)) return false;
     seen.add(item.id);
     return true;
@@ -98,6 +97,9 @@ export function resolveChatComposerMenu(menu: ComposerMenu, availableActions: Co
   };
 }
 
+const interactions = new Set(["plugin.poll", "plugin.task", "plugin.schedule", "plugin.solitaire",
+  "plugin.checkin", "plugin.announcement", "plugin.redpacket", "plugin.call"]);
+
 /**
  * The "+" panel items in the kit's action shape, in the menu's order. Built-in items carry no label
  * (the kit names its unified ids); a plugin's unknown icon name draws the kit's plugin glyph. An upgrade
@@ -107,6 +109,7 @@ export function composerPanelActions(menu: ComposerMenu, upgradeBadge?: string) 
   return menu.actions.map((item, index) => ({
     id: item.id,
     kind: item.kind,
+    ...(item.kind === "plugin" && interactions.has(item.pluginId) ? { group: "interaction" as const } : {}),
     // The SDK already ordered built-ins and authorized plugins. Preserve that
     // sequence when a kit re-sorts action priorities (including negative plugin priorities).
     order: index,

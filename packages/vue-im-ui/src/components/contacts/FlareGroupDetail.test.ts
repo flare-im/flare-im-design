@@ -362,7 +362,7 @@ it("claims no state for my notification and pin settings when they could not be 
     return () => h(FlareGroupDetail as Component, {
       onToggleMyMuted,
       model: { groupId: "g", name: "Team", members: [], memberCount: 3, ownerId: "o", adminIds: [], mutedIds: [],
-        capabilities: {}, memberActions: {}, discoverable: false, myMuted: null, myPinned: null },
+        capabilities: {}, memberActions: {}, discoverable: false, notifyMode: null, myPinned: null },
     });
   } }), { attachTo: document.body });
   await flushPromises();
@@ -456,7 +456,7 @@ it("retries a failed member search with its query intact and clears an unmatched
   const roster = ref([{ id: "ivy", name: "Ivy" }]);
   host = mount(defineComponent({ setup() {
     useFlareI18nProvider("zh-CN");
-    return () => h(FlareGroupDetail, { model: { groupId: "g", name: "Team", members: roster.value, memberCount: 1, ownerId: "ivy", adminIds: [], mutedIds: [], capabilities: {}, memberActions: {}, discoverable: false, myMuted: null, myPinned: null, joinPolicy: null, muteAll: false, onlyAdminCanAtAll: false, onlyAdminCanPin: false, shareCardPermission: false }, memberSearchError: searchError.value, onSearchMembers: () => {} });
+    return () => h(FlareGroupDetail, { model: { groupId: "g", name: "Team", members: roster.value, memberCount: 1, ownerId: "ivy", adminIds: [], mutedIds: [], capabilities: {}, memberActions: {}, discoverable: false, notifyMode: null, myPinned: null, joinPolicy: null, muteAll: false, onlyAdminCanAtAll: false, onlyAdminCanPin: false, shareCardPermission: false }, memberSearchError: searchError.value, onSearchMembers: () => {} });
   } }), { attachTo: document.body });
   host.getComponent(FlareGroupMemberGrid).vm.$emit("viewAll"); await flushPromises();
   host.getComponent(FlareSearchBar).vm.$emit("update:modelValue", "Ivy"); await flushPromises();
@@ -488,4 +488,29 @@ it("draws 查找聊天记录 under the announcement only for a host that opens t
   expect(labels()).toEqual(["群公告", "查找聊天记录"]);
   pageSettings(host)[0]!.vm.$emit("select", { key: "searchHistory" });
   expect(onSearchHistory).toHaveBeenCalledTimes(1);
+});
+
+it("P194 offers three notification modes, P097 shows retry instead of an empty request list", async () => {
+  const choose = vi.fn();
+  const load = vi.fn();
+  host = mount(defineComponent({ setup() {
+    useFlareI18nProvider("zh-CN");
+    return () => h(FlareGroupDetail as Component, {
+      model: { groupId: "g", name: "Team", members: [], memberCount: 0, ownerId: "me", adminIds: [], mutedIds: [],
+        capabilities: OWNER, memberActions: {}, discoverable: false, joinPolicy: null, notifyMode: "all" },
+      joinRequestsError: "Read failed", onSetNotifyMode: choose, onLoadJoinRequests: load,
+    });
+  } }), { attachTo: document.body });
+  await flushPromises();
+  const list = pageSettings(host).at(-1)!;
+  list.vm.$emit("select", { key: "notif" }); await flushPromises();
+  const options = document.querySelectorAll<HTMLButtonElement>('button[role="radio"]');
+  expect(options).toHaveLength(3);
+  options[1].click(); await flushPromises();
+  expect(choose).toHaveBeenCalledWith("mentions");
+  list.vm.$emit("select", { key: "joinRequests" }); await flushPromises();
+  expect(document.body.textContent).toContain("Read failed");
+  const retry = Array.from(document.querySelectorAll("button")).find(button => button.textContent?.includes("重试"));
+  retry?.click();
+  expect(load).toHaveBeenCalledTimes(2);
 });

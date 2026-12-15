@@ -1,6 +1,24 @@
 import type { MessageLike } from "../shared/contracts/messageRow";
-import { normalizeToContentElem, textBodyFromContent } from "./contentElem";
+import { normalizeToContentElem, textBodyFromContent, pickNestedPayload } from "./contentElem";
 
+
+/** Only real text and original card titles can leave the message via Copy. */
+export function messageCopyBody(message: MessageLike): string {
+  const content = normalizeToContentElem(message.content);
+  if (!content) return "";
+  const type = content.contentType;
+  if (type === "text") return textBodyFromContent(content);
+  const nested = pickNestedPayload(content, type);
+  const source = Object.keys(nested).length ? nested : content;
+  if (type === "rich_text") {
+    const body = source.plainText ?? source.plain_text ?? source.text;
+    return typeof body === "string" ? body : "";
+  }
+  if (!["card", "link_card", "announcement"].includes(type)) return "";
+  const title = typeof source.title === "string" ? source.title.trim() : "";
+  return !title || source.titleIsFallback || [source.id, source.url].some(id => typeof id === "string" && title === id.trim())
+    ? "" : title;
+}
 
 /** Host-supplied facts used to resolve available message actions. */
 export interface MessageActionContext {
@@ -64,11 +82,7 @@ export function messageActionAvailability(
   // 正是图片消息上出现无效"复制"入口的成因。这里只认真正的正文字段。
   // The body is read the way the renderer reads it, so the core's flattened
   // `{ contentType, text }` counts the same as a `{ contentType, data }` bag.
-  const element = normalizeToContentElem(message.content);
-  const body = element ? textBodyFromContent(element) : "";
-  const contentData = (message.content as { data?: Record<string, unknown> } | undefined)?.data;
-  const rawText = body || (contentData?.text ?? contentData?.title ?? contentData?.description);
-  const hasText = typeof rawText === "string" && rawText.trim() !== "";
+  const hasText = messageCopyBody(message).trim() !== "";
 
   return {
     canReply: single && active,

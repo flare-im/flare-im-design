@@ -11,6 +11,8 @@ import {
 } from "../../shared/icon-glyphs";
 import { NButton, NIcon, NInput } from "naive-ui";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
+import type { FlareDraftSelections } from "../../shared/contracts";
+import { useDraftSelection } from "./enhanced/useDraftSelection";
 import { useFileDrop } from "../../composables/composer/useFileDrop";
 import type { VoiceRecordingPayload as RecorderPayload } from "../../composables/composer/useVoiceRecorder";
 import type { FlareComposerAction, FlareComposerCapabilities } from "../../shared/contracts/composer";
@@ -77,6 +79,9 @@ const sendAsRichDoc = defineModel<boolean>("sendAsRichDoc", { default: false });
 const props = withDefaults(defineProps<{
   sending?: boolean;
   fileDropEnabled?: boolean;
+  fileDropBlocked?: boolean;
+  /** Forward clipboard images only for a user paste. Text stays with the active editor. */
+  imagePasteEnabled?: boolean;
   /** Offline. Keep local editing and recording available while blocking network actions. */
   sendBlocked?: boolean;
   /** Muted, removed or read-only conversation; explain through statusHint. */
@@ -87,6 +92,7 @@ const props = withDefaults(defineProps<{
   targetName?: string;
   /** Reset transient panels and recordings when the host changes conversation. */
   conversationKey?: string;
+  draftSelections?: FlareDraftSelections;
   /** Omit for component-owned panel state; pass a value for controlled state. */
   activePanel?: ComposerPanel;
   richMode?: boolean;
@@ -153,7 +159,7 @@ const emit = defineEmits<{
   (event: "send-voice", payload: VoiceRecordingPayload): void;
   /** Recording was cancelled; no voice message was submitted. */
   (event: "voice-cancel"): void;
-  (event: "send", text: string): void;
+  (event: "send", text: string, mentionAll?: boolean): void;
   (event: "user-input", text: string): void;
   (event: "retry-upload", id: string): void;
   (event: "remove-upload", id: string): void;
@@ -161,7 +167,8 @@ const emit = defineEmits<{
    * The person gave the composer files: dropped on it, or chosen through the platform picker the
    * composer asked for (FR-053). One event either way, so a host uploads in one place.
    */
-  (event: "files-drop", files: File[]): void;
+  (event: "files-drop", files: File[], origin?: "picker"): void;
+  (event: "image-paste", file: File): void;
   (event: "camera-error", reason: "unavailable" | "failed"): void;
 }>();
 
@@ -226,7 +233,7 @@ const composerInputProps = computed(() => ({
 // ── File drop (host receives the files; the composer only hosts the target) ──
 const drop = useFileDrop({
   enabled: () => props.fileDropEnabled,
-  accepts: () => props.fileDropEnabled && !submissionBlocked.value,
+  accepts: () => props.fileDropEnabled && !props.fileDropBlocked && !submissionBlocked.value,
   onFiles: (files) => emit("files-drop", files),
 });
 const dragActive = drop.active;
@@ -261,8 +268,17 @@ const { closePanels, openVoicePanel, onPanelEscape, toggle, toggleInputExpanded,
   onToggleRichMode: (enabled) => emit("toggle-rich-mode", enabled),
   onBuild: (intent) => emit("build", intent),
   onCameraError: (reason) => emit("camera-error", reason),
-  onFiles: (files) => emit("files-drop", files),
+  onFiles: (files) => emit("files-drop", files, "picker"),
 });
+
+function pasteImage(event: ClipboardEvent) {
+  if (!props.imagePasteEnabled || !imageToolAvailable.value || submissionBlocked.value || props.editing) return;
+  const file = Array.from(event.clipboardData?.files ?? []).find(file => file.type.startsWith("image/"));
+  if (!file) return;
+  event.preventDefault();
+  event.stopPropagation();
+  emit("image-paste", file);
+}
 
 // P6-4: on a pointer layout the emoji and "+" panels open upward from their own key.
 const { popover, anchor: popoverAnchor } = useComposerPopover({ root, resolvedActivePanel, mobilePanels });
@@ -301,8 +317,10 @@ function onInputFocus(): void {
   if (resolvedActivePanel.value || (mentionMenuOpen.value && (mobilePanels.value || !typedMentionContext.value))) closePanels();
 }
 
+useDraftSelection(props, value, textarea, richInputRef, root);
+
 const {
-  mentionPickerRef, typedMentionContext, typedMentionQuery, pickerCandidates,
+  mentionsEveryone, mentionPickerRef, typedMentionContext, typedMentionQuery, pickerCandidates,
   closeMention, openMentionPicker, onMentionPick,
 } = useComposerMentions(props, {
   t,
@@ -327,7 +345,11 @@ const {
 const { submit, handleKeydown } = useComposerKeyboard(props, {
   root, value, canSend, useRichEditor, mediaPanelActive: pickerPanelActive, inputExpanded, resolvedActivePanel, setActivePanel, showReply,
   plainInputResetKey, textarea, touchKeyboard, focusInput, closeMention, mentionMenuOpen, typedMentionContext, mentionPickerRef,
-  onSend: (text) => emit("send", text),
+  onSend(text) {
+    if (props.conversationKey) props.draftSelections?.delete(props.conversationKey);
+    if (mentionsEveryone()) emit("send", text, true);
+    else emit("send", text);
+  },
   onClearEdit: () => emit("clear-edit"),
   onClearReply: () => emit("clear-reply"),
 });
@@ -359,6 +381,7 @@ onBeforeUnmount(() => {
     @dragleave="drop.onDragLeave"
     @dragover="drop.onDragOver"
     @drop="drop.onDrop"
+    @paste.capture="pasteImage"
     :class="{
       'composer--expanded': Boolean(resolvedActivePanel || pickerPanelActive),
       'composer--format': richActive,
@@ -583,7 +606,7 @@ onBeforeUnmount(() => {
         :docked="mobilePanels"
         :candidates="pickerCandidates"
         :editor-query="typedMentionQuery"
-        allow-everyone
+        :allow-everyone="capabilities?.mentionEveryone !== false"
         :search-placeholder="t('composer.searchMembers')"
         :everyone-label="t('common.everyone')"
         :empty-text="t('composer.noResults')"

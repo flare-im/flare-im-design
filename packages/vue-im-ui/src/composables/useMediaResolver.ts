@@ -60,6 +60,7 @@ export function useResolvedMediaUrl(request: Ref<FlareMediaResolveRequest | null
         loading.value = false;
         return;
       }
+      const fallback = next.skipLocalPreview ? "" : next.url || next.localPath || "";
       try {
         const result = resolveMediaUrl(key === failedKey ? { ...next, skipLocalPreview: true } : next);
         if (typeof result !== "string") {
@@ -68,11 +69,11 @@ export function useResolvedMediaUrl(request: Ref<FlareMediaResolveRequest | null
         }
         const resolved = typeof result === "string" ? result : await result;
         if (current !== version) return;
-        url.value = proxiedMediaUrl(resolved || next.url || next.localPath || "");
+        url.value = proxiedMediaUrl(resolved || fallback);
       } catch (err) {
         if (current !== version) return;
         error.value = err instanceof Error ? err.message : String(err || "media resolve failed");
-        url.value = proxiedMediaUrl(next.url || next.localPath || "");
+        url.value = proxiedMediaUrl(fallback);
       } finally {
         if (current === version) {
           loading.value = false;

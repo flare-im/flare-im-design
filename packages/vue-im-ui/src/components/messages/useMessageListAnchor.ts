@@ -28,11 +28,19 @@ export function useMessageListAnchor(effects: AnchorEffects) {
     preservingPrependAnchor = false;
   }
 
+  function readingPosition() {
+    const el = getScrollContainer();
+    if (!el) return;
+    const bounds = el.getBoundingClientRect();
+    const row = Array.from(el.querySelectorAll<HTMLElement>('[data-message-id]'))
+      .find(row => row.getBoundingClientRect().bottom > bounds.top && row.getBoundingClientRect().top < bounds.bottom);
+    return row?.dataset.messageId ? { messageId: row.dataset.messageId, offset: row.getBoundingClientRect().top - bounds.top } : undefined;
+  }
+
   function capturePrependAnchor(locatedRowId: string | null): void {
     const el = getScrollContainer();
     if (!el) return;
     enterBrowseMode();
-    const bounds = el.getBoundingClientRect();
     // Under a locate the located row is the anchor, at the place the locate puts it (the middle), even while the scroll
     // that takes it there is still running: the row on screen at this instant is only on the way.
     const located = locatedRowId
@@ -48,11 +56,8 @@ export function useMessageListAnchor(effects: AnchorEffects) {
       };
       return;
     }
-    const row = Array.from(el.querySelectorAll<HTMLElement>('[data-message-id]'))
-      .find(row => row.getBoundingClientRect().bottom > bounds.top && row.getBoundingClientRect().top < bounds.bottom);
     pendingPrependAnchor = {
-      messageId: row?.dataset.messageId,
-      offset: row ? row.getBoundingClientRect().top - bounds.top : undefined,
+      ...readingPosition(),
       generation: ++anchorGeneration,
       scrollTop: el.scrollTop,
       scrollHeight: el.scrollHeight,
@@ -104,6 +109,7 @@ export function useMessageListAnchor(effects: AnchorEffects) {
   return {
     get pending() { return Boolean(pendingPrependAnchor); },
     get restoring() { return preservingPrependAnchor; },
+    readingPosition,
     capture: capturePrependAnchor,
     restore: preservePrependAnchor,
     cancel: cancelAnchorRestore,

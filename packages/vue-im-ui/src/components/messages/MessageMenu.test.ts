@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { h } from "vue";
+import { h, ref } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
@@ -70,6 +70,25 @@ describe("MessageMenu dropdown", () => {
     await flushPromises();
     host.findComponent(MessageActionSheet).vm.$emit("action", "recall");
     expect(calls).toEqual([["recall", "server-1"]]);
+    host.unmount();
+  });
+
+  it("opens only the body for partial selection and clears it on copy revocation", async () => {
+    const allowed = ref(true);
+    const host = mount(FlareUiProvider, {
+      props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
+      slots: { default: () => h(MessageMenu, {
+        message: { ...message, content: { contentType: "text", text: "Keep [smile]" } },
+        currentUserId: "me", presentation: "dropdown", menuConfig: { availability: () => ({ canCopy: allowed.value }) },
+      }, { default: () => h("div", "bubble") }) },
+    });
+    const dropdown = await openDropdown(host);
+    dropdown.vm.$emit("select", "selectText");
+    await flushPromises();
+    expect(document.querySelector(".fm-text__plain")?.textContent).toBe("Keep [smile]");
+    allowed.value = false;
+    await flushPromises();
+    expect(document.querySelector(".fm-text__plain")).toBeNull();
     host.unmount();
   });
 

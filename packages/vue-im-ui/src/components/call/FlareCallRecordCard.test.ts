@@ -87,19 +87,28 @@ describe("FlareCallRecordCard", () => {
     const join = render({ media: "video", scope: "group", state: "ongoing", joinedCount: 4, viewerIsInitiator: false, canJoin: true, canCallBack: false });
     await join.get("[data-call-record-action]").trigger("click");
     const joinCard = join.findComponent(FlareCallRecordCard);
+    expect(joinCard.emitted("join")).toBeUndefined();
+    expect(join.text()).toContain("群通话进行中 · 4 人");
+    await join.findAll("button").find(b => b.text() === "加入通话")!.trigger("click");
     expect(joinCard.emitted("join")).toHaveLength(1);
     expect(joinCard.emitted("callBack")).toBeUndefined();
     expect(join.get("[data-call-record-action]").text()).toBe("加入");
 
-    const callBack = render({ media: "audio", scope: "single", state: "ended", endReason: "completed", durationSeconds: 75, viewerIsInitiator: true, canJoin: false, canCallBack: true }, "en-US");
+    const callBack = render({ media: "audio", scope: "single", state: "ended", endReason: "completed", durationSeconds: 75, peer: "Ada", timeLabel: "10:20", viewerIsInitiator: true, canJoin: false, canCallBack: true }, "en-US");
     expect(callBack.find("[data-call-record-action]").exists()).toBe(false);
     await callBack.get(".flare-call-record").trigger("click");
     expect(callBack.findComponent(FlareCallRecordCard).emitted("callBack")).toBeUndefined();
+    expect(callBack.text()).toContain("Ada");
+    expect(callBack.text()).toContain("10:20");
+    expect(callBack.get(".flare-call-record").attributes("aria-label")).toMatch(/Outgoing/i);
+    const detail = () => callBack.findAll("button").find(b => /call back/i.test(b.text()))!;
+    await detail().trigger("click");
     const confirm = () => callBack.findAll("button").find(b => b.text() === "Confirm")!;
     expect(confirm()).toBeDefined();
     await callBack.findAll("button").find(b => b.text() === "Cancel")!.trigger("click");
     expect(callBack.findComponent(FlareCallRecordCard).emitted("callBack")).toBeUndefined();
     await callBack.get(".flare-call-record").trigger("keydown", {key: "Enter"});
+    await detail().trigger("click");
     await confirm().trigger("click");
     expect(callBack.findComponent(FlareCallRecordCard).emitted("callBack")).toHaveLength(1);
 

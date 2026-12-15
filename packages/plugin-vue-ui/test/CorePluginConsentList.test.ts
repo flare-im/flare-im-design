@@ -5,6 +5,8 @@ import { FlareEmptyState, FlareSettingsList, FlareUiProvider } from "@flareim/de
 import ConsentList, { type CorePluginConsentPort } from "../src/CorePluginConsentList.vue";
 
 const texts = {
+  grantedAt: (time: string) => "Allowed " + time, locationCoarse: "Approximate", locationFine: "Precise", locationUnknown: "Unknown location",
+  callAudio: "Audio", callScreen: "Screen", callUnknown: "Unknown call",
   notice: "Only what this device remembers.", allowed: "Allowed", empty: "No saved permissions", emptyHint: "One-time permissions are not kept.",
   revokeTitle: "Revoke permission", revokeDescription: "Ask again next time", revoke: "Revoke", revokeShort: "Undo", failed: "Could not update permissions",
 };
@@ -31,6 +33,22 @@ function clickDialogAction() {
 }
 
 describe("CorePluginConsentList recovery", () => {
+  it("describes actual scopes, marks missing levels and only formats valid grant times", async () => {
+    const consents = [
+      { pluginId: "a", capability: "locationOnce", level: 1, grantedAtMs: Date.UTC(2025, 5, 2) },
+      { pluginId: "b", capability: "locationOnce", grantedAtMs: -1 },
+      { pluginId: "c", capability: "rtcSession", level: 0 },
+      { pluginId: "d", capability: "rtcSession", level: 2 },
+      { pluginId: "e", capability: "rtcSession", level: 9 },
+    ];
+    const { wrapper } = render({ capabilityConsents: async () => ({ consents }), revokeCapabilityConsent: vi.fn() });
+    await flushPromises();
+    const groups = wrapper.getComponent(FlareSettingsList).props("sections");
+    expect(groups.map(g => g.items[0].sub)).toEqual(["Precise", "Unknown location", "Audio", "Screen", "Unknown call"]);
+    expect(groups[0].footer).toMatch(/^Allowed .*2025/);
+    expect(groups.slice(1).every(group => !group.footer)).toBe(true);
+  });
+
   it("shows loading while the SDK is starting and reads when its port arrives", async () => {
     const { wrapper, port } = render(null);
     expect(wrapper.getComponent(FlareEmptyState).props("loading")).toBe(true);

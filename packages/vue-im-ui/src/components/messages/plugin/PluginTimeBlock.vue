@@ -6,6 +6,7 @@ import {
   type FlarePluginStrings,
   type FlarePluginTimeBlock,
 } from "../../../shared/contracts/plugin-ui";
+import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
 import { flareServerNowMs } from "../../../shared/server-clock";
 
 // An instant or a range in the device's zone, optionally counting down to `atMs`: every second under an
@@ -17,6 +18,8 @@ const props = defineProps<{
   formatTime?: (ms: number) => string;
 }>();
 
+const emit = defineEmits<{ ended: [] }>();
+const { t } = useFlareI18nOptional();
 const now = ref(flareServerNowMs());
 const text = computed(() => {
   const { atMs, endMs } = props.block;
@@ -25,16 +28,29 @@ const text = computed(() => {
     ? props.formatTime(atMs)
     : `${props.formatTime(atMs)} – ${props.formatTime(endMs)}`;
 });
-const countdown = computed(() => (props.block.countdown ? flarePluginCountdown(props.block.atMs, now.value, props.strings) : null));
+const countdown = computed(() => {
+  const { atMs, endMs, countdown } = props.block;
+  if (!countdown) return null;
+  if (endMs == null || endMs <= atMs) return flarePluginCountdown(atMs, now.value, props.strings);
+  if (now.value >= endMs) return { text: t("pluginView.ended"), refreshMs: null };
+  if (now.value >= atMs) return { text: t("pluginView.step.current"), refreshMs: endMs - now.value };
+  const before = flarePluginCountdown(atMs, now.value, { ...props.strings, remaining: t("pluginView.startsIn") });
+  return { text: before.text, refreshMs: Math.min(atMs - now.value, before.refreshMs ?? Infinity) };
+});
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 function schedule(): void {
   clearTimeout(timer);
   timer = undefined;
   const next = countdown.value?.refreshMs;
-  if (next) timer = setTimeout(() => { now.value = flareServerNowMs(); schedule(); }, next);
+  if (next) timer = setTimeout(() => {
+    now.value = flareServerNowMs();
+    const { atMs, endMs } = props.block;
+    if (endMs != null && endMs > atMs && now.value >= endMs) emit("ended");
+    schedule();
+  }, Math.min(next, 2_147_483_647));
 }
-watch(() => [props.block.atMs, props.block.countdown], () => { now.value = flareServerNowMs(); schedule(); }, { immediate: true });
+watch(() => [props.block.atMs, props.block.endMs, props.block.countdown], () => { now.value = flareServerNowMs(); schedule(); }, { immediate: true });
 onBeforeUnmount(() => clearTimeout(timer));
 </script>
 

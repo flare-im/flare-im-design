@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch, type Component } from "vue";
+import FlareFilterTabs from "../general/FlareFilterTabs.vue";
 import FlareGlyph from "../general/FlareGlyph.vue";
 import FlareSkeleton from "../general/FlareSkeleton.vue";
 import { nextComposerActionTile } from "./actionPanelKeyboard";
@@ -62,17 +63,26 @@ const TILE_TONES: readonly string[] = ["green", "blue", "amber", "orange", "red"
 function toneFor(action: FlareComposerActionItem): FlareTileTone {
   return action.tone && TILE_TONES.includes(action.tone) ? action.tone as FlareTileTone : flareTileTone(glyphFor(action));
 }
-const resolvedActions = computed(() => labelComposerActions<FlareComposerActionItem>(resolveComposerActions<string | Component>({
+const available = computed(() => labelComposerActions<FlareComposerActionItem>(resolveComposerActions<string | Component>({
   defaults,
   actions: props.actions,
   capabilities: props.capabilities,
 }), t));
 
+const filter = ref("");
+const group = (item: FlareComposerActionItem) => item.group ??
+  (item.kind !== "plugin" && defaults.some(action => action.id === item.id) ? "attachment" : undefined);
+const filters = computed(() => {
+  const groups = new Set(available.value.map(group));
+  return groups.has("attachment") && groups.has("interaction");
+});
+const resolvedActions = computed(() => !filters.value || !filter.value ? available.value :
+  available.value.filter(item => group(item) === filter.value));
 const paged = computed(() => props.formFactor === "mobile");
 const rowCount = computed(() => Math.max(1, props.rows ?? (paged.value ? 2 : 3)));
 type Tile = FlareComposerActionItem | { id: string; skeleton: true };
 // Placeholders page like the items they stand in for; they are never actions.
-const tiles = computed<Tile[]>(() => props.loading
+const tiles = computed<Tile[]>(() => props.loading && !filter.value
   ? [...resolvedActions.value, ...Array.from({ length: props.columns }, (_, index) => ({ id: `\u0000skeleton-${index}`, skeleton: true as const }))]
   : resolvedActions.value);
 const isSkeleton = (tile: Tile): tile is { id: string; skeleton: true } => "skeleton" in tile;
@@ -91,6 +101,16 @@ const pages = computed(() => {
 // page only mirrors it. A shorter list clamps instead of jumping back to the first page.
 const scroller = ref<HTMLElement | null>(null);
 const page = ref(0);
+watch([filters, filter, () => JSON.stringify(resolvedActions.value.map(item => item.id))], ([active], [previous]) => {
+  if (!active && !previous) return;
+  if (!active) filter.value = "";
+  page.value = 0;
+  const pane = scroller.value;
+  if (pane) {
+    pane.scrollLeft = 0;
+    pane.querySelectorAll(".flare-action-panel__grid").forEach(grid => { grid.scrollTop = 0; });
+  }
+});
 watch(() => pages.value.length, (count) => {
   if (page.value > count - 1) page.value = Math.max(0, count - 1);
 });
@@ -136,6 +156,14 @@ function select(action: FlareComposerActionItem): void {
     :style="{ '--flare-action-panel-columns': columns, '--flare-action-panel-rows': rowCount }"
     @keydown="onKeydown"
   >
+    <FlareFilterTabs
+      v-if="filters" :aria-label="t('composer.features')" :model-value="filter" @change="filter = $event"
+      :options="[
+        { value: '', label: t('composer.filterAll') },
+        { value: 'attachment', label: t('composer.filterAttachments') },
+        { value: 'interaction', label: t('composer.filterInteractions') },
+      ]"
+    />
     <div
       ref="scroller"
       class="flare-action-panel__pages"

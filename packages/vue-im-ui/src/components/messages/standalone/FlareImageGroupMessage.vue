@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import ImageBadge from "./ImageBadge.vue";
 import MsgIcon from "./MsgIcon.vue";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
 import { flareImageGroupLayout } from "../../../utils/imageGroupLayout";
@@ -10,6 +11,7 @@ export interface FlareImageGroupItem {
   src?: string;
   /** A smaller image to draw in the tile; `src` when there is none. */
   thumbnailSrc?: string;
+  animated?: boolean;
   /** What the image shows, in words. */
   alt?: string;
 }
@@ -47,9 +49,10 @@ const label = (index: number) =>
           <img v-if="image.thumbnailSrc || image.src" :src="image.thumbnailSrc || image.src" :alt="image.alt ?? ''" loading="lazy" decoding="async" />
           <span v-else class="fm-album__placeholder"><MsgIcon name="image" size="lg" /></span>
         </slot>
-        <button type="button" class="fm-album__open" :aria-label="label(index)" @click="emit('open', index)">
+        <button type="button" class="fm-album__open" :aria-label="image.animated ? `${label(index)} ${t('imageAnimated')}` : label(index)" @click="emit('open', index)">
           <span v-if="covered(index)" class="fm-album__more" aria-hidden="true">+{{ layout.more }}</span>
         </button>
+        <ImageBadge v-if="image.animated">{{ t("imageAnimated") }}</ImageBadge>
       </div>
     </div>
     <p v-if="description.trim()" class="fm-album__description">{{ description.trim() }}</p>

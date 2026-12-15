@@ -1,9 +1,17 @@
 <script setup lang="ts">
+import FlareButton from "../../general/FlareButton.vue";
+import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
 import type { FlareRichBlock } from "../../../utils/richDoc";
 import FlareRichDocRuns from "./FlareRichDocRuns.vue";
 
 /** The blocks of a rich-text body; a quote and a list item draw theirs through this same component. */
-defineProps<{ blocks: readonly FlareRichBlock[]; self: boolean }>();
+defineProps<{ blocks: readonly FlareRichBlock[]; self: boolean; canSelectCode?: boolean }>();
+const { t } = useFlareI18nOptional();
+
+function selectCode(event: MouseEvent) {
+  const code = (event.currentTarget as HTMLElement).nextElementSibling?.querySelector("code");
+  if (code) window.getSelection()?.selectAllChildren(code);
+}
 </script>
 
 <template>
@@ -15,12 +23,15 @@ defineProps<{ blocks: readonly FlareRichBlock[]; self: boolean }>();
       <FlareRichDocRuns :runs="block.runs" :self="self" />
     </p>
     <blockquote v-else-if="block.kind === 'quote'" class="fm-rich__quote">
-      <FlareRichDocBlocks :blocks="block.blocks" :self="self" />
+      <FlareRichDocBlocks :blocks="block.blocks" :self="self" :can-select-code="canSelectCode" />
     </blockquote>
-    <pre v-else-if="block.kind === 'code'" class="fm-rich__code-block" :data-language="block.language"><code>{{ block.text }}</code></pre>
+    <template v-else-if="block.kind === 'code'">
+      <FlareButton v-if="canSelectCode && block.text" appearance="text" :label="t('messageSelectCode')" @click.stop="selectCode" />
+      <pre class="fm-rich__code-block" :data-language="block.language"><code :class="{ selectable: canSelectCode }">{{ block.text }}</code></pre>
+    </template>
     <component :is="block.ordered ? 'ol' : 'ul'" v-else-if="block.kind === 'list'" class="fm-rich__list">
       <li v-for="(item, itemIndex) in block.items" :key="itemIndex" class="fm-rich__item">
-        <FlareRichDocBlocks :blocks="item" :self="self" />
+        <FlareRichDocBlocks :blocks="item" :self="self" :can-select-code="canSelectCode" />
       </li>
     </component>
     <hr v-else-if="block.kind === 'divider'" class="fm-rich__divider" />
@@ -59,6 +70,7 @@ defineProps<{ blocks: readonly FlareRichBlock[]; self: boolean }>();
   background: color-mix(in srgb, currentColor 8%, transparent);
   color: color-mix(in srgb, currentColor 82%, transparent);
 }
+.selectable { user-select: text; }
 .fm-rich__code-block {
   max-width: 100%;
   margin: 0;

@@ -34,6 +34,17 @@ const docJson = JSON.stringify({
 });
 
 describe("rich-text body", () => {
+  it("offers independent code selection only with permission and re-covers revealed runs", async () => {
+    const view = mount(FlareRichTextMessage, { props: { docJson } });
+    expect(view.find("button").exists()).toBe(false);
+    await view.setProps({ canSelectCode: true });
+    expect(view.get("code.selectable").text()).toBe("const a = 1;");
+    await view.get("[data-flare-spoiler]").trigger("click");
+    expect(view.text()).toContain("42");
+    await view.findAll("button").at(-1)!.trigger("click");
+    expect(view.text()).not.toContain("42");
+    view.unmount();
+  });
   // 核心的 Markdown 归一化把 composer 写进去的 `[key]` 留成字面 text run(不是 emoji run),
   // 于是同一个表情在纯文本气泡里是图、进了富文本就成了 `[angry_face]`。text run 里的已知
   // 令牌按纯文本的规则内联成图;未知的、代码里的原样保留。
@@ -152,7 +163,7 @@ describe("rich-text body", () => {
       },
     });
     const body = wrapper.findComponent(FlareRichTextMessage);
-    expect(body.props()).toMatchObject({ docJson, plainText: "周会纪要", self: true, selectable: true });
+    expect(body.props()).toMatchObject({ docJson, plainText: "周会纪要", self: true, selectable: false, canSelectCode: false });
     expect(wrapper.text()).not.toContain("不是这个");
   });
 });

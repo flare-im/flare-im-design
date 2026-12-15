@@ -19,6 +19,7 @@ const props = defineProps<{
   /** The host searches members (`searchMembers`); otherwise the loaded members are filtered here. */
   hostSearch: boolean;
   memberSearchLoading?: boolean;
+  moreMembers?: boolean;
   memberSearchError?: string;
   invitableContacts?: FlareContact[];
 }>();
@@ -30,6 +31,7 @@ const emit = defineEmits<{
   (e: "removeMember", userId: string): void;
   (e: "loadContacts"): void;
   (e: "inviteMembers", userIds: string[]): void;
+  (e: "loadMoreMembers"): void;
   (e: "searchMembers", query: string): void;
 }>();
 const { t } = useFlareI18n();
@@ -155,11 +157,15 @@ defineExpose({ openMember, openRoster, openInvite });
 
   <FlareBottomSheet :open="membersOpen" :title="t('group.membersTitle', { count: model?.memberCount ?? 0 })" max-height="80vh" @close="closeRoster">
     <div class="flare-group-detail__sheet">
-      <FlareSearchBar v-model="memberQuery" :placeholder="t('group.searchMembers')" :loading="memberSearchLoading" />
+      <FlareSearchBar v-model="memberQuery" committed-only :placeholder="t('group.searchMembers')" :loading="memberSearchLoading" />
       <div class="flare-group-detail__members" :class="{ 'has-state': memberSearchError || !matchingMembers.length }">
-        <FlareEmptyState v-if="memberSearchError" role="alert" tone="error" icon="warning" :title="memberSearchError" :action-text="hostSearch ? t('common.retry') : undefined" @action="emit('searchMembers', memberQuery)" />
+        <FlareEmptyState v-if="memberSearchError && !moreMembers" role="alert" tone="error" icon="warning" :title="memberSearchError" :action-text="hostSearch ? t('common.retry') : undefined" @action="emit('searchMembers', memberQuery)" />
         <FlareEmptyState v-else-if="memberSearchLoading && !matchingMembers.length" loading :title="t('common.loading')" />
-        <FlareContactList v-else-if="matchingMembers.length" :items="matchingMembers" :indexed="false" @select="onMemberListSelect" />
+        <template v-else-if="matchingMembers.length">
+          <FlareContactList :items="matchingMembers" :indexed="false" @select="onMemberListSelect" />
+          <FlareButton v-if="moreMembers || memberSearchError" variant="quiet" :loading="memberSearchLoading"
+            :label="memberSearchError ? t('common.retry') : t('common.loadMore')" @click="emit('loadMoreMembers')" />
+        </template>
         <FlareEmptyState v-else icon="search" :title="t('group.noMatchingMembers')" :action-text="memberQuery.trim() ? t('searchBar.clear') : undefined" @action="memberQuery = ''" />
       </div>
     </div>

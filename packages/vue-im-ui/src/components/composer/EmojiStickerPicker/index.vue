@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onScopeDispose, toRef, watch } from "vue";
+import { onScopeDispose, shallowReactive, toRef, watch } from "vue";
 import { COMPOSER_EMOJI_ITEMS, type ComposerEmojiAssetItem } from "../ComposerEmojiStickerPopover/composerEmojiAssets";
 import { COMPOSER_STICKER_PACKS, type ComposerStickerItem } from "../ComposerEmojiStickerPopover/composerStickers";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
@@ -71,11 +71,16 @@ function onPickEmoji(item: ComposerEmojiAssetItem): void {
 let generation = 0;
 watch(() => props.disabled || props.sending, () => { generation++; });
 onScopeDispose(() => { generation++; });
-async function onPickSticker(item: ComposerStickerItem): Promise<void> {
-  if (props.disabled || props.sending) return;
+const ready = shallowReactive(new Set<string>());
+function setReady(key: string, loaded: boolean) {
+  if (loaded) ready.add(key);
+  else ready.delete(key);
+}
+async function onPickSticker(item: ComposerStickerItem, key: string): Promise<void> {
+  if (props.disabled || props.sending || !ready.has(key)) return;
   const mine = generation;
-  const url = await item.loadUrl();
-  if (mine !== generation || props.disabled || props.sending || !url) return;
+  const url = await item.loadUrl().catch(() => undefined);
+  if (mine !== generation || props.disabled || props.sending || !url || !ready.has(key)) return;
   rememberSticker(item);
   emit("sendSticker", { picks: [{ stickerId: item.stickerId, packageId: item.packageId, url }] });
 }
@@ -186,13 +191,13 @@ function setTab(tab: "emoji" | "sticker"): void {
               :key="'rs-' + item.id"
               type="button"
               class="asset-cell asset-cell--sticker"
-              :disabled="disabled || sending"
+              :disabled="disabled || sending || !ready.has('rs-' + item.id)"
               :title="disabled && disabledReason || stickerLabel(item)"
-              :aria-description="disabled ? disabledReason : undefined"
+              :aria-description="disabled ? disabledReason : ready.has('rs-' + item.id) ? t('sticker.tapToSend') : undefined"
               :aria-label="stickerLabel(item)"
-              @click="onPickSticker(item)"
+              @click="onPickSticker(item, 'rs-' + item.id)"
             >
-              <FrozenStickerThumb :load-src="item.loadPreviewUrl" alt="" object-fit="cover" />
+              <FrozenStickerThumb :load-src="item.loadPreviewUrl" alt="" object-fit="cover" @ready="setReady('rs-' + item.id, $event)" />
             </button>
           </div>
         </section>
@@ -203,13 +208,13 @@ function setTab(tab: "emoji" | "sticker"): void {
               :key="'p-' + item.id"
               type="button"
               class="asset-cell asset-cell--sticker"
-              :disabled="disabled || sending"
+              :disabled="disabled || sending || !ready.has('p-' + item.id)"
               :title="disabled && disabledReason || stickerLabel(item)"
-              :aria-description="disabled ? disabledReason : undefined"
+              :aria-description="disabled ? disabledReason : ready.has('p-' + item.id) ? t('sticker.tapToSend') : undefined"
               :aria-label="stickerLabel(item)"
-              @click="onPickSticker(item)"
+              @click="onPickSticker(item, 'p-' + item.id)"
             >
-              <FrozenStickerThumb :load-src="item.loadPreviewUrl" alt="" object-fit="cover" />
+              <FrozenStickerThumb :load-src="item.loadPreviewUrl" alt="" object-fit="cover" @ready="setReady('p-' + item.id, $event)" />
             </button>
           </div>
           <p v-else class="section-empty">{{ t("sticker.empty") }}</p>

@@ -2,6 +2,9 @@
 // The host supplies the invitation snapshot and handles clipboard and navigation.
 // The panel renders the invite QR locally.
 import { computed } from "vue";
+import type { FlareContact } from "../../shared/contracts";
+import FlareContactItem from "../contacts/FlareContactItem.vue";
+import FlareStatusBanner from "../general/FlareStatusBanner.vue";
 import FlareInviteeRow from "./FlareInviteeRow.vue";
 import FlareButton from "../general/FlareButton.vue";
 import FlareQrMatrix from "./FlareQrMatrix.vue";
@@ -21,6 +24,10 @@ const props = withDefaults(
     shareUrl?: string;
     /** Referral counts per depth; omitted while unknown. */
     stats?: FlareReferralStats | null;
+    /** Undefined hides the inviter section; null is a confirmed missing inviter. */
+    inviter?: FlareContact | null;
+    inviterLoading?: boolean;
+    inviterFailed?: boolean;
     /** Depth rows to show (1–3). */
     maxDepthShown?: number;
     /** Direct invitees loaded so far. */
@@ -49,6 +56,7 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
+  (e: "retryInviter"): void;
   (e: "copy", code: string): void;
   (e: "loadMore"): void;
   (e: "select", userId: string): void;
@@ -115,6 +123,14 @@ const showEmpty = computed(() => !props.loading && props.invitees.length === 0 &
       </div>
     </div>
 
+    <section v-if="showTree && !loading && inviter !== undefined" :aria-label="t('myInvite.inviter')">
+      <h4 class="flare-my-invite__subtitle">{{ t("myInvite.inviter") }}</h4>
+      <p v-if="inviterLoading" role="status">{{ t("myInvite.loading") }}</p>
+      <FlareStatusBanner v-else-if="inviterFailed" tone="warning" :text="t('myInviteInviterUnavailable')"
+        :action-text="t('common.retry')" @action="emit('retryInviter')" />
+      <FlareContactItem v-else-if="inviter" :item="inviter" @select="emit('select', inviter.id)" />
+      <p v-else>{{ t("myInvite.noInviter") }}</p>
+    </section>
     <section v-if="depthRows.length" :aria-label="t('myInvite.statsTitle')">
       <h4 class="flare-my-invite__subtitle">{{ t("myInvite.statsTitle") }}</h4>
       <dl class="flare-my-invite__stats">

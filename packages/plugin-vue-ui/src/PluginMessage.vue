@@ -18,6 +18,7 @@ import {
   pluginUiSessionKey, pluginUiStateFeedKey,
 } from "./context";
 import { useCorePluginUpgrade } from "./upgrade";
+import { solitaireEditFields, solitairePresentation } from "./solitaire";
 import CorePluginBundle from "./CorePluginBundle.vue";
 
 // The kit hands renderers more than these (isSelf, listeners); a card with a detail sheet has two roots.
@@ -47,11 +48,14 @@ const members = computed(() => props.members ?? directory.members?.() ?? []);
 const conversation = () => props.conversationId || hostConversation();
 
 /** The plugin's name the platform wrote on the card: an inert card says which plugin it is from. */
-const displayName = computed(() => session.value?.envelope(props.content)?.displayName ?? undefined);
+const envelope = computed(() => session.value?.envelope(props.content));
+const displayName = computed(() => envelope.value?.displayName ?? undefined);
+const poll = computed(() => envelope.value?.pluginId === "plugin.poll" && envelope.value.contributionId === "plugin.poll.card");
 const placeholder = (): FlarePluginViewModel => ({
   available: false, title: typeof props.content.description === "string" ? props.content.description : "", fields: [], actions: [],
 });
 const view = shallowRef<FlarePluginViewModel>(placeholder());
+const card = computed(() => solitairePresentation(envelope.value, view.value, t("app.plugin.solitaireEditMine")));
 let viewGeneration = 0;
 /**
  * Core merges the stored card state before it resolves the view; nothing is merged here. A view
@@ -281,7 +285,9 @@ onBeforeUnmount(() => { viewGeneration++; actionScope++; detailGeneration++; sto
     />
   </FlareBottomSheet>
   <FlarePluginView
-    :view="view"
+    :view="card.view"
+    v-bind="solitaireEditFields(card.editText)"
+    :summarize-choices="poll"
     :display-name="displayName"
     :busy-action-id="onCard.busyActionId"
     :error="onCard.error || undefined"
@@ -302,7 +308,8 @@ onBeforeUnmount(() => { viewGeneration++; actionScope++; detailGeneration++; sto
     :open="detailOpen"
     :title="view.title"
     :presentation="pluginHost.detailPresentation"
-    :view="detailView"
+    :view="detailCard?.view"
+    v-bind="solitaireEditFields(detailCard?.editText)"
     :loading="detailLoading"
     :error="detailError || undefined"
     :resolve-user="resolver"

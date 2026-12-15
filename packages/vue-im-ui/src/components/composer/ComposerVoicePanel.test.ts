@@ -9,7 +9,7 @@ import ComposerVoicePanel from "./ComposerVoicePanel.vue";
 const hosts: ReturnType<typeof mount>[] = [];
 afterEach(() => { hosts.splice(0).forEach(host => host.unmount()); vi.restoreAllMocks(); });
 function recorder(): VoiceRecorder {
-  return { recording: ref(false), paused: ref(true), requestPending: ref(false), elapsedMs: ref(5000),
+  return { recording: ref(false), paused: ref(true), requestPending: ref(false), elapsedMs: ref(5000), levels: computed(() => [0, .5, 1]),
     preview: ref({ blob: new Blob(["clip"]), durationMs: 5000, mimeType: "audio/webm", fileName: "voice.webm" }),
     previewUrl: ref("blob:clip"), hasSession: computed(() => true), atLimit: computed(() => false), maxMs: 65000,
     start: vi.fn(), pause: vi.fn(), resume: vi.fn(), finalize: vi.fn(), cancel: vi.fn(), clearPreview: vi.fn() };
@@ -22,6 +22,39 @@ function render(state: VoiceRecorder, props: Record<string, unknown> = {}) {
   hosts.push(host);
   return { host, panel: host.getComponent(ComposerVoicePanel) };
 }
+it("previews the drag without playing, seeks once on release and reports elapsed and remaining tenths", async () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  const { panel } = render(recorder());
+  const audio = panel.get("audio").element as HTMLAudioElement;
+  const input = panel.get("input");
+  (input.element as HTMLInputElement).value = "3200";
+  await input.trigger("input");
+  expect(audio.currentTime).toBe(0);
+  expect(input.attributes("aria-valuetext")).toContain("0:03.2");
+  expect(input.attributes("aria-valuetext")).toContain("0:01.8");
+  await input.trigger("change");
+  expect(audio.currentTime).toBe(3.2);
+  await input.trigger("keydown", { key: "ArrowLeft" });
+  expect(audio.currentTime).toBe(3.1);
+  expect(play).not.toHaveBeenCalled();
+  await panel.get(".voice-preview button").trigger("click");
+  await flushPromises();
+  audio.currentTime = 4.98;
+  await panel.get("audio").trigger("timeupdate");
+  await input.trigger("keydown", { key: "ArrowRight" });
+  expect(audio.currentTime).toBe(5);
+  await panel.get("audio").trigger("pause");
+  expect(input.attributes("aria-valuetext")).toContain("0:05.0");
+  await panel.get("audio").trigger("ended");
+  expect((input.element as HTMLInputElement).value).toBe("0");
+});
+it("omits resume for a retained clip at the recording limit", () => {
+  const state = recorder();
+  state.atLimit = computed(() => true);
+  const { panel } = render(state);
+  expect(panel.find('[aria-label="继续录音"]').exists()).toBe(false);
+  expect(panel.get('[aria-label="发送"]').attributes("disabled")).toBeUndefined();
+});
 it("drops a late playback result after the panel is removed and pauses the detached element", async () => {
   let finish!: () => void;
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => new Promise<void>(resolve => { finish = resolve; }));
@@ -43,7 +76,7 @@ it("keeps offline review, discard and local recording available while blocking s
   expect(panel.get('[aria-label="发送"]').attributes('disabled')).toBeDefined();
   expect(panel.get('[role="status"]').text()).toBe("离线时录音会保留，恢复连接后可发送");
   expect(panel.get('[aria-label="发送"]').attributes("aria-description")).toBe(panel.get('[role="status"]').text());
-  expect(panel.get('input[type="range"]').attributes('aria-valuetext')).toBe('0:00 / 0:05');
+  expect(panel.get('input[type="range"]').attributes('aria-valuetext')).toBe('已播放 0:00.0，剩余 0:05.0');
 });
 it("keeps the paused voice draft when a disconnect removes the mobile hold button", async () => {
   const state = recorder();

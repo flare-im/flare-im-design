@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, h, ref, type Directive, type FunctionalComponent } from "vue";
+import { computed, getCurrentInstance, h, provide, ref, type Directive, type FunctionalComponent } from "vue";
 import type { FlareConversationKind } from "../../shared/contracts/conversation";
 import type { MessageMediaDownloadUiState } from "../../shared/contracts/media";
 import { EllipsisHorizontalOutline } from "../../shared/icon-glyphs";
@@ -21,8 +21,8 @@ import { useMessageBubbleMeta } from "./useMessageBubbleMeta";
 import { useMessageBubbleReactions } from "./useMessageBubbleReactions";
 import { useMessageBubbleRow } from "./useMessageBubbleRow";
 import { resolveMessageId, type MessageLike } from "../../shared/contracts/messageRow";
-import type { MessageMenuConfig } from "../../shared/config/messageMenu";
-import type { MessageMenuExtension } from "../../utils/buildMessageMenuOptions";
+import { cancelMediaSaveKey, type MessageMenuConfig } from "../../shared/config/messageMenu";
+import { buildMessageContextSheetModel, type MessageMenuExtension } from "../../utils/buildMessageMenuOptions";
 import { messageSurfaceOf } from "../../utils/messageSurface";
 import { previewTextFromMessageContent } from "../../utils/messagePreview";
 import { useFlareMessageRenderers } from "../../shared/message-renderers";
@@ -66,6 +66,9 @@ const props = defineProps<{
   quoteLocatable?: boolean;
   interactiveSenderAvatar?: boolean;
 }>();
+
+provide(cancelMediaSaveKey, computed(() => props.mediaDownloadState === "downloading"
+  ? props.menuConfig?.mediaSave?.(props.message)?.cancel : undefined));
 
 const emit = defineEmits<{
   (event: "react", messageId: string, emoji: string): void;
@@ -131,6 +134,8 @@ function isPinned(message: MessageLike): boolean {
 const contentType = computed(() =>
   messageContentTypeForUi(props.message.content?.contentType ?? "text"),
 );
+const canSelectCode = computed(() => contentType.value === "rich_text" && !props.multiSelectMode &&
+  buildMessageContextSheetModel(props.message, props.currentUserId, props.menuConfig).list.some(item => item.key === "selectText"));
 const isSystemLike = computed(() =>
   ["system", "notification"].includes(contentType.value),
 );
@@ -451,6 +456,7 @@ function onRowClick(event: MouseEvent): void {
                 :media-state="fileInlineMediaAction?.state"
                 :picture-media-action="pictureMediaAction"
                 :selection-mode="Boolean(multiSelectMode)"
+                :can-select-code="canSelectCode"
                 @locate-message="emit('locate-message', $event)"
                 v-on="bodyIntentListeners"
                 @media-action="(action: 'download' | 'openFolder', picture?: number) => picture === undefined ? emit('mediaAction', messageId(), action) : emit('mediaAction', messageId(), action, picture)"
