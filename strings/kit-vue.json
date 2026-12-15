@@ -4279,6 +4279,18 @@
       "zh-CN": "关闭面板",
       "en-US": "Close panel"
     },
+    "composer.filterAll": {
+      "zh-CN": "全部",
+      "en-US": "All"
+    },
+    "composer.filterAttachments": {
+      "zh-CN": "附件",
+      "en-US": "Attachments"
+    },
+    "composer.filterInteractions": {
+      "zh-CN": "互动",
+      "en-US": "Interactions"
+    },
     "composer.tools": {
       "zh-CN": "聊天工具",
       "en-US": "Chat tools"

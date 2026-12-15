@@ -774,6 +774,9 @@ class FlareStrings {
     this.composerRichText = '富文本',
     this.composerMore = '更多功能',
     this.composerToolsTitle = '聊天工具',
+    this.composerFilterAll = '全部',
+    this.composerFilterAttachments = '附件',
+    this.composerFilterInteractions = '互动',
     this.composerExpandInput = '展开输入',
     this.composerCollapseInput = '缩小输入框',
     // InlineVoice（录音条）
@@ -786,6 +789,8 @@ class FlareStrings {
     this.voiceTooShort = '说话时间太短',
     this.voiceDiscardConfirm = '放弃这段录音？',
     this.inlineVoicePreview = '试听 / 暂停',
+    this.voicePreviewPosition = '试听进度',
+    this.voicePreviewTime = '已播放 {elapsed}，剩余 {remaining}',
     this.inlineVoiceResume = '继续录音',
     this.inlineVoiceDiscard = '删除录音',
     // MessageList / UnknownMessage / EmojiPicker / StickerPanel / QuickPhrases / QrCard
@@ -2468,6 +2473,9 @@ class FlareStrings {
   final String composerRichText;
   final String composerMore;
   final String composerToolsTitle;
+  final String composerFilterAll;
+  final String composerFilterAttachments;
+  final String composerFilterInteractions;
   final String composerExpandInput;
   final String composerCollapseInput;
   // InlineVoice（录音条）
@@ -2480,6 +2488,8 @@ class FlareStrings {
   final String voiceTooShort;
   final String voiceDiscardConfirm;
   final String inlineVoicePreview;
+  final String voicePreviewPosition;
+  final String voicePreviewTime;
   final String inlineVoiceResume;
   final String inlineVoiceDiscard;
   // MessageList / UnknownMessage / EmojiPicker / StickerPanel / QuickPhrases / QrCard
@@ -4065,6 +4075,9 @@ class FlareStrings {
     String? composerRichText,
     String? composerMore,
     String? composerToolsTitle,
+    String? composerFilterAll,
+    String? composerFilterAttachments,
+    String? composerFilterInteractions,
     String? composerExpandInput,
     String? composerCollapseInput,
     String? inlineVoiceMicrophoneUnavailable,
@@ -4076,6 +4089,8 @@ class FlareStrings {
     String? voiceTooShort,
     String? voiceDiscardConfirm,
     String? inlineVoicePreview,
+    String? voicePreviewPosition,
+    String? voicePreviewTime,
     String? inlineVoiceResume,
     String? inlineVoiceDiscard,
     String? messageListLoadOlder,
@@ -5327,6 +5342,9 @@ class FlareStrings {
       composerRichText: composerRichText ?? this.composerRichText,
       composerMore: composerMore ?? this.composerMore,
       composerToolsTitle: composerToolsTitle ?? this.composerToolsTitle,
+      composerFilterAll: composerFilterAll ?? this.composerFilterAll,
+      composerFilterAttachments: composerFilterAttachments ?? this.composerFilterAttachments,
+      composerFilterInteractions: composerFilterInteractions ?? this.composerFilterInteractions,
       composerExpandInput: composerExpandInput ?? this.composerExpandInput,
       composerCollapseInput: composerCollapseInput ?? this.composerCollapseInput,
       inlineVoiceMicrophoneUnavailable: inlineVoiceMicrophoneUnavailable ?? this.inlineVoiceMicrophoneUnavailable,
@@ -5338,6 +5356,8 @@ class FlareStrings {
       voiceTooShort: voiceTooShort ?? this.voiceTooShort,
       voiceDiscardConfirm: voiceDiscardConfirm ?? this.voiceDiscardConfirm,
       inlineVoicePreview: inlineVoicePreview ?? this.inlineVoicePreview,
+      voicePreviewPosition: voicePreviewPosition ?? this.voicePreviewPosition,
+      voicePreviewTime: voicePreviewTime ?? this.voicePreviewTime,
       inlineVoiceResume: inlineVoiceResume ?? this.inlineVoiceResume,
       inlineVoiceDiscard: inlineVoiceDiscard ?? this.inlineVoiceDiscard,
       messageListLoadOlder: messageListLoadOlder ?? this.messageListLoadOlder,

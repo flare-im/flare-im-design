@@ -1570,6 +1570,9 @@ class FlareAppStrings {
   /// 头像没有更新，请重试。 · Avatar not updated. Try again.
   String get meAvatarUpdateFailed => _text('me.avatarUpdateFailed');
 
+  /// 回到消息 · Back to chats
+  String get meBackToChats => _text('me.backToChats');
+
   /// 签名 · Bio
   String get meBio => _text('me.bio');
 
@@ -1711,11 +1714,17 @@ class FlareAppStrings {
   /// 暂无服务 · No services available
   String get meServicesEmpty => _text('me.servicesEmpty');
 
+  /// 你可以继续使用消息和通讯录。 · You can still use Chats and Contacts.
+  String get meServicesEmptyHint => _text('me.servicesEmptyHint');
+
   /// 常用服务 · Frequent services
   String get meServicesHeading => _text('me.servicesHeading');
 
   /// 服务列表未载入 · Services couldn’t be loaded
   String get meServicesLoadFailed => _text('me.servicesLoadFailed');
+
+  /// 正在加载服务… · Loading services…
+  String get meServicesLoading => _text('me.servicesLoading');
 
   /// 没有匹配的服务 · No matching services
   String get meServicesNoMatch => _text('me.servicesNoMatch');
@@ -1896,6 +1905,9 @@ class FlareAppStrings {
 
   /// 我 · Me
   String get navMe => _text('nav.me');
+
+  /// {action} · 发送到 {name} · {action} · Send to {name}
+  String pluginComposerTitle({required Object action, required Object name}) => _format('plugin.composerTitle', {'action': action, 'name': name});
 
   /// 暂时无法加载，请重试 · Couldn't load this. Try again.
   String get pluginDetailLoadFailed => _text('plugin.detailLoadFailed');
@@ -3388,6 +3400,7 @@ const Map<String, String> _zhCN = {
   'joinGroup.sheetTitleFallback': '加入群聊',
   'me.allServices': '全部服务',
   'me.avatarUpdateFailed': '头像没有更新，请重试。',
+  'me.backToChats': '回到消息',
   'me.bio': '签名',
   'me.editProfile': '编辑资料',
   'me.frequentServices': '我的常用',
@@ -3435,8 +3448,10 @@ const Map<String, String> _zhCN = {
   'me.serviceSaveFailed': '服务设置未保存，请重试。',
   'me.serviceUnpin': '取消固定{name}',
   'me.servicesEmpty': '暂无服务',
+  'me.servicesEmptyHint': '你可以继续使用消息和通讯录。',
   'me.servicesHeading': '常用服务',
   'me.servicesLoadFailed': '服务列表未载入',
+  'me.servicesLoading': '正在加载服务…',
   'me.servicesNoMatch': '没有匹配的服务',
   'me.servicesNoMatchHint': '换个关键词，或在「管理」恢复隐藏的服务。',
   'me.sessionsLoadFailed': '无法加载登录设备，请重试。',
@@ -3497,6 +3512,7 @@ const Map<String, String> _zhCN = {
   'nav.chats': '消息',
   'nav.contacts': '通讯录',
   'nav.me': '我',
+  'plugin.composerTitle': '{action} · 发送到 {name}',
   'plugin.detailLoadFailed': '暂时无法加载，请重试',
   'plugin.solitaireEditMine': '修改我的接龙',
   'pluginCapability.callAudio': '仅语音通话',
@@ -4331,6 +4347,7 @@ const Map<String, String> _enUS = {
   'joinGroup.sheetTitleFallback': 'Join a group',
   'me.allServices': 'All services',
   'me.avatarUpdateFailed': 'Avatar not updated. Try again.',
+  'me.backToChats': 'Back to chats',
   'me.bio': 'Bio',
   'me.editProfile': 'Edit profile',
   'me.frequentServices': 'Frequently used',
@@ -4378,8 +4395,10 @@ const Map<String, String> _enUS = {
   'me.serviceSaveFailed': 'Couldn’t save your changes. Try again.',
   'me.serviceUnpin': 'Unpin {name}',
   'me.servicesEmpty': 'No services available',
+  'me.servicesEmptyHint': 'You can still use Chats and Contacts.',
   'me.servicesHeading': 'Frequent services',
   'me.servicesLoadFailed': 'Services couldn’t be loaded',
+  'me.servicesLoading': 'Loading services…',
   'me.servicesNoMatch': 'No matching services',
   'me.servicesNoMatchHint': 'Try another keyword or restore hidden services in Manage.',
   'me.sessionsLoadFailed': 'Couldn\'t load your devices. Try again.',
@@ -4440,6 +4459,7 @@ const Map<String, String> _enUS = {
   'nav.chats': 'Chats',
   'nav.contacts': 'Contacts',
   'nav.me': 'Me',
+  'plugin.composerTitle': '{action} · Send to {name}',
   'plugin.detailLoadFailed': 'Couldn\'t load this. Try again.',
   'plugin.solitaireEditMine': 'Edit my entry',
   'pluginCapability.callAudio': 'Audio calls only',

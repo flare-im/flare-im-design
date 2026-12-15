@@ -1273,6 +1273,9 @@ export const flareMessagesZhCN: FlareMessageTree = {
     },
     resumeDraft: "继续编辑草稿",
     closePanel: "关闭面板",
+    filterAll: "全部",
+    filterAttachments: "附件",
+    filterInteractions: "互动",
     tools: "聊天工具",
     searchMembers: "搜索成员",
     searchActions: "搜索功能",
@@ -2111,6 +2114,7 @@ export const flareMessagesZhCN: FlareMessageTree = {
   placeholderExternal: "来自外部的消息，无法查看",
   placeholderImported: "导入的消息，无法查看",
   placeholderMigration: "迁移的消息，无法查看",
+  voicePreviewTime: "已播放 {elapsed}，剩余 {remaining}",
 };
 
 export const flareMessagesEnUS: FlareMessageTree = {
@@ -3404,6 +3408,9 @@ export const flareMessagesEnUS: FlareMessageTree = {
     },
     resumeDraft: "Resume draft",
     closePanel: "Close panel",
+    filterAll: "All",
+    filterAttachments: "Attachments",
+    filterInteractions: "Interactions",
     tools: "Chat tools",
     searchMembers: "Search members",
     searchActions: "Search actions",
@@ -4270,4 +4277,5 @@ export const flareMessagesEnUS: FlareMessageTree = {
   placeholderExternal: "This external message is unavailable.",
   placeholderImported: "This imported message is unavailable.",
   placeholderMigration: "This migrated message is unavailable.",
+  voicePreviewTime: "{elapsed} played, {remaining} remaining",
 };

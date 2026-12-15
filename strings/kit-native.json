@@ -446,6 +446,9 @@
       "composerRichText",
       "composerMore",
       "composerToolsTitle",
+      "composerFilterAll",
+      "composerFilterAttachments",
+      "composerFilterInteractions",
       "composerExpandInput",
       "composerCollapseInput",
       "composerFormatBold",
@@ -485,6 +488,8 @@
       "voiceTooShort",
       "voiceDiscardConfirm",
       "inlineVoiceComposerPreview",
+      "voicePreviewPosition",
+      "voicePreviewTime",
       "inlineVoiceComposerResume",
       "inlineVoiceComposerDiscard",
       "inlineVoiceComposerSendFailed",
@@ -2349,6 +2354,9 @@
       "composerRichText",
       "composerMore",
       "composerToolsTitle",
+      "composerFilterAll",
+      "composerFilterAttachments",
+      "composerFilterInteractions",
       "composerExpandInput",
       "composerCollapseInput",
       "// InlineVoice（录音条）",
@@ -2361,6 +2369,8 @@
       "voiceTooShort",
       "voiceDiscardConfirm",
       "inlineVoicePreview",
+      "voicePreviewPosition",
+      "voicePreviewTime",
       "inlineVoiceResume",
       "inlineVoiceDiscard",
       "// MessageList / UnknownMessage / EmojiPicker / StickerPanel / QuickPhrases / QrCard",
@@ -4040,6 +4050,9 @@
       "/// en: \"More actions\"",
       "composerMore",
       "composerToolsTitle",
+      "composerFilterAll",
+      "composerFilterAttachments",
+      "composerFilterInteractions",
       "/// en: \"Expand input\"",
       "composerExpandInput",
       "/// en: \"Collapse input\"",
@@ -4075,6 +4088,8 @@
       "voiceDiscardConfirm",
       "/// en: \"Play / pause preview\"",
       "inlineVoiceComposerPreview",
+      "voicePreviewPosition",
+      "voicePreviewTime",
       "/// en: \"Resume recording\"",
       "inlineVoiceComposerResume",
       "/// en: \"Discard recording\"",
@@ -6961,6 +6976,33 @@
     "composerMore": {
       "zh": "更多功能",
       "en": "More actions",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "composerFilterAll": {
+      "zh": "全部",
+      "en": "All",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "composerFilterAttachments": {
+      "zh": "附件",
+      "en": "Attachments",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "composerFilterInteractions": {
+      "zh": "互动",
+      "en": "Interactions",
       "kits": [
         "android",
         "flutter",
@@ -17595,6 +17637,25 @@
         "android",
         "flutter",
         "ios"
+      ]
+    },
+    "voicePreviewPosition": {
+      "zh": "试听进度",
+      "en": "Preview position",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "voicePreviewTime": {
+      "zh": "已播放 {elapsed}，剩余 {remaining}",
+      "en": "{elapsed} played, {remaining} remaining",
+      "kits": [
+        "android",
+        "flutter",
+        "ios",
+        "vue"
       ]
     },
     "voiceRecordingCancel": {

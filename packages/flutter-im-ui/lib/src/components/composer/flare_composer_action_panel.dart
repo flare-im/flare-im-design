@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../tokens/flare_strings.dart';
 import '../../tokens/flare_tokens.dart';
+import '../flare_filter_tabs.dart';
 import '../flare_icon.dart' show flareIconMap;
 import '../flare_icon_tile.dart';
 import '../flare_skeleton.dart';
@@ -52,7 +54,13 @@ class FlareComposerAction {
 
   /// Built-in feature or plugin entry; null for a host's own tile.
   final FlareComposerActionKind? kind;
+
+  /// When both groups are present the panel offers filters. Ungrouped and
+  /// unfamiliar actions remain in All, in the order supplied by the host.
   final String? group;
+  static const attachmentGroup = 'attachment';
+  static const interactionGroup = 'interaction';
+
   final int? order;
   final bool visible;
   final bool enabled;
@@ -162,7 +170,8 @@ enum FlareComposerPanelFormFactor { mobile, desktop }
 /// Items are ordered by `order`, then by position. On a phone ([formFactor]
 /// mobile) the grid pages sideways, [rows] × [crossAxisCount] per page, with
 /// page dots; on a desktop it shows at most [rows] rows and scrolls. A new list
-/// keeps the page the reader is on (clamped when pages go away); a tile that
+/// keeps the page the reader is on (clamped when pages go away) unless a
+/// filter or its results change, which starts at the first tile. A tile that
 /// appears fades in (150 ms, none with reduced motion). While [loading], a row
 /// of skeleton squares holds the plugin items' place, so the panel opens at
 /// once (docs/plugin-experience.md §4.1).
@@ -256,7 +265,11 @@ class FlareComposerActionPanel extends StatefulWidget {
 }
 
 class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
-  final PageController _pages = PageController();
+  static const _all = 'all';
+  String _group = _all;
+  bool _hadFilters = false;
+  Key _gridKey = UniqueKey();
+  final PageController _pages = PageController(keepPage: false);
   int _page = 0;
 
   /// Ids drawn so far: a tile not among them fades in. The first frame draws
@@ -288,13 +301,27 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
         for (var i = 0; i < widget.crossAxisCount; i++)
           FlareComposerAction(id: '\u0000skeleton-$i', icon: ''),
     ];
+    final available = resolveFlareComposerActions(
+      actions: widget.actions,
+      capabilities: widget.capabilities,
+    );
+    final groups = available.map((a) => a.group).toSet();
+    final filters =
+        groups.contains(FlareComposerAction.attachmentGroup) &&
+        groups.contains(FlareComposerAction.interactionGroup);
+    final reset = _hadFilters && !filters;
+    _hadFilters = filters;
+    if (reset) _group = _all;
     final resolvedActions = [
-      ...resolveFlareComposerActions(
-        actions: widget.actions,
-        capabilities: widget.capabilities,
-      ),
-      ...skeletons,
+      for (final action in available)
+        if (_group == _all || action.group == _group) action,
+      if (_group == _all) ...skeletons,
     ];
+    final ids = resolvedActions.map((action) => action.id).toList();
+    if (reset || (filters && !listEquals(_seen.toList(), ids))) {
+      _gridKey = UniqueKey();
+      _page = 0;
+    }
     final fresh = {
       if (_built)
         for (final action in resolvedActions)
@@ -303,7 +330,7 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
     _built = true;
     _seen
       ..clear()
-      ..addAll(resolvedActions.map((action) => action.id));
+      ..addAll(ids);
     final first = _paged || widget.disabledReason != null
         ? null
         : resolvedActions
@@ -316,6 +343,23 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
             animate: fresh.contains(action.id) && !reduceMotion,
             child: _tile(action, colors, strings, autofocus: action == first),
           );
+    return _panel(
+      colors,
+      strings,
+      filters,
+      KeyedSubtree(
+        key: _gridKey,
+        child: _viewport(resolvedActions, tile, colors, reduceMotion),
+      ),
+    );
+  }
+
+  Widget _viewport(
+    List<FlareComposerAction> resolvedActions,
+    Widget Function(FlareComposerAction action) tile,
+    FlareColors colors,
+    bool reduceMotion,
+  ) {
     final height =
         _rows * FlareComposerActionPanel.rowExtent +
         (_rows - 1) * FlareSizes.spacing2sm;
@@ -381,6 +425,15 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
         child: SingleChildScrollView(child: _grid(resolvedActions, tile)),
       );
     }
+    return body;
+  }
+
+  Widget _panel(
+    FlareColors colors,
+    FlareStrings strings,
+    bool filters,
+    Widget body,
+  ) {
     return Container(
       width: double.infinity,
       color: colors.bgPrimary,
@@ -421,6 +474,25 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
                   ),
                 ),
               ),
+              if (filters)
+                FlareFilterTabs(
+                  selected: _group,
+                  onSelect: (value) => setState(() => _group = value),
+                  options: [
+                    FlareFilterTabOption(
+                      value: _all,
+                      label: strings.composerFilterAll,
+                    ),
+                    FlareFilterTabOption(
+                      value: FlareComposerAction.attachmentGroup,
+                      label: strings.composerFilterAttachments,
+                    ),
+                    FlareFilterTabOption(
+                      value: FlareComposerAction.interactionGroup,
+                      label: strings.composerFilterInteractions,
+                    ),
+                  ],
+                ),
               body,
             ],
           ),

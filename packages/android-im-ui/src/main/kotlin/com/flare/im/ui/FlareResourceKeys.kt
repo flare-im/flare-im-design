@@ -335,6 +335,9 @@ internal val flareStringKeys: Set<String> = setOf(
     "composerRichText",
     "composerMore",
     "composerToolsTitle",
+    "composerFilterAll",
+    "composerFilterAttachments",
+    "composerFilterInteractions",
     "composerExpandInput",
     "composerCollapseInput",
     "composerFormatBold",
@@ -374,6 +377,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "voiceTooShort",
     "voiceDiscardConfirm",
     "inlineVoiceComposerPreview",
+    "voicePreviewPosition",
+    "voicePreviewTime",
     "inlineVoiceComposerResume",
     "inlineVoiceComposerDiscard",
     "inlineVoiceComposerSendFailed",
@@ -1564,6 +1569,9 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "composerRichText" -> this.composerRichText
     "composerMore" -> this.composerMore
     "composerToolsTitle" -> this.composerToolsTitle
+    "composerFilterAll" -> this.composerFilterAll
+    "composerFilterAttachments" -> this.composerFilterAttachments
+    "composerFilterInteractions" -> this.composerFilterInteractions
     "composerExpandInput" -> this.composerExpandInput
     "composerCollapseInput" -> this.composerCollapseInput
     "composerFormatBold" -> this.composerFormatBold
@@ -1603,6 +1611,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "voiceTooShort" -> this.voiceTooShort
     "voiceDiscardConfirm" -> this.voiceDiscardConfirm
     "inlineVoiceComposerPreview" -> this.inlineVoiceComposerPreview
+    "voicePreviewPosition" -> this.voicePreviewPosition
+    "voicePreviewTime" -> this.voicePreviewTime
     "inlineVoiceComposerResume" -> this.inlineVoiceComposerResume
     "inlineVoiceComposerDiscard" -> this.inlineVoiceComposerDiscard
     "inlineVoiceComposerSendFailed" -> this.inlineVoiceComposerSendFailed

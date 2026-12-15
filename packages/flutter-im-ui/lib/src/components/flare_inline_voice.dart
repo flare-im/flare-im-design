@@ -5,14 +5,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
-import 'package:video_player/video_player.dart';
 import '../models/directory_data.dart';
 import '../strings/flare_composer_strings.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 import 'flare_button.dart';
-import 'voice_waveform.dart' show flareVoiceClock;
+import 'flare_media_controller.dart';
+import 'flare_voice_seek_bar.dart';
+import 'voice_waveform.dart';
 
 /// Local capture only. The host owns sending and retains the file on success
 /// until the host has copied or uploaded it. No message is sent on keyboard exit.
@@ -22,6 +23,7 @@ import 'voice_waveform.dart' show flareVoiceClock;
 /// recording shorter than a quarter second says so and cannot be sent. At the
 /// limit the recording stops and is sent through [onSend], as the send key
 /// would; a refused send keeps it to retry.
+/// Paused clips have a seekable preview. Arrow keys move by 100 ms.
 class FlareInlineVoice extends StatefulWidget {
   const FlareInlineVoice({
     super.key,
@@ -51,7 +53,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
   final _recorder = AudioRecorder();
   final _pcm = BytesBuilder(copy: false);
   StreamSubscription<Uint8List>? _stream;
-  VideoPlayerController? _player;
+  final _player = FlareMediaController();
   Timer? _timer;
   bool _recording = false, _paused = false, _busy = false, _sending = false;
   int _generation = 0, _bytes = 0;
@@ -59,12 +61,14 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
   _Discard? _confirm;
   static const _limitMs = FlareInlineVoice.limitSeconds * 1000;
   static const _limitBytes = FlareInlineVoice.limitSeconds * 32000;
+  static const _buttonSize = 44.0;
   int get _duration => (_bytes * 1000 ~/ 32000).clamp(0, _limitMs);
   bool get _tooShort => _paused && _duration < 250;
   bool get _sendBlocked => widget.disabled || widget.sendBlocked;
   @override
   void initState() {
     super.initState();
+    _player.addListener(_refreshPreview);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -86,7 +90,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
     _timer?.cancel();
     unawaited(_stream?.cancel());
     unawaited(_recorder.dispose());
-    unawaited(_player?.dispose());
+    _player.dispose();
     final path = _path;
     if (path != null && !_sending)
       unawaited(File(path).delete().catchError((_) => File(path)));
@@ -188,9 +192,6 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
       if (!mounted || generation != _generation) return;
       _path ??=
           '${directory.path}/flare-voice-${DateTime.now().microsecondsSinceEpoch}.wav';
-      await _player?.dispose();
-      _player = null;
-      if (!mounted || generation != _generation) return;
       final file = File(_path!);
       await file.writeAsBytes([
         ...header.buffer.asUint8List(),
@@ -217,7 +218,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
       _error = null;
     });
     try {
-      await _player?.pause();
+      await _player.stopVoice();
       if (!mounted || generation != _generation) return;
       await _recorder.resume();
       if (!mounted || generation != _generation) return;
@@ -236,26 +237,14 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
     }
   }
 
-  Future<void> _preview() async {
-    try {
-      if (_path == null) return;
-      if (_player == null) {
-        _player = VideoPlayerController.file(File(_path!));
-        await _player!.initialize();
-        _player!.addListener(() {
-          if (mounted) setState(() {});
-        });
-      }
-      if (_player!.value.isPlaying) {
-        await _player!.pause();
-      } else {
-        if (_player!.value.position >= _player!.value.duration)
-          await _player!.seekTo(Duration.zero);
-        await _player!.play();
-      }
-    } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
-    }
+  void _refreshPreview() {
+    if (mounted) setState(() {});
+  }
+
+  void _preview([double? ratio]) {
+    final path = _path;
+    if (path == null || _busy || !_paused || widget.disabled) return;
+    unawaited(_player.previewRecording(path, ratio));
   }
 
   /// Discard (or leave for the keyboard) asks in place first; a recording
@@ -282,8 +271,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
     } catch (_) {
       /* Capture may still be requesting permission. */
     }
-    await _player?.dispose();
-    _player = null;
+    await _player.stopVoice();
     final path = _path;
     _path = null;
     if (path != null && await File(path).exists()) await File(path).delete();
@@ -313,7 +301,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
       _error = null;
     });
     try {
-      await _player?.pause();
+      await _player.stopVoice();
       if (!mounted || _sendBlocked) return;
       if (!await widget.onSend(_path!, _duration))
         throw _VoiceError(strings.inlineVoiceComposerSendFailed);
@@ -339,7 +327,10 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
     tooltip: label,
     onPressed: action,
     iconSize: 20,
-    constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+    constraints: const BoxConstraints.tightFor(
+      width: _buttonSize,
+      height: _buttonSize,
+    ),
     padding: EdgeInsets.zero,
     style: IconButton.styleFrom(
       backgroundColor: Colors.transparent,
@@ -353,13 +344,17 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
     FlareStrings strings,
     String? offline,
   ) {
-    final note = _error ?? (_tooShort ? strings.voiceTooShort : null);
+    final note = _player.previewFailed
+        ? strings.voicePlaybackFailed
+        : _error ?? (_tooShort ? strings.voiceTooShort : null);
     return [
       if (note != null)
         Text(
           note,
           style: TextStyle(
-            color: _error != null ? colors.errorText : colors.textSecondary,
+            color: _error != null || _player.previewFailed
+                ? colors.errorText
+                : colors.textSecondary,
             fontSize: FlareSizes.fontSizeSm,
           ),
         ),
@@ -382,7 +377,6 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
-    final started = _recording || _paused;
     final confirm = _confirm;
     final offline = widget.sendBlocked
         ? FlareComposerStrings.of(context).voiceOffline
@@ -399,101 +393,131 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
           ),
           child: confirm != null
               ? _confirmRow(colors, strings)
-              : Row(
-                  children: [
-                    _button(
-                      flareIconGlyph('keyboard'),
-                      strings.inlineVoiceKeyboard,
-                      _sending
-                          ? null
-                          : started
-                          ? () => unawaited(_askDiscard(_Discard.keyboard))
-                          : () {
-                              unawaited(_clear());
-                              widget.onKeyboard();
-                            },
-                    ),
-                    if (!_paused)
-                      _button(
-                        flareIconGlyph(_recording ? 'pause' : 'mic'),
-                        _recording
-                            ? strings.inlineVoicePause
-                            : strings.inlineVoiceStart,
-                        _busy || widget.disabled
-                            ? null
-                            : () => _recording ? _pause() : _start(),
-                        accent: true,
-                      )
-                    else
-                      _button(
-                        flareIconGlyph(
-                          _player?.value.isPlaying == true ? 'pause' : 'play',
-                        ),
-                        strings.inlineVoicePreview,
-                        _busy ? null : _preview,
-                      ),
-                    if (!started)
-                      // At rest: how long a recording may be.
-                      Expanded(
-                        child: Text(
-                          strings.voiceMaxDuration.replaceAll(
-                            '{seconds}',
-                            '${FlareInlineVoice.limitSeconds}',
-                          ),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: FlareSizes.fontSizeSm,
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      )
-                    else ...[
-                      Expanded(
-                        child: SizedBox(
-                          height: 28,
-                          child: CustomPaint(
-                            painter: _VoiceWave(colors: colors),
-                          ),
-                        ),
-                      ),
-                      Text(
-                        flareVoiceClock(_duration ~/ 1000),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: colors.textSecondary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                    if (_paused)
-                      _button(
-                        flareIconGlyph('mic'),
-                        strings.inlineVoiceResume,
-                        _busy || _duration >= _limitMs ? null : _resume,
-                        accent: true,
-                      ),
-                    if (started)
-                      _button(
-                        flareIconGlyph('delete'),
-                        strings.inlineVoiceDiscard,
-                        _busy || _sending
-                            ? null
-                            : () => unawaited(_askDiscard(_Discard.discard)),
-                      ),
-                    if (_paused)
-                      _button(
-                        flareIconGlyph('send'),
-                        strings.send,
-                        _busy || _sendBlocked || _tooShort ? null : _send,
-                        disabledReason: offline,
-                        accent: true,
-                      ),
-                  ],
+              : LayoutBuilder(
+                  builder: (_, constraints) =>
+                      _controls(constraints.maxWidth, colors, strings, offline),
                 ),
         ),
         ..._notes(colors, strings, offline),
       ],
     );
+  }
+
+  Widget _controls(
+    double width,
+    FlareColors colors,
+    FlareStrings strings,
+    String? offline,
+  ) {
+    final started = _recording || _paused;
+    final canResume = _paused && _duration < _limitMs;
+    final preview = _paused
+        ? FlareVoiceSeekBar(
+            levels: _levels,
+            progress: _duration == 0
+                ? 0
+                : _player.previewPositionMs / _duration,
+            previewDurationMs: _duration,
+            accent: colors.primary,
+            onSeek: _busy || _duration == 0 ? null : _preview,
+          )
+        : null;
+    // Allow nine clock characters between the 44-point controls.
+    final clocks =
+        MediaQuery.textScalerOf(context).scale(FlareSizes.fontSizeSm) * 9 + 6;
+    final stacked =
+        preview != null && width < (canResume ? 5 : 4) * _buttonSize + clocks;
+    final row = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _button(
+          flareIconGlyph('keyboard'),
+          strings.inlineVoiceKeyboard,
+          _sending
+              ? null
+              : started
+              ? () => unawaited(_askDiscard(_Discard.keyboard))
+              : () {
+                  unawaited(_clear());
+                  widget.onKeyboard();
+                },
+        ),
+        if (!_paused)
+          _button(
+            flareIconGlyph(_recording ? 'pause' : 'mic'),
+            _recording ? strings.inlineVoicePause : strings.inlineVoiceStart,
+            _busy || widget.disabled
+                ? null
+                : () => _recording ? _pause() : _start(),
+            accent: true,
+          )
+        else
+          _button(
+            flareIconGlyph(_player.previewPlaying ? 'pause' : 'play'),
+            strings.inlineVoicePreview,
+            _busy || _player.previewLoading ? null : _preview,
+          ),
+        if (!started)
+          // At rest: how long a recording may be.
+          Expanded(
+            child: Text(
+              strings.voiceMaxDuration.replaceAll(
+                '{seconds}',
+                '${FlareInlineVoice.limitSeconds}',
+              ),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: FlareSizes.fontSizeSm,
+                color: colors.textSecondary,
+              ),
+            ),
+          )
+        else if (preview != null) ...[
+          if (!stacked) Expanded(child: preview),
+        ] else ...[
+          Expanded(
+            child: FlareVoiceWaveform(
+              levels: _levels,
+              color: colors.primary.withValues(alpha: .45),
+            ),
+          ),
+          Text(
+            flareVoiceClock(_duration ~/ 1000),
+            style: TextStyle(
+              fontSize: FlareSizes.fontSizeXs,
+              color: colors.textSecondary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+        if (canResume)
+          _button(
+            flareIconGlyph('mic'),
+            strings.inlineVoiceResume,
+            _busy ? null : _resume,
+            accent: true,
+          ),
+        if (started)
+          _button(
+            flareIconGlyph('delete'),
+            strings.inlineVoiceDiscard,
+            _busy || _sending
+                ? null
+                : () => unawaited(_askDiscard(_Discard.discard)),
+          ),
+        if (_paused)
+          _button(
+            flareIconGlyph('send'),
+            strings.send,
+            _busy || _sendBlocked || _tooShort ? null : _send,
+            disabledReason: offline,
+            accent: true,
+          ),
+      ],
+    );
+    return stacked
+        ? Column(mainAxisSize: MainAxisSize.min, children: [preview, row])
+        : row;
   }
 
   /// The question a discard asks in place: keep the recording, or drop it.
@@ -537,25 +561,4 @@ class _VoiceError implements Exception {
   String toString() => message;
 }
 
-class _VoiceWave extends CustomPainter {
-  _VoiceWave({required this.colors});
-  final FlareColors colors;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = colors.primary.withValues(alpha: .45)
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    for (double x = 3; x < size.width; x += 6) {
-      final h = 4 + (x.toInt() * 17 % 20);
-      canvas.drawLine(
-        Offset(x, (size.height - h) / 2),
-        Offset(x, (size.height + h) / 2),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_VoiceWave old) => colors != old.colors;
-}
+final _levels = List<double>.generate(32, (i) => (i * 6 + 3) * 17 % 20 / 20);

@@ -1553,6 +1553,9 @@ class FlareAppStrings private constructor(
     /** 头像没有更新，请重试。 · Avatar not updated. Try again. */
     val meAvatarUpdateFailed: String get() = text("me.avatarUpdateFailed")
 
+    /** 回到消息 · Back to chats */
+    val meBackToChats: String get() = text("me.backToChats")
+
     /** 签名 · Bio */
     val meBio: String get() = text("me.bio")
 
@@ -1694,11 +1697,17 @@ class FlareAppStrings private constructor(
     /** 暂无服务 · No services available */
     val meServicesEmpty: String get() = text("me.servicesEmpty")
 
+    /** 你可以继续使用消息和通讯录。 · You can still use Chats and Contacts. */
+    val meServicesEmptyHint: String get() = text("me.servicesEmptyHint")
+
     /** 常用服务 · Frequent services */
     val meServicesHeading: String get() = text("me.servicesHeading")
 
     /** 服务列表未载入 · Services couldn’t be loaded */
     val meServicesLoadFailed: String get() = text("me.servicesLoadFailed")
+
+    /** 正在加载服务… · Loading services… */
+    val meServicesLoading: String get() = text("me.servicesLoading")
 
     /** 没有匹配的服务 · No matching services */
     val meServicesNoMatch: String get() = text("me.servicesNoMatch")
@@ -1879,6 +1888,9 @@ class FlareAppStrings private constructor(
 
     /** 我 · Me */
     val navMe: String get() = text("nav.me")
+
+    /** {action} · 发送到 {name} · {action} · Send to {name} */
+    fun pluginComposerTitle(action: Any, name: Any): String = format("plugin.composerTitle", "action" to action, "name" to name)
 
     /** 暂时无法加载，请重试 · Couldn't load this. Try again. */
     val pluginDetailLoadFailed: String get() = text("plugin.detailLoadFailed")
@@ -3381,6 +3393,7 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["joinGroup.sheetTitleFallback"] = "加入群聊"
     table["me.allServices"] = "全部服务"
     table["me.avatarUpdateFailed"] = "头像没有更新，请重试。"
+    table["me.backToChats"] = "回到消息"
     table["me.bio"] = "签名"
     table["me.editProfile"] = "编辑资料"
     table["me.frequentServices"] = "我的常用"
@@ -3428,8 +3441,10 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["me.serviceSaveFailed"] = "服务设置未保存，请重试。"
     table["me.serviceUnpin"] = "取消固定{name}"
     table["me.servicesEmpty"] = "暂无服务"
+    table["me.servicesEmptyHint"] = "你可以继续使用消息和通讯录。"
     table["me.servicesHeading"] = "常用服务"
     table["me.servicesLoadFailed"] = "服务列表未载入"
+    table["me.servicesLoading"] = "正在加载服务…"
     table["me.servicesNoMatch"] = "没有匹配的服务"
     table["me.servicesNoMatchHint"] = "换个关键词，或在「管理」恢复隐藏的服务。"
     table["me.sessionsLoadFailed"] = "无法加载登录设备，请重试。"
@@ -3471,12 +3486,12 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["moments.emptyTitle"] = "圈子还很安静"
     table["moments.friendsFeed"] = "朋友动态"
     table["moments.imageLoadFailed"] = "图片加载失败，请重试"
-    table["moments.imageUploadFailed"] = "图片没有上传，请重试"
-    table["moments.likeFailed"] = "点赞没有成功，请重试"
-    table["moments.loadFailedDescription"] = "请检查网络后重试。"
 }
 
 private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
+    table["moments.imageUploadFailed"] = "图片没有上传，请重试"
+    table["moments.likeFailed"] = "点赞没有成功，请重试"
+    table["moments.loadFailedDescription"] = "请检查网络后重试。"
     table["moments.loadFailedTitle"] = "圈子加载失败"
     table["moments.loadMoreFailed"] = "更多动态没有加载出来，请重试"
     table["moments.locationHint"] = "留空即清除位置。"
@@ -3493,6 +3508,7 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["nav.chats"] = "消息"
     table["nav.contacts"] = "通讯录"
     table["nav.me"] = "我"
+    table["plugin.composerTitle"] = "{action} · 发送到 {name}"
     table["plugin.detailLoadFailed"] = "暂时无法加载，请重试"
     table["plugin.solitaireEditMine"] = "修改我的接龙"
     table["pluginCapability.callAudio"] = "仅语音通话"
@@ -3623,13 +3639,13 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["report.statusOpen"] = "处理中"
     table["report.statusResolved"] = "已处理"
     table["report.submit"] = "提交举报"
+}
+
+private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["report.submitFailed"] = "提交失败，请重试。"
     table["report.submitted"] = "举报已提交，我们会尽快处理。"
     table["report.targetComment"] = "评论"
     table["report.targetGeneric"] = "对象"
-}
-
-private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["report.targetGroup"] = "群聊"
     table["report.targetMessage"] = "消息"
     table["report.targetMoment"] = "动态"
@@ -3776,13 +3792,13 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["shell.globalSearchShortcut"] = "全局搜索 {shortcut}"
     table["shell.identityLabel"] = "{name}，我的资料"
     table["shell.logout"] = "退出登录"
+}
+
+private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["shell.logoutAccount"] = "当前账号 · {account}"
     table["shell.logoutConfirmDescription"] = "将断开 IM 连接并清除本地会话状态"
     table["shell.logoutDescription"] = "退出后需要重新输入账号密码才能收发消息。"
     table["shell.logoutFailed"] = "未能退出登录，请重试"
-}
-
-private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["shell.logoutJoinRequests"] = "{count} 条入群申请"
     table["shell.logoutPending"] = "待处理事项"
     table["shell.logoutService"] = "服务请求仍在处理中，退出可能中断操作。"
@@ -3826,7 +3842,7 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(1880)
+    val table = HashMap<String, String>(1888)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -4354,6 +4370,7 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["joinGroup.sheetTitleFallback"] = "Join a group"
     table["me.allServices"] = "All services"
     table["me.avatarUpdateFailed"] = "Avatar not updated. Try again."
+    table["me.backToChats"] = "Back to chats"
     table["me.bio"] = "Bio"
     table["me.editProfile"] = "Edit profile"
     table["me.frequentServices"] = "Frequently used"
@@ -4401,8 +4418,10 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["me.serviceSaveFailed"] = "Couldn’t save your changes. Try again."
     table["me.serviceUnpin"] = "Unpin {name}"
     table["me.servicesEmpty"] = "No services available"
+    table["me.servicesEmptyHint"] = "You can still use Chats and Contacts."
     table["me.servicesHeading"] = "Frequent services"
     table["me.servicesLoadFailed"] = "Services couldn’t be loaded"
+    table["me.servicesLoading"] = "Loading services…"
     table["me.servicesNoMatch"] = "No matching services"
     table["me.servicesNoMatchHint"] = "Try another keyword or restore hidden services in Manage."
     table["me.sessionsLoadFailed"] = "Couldn't load your devices. Try again."
@@ -4444,12 +4463,12 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["moments.emptyTitle"] = "Nothing here yet"
     table["moments.friendsFeed"] = "Friends’ moments"
     table["moments.imageLoadFailed"] = "Couldn't load the image. Try again."
-    table["moments.imageUploadFailed"] = "Couldn't upload the image. Try again."
-    table["moments.likeFailed"] = "Couldn't like it. Try again."
-    table["moments.loadFailedDescription"] = "Check your connection and try again."
 }
 
 private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
+    table["moments.imageUploadFailed"] = "Couldn't upload the image. Try again."
+    table["moments.likeFailed"] = "Couldn't like it. Try again."
+    table["moments.loadFailedDescription"] = "Check your connection and try again."
     table["moments.loadFailedTitle"] = "Couldn't load Moments"
     table["moments.loadMoreFailed"] = "Couldn't load more moments. Try again."
     table["moments.locationHint"] = "Leave empty to clear the location."
@@ -4466,6 +4485,7 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["nav.chats"] = "Chats"
     table["nav.contacts"] = "Contacts"
     table["nav.me"] = "Me"
+    table["plugin.composerTitle"] = "{action} · Send to {name}"
     table["plugin.detailLoadFailed"] = "Couldn't load this. Try again."
     table["plugin.solitaireEditMine"] = "Edit my entry"
     table["pluginCapability.callAudio"] = "Audio calls only"
@@ -4596,13 +4616,13 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["report.statusOpen"] = "In review"
     table["report.statusResolved"] = "Resolved"
     table["report.submit"] = "Submit report"
+}
+
+private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["report.submitFailed"] = "Couldn't submit. Please try again."
     table["report.submitted"] = "Report submitted. We'll look into it soon."
     table["report.targetComment"] = "Comment"
     table["report.targetGeneric"] = "Item"
-}
-
-private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["report.targetGroup"] = "Group"
     table["report.targetMessage"] = "Message"
     table["report.targetMoment"] = "Moment"
@@ -4749,13 +4769,13 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["shell.globalSearchShortcut"] = "Global search {shortcut}"
     table["shell.identityLabel"] = "{name}, my profile"
     table["shell.logout"] = "Sign out"
+}
+
+private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["shell.logoutAccount"] = "Current account · {account}"
     table["shell.logoutConfirmDescription"] = "This disconnects IM and clears the local session."
     table["shell.logoutDescription"] = "You'll need to sign in again to send and receive messages."
     table["shell.logoutFailed"] = "Could not sign out. Try again."
-}
-
-private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["shell.logoutJoinRequests"] = "Group join requests ({count})"
     table["shell.logoutPending"] = "Pending items"
     table["shell.logoutService"] = "Signing out may interrupt a service request in progress."
@@ -4799,7 +4819,7 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(1880)
+    val table = HashMap<String, String>(1888)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

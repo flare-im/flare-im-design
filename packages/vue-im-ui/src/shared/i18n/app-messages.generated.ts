@@ -467,6 +467,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
     "me": {
       "allServices": "全部服务",
       "avatarUpdateFailed": "头像没有更新，请重试。",
+      "backToChats": "回到消息",
       "bio": "签名",
       "editProfile": "编辑资料",
       "frequentServices": "我的常用",
@@ -513,8 +514,10 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "serviceSaveFailed": "服务设置未保存，请重试。",
       "serviceUnpin": "取消固定{name}",
       "servicesEmpty": "暂无服务",
+      "servicesEmptyHint": "你可以继续使用消息和通讯录。",
       "servicesHeading": "常用服务",
       "servicesLoadFailed": "服务列表未载入",
+      "servicesLoading": "正在加载服务…",
       "servicesNoMatch": "没有匹配的服务",
       "servicesNoMatchHint": "换个关键词，或在「管理」恢复隐藏的服务。",
       "sessionsLoadFailed": "无法加载登录设备，请重试。",
@@ -581,6 +584,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "me": "我"
     },
     "plugin": {
+      "composerTitle": "{action} · 发送到 {name}",
       "solitaireEditMine": "修改我的接龙"
     },
     "pluginCapability": {
@@ -1306,6 +1310,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
     "me": {
       "allServices": "All services",
       "avatarUpdateFailed": "Avatar not updated. Try again.",
+      "backToChats": "Back to chats",
       "bio": "Bio",
       "editProfile": "Edit profile",
       "frequentServices": "Frequently used",
@@ -1352,8 +1357,10 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "serviceSaveFailed": "Couldn’t save your changes. Try again.",
       "serviceUnpin": "Unpin {name}",
       "servicesEmpty": "No services available",
+      "servicesEmptyHint": "You can still use Chats and Contacts.",
       "servicesHeading": "Frequent services",
       "servicesLoadFailed": "Services couldn’t be loaded",
+      "servicesLoading": "Loading services…",
       "servicesNoMatch": "No matching services",
       "servicesNoMatchHint": "Try another keyword or restore hidden services in Manage.",
       "sessionsLoadFailed": "Couldn't load your devices. Try again.",
@@ -1420,6 +1427,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "me": "Me"
     },
     "plugin": {
+      "composerTitle": "{action} · Send to {name}",
       "solitaireEditMine": "Edit my entry"
     },
     "pluginCapability": {

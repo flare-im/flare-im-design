@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
+import 'flare_voice_seek_bar.dart';
 import 'icon_control.dart';
-import 'voice_waveform.dart';
 
 /// Voice-message player bubble — a play/pause control, a seekable waveform, an
 /// elapsed/total time readout, a playback-speed pill, and an optional
@@ -324,7 +324,7 @@ class FlareVoicePlayer extends StatelessWidget {
     );
   }
 
-  Widget _waveform(FlareColors colors) => _VoiceSeekBar(
+  Widget _waveform(FlareColors colors) => FlareVoiceSeekBar(
     levels: _bars(),
     progress: progress,
     accent: colors.primary,
@@ -355,88 +355,6 @@ class FlareVoicePlayer extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The waveform as a seek bar: a tap seeks there; a drag shows where it will
-/// land and seeks once, on release. Its width comes from the row, so it reads
-/// its own size rather than asking for constraints (a message bubble measures
-/// its content).
-class _VoiceSeekBar extends StatefulWidget {
-  const _VoiceSeekBar({
-    required this.levels,
-    required this.progress,
-    required this.accent,
-    this.onSeek,
-  });
-
-  final List<double> levels;
-  final double progress;
-
-  /// The bars' colour: played bars in full, the rest dimmed (D5).
-  final Color accent;
-  final void Function(double ratio)? onSeek;
-
-  @override
-  State<_VoiceSeekBar> createState() => _VoiceSeekBarState();
-}
-
-class _VoiceSeekBarState extends State<_VoiceSeekBar> {
-  /// Where a drag would seek to, while it lasts.
-  double? _dragging;
-
-  double _ratio(Offset local) {
-    final width = context.size?.width ?? 0;
-    return width <= 0 ? 0 : (local.dx / width).clamp(0.0, 1.0);
-  }
-
-  static String _percent(double ratio) =>
-      '${(ratio.clamp(0.0, 1.0) * 100).round()}%';
-
-  @override
-  Widget build(BuildContext context) {
-    final seek = widget.onSeek;
-    final at = widget.progress.clamp(0.0, 1.0);
-    final shown = _dragging ?? at;
-    final step = (at + 0.1).clamp(0.0, 1.0), back = (at - 0.1).clamp(0.0, 1.0);
-    return Semantics(
-      slider: seek != null,
-      value: _percent(at),
-      increasedValue: seek == null ? null : _percent(step),
-      decreasedValue: seek == null ? null : _percent(back),
-      onIncrease: seek == null ? null : () => seek(step),
-      onDecrease: seek == null ? null : () => seek(back),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapUp: seek == null ? null : (d) => seek(_ratio(d.localPosition)),
-        onHorizontalDragStart: seek == null
-            ? null
-            : (d) => setState(() => _dragging = _ratio(d.localPosition)),
-        onHorizontalDragUpdate: seek == null
-            ? null
-            : (d) => setState(() => _dragging = _ratio(d.localPosition)),
-        onHorizontalDragEnd: seek == null
-            ? null
-            : (_) {
-                final to = _dragging;
-                setState(() => _dragging = null);
-                if (to != null) seek(to);
-              },
-        onHorizontalDragCancel: seek == null
-            ? null
-            : () => setState(() => _dragging = null),
-        // Bars thin out rather than overflow when large text leaves the
-        // waveform little room.
-        child: FlareVoiceWaveform(
-          levels: widget.levels,
-          // Idle, every bar at .76; once playback moves, the rest at .34.
-          color: widget.accent.withValues(alpha: shown > 0 ? 0.34 : 0.76),
-          filledColor: widget.accent,
-          filled: (shown * widget.levels.length).round(),
-          maxHeight: 26,
         ),
       ),
     );

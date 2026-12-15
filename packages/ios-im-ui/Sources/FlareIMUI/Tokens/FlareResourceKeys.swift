@@ -620,6 +620,9 @@ extension FlareStrings {
         case "composerRichText": return self.composerRichText
         case "composerMore": return self.composerMore
         case "composerToolsTitle": return self.composerToolsTitle
+        case "composerFilterAll": return self.composerFilterAll
+        case "composerFilterAttachments": return self.composerFilterAttachments
+        case "composerFilterInteractions": return self.composerFilterInteractions
         case "composerExpandInput": return self.composerExpandInput
         case "composerCollapseInput": return self.composerCollapseInput
         case "composerFormatBold": return self.composerFormatBold
@@ -640,6 +643,8 @@ extension FlareStrings {
         case "voiceTooShort": return self.voiceTooShort
         case "voiceDiscardConfirm": return self.voiceDiscardConfirm
         case "inlineVoiceComposerPreview": return self.inlineVoiceComposerPreview
+        case "voicePreviewPosition": return self.voicePreviewPosition
+        case "voicePreviewTime": return self.voicePreviewTime
         case "inlineVoiceComposerResume": return self.inlineVoiceComposerResume
         case "inlineVoiceComposerDiscard": return self.inlineVoiceComposerDiscard
         case "inlineVoiceComposerMicDenied": return self.inlineVoiceComposerMicDenied
@@ -1832,6 +1837,9 @@ extension FlareStrings {
         case "composerRichText": self.composerRichText = value
         case "composerMore": self.composerMore = value
         case "composerToolsTitle": self.composerToolsTitle = value
+        case "composerFilterAll": self.composerFilterAll = value
+        case "composerFilterAttachments": self.composerFilterAttachments = value
+        case "composerFilterInteractions": self.composerFilterInteractions = value
         case "composerExpandInput": self.composerExpandInput = value
         case "composerCollapseInput": self.composerCollapseInput = value
         case "composerFormatBold": self.composerFormatBold = value
@@ -1852,6 +1860,8 @@ extension FlareStrings {
         case "voiceTooShort": self.voiceTooShort = value
         case "voiceDiscardConfirm": self.voiceDiscardConfirm = value
         case "inlineVoiceComposerPreview": self.inlineVoiceComposerPreview = value
+        case "voicePreviewPosition": self.voicePreviewPosition = value
+        case "voicePreviewTime": self.voicePreviewTime = value
         case "inlineVoiceComposerResume": self.inlineVoiceComposerResume = value
         case "inlineVoiceComposerDiscard": self.inlineVoiceComposerDiscard = value
         case "inlineVoiceComposerMicDenied": self.inlineVoiceComposerMicDenied = value

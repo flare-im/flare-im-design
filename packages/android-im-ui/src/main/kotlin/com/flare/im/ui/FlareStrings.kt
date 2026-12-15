@@ -870,6 +870,12 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["composerMore"] as? String) ?: "更多功能"
     val composerToolsTitle: String
         get() = (overrides["composerToolsTitle"] as? String) ?: "聊天工具"
+    val composerFilterAll: String
+        get() = (overrides["composerFilterAll"] as? String) ?: "全部"
+    val composerFilterAttachments: String
+        get() = (overrides["composerFilterAttachments"] as? String) ?: "附件"
+    val composerFilterInteractions: String
+        get() = (overrides["composerFilterInteractions"] as? String) ?: "互动"
     val composerExpandInput: String
         get() = (overrides["composerExpandInput"] as? String) ?: "展开输入"
     val composerCollapseInput: String
@@ -948,6 +954,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["voiceDiscardConfirm"] as? String) ?: "放弃这段录音？"
     val inlineVoiceComposerPreview: String
         get() = (overrides["inlineVoiceComposerPreview"] as? String) ?: "试听 / 暂停"
+    val voicePreviewPosition: String
+        get() = (overrides["voicePreviewPosition"] as? String) ?: "试听进度"
+    val voicePreviewTime: String
+        get() = (overrides["voicePreviewTime"] as? String) ?: "已播放 {elapsed}，剩余 {remaining}"
     val inlineVoiceComposerResume: String
         get() = (overrides["inlineVoiceComposerResume"] as? String) ?: "继续录音"
     val inlineVoiceComposerDiscard: String
@@ -4051,6 +4061,15 @@ class FlareStringsBuilder internal constructor() {
     var composerToolsTitle: String
         get() = (values["composerToolsTitle"] as? String) ?: "聊天工具"
         set(value) { values["composerToolsTitle"] = value }
+    var composerFilterAll: String
+        get() = (values["composerFilterAll"] as? String) ?: "全部"
+        set(value) { values["composerFilterAll"] = value }
+    var composerFilterAttachments: String
+        get() = (values["composerFilterAttachments"] as? String) ?: "附件"
+        set(value) { values["composerFilterAttachments"] = value }
+    var composerFilterInteractions: String
+        get() = (values["composerFilterInteractions"] as? String) ?: "互动"
+        set(value) { values["composerFilterInteractions"] = value }
     var composerExpandInput: String
         get() = (values["composerExpandInput"] as? String) ?: "展开输入"
         set(value) { values["composerExpandInput"] = value }
@@ -4168,6 +4187,12 @@ class FlareStringsBuilder internal constructor() {
     var inlineVoiceComposerPreview: String
         get() = (values["inlineVoiceComposerPreview"] as? String) ?: "试听 / 暂停"
         set(value) { values["inlineVoiceComposerPreview"] = value }
+    var voicePreviewPosition: String
+        get() = (values["voicePreviewPosition"] as? String) ?: "试听进度"
+        set(value) { values["voicePreviewPosition"] = value }
+    var voicePreviewTime: String
+        get() = (values["voicePreviewTime"] as? String) ?: "已播放 {elapsed}，剩余 {remaining}"
+        set(value) { values["voicePreviewTime"] = value }
     var inlineVoiceComposerResume: String
         get() = (values["inlineVoiceComposerResume"] as? String) ?: "继续录音"
         set(value) { values["inlineVoiceComposerResume"] = value }

@@ -40,6 +40,139 @@ double _dotWidth(WidgetTester tester, int index) => tester
     .maxWidth;
 
 void main() {
+  testWidgets(
+    'X038 desktop attachments preserve allowed order and All restores ungrouped tools',
+    (tester) async {
+      final picked = <String>[];
+      await tester.pumpWidget(
+        _host(
+          FlareComposerActionPanel(
+            formFactor: FlareComposerPanelFormFactor.desktop,
+            actions: const [
+              FlareComposerAction(
+                id: 'file',
+                icon: 'file',
+                group: 'attachment',
+              ),
+              FlareComposerAction(
+                id: 'poll',
+                icon: 'poll',
+                group: 'interaction',
+              ),
+              FlareComposerAction(
+                id: 'image',
+                icon: 'image',
+                group: 'attachment',
+              ),
+              FlareComposerAction(id: 'other', icon: 'plugin'),
+              FlareComposerAction(
+                id: 'video',
+                icon: 'video',
+                group: 'attachment',
+              ),
+            ],
+            capabilities: const FlareComposerCapabilities(
+              availableActionIds: {'file', 'poll', 'other', 'video'},
+            ),
+            onAction: (action) => picked.add(action.id),
+          ),
+        ),
+      );
+      const strings = FlareStrings();
+      await tester.tap(find.text(strings.composerFilterAttachments));
+      await tester.pumpAndSettle();
+      expect(find.text(strings.actionVote), findsNothing);
+      expect(find.text(strings.actionImage), findsNothing);
+      expect(find.text('other'), findsNothing);
+      final file = find.text(strings.actionFile);
+      final video = find.text(strings.actionVideo);
+      expect(tester.getCenter(file).dx, lessThan(tester.getCenter(video).dx));
+      await tester.tap(video);
+      expect(picked, ['video']);
+      await tester.tap(find.text(strings.composerFilterAll));
+      await tester.pumpAndSettle();
+      expect(find.text(strings.actionVote), findsOneWidget);
+      expect(find.text('other'), findsOneWidget);
+      expect(find.text(strings.actionImage), findsNothing);
+    },
+  );
+
+  testWidgets('X039 mobile filters reset pages and drop revoked interactions', (
+    tester,
+  ) async {
+    const strings = FlareStrings();
+    Widget menu(int count) => _host(
+      FlareComposerActionPanel(
+        actions: [
+          const FlareComposerAction(
+            id: 'file',
+            icon: 'file',
+            group: 'attachment',
+          ),
+          for (var i = 0; i < count; i++)
+            FlareComposerAction(
+              id: 'i$i',
+              icon: 'plugin',
+              group: 'interaction',
+            ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(menu(10));
+    await tester.drag(find.byType(PageView), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('i9'), findsOneWidget);
+    await tester.tap(find.text(strings.composerFilterInteractions));
+    await tester.pumpAndSettle();
+    expect(find.text('i0'), findsOneWidget);
+    expect(find.text(strings.actionFile), findsNothing);
+    expect(_dotWidth(tester, 0), 12);
+    await tester.drag(find.byType(PageView), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('i9'), findsOneWidget);
+    await tester.pumpWidget(menu(9));
+    await tester.pumpAndSettle();
+    expect(find.text('i0'), findsOneWidget);
+    expect(find.text(strings.actionFile), findsNothing);
+    expect(_dotWidth(tester, 0), 12);
+    await tester.pumpWidget(menu(0));
+    await tester.pumpAndSettle();
+    expect(find.byType(FlareFilterTabs), findsNothing);
+    expect(find.text(strings.actionFile), findsOneWidget);
+    await tester.pumpWidget(menu(1));
+    await tester.pumpAndSettle();
+    expect(find.text(strings.actionFile), findsOneWidget);
+    expect(find.text('i0'), findsOneWidget);
+  });
+
+  testWidgets('X039 losing a group resets All even if page two still exists', (
+    tester,
+  ) async {
+    Widget menu({required bool showPoll}) => _host(
+      FlareComposerActionPanel(
+        actions: [
+          for (var i = 0; i < 10; i++)
+            FlareComposerAction(id: 'f$i', icon: 'file', group: 'attachment'),
+          if (showPoll)
+            const FlareComposerAction(
+              id: 'poll',
+              icon: 'poll',
+              group: 'interaction',
+            ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(menu(showPoll: true));
+    await tester.drag(find.byType(PageView), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('f9'), findsOneWidget);
+    await tester.pumpWidget(menu(showPoll: false));
+    await tester.pumpAndSettle();
+    expect(find.byType(FlareFilterTabs), findsNothing);
+    expect(find.text('f0'), findsOneWidget);
+    expect(_dotWidth(tester, 0), 12);
+  });
+
   testWidgets('a phone pages eight tiles at a time with page dots', (
     tester,
   ) async {

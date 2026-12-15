@@ -217,6 +217,29 @@ class FlareMediaController extends ChangeNotifier {
 
 enum _VoiceStatus { idle, loading, playing, paused, failed }
 
+/// Internal state for a recorder with a dedicated playback controller.
+extension FlareVoicePreview on FlareMediaController {
+  int get previewPositionMs => _positionMs;
+  bool get previewPlaying => _status == _VoiceStatus.playing;
+  bool get previewLoading => _status == _VoiceStatus.loading;
+  bool get previewFailed => _status == _VoiceStatus.failed;
+
+  Future<void> previewRecording(String path, double? ratio) async {
+    final request = ratio == null
+        ? toggleVoice(path, '', localPath: path)
+        : seekVoice(path, '', ratio, localPath: path);
+    final generation = _generation;
+    try {
+      await request;
+    } catch (_) {
+      // An initialized player can still reject a seek, pause or resume.
+      if (_disposed || generation != _generation) return;
+      _status = _VoiceStatus.failed;
+      _notify();
+    }
+  }
+}
+
 @immutable
 class _VoiceView {
   const _VoiceView(this.status, this.positionMs, this.durationMs, this.speed);

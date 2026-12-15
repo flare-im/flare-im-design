@@ -5,7 +5,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flare_im_design/src/components/media_source.dart';
+import 'package:flare_im_design/src/components/voice_waveform.dart';
 import 'package:record_platform_interface/record_platform_interface.dart';
+import 'package:video_player/video_player.dart';
+
+class _PreviewPlayer extends ValueNotifier<VideoPlayerValue>
+    implements VideoPlayerController {
+  _PreviewPlayer()
+    : super(const VideoPlayerValue(duration: Duration(seconds: 8)));
+
+  final seeks = <Duration>[];
+  bool failSeek = false;
+  @override
+  Future<void> initialize() async =>
+      value = value.copyWith(isInitialized: true);
+  @override
+  Future<void> play() async => value = value.copyWith(isPlaying: true);
+  @override
+  Future<void> pause() async => value = value.copyWith(isPlaying: false);
+  @override
+  Future<void> seekTo(Duration position) async {
+    if (failSeek) throw StateError('seek');
+    seeks.add(position);
+    value = value.copyWith(position: position);
+  }
+
+  @override
+  Future<void> dispose() async => super.dispose();
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 class FakeCapture extends RecordPlatform {
   final data = StreamController<Uint8List>.broadcast();
@@ -233,6 +263,198 @@ void main() {
       () => find.byTooltip(_strings.inlineVoiceResume).evaluate().isNotEmpty,
     );
   }
+
+  Future<_PreviewPlayer> preview(WidgetTester tester) async {
+    final player = _PreviewPlayer();
+    final original = flareMediaPlayerFactory;
+    addTearDown(() => flareMediaPlayerFactory = original);
+    flareMediaPlayerFactory = (source) {
+      expect(source.scheme, 'file');
+      expect(source.toFilePath(), startsWith(temp.path));
+      return player;
+    };
+    await tester.pumpWidget(bar(onSend: (_, _) async => true));
+    await record(tester, 8 * 32000);
+    await pause(tester);
+    return player;
+  }
+
+  testWidgets('a narrow preview fits both clocks with large text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      FlareStringsScope(
+        strings: flareStringsEnglish,
+        child: MaterialApp(
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: SizedBox(
+                width: 320,
+                child: FlareInlineVoice(
+                  onKeyboard: () {},
+                  onSend: (_, _) async => true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip(flareStringsEnglish.inlineVoiceStart));
+    await waitFor(tester, () => capture.starts == 1);
+    capture.data.add(Uint8List(8 * 32000));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byTooltip(flareStringsEnglish.inlineVoicePause));
+    final slider = find.bySemanticsLabel('Preview position');
+    await waitFor(tester, () => slider.evaluate().isNotEmpty);
+    expect(
+      tester.getSemantics(slider).value,
+      '0:00.0 played, 0:08.0 remaining',
+    );
+    expect(find.text('0:00'), findsOneWidget);
+    expect(find.text('0:08'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await waitFor(tester, () => capture.disposes == 1);
+  });
+
+  testWidgets('tapping focuses the preview and a failed seek can be retried', (
+    tester,
+  ) async {
+    final player = await preview(tester);
+    await tester.tap(find.byType(FlareVoiceWaveform));
+    await tester.pump();
+    player.failSeek = true;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(find.text(_strings.voicePlaybackFailed), findsOneWidget);
+    final retry = _PreviewPlayer();
+    flareMediaPlayerFactory = (_) => retry;
+    await tester.tap(find.byTooltip(_strings.inlineVoicePreview));
+    await tester.pump();
+    expect(retry.value.isPlaying, isTrue);
+    expect(find.text(_strings.voicePlaybackFailed), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await waitFor(tester, () => capture.disposes == 1);
+  });
+
+  testWidgets('preview clocks follow playback, pause and completion', (
+    tester,
+  ) async {
+    final player = await preview(tester);
+    final toggle = find.byTooltip(_strings.inlineVoicePreview);
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(player.value.isPlaying, isTrue);
+    player.value = player.value.copyWith(position: const Duration(seconds: 3));
+    await tester.pump();
+    expect(find.text('0:03'), findsOneWidget);
+    expect(find.text('0:05'), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(player.value.isPlaying, isFalse);
+    expect(find.text('0:03'), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pump();
+    player.value = player.value.copyWith(
+      position: player.value.duration,
+      isPlaying: false,
+      isCompleted: true,
+    );
+    await tester.pump();
+    expect(find.text('0:00'), findsOneWidget);
+    expect(find.text('0:08'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await waitFor(tester, () => capture.disposes == 1);
+  });
+
+  testWidgets('preview arrows seek by tenths and announce both times', (
+    tester,
+  ) async {
+    final player = await preview(tester);
+    final slider = find.bySemanticsLabel(_strings.voicePreviewPosition);
+    expect(slider, findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(player.seeks.single, const Duration(milliseconds: 100));
+    expect(player.value.isPlaying, isFalse);
+    expect(tester.getSemantics(slider).value, '已播放 0:00.1，剩余 0:07.9');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(player.seeks.last, Duration.zero);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(player.seeks.last, Duration.zero);
+    await tester.pumpWidget(const SizedBox());
+    await waitFor(tester, () => capture.disposes == 1);
+  });
+
+  testWidgets('preview drag seeks on release and clamps while playing', (
+    tester,
+  ) async {
+    final player = await preview(tester);
+    final wave = find.byType(FlareVoiceWaveform);
+    expect(wave, findsOneWidget);
+    await tester.tap(wave);
+    await tester.pump();
+    expect(player.seeks.single, const Duration(seconds: 4));
+    expect(player.value.isPlaying, isFalse);
+    await tester.tap(find.byTooltip(_strings.inlineVoicePreview));
+    await tester.pump();
+    expect(player.value.position, const Duration(seconds: 4));
+    expect(player.value.isPlaying, isTrue);
+    final drag = await tester.startGesture(tester.getCenter(wave));
+    await drag.moveBy(const Offset(40, 0));
+    await drag.moveBy(const Offset(400, 0));
+    await tester.pump();
+    expect(player.seeks, hasLength(1));
+    await drag.up();
+    await tester.pump();
+    expect(player.seeks.last, const Duration(seconds: 8));
+    expect(player.value.isPlaying, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await waitFor(tester, () => capture.disposes == 1);
+  });
+
+  testWidgets('a rejected recording at the limit hides only resume', (
+    tester,
+  ) async {
+    var rejected = false;
+    await tester.pumpWidget(
+      bar(
+        onSend: (_, _) async {
+          rejected = true;
+          return false;
+        },
+      ),
+    );
+    await record(tester, FlareInlineVoice.limitSeconds * 32000);
+    await waitFor(tester, () => rejected);
+    expect(find.byTooltip(_strings.inlineVoiceResume), findsNothing);
+    for (final label in [
+      _strings.inlineVoicePreview,
+      _strings.inlineVoiceDiscard,
+      _strings.send,
+    ]) {
+      expect(
+        tester
+            .widget<IconButton>(
+              find.byWidgetPredicate(
+                (widget) => widget is IconButton && widget.tooltip == label,
+              ),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    }
+    await tester.pumpWidget(const SizedBox());
+    await waitFor(tester, () => capture.disposes == 1);
+  });
 
   testWidgets('at rest it says how long a recording may be; the time reads '
       'm:ss', (tester) async {

@@ -1569,6 +1569,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 头像没有更新，请重试。 · Avatar not updated. Try again.
     public var meAvatarUpdateFailed: String { text("me.avatarUpdateFailed") }
 
+    /// 回到消息 · Back to chats
+    public var meBackToChats: String { text("me.backToChats") }
+
     /// 签名 · Bio
     public var meBio: String { text("me.bio") }
 
@@ -1710,11 +1713,17 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 暂无服务 · No services available
     public var meServicesEmpty: String { text("me.servicesEmpty") }
 
+    /// 你可以继续使用消息和通讯录。 · You can still use Chats and Contacts.
+    public var meServicesEmptyHint: String { text("me.servicesEmptyHint") }
+
     /// 常用服务 · Frequent services
     public var meServicesHeading: String { text("me.servicesHeading") }
 
     /// 服务列表未载入 · Services couldn’t be loaded
     public var meServicesLoadFailed: String { text("me.servicesLoadFailed") }
+
+    /// 正在加载服务… · Loading services…
+    public var meServicesLoading: String { text("me.servicesLoading") }
 
     /// 没有匹配的服务 · No matching services
     public var meServicesNoMatch: String { text("me.servicesNoMatch") }
@@ -1895,6 +1904,9 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 我 · Me
     public var navMe: String { text("nav.me") }
+
+    /// {action} · 发送到 {name} · {action} · Send to {name}
+    public func pluginComposerTitle(action: Any, name: Any) -> String { format("plugin.composerTitle", [("action", action), ("name", name)]) }
 
     /// 暂时无法加载，请重试 · Couldn't load this. Try again.
     public var pluginDetailLoadFailed: String { text("plugin.detailLoadFailed") }
@@ -3389,6 +3401,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "joinGroup.sheetTitleFallback": "加入群聊",
     "me.allServices": "全部服务",
     "me.avatarUpdateFailed": "头像没有更新，请重试。",
+    "me.backToChats": "回到消息",
     "me.bio": "签名",
     "me.editProfile": "编辑资料",
     "me.frequentServices": "我的常用",
@@ -3436,8 +3449,10 @@ private let flareAppStringsZhCN: [String: String] = [
     "me.serviceSaveFailed": "服务设置未保存，请重试。",
     "me.serviceUnpin": "取消固定{name}",
     "me.servicesEmpty": "暂无服务",
+    "me.servicesEmptyHint": "你可以继续使用消息和通讯录。",
     "me.servicesHeading": "常用服务",
     "me.servicesLoadFailed": "服务列表未载入",
+    "me.servicesLoading": "正在加载服务…",
     "me.servicesNoMatch": "没有匹配的服务",
     "me.servicesNoMatchHint": "换个关键词，或在「管理」恢复隐藏的服务。",
     "me.sessionsLoadFailed": "无法加载登录设备，请重试。",
@@ -3498,6 +3513,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "nav.chats": "消息",
     "nav.contacts": "通讯录",
     "nav.me": "我",
+    "plugin.composerTitle": "{action} · 发送到 {name}",
     "plugin.detailLoadFailed": "暂时无法加载，请重试",
     "plugin.solitaireEditMine": "修改我的接龙",
     "pluginCapability.callAudio": "仅语音通话",
@@ -4332,6 +4348,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "joinGroup.sheetTitleFallback": "Join a group",
     "me.allServices": "All services",
     "me.avatarUpdateFailed": "Avatar not updated. Try again.",
+    "me.backToChats": "Back to chats",
     "me.bio": "Bio",
     "me.editProfile": "Edit profile",
     "me.frequentServices": "Frequently used",
@@ -4379,8 +4396,10 @@ private let flareAppStringsEnUS: [String: String] = [
     "me.serviceSaveFailed": "Couldn’t save your changes. Try again.",
     "me.serviceUnpin": "Unpin {name}",
     "me.servicesEmpty": "No services available",
+    "me.servicesEmptyHint": "You can still use Chats and Contacts.",
     "me.servicesHeading": "Frequent services",
     "me.servicesLoadFailed": "Services couldn’t be loaded",
+    "me.servicesLoading": "Loading services…",
     "me.servicesNoMatch": "No matching services",
     "me.servicesNoMatchHint": "Try another keyword or restore hidden services in Manage.",
     "me.sessionsLoadFailed": "Couldn't load your devices. Try again.",
@@ -4441,6 +4460,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "nav.chats": "Chats",
     "nav.contacts": "Contacts",
     "nav.me": "Me",
+    "plugin.composerTitle": "{action} · Send to {name}",
     "plugin.detailLoadFailed": "Couldn't load this. Try again.",
     "plugin.solitaireEditMine": "Edit my entry",
     "pluginCapability.callAudio": "Audio calls only",
