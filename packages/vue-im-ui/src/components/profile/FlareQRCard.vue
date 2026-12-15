@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref } from "vue";
+import { computed, getCurrentInstance, nextTick, onMounted, ref } from "vue";
+import { vFlareMotion } from "../../composables/motion";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import FlareQrMatrix from "./FlareQrMatrix.vue";
@@ -25,6 +26,16 @@ const emit = defineEmits<{ refresh: []; save: []; share: [] }>();
 const payload = computed(() => (!props.phase || props.phase === "ready" || props.phase === "offline") && (props.refreshInMs === undefined || props.refreshInMs > 0) ? props.qrPayload?.trim() || "" : "");
 const matrix = ref<InstanceType<typeof FlareQrMatrix> | null>(null);
 const busy = computed(() => props.phase === "loading" || props.phase === "refreshing");
+let mounted = false;
+onMounted(() => { mounted = true; });
+// The host changes phase synchronously, before Vue commits the new props.
+let rotating = false;
+function refresh() {
+  if (rotating || busy.value) return;
+  rotating = true;
+  emit("refresh");
+  void nextTick(() => { rotating = false; });
+}
 const unavailableTitle = computed(() => busy.value ? t("scan.phases.loading") : (props.refreshInMs !== undefined && props.refreshInMs <= 0) ? t("scan.codeExpired") : t("qr.unavailable"));
 defineExpose({ exportSvg: () => matrix.value?.exportSvg() ?? null, exportPng: async () => { if (!matrix.value) throw new Error("QR unavailable"); return matrix.value.exportPng(); } });
 </script>
@@ -44,17 +55,21 @@ defineExpose({ exportSvg: () => matrix.value?.exportSvg() ?? null, exportPng: as
         :label="t('qr.code', { name })" :payload="payload" />
       <div v-else class="flare-qr-card__frame flare-qr-card__unavailable" role="status">
         <FlareEmptyState :title="unavailableTitle" icon="qr" :loading="busy"
-          :action-text="!busy && instance?.vnode.props?.onRefresh ? t('common.retry') : undefined" @action="emit('refresh')" />
+          :action-text="!busy && instance?.vnode.props?.onRefresh ? t('common.retry') : undefined" @action="refresh">
+          <template #title>
+            <span v-flare-motion="{ key: phase ?? '', kind: 'peer', appear: mounted }">{{ unavailableTitle }}</span>
+          </template>
+        </FlareEmptyState>
       </div>
     </div>
-    <p v-if="payload" class="flare-qr-card__hint">{{ hint ?? t("qr.scanHint") }}</p>
+    <p v-if="payload" v-flare-motion="{ key: phase ?? '', kind: 'peer', appear: mounted }" class="flare-qr-card__hint">{{ hint ?? t("qr.scanHint") }}</p>
     <div v-if="payload && (instance?.vnode.props?.onRefresh || instance?.vnode.props?.onSave || instance?.vnode.props?.onShare)" class="flare-qr-card__actions">
       <FlareButton v-if="instance?.vnode.props?.onRefresh" class="flare-qr-card__refresh"
-        size="sm" variant="quiet" appearance="text" :label="t('pluginView.refresh')" @click="emit('refresh')" />
+        size="sm" variant="quiet" appearance="text" :label="t('pluginView.refresh')" @click="refresh" />
       <FlareButton v-if="instance?.vnode.props?.onSave" class="flare-qr-card__save"
-        size="sm" variant="quiet" appearance="text" :label="t('common.save')" @click="emit('save')" />
+        size="sm" variant="quiet" appearance="text" :label="t('common.save')" @click="!rotating && payload && emit('save')" />
       <FlareButton v-if="instance?.vnode.props?.onShare" class="flare-qr-card__share"
-        size="sm" variant="quiet" appearance="text" :label="t('scan.shareCode')" @click="emit('share')" />
+        size="sm" variant="quiet" appearance="text" :label="t('scan.shareCode')" @click="!rotating && payload && emit('share')" />
     </div>
   </section>
 </template>

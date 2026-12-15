@@ -8,7 +8,9 @@
 // DOM 契约:面上有 role="dialog"、aria-modal、aria-label(「X的红包」)与 data-flare-presentation="dialog";
 // 遮罩带共用类 `flare-overlay-scrim`。关闭键在信封下方,但仍在面内,Tab 够得着它。
 import { NIcon } from "naive-ui";
-import { computed, getCurrentInstance, ref } from "vue";
+import { computed, getCurrentInstance, nextTick, ref } from "vue";
+import { vFlareLoop } from "../../composables/visible-loop";
+import { useDismissibleOverlayMotion } from "../general/overlay-motion";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareIconButton from "../general/FlareIconButton.vue";
 import { flareRedPacketOpenSheetKeys, type FlareRedPacketOpenState } from "../../shared/contracts/red-packet";
@@ -26,7 +28,7 @@ const props = withDefaults(
     /** Packet kind under the sender, e.g. "拼手气红包". */
     kindLabel?: string;
     /**
-     * `ready` offers 開; `opening` flips it while the host claims; the others say why nothing opens (`refunded` for
+     * `ready` offers 開; `opening` waits while the host claims; the others say why nothing opens (`refunded` for
      * PACKET_REFUNDED or the public status refunded — not `expired`).
      */
     state?: FlareRedPacketOpenState;
@@ -78,11 +80,16 @@ const coinLabel = computed(() => t("redPacket.openAction"));
 const coinWord = computed(() => coinLabel.value.length > 2);
 
 // §12.12: while the host claims, nothing closes the sheet (Esc, back, scrim, close key).
+const motion = useDismissibleOverlayMotion("modal", () => emit("close"));
 function requestClose(): void {
-  if (!opening.value) emit("close");
+  if (props.open && !opening.value) motion.requestClose();
 }
+let claiming = false;
 function pressCoin(): void {
-  if (props.state !== "opening") emit("open");
+  if (claiming || !props.open || !showsCoin.value || opening.value) return;
+  claiming = true;
+  emit("open");
+  void nextTick(() => { claiming = false; });
 }
 
 // 平台返回键只在宿主真的接了 close 时才接管。
@@ -97,7 +104,7 @@ const { overlayContainer } = useFlareModalSurface({
 
 <template>
   <Teleport :to="overlayContainer">
-    <transition name="flare-rp-open-fade">
+    <transition appear :css="false" @enter="motion.enter" @leave="motion.leave">
       <div v-if="open" class="flare-overlay-scrim flare-rp-open-scrim" @click="requestClose">
         <div
           ref="surfaceEl"
@@ -144,10 +151,14 @@ const { overlayContainer } = useFlareModalSurface({
               :aria-label="opening ? t('redPacket.busy') : coinLabel"
               @click="pressCoin"
             >
-              <span class="flare-rp-open__coin-glyph" aria-hidden="true">{{ coinLabel }}</span>
-              <span class="flare-rp-open__coin-spinner" aria-hidden="true" />
+              <template v-if="opening">
+                <n-icon class="flare-rp-open__coin-clock" size="var(--flare-size-icon-size-xl)" aria-hidden="true" :component="flareIcons.clock" />
+                <span v-flare-loop="true" class="flare-rp-open__coin-spinner" aria-hidden="true" />
+              </template>
+              <span v-else class="flare-rp-open__coin-glyph" aria-hidden="true">{{ coinLabel }}</span>
             </button>
             <div class="flare-rp-open__foot">
+              <span v-if="opening" class="flare-rp-open__busy" role="status">{{ t("redPacket.busy") }}</span>
               <button v-if="showsDetails" type="button" class="flare-rp-open__details" @click="emit('viewDetails')">
                 <span>{{ reviewOnError && state === "error" ? t("redPacket.viewResult") : t("redPacket.viewDetails") }}</span>
                 <n-icon size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="flareIcons['chevron-right']" />
@@ -296,10 +307,7 @@ const { overlayContainer } = useFlareModalSurface({
   background: radial-gradient(circle at 50% 36%, var(--flare-color-red-packet-gold) 0%, var(--flare-color-red-packet-gold-deep) 78%);
   box-shadow: var(--flare-shadow-md),
     inset 0 0 0 3px color-mix(in srgb, var(--flare-color-red-packet-gold) 70%, transparent);
-  transition: transform var(--flare-transition-fast);
 }
-.flare-rp-open__coin:hover:not(:disabled) { transform: scale(1.04); }
-.flare-rp-open__coin:active:not(:disabled) { transform: scale(0.96); }
 .flare-rp-open__coin:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 4px; }
 .flare-rp-open__coin:disabled { cursor: default; }
 .flare-rp-open__coin-glyph {
@@ -316,14 +324,19 @@ const { overlayContainer } = useFlareModalSurface({
   border-radius: 50%;
   border: 2px solid currentColor;
   border-top-color: transparent;
-  animation: flare-rp-coin-spin 0.8s linear infinite;
 }
 @keyframes flare-rp-coin-spin { to { transform: rotate(360deg); } }
-/* Opening: the coin turns on its vertical axis until the host settles the state. */
-.is-opening .flare-rp-open__coin { animation: flare-rp-coin-flip 0.8s linear infinite; }
-@keyframes flare-rp-coin-flip {
-  from { transform: perspective(600px) rotateY(0deg); }
-  to { transform: perspective(600px) rotateY(360deg); }
+.flare-rp-open__busy { color: var(--flare-color-red-packet-gold); }
+@media (prefers-reduced-motion: no-preference) {
+  .flare-rp-open__coin { transition: transform var(--flare-transition-fast); }
+  .flare-rp-open__coin:hover:not(:disabled) { transform: scale(1.04); }
+  .flare-rp-open__coin:active:not(:disabled) { transform: scale(0.96); }
+  .flare-rp-open__coin .flare-rp-open__coin-clock { display: none; }
+  .flare-rp-open__coin-spinner {
+    display: inline-block;
+    animation: flare-rp-coin-spin var(--flare-transition-refresh-loop) infinite;
+    animation-play-state: var(--flare-loop-state, paused);
+  }
 }
 .flare-rp-open__foot {
   flex: 0 0 auto;
@@ -350,26 +363,4 @@ const { overlayContainer } = useFlareModalSurface({
 .flare-rp-open__details:hover { background: color-mix(in srgb, var(--flare-color-red-packet-end-active) 60%, transparent); }
 .flare-rp-open__details:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 
-.flare-rp-open-fade-enter-active,
-.flare-rp-open-fade-leave-active { transition: opacity var(--flare-transition-normal); }
-.flare-rp-open-fade-enter-from,
-.flare-rp-open-fade-leave-to { opacity: 0; }
-.flare-rp-open-fade-enter-active .flare-rp-open,
-.flare-rp-open-fade-leave-active .flare-rp-open { transition: transform var(--flare-transition-spring); }
-.flare-rp-open-fade-enter-from .flare-rp-open,
-.flare-rp-open-fade-leave-to .flare-rp-open { transform: scale(0.9); }
-
-/* Reduced motion: no flip and no pop-in — a spinner in the coin says it is working instead. */
-@media (prefers-reduced-motion: reduce) {
-  .is-opening .flare-rp-open__coin { animation: none; }
-  .is-opening .flare-rp-open__coin-glyph { display: none; }
-  .is-opening .flare-rp-open__coin-spinner { display: inline-block; }
-  .flare-rp-open__coin { transition: none; }
-  .flare-rp-open__coin:hover:not(:disabled),
-  .flare-rp-open__coin:active:not(:disabled) { transform: none; }
-  .flare-rp-open-fade-enter-active,
-  .flare-rp-open-fade-leave-active,
-  .flare-rp-open-fade-enter-active .flare-rp-open,
-  .flare-rp-open-fade-leave-active .flare-rp-open { transition: none; }
-}
 </style>

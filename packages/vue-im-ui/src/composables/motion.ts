@@ -48,7 +48,7 @@ export function motionTiming(el: Element, speed: Speed) {
 }
 
 const speeds = {
-  peer: "fast", thread: "fast", search: "fast", push: "slow",
+  sent: "fast", peer: "fast", thread: "fast", search: "fast", push: "slow",
   back: "normal", inspector: "normal", login: "normal", register: "normal",
 } as const;
 type Kind = keyof typeof speeds;
@@ -62,6 +62,8 @@ export function startFrame(el: HTMLElement, kind: Kind): Keyframe {
   const rtl = horizontal && getComputedStyle(el).direction === "rtl";
   const negative = (kind === "back" || kind === "login") !== rtl;
   const offset = `var(--flare-size-component-${kind}-offset)`;
+  // A final inline paragraph must still share its last line with the receipt. Inline boxes ignore translate.
+  if (kind === "sent" && getComputedStyle(el).display === "inline") return { opacity, position: "relative", top: offset };
   const distance = negative ? `calc(-1 * ${offset})` : offset;
   return { opacity, translate: horizontal ? distance : `0 ${distance}` };
 }
@@ -76,13 +78,15 @@ export function playMotion(el: HTMLElement, kind: Kind) {
   animateFlare(el, startFrame(el, kind), speeds[kind]);
 }
 
-export function animateFlare(el: HTMLElement, from: Keyframe, speed: Speed) {
+export function animateFlare(el: HTMLElement, from: Keyframe, speed: Speed, to: Keyframe = {}) {
+  animateFlareFrames(el, [from, to], motionTiming(el, speed));
+}
+
+export function animateFlareFrames(el: HTMLElement, frames: Keyframe[], timing: KeyframeAnimationOptions) {
   stopMotion(el);
-  if (!el.animate || document.hidden || el.closest("[inert]")) return;
-  const timing = motionTiming(el, speed);
-  if (!timing.duration) return;
+  if (!timing.duration || !el.animate || document.hidden || el.closest("[inert]")) return;
   const media = window.matchMedia?.(query);
-  const animation = el.animate([from, {}], timing);
+  const animation = el.animate(frames, timing);
   function clear() {
     media?.removeEventListener?.("change", cancel);
     document.removeEventListener("visibilitychange", cancel);

@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
 import { useClampedText } from "./useClampedText";
+import { vMessageStatus } from "../message-motion";
 import FlareTag from "../../general/FlareTag.vue";
 import PluginFieldList from "./PluginFieldList.vue";
 import { flarePluginStatusDraw } from "../../../shared/contracts/plugin-experience";
@@ -31,7 +32,7 @@ const { el, expanded, lines, overflows, toggle } = useClampedText(cap, () => (pr
 
 <template>
   <PluginFieldList v-if="block.kind === 'fields'" v-bind="$attrs" :fields="block.fields" />
-  <div v-else-if="block.kind === 'status' && status" v-bind="$attrs" class="flare-plugin-status">
+  <div v-else-if="block.kind === 'status' && status" v-message-status="block.text" v-bind="$attrs" class="flare-plugin-status">
     <span v-if="block.label" class="flare-plugin-status__label">{{ block.label }}</span>
     <FlareTag
       :label="status.unknown ? t('pluginView.unknownStatus') : block.text"

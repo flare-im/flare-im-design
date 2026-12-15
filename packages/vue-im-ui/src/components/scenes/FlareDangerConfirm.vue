@@ -16,6 +16,7 @@
 // `confirm` hands the trimmed reason over. Both are Vue only (web consoles); the native presenters
 // keep the plain confirmation.
 import { computed, ref, watch } from "vue";
+import { vFlareMotion } from "../../composables/motion";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import { confirmReasonBytes, type FlareConfirmInput, type FlareConfirmReason } from "../../shared/contracts/scenes";
 import FlareBottomSheet from "../general/FlareBottomSheet.vue";
@@ -83,7 +84,7 @@ function cancel(): void { if (!props.busy) emit("cancel"); }
       <FlareFormField v-if="confirmPhrase" class="flare-danger-confirm__phrase" :label="t('dangerConfirm.phraseLabel', { phrase: confirmPhrase })">
         <FlareInput v-model="phraseText" monospace autocomplete="off" :disabled="busy" />
       </FlareFormField>
-      <p v-if="error" role="alert" class="flare-danger-confirm__error">{{ error }}</p>
+      <p v-if="error" v-flare-motion="{ key: error, kind: 'peer', appear: true }" role="alert" class="flare-danger-confirm__error">{{ error }}</p>
       <div class="flare-danger-confirm__actions">
         <FlareButton
           variant="secondary"

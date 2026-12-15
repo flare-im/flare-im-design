@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vFlareMotion } from "../../composables/motion";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import FlareButton from "../general/FlareButton.vue";
 import FlareIconButton from "../general/FlareIconButton.vue";
@@ -124,7 +125,7 @@ watch([confirmingDiscard, paused], () => {
 </script>
 
 <template>
-  <section @keydown.esc.stop.prevent="escape" class="composer-voice-inline" :class="{ 'is-preview': paused }" :aria-label="t('composer.voice')">
+  <section v-flare-motion="{ kind: 'peer', key: 'review', appear: paused }" @keydown.esc.stop.prevent="escape" class="composer-voice-inline" :class="{ 'is-preview': paused }" :aria-label="t('composer.voice')">
     <FlareIconButton ref="returnButton" size="md" :icon="flareIcons.keyboard" :disabled="submitting" :title="keyboardLabel" :ariaLabel="keyboardLabel" @click="askDiscard" />
     <div v-if="confirmingDiscard" class="voice-discard-confirm" role="group" :aria-label="t('composer.voiceDiscardConfirm')">
       <span class="voice-discard-question">{{ t('composer.voiceDiscardConfirm') }}</span>

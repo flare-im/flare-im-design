@@ -5,8 +5,37 @@ import { expect, it, vi } from "vitest";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import { useFlareMediaProvider } from "../../composables/useMediaResolver";
 import type { MessageLike } from "../../shared/contracts/messageRow";
+import { defaultMessageLifecycle } from "../../shared/contracts/message-lifecycle";
 import { provideTimelineImageGallery } from "./timelineImageGallery";
 import TimelineGalleryPreview from "./TimelineGalleryPreview.vue";
+
+it.each(["replace", "deleted", "recalled"] as const)("keeps the open gallery across an equivalent update, then retires it on %s", async change => {
+  const album = (other: string) => ({
+    clientMsgId: "m", timelineKey: "m",
+    content: { contentType: "image_group", image_group: { images: [{ imageId: "a" }, { imageId: other }] } },
+  } as unknown as MessageLike);
+  const messages = ref([album("b")]);
+  const wrapper = mount(defineComponent({
+    setup() {
+      useFlareI18nProvider("en-US");
+      const gallery = provideTimelineImageGallery(() => messages.value);
+      gallery.report("m", 0, { fullUrl: "blob:one", alt: "", download: null, downloading: false });
+      gallery.open("m", 0);
+      return () => h(TimelineGalleryPreview, { gallery });
+    },
+  }));
+  try {
+    await flushPromises();
+    const image = document.querySelector(".image-preview-modal__img");
+    expect(image).not.toBeNull();
+    messages.value = [album("b")];
+    await flushPromises();
+    expect(document.querySelector(".image-preview-modal__img")).toBe(image);
+    messages.value = change === "replace" ? [album("c")] : [{ ...album("b"), lifecycle: { ...defaultMessageLifecycle, mutation: change } }];
+    await flushPromises();
+    expect(document.querySelector(".image-preview-modal")).toBeNull();
+  } finally { wrapper.unmount(); }
+});
 
 it("re-resolves only the failed album original, retains its thumbnail and discards a late reply after recall", async () => {
   const messages = ref([{

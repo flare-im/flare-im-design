@@ -2,7 +2,7 @@
 // P6-8: an album's menu saves or locates the picture it was opened on; opened without one it offers neither. A
 // saved file that moved or a failed download is said on the message with the way back, never as a toast.
 import { flushPromises, mount } from "@vue/test-utils";
-import { h } from "vue";
+import { h, ref } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
@@ -28,12 +28,12 @@ const picture: MessageLike = {
 const hosts: ReturnType<typeof mount>[] = [];
 afterEach(() => { hosts.splice(0).forEach((host) => host.unmount()); vi.restoreAllMocks(); });
 
-function mountAlbumMenu(onMediaAction: (...args: unknown[]) => void) {
+function mountAlbumMenu(onMediaAction: (...args: unknown[]) => void, source = ref(album)) {
   const host = mount(FlareUiProvider, {
     props: { themeMode: "light", locale: "zh-CN", layoutMode: "pc" },
     slots: {
       default: () => h(MessageMenu, {
-        message: album, currentUserId: "me", presentation: "dropdown", enableContextMenu: true, onMediaAction,
+        message: source.value, currentUserId: "me", presentation: "dropdown", enableContextMenu: true, onMediaAction,
         menuConfig: { resolveMediaAction: (ctx: { pictureIndex?: number }) => (ctx.pictureIndex === 2 ? "locate" : "save") },
       }, { default: () => h("div", [0, 1, 2].map((index) => h("div", { class: "tile", "data-album-index": index }))) }),
     },
@@ -46,6 +46,18 @@ const ids = (host: ReturnType<typeof mount>) =>
   (host.findComponent(FlareActionMenu).props("items") as { id: string }[]).map((item) => item.id);
 
 describe("album menu (P6-8)", () => {
+  it("closes if the targeted image is replaced in the same album tile", async () => {
+    const source = ref(album);
+    const host = mountAlbumMenu(vi.fn(), source);
+    await host.findAll(".tile")[1]!.trigger("contextmenu");
+    await flushPromises();
+    expect(ids(host)).toContain("save");
+    source.value = { ...album, content: { contentType: "image_group", image_group: { images: [{ imageId: "p0" }, { imageId: "p2" }] } } } as MessageLike;
+    await flushPromises();
+    const menu = host.findComponent(FlareActionMenu);
+    expect(menu.exists() && menu.props("open")).toBe(false);
+  });
+
   it("saves only the picture a secondary click landed on", async () => {
     const onMediaAction = vi.fn();
     const host = mountAlbumMenu(onMediaAction);

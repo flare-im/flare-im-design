@@ -1,5 +1,6 @@
 <template>
   <Teleport :to="overlayContainer">
+    <Transition appear :css="false" @enter="enter" @leave="leave">
     <div
       v-if="show"
       ref="surfaceEl"
@@ -108,21 +109,14 @@
           <button v-if="!loading && retryOriginal" type="button" class="image-preview-modal__retry" @click="retryImage">{{ strings.retry }}</button>
         </div>
         <div v-else class="image-preview-modal__stage" :data-image-state="imageState">
-          <div v-if="downloading" class="image-preview-modal__progress" role="status" aria-live="polite">
-            <span class="image-preview-modal__progress-label">{{ progressLabel }}</span>
-            <div
+          <div v-if="downloading" class="image-preview-modal__progress">
+            <span class="image-preview-modal__progress-label">{{ progressLabel || t('messageMenu.downloadingMedia') }}</span>
+            <FlareProgressBar
               class="image-preview-modal__track"
-              :class="{ 'is-indeterminate': progressIndeterminate }"
-              role="progressbar"
-              :aria-valuenow="progressIndeterminate ? undefined : progressPct"
-              aria-valuemin="0"
-              aria-valuemax="100"
-            >
-              <div
-                class="image-preview-modal__fill"
-                :style="progressIndeterminate ? undefined : { width: `${progressPct}%` }"
-              />
-            </div>
+              :label="progressLabel || t('messageMenu.downloadingMedia')"
+              :indeterminate="progressIndeterminate"
+              :value="progressPct == null ? null : progressPct / 100"
+            />
           </div>
           <div
             ref="viewportRef"
@@ -131,13 +125,15 @@
             tabindex="0"
             @wheel.prevent="onWheel"
             @dblclick.stop="toggleZoom"
-            @pointerdown="onPointerDown($event); startTransform($event)"
+            @pointerdown="onPointerDown($event, startTransform($event))"
             @pointermove="onPointerMove($event); moveTransform($event)"
             @pointerup="onPointerUp($event); endTransform($event)"
-            @pointercancel="cancelSwipe(); endTransform($event)"
+            @pointercancel="onPointerUp($event); endTransform($event)"
+            @lostpointercapture="onPointerUp($event); endTransform($event)"
           >
-            <div class="image-preview-modal__transform" :class="{ 'is-rotated': rotateDeg % 180 !== 0 }" :style="[transformStyle, drag ? { translate: `0 ${drag}px` } : {}]">
+            <div ref="transformEl" class="image-preview-modal__transform" :class="{ 'is-rotated': rotateDeg % 180 !== 0 }" :style="[transformStyle, swipeStyle]">
               <img
+                :key="imageSrc"
                 ref="imageRef"
                 :src="imageSrc"
                 :alt="alt"
@@ -197,6 +193,7 @@
         </button>
       </template>
     </div>
+    </Transition>
   </Teleport>
 </template>
 
@@ -207,9 +204,11 @@
 // 而且 Escape 两边各听各的 document,一次按键会连着关两层。
 import { computed, nextTick, ref, watch } from 'vue';
 import { useFlareModalSurface } from "../../shared/useModalSurface";
+import { useDismissibleOverlayMotion } from "../general/overlay-motion";
 import { NIcon } from 'naive-ui';
 import type { Component } from 'vue';
 import { flareIcons } from "../../shared/icons";
+import FlareProgressBar from "../general/FlareProgressBar.vue";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { useImagePreviewPaging } from "./useImagePreviewPaging";
 import { useImagePreviewViewportHeight } from "./useImagePreviewViewportHeight";
@@ -257,7 +256,6 @@ const props = withDefaults(
     primaryActionDisabled: false,
     downloading: false,
     progressLabel: '',
-    progressPct: 0,
     progressIndeterminate: false,
     zoomMin: 0.1,
     zoomMax: 8,
@@ -299,16 +297,14 @@ const canTransform = computed(
   () => props.show && !props.loading && imageState.value === 'ready' && Boolean(props.imageSrc.trim()),
 );
 
-const { toggleZoom, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel } =
+const { transformEl, toggleZoom, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel } =
   useImagePreviewZoom(props, viewportRef, canTransform);
 
-const { pages, hasPrevious, hasNext, positionText, positionLabel, drag, backdrop, onPointerDown, onPointerMove, onPointerUp, cancelSwipe } =
+const { requestClose, enter, leave } = useDismissibleOverlayMotion("media", () => emit('update:show', false));
+const { pages, hasPrevious, hasNext, positionText, positionLabel, swipeStyle, backdrop, onPointerDown, onPointerMove, onPointerUp, cancelSwipe } =
   useImagePreviewPaging(props, { t, scale, onPrevious: () => emit('previous'), onNext: () => emit('next'), onClose: requestClose });
 watch([() => props.show, () => props.imageSrc, scale], cancelSwipe);
 
-function requestClose() {
-  emit('update:show', false);
-}
 function blockExport(event: Event): void {
   if (props.protectedContent) event.preventDefault();
 }
@@ -323,13 +319,15 @@ const { overlayContainer } = useFlareModalSurface({
   onKeydown: (event) => onPreviewKeydown(event),
 });
 
-function onImageLoad() {
+function onImageLoad(event: Event) {
+  if (event.target !== imageRef.value || !props.show) return;
   if (!imageRef.value?.naturalWidth) { onImageError(); return; }
   imageState.value = 'ready';
   emit('loaded');
 }
 
-function onImageError() {
+function onImageError(event?: Event) {
+  if (event && (event.target !== imageRef.value || !props.show)) return;
   imageState.value = 'error';
   emit('failed');
 }
@@ -342,7 +340,9 @@ function retryImage() {
   if (!image) return;
   const source = image.src;
   image.removeAttribute('src');
-  requestAnimationFrame(() => image.setAttribute('src', source));
+  requestAnimationFrame(() => {
+    if (image === imageRef.value && props.show) image.setAttribute('src', source);
+  });
 }
 
 function emitPrimary() {

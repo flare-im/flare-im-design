@@ -2,7 +2,8 @@
 // 全屏播放器是一张模态面 —— 栈、滚动锁、焦点陷阱、Escape 和平台返回键都来自共用的
 // `useFlareModalSurface`。以前它自己写 `document.body.style.overflow = ''`,不计数
 // 也不还原:开在一张面板之上再关掉,面板还开着,背后的页面却又能滚了。
-import { computed, getCurrentInstance, ref, watch } from "vue";
+import { computed, getCurrentInstance, ref, watch, type VNode } from "vue";
+import { useDismissibleOverlayMotion } from "../general/overlay-motion";
 import { CloseOutline, DownloadOutline } from "../../shared/icon-glyphs";
 import { flareIcons } from "../../shared/icons";
 import { NIcon } from "naive-ui";
@@ -24,7 +25,7 @@ const props = withDefaults(
     /** The video is saved on this device: the key shows it in its folder (`reveal`) instead of downloading it again. */
     saved?: boolean;
   }>(),
-  { poster: "", downloading: false, progressPct: 0, saved: false },
+  { poster: "", downloading: false, saved: false },
 );
 const { t } = useFlareI18n();
 
@@ -39,9 +40,17 @@ function handlesDownload(): boolean {
 function showsFolder(): boolean {
   return props.saved && Boolean(instance?.vnode.props?.onReveal);
 }
-const progressLabel = computed(() => `${Math.round(Math.min(100, Math.max(0, props.progressPct)))}%`);
+const progress = computed(() => props.progressPct != null && Number.isFinite(props.progressPct)
+  ? Math.round(Math.min(100, Math.max(0, props.progressPct))) : undefined);
+const progressLabel = computed(() => progress.value === undefined ? t("messageMenu.downloadingMedia") : `${progress.value}%`);
 
 const videoRef = ref<HTMLVideoElement | null>(null);
+watch(videoRef, (video, _, cleanup) => {
+  if (!video) return;
+  const pauseHidden = () => { if (document.hidden) video.pause(); };
+  document.addEventListener("visibilitychange", pauseHidden);
+  cleanup(() => document.removeEventListener("visibilitychange", pauseHidden));
+});
 const surfaceEl = ref<HTMLElement | null>(null);
 const failed = ref(false);
 const retryPlayback = ref(false);
@@ -62,9 +71,7 @@ function retry(): void {
 
 const displayTitle = computed(() => props.title?.trim() || t("videoPlayerModal.title"));
 
-function requestClose(): void {
-  emit("update:show", false);
-}
+const { requestClose, enter, leave } = useDismissibleOverlayMotion("media", () => emit("update:show", false));
 
 const { overlayContainer } = useFlareModalSurface({
   open: () => props.show,
@@ -72,17 +79,24 @@ const { overlayContainer } = useFlareModalSurface({
   onRequestClose: requestClose,
 });
 
-// 关掉就停下来:留着继续播,声音会从一个看不见的元素里出来。
+// Release the decoder before a closing surface fades, including replacement, failure and row disposal.
+function release(node: VNode) {
+  const video = node.el as HTMLVideoElement;
+  video.pause();
+  video.hidden = true;
+  video.removeAttribute("poster");
+  video.removeAttribute("src");
+  video.load();
+}
+
 watch(() => props.show, (open) => {
-  if (!open) {
-    retryPlayback.value = false;
-    videoRef.value?.pause();
-  }
+  if (!open) retryPlayback.value = false;
 });
 </script>
 
 <template>
   <Teleport :to="overlayContainer">
+    <Transition appear :css="false" @enter="enter" @leave="leave">
     <div v-if="show" ref="surfaceEl" class="video-player-modal" role="dialog" aria-modal="true" :aria-label="displayTitle" tabindex="-1" @click.self="requestClose">
       <header class="video-player-modal__header">
         <strong class="video-player-modal__title">{{ displayTitle }}</strong>
@@ -99,7 +113,8 @@ watch(() => props.show, (open) => {
           </button>
           <template v-else-if="handlesDownload()">
             <button v-if="downloading && cancelSave" type="button" class="video-player-modal__close" :title="t('media.cancelSave')" :aria-label="t('media.cancelSave')" @click="cancelSave()"><n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="CloseOutline" /></button>
-            <span v-else-if="downloading" class="video-player-modal__progress" role="status" aria-live="polite">{{ progressLabel }}</span>
+            <span v-else-if="downloading" class="video-player-modal__progress" role="progressbar"
+              :aria-label="t('media.downloadVideo')" :aria-valuenow="progress" :aria-valuetext="progressLabel">{{ progressLabel }}</span>
             <button
               v-else
               type="button"
@@ -120,6 +135,7 @@ watch(() => props.show, (open) => {
         <div v-if="loading" class="video-player-modal__empty" role="status">{{ t("common.loading") }}</div>
         <video
           v-else-if="videoSrc.trim() && !failed"
+          :key="videoSrc"
           ref="videoRef"
           class="video-player-modal__video"
           :src="videoSrc"
@@ -129,6 +145,7 @@ watch(() => props.show, (open) => {
           playsinline
           preload="metadata"
           @error="loadFailed"
+          @vue:before-unmount="release"
         />
         <div v-else class="video-player-modal__empty" role="alert">
           <span>{{ t('mediaMessage.unavailableVideo') }}</span>
@@ -139,6 +156,7 @@ watch(() => props.show, (open) => {
         </div>
       </div>
     </div>
+    </Transition>
   </Teleport>
 </template>
 

@@ -28,6 +28,7 @@ import FlareComposerReplyStrip from "./FlareComposerReplyStrip.vue";
 import FlareComposerSendButton from "./FlareComposerSendButton.vue";
 import FlareMentionPicker from "./FlareMentionPicker.vue";
 import { useComposerContext } from "./enhanced/composer-context";
+import { useComposerMotion } from "./enhanced/composer-motion";
 import { useComposerEditor } from "./enhanced/useComposerEditor";
 import { useComposerFocusLine } from "./enhanced/useComposerFocusLine";
 import { useComposerKeyboard } from "./enhanced/useComposerKeyboard";
@@ -37,6 +38,7 @@ import { useComposerPopover } from "./enhanced/useComposerPopover";
 import { useComposerRows } from "./enhanced/useComposerRows";
 import { useComposerTools } from "./enhanced/useComposerTools";
 import { useComposerVoice } from "./enhanced/useComposerVoice";
+import { useComposerTray } from "./enhanced/useComposerTray";
 import { useComposerWidth } from "./enhanced/useComposerWidth";
 
 /**
@@ -210,11 +212,12 @@ function setUserText(next: string): void {
 const userText = computed({ get: () => value.value, set: setUserText });
 const {
   editingBlocked, submissionBlocked, disabledReason, status, showReply, showContext, hasUploading,
-  replyPreviewWarn, replyTitle, sendTitle,
+  replyPreviewWarn, replyTitle, sendTitle, stripKey,
 } = useComposerContext(props, voicePanelOpen, () => {
   closePanels();
   focusInput(props.editing);
 });
+const { stripSlot, resizeInput } = useComposerMotion(root, inputExpanded, stripKey, () => props.conversationKey);
 const canSend = computed(() => !submissionBlocked.value && value.value.trim().length > 0);
 const hasInlineEmoji = computed(() => /\[[a-z][a-z0-9_]*\]/.test(value.value));
 const useRichEditor = computed(() => !props.editing && (richActive.value || sendAsRichDoc.value || hasInlineEmoji.value));
@@ -256,7 +259,7 @@ const { recorder, voiceError, voiceSubmitting, hint, holding, phone, cancelling 
 
 // ── Panel choreography ─────────────────────────────────────────────────────
 const { closePanels, onPanelEscape, toggle, toggleInputExpanded, toggleRichMode, build } = useComposerPanels(props, {
-  root, mobilePanels, editingBlocked, resolvedActivePanel, setActivePanel, voicePanelOpen, inputExpanded,
+  root, mobilePanels, editingBlocked, resolvedActivePanel, setActivePanel, voicePanelOpen, inputExpanded, resizeInput,
   emojiToolAvailable, mentionToolAvailable, voiceToolAvailable, imageToolAvailable, richTextToolAvailable, moreAvailable, moreActions,
   showVoiceHint: voice.showVoiceHint, drop,
   // Set up further down; the panels only call them after setup.
@@ -309,6 +312,10 @@ const { twoRows: isMultiline } = useComposerRows({
   layoutKey: () => [richActive.value, useRichEditor.value, inputExpanded.value, expandedToolbar.value, emojiToolAvailable.value,
     mentionToolAvailable.value, voiceToolAvailable.value, imageToolAvailable.value, richTextToolAvailable.value, moreAvailable.value],
 });
+const tray = useComposerTray(mobilePanels, () => {
+  if (editingBlocked.value) return null;
+  return mentionMenuOpen.value ? "mention" : resolvedActivePanel.value;
+}, inputFocused, () => props.conversationKey);
 const { focusLine } = useComposerFocusLine(root, inputFocused);
 const inputExpandTitle = computed(() => (inputExpanded.value ? t("composer.collapseInput") : t("composer.expandInput")));
 function onInputFocus(): void {
@@ -416,26 +423,27 @@ watch(useRichEditor, (enabled) => {
         <span>{{ status }}</span>
       </section>
 
-      <div v-if="editing" class="composer-reply-strip composer-reply-strip--edit">
-        <FlareComposerReplyStrip
-          tone="edit"
-          sender-name=""
-          :label="t('composer.editingMessage')"
-          :summary="editPreview || value || t('composer.replyFallback')"
-          :cancel-label="t('composer.cancelEdit')"
-          @cancel="emit('clear-edit')"
-        />
-      </div>
-
-      <div v-else-if="showReply" class="composer-reply-strip" :class="{ 'composer-reply-strip--warn': replyPreviewWarn }">
-        <FlareComposerReplyStrip
-          :tone="replyPreviewWarn ? 'warn' : 'default'"
-          :sender-name="replySender?.trim() || t('composer.replyFallback')"
-          :summary="replyPreview ?? ''"
-          :cancel-label="t('composer.cancelReply')"
-          :aria-label="replyTitle"
-          @cancel="emit('clear-reply')"
-        />
+      <div ref="stripSlot" class="composer-strip-slot">
+        <div v-if="editing" class="composer-reply-strip composer-reply-strip--edit">
+          <FlareComposerReplyStrip
+            tone="edit"
+            sender-name=""
+            :label="t('composer.editingMessage')"
+            :summary="editPreview || value || t('composer.replyFallback')"
+            :cancel-label="t('composer.cancelEdit')"
+            @cancel="emit('clear-edit')"
+          />
+        </div>
+        <div v-else-if="showReply" class="composer-reply-strip" :class="{ 'composer-reply-strip--warn': replyPreviewWarn }">
+          <FlareComposerReplyStrip
+            :tone="replyPreviewWarn ? 'warn' : 'default'"
+            :sender-name="replySender?.trim() || t('composer.replyFallback')"
+            :summary="replyPreview ?? ''"
+            :cancel-label="t('composer.cancelReply')"
+            :aria-label="replyTitle"
+            @cancel="emit('clear-reply')"
+          />
+        </div>
       </div>
 
       <ComposerUploadStrip
@@ -574,6 +582,7 @@ watch(useRichEditor, (enabled) => {
         <FlareComposerSendButton
           class="composer-toolbar__send"
           :active="canSend && !sending"
+          :aria-busy="sending"
           :label="sendTitle"
           :title="disabledReason || sendTitle"
           :aria-description="disabledReason"
@@ -583,29 +592,43 @@ watch(useRichEditor, (enabled) => {
       </div>
     </div>
 
-    <section
-      v-if="!editingBlocked && ((mentionMenuOpen && mentionToolAvailable) || (mediaPanelActive && emojiToolAvailable && $slots['media-panel']))"
-      class="composer-surface"
-      :class="{ 'composer-media-surface': mobilePanels || !mentionMenuOpen, 'composer-popover': popover }"
-      :style="popover ? popoverAnchor : undefined"
-      :aria-label="t(mentionMenuOpen ? 'composer.mention' : 'composer.emoji')"
-    >
-      <FlareMentionPicker
-        v-if="mentionMenuOpen"
-        ref="mentionPickerRef"
-        :class="{ 'composer-mention-menu': !mobilePanels }"
-        :docked="mobilePanels"
-        :candidates="pickerCandidates"
-        :editor-query="typedMentionQuery"
-        :allow-everyone="capabilities?.mentionEveryone !== false"
-        :search-placeholder="t('composer.searchMembers')"
-        :everyone-label="t('common.everyone')"
-        :empty-text="t('composer.noResults')"
-        @select="onMentionPick"
-        @close="closePanels(); if (!mobilePanels) focusInput()"
+    <div ref="tray" class="composer-tray">
+      <section
+        v-if="!editingBlocked && ((mentionMenuOpen && mentionToolAvailable) || (mediaPanelActive && emojiToolAvailable && $slots['media-panel']))"
+        class="composer-surface"
+        :class="{ 'composer-media-surface': mobilePanels || !mentionMenuOpen, 'composer-popover': popover }"
+        :style="popover ? popoverAnchor : undefined"
+        :aria-label="t(mentionMenuOpen ? 'composer.mention' : 'composer.emoji')"
+      >
+        <FlareMentionPicker
+          v-if="mentionMenuOpen"
+          ref="mentionPickerRef"
+          :class="{ 'composer-mention-menu': !mobilePanels }"
+          :docked="mobilePanels"
+          :candidates="pickerCandidates"
+          :editor-query="typedMentionQuery"
+          :allow-everyone="capabilities?.mentionEveryone !== false"
+          :search-placeholder="t('composer.searchMembers')"
+          :everyone-label="t('common.everyone')"
+          :empty-text="t('composer.noResults')"
+          @select="onMentionPick"
+          @close="closePanels(); if (!mobilePanels) focusInput()"
+        />
+        <slot v-else name="media-panel" :sendBlocked="submissionBlocked" :disabledReason="disabledReason" />
+      </section>
+      <ComposerMoreSurface
+        v-if="resolvedActivePanel === 'more' && moreAvailable && !editingBlocked"
+        :actions="moreActions"
+        :loading="actionsLoading"
+        :form-factor="mobilePanels ? 'mobile' : 'desktop'"
+        :search-visible="moreSearchVisible"
+        :close-visible="moreCloseVisible"
+        :class="{ 'composer-popover': popover }"
+        :style="popover ? popoverAnchor : undefined"
+        @select="build($event.id)"
+        @close="closePanels"
       />
-      <slot v-else name="media-panel" :sendBlocked="submissionBlocked" :disabledReason="disabledReason" />
-    </section>
+    </div>
     <ComposerVoiceCue
       v-if="hint || holding"
       :hint="hint" :phone="phone" :cancelling="cancelling" :offline="sendBlocked" :recorder="recorder"
@@ -626,18 +649,6 @@ watch(useRichEditor, (enabled) => {
       @preview-failed="voice.showVoiceError(t('composer.voicePreviewFailed'))"
       @preview-started="voice.showVoiceError('')"
       @too-short="voice.showVoiceError(t('composer.voiceTooShort'))"
-    />
-    <ComposerMoreSurface
-      v-if="resolvedActivePanel === 'more' && moreAvailable && !editingBlocked"
-      :actions="moreActions"
-      :loading="actionsLoading"
-      :form-factor="mobilePanels ? 'mobile' : 'desktop'"
-      :search-visible="moreSearchVisible"
-      :close-visible="moreCloseVisible"
-      :class="{ 'composer-popover': popover }"
-      :style="popover ? popoverAnchor : undefined"
-      @select="build($event.id)"
-      @close="closePanels"
     />
     <p v-if="voiceError" class="composer-voice-error" role="status">{{ voiceError }}</p>
   </footer>

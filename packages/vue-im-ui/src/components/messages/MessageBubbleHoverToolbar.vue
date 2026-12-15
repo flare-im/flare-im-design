@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { vFlareMotion } from "../../composables/motion";
+import { moveMessageActionFocus } from "./message-action-focus";
+import { useMessageMenuSource } from "./message-menu-source";
 import type { DropdownOption } from "naive-ui";
 import { NButton, NIcon, NPopover } from "naive-ui";
 import { flareIcons } from "../../shared/icons";
@@ -68,14 +71,34 @@ const hasMoreActions = computed(
 const quickReactions = computed(() => props.reactionOptions.map((o) => String(o.key)));
 const reactShow = ref(false);
 const emojiExpanded = ref(false);
+const quick = ref<HTMLElement>();
+const reactionButton = ref<InstanceType<typeof NButton>>();
 
+useMessageMenuSource(props, () => reactShow.value, () => { reactShow.value = false; }, () => reactionButton.value?.$el);
+watch(canReact, enabled => { if (!enabled) reactShow.value = false; });
 watch(reactShow, (open) => {
   if (!open) emojiExpanded.value = false;
 });
+let returning = false;
+watch(quick, el => {
+  el?.querySelector<HTMLElement>(returning ? ".im-react-quick__more" : ".im-react-quick__cell")?.focus({ preventScroll: true });
+  returning = false;
+});
+
+function closeReactions() {
+  reactShow.value = false;
+  reactionButton.value?.$el.focus({ preventScroll: true });
+}
+
+function collapseReactions() {
+  returning = true;
+  emojiExpanded.value = false;
+}
 
 function pickReaction(emoji: string): void {
+  if (!reactShow.value || !canReact.value) return;
+  closeReactions();
   emit("reactionSelect", emoji);
-  reactShow.value = false;
 }
 
 function openMoreMenu(): void {
@@ -94,6 +117,7 @@ function openMoreMenu(): void {
     <n-popover
       v-if="canReact"
       v-model:show="reactShow"
+      :animated="false"
       trigger="click"
       placement="top-start"
       :show-arrow="false"
@@ -101,16 +125,19 @@ function openMoreMenu(): void {
       class="im-react-popover"
     >
       <template #trigger>
-        <n-button text class="im-bar-btn" :focusable="focusable" :aria-label="t('message.reactAria')">
+        <n-button ref="reactionButton" text class="im-bar-btn" :focusable="focusable" :aria-label="t('message.reactAria')">
           <n-icon aria-hidden="true" :size="barIconSize" :component="flareIcons.reaction" />
         </n-button>
       </template>
       <MessageEmojiPickerPanel
         v-if="emojiExpanded"
         @select="pickReaction"
-        @collapse="emojiExpanded = false"
+        @keydown.esc.stop.prevent="collapseReactions"
+        @collapse="collapseReactions"
       />
-      <div v-else class="im-react-quick" role="group" :aria-label="t('message.reactAria')">
+      <div v-else ref="quick" v-flare-motion="{ kind: 'peer', key: 'quick', appear: true }"
+        class="im-react-quick" role="group" :aria-label="t('message.reactAria')"
+        @keydown="moveMessageActionFocus" @keydown.esc.stop.prevent="closeReactions">
         <button
           v-for="emoji in quickReactions"
           :key="emoji"
@@ -157,7 +184,7 @@ function openMoreMenu(): void {
       @delete="(id: string) => emit('delete', id)"
       @action="(actionId: string, id: string) => emit('action', actionId, id)"
       @copy="(id: string, copied: boolean) => emit('copy', id, copied)"
-      @react="pickReaction"
+      @react="emit('reactionSelect', $event)"
     >
       <n-button text class="im-bar-btn" :focusable="focusable" :aria-label="t('common.more')" @click.stop="openMoreMenu">
         <n-icon aria-hidden="true" :size="barIconSize" :component="flareIcons.more" />
@@ -229,13 +256,14 @@ function openMoreMenu(): void {
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  transition: background var(--flare-component-motion-fast), transform var(--flare-component-motion-fast);
 }
 
-.im-react-quick__cell:hover {
+.im-react-quick__cell:hover, .im-react-quick__cell:focus-visible {
   background: var(--flare-color-bg-tertiary);
-  /* Grow in place: scale keeps the cursor inside, a lift would not. */
-  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .im-react-quick__cell { transition: background-color var(--flare-component-motion-fast); }
 }
 
 .im-react-quick__more {

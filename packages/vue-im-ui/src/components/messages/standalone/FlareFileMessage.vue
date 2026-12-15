@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vFlareLoop } from "../../../composables/visible-loop";
 import { computed, getCurrentInstance } from "vue";
 import MsgIcon from "./MsgIcon.vue";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
@@ -62,7 +63,7 @@ function onAction(): void {
 }
 </script>
 <template>
-  <div class="fm-file" :class="{ 'fm-file--saved': saved, [`fm-file--${state}`]: true }">
+  <div v-flare-loop="state === 'downloading'" class="fm-file" :class="{ 'fm-file--saved': saved, [`fm-file--${state}`]: true }">
     <component
       :is="hasListener('onOpen') ? 'button' : 'div'"
       :type="hasListener('onOpen') ? 'button' : undefined"
@@ -225,7 +226,8 @@ button.main:focus-visible { outline: 2px solid var(--flare-color-border-selected
   border: 2px solid color-mix(in srgb, currentColor 26%, transparent);
   border-top-color: currentColor;
   border-radius: 50%;
-  animation: fm-file-spin 0.9s linear infinite;
+  animation: fm-file-spin var(--flare-transition-refresh-loop) infinite;
+  animation-play-state: var(--flare-loop-state, paused);
 }
 @keyframes fm-file-spin { to { transform: rotate(360deg); } }
 .bar {
@@ -242,7 +244,8 @@ button.main:focus-visible { outline: 2px solid var(--flare-color-border-selected
   height: 100%;
   border-radius: inherit;
   background: currentColor;
-  animation: fm-file-progress 1.1s ease-in-out infinite;
+  animation: fm-file-progress var(--flare-transition-refresh-loop) infinite;
+  animation-play-state: var(--flare-loop-state, paused);
 }
 @keyframes fm-file-progress {
   0% { transform: translateX(-110%); }

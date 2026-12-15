@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance } from "vue";
+import { useFlareResultMotion } from "../../composables/useFlareFeedback";
 import FlareGlyph from "./FlareGlyph.vue";
 import FlareButton from "./FlareButton.vue";
 import { flareDesignTokens } from "@flareim/design-tokens";
@@ -27,6 +28,7 @@ const ICON_SIZE = parseFloat(flareDesignTokens.sizes.component.emptyStateIconSiz
 const instance = getCurrentInstance();
 const hasTapListener = () => Boolean(instance?.vnode.props?.onTap);
 const isError = computed(() => props.tone === "error");
+const vResultMotion = useFlareResultMotion();
 function onRootActivate() {
   if (hasTapListener()) emit("tap");
 }
@@ -40,6 +42,7 @@ function onRootKeydown(event: KeyboardEvent) {
 <template>
   <div
     class="flare-empty"
+    v-result-motion="loading ? undefined : { kind: 'peer', key: true, appear: true }"
     :class="{ 'is-tappable': hasTapListener(), 'is-error': isError, 'is-compact': compact, 'is-centered': centered }"
     :role="hasTapListener() ? 'button' : loading ? 'status' : undefined"
     :aria-label="loading && !hasTapListener() ? title : undefined"
@@ -57,7 +60,7 @@ function onRootKeydown(event: KeyboardEvent) {
         ><FlareGlyph :icon="icon" :size="compact ? 'xl' : ICON_SIZE" /></span>
       </slot>
     </div>
-    <div class="flare-empty__title">{{ title }}</div>
+    <div class="flare-empty__title"><slot name="title">{{ title }}</slot></div>
     <div v-if="description" class="flare-empty__desc">{{ description }}</div>
     <div v-if="actionText" class="flare-empty__action" @click.stop>
       <FlareButton class="flare-empty__act" :size="compact ? 'sm' : 'lg'" :variant="compact ? 'ghost' : 'primary'" :label="actionText" @click="emit('action')" />

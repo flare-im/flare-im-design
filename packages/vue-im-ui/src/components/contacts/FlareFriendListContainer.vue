@@ -4,6 +4,7 @@ import FlareConversationListContainer from "../conversation/FlareConversationLis
 
 withDefaults(defineProps<{
   state?: FlareViewState<readonly unknown[]>;
+  filterKey?: string;
   loadingMore?: boolean;
   label?: string;
   /** Label of the retry action shown with an error or offline state. */
@@ -15,7 +16,7 @@ const emit = defineEmits<{ (event: "retry"): void; (event: "loadMore"): void }>(
 </script>
 
 <template>
-  <FlareConversationListContainer :state="state" :loading-more="loadingMore" :label="label" :retry-label="retryLabel" :empty-title="emptyTitle" @retry="emit('retry')" @load-more="emit('loadMore')">
+  <FlareConversationListContainer :state="state" :filter-key="filterKey" :loading-more="loadingMore" :label="label" :retry-label="retryLabel" :empty-title="emptyTitle" @retry="emit('retry')" @load-more="emit('loadMore')">
     <template #header><slot name="header" /></template>
     <template #search><slot name="search" /></template>
     <template #filters><slot name="filters" /></template>

@@ -96,7 +96,7 @@
   background: rgba(0, 0, 0, 0.45);
   color: rgba(255, 255, 255, 0.95);
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background-color var(--flare-component-motion-fast);
 }
 
 .image-preview-modal__page--previous {
@@ -142,7 +142,7 @@
   background: transparent;
   color: var(--flare-color-media-on-stage);
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background-color var(--flare-component-motion-fast);
 }
 
 .image-preview-modal__icon-btn--text {
@@ -265,25 +265,8 @@
   overflow: hidden;
 }
 
-.image-preview-modal__fill {
-  height: 100%;
-  border-radius: 2px;
-  background: rgba(126, 184, 255, 0.95);
-  transition: width 0.12s ease-out;
-}
-
-.image-preview-modal__track.is-indeterminate .image-preview-modal__fill {
-  width: 40% !important;
-  animation: image-preview-indeterminate 1s ease-in-out infinite;
-}
-
-@keyframes image-preview-indeterminate {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(350%);
-  }
+@media (prefers-reduced-motion: no-preference) {
+  .image-preview-modal { transition: background-color var(--flare-component-motion-fast); }
 }
 
 .image-preview-modal__viewport {
@@ -390,7 +373,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .image-preview-modal__icon-btn,
-  .image-preview-modal__page,
-  .image-preview-modal__fill { transition: none; }
-  .image-preview-modal__track.is-indeterminate .image-preview-modal__fill { animation: none; transform: none; }
+  .image-preview-modal__page { transition: none; }
 }

@@ -1,12 +1,19 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { h, nextTick, ref, type Component } from "vue";
+import { defineComponent, h, nextTick, ref, type Component } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FlareActionMenu from "./FlareActionMenu.vue";
 import FlareBottomSheet from "./FlareBottomSheet.vue";
 import FlareDrawer from "./FlareDrawer.vue";
 import FlareModal from "./FlareModal.vue";
+import FlareEmptyState from "./FlareEmptyState.vue";
+import FlareStatusBanner from "./FlareStatusBanner.vue";
+import { provideFlareFeedbackScope } from "../../composables/useFlareFeedback";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
+import ImagePreviewModal from "../message-preview/ImagePreviewModal.vue";
+import VideoPlayerModal from "../message-preview/VideoPlayerModal.vue";
+import FlarePluginPage from "../messages/FlarePluginPage.vue";
+import FlareRedPacketOpenSheet from "../messages/FlareRedPacketOpenSheet.vue";
 
 // Drive the motion preference and Web Animations clock without sleeping for a paint.
 const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -35,7 +42,7 @@ beforeEach(() => {
       let complete!: () => void;
       const finished = new Promise<void>(resolve => { complete = resolve; });
       const cancel = vi.fn();
-      const result = { cancel, finished, effect: { getComputedTiming: () => ({ progress: 0.5 }) } };
+      const result = { cancel, finished, addEventListener: vi.fn(), effect: { getComputedTiming: () => ({ progress: 0.5 }) } };
       animations.push({ node: this, frames, timing, cancel, finish: complete });
       return result;
     },
@@ -65,7 +72,10 @@ function show(component: Component, props: Record<string, unknown>) {
     props: { layoutMode: "pc", locale: "en-US", themeMode: "light" },
     slots: {
       default: () => h(component, {
-        open: open.value, title: "Actions", onClose: close, ...props,
+        ...(component === ImagePreviewModal || component === VideoPlayerModal
+          ? { show: open.value, "onUpdate:show": close }
+          : { open: open.value, ...(component === FlareRedPacketOpenSheet ? {} : { title: "Actions" }), onClose: close }),
+        ...props,
         ...(component === FlareActionMenu ? {
           label: "New", items: [{ id: "a", label: "First", badge: "1" }, { id: "b", label: "Second" }],
           "onUpdate:open": (value: boolean) => { open.value = value; }, onSelect: selected,
@@ -77,6 +87,163 @@ function show(component: Component, props: Record<string, unknown>) {
 }
 
 describe("overlay motion", () => {
+  it("fades only safe empty and retry feedback inside the active permission page", async () => {
+    const owner = ref("initial");
+    const Scope = defineComponent({
+      setup() {
+        provideFlareFeedbackScope(owner);
+        return () => [
+          h(FlareEmptyState, { title: "Loading", loading: true }),
+          h(FlareEmptyState, { title: "Empty" }),
+          h(FlareStatusBanner, { text: "Error", tone: "danger", actionText: "Retry" }),
+          h(FlareStatusBanner, { text: "Offline" }),
+        ];
+      },
+    });
+    host = mount(FlareUiProvider, { attachTo: document.body, slots: {
+      default: () => [h(Scope), h(FlareEmptyState, { title: "Outside" })],
+    } });
+    await flushPromises();
+    expect(animations.map(a => a.node.textContent)).toEqual(["Empty", "ErrorRetry"]);
+    expect(animations.every(a => a.timing.duration === 148)).toBe(true);
+    reduce(true);
+    expect(animations.every(a => a.cancel.mock.calls.length === 1)).toBe(true);
+    reduce(false);
+    await nextTick();
+    expect(animations).toHaveLength(2);
+  });
+
+  it("fades only the plugin retry error and first ready body, revoking immediately", async () => {
+    const view = { available: true, title: "Data", fields: [], actions: [] };
+    const page = mount(FlarePluginPage, {
+      attachTo: document.body,
+      props: { page: { pluginId: "x", page: "x.data" }, loading: true },
+    });
+    host = page;
+    await page.setProps({ loading: false, error: "Offline" });
+    expect(animations.find(a => a.node === get("[data-page-error]"))?.timing.duration).toBe(148);
+    await page.setProps({ loading: true, error: "" });
+    await page.setProps({ loading: false, view });
+    const body = get(".flare-plugin-page__body");
+    const entries = () => animations.filter(a => a.node === body);
+    expect(entries()[0]?.timing.duration).toBe(148);
+    await page.setProps({ refreshing: true });
+    await page.setProps({ refreshing: false, loadingMore: true, view: { ...view, title: "Updated" } });
+    expect(get(".flare-plugin-page__body")).toBe(body);
+    expect(entries()).toHaveLength(1);
+    reduce(true);
+    expect(entries()[0].cancel).toHaveBeenCalled();
+    reduce(false);
+    await page.setProps({ view: { ...view, available: false } });
+    expect(body.isConnected).toBe(false);
+    expect(animations.some(a => a.node === get("[data-page-unavailable]"))).toBe(false);
+  });
+
+  it("uses modal motion on the envelope and immediately removes it on host invalidation", async () => {
+    const { open } = show(FlareRedPacketOpenSheet, { senderName: "Sender", blessing: "Cheers", state: "opening" });
+    await flushPromises();
+    const panel = get(".flare-rp-open");
+    const entry = animations.find(a => a.node === panel);
+    expect(entry?.timing.duration).toBe(198);
+    reduce(true);
+    expect(entry?.cancel).toHaveBeenCalled();
+    reduce(false);
+    open.value = false;
+    await nextTick();
+    expect(panel.isConnected).toBe(false);
+  });
+
+  it("grabs a returning page at its painted offset without treating the animation as a new swipe", async () => {
+    const previous = vi.fn();
+    show(ImagePreviewModal, { imageSrc: "blob:one", galleryIndex: 1, galleryCount: 2, onPrevious: previous });
+    await nextTick();
+    const viewport = get(".image-preview-modal__viewport");
+    const node = get(".image-preview-modal__transform");
+    node.style.translate = "90px 0px";
+    viewport.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, clientX: 210 }));
+    await nextTick();
+    expect(node.style.translate).toBe("90px 0px");
+    viewport.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, clientX: 210 }));
+    expect(previous).not.toHaveBeenCalled();
+  });
+
+  it("stops an interrupted drag return when its owning row unmounts", async () => {
+    show(ImagePreviewModal, { imageSrc: "blob:one", galleryIndex: 0, galleryCount: 2 });
+    await nextTick();
+    const viewport = get(".image-preview-modal__viewport");
+    for (const type of ["pointerdown", "pointermove", "pointercancel"]) {
+      viewport.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: type === "pointerdown" ? 80 : 40 }));
+    }
+    await nextTick();
+    const settle = animations.at(-1)!;
+    expect(settle.timing.duration).toBe(148);
+    host.unmount();
+    expect(settle.cancel).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    [ImagePreviewModal as Component, { imageSrc: "blob:image" }],
+    [VideoPlayerModal as Component, { videoSrc: "blob:clip" }],
+  ] as const)("fades media in place once, stops on live reduction and retires hit testing on Escape ($1)", async (component, props) => {
+    const { close } = show(component, props);
+    await nextTick();
+    const panel = get("[role=dialog]");
+    const enter = animations.find(a => a.node === panel);
+    expect(enter?.timing.duration).toBe(198);
+    expect(enter?.frames[0]).toEqual({ opacity: 0 });
+    reduce(true);
+    expect(enter?.cancel).toHaveBeenCalledOnce();
+    reduce(false);
+    await nextTick();
+    expect(animations).toHaveLength(1);
+    const video = panel.querySelector("video");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await nextTick();
+    expect(close).toHaveBeenCalledOnce();
+    expect(panel.getAttribute("inert")).toBe("");
+    expect(video?.hasAttribute("src") ?? false).toBe(false);
+    expect(animations.at(-1)?.timing.duration).toBe(148);
+    reduce(true);
+    expect(panel.isConnected).toBe(false);
+  });
+
+  it("animates touch-centred zoom, interrupts it live, and settles an aborted drag only once", async () => {
+    const { open } = show(ImagePreviewModal, { imageSrc: "blob:one", galleryIndex: 0, galleryCount: 2 });
+    await nextTick();
+    const viewport = get(".image-preview-modal__viewport");
+    const node = get(".image-preview-modal__transform");
+    const img = node.querySelector("img")!;
+    Object.defineProperties(viewport, { clientWidth: { value: 300 }, clientHeight: { value: 200 } });
+    Object.defineProperties(img, { naturalWidth: { value: 300 }, offsetWidth: { value: 300 }, offsetHeight: { value: 200 } });
+    vi.spyOn(viewport, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 300, 200));
+    img.dispatchEvent(new Event("load"));
+    await nextTick();
+    const zoom = () => viewport.dispatchEvent(new MouseEvent("dblclick", { clientX: 220, clientY: 70 }));
+    zoom();
+    await nextTick();
+    const tween = animations.find(a => a.node === node);
+    expect.soft(node.style.translate).toBe("-70px 30px");
+    expect(tween?.timing.duration).toBe(198);
+    reduce(true);
+    expect(tween?.cancel).toHaveBeenCalledOnce();
+    expect(node.style.transform).toContain("scale(2)");
+    zoom();
+    await nextTick();
+    expect(node.style.transform).toContain("scale(1)");
+    expect(animations.filter(a => a.node === node)).toHaveLength(1);
+    reduce(false);
+    for (const type of ["pointerdown", "pointermove", "pointercancel"]) {
+      viewport.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: type === "pointerdown" ? 100 : 66 }));
+    }
+    await nextTick();
+    expect(animations.at(-1)?.timing.duration).toBe(148);
+    expect(animations.at(-1)?.node).toBe(node);
+    open.value = false;
+    await nextTick();
+    expect(get(".image-preview-modal")).toBeNull();
+    expect(animations.at(-1)?.cancel).toHaveBeenCalledOnce();
+  });
+
   it("animates the opaque sheet and its dimmer independently, cancels both live and does not replay", async () => {
     const { open, opener } = show(FlareBottomSheet, sheet);
     await nextTick();

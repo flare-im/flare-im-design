@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from "vue";
 import {
   resolveApplicationResponsiveMode,
   resolveNavigationWidth,
@@ -24,6 +24,8 @@ const props = withDefaults(defineProps<{
   hasDetail?: boolean;
   /** Stable identity of the page within an already visible inspector. */
   detailKey?: string;
+  /** A directory or settings page reusing the main pane, with no separate detail slot. */
+  contentKey?: string;
   /** Number of parent pages below a nested destination sharing this content pane. */
   contentDepth?: number;
   restoring?: boolean;
@@ -128,6 +130,29 @@ const inspector = useOverlayMotion(() => "detail");
 const compact = computed(() => effectivePaneMode.value === "singlePane");
 const current = computed(() => detailVisible.value ? "detail" : contentVisible.value ? "content" : "primary");
 
+// A compact directory stays mounted under its page. Do not strand keyboard
+// focus in display:none or overwrite focus claimed by a newly opened form.
+let opener: HTMLElement | undefined;
+watch([current, compact, () => props.restoring], async ([pane, single, restoring], [before, wasSingle]) => {
+  if (!single || !wasSingle || restoring || props.contentKey === undefined || root.value?.closest("[inert]")) {
+    opener = undefined;
+    return;
+  }
+  if (pane === before || (pane !== "primary" && before !== "primary")) return;
+  const focused = document.activeElement;
+  if (before === "primary") {
+    opener = focused instanceof HTMLElement && primary.value?.contains(focused) ? focused : undefined;
+  }
+  const trigger = opener;
+  if (pane === "primary") opener = undefined;
+  if (!trigger) return;
+  await nextTick();
+  if (pane !== current.value || !compact.value || props.restoring || root.value?.closest("[inert]")) return;
+  if (document.activeElement !== document.body && document.activeElement !== trigger) return;
+  const target = pane === "primary" ? trigger : content.value;
+  if (target && root.value?.contains(target)) target.focus({ preventScroll: true });
+});
+
 function leaveDetail(el: Element, done: () => void) {
   if (compact.value || props.restoring || props.activePane !== "content" || el.closest("[inert]")) {
     done();
@@ -137,15 +162,19 @@ function leaveDetail(el: Element, done: () => void) {
   inspector.leave(el, done);
 }
 
-watch([current, compact, () => props.detailKey, () => props.contentDepth], (
-  [pane, single, key, depth], [previous, wasSingle, oldKey, oldDepth], cleanup,
+watch([current, compact, () => props.detailKey, () => props.contentDepth, () => props.contentKey], (
+  [pane, single, key, depth, page], [previous, wasSingle, oldKey, oldDepth, oldPage], cleanup,
 ) => {
   if (single !== wasSingle || props.restoring || root.value?.closest("[inert]")) {
     inspector.stop();
     return;
   }
   if (pane === previous && !(single && pane === "content" && depth !== oldDepth)) {
-    if (pane === "detail" && key !== oldKey && detail.value) {
+    if (pane === "content" && page !== undefined && content.value && (page !== oldPage || key !== oldKey)) {
+      const target = content.value;
+      playMotion(target, !single && key && !oldKey ? "inspector" : "peer");
+      cleanup(() => stopMotion(target));
+    } else if (pane === "detail" && key !== oldKey && detail.value) {
       inspector.stop();
       const target = detail.value;
       playMotion(target, "peer");
@@ -185,7 +214,7 @@ const style = computed(() => ({
 
     <!-- Keep the list mounted beneath a phone detail so query, focus and scroll survive Back. -->
     <aside ref="primary" v-show="primaryVisible" key="primary" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : 'flare-app-layout__primary'"><slot name="primary" /></aside>
-    <main ref="content" v-if="contentVisible || (retainContentUnderDetail && detailVisible)" v-show="contentVisible" key="content" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : 'flare-app-layout__content'"><slot name="content" /></main>
+    <main ref="content" :tabindex="compact && contentKey !== undefined ? -1 : undefined" v-if="contentVisible || (retainContentUnderDetail && detailVisible)" v-show="contentVisible" key="content" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : 'flare-app-layout__content'"><slot name="content" /></main>
     <!-- A routed, inline or overlay detail is the same component. Preserve its
          page stack and draft while its presentation changes with the viewport. -->
     <Transition :css="false" @leave="leaveDetail">

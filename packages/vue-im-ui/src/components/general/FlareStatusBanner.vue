@@ -21,6 +21,7 @@ import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import FlareIcon from "./FlareIcon.vue";
 import type { FlareIconName } from "../../shared/icons";
 import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
+import { useFlareResultMotion } from "../../composables/useFlareFeedback";
 
 withDefaults(
   defineProps<{
@@ -44,11 +45,13 @@ withDefaults(
 const emit = defineEmits<{ (e: "action"): void; (e: "dismiss"): void }>();
 const { t } = useFlareI18nOptional();
 const { isH5 } = useFlareAdaptiveSafe();
+const vResultMotion = useFlareResultMotion();
 </script>
 
 <template>
   <div
     class="flare-status-banner"
+    v-result-motion="tone === 'danger' && actionText && !busy ? { kind: 'peer', key: true, appear: true } : undefined"
     :class="[`flare-status-banner--${tone}`, { 'is-floating': floating, 'is-strip': strip, 'is-busy': busy, 'is-phone': isH5 }]"
     :role="announce ? 'status' : undefined"
     :aria-live="announce ? 'polite' : undefined"

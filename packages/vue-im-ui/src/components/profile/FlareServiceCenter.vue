@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** The host owns navigation. Search spans the current directory and leaves the selected category intact. */
 import { computed, getCurrentInstance, ref, watch } from "vue";
+import { vFlareMotion } from "../../composables/motion";
 import type { FlareSettingsItem, FlareSettingsSection } from "../../shared/contracts";
 import { useFlareI18nOptional, useFlareLocaleOptional } from "../../shared/i18n/useFlareI18n";
 import { flareMeAppCopy, flareServiceGroupLabel, type FlareMeServices, type FlareServiceGroup } from "../../utils/meMenu";
@@ -132,7 +133,7 @@ function selectCategory(item: FlareSettingsItem) {
         </template>
       </FlareFilterTabs>
     </template>
-    <FlareSettingsList v-if="sections.length" :sections="sections" @select="emit('open', $event)" />
+    <FlareSettingsList v-if="sections.length" v-flare-motion="{ key: category, kind: 'peer' }" :sections="sections" @select="emit('open', $event)" />
     <FlareEmptyState
       v-else icon="search" :title="copy(query ? 'me.servicesNoMatch' : 'me.servicesEmpty')"
       :description="copy('me.servicesNoMatchHint')"

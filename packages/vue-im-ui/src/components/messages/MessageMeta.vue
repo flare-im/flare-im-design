@@ -95,47 +95,62 @@ const showMark = computed(() => hasReceipt.value && !ring.value && effectiveStat
   >
     <span v-if="pinned" class="message-meta-row__pin" role="img" :aria-label="t('message.pinnedTitle')" :title="t('message.pinnedTitle')"><n-icon size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="flareIcons.pin" /></span>
     <span v-if="timestamp" class="message-meta-row__text">{{ timestamp }}</span>
-    <span v-if="edited" class="message-meta-row__text">{{ t("message.edited") }}</span>
+    <span v-if="edited" class="message-meta-row__text message-meta-row__edited">{{ t("message.edited") }}</span>
     <span v-if="ephemeralLabel" class="message-meta-row__text">{{ ephemeralLabel }}</span>
-    <component
-      :is="ringTappable ? 'button' : 'span'"
-      v-if="ring"
-      :type="ringTappable ? 'button' : undefined"
-      class="message-meta-row__ring"
-      :class="`message-meta-row__ring--${ring.state}`"
-      :role="ringTappable ? undefined : 'img'"
-      :aria-label="ringTappable ? ringButtonLabel : ringLabel"
-      :title="ringLabel"
-      @mouseenter="hovered = true"
-      @mouseleave="hovered = false"
-      @focus="focused = true"
-      @blur="focused = false"
-      :data-read-ring="ring.state"
-      v-on="ringTappable ? { click: (event: MouseEvent) => { event.stopPropagation(); emit('readReceiptOpen'); } } : {}"
-    >
-      <span v-if="hovered || focused" class="message-meta-row__tip" role="tooltip">{{ ringLabel }}</span>
-      <svg class="message-meta-row__ring-glyph" viewBox="0 0 16 16" aria-hidden="true">
-        <template v-if="ring.state === 'all'">
-          <circle cx="8" cy="8" r="7.25" class="message-meta-row__ring-fill" />
-          <path d="M4.8 8.2 7 10.3 11.2 5.9" class="message-meta-row__ring-check" />
-        </template>
-        <template v-else>
-          <circle cx="8" cy="8" r="7.25" class="message-meta-row__ring-track" />
-          <path v-if="ring.state === 'partial'" :d="ringSector" class="message-meta-row__ring-fill" />
-        </template>
-      </svg>
-    </component>
-    <MessageStatus
-      v-if="showMark"
-      :status="markStatus"
-      :tone="tone"
-      variant="inline"
-    />
+    <span v-if="hasReceipt" class="message-meta-row__mark">
+      <component
+        :is="ringTappable ? 'button' : 'span'"
+        v-if="ring"
+        :type="ringTappable ? 'button' : undefined"
+        class="message-meta-row__ring"
+        :class="`message-meta-row__ring--${ring.state}`"
+        :role="ringTappable ? undefined : 'img'"
+        :aria-label="ringTappable ? ringButtonLabel : ringLabel"
+        :title="ringLabel"
+        @mouseenter="hovered = true"
+        @mouseleave="hovered = false"
+        @focus="focused = true"
+        @blur="focused = false"
+        :data-read-ring="ring.state"
+        v-on="ringTappable ? { click: (event: MouseEvent) => { event.stopPropagation(); emit('readReceiptOpen'); } } : {}"
+      >
+        <span v-if="hovered || focused" class="message-meta-row__tip" role="tooltip">{{ ringLabel }}</span>
+        <svg class="message-meta-row__ring-glyph" viewBox="0 0 16 16" aria-hidden="true">
+          <template v-if="ring.state === 'all'">
+            <circle cx="8" cy="8" r="7.25" class="message-meta-row__ring-fill" />
+            <path d="M4.8 8.2 7 10.3 11.2 5.9" class="message-meta-row__ring-check" />
+          </template>
+          <template v-else>
+            <circle cx="8" cy="8" r="7.25" class="message-meta-row__ring-track" />
+            <path v-if="ring.state === 'partial'" :d="ringSector" class="message-meta-row__ring-fill" />
+          </template>
+        </svg>
+      </component>
+      <MessageStatus
+        v-if="showMark"
+        :status="markStatus"
+        :tone="tone"
+        variant="inline"
+      />
+    </span>
   </footer>
 </template>
 
 <style scoped>
-.message-meta-row__ring { position: relative; }
+.message-meta-row__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--flare-size-component-read-receipt-ring-size);
+  height: var(--flare-size-component-read-receipt-ring-size);
+}
+@media (pointer: coarse) {
+  .message-reactions .message-meta-row__mark {
+    width: var(--flare-size-layout-touch-target-min);
+    height: var(--flare-size-layout-touch-target-min);
+  }
+}
 .message-meta-row__tip {
   position: absolute;
   bottom: 100%;

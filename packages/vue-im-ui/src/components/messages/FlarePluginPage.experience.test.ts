@@ -171,6 +171,103 @@ describe("blockBoundInputs drawn (R6.1)", () => {
   });
 });
 
+describe("plugin request and viewer lifetime", () => {
+  it("keeps the inline draft on refresh but never reuses its input for another viewer", async () => {
+    const view = viewOf({ actions: [{ id: "go", label: "Submit", form: ["note"] }], inputs: [{ id: "note", kind: "text", label: "Note" }] });
+    const state = reactive({ viewerId: "A", view, inlineFormActionId: "go" });
+    const wrapper = renderView(state);
+    const field = wrapper.get("input, textarea");
+    await field.setValue("owner A");
+    state.view = { ...view };
+    await flushPromises();
+    expect(wrapper.get("input, textarea").element).toBe(field.element);
+    state.viewerId = "B";
+    await flushPromises();
+    expect(field.element.isConnected).toBe(false);
+    expect((wrapper.get("input, textarea").element as HTMLInputElement).value).toBe("");
+  });
+
+  it.each(["viewer", "denied", "read-only", "withdrawn", "disabled"])("retires active forms and confirmations on %s", async change => {
+    for (const mode of ["form", "confirm"]) {
+      const command = { id: "go", label: "Submit", ...(mode === "form" ? { form: ["note"] } : { confirm: "Continue?" }) };
+      const view = viewOf({ actions: [command], inputs: [{ id: "note", kind: "text", label: "Note" }] });
+      const onAction = vi.fn();
+      const state = reactive({ viewerId: "A", view, onAction, offline: false });
+      const wrapper = renderView(state);
+      await wrapper.get("[data-action-id='go']").trigger("click");
+      await flushPromises();
+      const modal = document.querySelector(mode === "form" ? ".flare-plugin-form" : ".flare-danger-confirm");
+      expect(modal).not.toBeNull();
+      state.offline = true;
+      state.view = { ...view };
+      await flushPromises();
+      expect(modal!.isConnected).toBe(true);
+      state.offline = false;
+      if (change === "viewer") state.viewerId = "B";
+      if (change === "denied") state.view = viewOf({ available: false });
+      if (change === "read-only") state.view = viewOf({ ...view, unavailableReason: "unbound_copy" });
+      if (change === "withdrawn") state.view = viewOf({ ...view, actions: [] });
+      if (change === "disabled") state.view = viewOf({ ...view, actions: [{ ...command, disabledReason: "Closed" }] });
+      await flushPromises();
+      expect.soft(modal!.isConnected, mode).toBe(false);
+      expect(onAction).not.toHaveBeenCalled();
+      wrapper.unmount();
+    }
+  });
+
+  it.each(["viewer", "access", "plugin"])("forgets tabs from the previous %s", async (change) => {
+    const view = viewOf({ tabs: [
+      { label: "A", page: page.page, selected: true }, { label: "B", page: "other" },
+    ] });
+    const { wrapper, state } = renderPage({ view, viewerId: "A" });
+    expect(wrapper.find("[data-page-tabs]").exists()).toBe(true);
+    if (change === "access") {
+      state.view = viewOf({ available: false, unavailableReason: "disabled" });
+      await flushPromises();
+      expect(wrapper.find(".flare-plugin-page__body").exists()).toBe(false);
+    } else if (change === "viewer") state.viewerId = "B";
+    else state.page = { ...page, pluginId: "other" };
+    state.view = undefined;
+    state.loading = true;
+    await flushPromises();
+    expect(wrapper.find("[data-page-tabs]").exists()).toBe(false);
+  });
+
+  it("drops a cancelled pull and coalesces same-turn refresh and retry presses", async () => {
+    const { wrapper, state, events } = renderPage({ view: viewOf({ fields: [{ label: "A", value: "1" }] }) });
+    const scroll = wrapper.get(".flare-plugin-page__scroll");
+    await scroll.trigger("touchstart", { touches: [{ clientY: 0 }] });
+    await scroll.trigger("touchmove", { touches: [{ clientY: 200 }] });
+    await scroll.trigger("touchcancel");
+    expect.soft(events.splice(0)).toEqual([]);
+    const tapTwice = (selector: string) => {
+      const button = wrapper.get(selector).element as HTMLButtonElement;
+      button.click();
+      button.click();
+    };
+    tapTwice("[data-page-refresh]");
+    expect.soft(events.splice(0)).toEqual([["refresh", "key"]]);
+    state.view = undefined;
+    state.error = "unreachable";
+    await flushPromises();
+    tapTwice("[data-page-retry]");
+    expect(events).toEqual([["retry"]]);
+  });
+
+  it("stops refreshing revoked data and discards a pull if permission disappears", async () => {
+    vi.useFakeTimers();
+    const { wrapper, state, events } = renderPage({ view: viewOf({ refreshMs: 3000, fields: [{ label: "A", value: "1" }] }) });
+    const scroll = wrapper.get(".flare-plugin-page__scroll");
+    await scroll.trigger("touchstart", { touches: [{ clientY: 0 }] });
+    await scroll.trigger("touchmove", { touches: [{ clientY: 200 }] });
+    state.view = viewOf({ available: false, unavailableReason: "disabled" });
+    await flushPromises();
+    await scroll.trigger("touchend");
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(events).toEqual([]);
+  });
+});
+
 describe("pageStates drawn (R8)", () => {
   type C = Case<{ loading: boolean; elapsedMs?: number; error?: string; offline?: boolean; actionError?: string; view: Record<string, unknown> | null; expect: Record<string, unknown> }>;
   it.each(vue(vectors.pageStates as C[]).map((c) => [c.name, c] as const))("%s", async (_, c) => {

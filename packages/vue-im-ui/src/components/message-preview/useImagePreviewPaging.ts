@@ -1,4 +1,5 @@
-import { computed, ref, type Ref } from "vue";
+import { computed, nextTick, ref, type Ref } from "vue";
+import { animateFlare, stopMotion } from "../../composables/motion";
 import type { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 
 /** A sideways swipe at least this long pages the gallery. */
@@ -24,45 +25,79 @@ export function useImagePreviewPaging(
   const positionLabel = computed(() =>
     t('imagePreviewModal.position', { index: (props.galleryIndex ?? 0) + 1, count: props.galleryCount ?? 0 }),
   );
-  let start: { x: number; y: number; id: number; time: number } | null = null;
+  let start: {
+    x: number; y: number; offsetX: number; offsetY: number;
+    id: number; time: number; el: HTMLElement; axis?: "x" | "y";
+  } | null = null;
   const drag = ref(0);
+  const slide = ref(0);
+  const swipeStyle = computed(() => slide.value || drag.value
+    ? { translate: `${slide.value}px ${drag.value}px` } : undefined);
   const backdrop = computed(() => {
     if (!drag.value || typeof window === "undefined") return undefined;
     const fade = Math.min(0.6, drag.value / window.innerHeight);
-    return { background: `color-mix(in srgb, var(--flare-color-media-stage) ${100 * (1 - fade)}%, transparent)` };
+    return { background: `color-mix(in srgb, var(--flare-color-media-stage) ${100 * (1 - fade)}%, transparent)`, transition: "none" };
   });
 
   function cancelSwipe() {
     start = null;
     drag.value = 0;
+    slide.value = 0;
   }
 
-  function onPointerDown(e: PointerEvent) {
-    if (start || e.button !== 0 || scale.value > 1) return cancelSwipe();
-    start = { x: e.clientX, y: e.clientY, id: e.pointerId, time: e.timeStamp };
+  function onPointerDown(e: PointerEvent, pointers: number) {
+    if (e.button !== 0) return;
     const target = e.currentTarget as HTMLElement;
-    if (target.hasPointerCapture?.(e.pointerId) === false && e.isTrusted) target.setPointerCapture?.(e.pointerId);
+    if (e.isTrusted) target.setPointerCapture?.(e.pointerId);
+    if (pointers !== 1 || scale.value !== 1) return cancelSwipe();
+    const el = target.firstElementChild as HTMLElement;
+    const [x, y] = getComputedStyle(el).translate.split(" ").map(parseFloat);
+    stopMotion(el);
+    slide.value = x || 0;
+    drag.value = y || 0;
+    start = { x: e.clientX, y: e.clientY, offsetX: slide.value, offsetY: drag.value, id: e.pointerId, time: e.timeStamp, el };
   }
 
   function onPointerMove(e: PointerEvent) {
     if (!start || e.pointerId !== start.id) return;
-    if (scale.value > 1) return cancelSwipe();
-    drag.value = Math.max(0, e.clientY - start.y);
+    if (scale.value !== 1) return cancelSwipe();
+    const dx = e.clientX - start.x + start.offsetX;
+    const dy = e.clientY - start.y + start.offsetY;
+    if (dx || dy) start.axis ??= Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    if (start.axis === "x") slide.value = (dx < 0 ? hasNext.value : hasPrevious.value) ? dx : 0;
+    else drag.value = Math.max(0, dy);
   }
 
   function onPointerUp(e: PointerEvent) {
-    if (!start || e.pointerId !== start.id || scale.value > 1) return cancelSwipe();
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
+    if (!start || e.pointerId !== start.id) return;
+    const { el, x, y } = start;
+    const moved = drag.value > 0;
     const elapsed = e.timeStamp - start.time;
-    const flungDown = elapsed > 0 && drag.value > 0 && dy * 1000 / elapsed > 700;
+    const released = e.type === "pointerup";
+    if (released) onPointerMove(e);
+    const dx = slide.value;
+    const dy = drag.value;
+    // A previous animation contributes to the painted offset, never to a fresh command.
+    const travel = e.clientX - x;
+    const down = e.clientY - y;
+    const flungDown = elapsed > 0 && moved && down * 1000 / elapsed > 700;
     cancelSwipe();
-    if (dy > window.innerHeight * 0.12 || (flungDown && dy > Math.abs(dx))) return context.onClose();
-    if (!pages.value) return;
-    if (Math.abs(dx) < SWIPE_PAGE_PX || Math.abs(dx) <= Math.abs(dy)) return;
-    if (dx < 0 && hasNext.value) context.onNext();
-    else if (dx > 0 && hasPrevious.value) context.onPrevious();
+    if (released && dy > 0 && (down > window.innerHeight * 0.12 || flungDown)) return context.onClose();
+    if (released && travel * dx > 0 && Math.abs(travel) >= SWIPE_PAGE_PX) {
+      const remaining = Math.max(0, (el.parentElement?.clientWidth ?? 0) - Math.abs(dx));
+      const index = props.galleryIndex!;
+      const step = dx < 0 ? 1 : -1;
+      if (step > 0) context.onNext();
+      else context.onPrevious();
+      void nextTick(() => {
+        if (remaining && el.isConnected && props.galleryIndex === index + step) {
+          animateFlare(el, { translate: `${step * remaining}px 0px` }, "fast");
+        }
+      });
+    } else if (dx || dy) {
+      animateFlare(el, { translate: `${dx}px ${dy}px` }, "fast");
+    }
   }
 
-  return { pages, hasPrevious, hasNext, positionText, positionLabel, drag, backdrop, onPointerDown, onPointerMove, onPointerUp, cancelSwipe };
+  return { pages, hasPrevious, hasNext, positionText, positionLabel, drag, swipeStyle, backdrop, onPointerDown, onPointerMove, onPointerUp, cancelSwipe };
 }

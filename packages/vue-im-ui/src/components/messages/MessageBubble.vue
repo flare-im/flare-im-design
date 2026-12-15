@@ -6,11 +6,15 @@ import { EllipsisHorizontalOutline } from "../../shared/icon-glyphs";
 import { NIcon } from "naive-ui";
 import { messageContentTypeForUi } from "../../utils/messageContent";
 import { useLongPress } from "../../composables/useLongPress";
+import { flareAlbumPictureIndex } from "../../utils/messageMedia";
+import { messageMenuSource } from "./message-menu-source";
 import { useMessageMenuInteraction } from "../../composables/chat/useMessageMenuInteraction";
 import FlareIcon from "../general/FlareIcon.vue";
 import MessageContentView from "./MessageContentView.vue";
 import type { FlareLocationValue } from "../../shared/contracts/location";
 import MessageBubbleHoverToolbar from "./MessageBubbleHoverToolbar.vue";
+import { vFlareLoop } from "../../composables/visible-loop";
+import { vMessageChange } from "./message-motion";
 import MessageStatus from "./MessageStatus.vue";
 import MessageMenu from "./MessageMenu.vue";
 import MessageMeta from "./MessageMeta.vue";
@@ -58,8 +62,6 @@ const props = defineProps<{
    */
   surface?: FlareMessageSurface;
   mediaDownloadState?: MessageMediaDownloadUiState;
-  /** Just-arrived (appended at the tail) — plays a one-shot entrance animation. */
-  fresh?: boolean;
   /**
    * Will a tap on this message's quote reach the quoted message? False draws the quote as text
    * rather than a control. The list decides it (it knows its rows and whether the host listens);
@@ -293,6 +295,7 @@ const dropdownPlacement = computed(() =>
 
 useLongPress(bubbleAnchorRef, {
   enabled: () => showMenuChrome.value && profile.value.enableLongPress,
+  source: event => messageMenuSource(props, flareAlbumPictureIndex(event.target)),
   delayMs: () => profile.value.longPressMs,
   onLongPress: (event) => {
     menuRef.value?.openMenu(undefined, event.target);
@@ -313,6 +316,7 @@ function emitMediaHoverAction(): void {
 
 <template>
   <article
+    v-message-change="message"
     class="message-row"
     :class="{
       'message-row--self': self,
@@ -321,7 +325,6 @@ function emitMediaHoverAction(): void {
       'message-row--recalled': isRecalled,
       'message-row--selectable': showSelectControl,
       'message-row--failed': isFailed,
-      'message-row--fresh': fresh,
       'message-row--with-meta': showSenderMeta,
       'message-row--with-avatar': showSenderAvatar,
       'message-row--avatar-gutter': reserveAvatarSpace,
@@ -481,6 +484,7 @@ function emitMediaHoverAction(): void {
             </button>
             <button
               v-if="mediaHoverAction"
+              v-flare-loop="mediaHoverAction.state === 'downloading'"
               type="button"
               :class="mediaActionClassNames"
               :aria-label="mediaHoverAction.label"

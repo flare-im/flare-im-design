@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { h, type Component } from "vue";
+import { h, ref, type Component } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
@@ -61,6 +61,40 @@ describe("MessageList long press", () => {
   beforeEach(() => {
     vi.stubGlobal("innerWidth", 390);
     vi.useFakeTimers();
+  });
+
+  it("does not transfer a hold to another identity in the same bubble", async () => {
+    const user = ref("me");
+    const host = mount(FlareUiProvider, {
+      props: { themeMode: "light", locale: "en-US", layoutMode: "h5" },
+      slots: { default: () => h(MessageBubble, { message: rows[0]!, currentUserId: user.value, self: false, onPin: vi.fn() }) },
+      attachTo: document.body,
+    });
+    mounted.push(host);
+    await flushPromises();
+    const bubble = host.get(".message-bubble").element;
+    touch(bubble, "touchstart", 171, 600);
+    user.value = "other";
+    await vi.advanceTimersByTimeAsync(550);
+    expect(document.querySelector(".flare-sheet-scrim--message")).toBeNull();
+  });
+
+  it.each(["scroll", "blur", "multitouch", "touchcancel", "touchmove"])("clears press feedback and aborts on %s", async cause => {
+    const host = mountList({ onPin: vi.fn() });
+    await flushPromises();
+    const bubble = row(host, "server-1").get(".message-bubble").element;
+    touch(bubble, "touchstart", 171, 600);
+    expect.soft(bubble.hasAttribute("data-pressed")).toBe(true);
+    if (cause === "scroll") bubble.parentElement!.dispatchEvent(new Event("scroll"));
+    else if (cause === "blur") window.dispatchEvent(new Event("blur"));
+    else if (cause === "multitouch") {
+      const start = new Event("touchstart", { bubbles: true });
+      Object.defineProperty(start, "touches", { value: [{ identifier: 1 }, { identifier: 2 }] });
+      bubble.dispatchEvent(start);
+    } else touch(bubble, cause, 171, 620);
+    expect(bubble.hasAttribute("data-pressed")).toBe(false);
+    await vi.advanceTimersByTimeAsync(550);
+    expect(document.querySelector(".flare-sheet-scrim--message")).toBeNull();
   });
 
   it.each(["pin", "backdrop"])("keeps the sheet open on release over %s until the next tap", async (over) => {

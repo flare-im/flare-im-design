@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useListScrollOffset } from "../../composables/useListScrollOffset";
+import { useContactIndex } from "./contact-index";
 import { useContactWindow } from "./useContactWindow";
 import { computed, getCurrentInstance, nextTick, ref, useId, watch } from "vue";
 import FlareContactItem from "./FlareContactItem.vue";
@@ -64,9 +65,8 @@ const scroller = ref<HTMLElement | null>(null);
 const scrollOffset = defineModel<number>("scrollOffset");
 const { visible, measure, measureScroll, reveal } = useContactWindow(scroller, groups);
 const rememberOffset = useListScrollOffset(scroller, scrollOffset, () => !props.loading && props.items.length > 0, measureScroll);
-function jump(l: string, behavior: ScrollBehavior = "smooth") {
-  scroller.value?.querySelector<HTMLElement>(`[data-index-letter="${l}"]`)?.scrollIntoView({ behavior, block: "start" });
-}
+const { jump, stop: stopJump } = useContactIndex(scroller);
+watch(groups, stopJump);
 
 // P4-7: every index key is at least the touch-target height and grows with the text. When the keys do not all fit
 // the list's height, evenly spaced letters are drawn and a drag over the index reaches every letter; the folded
@@ -94,6 +94,8 @@ watch(scroller, (list, _, onCleanup) => {
 watch(letters, () => void nextTick(measureIndex));
 let dragPointer: number | null = null;
 let dragLetter = "";
+let pressedLetter = "";
+let startY = 0;
 function letterAt(clientY: number): string | undefined {
   const rect = indexNav.value?.getBoundingClientRect();
   if (!rect || rect.height <= 0) return undefined;
@@ -101,20 +103,30 @@ function letterAt(clientY: number): string | undefined {
   return letters.value[Math.max(0, Math.min(letters.value.length - 1, at))];
 }
 function onIndexPointerDown(event: PointerEvent): void {
+  if (event.button > 0 || dragPointer !== null) return;
+  stopJump();
+  // The nav captures the release. Its proportional map includes folded keys,
+  // while a tap belongs to the actual button under the initial press.
+  pressedLetter = event.target instanceof HTMLButtonElement ? event.target.value : "";
+  startY = event.clientY;
   dragPointer = event.pointerId;
   dragLetter = "";
   (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-  onIndexPointerMove(event);
 }
 function onIndexPointerMove(event: PointerEvent): void {
   if (dragPointer !== event.pointerId) return;
+  if (!dragLetter && event.clientY === startY) return;
   const l = letterAt(event.clientY);
   if (!l || l === dragLetter) return;
   dragLetter = l;
-  jump(l, "auto");
+  jump(l, true);
 }
 function onIndexPointerEnd(event: PointerEvent): void {
-  if (dragPointer === event.pointerId) dragPointer = null;
+  if (dragPointer !== event.pointerId) return;
+  dragPointer = null;
+  if (event.type !== "pointerup") return;
+  const letter = !dragLetter && pressedLetter ? pressedLetter : letterAt(event.clientY);
+  if (letter && letter !== dragLetter) jump(letter, Boolean(dragLetter));
 }
 
 function rowControls(): HTMLElement[] {
@@ -181,7 +193,8 @@ defineExpose({ focusFirst, focusLast, focusContact });
     <slot v-else-if="!items.length && !groupMatches.length" name="empty">
       <FlareEmptyState icon="people" :title="t('contact.empty')" />
     </slot>
-    <div v-else ref="scroller" @scroll.passive="measureScroll(); rememberOffset()" class="flare-contact-list__scroll" @keydown="onKeydown">
+    <div v-else ref="scroller" @scroll.passive="measureScroll(); rememberOffset()" class="flare-contact-list__scroll"
+      @wheel.passive="stopJump" @pointerdown="stopJump" @keydown="stopJump(); onKeydown($event)">
       <div v-for="{ letter: l, rows: people, before, after } in visible" :key="l" role="group" :aria-labelledby="`${groupIdPrefix}-${l === '#' ? 'other' : l}`">
         <div :id="`${groupIdPrefix}-${l === '#' ? 'other' : l}`" class="flare-contact-list__head" :data-index-letter="l">{{ l }}</div>
         <div v-if="before" aria-hidden="true" :style="{ height: before + 'px' }" />
@@ -225,8 +238,9 @@ defineExpose({ focusFirst, focusLast, focusContact });
       @pointermove="onIndexPointerMove"
       @pointerup="onIndexPointerEnd"
       @pointercancel="onIndexPointerEnd"
+      @lostpointercapture="onIndexPointerEnd"
     >
-      <button v-for="l in letters" :key="l" type="button" :class="{ 'is-folded': !shownLetters.has(l) }" :aria-label="t('contact.jumpTo', { letter: l })" @click="jump(l)">{{ l }}</button>
+      <button v-for="l in letters" :key="l" :value="l" type="button" :class="{ 'is-folded': !shownLetters.has(l) }" :aria-label="t('contact.jumpTo', { letter: l })" @click="$event.detail === 0 && jump(l)">{{ l }}</button>
     </nav>
   </div>
 </template>

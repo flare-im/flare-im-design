@@ -93,7 +93,8 @@ describe("bubble palette vectors", () => {
     expect(declarations.background).toBe(variable(tokens.background));
     expect(declarations.color).toBe(variable(tokens.foreground));
     if (tokens.edge) {
-      expect(declarations.border).toBe(`1px solid ${variable(tokens.edge)}`);
+      expect(declarations.border ?? "0").toBe("0");
+      expect(declarations["box-shadow"]).toBe(`inset 0 0 0 1px ${variable(tokens.edge)}`);
     } else {
       expect(declarations.border ?? "0").toBe("0");
     }

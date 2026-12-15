@@ -118,7 +118,7 @@
   border-radius: 7px;
   background: transparent;
   cursor: pointer;
-  transition: background 0.12s ease;
+  transition: background var(--flare-component-motion-fast);
 }
 
 .asset-cell :deep(.frozen-sticker-thumb-root--fill) {

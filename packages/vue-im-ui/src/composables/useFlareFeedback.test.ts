@@ -1,9 +1,32 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { defineComponent, h } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../design-system/provider/FlareUiProvider.vue";
-import { createFlareFeedback, FLARE_TOAST_LIMIT, useFlareConfirm, useFlareToast } from "./useFlareFeedback";
+import { createFlareFeedback, FLARE_TOAST_LIMIT, provideFlareFeedbackScope, useFlareConfirm, useFlareToast } from "./useFlareFeedback";
+
+it("drops a nested question on disposal without cancelling a sibling's request", async () => {
+  const owner = ref("A");
+  const visible = ref(true);
+  const ask = vi.fn();
+  const Child = defineComponent({ setup() {
+    const confirm = useFlareConfirm();
+    return () => h("button", { onClick: () => ask(confirm({ title: "First", description: "Question" })) });
+  } });
+  const Page = defineComponent({ setup() { provideFlareFeedbackScope(owner); return () => h(Child); } });
+  const host = mount(FlareUiProvider, { slots: { default: () => [visible.value ? h(Page) : null, h(Child)] } });
+  await host.findAllComponents(Child)[0].trigger("click");
+  visible.value = false;
+  await nextTick();
+  expect(await ask.mock.calls[0][0]).toBe(false);
+  visible.value = true;
+  await nextTick();
+  await host.findAllComponents(Child)[1].trigger("click");
+  owner.value = "B";
+  await nextTick();
+  expect(host.findComponent({ name: "FlareDangerConfirm" }).exists()).toBe(true);
+  host.unmount();
+});
 
 it("ignores disabled confirmation and late completion after the owner leaves", async () => {
   const feedback = createFlareFeedback();

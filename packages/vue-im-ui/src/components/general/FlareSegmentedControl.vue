@@ -2,6 +2,9 @@
 // Compact equal-width segmented selector (分段选择器) — mutually-exclusive options.
 // Distinct from FlareFilterTabs (scrollable pills w/ badges); this is a bordered
 // iOS-style segmented control for a small in-page filter.
+import { inject, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { animateFlare, stopMotion } from "../../composables/motion";
+import { flareSearchFilters } from "../../shared/search-filters";
 const props = defineProps<{
   options: string[];
   /** Colour of the selected segment's label (a CSS colour); the brand text colour when omitted. */
@@ -9,6 +12,31 @@ const props = defineProps<{
 }>();
 const active = defineModel<number>({ default: 0 });
 const emit = defineEmits<{ (e: "change", index: number): void }>();
+
+const root = ref<HTMLElement>();
+const filters = inject(flareSearchFilters, null);
+const sliding = !!filters;
+function center(fill: HTMLElement) {
+  const rect = fill.getBoundingClientRect();
+  return rect.left + rect.width / 2;
+}
+if (filters) {
+  const selected = () => root.value?.querySelector<HTMLElement>(".flare-segmented__seg.is-active > .flare-segmented__fill");
+  onBeforeUnmount(() => { const fill = selected(); if (fill) stopMotion(fill); });
+  watch(active, async (index, _, invalidate) => {
+    const previous = selected();
+    if (!previous || !filters.value?.contains(previous)) return;
+    const from = center(previous);
+    stopMotion(previous);
+    let valid = true;
+    invalidate(() => { valid = false; });
+    await nextTick();
+    const fill = selected();
+    if (!valid || !fill || active.value !== index) return;
+    const delta = from - center(fill);
+    if (delta) animateFlare(fill, { translate: delta + "px" }, "normal");
+  });
+}
 
 function select(i: number): void {
   active.value = i;
@@ -30,7 +58,7 @@ function navigate(event: KeyboardEvent, index: number): void {
 </script>
 
 <template>
-  <div class="flare-segmented" role="tablist" :style="accent ? { '--flare-segmented-accent': accent } : undefined">
+  <div ref="root" class="flare-segmented" :class="{ 'has-fill': sliding }" role="tablist" :style="accent ? { '--flare-segmented-accent': accent } : undefined">
     <button
       v-for="(label, i) in options"
       :key="i"
@@ -43,7 +71,7 @@ function navigate(event: KeyboardEvent, index: number): void {
       :tabindex="active === i || active < 0 && i === 0 ? 0 : -1"
       @click="select(i)"
       @keydown="navigate($event, i)"
-    >{{ label }}</button>
+    ><span v-if="sliding" class="flare-segmented__fill" aria-hidden="true" />{{ label }}</button>
   </div>
 </template>
 
@@ -76,6 +104,11 @@ function navigate(event: KeyboardEvent, index: number): void {
   line-height: var(--flare-size-line-height-snug);
   transition: background var(--flare-transition-fast), color var(--flare-transition-fast);
 }
+.flare-segmented.has-fill { isolation: isolate; }
+.has-fill .flare-segmented__seg { position: relative; transition-property: color; }
+.flare-segmented__fill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.has-fill .flare-segmented__seg.is-active { background: transparent; box-shadow: none; }
+.flare-segmented__seg.is-active > .flare-segmented__fill { background: var(--flare-color-bg-primary); box-shadow: var(--flare-shadow-sm); }
 .flare-segmented__seg:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
 /* §4.7: a touch segment is the 48 touch target. */
 @media (pointer: coarse) {

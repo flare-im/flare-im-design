@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, ref, shallowRef } from "vue";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import { flareMePage, type FlareMeServices } from "../../utils/meMenu";
 import FlareServiceCenter from "./FlareServiceCenter.vue";
@@ -204,5 +204,88 @@ describe("service management", () => {
     await nextTick();
     expect(document.activeElement).toBe(button("上移日程").element);
     expect(events).toEqual(["movePinUp:2", "movePinUp:2", "movePinDown:1"]);
+  });
+});
+
+describe("service motion", () => {
+  const played: { el: HTMLElement; from: Keyframe; duration: number; cancel: ReturnType<typeof vi.fn> }[] = [];
+  const media = Object.assign(new EventTarget(), { matches: false });
+  const style = document.createElement("style");
+  style.textContent = ".flare-settings,.flare-service-management__row,.flare-service-management button { --flare-transition-fast: 126ms ease; }";
+  let tall: string;
+  beforeEach(() => {
+    media.matches = false;
+    tall = "";
+    played.length = 0;
+    document.head.append(style);
+    vi.stubGlobal("matchMedia", () => media);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const rows = Array.from(document.querySelectorAll(".flare-service-management__row"));
+      return { top: rows.indexOf(this) * 52, height: this.getAttribute("aria-label") === tall ? 76 : 52 } as DOMRect;
+    });
+    Object.defineProperty(HTMLElement.prototype, "animate", { configurable: true, value(this: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) {
+      const cancel = vi.fn();
+      played.push({ el: this, from: frames[0], duration: Number(options.duration), cancel });
+      return Object.assign(new EventTarget(), { cancel });
+    } });
+  });
+  afterEach(() => {
+    style.remove();
+    Reflect.deleteProperty(HTMLElement.prototype, "animate");
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("fades the chosen directory once, never on search, reselect or refresh", async () => {
+    const { services } = center(project(["0"]));
+    const category = host.findAll('[role="tab"]')[1];
+    await category.trigger("click");
+    expect(played.map(a => a.duration)).toEqual([126]);
+    expect(played[0].el.matches(".flare-settings")).toBe(true);
+    await category.trigger("click");
+    await host.get("input").setValue("日");
+    await host.get("input").setValue("");
+    services.value = project(["0"]);
+    await nextTick();
+    expect(played).toHaveLength(1);
+  });
+
+  it("moves only an equal adjacent confirmed pair, stopping both on live reduction", async () => {
+    const { services, events } = management();
+    await button("上移投票").trigger("click");
+    expect(played).toHaveLength(0);
+    services.value = project(["3", "2", "1", "0"], ["5"]);
+    await nextTick();
+    expect(played.map(a => a.from.translate).sort()).toEqual(["0 -52px", "0 52px"]);
+    expect(played.map(a => a.duration)).toEqual([126, 126]);
+    expect(document.activeElement).toBe(button("上移投票").element);
+    media.matches = true;
+    media.dispatchEvent(new Event("change"));
+    expect(played.every(a => a.cancel.mock.calls.length === 1)).toBe(true);
+    await button("上移投票").trigger("click");
+    services.value = project(["2", "3", "1", "0"], ["5"]);
+    await nextTick();
+    media.matches = false;
+    media.dispatchEvent(new Event("change"));
+    expect(played).toHaveLength(2);
+    expect(events).toEqual(["movePinUp:2", "movePinUp:2"]);
+  });
+
+  it("moves focus to the projected star alone and suppresses unequal and bulk swaps", async () => {
+    const { services } = management();
+    tall = "投票";
+    await button("上移投票").trigger("click");
+    services.value = project(["3", "2", "1", "0"], ["5"]);
+    await nextTick();
+    await button("上移投票").trigger("click");
+    services.value = project(["2", "3", "0", "1"], ["5"]);
+    await nextTick();
+    expect(played).toHaveLength(0);
+    await button("取消固定投票").trigger("click");
+    services.value = project(["3", "0", "1"], ["5"]);
+    await nextTick();
+    expect(played.map(a => a.el)).toEqual([button("固定投票").element]);
+    expect(document.activeElement).toBe(button("固定投票").element);
+    expect(played[0].from).toEqual({ opacity: "var(--flare-opacity-peer)" });
   });
 });

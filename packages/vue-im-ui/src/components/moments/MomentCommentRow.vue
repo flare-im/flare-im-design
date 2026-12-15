@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { useStripMotion } from "../../composables/strip-motion";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import type { FlareMomentComment } from "../../shared/contracts";
 const props = defineProps<{ comment: FlareMomentComment; appearance: "inline" | "detail"; maxLines: number; selectable: boolean; authorSelectable: boolean; focused?: boolean }>();
@@ -10,6 +11,7 @@ const content = ref<HTMLElement>();
 const body = ref<HTMLElement>();
 const root = ref<HTMLElement>();
 const expanded = ref(false);
+const disclosure = useStripMotion(computed(() => expanded.value ? "open" : ""), () => props.focused ? undefined : props.comment.text);
 const measured = ref(false);
 const limit = computed(() => Math.max(0, Math.floor(props.maxLines)));
 const overflows = computed(() => limit.value > 0 && (measured.value || props.comment.text.split("\n").length > limit.value));
@@ -55,7 +57,7 @@ function onRowClick(event: MouseEvent) {
 <template>
  <li ref="root" class="flare-comment" :class="{ 'flare-comment--detail': appearance === 'detail', 'is-targeted': focused }" :data-comment-id="comment.id" :aria-current="focused ? 'true' : undefined" :tabindex="focused ? -1 : undefined">
   <span v-if="focused" class="flare-comment__located">{{ t('moment.locatedComment') }}</span>
-  <component :is="selectable ? 'button' : 'div'" :type="selectable ? 'button' : undefined" class="flare-comment__row" :class="{ 'is-interactive': selectable }" :aria-label="selectable ? t('moment.replyToComment', { name: comment.author.name, text: comment.text }) : undefined" @click="onRowClick">
+  <component ref="disclosure" :is="selectable ? 'button' : 'div'" :type="selectable ? 'button' : undefined" class="flare-comment__row" :class="{ 'is-interactive': selectable }" :aria-label="selectable ? t('moment.replyToComment', { name: comment.author.name, text: comment.text }) : undefined" @click="onRowClick">
    <span ref="content" :id="appearance === 'inline' ? contentId : undefined" class="flare-comment__content" :class="{ 'is-clamped': appearance === 'inline' && clamp }" :style="appearance === 'inline' ? clamp : undefined">
     <span class="flare-comment__relation">
      <span class="flare-comment__name flare-comment__name--author" :class="{ 'is-interactive': selectable && authorSelectable }">{{ comment.author.name }}</span>
@@ -74,7 +76,7 @@ function onRowClick(event: MouseEvent) {
 .flare-comment.is-targeted:focus { outline: none; }
 .flare-comment.is-targeted:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
 .flare-comment__located { display: block; color: var(--flare-color-primary-text); font-size: var(--flare-size-font-size-sm); line-height: 1.5; }
-.flare-comment__row { display: block; width: 100%; padding: var(--flare-size-spacing-3xs) 0; border: 0; background: none; font: inherit; font-size: var(--flare-size-font-size-md); line-height: 1.5; text-align: start; color: var(--flare-color-text-primary); overflow-wrap: anywhere; }
+.flare-comment__row { display: block; box-sizing: border-box; overflow: clip; width: 100%; padding: var(--flare-size-spacing-3xs) 0; border: 0; background: none; font: inherit; font-size: var(--flare-size-font-size-md); line-height: 1.5; text-align: start; color: var(--flare-color-text-primary); overflow-wrap: anywhere; }
 .flare-comment__content { display: block; }
 .flare-comment__content.is-clamped, .flare-comment--detail .flare-comment__text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 .flare-comment__row.is-interactive { cursor: pointer; }

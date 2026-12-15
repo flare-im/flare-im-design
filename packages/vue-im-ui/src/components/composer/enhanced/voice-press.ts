@@ -1,5 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, type ComputedRef } from "vue";
 
+export const voiceHintMs = 1800;
+
 interface Contact {
   id: number;
   x: number;
@@ -30,7 +32,7 @@ export function useVoicePress(mobile: ComputedRef<boolean>, actions: {
   function showHint(message = actions.tip(mobile.value)) {
     hideHint();
     hint.value = message;
-    expiry = setTimeout(hideHint, 1800);
+    expiry = setTimeout(hideHint, voiceHintMs);
   }
   function reset() {
     clearTimeout(contact?.timer);

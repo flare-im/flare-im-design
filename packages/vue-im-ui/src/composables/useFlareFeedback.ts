@@ -1,7 +1,8 @@
-import { inject, provide, shallowRef, type InjectionKey, type Ref } from "vue";
+import { inject, provide, shallowRef, watch, type InjectionKey, type Ref } from "vue";
 import type { FlareTone } from "../shared/contracts/tone";
 import type { FlareConfirmInput, FlareConfirmReason } from "../shared/contracts/scenes";
 import { flareErrorText } from "../shared/errors";
+import { vFlareMotion } from "./motion";
 
 /** A destructive or irreversible step the user must confirm. */
 export interface FlareConfirmOptions {
@@ -179,6 +180,27 @@ export function createFlareFeedback(): FlareFeedback {
 }
 
 const FEEDBACK_KEY: InjectionKey<FlareFeedback> = Symbol("flare-feedback");
+const RESULT_SCOPE = Symbol("flare-feedback-scope");
+
+export function useFlareResultMotion(): typeof vFlareMotion {
+  return inject(RESULT_SCOPE, false) ? vFlareMotion : {};
+}
+
+/** Scope a page's questions to its owner. Sibling pages keep using the same presenter. */
+export function provideFlareFeedbackScope(owner: Readonly<Ref<unknown>>) {
+  const feedback = injectFeedback("provideFlareFeedbackScope");
+  let signal: AbortSignal;
+  watch(owner, (_, __, cleanup) => {
+    const lifetime = new AbortController();
+    signal = lifetime.signal;
+    cleanup(() => lifetime.abort());
+  }, { immediate: true, flush: "sync" });
+  provide(RESULT_SCOPE, true);
+  provide(FEEDBACK_KEY, {
+    ...feedback,
+    confirm: options => feedback.confirm({ signal, ...options }),
+  });
+}
 
 /** Installed by FlareUiProvider, which renders the dialog and the toast stack. */
 export function provideFlareFeedback(): FlareFeedback {

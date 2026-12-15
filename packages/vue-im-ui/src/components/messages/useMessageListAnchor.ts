@@ -1,5 +1,6 @@
 // Keep the visible row at the same offset while older history loads and layout settles.
 import { nextTick } from "vue";
+import { resolveMessageId, type MessageLike } from "../../shared/contracts/messageRow";
 import { restorePrependScrollTop, type ScrollAnchorSnapshot } from "../../utils/scrollAnchor";
 
 interface AnchorEffects {
@@ -21,11 +22,61 @@ export function useMessageListAnchor(effects: AnchorEffects) {
   let anchorGeneration = 0;
   let pendingPrependAnchor: ReadingAnchor | null = null;
   let preservingPrependAnchor = false;
+  let correctedTop: number | undefined;
 
   function cancelAnchorRestore(): void {
     anchorGeneration += 1;
+    correctedTop = undefined;
     pendingPrependAnchor = null;
     preservingPrependAnchor = false;
+  }
+
+  // In-place reflows get one correction after Vue patches. Unlike a history prepend, they
+  // must not start paging or change the reader's follow mode.
+  function beforeReflow(previous: readonly MessageLike[], next: readonly MessageLike[]) {
+    const root = getScrollContainer();
+    if (!root || !next.length || pendingPrependAnchor || preservingPrependAnchor) return;
+    if (!previous.some((row, i) => {
+      const after = next[i];
+      return !after || resolveMessageId(row) !== resolveMessageId(after) ||
+        row.reactions?.length !== after.reactions?.length || row.isRecalled !== after.isRecalled ||
+        row.lifecycle?.mutation !== after.lifecycle?.mutation || row.lifecycle?.ephemeral !== after.lifecycle?.ephemeral;
+    })) return;
+    const top = root.getBoundingClientRect().top;
+    const rows = root.querySelectorAll<HTMLElement>(".message-list-content > .message-row[data-message-id]");
+    // Rows are in timeline order. Locate the first visible one without measuring all history.
+    let low = 0, high = rows.length;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (rows[mid].getBoundingClientRect().bottom <= top) low = mid + 1;
+      else high = mid;
+    }
+    if (low === rows.length) return;
+    const kept = new Set(next.map(resolveMessageId));
+    let index = low;
+    while (index < rows.length && !kept.has(rows[index].dataset.messageId!)) index++;
+    if (index === rows.length) {
+      index = low - 1;
+      while (index >= 0 && !kept.has(rows[index].dataset.messageId!)) index--;
+    }
+    const row = rows[index];
+    if (!row) return;
+    const offset = row.getBoundingClientRect().top - top;
+    const before = root.scrollTop;
+    const generation = anchorGeneration;
+    return () => {
+      if (generation !== anchorGeneration || !root.contains(row)) return;
+      // Native scroll anchoring may already have kept the row in place.
+      const shift = row.getBoundingClientRect().top - root.getBoundingClientRect().top - offset;
+      if (shift) root.scrollTop += shift;
+      if (root.scrollTop !== before) correctedTop = root.scrollTop;
+    };
+  }
+
+  function consumeCorrection(top: number) {
+    const corrected = top === correctedTop;
+    correctedTop = undefined;
+    return corrected;
   }
 
   function readingPosition() {
@@ -110,6 +161,8 @@ export function useMessageListAnchor(effects: AnchorEffects) {
     get pending() { return Boolean(pendingPrependAnchor); },
     get restoring() { return preservingPrependAnchor; },
     readingPosition,
+    beforeReflow,
+    consumeCorrection,
     capture: capturePrependAnchor,
     restore: preservePrependAnchor,
     cancel: cancelAnchorRestore,

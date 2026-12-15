@@ -450,3 +450,70 @@ it("stops preview playback when the window loses focus", async () => {
   window.dispatchEvent(new Event("blur"));
   expect(pause).toHaveBeenCalledOnce();
 });
+
+it.each(["mobile", "desktop"])("animates the %s cue only once and stops on cancel or live reduce", async formFactor => {
+  const media = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", () => media);
+  const frames: { className: string; keys: Keyframe[]; duration: number; cancel: ReturnType<typeof vi.fn> }[] = [];
+  const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "animate");
+  const read = CSSStyleDeclaration.prototype.getPropertyValue;
+  vi.spyOn(CSSStyleDeclaration.prototype, "getPropertyValue").mockImplementation(function(this: CSSStyleDeclaration, key) {
+    if (key === "--flare-transition-fast") return "150ms ease";
+    if (key === "--flare-transition-normal") return "200ms ease";
+    return read.call(this, key);
+  });
+  Object.defineProperty(HTMLElement.prototype, "animate", { configurable: true, value(this: HTMLElement, keys: Keyframe[], { duration }: { duration: number }) {
+    const animation = Object.assign(new EventTarget(), { cancel: vi.fn() });
+    if (this.closest(".voice-cue, .composer-voice-inline")) frames.push({ className: this.className, keys, duration, cancel: animation.cancel });
+    return animation;
+  } });
+  try {
+    const { pointer, hold, wrapper, send } = setup({ formFactor });
+    await pointer("pointerdown");
+    await pointer("pointerup");
+    expect(frames[0]?.duration).toBe(1800);
+    expect(frames[0].keys.map(frame => frame.opacity)).toEqual([0, 1, 1, 0]);
+    expect(frames[0].keys[0].translate).toContain("voice-tip-offset");
+    await hold();
+    expect(frames[0].cancel).toHaveBeenCalledOnce();
+    const cue = frames.find(frame => frame.keys[0].scale);
+    expect(cue?.keys[0]).toMatchObject({ scale: "var(--flare-size-component-voice-scale)", opacity: "var(--flare-opacity-voice)" });
+    expect(cue?.duration).toBe(150);
+    const note = frames.find(frame => frame.className === "voice-instruction");
+    if (formFactor === "mobile") expect(note?.duration).toBe(200);
+    else expect(note).toBeUndefined();
+    const count = frames.length;
+    await pointer("pointermove", 80);
+    expect(wrapper.text()).toContain("松开取消");
+    expect(cue?.cancel).toHaveBeenCalledOnce();
+    await pointer("pointermove");
+    expect(wrapper.text()).toContain("松开发送");
+    expect(frames).toHaveLength(count);
+    await pointer("pointermove", 80);
+    await pointer("pointerup", 80);
+    await flushPromises();
+    expect(send).not.toHaveBeenCalled();
+    const hint = frames.at(-1)!;
+    expect(hint.duration).toBe(1800);
+    media.matches = true;
+    media.dispatchEvent(new Event("change"));
+    expect(hint.cancel).toHaveBeenCalledOnce();
+    await pointer("pointerdown");
+    await pointer("pointerup");
+    expect(wrapper.find(".voice-cue.is-hint").exists()).toBe(true);
+    media.matches = false;
+    media.dispatchEvent(new Event("change"));
+    expect(frames.at(-1)).toBe(hint);
+    await hold();
+    await vi.advanceTimersByTimeAsync(600);
+    await pointer("lostpointercapture");
+    await flushPromises();
+    expect(frames.at(-1)?.className).toContain("composer-voice-inline");
+    expect(frames.at(-1)?.duration).toBe(150);
+    expect(wrapper.find(".voice-seek").exists()).toBe(true);
+    expect(send).not.toHaveBeenCalled();
+  } finally {
+    if (original) Object.defineProperty(HTMLElement.prototype, "animate", original);
+    else Reflect.deleteProperty(HTMLElement.prototype, "animate");
+  }
+});

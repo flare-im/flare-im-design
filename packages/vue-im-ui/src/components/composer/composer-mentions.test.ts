@@ -105,9 +105,15 @@ describe("composer member picker", () => {
     if (reason === "permission") props.capabilities.mentions = false;
     await nextTick();
     expect(props.modelValue).toBe("@");
+    if (reason === "more") {
+      expect(composer.find(".composer-more-surface").exists()).toBe(true);
+      expect(back).toHaveLength(1);
+      expect(back[0]()).toBe(true);
+      await nextTick();
+      expect(composer.find(".composer-more-surface").exists()).toBe(false);
+    }
     expect(back).toHaveLength(0);
     expect(composer.find(".flare-mention").exists()).toBe(false);
-    if (reason === "more") expect(composer.find(".composer-more-surface").exists()).toBe(true);
   });
 
   it("replaces the typed @ after an inline emoji without losing the rich editor's caret to search", async () => {
@@ -142,4 +148,19 @@ describe("composer member picker", () => {
     expect(document.activeElement).toBe(search.element);
     expect(back).toHaveLength(0);
   });
+});
+
+it("uses one mobile back claim through emoji and plus and leaves the current draft", async () => {
+  const { composer, props, back } = setup();
+  props.modelValue = "keep";
+  await composer.get(".composer-toolbar__emoji").trigger("click");
+  expect(back).toHaveLength(1);
+  props.activePanel = "more";
+  await nextTick();
+  expect(back).toHaveLength(1);
+  expect(back[0]()).toBe(true);
+  await nextTick();
+  expect(props.activePanel).toBeNull();
+  expect(props.modelValue).toBe("keep");
+  expect(back).toHaveLength(0);
 });

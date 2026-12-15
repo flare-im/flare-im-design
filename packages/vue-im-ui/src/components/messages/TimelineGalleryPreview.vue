@@ -7,7 +7,7 @@ import { useResolvedMediaUrl } from "../../composables/useMediaResolver";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import { downloadUrlWithFileName } from "../../utils/browserDownload";
 import { imageInfoIsMotion } from "../../utils/motionImage";
-import { flareImageGalleryItems, flareImageGalleryAlt, flareImageGalleryRequest, type FlareImageGalleryItem } from "../../utils/imageGallery";
+import { flareImageGalleryAlt, flareImageGalleryRequest, type FlareImageGalleryItem } from "../../utils/imageGallery";
 import { imageGroupItemFileName, imageGroupItemThumbnailRequest, imageThumbnailRequest } from "../../utils/imageRequests";
 import { formatMessageTime, timelineDateLabel } from "../../shared/timeline-label";
 import ImagePreviewModal from "../message-preview/ImagePreviewModal.vue";
@@ -28,13 +28,6 @@ const original = computed(() => current.value && flareImageGalleryRequest(curren
 const retrying = ref(false);
 watch(current, () => { retrying.value = false; });
 watch(() => props.currentUserId, () => props.gallery.close());
-const stillCurrent = computed(() => {
-  if (!current.value) return true;
-  const items = message.value ? flareImageGalleryItems([message.value]) : [];
-  const now = items.find(value => value.index === current.value?.index);
-  return !!now && JSON.stringify(flareImageGalleryRequest(now)) === JSON.stringify(original.value);
-});
-watch(stillCurrent, valid => { if (!valid) props.gallery.close(); });
 const request = computed(() => {
   if (retrying.value && original.value) return { ...original.value, skipLocalPreview: true };
   return !entry.value?.fullUrl ? original.value : null;

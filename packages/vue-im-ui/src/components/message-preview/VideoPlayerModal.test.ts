@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 //
 // 视频播放器的下载键：与图片预览一致，只在宿主接了 download 时出现；下载中显示百分比。
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { defineComponent, h, type Component } from "vue";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
@@ -38,6 +38,7 @@ it("offers a localized retry after playback fails and reloads even an unchanged 
   let retries = 0;
   mountPlayer({ onLoadError: (url: string) => errors.push(url), onRetry: () => { retries++; } });
   const video = document.querySelector("video")!;
+  const source = video.src;
   video.dispatchEvent(new Event("error"));
   await flushPromises();
   expect(errors).toEqual(["https://example.test/clip.mp4"]);
@@ -48,8 +49,38 @@ it("offers a localized retry after playback fails and reloads even an unchanged 
   expect(retries).toBe(1);
   expect(document.querySelector('[role="alert"]')).toBeNull();
   expect(document.querySelector("video")).not.toBe(video);
-  expect(document.querySelector("video")?.src).toBe(video.src);
+  expect(video.hasAttribute("src")).toBe(false);
+  expect(document.querySelector("video")?.src).toBe(source);
   expect(document.querySelector("video")?.autoplay).toBe(true);
+});
+
+it("pauses on backgrounding without automatically resuming playback", async () => {
+  mountPlayer({});
+  await flushPromises();
+  const video = document.querySelector("video")!;
+  const pause = vi.spyOn(video, "pause");
+  const play = vi.spyOn(video, "play");
+  const hidden = vi.spyOn(document, "hidden", "get");
+  hidden.mockReturnValue(true);
+  document.dispatchEvent(new Event("visibilitychange"));
+  hidden.mockReturnValue(false);
+  document.dispatchEvent(new Event("visibilitychange"));
+  hidden.mockRestore();
+  expect(pause).toHaveBeenCalledOnce();
+  expect(play).not.toHaveBeenCalled();
+});
+
+it("pauses and detaches the decoder exactly once when the row goes away", () => {
+  mountPlayer({ poster: "blob:still" });
+  const video = document.querySelector("video")!;
+  const pause = vi.spyOn(video, "pause");
+  const release = vi.spyOn(video, "load");
+  host!.unmount();
+  host = undefined;
+  expect(pause).toHaveBeenCalledOnce();
+  expect(release).toHaveBeenCalledOnce();
+  expect(video.hasAttribute("poster")).toBe(false);
+  expect(video.hasAttribute("src")).toBe(false);
 });
 
 it("names the dialog after the displayed video and localizes missing media", () => {

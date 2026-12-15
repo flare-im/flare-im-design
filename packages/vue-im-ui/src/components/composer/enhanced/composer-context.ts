@@ -31,15 +31,16 @@ export function useComposerContext(props: {
   const hasUploading = computed(() => props.uploadItems.some((item) => (item.state ?? "uploading") === "uploading"));
   const replyPreviewWarn = computed(() => /fail|error|invalid|expired|warn/i.test(props.replyPreview));
   const replyTitle = computed(() => t("composer.replyTo", { name: props.replySender.trim() || t("composer.replyFallback") }));
-  const sendTitle = computed(() => props.editing ? t("composer.saveEdit") : t("common.send"));
+  const sendTitle = computed(() => props.sending ? t("message.sending") : props.editing ? t("composer.saveEdit") : t("common.send"));
 
   // An updated summary of the same message must not pull focus from another control.
   const replyKey = computed(() => showReply.value ? props.replyId || `${props.replySender}\u0000${props.replyPreview}` : "");
   const editKey = computed(() => props.editing ? `edit\u0000${props.editId || props.editPreview}` : "");
+  const stripKey = computed(() => editKey.value || replyKey.value);
   watch([replyKey, editKey], ([reply, edit], [oldReply, oldEdit]) => {
     if (editingBlocked.value || voicePanelOpen.value) return;
     if ((reply && reply !== oldReply) || (edit && edit !== oldEdit)) focusEditor();
   });
   return { editingBlocked, submissionBlocked, disabledReason, status, showReply, showContext, hasUploading,
-    replyPreviewWarn, replyTitle, sendTitle };
+    replyPreviewWarn, replyTitle, sendTitle, stripKey };
 }

@@ -8,6 +8,51 @@ import ImagePreviewModal from "./ImagePreviewModal.vue";
 afterEach(() => setFlareRuntimeLocale('zh-CN'));
 
 describe("image preview opened from a thumbnail", () => {
+  it("locks the first axis while following a drag and cannot dismiss after a pinch", async () => {
+    const wrapper = mount(ImagePreviewModal, { props: {
+      show: true, imageSrc: "blob:one", galleryIndex: 0, galleryCount: 2,
+    } });
+    try {
+      await flushPromises();
+      const viewport = document.querySelector<HTMLElement>(".image-preview-modal__viewport")!;
+      const transform = viewport.querySelector<HTMLElement>(".image-preview-modal__transform")!;
+      const finger = (type: string, x: number, y: number, pointerId = 3) =>
+        viewport.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerId }));
+      finger("pointerdown", 200, 60);
+      finger("pointermove", 100, 66);
+      await flushPromises();
+      expect.soft(transform.style.translate).toBe("-100px 0px");
+      finger("pointerup", 100, 320);
+      expect.soft(wrapper.emitted("next")).toHaveLength(1);
+      finger("pointerdown", 100, 30);
+      finger("pointermove", 110, 150);
+      finger("pointerdown", 150, 200, 4);
+      finger("pointerdown", 130, 220, 5);
+      finger("pointerup", 130, 410, 5);
+      finger("pointerup", 110, 250);
+      finger("pointerup", 100, 340, 4);
+      await flushPromises();
+      expect(transform.style.translate).toBe("");
+      expect(wrapper.emitted("update:show")).toBeUndefined();
+    } finally { wrapper.unmount(); }
+  });
+
+  it("does not reuse an image node or a pending retry from a replaced source", async () => {
+    const wrapper = mount(ImagePreviewModal, { props: { show: true, imageSrc: "blob:one" } });
+    try {
+      await flushPromises();
+      const previous = document.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      previous.dispatchEvent(new Event("error"));
+      await flushPromises();
+      document.querySelector<HTMLButtonElement>(".image-preview-modal__retry")!.click();
+      await wrapper.setProps({ imageSrc: "blob:two" });
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      const next = document.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      expect(next).not.toBe(previous);
+      expect(next.getAttribute("src")).toBe("blob:two");
+    } finally { wrapper.unmount(); }
+  });
+
   it("re-centers double-click zoom and pinch, refits quarter turns and resets on the next picture", async () => {
     const wrapper = mount(ImagePreviewModal, { attachTo: document.body, props: {
       show: true, imageSrc: "blob:one", galleryIndex: 0, galleryCount: 2, fileName: "local.png", zoomMax: 1.75,

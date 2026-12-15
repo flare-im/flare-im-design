@@ -234,8 +234,15 @@
   content: "";
 }
 
-.msg-ctx-sheet__list-row:active:not(:disabled) {
-  background: var(--flare-color-bg-tertiary);
+@media (prefers-reduced-motion: no-preference) {
+  .msg-ctx-sheet button {
+    transition: background-color var(--flare-component-motion-fast);
+  }
+}
+
+.msg-ctx-sheet button:active:not(:disabled) {
+  background-color: var(--flare-color-bg-tertiary);
+  transition: none;
 }
 
 .msg-ctx-sheet__list-row:disabled {

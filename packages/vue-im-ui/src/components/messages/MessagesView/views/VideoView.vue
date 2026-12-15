@@ -71,6 +71,7 @@ const videoRequest = computed(() =>
 );
 const resolvedVideo = useResolvedMediaUrl(videoRequest);
 const videoUrl = computed(() => resolvedVideo.url.value);
+watch(() => JSON.stringify(videoRequest.value), () => { previewOpen.value = false; });
 const coverRequest = computed(() => {
   const url = readString(cover.value, "url", "localPreviewUrl", "downloadUrl") ||
     readString(payload.value, "coverUrl", "thumbnailUrl");
@@ -101,7 +102,7 @@ const durationLabel = computed(() => {
   return `${String(Math.floor(whole / 60)).padStart(2, "0")}:${String(whole % 60).padStart(2, "0")}`;
 });
 
-function capturePosterFromVideo(src: string): Promise<string> {
+function capturePosterFromVideo(src: string, signal: AbortSignal): Promise<string> {
   if (typeof document === "undefined") return Promise.resolve("");
   return new Promise((resolve, reject) => {
     const video = document.createElement("video");
@@ -128,6 +129,7 @@ function capturePosterFromVideo(src: string): Promise<string> {
       reject(error);
     };
     const draw = () => {
+      if (settled) return;
       try {
         const width = video.videoWidth;
         const height = video.videoHeight;
@@ -169,36 +171,35 @@ function capturePosterFromVideo(src: string): Promise<string> {
         fail(error);
       }
     }, { once: true });
+    signal.addEventListener("abort", () => finish(""), { once: true });
     video.src = src;
     video.load();
   });
 }
 
 watch(
-  [videoUrl, posterUrl],
-  ([nextVideoUrl, nextPosterUrl], _previous, onCleanup) => {
-    let canceled = false;
-    onCleanup(() => {
-      canceled = true;
-    });
-    generatedPosterUrl.value = "";
-    if (!nextVideoUrl || nextPosterUrl) {
+  [videoUrl, posterUrl, previewOpen],
+  ([nextVideoUrl, nextPosterUrl, open], previous, onCleanup) => {
+    if (nextVideoUrl !== previous[0] || nextPosterUrl) generatedPosterUrl.value = "";
+    if (!nextVideoUrl || nextPosterUrl || open || generatedPosterUrl.value) {
       generatingPoster.value = false;
       return;
     }
+    const decoder = new AbortController();
+    onCleanup(() => decoder.abort());
     generatingPoster.value = true;
-    void capturePosterFromVideo(nextVideoUrl)
+    void capturePosterFromVideo(nextVideoUrl, decoder.signal)
       .then((poster) => {
-        if (canceled) return;
+        if (decoder.signal.aborted) return;
         generatedPosterUrl.value = poster;
       })
       .catch((error: unknown) => {
-        if (!canceled && error instanceof DOMException && error.name === "NotReadableError") {
+        if (!decoder.signal.aborted && error instanceof DOMException && error.name === "NotReadableError") {
           resolvedVideo.fallbackFromLocal(nextVideoUrl);
         }
       })
       .finally(() => {
-        if (!canceled) generatingPoster.value = false;
+        if (!decoder.signal.aborted) generatingPoster.value = false;
       });
   },
   { immediate: true },

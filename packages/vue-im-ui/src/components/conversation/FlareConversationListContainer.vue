@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref, watch } from "vue";
+import { computed, getCurrentInstance, provide, ref, watch } from "vue";
+import { flareSearchFilters } from "../../shared/search-filters";
 import { vFlareMotion } from "../../composables/motion";
 import { flareViewPresentation, type FlareViewState } from "../../shared/contracts/application";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
@@ -9,6 +10,7 @@ import FlareStatusBanner from "../general/FlareStatusBanner.vue";
 
 const props = withDefaults(defineProps<{
   state?: FlareViewState<readonly unknown[]>;
+  filterKey?: string;
   loadingMore?: boolean;
   label?: string;
   retryLabel?: string;
@@ -50,6 +52,13 @@ watch(() => props.state.status, (status) => {
 
 // ── refresh: pull on touch ─────────────────────────────────────────────────────────────────────────────────
 /** Read at render time, so a host that binds `refresh` later gets the gesture. */
+const filters = ref<HTMLElement>();
+const search = ref<HTMLElement>();
+if (props.filterKey !== undefined) provide(flareSearchFilters, filters);
+function keepQueryFocus(event: MouseEvent) {
+  if (props.filterKey !== undefined && event.button === 0 && search.value?.contains(document.activeElement)) event.preventDefault();
+}
+
 function canRefresh(): boolean {
   return Boolean(instance?.vnode.props?.onRefresh) && presentation.value !== "state";
 }
@@ -97,13 +106,13 @@ function onTouchEnd(event: TouchEvent): void {
 <template>
   <section class="flare-list-container" :data-appearance="appearance" :data-surface="surface" :aria-label="label || undefined">
     <div v-if="$slots.header" class="flare-list-container__header"><slot name="header" /></div>
-    <div v-if="$slots.search" class="flare-list-container__search"><slot name="search" /></div>
-    <div v-if="$slots.filters" class="flare-list-container__filters"><slot name="filters" /></div>
+    <div v-if="$slots.search" ref="search" class="flare-list-container__search"><slot name="search" /></div>
+    <div v-if="$slots.filters" ref="filters" class="flare-list-container__filters" @mousedown="keepQueryFocus"><slot name="filters" /></div>
     <div v-if="$slots.status" class="flare-list-container__status"><slot name="status" /></div>
     <div v-if="$slots.pinned && state.status === 'ready'" class="flare-list-container__pinned"><slot name="pinned" /></div>
     <div
       ref="body"
-      v-flare-motion="{ key: awaitingFirstRows, kind: 'peer' }"
+      v-flare-motion="{ key: awaitingFirstRows || filterKey || false, kind: 'peer' }"
       class="flare-list-container__body"
       :aria-busy="state.status === 'loading' || refreshing || undefined"
       @touchstart.passive="onTouchStart"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { flareKeyboardInset } from "../../shared/keyboard-inset";
+import { provide, computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import {
   resolveApplicationResponsiveMode,
   resolveNavigationVisit,
@@ -67,6 +68,7 @@ const root = ref<HTMLElement | null>(null);
 const width = ref<number>();
 let observer: ResizeObserver | undefined;
 const keyboardViewportHeight = ref<number>();
+const keyboardInset = ref(0);
 let heightBeforeEditing = 0;
 function measureKeyboard(): void {
   const viewport = window.visualViewport;
@@ -76,11 +78,14 @@ function measureKeyboard(): void {
   const height = viewport?.height ?? window.innerHeight;
   // Browser chrome also changes the visible viewport; only an editing-sized loss counts as a keyboard.
   const unzoomed = Math.abs((viewport?.scale ?? 1) - 1) < 0.01;
-  const occluded = unzoomed && Math.max(heightBeforeEditing, window.innerHeight) - height > 100;
+  const loss = Math.max(heightBeforeEditing, window.innerHeight) - height;
+  const occluded = unzoomed && loss > (keyboardInset.value ? 0 : 80);
   if (occluded && (editing || keyboardViewportHeight.value !== undefined)) {
+    keyboardInset.value = loss;
     keyboardViewportHeight.value = height;
   } else {
     if (!editing) heightBeforeEditing = window.innerHeight;
+    keyboardInset.value = 0;
     keyboardViewportHeight.value = undefined;
   }
 }
@@ -140,6 +145,7 @@ const responsiveMode = computed<FlareApplicationResponsiveMode | undefined>(() =
   width.value === undefined ? undefined : resolveApplicationResponsiveMode(width.value));
 
 const mobile = computed(() => responsiveMode.value === "mobile");
+provide(flareKeyboardInset, computed(() => mobile.value ? keyboardInset.value : 0));
 
 // Every destination opened so far stays mounted; one whose navigation item is gone is dropped, and when that was the
 // active one the host is asked to show the root resolveNavigationVisit picks (spec/navigation-visit-vectors.json).

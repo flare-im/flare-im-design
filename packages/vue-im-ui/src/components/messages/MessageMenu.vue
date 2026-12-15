@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, ref, watch, watchEffect } from "vue";
 import { NPopover } from "naive-ui";
 import type { MessageMenuPresentation } from "../../composables/chat/useMessageMenuInteraction";
 import type { MessageMenuConfig } from "../../shared/config/messageMenu";
@@ -7,6 +7,7 @@ import type { MessageLike } from "../../shared/contracts/messageRow";
 import { messageCopyBody } from "../../utils/messageActionAvailability";
 import FlareTextMessage from "./standalone/FlareTextMessage.vue";
 import { flareAlbumPictureIndex } from "../../utils/messageMedia";
+import { messageMenuSource, useMessageMenuSource } from "./message-menu-source";
 import {
   buildMessageContextSheetModel,
   buildMessageMenuItems,
@@ -68,10 +69,10 @@ const emit = defineEmits<{
 }>();
 
 const menuOpen = ref(false);
+// Controlled action menus emit close before select; a second click can still reach the old DOM this tick.
+let picked = false;
 const sheetOpen = ref(false);
 const pickerOpen = ref(false);
-const pickerMounted = ref(false);
-const pickerRef = ref<HTMLElement | null>(null);
 /** Where focus goes back when the reaction picker closes: what had it when the menu opened. */
 let pickerReturn: HTMLElement | null = null;
 // The menu and the sheet mount the first time someone opens them. Every message of a timeline
@@ -100,7 +101,29 @@ const selectingText = ref(false);
 const selectableText = computed(() => sheetModel.value.list.some(item => item.key === "selectText")
   ? messageCopyBody(props.message) : "");
 
-watch([() => props.message.timelineKey, selectableText], () => { selectingText.value = false; });
+function retireMenu() {
+  closeMenus();
+  selectingText.value = false;
+  // A stale or revoked source cannot leave behind even a closing overlay.
+  menuMounted.value = false;
+  sheetMounted.value = false;
+}
+
+useMessageMenuSource(props, () => menuOpen.value || sheetOpen.value || pickerOpen.value || selectingText.value,
+  retireMenu, () => anchorRef.value, () => pressedPicture.value);
+watch([() => props.presentation, () => props.suppressMenu], retireMenu);
+watch(() => selectingText.value ? selectableText.value : "", (_, previous) => {
+  if (previous) selectingText.value = false;
+});
+watchEffect(() => {
+  if (!menuOpen.value && !pickerOpen.value) pickerReturn = null;
+  if (pickerOpen.value && !sheetModel.value.showReactions) retireMenu();
+  if (menuOpen.value && !dropdownItems.value.length) retireMenu();
+  if (sheetOpen.value) {
+    const model = sheetModel.value;
+    if (!model.showReactions && !model.quick.length && !model.list.length && !model.danger.length) retireMenu();
+  }
+});
 
 function dispatch(key: string): void {
   if (key === "cancelSave") {
@@ -180,8 +203,16 @@ function closeMenus(): void {
 }
 
 function onSelect(key: string): void {
+  if (picked) return;
+  if (useBottomSheet.value) {
+    const model = sheetModel.value;
+    if (!sheetOpen.value || ![model.quick, model.list, model.danger].some(section =>
+      section.some(item => item.key === key && !item.disabled))) return;
+  } else if (!menuMounted.value || !dropdownItems.value.some(item => item.id === key && item.enabled !== false)) return;
+  picked = true;
   if (key === MESSAGE_MENU_REACTIONS_KEY) {
-    void openPicker();
+    pickerOpen.value = true;
+    menuOpen.value = false;
     return;
   }
   closeMenus();
@@ -189,20 +220,10 @@ function onSelect(key: string): void {
 }
 
 function onReact(emoji: string): void {
-  closeMenus();
+  if ((!pickerOpen.value && !sheetOpen.value) || !sheetModel.value.showReactions) return;
+  sheetOpen.value = false;
+  closePicker(true);
   emit("react", emoji);
-}
-
-/** 表情回应 ›: the menu gives way to the picker at the same point; focus moves to its first emoji. */
-async function openPicker(): Promise<void> {
-  menuOpen.value = false;
-  // The menu hands focus back to what had it when it opened before it unmounts.
-  await nextTick();
-  pickerReturn = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
-  pickerMounted.value = true;
-  pickerOpen.value = true;
-  await nextTick();
-  pickerRef.value?.querySelector<HTMLElement>("[role=option]")?.focus({ preventScroll: true });
 }
 
 function closePicker(restoreFocus = false): void {
@@ -213,7 +234,9 @@ function closePicker(restoreFocus = false): void {
 
 /** Esc or 收起 in the picker: back to the menu, which records the message as where focus returns. */
 function backToMenu(): void {
+  if (!pickerOpen.value) return;
   closePicker(true);
+  picked = false;
   menuOpen.value = true;
 }
 
@@ -233,7 +256,8 @@ function anchorPoint(): { x: number; y: number } | null {
 
 /** Opens the menu; `pressed` is what the press landed on, so an album's menu knows which picture it is about. */
 function openMenu(point?: { x: number; y: number }, pressed?: EventTarget | null): void {
-  if (props.suppressMenu) return;
+  if (props.suppressMenu || document.hidden || !messageMenuSource(props)) return;
+  picked = false;
   pressedPicture.value = flareAlbumPictureIndex(pressed);
   if (useBottomSheet.value) {
     sheetMounted.value = true;
@@ -241,6 +265,8 @@ function openMenu(point?: { x: number; y: number }, pressed?: EventTarget | null
     return;
   }
   menuPoint.value = point ?? anchorPoint();
+  pickerReturn = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+  closePicker();
   menuMounted.value = true;
   menuOpen.value = true;
 }
@@ -259,7 +285,7 @@ defineExpose({ openMenu });
     <slot />
   </template>
   <template v-else>
-    <div ref="anchorRef" class="message-menu-anchor" :class="{ 'has-reactions': hasReactions, 'is-menu-open': menuOpen }" @contextmenu="onContextMenu">
+    <div ref="anchorRef" class="message-menu-anchor" :class="{ 'has-reactions': hasReactions, 'is-menu-open': menuOpen || pickerOpen }" @contextmenu="onContextMenu">
       <slot />
     </div>
     <FlareBottomSheet v-if="selectingText" open :title="t('message.selectText')" @close="selectingText = false">
@@ -280,6 +306,7 @@ defineExpose({ openMenu });
     </FlareBottomSheet>
     <template v-else-if="!useBottomSheet && menuMounted">
       <FlareActionMenu
+        v-if="!pickerOpen"
         :open="menuOpen"
         trigger="manual"
         presentation="anchored"
@@ -293,8 +320,9 @@ defineExpose({ openMenu });
         @update:open="menuOpen = $event"
       />
       <NPopover
-        v-if="pickerMounted"
-        :show="pickerOpen"
+        v-else
+        show
+        :animated="false"
         trigger="manual"
         raw
         :show-arrow="false"
@@ -303,7 +331,7 @@ defineExpose({ openMenu });
         :placement="dropdownPlacement"
         @clickoutside="closePicker()"
       >
-        <div ref="pickerRef" class="message-menu-reactions" data-message-reaction-picker @keydown="onPickerKeydown">
+        <div class="message-menu-reactions" data-message-reaction-picker @keydown="onPickerKeydown">
           <MessageEmojiPickerPanel @select="onReact" @collapse="backToMenu" />
         </div>
       </NPopover>
@@ -314,6 +342,7 @@ defineExpose({ openMenu });
 <style scoped>
 /* The pointer menu's reaction picker: the messageReactionPickerWidth panel at the menu's point. */
 .message-menu-reactions {
+  background: var(--flare-color-bg-primary);
   width: var(--flare-size-component-message-reaction-picker-width);
   border-radius: var(--flare-size-radius-lg);
   box-shadow: var(--flare-shadow-lg);

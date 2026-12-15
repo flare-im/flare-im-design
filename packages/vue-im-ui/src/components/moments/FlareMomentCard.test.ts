@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, reactive, type Component } from "vue";
 import { useFlarePlatformProvider } from '../../shared/platform/useFlarePlatform';
@@ -175,4 +175,26 @@ describe("FlareMomentCard", () => {
     expect(trigger.attributes('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(trigger.element);
   });
+});
+
+it("fades only the confirmed heart and text and interrupts feedback on a remote change", async () => {
+  const state = reactive({ moment: { ...moment, likedBySelf: false }, likeRevision: 0 });
+  const like = vi.fn();
+  const view = mountCard({ onLike: like }, state);
+  const button = view.get(".flare-moment__key");
+  const label = button.get(".flare-moment__like-label").element as HTMLElement;
+  const cancel = vi.fn(), animate = vi.fn(() => Object.assign(new EventTarget(), { cancel }));
+  Object.defineProperty(label, "animate", { value: animate });
+  label.style.setProperty("--flare-transition-fast", "150ms ease");
+  await button.trigger("click");
+  expect(like).toHaveBeenCalledOnce();
+  state.moment.likedBySelf = true; await nextTick();
+  expect(animate).not.toHaveBeenCalled();
+  state.likeRevision++; await nextTick();
+  expect(animate).toHaveBeenCalledWith([{ opacity: "var(--flare-opacity-peer)" }, {}], { duration: 150, easing: "ease" });
+  state.moment.likedBySelf = false; await nextTick();
+  expect(cancel).toHaveBeenCalledOnce();
+  expect(animate).toHaveBeenCalledOnce();
+  expect(view.get(".flare-moment__key").element).toBe(button.element);
+  expect(button.attributes("aria-pressed")).toBe("false");
 });

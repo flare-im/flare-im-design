@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { animateFlare, stopMotion, vFlareMotion } from "../../composables/motion";
+import { computed, ref, watch } from "vue";
 import { NIcon } from "naive-ui";
 import { Play, Pause, DocumentTextOutline } from "../../shared/icon-glyphs";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
@@ -31,6 +32,12 @@ const props = withDefaults(
   }>(),
   { progress: 0, playing: false, speed: 1, framed: true, disabled: false },
 );
+const transcriptBody = ref<HTMLElement>();
+watch(() => props.transcriptOpen, open => {
+  if (open && transcriptBody.value) animateFlare(transcriptBody.value, { opacity: "var(--flare-opacity-peer)" }, "normal");
+}, { flush: "post" });
+watch(transcriptBody, (_, previous) => { if (previous) stopMotion(previous); });
+
 const emit = defineEmits<{
   (e: "toggle"): void;
   (e: "seek", ratio: number): void;
@@ -96,7 +103,7 @@ function onWaveKey(event: KeyboardEvent): void {
         :aria-label="disabled ? t('voicePlayer.unavailable') : playing ? t('voicePlayer.pause') : t('voicePlayer.play')"
         @click="emit('toggle')"
       >
-        <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="playing ? Pause : Play" />
+        <n-icon v-flare-motion="{ key: playing, kind: 'peer' }" aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="playing ? Pause : Play" />
         <span v-if="unplayed && !playing" class="flare-voice-player__dot" />
       </button>
 
@@ -140,12 +147,13 @@ function onWaveKey(event: KeyboardEvent): void {
       v-if="transcript"
       type="button"
       class="flare-voice-player__tr-toggle"
+      :aria-expanded="Boolean(transcriptOpen)"
       @click="emit('toggleTranscript')"
     >
       <n-icon aria-hidden="true" size="var(--flare-size-icon-size-sm)" :component="DocumentTextOutline" />
       {{ transcriptOpen ? t("voicePlayer.hideText") : t("voicePlayer.toText") }}
     </button>
-    <p v-if="transcript && transcriptOpen" class="flare-voice-player__tr">{{ transcript }}</p>
+    <p v-if="transcript && transcriptOpen" ref="transcriptBody" class="flare-voice-player__tr">{{ transcript }}</p>
   </div>
 </template>
 
@@ -233,7 +241,6 @@ function onWaveKey(event: KeyboardEvent): void {
   border-radius: 2px;
   background: var(--flare-color-primary);
   opacity: .76;
-  transition: opacity var(--flare-transition-fast);
 }
 .flare-voice-player__wave.has-progress i { opacity: .34; }
 .flare-voice-player__wave.has-progress i.is-filled { opacity: 1; }

@@ -88,6 +88,22 @@ describe("FlareRedPacketOpenSheet", () => {
     expect(events).toEqual(["open"]);
   });
 
+  it("sends one claim before the host updates, with a visible, static alternative to the busy indicator", async () => {
+    const { events, state } = mountSheet();
+    await nextTick();
+    coin()!.click();
+    coin()!.click();
+    expect.soft(events).toEqual(["open"]);
+    state.state = "opening";
+    await nextTick();
+    expect.soft(surface().querySelector('[role="status"]')?.textContent).toBe("处理中…");
+    expect(coin()!.querySelector(".flare-rp-open__coin-clock")).not.toBeNull();
+    state.state = "expired";
+    await nextTick();
+    expect(surface().querySelector('[role="status"]')).toBeNull();
+    expect(events).toEqual(["open"]);
+  });
+
   it("locks 開 while opening and marks the surface busy", async () => {
     const { events } = mountSheet({ state: "opening" });
     await nextTick();

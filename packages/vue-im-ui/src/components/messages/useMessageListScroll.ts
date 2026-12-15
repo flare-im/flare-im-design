@@ -1,4 +1,5 @@
 // MessageList's reading position: following the tail, paging at either end, anchors, windows and locate scrolls.
+import { useMessageEntry } from "./message-motion";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { TIMELINE_FOCUS_KEYS } from "./timelineFocus";
 import type { MessageLike } from "./MessageBubble.vue";
@@ -110,34 +111,8 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     next.scrollIntoView({ block: "nearest" });
   }
 
-  // One-shot entrance for messages that arrive at the tail (just sent/received) —
-  // NOT history prepends and NOT the initial mount, so the virtualized list never
-  // re-animates a bubble that merely scrolls back into view. Ids clear after the
-  // animation window.
-  const freshIds = ref<Set<string>>(new Set());
-  watch(
-    () => props.messages,
-    (next, prev) => {
-      if (!prev || prev.length === 0 || next.length <= prev.length) return;
-      const prevIds = new Set(prev.map((m) => resolveMessageId(m)));
-      const appended: string[] = [];
-      for (let index = next.length - 1; index >= 0; index -= 1) {
-        const id = resolveMessageId(next[index]);
-        if (prevIds.has(id)) break; // reached the pre-existing tail → stop
-        appended.push(id);
-      }
-      if (!appended.length) return; // new ids were prepended (history) → skip
-      if (appended.length === next.length) return; // a window replaced as a whole is not news → skip
-      freshIds.value = new Set([...freshIds.value, ...appended]);
-      const timer = window.setTimeout(() => {
-        const cleared = new Set(freshIds.value);
-        appended.forEach((id) => cleared.delete(id));
-        freshIds.value = cleared;
-        pendingTimers.delete(timer);
-      }, 460);
-      pendingTimers.add(timer);
-    },
-  );
+  const entry = useMessageEntry(props, displayMessages, scrollContainerRef, followTail);
+
   function getScrollContainer(): HTMLElement | null {
     return scrollContainerRef.value;
   }
@@ -327,6 +302,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   function onScroll(event: Event): void {
     const root = event.target as HTMLElement;
     updateVirtualViewport(root);
+    if (anchor.consumeCorrection(root.scrollTop)) return;
     syncAtBottomState(root);
     if (root.scrollTop > 120) {
       hideHistoryStartHint();
@@ -363,6 +339,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
 
   /** The reader moves the list (wheel, touch, pointer, key): their place is theirs again, and so is paging. */
   function onReaderMoves(): void {
+    entry.readerMoves();
     awaitingInitialLatest = false;
     requestsHeld = false;
     cancelLocate();
@@ -658,8 +635,12 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
       const following = followTail.value && isAtBottom.value && !rowsDetached && !requestsHeld && !locatedRowId;
       rowsDetached = hasNewer;
       if (!following && !anchor.pending && countPrependedMessages(previous, next) > 0) anchor.capture(locatedRowId);
+      const restore = !following && !requestsHeld && !anotherConversation && !newerPage
+        ? anchor.beforeReflow(previous, next) : undefined;
+      const generation = bottomScrollGeneration;
       await nextTick();
       updateShortTimelineSpacer();
+      if (generation === bottomScrollGeneration && displayMessages.value === next && !requestsHeld && !followTail.value) restore?.();
       if (previous.length === 0 && next.length > 0) {
         await scrollToBottom();
         return;
@@ -702,7 +683,9 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
       if (props.hasNewer || isNewerPage(seen, displayMessages.value, hadNewer)) return;
       const list = displayMessages.value;
       const last = list[list.length - 1];
-      if (followTail.value || isAtBottom.value || last?.senderId === props.currentUserId) {
+      // Deleting later rows may expose an old outgoing message at the end.
+      if (followTail.value || isAtBottom.value ||
+          (last?.senderId === props.currentUserId && !seen.some(row => timelineKey(row) === timelineKey(last)))) {
         await scrollToBottom();
       }
     },
@@ -779,7 +762,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     isAtBottom,
     followTail,
     onTimelineKeydown,
-    freshIds,
+    batch: entry.batch,
     latestEntry,
     onLatestEntry,
     showHistoryStartHint,

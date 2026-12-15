@@ -66,3 +66,31 @@ describe("moment comment disclosure", () => {
   expect(host.find("button.flare-comment__expand").exists()).toBe(true);
  });
 });
+
+it.each(["inline", "detail"] as const)("only animates a user disclosure, cancelling on edits and live reduction (%s)", async appearance => {
+ const media = Object.assign(new EventTarget(), { matches: false });
+ vi.stubGlobal("matchMedia", () => media);
+ try {
+  const { state, selected } = setup(appearance);
+  const toggle = host.get("button.flare-comment__expand");
+  const node = host.get(".flare-comment__row").element as HTMLElement;
+  const animate = vi.fn(() => Object.assign(new EventTarget(), { cancel: vi.fn() }));
+  Object.defineProperty(node, "animate", { value: animate });
+  node.style.setProperty("--flare-transition-normal", "200ms ease-out");
+  node.style.setProperty("--flare-transition-fast", "150ms ease");
+  node.getBoundingClientRect = () => new DOMRect(0, 0, 310, toggle.attributes("aria-expanded") === "true" ? 160 : 65);
+  await toggle.trigger("click"); await nextTick();
+  expect(animate).toHaveBeenCalledWith([{ height: "65px" }, { height: "160px" }], { duration: 200, easing: "ease-out" });
+  await toggle.trigger("click"); await nextTick();
+  expect(animate.mock.results[0].value.cancel).toHaveBeenCalledOnce();
+  expect(animate).toHaveBeenLastCalledWith([{ height: "160px" }, { height: "65px" }], { duration: 150, easing: "ease" });
+  media.matches = true; media.dispatchEvent(new Event("change"));
+  expect(animate.mock.results[1].value.cancel).toHaveBeenCalledOnce();
+  await toggle.trigger("click"); await nextTick();
+  expect(toggle.attributes("aria-expanded")).toBe("true");
+  media.matches = false;
+  state.comments[0] = { ...long, text: "Updated" }; await nextTick(); await nextTick();
+  expect(animate).toHaveBeenCalledTimes(2);
+  expect(selected).toEqual([]);
+ } finally { vi.unstubAllGlobals(); }
+});

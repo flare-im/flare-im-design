@@ -66,11 +66,19 @@ export function usePluginViewActions(
   // snapshots only; the command still sends exactly its declared bound input.
   const formRowContext = ref<FlarePluginFieldsBlock | null>(null);
   const formSubmitted = ref(false);
-  // A draft, final warning or form carrying a selection belongs to the original poll and viewer only.
-  watch([() => props.view, () => props.viewerId], () => {
+  // Choice payloads belong to one poll snapshot. Other drafts survive a refresh only while
+  // their viewer and action still have access. Offline and busy alone never discard a draft.
+  watch([() => props.view, () => props.viewerId, () => props.view.available, () => props.view.unavailableReason], ([view, viewer], [previous, oldViewer]) => {
     choices.reset();
-    if (confirming.value?.choice) confirming.value = null;
-    if (formCarry.value?.payload.selection) clearForm();
+    const pending = confirming.value?.action ?? formAction.value;
+    if (!pending) return;
+    const declared = (source: typeof view) => source.actions.find(action => action.id === pending.id)
+      ?? source.menuActions?.find(action => action.id === pending.id);
+    const current = declared(view);
+    const revoked = viewer !== oldViewer || !view.available || view.unavailableReason === "unbound_copy"
+      || current?.disabledReason || (!current && declared(previous));
+    if (revoked || confirming.value?.choice) confirming.value = null;
+    if (revoked || formCarry.value?.payload.selection) clearForm();
   });
   const inlineAttempted = ref(false),
     inlineRevision = ref(0);
@@ -84,8 +92,8 @@ export function usePluginViewActions(
     return action ? flarePluginDrawnInputs(action, bound.value).flatMap(id => actionInput(action.id, id)) : [];
   });
   watch(
-    () => inlineFormAction.value?.id,
-    (id) => {
+    [() => inlineFormAction.value?.id, () => props.viewerId],
+    ([id]) => {
       inlineAttempted.value = false;
       inlinePending.value = false;
       inlineRevision.value++;
@@ -238,6 +246,8 @@ export function usePluginViewActions(
   }
   function clearForm(): void {
     formAction.value = null;
+    formValues.value = undefined;
+    formBaselineValues.value = undefined;
     formCarry.value = null;
     formRowContext.value = null;
     formSubmitted.value = false;

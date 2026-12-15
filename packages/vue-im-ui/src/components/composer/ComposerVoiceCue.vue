@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { animateFlare, animateFlareFrames, motionTiming, stopMotion } from "../../composables/motion";
+import { voiceHintMs } from "./enhanced/voice-press";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { formatVoiceDuration, type VoiceRecorder } from "../../composables/composer/useVoiceRecorder";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
@@ -33,16 +35,54 @@ function place() {
   node.style.setProperty("--tip", (middle - left) + "px");
   node.style.setProperty("--key-top", (area.bottom - mic.top) + "px");
 }
-onMounted(() => {
+function stopCue() {
+  const node = cue.value;
+  if (!node) return;
+  stopMotion(node);
+  for (const part of node.querySelectorAll<HTMLElement>(".voice-orb, .voice-instruction")) stopMotion(part);
+}
+function enter() {
   place();
+  const node = cue.value;
+  if (!node || props.cancelling) return;
+  const fast = motionTiming(node, "fast");
+  if (!fast.duration) return;
+  if (props.hint) {
+    const edge = fast.duration / voiceHintMs;
+    animateFlareFrames(node, [
+      { opacity: 0, translate: "0 var(--flare-size-component-voice-tip-offset)", easing: fast.easing },
+      { opacity: 1, translate: "0 0", offset: edge },
+      { opacity: 1, offset: 1 - edge, easing: fast.easing },
+      { opacity: 0 },
+    ], { duration: voiceHintMs });
+    return;
+  }
+  if (requestPending.value) return;
+  const orb = props.phone ? node.querySelector<HTMLElement>(".voice-orb") : node;
+  if (orb) animateFlare(orb, {
+    opacity: "var(--flare-opacity-voice)", translate: "0 var(--flare-size-component-voice-offset)",
+    scale: "var(--flare-size-component-voice-scale)",
+  }, "fast");
+  const note = node.querySelector<HTMLElement>(".voice-instruction");
+  if (!props.phone || !note) return;
+  const normal = motionTiming(node, "normal");
+  if (normal.duration) animateFlareFrames(note, [
+    { translate: "0 var(--flare-size-component-voice-hint-offset)", opacity: "var(--flare-opacity-voice-hint)", easing: normal.easing },
+    { opacity: 1, offset: fast.duration / normal.duration },
+    { translate: "0 0", opacity: 1 },
+  ], { duration: normal.duration });
+}
+onMounted(() => {
+  enter();
   if (typeof ResizeObserver !== "undefined" && cue.value?.parentElement) {
     observer = new ResizeObserver(place);
     observer.observe(cue.value);
     observer.observe(cue.value.parentElement);
   }
 });
-watch(() => props.hint, place, { flush: "post" });
-onBeforeUnmount(() => observer?.disconnect());
+watch([() => props.hint, requestPending], enter, { flush: "post" });
+watch(() => props.cancelling, stopCue);
+onBeforeUnmount(() => { stopCue(); observer?.disconnect(); });
 </script>
 
 <template>
@@ -107,7 +147,7 @@ onBeforeUnmount(() => observer?.disconnect());
 .voice-orb { display: flex; align-items: center; gap: 14px; font-size: var(--status); }
 .voice-orb time { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
 .voice-meter { display: flex; flex: 1; justify-content: space-between; align-items: center; height: 29px; }
-.voice-meter i { width: 2.5px; border-radius: var(--flare-size-radius-full); background: currentColor; transition: height .1s linear; }
+.voice-meter i { width: 2.5px; border-radius: var(--flare-size-radius-full); background: currentColor; }
 .voice-cross { font-size: 1.6em; line-height: 1; }
 .voice-instruction { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; margin-top: 9px; }
 .voice-instruction strong { font-size: var(--status); }
@@ -129,6 +169,6 @@ onBeforeUnmount(() => observer?.disconnect());
 .is-phone strong { color: var(--flare-color-text-primary); }
 .is-phone.is-cancel strong { color: var(--flare-color-error-text); }
 @media (prefers-reduced-motion: reduce) {
-  .voice-meter i { transition: none; height: 30% !important; }
+  .voice-meter i { height: 30% !important; }
 }
 </style>

@@ -7380,11 +7380,12 @@
           "name": "entry",
           "type": "{ rowId: string, occurrence: object } | null",
           "platforms": [
+            "vue",
             "flutter"
           ],
           "description": {
-            "en": "Flutter only. A host-confirmed local send appended in this update. A fresh occurrence animates only the visible body once using sentOffset, sent opacity and fast. Consume even when hidden, scrolling or reduced. Never infer a send from identity, history, retry, batch or acknowledgement. Row keys and scroll anchoring stay unchanged.",
-            "zh": "Flutter 可选。宿主确认本次追加为本机单发后传入行标识和一次性标识。仅可见气泡正文以 sentOffset、sent 透明度和 fast 入场一次。不可见、滚动中和禁动也消耗。历史、重试、批量和确认不触发，行键和阅读锚点保持原规则。"
+            "en": "A host-confirmed local send appended in this update. A fresh occurrence animates only the visible body once using sentOffset, sent opacity and fast. Consume even when hidden, scrolling or reduced. Never infer a send from identity, history, retry, batch or acknowledgement. Row keys and scroll anchoring stay unchanged.",
+            "zh": "Vue、Flutter 可选。宿主确认本次追加为本机单发后传入行标识和一次性标识。仅可见气泡正文以 sentOffset、sent 透明度和 fast 入场一次。不可见、滚动中和禁动也消耗。历史、重试、批量和确认不触发，行键和阅读锚点保持原规则。"
           }
         },
         {
@@ -15939,6 +15940,7 @@
           "name": "saveError",
           "type": "string",
           "platforms": [
+            "vue",
             "flutter"
           ],
           "description": {
@@ -24750,6 +24752,7 @@
           "name": "likeRevision",
           "type": "number",
           "platforms": [
+            "vue",
             "flutter"
           ],
           "description": {

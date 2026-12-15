@@ -258,7 +258,7 @@ describe("multi-select and the row's reading unit", () => {
     expect(css).toMatch(/\.message-select\s*\{[^}]*inset:\s*0;/);
     expect(css).toMatch(/\.message-select__mark\s*\{[^}]*width:\s*22px;[^}]*height:\s*22px;/);
     expect(css).toMatch(/\.message-row--selected[^{}]*\{[^}]*var\(--flare-batch-tint\)/);
-    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.message-row--selectable[^{}]*\{[^}]*background-color 120ms/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.message-row--selectable[^{}]*\{[^}]*background-color var\(--flare-component-motion-fast\)/);
   });
 
   it("makes the content inert and toggles the selection from anywhere on the row", async () => {

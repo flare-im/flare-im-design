@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { h, ref } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
@@ -18,6 +20,7 @@ const message: MessageLike = {
 
 function mountMenu(listeners: Record<string, (...args: unknown[]) => void>) {
   const host = mount(FlareUiProvider, {
+    attachTo: document.body,
     props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
     slots: {
       default: () => h(MessageMenu, {
@@ -41,6 +44,66 @@ async function openDropdown(host: ReturnType<typeof mountMenu>) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("MessageMenu dropdown", () => {
+  it("fades only the bar, and tints live controls without delaying press feedback", () => {
+    const css = (file: string) => readFileSync(resolve(__dirname, "../../design-system/styles/chat/" + file), "utf8");
+    const menu = css("message-menu.css");
+    expect.soft(menu).toContain("transition: opacity var(--flare-component-motion-fast)");
+    expect.soft(menu).not.toContain("transform var(--flare-component-motion-fast)");
+    expect.soft(menu).toContain(".message-bubble[data-pressed]");
+    const sheet = css("message-context-sheet.css");
+    expect.soft(sheet).toContain(".msg-ctx-sheet button:active:not(:disabled)");
+    expect.soft(sheet).toContain("background-color var(--flare-component-motion-fast)");
+  });
+
+  it.each(["account", "conversation", "server", "recalled", "suppressed", "blur"])("retires the menu on %s and cannot reopen stale actions", async change => {
+    const current = ref(message);
+    const user = ref("me");
+    const suppressed = ref(false);
+    const host = mount(FlareUiProvider, {
+      props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
+      slots: { default: () => h(MessageMenu, {
+        message: current.value, currentUserId: user.value, presentation: "dropdown", suppressMenu: suppressed.value,
+      }, { default: () => h("div", "bubble") }) },
+    });
+    await openDropdown(host);
+    if (change === "account") user.value = "other";
+    if (change === "conversation") current.value = { ...message, conversationId: "other" };
+    if (change === "server") current.value = { ...message, serverId: "other" };
+    if (change === "recalled") current.value = { ...message, isRecalled: true };
+    if (change === "suppressed") suppressed.value = true;
+    if (change === "blur") window.dispatchEvent(new Event("blur"));
+    await flushPromises();
+    suppressed.value = false;
+    await flushPromises();
+    const menu = host.findComponent(FlareActionMenu);
+    const stale = menu.exists() && menu.props("open");
+    host.unmount();
+    expect(stale).toBe(false);
+  });
+
+  it("cannot dispatch a revoked action or issue two commands during sheet dismissal", async () => {
+    const allowed = ref(true);
+    const onForward = vi.fn();
+    const onDelete = vi.fn();
+    const host = mount(FlareUiProvider, {
+      props: { themeMode: "light", locale: "en-US", layoutMode: "h5" },
+      slots: { default: () => h(MessageMenu, {
+        message, currentUserId: "me", presentation: "bottomSheet", onForward, onDelete,
+        menuConfig: { availability: () => ({ canForward: allowed.value }) },
+      }, { default: () => h("div", "bubble") }) },
+    });
+    (host.findComponent(MessageMenu).vm as unknown as { openMenu(): void }).openMenu();
+    await flushPromises();
+    const sheet = host.findComponent(MessageActionSheet);
+    allowed.value = false;
+    sheet.vm.$emit("action", "forward");
+    sheet.vm.$emit("action", "deleteSelf");
+    sheet.vm.$emit("action", "deleteSelf");
+    host.unmount();
+    expect(onForward).not.toHaveBeenCalled();
+    expect(onDelete).toHaveBeenCalledOnce();
+  });
+
   it("dispatches the picked built-in and host actions", async () => {
     const calls: unknown[][] = [];
     const host = mountMenu({
@@ -49,9 +112,36 @@ describe("MessageMenu dropdown", () => {
     });
     const dropdown = await openDropdown(host);
     dropdown.vm.$emit("select", "forward");
+    (host.findComponent(MessageMenu).vm as unknown as { openMenu(): void }).openMenu();
+    await flushPromises();
     dropdown.vm.$emit("select", "action:translate");
     expect(calls).toEqual([["forward", "server-1"], ["action", "translate", "server-1"]]);
     host.unmount();
+  });
+
+  it("consumes a pointer menu selection just once, even before the DOM updates", async () => {
+    const onForward = vi.fn();
+    const host = mountMenu({ onForward });
+    await openDropdown(host);
+    const button = document.querySelector<HTMLButtonElement>("[data-action-id=forward]")!;
+    button.click();
+    button.click();
+    host.unmount();
+    expect(onForward).toHaveBeenCalledTimes(1);
+  });
+
+  it("retires the pointer menu when its source scrolls, not when the menu scrolls", async () => {
+    const host = mountMenu({});
+    await openDropdown(host);
+    document.querySelector<HTMLElement>("[role=menu]")!.dispatchEvent(new Event("scroll"));
+    await flushPromises();
+    expect(host.findComponent(FlareActionMenu).props("open")).toBe(true);
+    host.get(".message-menu-anchor").element.parentElement!.dispatchEvent(new Event("scroll"));
+    await flushPromises();
+    const menu = host.findComponent(FlareActionMenu);
+    const stale = menu.exists() && menu.props("open");
+    host.unmount();
+    expect(stale).toBe(false);
   });
 
   it("dispatches picks from the phone action sheet too", async () => {
@@ -60,7 +150,7 @@ describe("MessageMenu dropdown", () => {
       props: { themeMode: "light", locale: "en-US", layoutMode: "h5" },
       slots: {
         default: () => h(MessageMenu, {
-          message, currentUserId: "me", presentation: "bottomSheet",
+          message: { ...message, senderId: "me" }, currentUserId: "me", presentation: "bottomSheet",
           onRecall: (...args: unknown[]) => calls.push(["recall", ...args]),
         }, { default: () => h("div", "bubble") }),
       },
@@ -68,7 +158,12 @@ describe("MessageMenu dropdown", () => {
     });
     (host.findComponent(MessageMenu).vm as unknown as { openMenu(): void }).openMenu();
     await flushPromises();
-    host.findComponent(MessageActionSheet).vm.$emit("action", "recall");
+    const sheet = host.findComponent(MessageActionSheet);
+    const buttons = sheet.findAll("button:not([disabled])");
+    (buttons[0]!.element as HTMLElement).focus();
+    await buttons[0]!.trigger("keydown", { key: "ArrowRight" });
+    expect(document.activeElement).toBe(buttons[1]!.element);
+    sheet.vm.$emit("action", "recall");
     expect(calls).toEqual([["recall", "server-1"]]);
     host.unmount();
   });
@@ -99,6 +194,8 @@ describe("MessageMenu dropdown", () => {
     const host = mountMenu({ onCopy: (...args) => copies.push(args) });
     const dropdown = await openDropdown(host);
     dropdown.vm.$emit("select", "copy");
+    await flushPromises();
+    (host.findComponent(MessageMenu).vm as unknown as { openMenu(): void }).openMenu();
     await flushPromises();
     dropdown.vm.$emit("select", "copy");
     await flushPromises();
@@ -131,9 +228,13 @@ describe("MessageMenu pointer menu and long-press sheet (P5-2, P5-3)", () => {
     expect(items.indexOf(row!)).toBe(items.filter((item) => item.group === "quick").length - 1);
     dropdown.vm.$emit("select", "reactions");
     await flushPromises();
-    expect(dropdown.props("open")).toBe(false);
+    expect(host.findComponent(FlareActionMenu).exists()).toBe(false);
     const picker = document.querySelector<HTMLElement>("[data-message-reaction-picker]");
     expect(picker).not.toBeNull();
+    const choices = picker!.querySelectorAll<HTMLElement>("[role=option]");
+    expect(document.activeElement).toBe(choices[0]);
+    choices[0]!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(document.activeElement).toBe(choices[1]);
     picker!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await flushPromises();
     expect(host.findComponent(FlareActionMenu).props("open")).toBe(true);
@@ -204,6 +305,7 @@ describe("the pointer's hover toolbar below the desktop width (P5-3)", () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: width });
     return mount(FlareUiProvider, {
       props: { themeMode: "light", locale: "en-US", layoutMode: "auto", platform: { capabilities: { pointer } } },
+      attachTo: document.body,
       slots: {
         default: () => h(MessageBubble, {
           message, currentUserId: "me", self: false,
@@ -213,6 +315,69 @@ describe("the pointer's hover toolbar below the desktop width (P5-3)", () => {
       },
     });
   }
+
+  it("dismisses the picker if reactions become unavailable", async () => {
+    const allowed = ref(true);
+    const host = mount(FlareUiProvider, {
+      props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
+      slots: { default: () => h(MessageMenu, {
+        message, currentUserId: "me", presentation: "dropdown",
+        menuConfig: { actions: { react: allowed.value } },
+      }, { default: () => h("div", "bubble") }) },
+      attachTo: document.body,
+    });
+    const dropdown = await openDropdown(host);
+    dropdown.vm.$emit("select", "reactions");
+    await flushPromises();
+    expect(document.querySelector("[data-message-reaction-picker]")).not.toBeNull();
+    allowed.value = false;
+    await flushPromises();
+    const stale = host.find("[data-message-reaction-picker]").exists() || !!document.querySelector("[data-message-reaction-picker]");
+    host.unmount();
+    expect(stale).toBe(false);
+  });
+
+  it("returns focus from the picker through More to the same opener", async () => {
+    const host = mountBubble(1200, "fine");
+    const more = host.get(".im-floating-bar .message-menu-anchor button");
+    (more.element as HTMLElement).focus();
+    await more.trigger("click");
+    await flushPromises();
+    document.querySelector<HTMLElement>("[data-action-id=reactions]")!.click();
+    await flushPromises();
+    const escape = () => document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(document.activeElement?.getAttribute("role")).toBe("option");
+    escape();
+    await flushPromises();
+    expect(document.activeElement?.hasAttribute("data-action-menu-item")).toBe(true);
+    escape();
+    await flushPromises();
+    expect(document.activeElement).toBe(more.element);
+    host.unmount();
+  });
+
+  it("returns focus through both quick and extended reactions on Escape", async () => {
+    const host = mountBubble(1200, "fine");
+    const button = host.get(".im-floating-bar button");
+    (button.element as HTMLElement).focus();
+    await button.trigger("click");
+    await flushPromises();
+    const more = document.querySelector<HTMLButtonElement>(".im-react-quick__more")!;
+    expect.soft(document.activeElement?.classList.contains("im-react-quick__cell")).toBe(true);
+    more.click();
+    await flushPromises();
+    const option = document.querySelector<HTMLElement>(".im-react-popover [role=option]")!;
+    expect.soft(document.activeElement).toBe(option);
+    const escape = () => new KeyboardEvent("keydown", { key: "Escape", bubbles: true });
+    option.dispatchEvent(escape());
+    await flushPromises();
+    expect.soft(document.activeElement?.classList.contains("im-react-quick__more")).toBe(true);
+    document.activeElement!.dispatchEvent(escape());
+    await flushPromises();
+    expect.soft(document.querySelector(".im-react-quick")).toBeNull();
+    expect.soft(document.activeElement).toBe(button.element);
+    host.unmount();
+  });
 
   it("keeps only 「…」 on a tablet with a pointer, whose menu then carries reply too", () => {
     const host = mountBubble(700, "fine");

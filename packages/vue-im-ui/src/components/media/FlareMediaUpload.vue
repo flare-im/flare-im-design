@@ -4,6 +4,7 @@ import FlareButton from "../general/FlareButton.vue";
 import FlareIcon from "../general/FlareIcon.vue";
 import FlareIconButton from "../general/FlareIconButton.vue";
 import FlareFileUpload from "./FlareFileUpload.vue";
+import { vAttachmentFrame } from "./attachment-frame";
 import type { FlareMediaUploadItem } from "../../shared/contracts/upload";
 import { useFileDropTarget } from "../../shared/useFileDropTarget";
 import { flareIcons } from "../../shared/icons";
@@ -81,7 +82,7 @@ function action(event: "upload" | "retry" | "cancel" | "remove" | "preview", ite
           <button type="button" class="flare-media-upload__thumbnail" :aria-label="`${previewLabel || t('pluginFilePreview')}: ${item.name}`"
             :disabled="disabled || item.disabled || !item.previewUrl || !previewLabel" :title="item.state === 'failed' ? item.statusText : undefined"
             @click="action('preview', item)">
-            <img v-if="item.previewUrl" :src="item.previewUrl" :alt="item.name" referrerpolicy="no-referrer" />
+            <img v-if="item.previewUrl" v-attachment-frame="item.previewUrl" :src="item.previewUrl" :alt="item.name" referrerpolicy="no-referrer" />
             <FlareIcon v-else name="image" size="xl" aria-hidden="true" />
           </button>
           <div v-if="item.state === 'uploading'" class="flare-media-upload__progress">

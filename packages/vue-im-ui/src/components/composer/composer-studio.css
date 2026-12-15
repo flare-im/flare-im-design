@@ -62,6 +62,8 @@
 }
 
 .composer-studio.composer .composer-field {
+  /* An instant expansion must reserve the full grid, including its toolbar. */
+  flex-shrink: 0;
   position: relative;
   isolation: isolate;
   display: block;
@@ -460,6 +462,8 @@
   height: var(--studio-action-glyph);
 }
 
+.composer-strip-slot { overflow: clip; }
+
 .composer-studio.composer .composer-reply-strip {
   position: relative;
   width: 100%;
@@ -497,6 +501,9 @@
 
 /* 面板在流里时就是这块面往下的延续：不画边、不圆角、不自带底色，也不再补一圈内距 ——
    输入框、工具条、面板三样中间原来各有一条线加一圈留白，一屏上叠了三层边。 */
+.composer--panels-above .composer-tray { display: contents; }
+.composer:not(.composer--panels-above) .composer-tray { overflow: clip; flex: none; }
+
 .composer-studio.composer .composer-surface {
   position: relative;
   min-width: 0;

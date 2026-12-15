@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { vFlareMotion } from "../../composables/motion";
 import FlareIcon from "../general/FlareIcon.vue";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 // Send — a paper plane, and nothing else. Emits `send` only when active;
@@ -23,7 +24,9 @@ function click() {
 
 <template>
   <button class="flare-send" :class="{ active }" :disabled="!active" @click="click" :aria-label="strings.label">
-    <FlareIcon name="send" size="md" />
+    <span v-flare-motion="{ key: $attrs['aria-busy'] === true, kind: 'peer' }" aria-hidden="true">
+      <FlareIcon :name="$attrs['aria-busy'] === true ? 'clock' : 'send'" size="md" />
+    </span>
   </button>
 </template>
 
@@ -41,14 +44,11 @@ function click() {
   color: var(--flare-color-primary-text);
   opacity: var(--flare-opacity-send-disabled);
   cursor: not-allowed;
-  transition: opacity 0.15s;
 }
+.flare-send > span { display: grid; }
 .flare-send.active {
   opacity: 1;
   cursor: pointer;
 }
 .flare-send:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .flare-send { transition: none; }
-}
 </style>

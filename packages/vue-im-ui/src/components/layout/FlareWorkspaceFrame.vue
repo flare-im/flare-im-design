@@ -20,6 +20,10 @@ import WorkspacePane from "./WorkspacePane.vue";
 const props = withDefaults(defineProps<{
   state?: FlareWorkspaceState;
   hasDetail?: boolean;
+  contentKey?: string;
+  contentDepth?: number;
+  detailKey?: string;
+  restoring?: boolean;
   label?: string;
   primaryWidth?: number;
   detailWidth?: number;
@@ -80,6 +84,10 @@ function activate(pane: FlareWorkspacePane): void {
     <FlareAppLayout
       class="flare-workspace-frame__layout"
       :active-pane="activePane"
+      :content-key="contentKey"
+      :content-depth="contentDepth"
+      :detail-key="detailKey"
+      :restoring="restoring"
       :has-detail="hasDetail"
       :primary-width="primaryWidth"
       :detail-width="detailWidth"

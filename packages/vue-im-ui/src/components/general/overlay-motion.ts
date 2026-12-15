@@ -1,14 +1,15 @@
-import { onScopeDispose, watch } from "vue";
+import { nextTick, onScopeDispose, watch } from "vue";
 import { motionTiming, startFrame, useReducedMotion } from "../../composables/motion";
 
 const speed = {
   sheet: "slow", modal: "normal", search: "fast", inspector: "normal", detail: "normal",
-  push: "slow", menu: "fast", launcher: "launcher", fade: "fast",
+  push: "slow", menu: "fast", launcher: "launcher", fade: "fast", media: "normal",
 } as const;
 type Surface = keyof typeof speed;
 
 function origin(panel: HTMLElement, kind: Surface): Keyframe {
   switch (kind) {
+    case "media":
     case "fade": return { opacity: 0 };
     case "sheet": return { transform: "translateY(100%)" };
     case "modal": return { transform: "translateY(6px) scale(0.982)", opacity: 0.5 };
@@ -45,7 +46,7 @@ export function useOverlayMotion(surface: () => Surface) {
     const kind = surface();
     const leave = action === "leave";
     const menu = kind === "launcher" || kind === "menu";
-    const layered = !menu && kind !== "detail" && kind !== "fade";
+    const layered = !menu && kind !== "detail" && kind !== "fade" && kind !== "media";
     const panel = (layered ? root.firstElementChild : root) as HTMLElement;
     const timing = motionTiming(root, action === "enter" ? speed[kind] : "fast");
     if (!timing.duration || !panel?.animate) {
@@ -99,4 +100,22 @@ export function useOverlayMotion(surface: () => Surface) {
     leave,
     stop,
   };
+}
+
+/** Only an explicit dismissal may fade. Host revocation and source loss remove every pixel immediately. */
+export function useDismissibleOverlayMotion(surface: "media" | "modal", close: () => void) {
+  const motion = useOverlayMotion(() => surface);
+  let dismissed = false;
+  function requestClose() {
+    if (dismissed && surface === "media") return;
+    dismissed = true;
+    close();
+    void nextTick(() => { dismissed = false; });
+  }
+  function leave(el: Element, done: () => void) {
+    if (dismissed) return motion.leave(el, done);
+    motion.stop();
+    done();
+  }
+  return { enter: motion.enter, leave, requestClose };
 }

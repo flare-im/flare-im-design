@@ -20,6 +20,8 @@ export interface MessageListProps {
   conversationId?: string;
   conversationKind?: FlareConversationKind;
   messages: readonly MessageLike[];
+  /** The host confirmed this single local send in the current projection. */
+  entry?: { rowId: string; occurrence: object } | null;
   currentUserId: string;
   multiSelectMode?: boolean;
   selectedIds?: readonly string[];
@@ -158,7 +160,7 @@ const {
   scrollContainerRef,
   footerRef,
   onTimelineKeydown,
-  freshIds,
+  batch,
   latestEntry,
   onLatestEntry,
   showHistoryStartHint,
@@ -209,7 +211,7 @@ defineExpose({
     <div
       ref="scrollContainerRef"
       class="message-list message-list-virtual"
-      :class="{ 'message-list--swipe-reply': swipeReplyEnabled() }"
+      :class="{ 'message-list--swipe-reply': swipeReplyEnabled(), 'message-list--batch': batch }"
       @scroll="onScroll"
       @keydown="onTimelineKeydown"
       @wheel.passive="onReaderMoves"
@@ -256,7 +258,6 @@ defineExpose({
             :conversation-kind="conversationKind"
             :row-presentation="item.presentation"
             :surface="item.surface"
-            :fresh="freshIds.has(resolveMessageId(item.message))"
             :quote-locatable="quoteLocatable(item.message)"
             :interactive-sender-avatar="interactiveSenderAvatar"
             :open-ephemeral="openEphemeral"

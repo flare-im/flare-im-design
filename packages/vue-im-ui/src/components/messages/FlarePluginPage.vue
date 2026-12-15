@@ -7,6 +7,8 @@
 // formValues?}). The host fetches: refresh, retry, loadMore and filter are requests; the kit calls nothing and draws
 // nothing the view does not declare.
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from "vue";
+import { vFlareMotion } from "../../composables/motion";
+import { vFlareLoop } from "../../composables/visible-loop";
 import FlareButton from "../general/FlareButton.vue";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
 import FlareFilterTabs from "../general/FlareFilterTabs.vue";
@@ -184,8 +186,14 @@ const lastRefreshMs = ref<number>();
 const pageVisible = ref(typeof document === "undefined" || !document.hidden);
 let refreshTimer: ReturnType<typeof setInterval> | undefined;
 function visibility() { pageVisible.value = !document.hidden; }
-watch(() => `${props.page.pluginId}/${props.page.page}`, () => { lastRefreshMs.value = undefined; automatic.value = false; });
-watch(() => props.view?.refreshMs, value => { if (typeof value === "number" && value >= 3000 && value <= 60000) lastRefreshMs.value = value; }, { immediate: true });
+const pageKey = computed(() => `${props.page.pluginId}/${props.page.page}`);
+watch([pageKey, () => props.viewerId, () => props.view?.available, () => props.view?.refreshMs], ([page, viewer, allowed, value], [oldPage, oldViewer]) => {
+  if (page !== oldPage || viewer !== oldViewer || allowed === false) {
+    lastRefreshMs.value = undefined;
+    automatic.value = false;
+  }
+  if (allowed && typeof value === "number" && value >= 3000 && value <= 60000) lastRefreshMs.value = value;
+}, { immediate: true });
 watch(lastRefreshMs, value => {
   clearInterval(refreshTimer);
   if (value) refreshTimer = setInterval(() => {
@@ -258,6 +266,12 @@ const unavailableText = computed(() => {
   return reason ? t(flarePluginUnavailableKey(reason)) : t("pluginView.empty");
 });
 const unavailableRetry = computed(() => props.view?.unavailableReason === "catalog_unreachable");
+// Only a settled first read enters. A cached view, refresh and every following edit stay in place.
+const enterResult = ref(false);
+watch([state, pageKey, () => props.viewerId], ([next, key, viewer], [previous, oldKey, oldViewer]) => {
+  enterResult.value = key === oldKey && viewer === oldViewer && props.visible !== false && pageVisible.value
+    && (previous === "loading" || previous === "error") && (next !== "unavailable" || unavailableRetry.value);
+});
 // R1: the refresh key and pull only on a data page (rules.refreshKey).
 const canRefresh = computed(() => Boolean(instance?.vnode.props?.onRefresh) && state.value === "loaded"
   && Boolean(props.view && flarePluginShowsRefreshKey(props.view, inlineFormActionId.value)));
@@ -294,7 +308,6 @@ const PULL_MAX = 96;
 const scroller = ref<HTMLElement | null>(null);
 // One host reuses this page for its navigation stack. A fresh destination starts
 // at its heading; returning restores its list position and the action that opened it.
-const pageKey = computed(() => `${props.page.pluginId}/${props.page.page}`);
 // R3: the blocks' development warnings name this plugin and page.
 provideFlarePluginWarnScope(() => pageKey.value);
 // §5.8: after the reader paged, the list's end says so; a new page starts over.
@@ -349,13 +362,27 @@ function onTouchMove(event: TouchEvent): void {
 }
 function onTouchEnd(): void {
   if (startY === null) return;
+  const fire = armed.value && canRefresh.value;
+  cancelPull();
+  if (fire) request("pull");
+}
+function cancelPull(): void {
   startY = null;
-  const fire = armed.value;
   pull.value = 0;
-  if (fire) emit("refresh", "pull");
+}
+watch([pageKey, () => props.viewerId, canRefresh, () => props.visible], cancelPull);
+// The host supplies loading flags on the next render. Ignore re-entry until then.
+let requesting = false;
+function request(reason: "retry" | "key" | "pull"): void {
+  if (requesting || props.refreshing || props.visible === false) return;
+  if (reason === "retry" ? state.value !== "error" && !unavailableRetry.value : state.value !== "loaded") return;
+  requesting = true;
+  if (reason === "retry") emit("retry");
+  else emit("refresh", reason);
+  void nextTick(() => { requesting = false; });
 }
 function refresh(): void {
-  if (!props.refreshing) emit("refresh", "key");
+  request("key");
 }
 // R4: an action this page sent that settles cleanly (no error, no form errors) on this page, while it is visible and
 // loaded, reads the page again once. A cancelled confirm or form never sends, so it never settles.
@@ -404,7 +431,9 @@ function contentAction(actionId: string, payload: FlarePluginActionPayload = {})
 // Sibling pages as a segmented control. Until the chosen page has a view, the tabs last drawn stay, with it selected.
 const lastTabs = ref<ReadonlyArray<FlarePluginPageTab>>([]);
 const pageTabsOf = (view: FlarePluginPageViewModel | undefined) => (view?.available && (view.tabs?.length ?? 0) >= 2 ? view.tabs! : []);
-watch(() => props.view, (view) => { if (pageTabsOf(view).length) lastTabs.value = pageTabsOf(view); }, { immediate: true });
+watch([() => props.page.pluginId, () => props.viewerId, () => props.view], ([plugin, viewer, view], [oldPlugin, oldViewer]) => {
+  if (view || plugin !== oldPlugin || viewer !== oldViewer) lastTabs.value = pageTabsOf(view);
+}, { immediate: true });
 const tabs = computed<ReadonlyArray<FlarePluginPageTab>>(() => {
   if (props.view) return pageTabsOf(props.view);
   return lastTabs.value.some((tab) => tab.page === props.page.page)
@@ -490,10 +519,10 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
       @touchstart="onTouchStart"
       @touchmove="onTouchMove"
       @touchend="onTouchEnd"
-      @touchcancel="onTouchEnd"
+      @touchcancel="cancelPull"
     >
       <!-- R1: a refresh keeps the body and runs a thin bar under the header. -->
-      <div v-if="visibleRefreshing" class="flare-plugin-page__progress" role="progressbar" :aria-label="t('pluginView.refreshing')" data-page-progress="true" />
+      <div v-if="visibleRefreshing" v-flare-loop="visible" class="flare-plugin-page__progress" role="progressbar" :aria-label="t('pluginView.refreshing')" data-page-progress="true" />
       <div
         v-if="canRefresh && pull > 0 && !visibleRefreshing"
         class="flare-plugin-page__pull"
@@ -517,6 +546,7 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
       </div>
       <FlareEmptyState
         v-else-if="state === 'error'"
+        v-flare-motion="{ kind: 'peer', key: true, appear: enterResult }"
         class="flare-plugin-page__error"
         icon="error"
         :title="t('pluginView.loadFailedTitle')"
@@ -524,7 +554,7 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
         data-page-error="true"
       >
         <template #actions>
-          <FlareButton size="sm" variant="secondary" :label="t('pluginView.retry')" data-page-retry="true" @click="emit('retry')" />
+          <FlareButton size="sm" variant="secondary" :label="t('pluginView.retry')" data-page-retry="true" @click="request('retry')" />
         </template>
       </FlareEmptyState>
       <FlarePluginUpgradeNotice
@@ -535,9 +565,10 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
         :on-update="onUpdate"
         :busy="upgradeBusy"
       />
-      <FlareEmptyState v-else-if="state === 'unavailable'" :title="unavailableText" icon="info" data-page-unavailable="true">
+      <FlareEmptyState v-else-if="state === 'unavailable'" v-flare-motion="unavailableRetry ? { kind: 'peer', key: true, appear: enterResult } : undefined"
+        :title="unavailableText" icon="info" data-page-unavailable="true">
         <template v-if="unavailableRetry" #actions>
-          <FlareButton size="sm" variant="secondary" :label="t('pluginView.retry')" data-page-retry="true" @click="emit('retry')" />
+          <FlareButton size="sm" variant="secondary" :label="t('pluginView.retry')" data-page-retry="true" @click="request('retry')" />
         </template>
       </FlareEmptyState>
       <template v-else-if="view">
@@ -574,7 +605,8 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
           </div>
         </div>
         <FlareStatusBanner v-if="providerName" :text="t('scan.providedBy', { name: providerName })" />
-        <div class="flare-plugin-page__body" :class="{ 'has-content': hasContent }">
+        <div :key="viewerId" v-flare-motion="{ kind: 'peer', key: true, appear: enterResult }"
+          class="flare-plugin-page__body" :class="{ 'has-content': hasContent }">
           <slot v-if="$slots.content" name="content" v-bind="{
             page, view, busyActionId, refreshing, error: actionError, formErrors, settleToken,
             members, membersLoading, membersRevision, membersError, resolveUser, viewerId,
@@ -684,10 +716,16 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
   background: linear-gradient(90deg, var(--flare-color-primary) 0 50%, transparent 50%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .flare-plugin-page__progress { background-size: 200% 100%; animation: flare-plugin-page-progress var(--flare-transition-refresh-loop) infinite; }
+  .flare-plugin-page__progress {
+    background-size: 200% 100%;
+    animation: flare-plugin-page-progress var(--flare-transition-refresh-loop) infinite;
+    animation-play-state: var(--flare-loop-state, paused);
+  }
 }
 @keyframes flare-plugin-page-progress { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 .flare-plugin-page__loading { min-height: var(--flare-size-layout-touch-target); }
+/* The list skeleton uses the canvas tint for its bars, including when the sweep is off. */
+.flare-plugin-page__loading > [data-page-skeleton] { background: var(--flare-color-bg-primary); }
 .flare-plugin-page__pull {
   display: flex;
   align-items: flex-end;
@@ -722,7 +760,4 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
 .flare-plugin-page__tabs { display: flex; width: 100%; box-sizing: border-box; margin-bottom: var(--flare-size-spacing-lg); }
 .flare-plugin-page__filter-row { display: grid; gap: var(--flare-size-spacing-sm); min-width: 0; }
 .flare-plugin-page__filter-label { color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-sm); }
-@media (prefers-reduced-motion: no-preference) {
-  .flare-plugin-page__pull:not(.is-refreshing) { transition: height var(--flare-transition-fast); }
-}
 </style>

@@ -8,7 +8,8 @@
  * the card then does not offer it. The ··· key offers share, then delete or report by ownership.
  * The body opens a detail view independently of the image grid. For a photo-only post use the time.
  */
-import { ref, computed, getCurrentInstance } from "vue";
+import { playMotion, stopMotion } from "../../composables/motion";
+import { ref, computed, getCurrentInstance, watch, onBeforeUnmount } from "vue";
 import { NIcon } from "naive-ui";
 import { flareDesignTokens } from "@flareim/design-tokens";
 import { EllipsisHorizontal, HeartOutline, LocationOutline } from "../../shared/icon-glyphs";
@@ -26,7 +27,7 @@ import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 /** The author's avatar (`component.listAvatarSize`, 35). */
 const AVATAR_SIZE = parseFloat(flareDesignTokens.sizes.component.listAvatarSize);
 
-const props = withDefaults(defineProps<{ moment: FlareMoment; canDelete?: boolean; canComment?: boolean; canLike?: boolean; canReport?: boolean; appearance?: 'card' | 'feed' | 'detail'; focusCommentId?: string }>(), { appearance: 'card', canComment: undefined, canLike: undefined });
+const props = withDefaults(defineProps<{ moment: FlareMoment; likeRevision?: number; canDelete?: boolean; canComment?: boolean; canLike?: boolean; canReport?: boolean; appearance?: 'card' | 'feed' | 'detail'; focusCommentId?: string }>(), { appearance: 'card', canComment: undefined, canLike: undefined });
 const emit = defineEmits<{
   (e: "like"): void;
   (e: "comment"): void;
@@ -42,6 +43,14 @@ const emit = defineEmits<{
 
 const menuOpen = ref(false);
 const expanded = ref(false);
+const likeLabel = ref<HTMLElement>();
+watch([() => props.moment.id, () => props.likeRevision, () => props.moment.likedBySelf],
+  ([id, revision], [oldId, previous]) => {
+    if (!likeLabel.value) return;
+    if (id === oldId && revision && revision !== previous) playMotion(likeLabel.value, "peer");
+    else stopMotion(likeLabel.value);
+  }, { flush: "post" });
+onBeforeUnmount(() => { if (likeLabel.value) stopMotion(likeLabel.value); });
 const longText = computed(() => (props.moment.text?.length ?? 0) > 280 || (props.moment.text?.split('\n').length ?? 0) > 6);
 const likes = computed(() => props.moment.likes ?? []);
 const comments = computed(() => props.moment.comments ?? []);
@@ -132,7 +141,9 @@ function selectAction(id: string): void {
     <div v-if="handles('onLike') || handles('onComment')" class="flare-moment__keys">
       <button v-if="handles('onLike')" type="button" class="flare-moment__key" :class="{ 'is-liked': moment.likedBySelf }"
         :aria-pressed="!!moment.likedBySelf" :title="moment.likedBySelf ? t('moment.unlike') : undefined" @click="emit('like')">
-        <n-icon aria-hidden="true" :component="flareIcons.heart" />{{ t(moment.likedBySelf ? 'moment.liked' : 'moment.like') }}
+        <span ref="likeLabel" class="flare-moment__like-label">
+          <n-icon aria-hidden="true" :component="flareIcons.heart" />{{ t(moment.likedBySelf ? 'moment.liked' : 'moment.like') }}
+        </span>
       </button>
       <button v-if="handles('onComment')" type="button" class="flare-moment__key" @click="emit('comment')">
         <n-icon aria-hidden="true" :component="flareIcons.comment" />{{ t('common.comment') }}
@@ -229,6 +240,7 @@ button.flare-moment__time, button.flare-moment__text { padding: 0; border: 0; ba
   color: var(--flare-color-text-secondary); font: inherit; font-size: var(--flare-size-font-size-2xl); font-weight: var(--flare-size-font-weight-medium);
   cursor: pointer;
 }
+.flare-moment__like-label { display: inline-flex; align-items: center; gap: inherit; }
 .flare-moment__key :deep(.n-icon) { font-size: 18px; }
 .flare-moment__key.is-liked { color: var(--flare-color-primary-text); }
 /* 互动区与正文之间要有分界，但一条线就够：卡片已经是这条动态的容器了，里面不需要第二个容器。 */

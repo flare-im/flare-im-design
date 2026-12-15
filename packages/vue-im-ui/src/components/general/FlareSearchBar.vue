@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, ref } from "vue";
+import { flareSearchFilters } from "../../shared/search-filters";
 import FlareIcon from "./FlareIcon.vue";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 const props = withDefaults(
@@ -66,7 +67,9 @@ const palette = computed(() => props.appearance === "palette");
 // later), so focus it when it mounts.
 const input = ref<HTMLInputElement | null>(null);
 const searchRow = ref<HTMLElement | null>(null);
+const filters = inject(flareSearchFilters, null);
 function onOutsideTap(event: MouseEvent): void {
+  if (filters?.value && event.composedPath().includes(filters.value)) return;
   const field = input.value;
   if (props.dismissesKeyboardOnOutsideTap && field && document.activeElement === field &&
       searchRow.value && !event.composedPath().includes(searchRow.value)) field.blur();

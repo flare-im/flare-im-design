@@ -2,6 +2,7 @@
 // A linear progress bar: a value from 0 to 1, or a sliding fill while the length of the work is not known. A value that
 // is missing or not finite reads as indeterminate (`spec/update-prompt-vectors.json`, the same in every kit). It is not
 // a live region: a screen reader reads its number when it reaches it, and whoever owns the work announces the milestones.
+import { vFlareLoop } from "../../composables/visible-loop";
 import { computed } from "vue";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { flareProgressBarValue, type FlareProgressBarTone } from "../../utils/updatePrompt";
@@ -28,6 +29,7 @@ const fillStyle = computed(() => (shown.value.value === null ? undefined : { wid
 
 <template>
   <div
+    v-flare-loop="shown.value === null"
     class="flare-progress-bar"
     :class="[`flare-progress-bar--${tone}`, { 'is-indeterminate': shown.value === null }]"
     role="progressbar"
@@ -62,18 +64,17 @@ const fillStyle = computed(() => (shown.value.value === null ? undefined : { wid
   inset-inline-start: 0;
   border-radius: inherit;
   background: var(--flare-progress-bar-fill);
-  transition: width var(--flare-transition-normal);
 }
 .flare-progress-bar.is-indeterminate .flare-progress-bar__fill {
   width: 40%;
   animation: flare-progress-bar-slide var(--flare-transition-refresh-loop) infinite;
+  animation-play-state: var(--flare-loop-state, paused);
 }
 @keyframes flare-progress-bar-slide {
   from { inset-inline-start: -40%; }
   to { inset-inline-start: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flare-progress-bar__fill { transition: none; }
   /* Nothing to measure and nothing may move: a still, muted fill says the work is under way. */
   .flare-progress-bar.is-indeterminate .flare-progress-bar__fill {
     width: 100%;

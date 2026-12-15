@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vFlareMotion } from "../../../composables/motion";
 import { computed } from "vue";
 import MsgIcon from "./MsgIcon.vue";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
@@ -86,7 +87,7 @@ function seekAt(event: MouseEvent): void {
       :title="playLabel"
       @click="emit('play')"
     >
-      <MsgIcon :name="playing ? 'pause' : 'play'" size="sm" />
+      <MsgIcon v-flare-motion="{ key: playing, kind: 'peer' }" :name="playing ? 'pause' : 'play'" size="sm" />
     </button>
 
     <button
@@ -200,7 +201,6 @@ function seekAt(event: MouseEvent): void {
   flex: 0 1 2px;
   border-radius: 999px;
   background: color-mix(in srgb, currentColor 50%, transparent);
-  transition: background var(--flare-component-motion-fast);
 }
 
 .fm-voice__wave i.is-filled {

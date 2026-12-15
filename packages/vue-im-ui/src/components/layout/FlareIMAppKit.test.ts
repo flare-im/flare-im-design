@@ -346,3 +346,86 @@ it("fades only the newly active destination without replay on configuration or r
     Reflect.deleteProperty(HTMLElement.prototype, "animate");
   }
 });
+
+it("shares one 270px keyboard/tray slot in both directions without replacing the editor", async () => {
+  const Composer = (await import("../composer/EnhancedComposer.vue")).default;
+  const viewport = Object.assign(new EventTarget(), { height: 844, scale: 1 });
+  vi.stubGlobal("visualViewport", viewport);
+  vi.stubGlobal("innerHeight", 844);
+  const layout = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return new DOMRect(0, 0, 390, this.matches(".composer-surface") ? 270 : 44);
+  });
+  const shell = await mountShell(390, { activeNavigationId: "chats" }, () => h(Composer as Component,
+    { formFactor: "mobile", actions: [{ id: "file" }], modelValue: "Draft" },
+    { "media-panel": () => h("button", "Pick") }));
+  const height = async (inset: number) => {
+    viewport.height = 844 - inset;
+    viewport.dispatchEvent(new Event("resize"));
+    await shell.vm.$nextTick();
+    if (inset) expect(shell.get(".flare-im-app-kit").attributes("style")).toContain(`${844 - inset}px`);
+    const extra = shell.get<HTMLElement>(".composer-tray").element.style.height;
+    expect(extra ? parseFloat(extra) : 270).toBe(270 - inset);
+  };
+  try {
+    const editor = shell.get<HTMLTextAreaElement>("textarea").element;
+    editor.focus();
+    await shell.get(".composer-toolbar__emoji").trigger("click");
+    editor.focus();
+    expect(shell.find(".composer-surface").exists() && document.activeElement !== editor).toBe(false);
+    for (const inset of [0, 90, 180, 270]) await height(inset);
+    await shell.get(".composer-toolbar__more").trigger("click");
+    for (const inset of [270, 180, 90, 0]) await height(inset);
+    await shell.get(".composer-toolbar__emoji").trigger("click");
+    expect(shell.findAll(".composer-surface")).toHaveLength(1);
+    expect(shell.get("textarea").element).toBe(editor);
+    expect(editor.value).toBe("Draft");
+    editor.focus();
+    await shell.vm.$nextTick();
+    expect(shell.find(".composer-surface").exists()).toBe(false);
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    expect(shell.get<HTMLElement>(".composer-tray").element.style.height).toBe("");
+  } finally {
+    shell.unmount();
+    layout.mockRestore();
+  }
+});
+
+it("shares unequal keyboard and tray heights using actual inset progress, including an already-open tray", async () => {
+  const Composer = (await import("../composer/EnhancedComposer.vue")).default;
+  const viewport = Object.assign(new EventTarget(), { height: 844, scale: 1 });
+  vi.stubGlobal("visualViewport", viewport);
+  vi.stubGlobal("innerHeight", 844);
+  const layout = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function(this: HTMLElement) {
+    return new DOMRect(0, 0, 390, this.matches(".composer-surface") ? 180 : 44);
+  });
+  const panel = ref<string | null>("emoji");
+  const shell = await mountShell(390, { activeNavigationId: "chats" }, () => h(Composer as Component,
+    { formFactor: "mobile", activePanel: panel.value, onTogglePanel: (value: string | null) => { panel.value = value; } },
+    { "media-panel": () => h("button", "Pick") }));
+  try {
+    const slot = shell.get<HTMLElement>(".composer-tray").element;
+    shell.get<HTMLTextAreaElement>("textarea").element.focus();
+    await shell.vm.$nextTick();
+    expect(slot.style.height).toBe("180px");
+    const resize = async (inset: number) => {
+      viewport.height = 844 - inset;
+      viewport.dispatchEvent(new Event("resize"));
+      await shell.vm.$nextTick();
+    };
+    await resize(270);
+    await shell.get(".composer-toolbar__emoji").trigger("click");
+    expect(slot.style.height).toBe("0px");
+    expect(slot.inert).toBe(true);
+    await resize(180);
+    expect(parseFloat(slot.style.height)).toBeCloseTo(60);
+    expect(slot.inert).toBe(false);
+    await resize(90);
+    expect(parseFloat(slot.style.height)).toBeCloseTo(120);
+    await resize(0);
+    expect(slot.style.height).toBe("");
+  } finally {
+    shell.unmount();
+    layout.mockRestore();
+  }
+});

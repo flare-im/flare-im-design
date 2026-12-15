@@ -259,3 +259,60 @@ describe("composer popovers (P6-4, P6-5)", () => {
     expect(document.activeElement).toBe(trigger.element);
   });
 });
+
+it.each(["mobile", "desktop"])("paints the %s panel once and keeps the editor mounted through a fast swap", async formFactor => {
+  stubLayout(el => el.matches(".composer-surface") ? { bottom: 270 } : { width: formFactor === "mobile" ? 390 : 900 });
+  const frames: { from: Keyframe; ms: number; cancel: ReturnType<typeof vi.fn> }[] = [];
+  const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "animate");
+  const media = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", () => media);
+  const read = CSSStyleDeclaration.prototype.getPropertyValue;
+  vi.spyOn(CSSStyleDeclaration.prototype, "getPropertyValue").mockImplementation(function(this: CSSStyleDeclaration, key) {
+    if (key === "--flare-transition-fast") return "150ms ease";
+    if (key === "--flare-transition-normal") return "200ms ease";
+    return read.call(this, key);
+  });
+  Object.defineProperty(HTMLElement.prototype, "animate", { configurable: true, value(this: HTMLElement, [from]: Keyframe[], { duration }: { duration: number }) {
+    const animation = Object.assign(new EventTarget(), { cancel: vi.fn() });
+    if (this.matches(".composer-surface")) frames.push({ from, ms: duration, cancel: animation.cancel });
+    return animation;
+  } });
+  try {
+    const view = setup({ formFactor, actions: [{ id: "file" }] }, true);
+    const field = view.get("textarea").element;
+    await view.get(".composer-toolbar__emoji").trigger("click");
+    await flushPromises();
+    if (formFactor === "mobile") {
+      expect(frames[0]?.ms).toBe(200);
+      expect(frames[0]?.from.opacity).toBe("var(--flare-opacity-tray)");
+      expect(frames[0]?.from.translate).toContain("tray-max-offset");
+    } else {
+      expect(frames[0]?.ms).toBe(150);
+      expect(frames[0]?.from.scale).toBe("var(--flare-size-component-tool-panel-scale)");
+    }
+    await view.get(".composer-toolbar__more").trigger("click");
+    await flushPromises();
+    expect(frames[1]?.ms).toBe(150);
+    if (formFactor === "mobile") expect(frames[1]?.from.translate).toBeUndefined();
+    media.matches = true;
+    media.dispatchEvent(new Event("change"));
+    expect(frames[1]?.cancel).toHaveBeenCalledOnce();
+    await view.get(".composer-toolbar__emoji").trigger("click");
+    expect(frames).toHaveLength(2);
+    expect(view.get("textarea").element).toBe(field);
+  } finally {
+    if (original) Object.defineProperty(HTMLElement.prototype, "animate", original);
+    else Reflect.deleteProperty(HTMLElement.prototype, "animate");
+  }
+});
+
+it("keeps the whole expanded phone field in flow when motion is disabled", async () => {
+  stubLayout(() => ({ width: 390 }));
+  const composer = setup({ formFactor: "mobile" });
+  const style = mountComposerStyle(composer.vm.$options.__scopeId);
+  try {
+    await composer.get(".composer-field-expand").trigger("click");
+    expect(composer.classes()).toContain("composer--input-expanded");
+    expect(getComputedStyle(composer.get(".composer-field").element).flexShrink).toBe("0");
+  } finally { style.remove(); }
+});

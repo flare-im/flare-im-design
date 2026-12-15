@@ -58,6 +58,8 @@ import "@flareim/design-vue/style.css";
 
 - `FlareIMAppKit` 处理一级导航。`FlareAppLayout` 根据当前窗格处理前进、返回和详情。恢复已保存的窗口时传 `restoring`，已打开的详情按 `detailKey` 区分内容。紧凑布局复用同一内容栏打开子页面时传 `contentDepth`。
 - `FlareConversationList` 的 `filterKey` 表示筛选组合。切换会话时，宿主等新时间线就绪后只在消息区应用 `thread`，保留输入和列表位置。
+- `FlareMessageList` 的 `entry` 仅用于宿主能确认的本机单发。首次追加投影时传 `{ rowId: resolveMessageId(row), occurrence: {} }`，每次发送用新对象。初始装载、重试、历史、批量、异端与确认投影不传。不可见、滚动和禁动也消耗本次机会，列表不会为动效滚动。
+- 手机编辑器与 `FlareIMAppKit` 共用系统键盘已经占用的高度。宿主不再追加键盘留白。切换表情、＋和提及面板时保留输入框与草稿。下载进度未知时省略 `progressPct`，有实际值时传 0 到 100。
 - 引入 `@flareim/design-vue/style.css` 以使用生成的时间与曲线。系统开启减少动态效果后立刻显示最终布局，不需要额外设置。业务操作不等待动画结束。
 
 ## 消息与平台交互

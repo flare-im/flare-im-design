@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import { defineComponent, h, type Component } from "vue";
+import { describe, expect, it, vi } from "vitest";
+import { defineComponent, h, reactive, type Component } from "vue";
 import { useFlareI18nProvider } from "../../../../shared/i18n/useFlareI18n";
 import type { ContentElem } from "../../../../utils/contentElem";
 import AudioView from "./AudioView.vue";
@@ -23,6 +23,29 @@ function mountView(view: Component, content: ContentElem, locale = "zh-CN") {
 }
 
 describe("media with nothing to load", () => {
+  it("retires poster decoding on unmount, and never hands an open player to a replacement source", async () => {
+    const create = vi.spyOn(document, "createElement");
+    const source = reactive({ url: "blob:first" });
+    const video = mountView(VideoView, { contentType: "video", video: { source } });
+    try {
+      await flushPromises();
+      const decoder = create.mock.results.find(result => result.value instanceof HTMLVideoElement)?.value as HTMLVideoElement;
+      expect(decoder?.hasAttribute("src")).toBe(true);
+      await video.get("button").trigger("click");
+      await flushPromises();
+      expect(document.querySelector(".video-player-modal video")).not.toBeNull();
+      expect.soft(decoder.hasAttribute("src")).toBe(false);
+      source.url = "blob:second";
+      await flushPromises();
+      expect.soft(document.querySelector(".video-player-modal")).toBeNull();
+    } finally {
+      video.unmount();
+      const decoders = create.mock.results.map(result => result.value).filter(el => el instanceof HTMLVideoElement);
+      create.mockRestore();
+      expect.soft(decoders.every(el => !el.hasAttribute("src"))).toBe(true);
+    }
+  });
+
   const cases: Array<[string, Component, ContentElem, string, string]> = [
     ["an image", ImageView, { contentType: "image", image: { source: {} } }, "图片暂时无法加载", "Image isn't available right now"],
     ["a video", VideoView, { contentType: "video", video: { source: {}, durationMs: 4000 } }, "视频暂时无法加载", "Video isn't available right now"],

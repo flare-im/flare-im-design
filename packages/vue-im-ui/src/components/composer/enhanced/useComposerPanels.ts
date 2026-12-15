@@ -1,5 +1,6 @@
 import { nextTick, onBeforeUnmount, onMounted, watch, type ComputedRef, type Ref } from "vue";
 import { canFocusFlareModalTarget } from "../../../shared/useModalSurface";
+import { useFlareNativeBack } from "../../../shared/platform/useFlareNativeBack";
 import { useFlarePlatformSafe } from "../../../shared/platform/useFlarePlatform";
 import type { FlareComposerAttachAction } from "../EnhancedComposer.vue";
 import { PICKER_INTENTS, useComposerPicker } from "./composerPicker";
@@ -26,6 +27,7 @@ export function useComposerPanels(
     setActivePanel: (panel: ComposerPanel) => void;
     voicePanelOpen: Ref<boolean>;
     inputExpanded: Ref<boolean>;
+    resizeInput: (expanded: boolean) => void;
     emojiToolAvailable: ComputedRef<boolean>;
     mentionToolAvailable: ComputedRef<boolean>;
     voiceToolAvailable: ComputedRef<boolean>;
@@ -58,11 +60,15 @@ export function useComposerPanels(
     closeMention();
     if (resolvedActivePanel.value) setActivePanel(null);
   }
+  // The docked mention picker already owns its own back claim.
+  useFlareNativeBack(() => mobilePanels.value && Boolean(resolvedActivePanel.value) && !editingBlocked.value, closePanels);
   /** A desktop popover (P6-4): the emoji or "+" panel opened upward from its key. */
   const popoverOpen = () => Boolean(resolvedActivePanel.value) && !mobilePanels.value;
   /** Focus back on the key that opened the popover, unless the person already put it somewhere else. */
   function returnFocus(trigger: HTMLElement | null, onlyIfLost: boolean): void {
+    const key = props.conversationKey;
     const restore = () => {
+      if (key !== props.conversationKey || resolvedActivePanel.value || context.mentionMenuOpen()) return;
       const active = document.activeElement;
       if (onlyIfLost && active && active !== document.body) return;
       if (canFocusFlareModalTarget(root.value)) trigger?.focus({ preventScroll: true });
@@ -71,7 +77,9 @@ export function useComposerPanels(
   }
   /** Desktop: focus goes to the first usable control in the popover. */
   function focusPopover(panel: Exclude<ComposerPanel, null>): void {
+    const key = props.conversationKey;
     void nextTick(() => window.requestAnimationFrame(() => {
+      if (key !== props.conversationKey || resolvedActivePanel.value !== panel || mobilePanels.value) return;
       if (!canFocusFlareModalTarget(root.value)) return;
       const surface = root.value?.querySelector(".composer-popover");
       const first = surface?.querySelector<HTMLElement>(panel === "more"
@@ -109,7 +117,7 @@ export function useComposerPanels(
       if (popoverTrigger) returnFocus(popoverTrigger, false);
       else if (!mobilePanels.value) focusInput();
     } else if (inputExpanded.value) {
-      event.preventDefault(); event.stopPropagation(); inputExpanded.value = false; focusInput();
+      event.preventDefault(); event.stopPropagation(); context.resizeInput(false); focusInput();
     }
   }
   watch(() => props.activePanel, panel => {
@@ -145,8 +153,7 @@ export function useComposerPanels(
   function toggleInputExpanded(): void {
     if (editingBlocked.value) return;
     closePanels();
-    const nextExpanded = !inputExpanded.value;
-    inputExpanded.value = nextExpanded;
+    context.resizeInput(!inputExpanded.value);
     focusInput();
   }
 

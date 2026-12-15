@@ -1,6 +1,6 @@
-import { computed, inject, provide, reactive, ref, type ComputedRef, type InjectionKey, type Ref } from "vue";
+import { computed, inject, provide, reactive, ref, watch, type ComputedRef, type InjectionKey, type Ref } from "vue";
 import { resolveMessageId, type MessageLike } from "../../shared/contracts/messageRow";
-import { flareImageGalleryItems, flareImageGalleryStart, type FlareImageGalleryItem } from "../../utils/imageGallery";
+import { flareImageGalleryItems, flareImageGalleryRequest, flareImageGalleryStart, type FlareImageGalleryItem } from "../../utils/imageGallery";
 
 /**
  * What a picture body drawn in the timeline knows about its picture: the address it resolved (empty while it
@@ -52,12 +52,16 @@ export function provideTimelineImageGallery(messages: () => readonly MessageLike
   const pictures = ref<readonly FlareImageGalleryItem[]>([]);
   const position = ref<number | null>(null);
   const entries = reactive(new Map<string, TimelineImageEntry>());
+  // The strip exposes every thumbnail. Record stable source identities, not live reactive payloads.
+  const key = (item: FlareImageGalleryItem) => JSON.stringify([item.messageId, item.index, item.kind, flareImageGalleryRequest(item)]);
+  let sources: string[] = [];
   const gallery: TimelineImageGallery = {
     pictures,
     position,
     open(messageId, index) {
       const start = flareImageGalleryStart(items.value, messageId, index);
       if (start == null) return false;
+      sources = items.value.map(key);
       pictures.value = items.value;
       position.value = start;
       return true;
@@ -75,6 +79,7 @@ export function provideTimelineImageGallery(messages: () => readonly MessageLike
       return messages().find((message) => resolveMessageId(message) === item.messageId);
     },
     close() {
+      sources = [];
       position.value = null;
       pictures.value = [];
     },
@@ -87,6 +92,11 @@ export function provideTimelineImageGallery(messages: () => readonly MessageLike
       return entries.get(`${item.messageId}#${item.index}`);
     },
   };
+  watch(() => position.value == null ? null : items.value, current => {
+    if (!current) return;
+    const visible = new Set(current.map(key));
+    if (sources.some(source => !visible.has(source))) gallery.close();
+  });
   provide(timelineImageGalleryKey, gallery);
   return gallery;
 }

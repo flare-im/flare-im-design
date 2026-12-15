@@ -149,6 +149,7 @@ describe("FlareContactList selection", () => {
     const wrapper = mount(FlareContactList, { props: { items: people, indexed: false } });
     expect(wrapper.find("button").exists()).toBe(false);
     expect(wrapper.findAll(".flare-contact-item__main")).toHaveLength(2);
+    wrapper.unmount();
   });
 
   it("toggles a standalone selectable item without a payload", async () => {
@@ -191,12 +192,47 @@ describe("FlareContactList index", () => {
     expect(buttons.map((button) => button.attributes("aria-label"))).toEqual(["跳到 A", "跳到 L", "跳到 Z", "跳到 #"]);
     const ids = page.findAll(".flare-contact-list__head").map((head) => head.attributes("id"));
     expect(new Set(ids).size).toBe(ids.length);
-    const scrolled = vi.fn();
-    (first.get('[data-index-letter="Z"]').element as HTMLElement).scrollIntoView = scrolled;
-    (second.get('[data-index-letter="Z"]').element as HTMLElement).scrollIntoView = () => { throw new Error("jumped into the other list"); };
+    const list = first.get<HTMLElement>(".flare-contact-list__scroll").element;
+    const other = second.get<HTMLElement>(".flare-contact-list__scroll").element;
+    first.get('[data-index-letter="Z"]').element.parentElement!.getBoundingClientRect = () => new DOMRect(0, 160, 340, 60);
+    Object.defineProperties(list, { scrollHeight: { value: 560 }, clientHeight: { value: 300 } });
     await buttons[2].trigger("click");
-    expect(scrolled).toHaveBeenCalledTimes(1);
+    expect(list.scrollTop).toBe(160);
+    expect(other.scrollTop).toBe(0);
     page.unmount();
+  });
+
+  it("interrupts a timed tap on reversal, manual input or a live motion preference", async () => {
+    const media = Object.assign(new EventTarget(), { matches: false });
+    vi.stubGlobal("matchMedia", () => media);
+    const wrapper = mount(FlareContactList, { props: { items: contacts }, attachTo: document.body });
+    try {
+      const list = wrapper.get<HTMLElement>(".flare-contact-list__scroll").element;
+      const animate = vi.fn(() => ({ cancel: vi.fn(), effect: { getComputedTiming: () => ({ progress: 0.5 }) } }));
+      Object.defineProperties(list, { scrollHeight: { value: 800 }, clientHeight: { value: 300 }, animate: { value: animate } });
+      list.style.setProperty("--flare-transition-normal", "200ms ease-out");
+      wrapper.findAll("[data-index-letter]").forEach((head, i) => {
+        head.element.parentElement!.getBoundingClientRect = () => new DOMRect(0, i * 100 - list.scrollTop, 300, 100);
+      });
+      const keys = wrapper.findAll("nav button");
+      await keys[2].trigger("click");
+      expect(animate).toHaveBeenCalledWith([], { duration: 200, easing: "ease-out" });
+      await keys[0].trigger("click");
+      expect(animate.mock.results[0].value.cancel).toHaveBeenCalledOnce();
+      await keys[2].trigger("click");
+      list.dispatchEvent(new Event("wheel"));
+      expect(animate.mock.results[1].value.cancel).toHaveBeenCalledOnce();
+      await keys[3].trigger("click");
+      media.matches = true;
+      media.dispatchEvent(new Event("change"));
+      await nextTick();
+      expect(list.scrollTop).toBe(300);
+      expect(animate.mock.results[2].value.cancel).toHaveBeenCalledOnce();
+      media.matches = false;
+      media.dispatchEvent(new Event("change"));
+      await nextTick();
+      expect(animate).toHaveBeenCalledTimes(3);
+    } finally { wrapper.unmount(); vi.unstubAllGlobals(); }
   });
 
   it("keeps the index inside the list content when a classic scrollbar appears or disappears", async () => {
@@ -228,21 +264,48 @@ describe("FlareContactList index", () => {
     }
   });
 
+  it("uses the visible letter on a folded tap when the nav captures pointerup", async () => {
+    const items = Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ#", id => ({ id, name: id }));
+    const wrapper = mount(FlareContactList, { props: { items }, attachTo: document.body });
+    try {
+      const nav = wrapper.get("nav");
+      nav.element.getBoundingClientRect = () => new DOMRect(0, 0, 44, 308);
+      Object.defineProperty(nav.get("button").element, "offsetHeight", { value: 44 });
+      const list = wrapper.get<HTMLElement>(".flare-contact-list__scroll").element;
+      Object.defineProperties(list, { scrollHeight: { value: 3200 }, clientHeight: { value: 308 } });
+      await wrapper.setProps({ items: [...items] }); await nextTick(); await nextTick();
+      wrapper.findAll("[data-index-letter]").forEach((head, i) => {
+        head.element.parentElement!.getBoundingClientRect = () => new DOMRect(0, i * 100 - list.scrollTop, 300, 100);
+      });
+      const keys = nav.findAll("button:not(.is-folded)");
+      expect(keys.map(key => key.text())).toEqual(["A", "E", "J", "N", "R", "W", "#"]);
+      for (const [index, offset] of [[6, 2600], [0, 0]]) {
+        const point = { pointerId: 3, clientY: 44 * index + 22 };
+        await keys[index].trigger("pointerdown", point);
+        await nav.trigger("pointerup", point);
+        expect(list.scrollTop).toBe(offset);
+      }
+    } finally { wrapper.unmount(); }
+  });
+
   // P4-7: a drag over the index reaches every letter, the folded ones included.
   it("jumps to the letter under a drag over the index", async () => {
     const wrapper = mount(FlareContactList, { props: { items: contacts }, attachTo: document.body });
     const nav = wrapper.get("nav.flare-contact-list__idx");
     (nav.element as HTMLElement).getBoundingClientRect = () => ({ top: 0, height: 400, left: 0, width: 44, right: 44, bottom: 400, x: 0, y: 0, toJSON: () => ({}) });
-    const scrolled: string[] = [];
-    for (const head of wrapper.findAll("[data-index-letter]")) {
-      (head.element as HTMLElement).scrollIntoView = () => scrolled.push(head.attributes("data-index-letter")!);
-    }
+    const list = wrapper.get<HTMLElement>(".flare-contact-list__scroll").element;
+    Object.defineProperties(list, { scrollHeight: { value: 960 }, clientHeight: { value: 300 } });
+    wrapper.findAll("[data-index-letter]").forEach((head, i) => {
+      head.element.parentElement!.getBoundingClientRect = () => new DOMRect(0, i * 140 - list.scrollTop, 340, 140);
+    });
     await nav.trigger("pointerdown", { pointerId: 1, clientY: 10 });
     await nav.trigger("pointermove", { pointerId: 1, clientY: 250 });
-    await nav.trigger("pointermove", { pointerId: 1, clientY: 260 });
-    await nav.trigger("pointerup", { pointerId: 1, clientY: 260 });
+    expect(list.scrollTop).toBe(280);
+    await nav.trigger("pointermove", { pointerId: 1, clientY: 110 });
+    expect(list.scrollTop).toBe(140);
+    await nav.trigger("pointercancel", { pointerId: 1, clientY: 260 });
     await nav.trigger("pointermove", { pointerId: 1, clientY: 390 });
-    expect(scrolled).toEqual(["A", "Z"]);
+    expect(list.scrollTop).toBe(140);
     wrapper.unmount();
   });
 });
@@ -281,6 +344,7 @@ describe("FlareContactList empty slot", () => {
   it("draws the kit's own empty state when the host gives none", () => {
     const wrapper = mount(FlareContactList, { props: { items: [] } });
     expect(wrapper.find(".flare-empty").exists()).toBe(true);
+    wrapper.unmount();
   });
 
   it("lets the host replace it, for a directory that is empty for a reason only the host knows", () => {
@@ -290,6 +354,7 @@ describe("FlareContactList empty slot", () => {
     });
     expect(wrapper.find(".host-empty").text()).toContain("换个筛选条件");
     expect(wrapper.find(".flare-empty").exists()).toBe(false);
+    wrapper.unmount();
   });
 
   it("shows neither once there is someone to list", () => {
@@ -299,6 +364,7 @@ describe("FlareContactList empty slot", () => {
     });
     expect(wrapper.find(".host-empty").exists()).toBe(false);
     expect(wrapper.find(".flare-empty").exists()).toBe(false);
+    wrapper.unmount();
   });
 });
 

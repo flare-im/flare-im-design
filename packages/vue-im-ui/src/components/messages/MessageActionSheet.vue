@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { moveMessageActionFocus } from "./message-action-focus";
 import { NIcon } from "naive-ui";
 import type { MessageContextSheetModel, MessageMenuSheetItem } from "../../utils/buildMessageMenuOptions";
 import { messageMenuGlyph } from "../../utils/messageMenuIcons";
@@ -37,7 +38,7 @@ function onReaction(emoji: string): void {
 </script>
 
 <template>
-  <div class="msg-ctx-sheet">
+  <div class="msg-ctx-sheet" @keydown="moveMessageActionFocus">
     <div v-if="showGrabber" class="msg-ctx-sheet__grabber" aria-hidden="true" />
     <section v-if="model.showReactions" class="msg-ctx-sheet__reactions" role="group" :aria-label="t('messageMenu.reactionsAria')">
       <button

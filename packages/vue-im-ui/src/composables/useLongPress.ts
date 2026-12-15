@@ -5,31 +5,56 @@ export function useLongPress(
   options: {
     enabled: MaybeRefOrGetter<boolean>;
     delayMs?: MaybeRefOrGetter<number>;
+    /** Cancel a pending hold if the item under the finger is replaced. */
+    source?: (event: TouchEvent) => string;
     onLongPress: (event: TouchEvent) => void;
   },
 ): void {
   const delayMs = () => toValue(options.delayMs) ?? 500;
   let timer: number | undefined;
   let activeTouchId: number | undefined;
+  let stopTracking: (() => void) | undefined;
 
-  function resetPress(): void {
-    activeTouchId = undefined;
+  function stopTimer(): void {
     if (timer !== undefined) {
       window.clearTimeout(timer);
       timer = undefined;
+      stopTracking?.();
+      stopTracking = undefined;
     }
   }
 
+  function resetPress(): void {
+    activeTouchId = undefined;
+    stopTimer();
+  }
+
   function onTouchStart(event: TouchEvent): void {
-    if (!toValue(options.enabled)) return;
-    if (event.touches.length !== 1) return;
+    if (!toValue(options.enabled) || document.hidden) return;
+    if (event.touches.length !== 1) return resetPress();
     resetPress();
     const touch = event.touches[0];
-    if (!touch) return;
+    const el = target.value;
+    if (!touch || !el) return;
     activeTouchId = touch.identifier;
+    const cancel = new AbortController();
+    const signal = cancel.signal;
+    el.setAttribute("data-pressed", "");
+    window.addEventListener("blur", resetPress, { signal });
+    window.addEventListener("scroll", resetPress, { capture: true, signal });
+    window.addEventListener("touchstart", resetPress, { capture: true, passive: true, signal });
+    document.addEventListener("visibilitychange", resetPress, { signal });
+    const stop = watch([() => toValue(options.enabled), () => options.source?.(event)], resetPress);
+    stopTracking = () => {
+      el.removeAttribute("data-pressed");
+      cancel.abort();
+      stop();
+    };
     timer = window.setTimeout(() => {
-      timer = undefined;
-      options.onLongPress(event);
+      stopTimer();
+      if (toValue(options.enabled) && !document.hidden && event.target instanceof Node && el.contains(event.target)) {
+        options.onLongPress(event);
+      }
     }, delayMs());
   }
 

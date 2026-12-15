@@ -49,7 +49,9 @@ function browserScroller(root: HTMLElement, notifyResize: () => void) {
   let offset = 0;
   let scrollQueued = false;
   const drawn = () => Array.from(scroller.querySelectorAll<HTMLElement>("[data-message-id]"));
-  const max = () => Math.max(0, drawn().length * ROW_PX - viewportPx);
+  const height = (row: HTMLElement) => ROW_PX + (row.querySelector(".message-reactions") ? 36 : 0);
+  const total = (items: HTMLElement[]) => items.reduce((sum, item) => sum + height(item), 0);
+  const max = () => Math.max(0, total(drawn()) - viewportPx);
   const write = (value: number) => {
     const next = Math.min(max(), Math.max(0, value));
     if (next !== offset) {
@@ -59,14 +61,15 @@ function browserScroller(root: HTMLElement, notifyResize: () => void) {
   };
   const read = () => (offset = Math.min(offset, max()));
   Object.defineProperty(scroller, "scrollTop", { configurable: true, get: read, set: (value: number) => write(value) });
-  Object.defineProperty(scroller, "scrollHeight", { configurable: true, get: () => drawn().length * ROW_PX });
+  Object.defineProperty(scroller, "scrollHeight", { configurable: true, get: () => total(drawn()) });
   Object.defineProperty(scroller, "clientHeight", { configurable: true, get: () => viewportPx });
   const rectOf = (top: number, size: number) => ({ top, bottom: top + size, height: size, left: 0, right: 320, width: 320, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
   const originalRect = HTMLElement.prototype.getBoundingClientRect;
   patch(HTMLElement.prototype, "getBoundingClientRect", function (this: HTMLElement) {
     if (this === scroller) return rectOf(0, viewportPx);
-    const index = this.dataset.messageId ? drawn().indexOf(this) : -1;
-    return index >= 0 ? rectOf(index * ROW_PX - read(), ROW_PX) : originalRect.call(this);
+    if (!this.dataset.messageId) return originalRect.call(this);
+    const items = drawn();
+    return rectOf(total(items.slice(0, items.indexOf(this))) - read(), height(this));
   });
   patch(HTMLElement.prototype, "scrollIntoView", function (this: HTMLElement) {
     const index = drawn().indexOf(this);
@@ -100,6 +103,7 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const settle = () => wait(900);
 
 function mountList(initial: MessageLike[], options: {
+  onLoadOlder?: () => void;
   hasNewer?: boolean;
   windowId?: string;
   followInitialSync?: boolean;
@@ -127,7 +131,8 @@ function mountList(initial: MessageLike[], options: {
     props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
     slots: {
       default: () => h(MessageList as Component, {
-        conversationId: conversationId.value, currentUserId: "me", messages: messages.value, hasOlder: false,
+        conversationId: conversationId.value, currentUserId: "me", messages: messages.value,
+        hasOlder: Boolean(options.onLoadOlder), onLoadOlder: options.onLoadOlder,
         hasNewer: hasNewer.value, windowId: windowId.value,
         followInitialSync: options.followInitialSync, unreadFromId: options.unreadFromId,
         onLoadNewer, onJumpToLatest: () => {},
@@ -242,6 +247,81 @@ describe("whether the reader is at the bottom (atBottomChange)", () => {
     scroller.readerScrollsTo(0);
     await wait(4 * FRAME_MS);
     expect(told).toEqual([true, false, true]);
+  });
+
+  it("keeps a survivor at the same offset through first and last reactions above it", async () => {
+    vi.useFakeTimers();
+    const { host, messages, scroller, told } = mountList(rows(1, 14));
+    await vi.advanceTimersByTimeAsync(900);
+    scroller.readerScrollsTo(575);
+    await vi.advanceTimersByTimeAsync(FRAME_MS);
+    const reading = host.get('[data-message-id="srv-5"]').element;
+    expect(reading.getBoundingClientRect().top).toBe(-25);
+    const react = (id: number) => ({ ...message(id), reactions: [{ emoji: "👍", count: 1 }] });
+    messages.value = [react(1), react(2), ...rows(3, 14)];
+    await vi.advanceTimersByTimeAsync(FRAME_MS);
+    expect(reading.getBoundingClientRect().top).toBe(-25);
+    messages.value = rows(1, 14);
+    await vi.advanceTimersByTimeAsync(FRAME_MS);
+    expect(reading.getBoundingClientRect().top).toBe(-25);
+    expect(told).toEqual([true, false]);
+  });
+
+  it("keeps a survivor when the first visible row disappears without paging until manual input", async () => {
+    vi.useFakeTimers();
+    const onLoadOlder = vi.fn();
+    const { host, messages, scroller, told } = mountList(rows(1, 14), { onLoadOlder });
+    await vi.advanceTimersByTimeAsync(900);
+    scroller.readerScrollsTo(775);
+    await vi.advanceTimersByTimeAsync(FRAME_MS);
+    const survivor = host.get('[data-message-id="srv-4"]').element;
+    expect(survivor.getBoundingClientRect().top).toBe(75);
+    messages.value = [...rows(1, 2), ...rows(4, 14)];
+    await vi.advanceTimersByTimeAsync(2 * FRAME_MS);
+    expect(survivor.getBoundingClientRect().top).toBe(75);
+    expect(told).toEqual([true, false]);
+    expect(onLoadOlder).not.toHaveBeenCalled();
+    scroller.readerScrollsTo(790);
+    await vi.advanceTimersByTimeAsync(FRAME_MS);
+    expect(onLoadOlder).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a survivor when deletion also exposes an existing own message at the tail", async () => {
+    vi.useFakeTimers();
+    const own = message(13, "me");
+    const { host, messages, scroller, told } = mountList([...rows(1, 12), own, message(14)]);
+    await vi.advanceTimersByTimeAsync(900);
+    scroller.readerScrollsTo(575);
+    await vi.advanceTimersByTimeAsync(FRAME_MS);
+    const survivor = host.get('[data-message-id="srv-6"]').element;
+    messages.value = [...rows(1, 4), ...rows(6, 12), own];
+    await vi.advanceTimersByTimeAsync(900);
+    expect(survivor.getBoundingClientRect().top).toBe(75);
+    expect(told).toEqual([true, false]);
+  });
+
+  it("leaves a native correction or newer input alone when the row vanishes", async () => {
+    vi.useFakeTimers();
+    const onLoadOlder = vi.fn();
+    const { host, messages, scroller } = mountList(rows(1, 14), { onLoadOlder });
+    await vi.advanceTimersByTimeAsync(900);
+    scroller.readerScrollsTo(775);
+    await vi.advanceTimersByTimeAsync(FRAME_MS);
+    const list = host.get<HTMLElement>(".message-list").element;
+    messages.value = [...rows(1, 2), ...rows(4, 14)];
+    await nextTick();
+    list.scrollTop = 125;
+    const adjust = vi.spyOn(list, "scrollTop", "set");
+    await vi.advanceTimersByTimeAsync(2 * FRAME_MS);
+    expect(onLoadOlder).not.toHaveBeenCalled();
+    expect(adjust).not.toHaveBeenCalled();
+    messages.value = [...rows(1, 2), ...rows(5, 14)];
+    await nextTick();
+    scroller.readerScrollsTo(500);
+    await vi.advanceTimersByTimeAsync(2 * FRAME_MS);
+    expect(scroller.offset).toBe(300);
+    expect(adjust).not.toHaveBeenCalled();
+    adjust.mockRestore();
   });
 
   it("keeps the reader's history position when the composer reduces the viewport", async () => {

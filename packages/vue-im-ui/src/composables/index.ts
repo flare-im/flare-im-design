@@ -68,6 +68,7 @@ export {
   type FlareConfigApi,
 } from "../shared/useFlareConfig";
 export {
+  provideFlareFeedbackScope,
   useFlareConfirm,
   useFlareToast,
   FLARE_TOAST_LIMIT,

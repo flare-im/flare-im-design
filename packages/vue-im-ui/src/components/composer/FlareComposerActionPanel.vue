@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useReducedMotion, vFlareMotion } from "../../composables/motion";
 import { computed, ref, watch, type Component } from "vue";
 import FlareFilterTabs from "../general/FlareFilterTabs.vue";
 import FlareGlyph from "../general/FlareGlyph.vue";
@@ -101,6 +102,17 @@ const pages = computed(() => {
 // page only mirrors it. A shorter list clamps instead of jumping back to the first page.
 const scroller = ref<HTMLElement | null>(null);
 const page = ref(0);
+const reduced = useReducedMotion();
+const added = ref<string>();
+watch(resolvedActions, (next, previous) => {
+  const old = new Set(previous.map(item => item.id));
+  const additions = next.filter(item => !old.has(item.id));
+  added.value = next.length === previous.length + 1 && additions.length === 1 ? additions[0].id : undefined;
+});
+let target: number | undefined;
+watch(reduced, active => {
+  if (active && target !== undefined) goTo(Math.min(target, pages.value.length - 1));
+});
 watch([filters, filter, () => JSON.stringify(resolvedActions.value.map(item => item.id))], ([active], [previous]) => {
   if (!active && !previous) return;
   if (!active) filter.value = "";
@@ -123,8 +135,8 @@ function goTo(index: number): void {
   page.value = index;
   const el = scroller.value;
   if (!el) return;
-  const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  el.scrollTo?.({ left: index * el.clientWidth, behavior: reduce ? "auto" : "smooth" });
+  target = reduced.value ? undefined : index;
+  el.scrollTo?.({ left: index * el.clientWidth, behavior: reduced.value ? "auto" : "smooth" });
 }
 
 // P6-5: arrows move between tiles, Enter runs the focused one (a native button), Escape belongs to the host.
@@ -168,12 +180,13 @@ function select(action: FlareComposerActionItem): void {
       ref="scroller"
       class="flare-action-panel__pages"
       @scroll.passive="onScroll"
+      @scrollend="target = undefined"
+      @wheel.passive="target = undefined"
+      @pointerdown="target = undefined"
     >
-      <TransitionGroup
+      <div
         v-for="(items, index) in pages"
         :key="index"
-        tag="div"
-        name="flare-action-panel"
         class="flare-action-panel__grid"
         :role="paged ? 'group' : undefined"
         :aria-label="paged && pages.length > 1 ? t('composer.page', { page: index + 1 }) : undefined"
@@ -181,6 +194,7 @@ function select(action: FlareComposerActionItem): void {
         <button
           v-for="a in items.filter(isAction)"
           :key="a.id"
+          v-flare-motion="added === a.id ? { key: a.id, kind: 'peer', appear: true } : undefined"
           type="button"
           class="flare-action-panel__tile"
           :data-action-id="a.id"
@@ -202,7 +216,7 @@ function select(action: FlareComposerActionItem): void {
         <span v-for="s in items.filter(isSkeleton)" :key="s.id" class="flare-action-panel__tile is-skeleton" aria-hidden="true" data-action-skeleton="true">
           <FlareSkeleton variant="tile" />
         </span>
-      </TransitionGroup>
+      </div>
     </div>
     <nav v-if="paged && pages.length > 1" class="flare-action-panel__dots">
       <button
@@ -299,18 +313,7 @@ function select(action: FlareComposerActionItem): void {
 .flare-action-panel__tile:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 .flare-action-panel__dots { display: flex; justify-content: center; min-height: var(--flare-size-layout-touch-target-min); margin-top: var(--flare-size-spacing-xs); }
 .flare-action-panel__dots button { display: flex; align-items: center; justify-content: center; width: var(--flare-size-layout-touch-target-min); min-height: var(--flare-size-layout-touch-target-min); padding: var(--flare-size-spacing-sm); border: 0; background: transparent; cursor: pointer; }
-.flare-action-panel__dots span { display: block; width: 5px; height: 5px; border-radius: var(--flare-size-radius-full, 999px); background: var(--flare-color-border-primary); transition: width 150ms ease; }
+.flare-action-panel__dots span { display: block; width: 5px; height: 5px; border-radius: var(--flare-size-radius-full, 999px); background: var(--flare-color-border-primary); transition: width var(--flare-component-motion-fast); }
 .flare-action-panel__dots [aria-current] span { width: 12px; background: var(--flare-color-primary); }
 .flare-action-panel__dots button:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
-/* Diff by id: tiles that stay move, new ones fade in, removed ones leave at once. */
-.flare-action-panel-move,
-.flare-action-panel-enter-active { transition: transform 150ms ease, opacity 150ms ease; }
-.flare-action-panel-enter-from { opacity: 0; transform: scale(0.96); }
-/* A tile's own transitions (hover colour) would keep a removed tile in place until they end. */
-.flare-action-panel-leave-active { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  .flare-action-panel-move,
-  .flare-action-panel-enter-active,
-  .flare-action-panel__dots span { transition: none; }
-}
 </style>

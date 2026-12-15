@@ -180,6 +180,29 @@ describe("pane motion", () => {
     wrapper.unmount();
   });
 
+  it("moves focus off the hidden compact directory and returns to the same live trigger", async () => {
+    stubWidths(390);
+    const view = mount(FlareAppLayout, { attachTo: document.body, props: { activePane: "primary", contentKey: "friends" },
+      slots: { primary: "<button>Open</button>", content: "<button>Back</button>" } });
+    try {
+      await nextTick();
+      const opener = view.get<HTMLButtonElement>("aside button").element;
+      opener.focus();
+      await view.setProps({ activePane: "content", detailKey: "ivy" });
+      await nextTick();
+      const main = view.get("main").element;
+      expect(main.contains(document.activeElement)).toBe(true);
+      view.get<HTMLButtonElement>("main button").element.focus();
+      await view.setProps({ activePane: "primary", detailKey: undefined });
+      await nextTick();
+      expect(document.activeElement).toBe(opener);
+      opener.blur();
+      await view.setProps({ activePane: "content", restoring: true });
+      await nextTick();
+      expect(document.activeElement).toBe(document.body);
+    } finally { view.unmount(); }
+  });
+
   it("cancels an unfinished push without replay when the same pane widens", async () => {
     stubWidths(1440);
     const play = record();
@@ -193,6 +216,24 @@ describe("pane motion", () => {
     expect(wrapper.get("main").element).toBe(main);
     expect(play).toHaveBeenCalledOnce();
     wrapper.unmount();
+  });
+
+  it("keeps a dual-pane directory in place through first detail, peer replacement and section return", async () => {
+    stubWidths(1280);
+    const play = record();
+    const view = mount(FlareAppLayout, { attachTo: document.body, props: { activePane: "primary", contentKey: "friends" }, slots });
+    await nextTick();
+    const content = view.get("main").element;
+    await view.setProps({ activePane: "content", detailKey: "ivy", contentDepth: 1 });
+    expect(JSON.stringify(play.mock.calls[0])).toContain("inspector-offset");
+    await view.setProps({ detailKey: "kim" });
+    expect(JSON.stringify(play.mock.calls[1])).toContain("opacity-peer");
+    await view.setProps({ detailKey: undefined, contentKey: "groups" });
+    expect(JSON.stringify(play.mock.calls[2])).toContain("opacity-peer");
+    await view.setProps({ label: "Unrelated" });
+    await view.setProps({ restoring: true, detailKey: "ivy" });
+    expect(play.mock.contexts).toEqual([content, content, content]);
+    view.unmount();
   });
 
   it("animates an inspector once, swaps in place, skips restoration and reflow", async () => {

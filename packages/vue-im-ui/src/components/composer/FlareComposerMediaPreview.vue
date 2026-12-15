@@ -20,6 +20,7 @@ import FlareIcon from "../general/FlareIcon.vue";
 import FlareIconButton from "../general/FlareIconButton.vue";
 import FlareStatusBanner from "../general/FlareStatusBanner.vue";
 import FlareMediaUpload from "../media/FlareMediaUpload.vue";
+import { vAttachmentFrame } from "../media/attachment-frame";
 import ImagePreviewModal from "../message-preview/ImagePreviewModal.vue";
 import FlareTextarea from "../form/FlareTextarea.vue";
 import FlareSettingsRow from "../profile/FlareSettingsRow.vue";
@@ -144,7 +145,7 @@ function formatBytes(value: number): string {
             :disabled="loading || readOnce"
             @click="previewId = primaryItem.id"
           >
-            <img :src="primaryItem.previewUrl" :alt="primaryItem.name" />
+            <img v-attachment-frame="primaryItem.previewUrl" :src="primaryItem.previewUrl" :alt="primaryItem.name" />
           </button>
           <video v-else-if="primaryItem.kind === 'video' && primaryItem.previewUrl" :src="primaryItem.previewUrl"
             :aria-label="primaryItem.name" preload="metadata" controls playsinline />
@@ -168,7 +169,7 @@ function formatBytes(value: number): string {
 
         <div v-else-if="items.length" class="media-composer-preview__gallery">
           <article v-for="item in items" :key="item.id" class="media-composer-preview__thumb">
-            <img v-if="isImage(item) && item.previewUrl" :src="item.previewUrl" :alt="item.name" />
+            <img v-if="isImage(item) && item.previewUrl" v-attachment-frame="item.previewUrl" :src="item.previewUrl" :alt="item.name" />
             <video v-else-if="item.kind === 'video' && item.previewUrl" :src="item.previewUrl"
               :aria-label="item.name" preload="metadata" controls playsinline />
             <div v-else class="media-composer-preview__file">
@@ -241,7 +242,7 @@ function formatBytes(value: number): string {
 .media-composer-preview__hero video {
   display: block;
   width: 100%;
-  max-height: min(40dvh, var(--flare-size-component-media-image-max-width));
+  height: min(40dvh, var(--flare-size-component-media-image-max-width));
   object-fit: contain;
 }
 .media-composer-preview__details {

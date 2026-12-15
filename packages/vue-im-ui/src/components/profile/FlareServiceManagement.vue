@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Render only the host's latest projection. Reordering is confirmed when the host updates the list. */
 import { computed, nextTick, ref, watch } from "vue";
+import { animateFlare, playMotion, stopMotion } from "../../composables/motion";
 import { ArrowDownOutline, Star, StarOutline } from "../../shared/icon-glyphs";
 import { useFlareLocaleOptional } from "../../shared/i18n/useFlareI18n";
 import {
@@ -31,17 +32,46 @@ const groups = computed(() => {
 
 const list = ref<HTMLElement>();
 const limitId = ref<string>();
-let moving: { action: "movePinUp" | "movePinDown"; id: string } | undefined;
+let moving: { action: FlareServiceAction; id: string; pins: string[] } | undefined;
 watch(() => props.services, () => { limitId.value = undefined; });
-watch([() => props.services, () => props.busy], () => {
+watch([() => props.services, () => props.busy, () => props.error], (_, __, cleanup) => {
   if (!moving || props.busy) return;
-  const { action, id } = moving;
+  const { action, id, pins } = moving;
   moving = undefined;
-  const index = props.services?.items.findIndex(item => item.key === id) ?? -1;
-  const row = list.value?.querySelectorAll(".flare-service-management__row")[index];
+  const rows = Array.from(list.value?.querySelectorAll<HTMLElement>("[data-service]") ?? []);
+  const row = rows.find(el => el.dataset.service === id);
+  if (!row || !props.services) return;
+  const next = props.services.items.map(item => item.key);
+  if (action === "pin" || action === "unpin") {
+    const star = row.querySelector<HTMLButtonElement>("button[aria-pressed]");
+    if (!star) return;
+    star.focus();
+    const others = next.filter(key => key !== id);
+    const previous = pins.filter(key => key !== id);
+    if (props.error || next.includes(id) === pins.includes(id) || others.length !== previous.length ||
+        !others.every((key, index) => key === previous[index])) return;
+    playMotion(star, "peer");
+    cleanup(() => stopMotion(star));
+    return;
+  }
   // The triggering arrow disappears at the boundary. Focus its opposite in the same row.
-  const arrow = row?.querySelector<HTMLButtonElement>(`[data-move="${action}"]`) ?? row?.querySelector<HTMLButtonElement>("[data-move]");
+  const arrow = row.querySelector<HTMLButtonElement>(`[data-move="${action}"]`) ?? row.querySelector<HTMLButtonElement>("[data-move]");
   arrow?.focus();
+  const from = pins.indexOf(id);
+  const to = from + (action === "movePinUp" ? -1 : 1);
+  if (props.error || from < 0 || !pins[to] || next.length !== pins.length) return;
+  [pins[from], pins[to]] = [pins[to], pins[from]];
+  if (!next.every((key, i) => key === pins[i])) return;
+  // Only the confirmed adjacent pair may cross. Reflow or membership changes settle directly.
+  const neighbor = rows[from];
+  if (!neighbor || rows[to] !== row) return;
+  const a = row.getBoundingClientRect();
+  const b = neighbor.getBoundingClientRect();
+  const offset = b.top - a.top;
+  if (!offset || !a.height || a.height !== b.height) return;
+  animateFlare(row, { translate: `0 ${offset}px` }, "fast");
+  animateFlare(neighbor, { translate: `0 ${-offset}px` }, "fast");
+  cleanup(() => { stopMotion(row); stopMotion(neighbor); });
 }, { flush: "post" });
 
 function send(action: FlareServiceAction, id: string) {
@@ -52,7 +82,8 @@ function send(action: FlareServiceAction, id: string) {
     return;
   }
   limitId.value = undefined;
-  if (action === "movePinUp" || action === "movePinDown") moving = { action, id };
+  moving = action === "movePinUp" || action === "movePinDown" || action === "pin" || action === "unpin"
+    ? { action, id, pins: props.services.items.map(item => item.key) } : undefined;
   emit("action", action, id);
 }
 function moveByKey(event: KeyboardEvent, id: string, index: number, count: number) {
@@ -70,9 +101,9 @@ function moveByKey(event: KeyboardEvent, id: string, index: number, count: numbe
     <FlareSettingsNotice v-if="error" role="alert" :text="error" />
     <section v-for="group in groups" :key="group.key" class="flare-service-management__section">
       <FlareSectionTitle :title="group.title" :ariaLabel="group.ariaLabel" />
-      <TransitionGroup name="flare-service">
         <div v-for="(item, index) in group.items" :key="item.key">
           <div
+            :data-service="item.key"
             class="flare-service-management__row" :class="{ 'is-hidden': group.key === 'hidden' }"
             role="group" :aria-label="item.label"
             @keydown="group.key === 'pinned' && moveByKey($event, item.key, index, group.items.length)"
@@ -107,7 +138,6 @@ function moveByKey(event: KeyboardEvent, id: string, index: number, count: numbe
           </div>
           <FlareSettingsNotice v-if="limitId === item.key" role="status" :text="copy('PinLimit')" />
         </div>
-      </TransitionGroup>
     </section>
   </div>
 </template>
@@ -128,8 +158,4 @@ function moveByKey(event: KeyboardEvent, id: string, index: number, count: numbe
 .flare-service-management__name > div + div { color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-md); }
 .flare-service-management__row [data-move="movePinUp"] :deep(.flare-icon) { transform: rotate(180deg); }
 .flare-service-management__row .flare-button { min-height: var(--flare-size-layout-touch-target-min); padding-inline: var(--flare-size-spacing-xs); }
-.flare-service-move { transition: transform var(--flare-transition-fast); }
-@media (prefers-reduced-motion: reduce) {
-  .flare-service-move { transition-property: none; }
-}
 </style>

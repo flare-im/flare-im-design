@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, reactive, type Component } from "vue";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
@@ -171,4 +171,25 @@ describe("FlareComposerActionPanel loading (§4.1 of docs/plugin-experience.md)"
     expect(sheet.find("[data-action-skeleton]").exists()).toBe(false);
     expect(sheet.attributes("aria-busy")).toBeUndefined();
   });
+});
+
+it("settles the selected dot immediately when reduced motion interrupts paging", async () => {
+  const media = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", () => media);
+  try {
+    const sheet = mountSheet({ formFactor: "mobile", actions: Array.from({ length: 12 }, (_, n) => ({ id: String(n), label: String(n) })) });
+    const pane = sheet.get(".flare-action-panel__pages").element;
+    const scrollTo = vi.fn();
+    Object.defineProperties(pane, { clientWidth: { value: 390 }, scrollTo: { value: scrollTo } });
+    await sheet.findAll(".flare-action-panel__dots button")[1].trigger("click");
+    expect(scrollTo).toHaveBeenCalledWith({ left: 390, behavior: "smooth" });
+    media.matches = true;
+    media.dispatchEvent(new Event("change"));
+    await nextTick();
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 390, behavior: "auto" });
+    media.matches = false;
+    media.dispatchEvent(new Event("change"));
+    await nextTick();
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+  } finally { vi.unstubAllGlobals(); }
 });
