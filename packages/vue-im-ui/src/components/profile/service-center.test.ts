@@ -34,6 +34,54 @@ function center(initial: FlareMeServices) {
 }
 
 describe("service center", () => {
+  it("X101–102 reopens recent rows in history order using only today's visible labels", async () => {
+    const clearing = ref(true);
+    host = mount(defineComponent({ setup() {
+      useFlareI18nProvider("zh-CN");
+      const services = project(["0"], ["3"]);
+      return () => h(FlareServiceCenter, { services, recentIds: ["4", "3", "2"], clearingRecent: clearing.value });
+    } }));
+    const view = host.getComponent(FlareServiceCenter);
+    const rows = host.findAll(".flare-settings__row");
+    expect(rows.slice(0, 2).map(row => row.text())).toEqual(["行程", "投票"]);
+    await rows[0].trigger("click");
+    expect(view.emitted("open")?.[0][0]).toMatchObject({ key: "4" });
+    const clear = host.findAll("button").find(button => button.text() === "清除")!;
+    expect(clear.attributes("disabled")).toBeDefined();
+    clearing.value = false;
+    await nextTick();
+    await clear.trigger("click");
+    expect(view.emitted("clearRecent")).toHaveLength(1);
+    await host.get("input").setValue("钱包");
+    expect(host.text()).not.toContain("最近使用");
+  });
+  it("appends twenty at a time, loads visible subtitles and searches beyond the batch", async () => {
+    const item = (index: number) => ({ key: String(index), label: "服务" + index });
+    let reads = 0;
+    const services = project([]);
+    services.catalog = Array.from({ length: 42 }, (_, i) => item(i));
+    services.groups = new Map();
+    services.summaries = new Map([["21", async () => { reads++; return "今日已签到"; }]]);
+    center(services);
+    const more = () => host.findAll("button").find(b => b.text() === "加载更多");
+    const count = () => host.findAll(".flare-settings__row").length - 1;
+    expect(count()).toBe(20);
+    expect(reads).toBe(0);
+    await more()!.trigger("click");
+    await nextTick();
+    expect(count()).toBe(40);
+    expect(host.text()).toContain("今日已签到");
+    await host.get("input").setValue("服务41");
+    expect(count()).toBe(1);
+    await host.get("input").setValue("");
+    expect(count()).toBe(20);
+    await more()!.trigger("click");
+    await more()!.trigger("click");
+    expect(count()).toBe(42);
+    expect(reads).toBe(1);
+    expect(more()).toBeUndefined();
+  });
+
   it("shows four pins in SDK order, groups the whole directory, searches across tabs and keeps permissions", async () => {
     const { services, events } = center(project(["3", "1", "4", "0"]));
     const pins = host.findAll(".flare-quick-tiles__item");

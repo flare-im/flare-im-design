@@ -43,6 +43,8 @@ const props = withDefaults(
     loadMoreFailed?: FlareReadReceiptColumn | null;
     /** The column shown first. */
     initialTab?: FlareReadReceiptColumn;
+    /** Hide the read tab and never render its rows or counts. */
+    unreadOnly?: boolean;
     /** Show the header dismiss control. */
     dismissible?: boolean;
   }>(),
@@ -72,7 +74,8 @@ const { t } = useFlareI18n();
 const inSheet = useFlareInsideSheet();
 useFlareSheetOwnHeader();
 
-const active = ref<FlareReadReceiptColumn>(props.initialTab);
+const selected = ref<FlareReadReceiptColumn>(props.initialTab);
+const active = computed(() => props.unreadOnly ? "unread" : selected.value);
 const view = computed(() =>
   flareReadReceiptPresentation({
     state: props.state,
@@ -89,7 +92,7 @@ const view = computed(() =>
 );
 
 const tabs = computed<FlareFilterTabOption[]>(() =>
-  (view.value.tabs ?? []).map((tab) => ({
+  (view.value.tabs ?? []).filter(tab => !props.unreadOnly || tab.value === "unread").map((tab) => ({
     value: tab.value,
     label: tab.count === null
       ? t(tab.value === "read" ? "readReceipt.read" : "common.unread")
@@ -102,7 +105,7 @@ const emptyTitle = computed(() =>
 );
 
 function selectTab(value: string): void {
-  if (value === "read" || value === "unread") active.value = value;
+  if (value === "read" || value === "unread") selected.value = value;
 }
 function pressTail(): void {
   const tail = view.value.tail;

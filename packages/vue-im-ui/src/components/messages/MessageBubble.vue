@@ -13,6 +13,7 @@ import MessageBubbleHoverToolbar from "./MessageBubbleHoverToolbar.vue";
 import MessageStatus from "./MessageStatus.vue";
 import MessageMenu from "./MessageMenu.vue";
 import MessageMeta from "./MessageMeta.vue";
+import FlareEphemeralMessageCard from "./FlareEphemeralMessageCard.vue";
 import { messageTakesFocus } from "./timelineFocus";
 import { useMessageBubbleCardQuote } from "./useMessageBubbleCardQuote";
 import { useMessageBubbleFocus } from "./useMessageBubbleFocus";
@@ -65,6 +66,7 @@ const props = defineProps<{
    */
   quoteLocatable?: boolean;
   interactiveSenderAvatar?: boolean;
+  openEphemeral?: (message: MessageLike) => void;
 }>();
 
 provide(cancelMediaSaveKey, computed(() => props.mediaDownloadState === "downloading"
@@ -131,8 +133,9 @@ function isPinned(message: MessageLike): boolean {
   return message.pinned === true;
 }
 
+const ephemeral = computed(() => props.message.lifecycle?.ephemeral ?? "none");
 const contentType = computed(() =>
-  messageContentTypeForUi(props.message.content?.contentType ?? "text"),
+  messageContentTypeForUi(ephemeral.value === "none" ? props.message.content?.contentType ?? "text" : "placeholder"),
 );
 const canSelectCode = computed(() => contentType.value === "rich_text" && !props.multiSelectMode &&
   buildMessageContextSheetModel(props.message, props.currentUserId, props.menuConfig).list.some(item => item.key === "selectText"));
@@ -331,6 +334,7 @@ function onRowClick(event: MouseEvent): void {
     }"
     :data-menu-surface="profile.mode"
     :data-message-id="messageId()"
+    :data-ephemeral="ephemeral === 'none' ? undefined : ephemeral"
     :data-surface="surface"
     @focusin="onRowFocusin"
     @focusout="onRowFocusout"
@@ -380,6 +384,13 @@ function onRowClick(event: MouseEvent): void {
     <div v-else-if="isRecalled" class="message-recalled-hint" :data-deleted="isDeleted || undefined">
       {{ recalledHint }}
     </div>
+
+    <FlareEphemeralMessageCard v-else-if="ephemeral === 'readOnce' || ephemeral === 'burnAfterRead'"
+      :photo="ephemeral === 'readOnce'" :self="self" :selecting="multiSelectMode" :available="!!openEphemeral"
+      @open="openEphemeral?.(message)">
+      <MessageMeta :timestamp="messageTimeText" :status="self ? metaStatus : undefined" placement="below" />
+    </FlareEphemeralMessageCard>
+    <div v-else-if="ephemeral !== 'none'" class="message-recalled-hint">{{ t("message.expired") }}</div>
 
     <div
       v-else

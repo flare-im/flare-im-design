@@ -36,6 +36,7 @@ const props = withDefaults(
     formChangeActions?: ReadonlyArray<string>;
     formInitialValues?: FlarePluginViewProps["formInitialValues"];
     loading?: boolean;
+    offline?: boolean;
     /** Loading failed: the host's text with a retry key. */
     error?: string;
     resolveUser?: FlarePluginResolveUser;
@@ -104,7 +105,7 @@ const { nextCursor, pageBusy, loadMore } = usePluginPaging({
   actionError: () => props.actionError,
   pageError: () => props.error || props.paginationError,
   pagingToken: () => props.pagingToken,
-  refreshing: () => props.loading,
+  refreshing: () => props.loading || props.offline || Boolean(props.busyActionId),
   request: (cursor) => emit("loadMore", cursor),
 });
 </script>
@@ -130,6 +131,8 @@ const { nextCursor, pageBusy, loadMore } = usePluginPaging({
         :form-presentation="pageMode ? 'page' : 'sheet'"
         :resolve-user="resolveUser"
         :viewer-id="viewerId"
+        :offline="offline"
+        :busy="loading || loadingMore"
         :busy-action-id="busyActionId"
         :error="actionError"
         :error-presentation="errorPresentation"
@@ -165,7 +168,7 @@ const { nextCursor, pageBusy, loadMore } = usePluginPaging({
             :variant="action.style === 'danger' ? 'danger' : action.style === 'primary' ? 'primary' : 'secondary'"
             :label="action.label"
             :loading="busyActionId === action.id"
-            :disabled="Boolean(busyActionId)"
+            :disabled="Boolean(busyActionId) || offline || loadingMore"
             :data-action-id="action.id"
             @click="emit('action', action.id, {})"
           />

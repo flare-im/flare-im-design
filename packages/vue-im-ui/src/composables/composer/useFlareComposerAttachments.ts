@@ -13,8 +13,9 @@ function attachmentKind(file: File): AttachmentKind {
 /** Bind a composer's file picks to FlareComposerMediaPreview. The host owns message creation and upload. */
 export function useFlareComposerAttachments(options: {
   maxImages: number;
+  allowReadOnce?: boolean;
   /** True once the timeline owns the attachment, including when its row is available to retry. */
-  send: (request: { files: readonly File[]; kind: AttachmentKind | "imageGroup"; description: string }) => Promise<boolean>;
+  send: (request: { files: readonly File[]; kind: AttachmentKind | "imageGroup"; description: string; readOnce?: boolean }) => Promise<boolean>;
 }) {
   const { t } = useFlareI18n();
   const attachments = shallowRef<Attachment[]>([]);
@@ -40,6 +41,7 @@ export function useFlareComposerAttachments(options: {
       : selectionNotice.value === "file" ? t("composer.attachmentSingleFile") : "",
     error: failed.value ? t("composer.attachmentSendFailed") : "",
     initialDescription: description.value,
+    allowReadOnce: options.allowReadOnce,
     showDescription: kind.value !== "file",
   }));
 
@@ -78,10 +80,12 @@ export function useFlareComposerAttachments(options: {
     if (!attachments.value.length) reset();
   }
 
-  async function submit(text: string): Promise<void> {
+  async function submit(text: string, readOnce = false): Promise<void> {
     if (!open.value || sending.value || !attachments.value.length) return;
+    if (readOnce && (!options.allowReadOnce || kind.value !== "image" || text)) return;
     const ticket = generation;
-    const request = { files: attachments.value.map((item) => item.file), kind: kind.value, description: text };
+    const request = { files: attachments.value.map((item) => item.file), kind: kind.value, description: text,
+      ...(readOnce ? { readOnce } : {}) };
     description.value = text;
     sending.value = true;
     failed.value = false;

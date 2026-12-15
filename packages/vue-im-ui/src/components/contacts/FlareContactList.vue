@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useListScrollOffset } from "../../composables/useListScrollOffset";
+import { useContactWindow } from "./useContactWindow";
 import { computed, getCurrentInstance, nextTick, ref, useId, watch } from "vue";
 import FlareContactItem from "./FlareContactItem.vue";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
@@ -59,6 +61,9 @@ const groups = computed<[string, FlareContact[]][]>(() => {
 // Jump targets belong to this list, so two lists on one page never jump into each other.
 const groupIdPrefix = `flare-contact-group-${useId()}`;
 const scroller = ref<HTMLElement | null>(null);
+const scrollOffset = defineModel<number>("scrollOffset");
+const { visible, measure, measureScroll, reveal } = useContactWindow(scroller, groups);
+const rememberOffset = useListScrollOffset(scroller, scrollOffset, () => !props.loading && props.items.length > 0, measureScroll);
 function jump(l: string, behavior: ScrollBehavior = "smooth") {
   scroller.value?.querySelector<HTMLElement>(`[data-index-letter="${l}"]`)?.scrollIntoView({ behavior, block: "start" });
 }
@@ -74,6 +79,7 @@ const shownLetters = computed(() => contactIndexVisibleLetters(letters.value, in
 function measureIndex(): void {
   const list = scroller.value;
   if (!list) return;
+  measure();
   scrollbarWidth.value = list.offsetWidth - list.clientWidth;
   const key = indexNav.value?.querySelector<HTMLElement>("button:not(.is-folded)");
   const height = list.clientHeight;
@@ -123,10 +129,21 @@ function focusControl(control: HTMLElement | undefined): boolean {
   return true;
 }
 /** Move focus without opening a profile or changing a picker selection. */
-function focusFirst(): boolean { return focusControl(rowControls()[0]); }
-function focusLast(): boolean { return focusControl(rowControls().at(-1)); }
+const ordered = computed(() => groups.value.flatMap(([, people]) => people.map(person => person.id)));
+function focusFirst(): boolean {
+  return ordered.value.length && (canSelect.value || props.selectable)
+    ? focusContact(ordered.value[0]) : focusControl(rowControls()[0]);
+}
+function focusLast(): boolean {
+  const id = ordered.value.at(-1);
+  return id && !props.groupMatches.length ? focusContact(id) : focusControl(rowControls().at(-1));
+}
 function focusContact(id: string): boolean {
-  return focusControl(rowControls().find((control) => control.closest<HTMLElement>("[data-contact-id]")?.dataset.contactId === id));
+  const find = () => rowControls().find(control => control.closest<HTMLElement>("[data-contact-id]")?.dataset.contactId === id);
+  if (focusControl(find())) return true;
+  if ((!canSelect.value && !props.selectable) || !reveal(id)) return false;
+  void nextTick(() => focusControl(find()));
+  return true;
 }
 function onKeydown(event: KeyboardEvent): void {
   if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -138,8 +155,14 @@ function onKeydown(event: KeyboardEvent): void {
   event.stopPropagation();
   if (event.key === "Home") focusFirst();
   else if (event.key === "End") focusLast();
-  else if (event.key === "ArrowUp" && index === 0) emit("focusSearch");
-  else focusControl(controls[Math.max(0, Math.min(controls.length - 1, index + (event.key === "ArrowDown" ? 1 : -1)))]);
+  else {
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    const id = controls[index].closest<HTMLElement>("[data-contact-id]")?.dataset.contactId;
+    const next = id && ordered.value[ordered.value.indexOf(id) + step];
+    if (next) focusContact(next);
+    else if (step < 0 && index === 0) emit("focusSearch");
+    else focusControl(controls[index + step]);
+  }
 }
 defineExpose({ focusFirst, focusLast, focusContact });
 </script>
@@ -158,9 +181,10 @@ defineExpose({ focusFirst, focusLast, focusContact });
     <slot v-else-if="!items.length && !groupMatches.length" name="empty">
       <FlareEmptyState icon="people" :title="t('contact.empty')" />
     </slot>
-    <div v-else ref="scroller" class="flare-contact-list__scroll" @keydown="onKeydown">
-      <div v-for="[l, people] in groups" :key="l" role="group" :aria-labelledby="`${groupIdPrefix}-${l === '#' ? 'other' : l}`">
+    <div v-else ref="scroller" @scroll.passive="measureScroll(); rememberOffset()" class="flare-contact-list__scroll" @keydown="onKeydown">
+      <div v-for="{ letter: l, rows: people, before, after } in visible" :key="l" role="group" :aria-labelledby="`${groupIdPrefix}-${l === '#' ? 'other' : l}`">
         <div :id="`${groupIdPrefix}-${l === '#' ? 'other' : l}`" class="flare-contact-list__head" :data-index-letter="l">{{ l }}</div>
+        <div v-if="before" aria-hidden="true" :style="{ height: before + 'px' }" />
         <FlareContactItem
           v-for="p in people"
           :key="p.id"
@@ -174,6 +198,7 @@ defineExpose({ focusFirst, focusLast, focusContact });
         >
           <template v-if="$slots.trailing" #trailing><slot name="trailing" :item="p" /></template>
         </FlareContactItem>
+        <div v-if="after" aria-hidden="true" :style="{ height: after + 'px' }" />
       </div>
       <div v-if="groupMatches.length" role="group" :aria-labelledby="`${groupIdPrefix}-groups`">
         <FlareSectionTitle :id="`${groupIdPrefix}-groups`" :title="flareMeAppCopy(locale, 'search.groups')" />
@@ -208,7 +233,7 @@ defineExpose({ focusFirst, focusLast, focusContact });
 
 <style scoped>
 .flare-contact-list { position: relative; height: 100%; }
-.flare-contact-list__scroll { height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--flare-color-border-primary) transparent; }
+.flare-contact-list__scroll { height: 100%; overflow-y: auto; overflow-anchor: none; scrollbar-width: thin; scrollbar-color: var(--flare-color-border-primary) transparent; }
 .flare-contact-list.has-selection { display: flex; flex-direction: column; min-height: 0; }
 .flare-contact-list.has-selection .flare-contact-list__scroll { flex: 1; height: auto; min-height: 0; }
 .flare-contact-list__chosen { display: flex; flex: none; align-items: center; gap: var(--flare-size-spacing-sm); padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-md); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--flare-color-border-secondary); }

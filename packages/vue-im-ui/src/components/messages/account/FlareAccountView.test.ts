@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { defineComponent, h, reactive } from "vue";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useFlareI18nProvider } from "../../../shared/i18n/useFlareI18n";
 import { useFlareAdaptiveProvider } from "../../../composables/useAdaptiveMode";
 import type { FlarePluginActionPayload, FlarePluginFormError, FlarePluginPageActionPayload, FlarePluginPageViewModel } from "../../../shared/contracts/plugin-ui";
@@ -18,6 +18,7 @@ const cashflowCases = JSON.parse(readFileSync(resolve(__dirname, "../../../../..
 const cashflow = (id: string, variant: string, locale = "zh-CN") => structuredClone(cashflowCases.find(item => item.id === id && item.variant === variant && item.locale === locale)!.view);
 const wallet = (id: string, variant = "default") => structuredClone(walletCases.find(item => item.id === id && item.variant === variant && item.locale === "zh-CN")!.view);
 const model = (): FlarePluginPageViewModel => structuredClone(fixture.view);
+const onRevealBalance = async (view: FlarePluginPageViewModel) => view;
 enableAutoUnmount(afterEach);
 afterEach(() => { document.body.innerHTML = ""; });
 function render(view = model(), page = false) {
@@ -25,7 +26,7 @@ function render(view = model(), page = false) {
   const state = reactive({ error: undefined as string | undefined, settleToken: 0, busyActionId: undefined as string | undefined, formErrors: [] as FlarePluginFormError[] });
   const wrapper = mount(defineComponent({ setup() {
     useFlareI18nProvider("zh-CN");
-    return () => page ? h(FlarePluginPage, { page: { pluginId: "example", page: "wallet" }, view, appearance: "account", actionError: state.error, settleToken: state.settleToken, busyActionId: state.busyActionId, formErrors: state.formErrors, onAction: (id, payload) => actions.push([id, payload]) }) : h(FlareAccountView, { view, ...state, onAction: (id, payload) => actions.push([id, payload]) });
+    return () => page ? h(FlarePluginPage, { page: { pluginId: "example", page: "wallet" }, view, onRevealBalance, appearance: "account", actionError: state.error, settleToken: state.settleToken, busyActionId: state.busyActionId, formErrors: state.formErrors, onAction: (id, payload) => actions.push([id, payload]) }) : h(FlareAccountView, { view, onRevealBalance, ...state, onAction: (id, payload) => actions.push([id, payload]) });
   } }), { attachTo: document.body });
   return { wrapper, actions, state };
 }
@@ -205,10 +206,61 @@ describe("account presentation", () => {
     await flushPromises();
     expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
   });
+  it("X136 keeps the eye disabled without verification and discards rejected or late reveals", async () => {
+    const view = model();
+    const wrapper = mount(FlareAccountView, { props: { view, viewerId: "A" } });
+    const toggle = () => wrapper.get('[aria-pressed]');
+    expect(toggle().attributes("disabled")).toBeDefined();
+    let complete!: (value: FlarePluginPageViewModel | undefined) => void;
+    const reveal = vi.fn(() => new Promise<FlarePluginPageViewModel | undefined>(resolve => { complete = resolve; }));
+    await wrapper.setProps({ onRevealBalance: reveal });
+    for (const change of [
+      () => window.dispatchEvent(new Event("blur")),
+      () => wrapper.setProps({ viewerId: "B" }),
+      () => wrapper.setProps({ view: model() }),
+      () => wrapper.setProps({ offline: true }),
+      () => wrapper.setProps({ visible: false }),
+    ]) {
+      await toggle().trigger("click");
+      await toggle().trigger("click");
+      expect(reveal).toHaveBeenCalledOnce();
+      await change();
+      complete(view);
+      await flushPromises();
+      expect(wrapper.get("[data-account-balance]").text()).toBe("••••");
+      await wrapper.setProps({ visible: true, offline: false });
+      window.dispatchEvent(new Event("focus"));
+      reveal.mockClear();
+    }
+    await toggle().trigger("click");
+    complete(undefined);
+    await flushPromises();
+    expect(wrapper.get("[data-account-balance]").text()).toBe("••••");
+  });
+  it("masks the revealed amount on blur, panel dismissal and viewer change", async () => {
+    const wrapper = mount(FlareAccountView, { props: { view: wallet("home"), viewerId: "A", visible: true, onRevealBalance } });
+    for (const change of [
+      () => window.dispatchEvent(new Event("blur")),
+      () => document.dispatchEvent(new Event("visibilitychange")),
+      () => wrapper.setProps({ viewerId: "B" }),
+      () => wrapper.setProps({ visible: false }),
+    ]) {
+      await wrapper.get(".flare-account-view__wallet-header button").trigger("click");
+      await flushPromises();
+      expect(wrapper.get("[data-account-balance]").text()).not.toBe("••••");
+      await change();
+      await flushPromises();
+      expect(wrapper.get("[data-account-balance]").text()).toBe("••••");
+      window.dispatchEvent(new Event("focus"));
+      await flushPromises();
+    }
+  });
   it("keeps a hidden wallet balance masked in the local detail and exposes the toggle state", async () => {
     const view = wallet("home");
     view.presentation!.props.rowEntryAction = undefined;
     const {wrapper} = render(view);
+    expect(wrapper.get("[data-account-balance]").text()).toBe("••••");
+    await wrapper.get('button[aria-label="显示余额"]').trigger("click");
     const toggle = wrapper.get('button[aria-label="隐藏余额"]');
     expect(toggle.attributes("aria-pressed")).toBe("false");
     await toggle.trigger("click");
@@ -348,6 +400,8 @@ describe("account presentation", () => {
   });
   it("separates a hidden balance from visible transaction amounts", async () => {
     const { wrapper } = render();
+    expect(wrapper.get("[data-account-balance]").text()).toBe("••••");
+    await wrapper.get('button[aria-label="显示余额"]').trigger("click");
     expect(wrapper.get("[data-account-balance]").text()).toBe("¥1,288.66");
     await wrapper.get('button[aria-label="隐藏余额"]').trigger("click");
     expect(wrapper.get("[data-account-balance]").text()).toBe("••••");
@@ -381,10 +435,12 @@ describe("account presentation", () => {
     await flushPromises();
     expect(actions).toEqual([["open", { page: { pluginId: "example", page: "wallet" }, data: { opaque: "kept" }, row: { key: "tx-01", input: { packetId: "packet-01" } } }]]);
   });
-  it("shows an honest empty ledger without changing the balance", () => {
+  it("shows an honest empty ledger without changing the balance", async () => {
     const view = model(); view.blocks = [];
     const { wrapper } = render(view);
     expect(wrapper.text()).toContain("暂无交易记录");
+    expect(wrapper.get("[data-account-balance]").text()).toBe("••••");
+    await wrapper.get('button[aria-label="显示余额"]').trigger("click");
     expect(wrapper.get("[data-account-balance]").text()).toBe("¥1,288.66");
   });
   it("uses the declared account section in wallet details instead of calling a wallet a transaction", async () => {
@@ -417,6 +473,7 @@ describe("account presentation", () => {
     expect(wrapper.find(".flare-account-view__ledger").exists()).toBe(false);
     // §12.23: a PC card is name, balance and one foot line; the asset · currency stays in the information panel.
     expect(wrapper.get("[data-wallet-card]").text()).not.toContain("CNY · cash");
+    await wrapper.get('button[aria-label="显示余额"]').trigger("click");
     await wrapper.get("[data-account-information]").trigger("click");
     await flushPromises();
     expect(document.body.querySelector("[data-account-information-panel]")?.textContent).toContain("CNY · cash");
@@ -484,6 +541,8 @@ describe("account presentation", () => {
     rows.rows = [first, { ...first, key: "usd-wallet", cells: [{text: "88.50"}, {text: "旅行钱包"}, {text: "USD · cash"}, {text: "active"}], actions: [{id: "wallet", input: {walletId: "usd-wallet"}}] }, first];
     const { wrapper, actions } = render(view, true);
     expect(wrapper.findAll("[data-wallet-card]")).toHaveLength(2);
+    expect(wrapper.findAll("[data-account-balance]").map(node => node.text())).toEqual(["••••", "••••"]);
+    await wrapper.get('button[aria-label="显示余额"]').trigger("click");
     expect(wrapper.findAll("[data-account-balance]").map(node => node.text())).toEqual(["1000.00", "88.50"]);
     expect(wrapper.get(".flare-account-view__wallet-header h2").text()).toBe("我的钱包");
     expect(wrapper.get(".flare-account-view__wallet-overview").attributes("aria-label")).toBe("我的钱包");
@@ -597,7 +656,7 @@ describe("wallet layout (§5.1 of docs/plugin-experience.md)", () => {
     const wrapper = mount(defineComponent({ setup() {
       useFlareI18nProvider("zh-CN");
       useFlareAdaptiveProvider(mode);
-      return () => h(FlareAccountView, { view, ...extra, onAction: (id: string, payload: FlarePluginActionPayload) => actions.push([id, payload]) });
+      return () => h(FlareAccountView, { view, onRevealBalance, ...extra, onAction: (id: string, payload: FlarePluginActionPayload) => actions.push([id, payload]) });
     } }), { attachTo: document.body });
     return { wrapper, actions };
   }
@@ -610,6 +669,8 @@ describe("wallet layout (§5.1 of docs/plugin-experience.md)", () => {
     const row = others.get('[data-account-entry="usd-wallet"]');
     expect(row.text()).toContain("旅行钱包");
     expect(row.text()).toContain("USD · cash");
+    expect(row.text()).toContain("••••");
+    await wrapper.get('button[aria-label="显示余额"]').trigger("click");
     expect(row.text()).toContain("88.50");
     await row.trigger("click");
     expect(actions[0]).toEqual(["wallet", { row: { key: "usd-wallet", input: { walletId: "usd-wallet" } } }]);
@@ -659,6 +720,8 @@ describe("wallet layout (§5.1 of docs/plugin-experience.md)", () => {
     const keys = row.findAll('[data-place="quick"] [data-action-id]').map(node => node.attributes("data-action-id"));
     expect(keys).toEqual(["recharge", "withdrawal"]);
     const eye = overview.get("[aria-pressed]");
+    expect(eye.attributes("aria-pressed")).toBe("true");
+    await eye.trigger("click");
     expect(eye.attributes("aria-pressed")).toBe("false");
     expect(pc.findAll('[aria-pressed]')).toHaveLength(1);
     await eye.trigger("click");

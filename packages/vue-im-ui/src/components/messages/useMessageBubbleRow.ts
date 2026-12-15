@@ -68,7 +68,8 @@ export function useMessageBubbleRow(
   );
 
   const showSelectControl = computed(
-    () => Boolean(props.multiSelectMode) && !isSystemLike.value && !isRecalled.value,
+    () => Boolean(props.multiSelectMode) && !isSystemLike.value && !isRecalled.value
+      && (props.message.lifecycle?.ephemeral ?? "none") === "none",
   );
 
   return {

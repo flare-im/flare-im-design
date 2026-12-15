@@ -1525,6 +1525,10 @@
       "en-US": "Pagination",
       "ja-JP": "ページ切り替え"
     },
+    "documentPreview.sheet": {
+      "zh-CN": "工作表",
+      "en-US": "Worksheet"
+    },
     "dataTable.previous": {
       "zh-CN": "上一页",
       "en-US": "Previous page",

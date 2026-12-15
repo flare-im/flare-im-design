@@ -17,6 +17,7 @@ import FlareStatusBanner from "../general/FlareStatusBanner.vue";
 import FlareScreen from "../layout/FlareScreen.vue";
 import FlareAccountView from "./account/FlareAccountView.vue";
 import { flareAccountDocument } from "./account/account";
+import type { FlareAccountReveal } from "./account/useAccountBalanceViewModel";
 import FlarePluginView from "./FlarePluginView.vue";
 import FlareRedPacketPage from "./FlareRedPacketPage.vue";
 import { flareRedPacketPagePlan } from "../../shared/contracts/red-packet";
@@ -75,6 +76,7 @@ const props = withDefaults(
     page: FlarePluginPageRef;
     /** Absent: derived from the view's structure (R12, rules.accountDerivation); `document` turns that off. */
     appearance?: FlarePluginPageAppearance;
+    onRevealBalance?: FlareAccountReveal;
     /** The host is offline (R8): a warning banner, the view as last loaded, every action disabled. */
     offline?: boolean;
     /** Actions owned by trusted content; remaining actions keep the shared guarded renderer. */
@@ -598,7 +600,8 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
             :onAction="instance?.vnode.props?.onAction ? runAction : undefined"
           />
           <FlareEmptyState v-if="emptyDocument && !hasContent" :title="t('pluginView.empty')" icon="info" data-page-empty="true" />
-          <FlareAccountView
+          <FlareAccountView :key="pageKey" :visible="visible && pageVisible"
+            :on-reveal-balance="onRevealBalance"
             :file-states="fileStates"
             :onFileAction="instance?.vnode.props?.onFileAction ? forwardFileAction : undefined"
           v-else-if="!hasContent && isAccount"

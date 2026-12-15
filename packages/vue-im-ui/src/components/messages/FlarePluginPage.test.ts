@@ -200,6 +200,23 @@ it("uses the Kit wallet grid for an explicitly selected account document and pre
   expect(action).toHaveBeenCalledExactlyOnceWith(bound.id, expect.objectContaining({page: walletPage, data: view.data, row: {key: rows.rows[0].key, input: bound.input}}));
   expect(view.presentation).toBeUndefined();
   const hidden = wrapper.getComponent(FlareAccountView).findComponent({name: "FlareIconButton"});
+  expect(wrapper.get("[data-account-balance]").text()).toBe("••••");
+  await hidden.trigger("click");
+  expect(wrapper.get("[data-account-balance]").text()).toBe("••••");
+  expect(wrapper.find('[data-action-id="revealBalance"]').exists()).toBe(false);
+  expect(action).toHaveBeenCalledOnce();
+  const reveal = vi.fn(async (masked: FlarePluginPageViewModel) => ({
+    ...masked, blocks: masked.blocks?.map(block => block.kind === "rows" ? {
+      ...block, rows: block.rows.map(row => ({ ...row, cells: [
+        { text: "1000.00", format: { kind: "money" as const, currency: "CNY", scale: 2, minor: "100000" } }, ...row.cells.slice(1),
+      ] })),
+    } : block),
+  }));
+  await wrapper.setProps({onRevealBalance: reveal});
+  await hidden.trigger("click");
+  await flushPromises();
+  expect(reveal).toHaveBeenCalledOnce();
+  expect(wrapper.get("[data-account-balance]").text()).toBe("¥1,000.00");
   await hidden.trigger("click");
   expect(wrapper.get("[data-account-balance]").text()).toBe("••••");
   await wrapper.setProps({appearance: "document"});

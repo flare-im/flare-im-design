@@ -32,7 +32,7 @@ export interface FlareImageGalleryItem {
 export function flareImageGalleryItems(messages: readonly MessageLike[]): FlareImageGalleryItem[] {
   const items: FlareImageGalleryItem[] = [];
   for (const message of messages) {
-    if (message.isRecalled) continue;
+    if (message.isRecalled || (message.lifecycle?.ephemeral ?? "none") !== "none") continue;
     const content = normalizeToContentElem(message.content);
     if (content?.contentType === "image") {
       const image = imageMessagePayload(content);

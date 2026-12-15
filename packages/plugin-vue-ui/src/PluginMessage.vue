@@ -7,7 +7,7 @@
 // detail sheet over `session.detail` with its own action state and its pages.
 import { computed, inject, onBeforeUnmount, ref, shallowReactive, shallowRef, watch } from "vue";
 import {
-  FlareBottomSheet, FlarePluginDetailSheet, FlarePluginView, useFlareI18n,
+  FlareBottomSheet, FlarePluginDetailSheet, FlarePluginView, useFlareI18n, useFlareContentOffline,
   type FlarePluginActionPayload, type FlarePluginFormError, type FlarePluginMember, type FlarePluginQrRefresh,
   type FlarePluginResolveUser, type FlarePluginViewModel,
   type FlarePluginBundleNavigation,
@@ -24,6 +24,7 @@ import CorePluginBundle from "./CorePluginBundle.vue";
 // The kit hands renderers more than these (isSelf, listeners); a card with a detail sheet has two roots.
 defineOptions({ inheritAttrs: false });
 const { t } = useFlareI18n();
+const offline = useFlareContentOffline();
 const props = defineProps<{
   content: Record<string, unknown>;
   /** The timeline's id for the message; Core keeps the card state on it. */
@@ -106,9 +107,9 @@ let actionScope = 0;
 /** One action per card at a time, from either surface. */
 async function runAction(surface: ActionSurface, id: string, payload: FlarePluginActionPayload): Promise<void> {
   const host = session.value, scope = actionScope, message = host?.envelope(props.content);
-  if (!host || !message || onCard.busyActionId || inDetail.busyActionId || !view.value.available) return;
+  if (!host || !message || offline() || onCard.busyActionId || inDetail.busyActionId || !view.value.available) return;
+  if (surface === inDetail && (!detailOpen.value || !detailView.value?.available || detailLoading.value || detailLoadingMore.value)) return;
   surface.busyActionId = id; surface.error = ""; surface.formErrors = [];
-  let changed = false;
   try {
     const outcome = await host.invokeAction(message, id, {
       messageId: props.messageId, conversationId: conversation(), userGesture: true,
@@ -116,12 +117,17 @@ async function runAction(surface: ActionSurface, id: string, payload: FlarePlugi
     });
     if (scope !== actionScope) return;
     if (outcome.kind === "formErrors") surface.formErrors = outcome.errors;
+    else if (outcome.kind === "outcome_unknown") surface.error = t("app.errors.plugin.outcomeUnknown");
     else if (outcome.kind === "operation" && outcome.response.success === false) surface.error = outcome.message || t("pluginRuntime.rejected");
     // A host capability that did not run (refused, backed out) changed nothing; one the host could not run says so.
     else if (outcome.kind === "declined") { if (outcome.reason === "unavailable") surface.error = t("pluginRuntime.unavailable"); }
     else if (outcome.kind === "flow" && outcome.result.status === "failed") surface.error = t("pluginRuntime.unavailable");
     // Core has stored the state the plugin returned on this message: show it without waiting for the event.
-    else changed = true;
+    else {
+      void refresh(false);
+      // A successful command must settle against the new facts. Never offer the old command on a failed read.
+      if (detailOpen.value) await loadDetail(true, true);
+    }
   } catch (failure) {
     if (scope === actionScope) surface.error = errorText(failure) ?? t("pluginRuntime.unavailable");
   } finally {
@@ -130,10 +136,6 @@ async function runAction(surface: ActionSurface, id: string, payload: FlarePlugi
       surface.settleToken++;
       surface.busyActionId = undefined;
     }
-  }
-  if (changed) {
-    void refresh(false);
-    if (detailOpen.value) void loadDetail(true);
   }
 }
 const cardAction = (id: string, payload: FlarePluginActionPayload = {}) => runAction(onCard, id, payload);
@@ -147,6 +149,8 @@ const detailPagingError = ref("");
 const detailPagingToken = ref(0);
 /** The sheet as Core returned it; handed back unchanged as `previous` for the next page. */
 const detailView = shallowRef<PluginDetailPresentation>();
+const detailCard = computed(() => detailView.value &&
+  solitairePresentation(envelope.value, detailView.value, t("app.plugin.solitaireEditMine")));
 let detailGeneration = 0;
 const detailRequest = () => ({ messageId: props.messageId, conversationId: conversation(), userGesture: true });
 /**
@@ -154,17 +158,20 @@ const detailRequest = () => ({ messageId: props.messageId, conversationId: conve
  * reloads and asks Core to refresh it: the first page again and as many more as the sheet had loaded, so a state
  * change never folds the pages the viewer opened.
  */
-async function loadDetail(quiet = false): Promise<void> {
+async function loadDetail(quiet = false, committed = false): Promise<void> {
   const mine = ++detailGeneration, host = session.value, message = host?.envelope(props.content), shown = detailView.value;
   detailLoading.value = true;
   // A reload starts again from the first page: a page still on its way is dropped.
   detailError.value = ""; detailPagingError.value = ""; detailLoadingMore.value = false; detailPagingToken.value++;
   try {
-    if (!host || !message) throw new Error("Plugin detail unavailable");
+    if (!host || !message || offline()) throw new Error("Plugin detail unavailable");
     const result = await host.detail(message, { ...detailRequest(), ...(quiet && shown ? { refresh: shown } : {}) });
     if (mine === detailGeneration) detailView.value = result;
   } catch (failure) {
-    if (mine === detailGeneration) detailError.value = errorText(failure) ?? t("pluginRuntime.unavailable");
+    if (mine === detailGeneration) {
+      if (committed) detailView.value = undefined;
+      detailError.value = errorText(failure) ?? t("pluginRuntime.unavailable");
+    }
   } finally {
     if (mine === detailGeneration) detailLoading.value = false;
   }
@@ -176,7 +183,7 @@ async function loadDetail(quiet = false): Promise<void> {
  */
 async function loadMoreDetail(cursor: string): Promise<void> {
   const host = session.value, message = host?.envelope(props.content), previous = detailView.value;
-  if (!host || !message || !previous || detailLoading.value || detailLoadingMore.value) return;
+  if (!host || !message || !previous || offline() || inDetail.busyActionId || detailLoading.value || detailLoadingMore.value) return;
   const mine = ++detailGeneration;
   detailLoadingMore.value = true; detailPagingError.value = "";
   try {
@@ -207,10 +214,10 @@ function bundleDetailFallback(): void {
   openDeclarativeDetail();
 }
 function openDetail(): void {
-  if (!view.value.available || !view.value.detail) return;
+  if (!view.value.available || !view.value.detail || offline() || inDetail.busyActionId || onCard.busyActionId) return;
   const message = session.value?.envelope(props.content);
   const offered = (view.value as { bundle?: unknown }).bundle === true;
-  if (pluginHost.bundles && message && offered) {
+  if (pluginHost.bundles && message && offered && !pluginHost.declarativeDetail?.(message.pluginId, message.contributionId)) {
     bundleTitle.value = "";
     bundleDetail.value = { pluginId: message.pluginId, contributionId: message.contributionId, args: bundleArguments(message.payload) };
     return;
@@ -246,6 +253,7 @@ function prepareBundleNavigation(target: FlarePluginBundleNavigation): (() => vo
 }
 function closeDetail(): void {
   bundleDetail.value = null;
+  detailView.value = undefined;
   detailGeneration++;
   detailOpen.value = false; detailLoading.value = false; detailError.value = ""; detailPagingError.value = ""; detailLoadingMore.value = false;
 }
@@ -253,7 +261,7 @@ function closeDetail(): void {
 // ── lifecycle ────────────────────────────────────────────────────────────
 // Another message or session: drop what belonged to the previous card. A stored message's card
 // changes only with its stored state; a reload hands the row a fresh content object.
-watch([() => props.messageId ?? props.content, () => session.value], () => {
+watch([() => props.messageId ?? props.content, () => session.value, conversation], () => {
   actionScope++;
   for (const surface of [onCard, inDetail]) { surface.busyActionId = undefined; surface.error = ""; surface.formErrors = []; }
   closeDetail();
@@ -264,7 +272,10 @@ watch([() => props.messageId ?? props.content, () => session.value], () => {
 const stopStateChanges = stateChanges?.((change) => {
   if (!props.messageId || change.messageId !== props.messageId) return;
   void refresh(false);
-  if (detailOpen.value && detailView.value) void loadDetail(true);
+  if (detailOpen.value && detailView.value && !offline() && !inDetail.busyActionId && !onCard.busyActionId) void loadDetail(true);
+});
+watch(offline, disconnected => {
+  if (!disconnected && detailOpen.value && !inDetail.busyActionId && !onCard.busyActionId) void loadDetail(true);
 });
 onBeforeUnmount(() => { viewGeneration++; actionScope++; detailGeneration++; stopStateChanges?.(); });
 </script>
@@ -311,6 +322,7 @@ onBeforeUnmount(() => { viewGeneration++; actionScope++; detailGeneration++; sto
     :view="detailCard?.view"
     v-bind="solitaireEditFields(detailCard?.editText)"
     :loading="detailLoading"
+    :offline="offline()"
     :error="detailError || undefined"
     :resolve-user="resolver"
     :members="members"
@@ -321,7 +333,7 @@ onBeforeUnmount(() => { viewGeneration++; actionScope++; detailGeneration++; sto
     :loading-more="detailLoadingMore"
     :pagination-error="detailPagingError || undefined"
     :paging-token="detailPagingToken"
-    @retry="loadDetail(Boolean(detailView))"
+    @retry="!inDetail.busyActionId && !detailLoading && loadDetail(Boolean(detailView))"
     @close="closeDetail"
     @action="detailAction"
     @load-more="loadMoreDetail"

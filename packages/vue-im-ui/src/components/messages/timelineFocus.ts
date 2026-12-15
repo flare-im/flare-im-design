@@ -26,7 +26,7 @@ export function injectTimelineFocus(): TimelineFocus | null {
 
 /** A message whose bubble opens the message menu, and so takes keyboard focus: not a notice, not recalled. */
 export function messageTakesFocus(message: MessageLike): boolean {
-  if (message.isRecalled) return false;
+  if (message.isRecalled || (message.lifecycle?.ephemeral ?? "none") !== "none") return false;
   const type = messageContentTypeForUi(message.content?.contentType ?? "text");
   return type !== "system" && type !== "notification";
 }

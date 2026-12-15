@@ -36,6 +36,7 @@ import {
   type FlarePluginPageRef,
   type FlarePluginPageActionPayload,
   type FlarePluginPageViewModel,
+  type FlarePluginViewModel,
   type FlarePluginResolveUser,
   type FlarePluginMember,
   type FlarePluginQrRefresh,
@@ -69,6 +70,10 @@ const props = withDefaults(defineProps<{
   /** The page the stack starts from. */
   root: CorePluginPageEntry;
   visible?: boolean;
+  offline?: boolean;
+  /** Only a trusted host can map a verified operation receipt into temporary display values. */
+  balanceProjection?: (page: FlarePluginPageRef, view: PluginPagePresentation, viewerId: string) =>
+    ((masked: FlarePluginViewModel, response: Record<string, unknown>) => FlarePluginViewModel | undefined) | undefined;
   encodePluginCode?: (pluginId: string, token: string) => Promise<string>;
   pageAppearance?: (page: FlarePluginPageRef) => FlarePluginPageAppearance;
   /** Trusted host UI composition; data and commands still use the resolved page session. */
@@ -509,11 +514,46 @@ function filter(values: Record<string, unknown>): void {
   void load("filter", values);
 }
 
+// The eye never uses ordinary action settlement. The receipt must not enter the page stack or trigger a second read.
+const revealBalance = computed(() => {
+  const active = session.value, entry = top.value, raw = view.value;
+  if (!active || !raw || !props.viewerId) return;
+  const project = props.balanceProjection?.(entry, raw, props.viewerId);
+  if (!project) return;
+  const current = () => session.value === active && entry === top.value && raw === view.value && props.visible && !props.offline;
+  return async (masked: FlarePluginViewModel) => {
+    if (!current() || busyActionId.value || loading.value || refreshing.value || loadingMore.value) return;
+    const ticket = ++actionTicket;
+    busyActionId.value = "revealBalance";
+    actionError.value = "";
+    try {
+      const outcome = await active.invokePageAction(entry.pluginId, entry.page, "revealBalance", {
+        data: raw.data, userGesture: true, conversationId: entry.conversationId, flowId: entry.flowId, arguments: entry.args,
+      });
+      if (ticket !== actionTicket || !current()) return;
+      if (outcome.kind === "declined" && outcome.reason === "cancelled") return;
+      if (outcome.kind === "operation") {
+        if (outcome.response.success === false) {
+          actionError.value = refusalText(outcome.response, outcome.message);
+          return;
+        }
+        const display = project(masked, outcome.response);
+        if (display) return display;
+      }
+      actionError.value = t(outcome.kind === "outcome_unknown" ? "app.errors.plugin.outcomeUnknown" : "pluginRuntime.unavailable");
+    } catch (cause) {
+      if (ticket === actionTicket && current()) actionError.value = props.errorText?.(cause) ?? t("pluginRuntime.unavailable");
+    } finally {
+      if (ticket === actionTicket) busyActionId.value = undefined;
+    }
+  };
+});
+
 async function action(actionId: string, payload: FlarePluginPageActionPayload): Promise<void> {
   const active = session.value;
   const entry = top.value;
   const owner = props.root;
-  if (!active || busyActionId.value) return;
+  if (!active || busyActionId.value || actionId === "revealBalance") return;
   const ticket = ++actionTicket;
   const current = () => ticket === actionTicket && active === session.value && owner === props.root;
   const depth = stack.value.length;
@@ -642,6 +682,8 @@ const contentPresentation = computed(() => view.value && props.pageContent?.(
     :title="top.title"
     :provider-name="top.providerName ?? (top.pluginId === root.pluginId ? root.providerName : undefined)"
     :visible="visible"
+    :offline="offline"
+    :on-reveal-balance="revealBalance"
     :encode-plugin-code="encodePluginCode ?? directory.encodePluginCode"
     @surface-hints="hints => emit('surfaceHints', hints)"
     :appearance="pageAppearance?.({ pluginId: top.pluginId, page: top.page })"

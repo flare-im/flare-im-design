@@ -15,6 +15,8 @@ export { default as FlareConversationDetails } from "./shell/ConversationDetails
 export { default as FlareConversationHeader } from "./messages/ConversationHeader.vue";
 export { default as FlareMessageBubble } from "./messages/MessageBubble.vue";
 export { default as FlareMessageList } from "./messages/MessageList.vue";
+export { default as FlareEphemeralViewer } from "./messages/FlareEphemeralViewer.vue";
+export type { FlareEphemeralContent } from "./messages/useEphemeralViewerViewModel";
 export { default as FlareMessageContentView } from "./messages/MessageContentView.vue";
 export { default as FlareTextMessageView } from "./messages/MessagesView/views/TextView.vue";
 export { default as FlareLinkCardMessageView } from "./messages/MessagesView/views/LinkCardView.vue";
@@ -240,6 +242,8 @@ export { default as FlareActionMenu } from "./general/FlareActionMenu.vue";
 export type { FlareSheetPresentation } from "./general/FlareBottomSheet.vue";
 // Overlays: a centered box (Modal) and a side panel (Drawer); BottomSheet auto hands off to Modal.
 export { default as FlareModal } from "./general/FlareModal.vue";
+export { default as FlareDocumentPreview } from "./message-preview/FlareDocumentPreview.vue";
+export type { FlareDocumentPage } from "./message-preview/FlareDocumentPreview.vue";
 export { default as FlareDrawer } from "./general/FlareDrawer.vue";
 export type { FlareDrawerPlacement } from "./general/FlareDrawer.vue";
 export {
@@ -373,6 +377,7 @@ export { default as FlareFriendListContainer } from "./contacts/FlareFriendListC
 
 export { default as FlareFormSheet } from "./general/FlareFormSheet.vue";
 export { default as FlareComposerMediaPreview } from "./composer/FlareComposerMediaPreview.vue";
+export { default as FlareEphemeralComposer } from "./composer/FlareEphemeralComposer.vue";
 export type { FlareComposerMediaPreviewItem } from "./composer/FlareComposerMediaPreview.vue";
 
 export { default as FlarePluginView } from "./messages/FlarePluginView.vue";

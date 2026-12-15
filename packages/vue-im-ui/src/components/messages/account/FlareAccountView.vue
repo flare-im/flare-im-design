@@ -15,6 +15,7 @@ import { flareServerNowMs } from "../../../shared/server-clock";
 import { useFlareI18nOptional, useFlareLocaleOptional } from "../../../shared/i18n/useFlareI18n";
 import { flarePluginDateTime, flarePluginInlineFormAction, flarePluginMoneyFormatted, type FlarePluginAction, type FlarePluginActionPayload, type FlarePluginFormError, type FlarePluginFileState, type FlarePluginFileAction, type FlarePluginMember, type FlarePluginResolveUser, type FlarePluginViewModel } from "../../../shared/contracts/plugin-ui";
 import { flareAccountDayKey, flareAccountEntries, type AccountEntry } from "./account";
+import { useAccountBalanceViewModel, type FlareAccountReveal } from "./useAccountBalanceViewModel";
 import type { FlareTone } from "../../../shared/contracts/tone";
 import { flarePluginActionRole, flarePluginAmountSign, flarePluginDisplayAmount, flarePluginStatusDraw } from "../../../shared/contracts/plugin-experience";
 import { useFlarePluginWarnScope } from "../plugin/warnScope";
@@ -28,8 +29,10 @@ const props = withDefaults(defineProps<{
     membersError?: string;
   resolveUser?: FlarePluginResolveUser; viewerId?: string;
   /** The host is offline (R8): every action is disabled, the view stays as last loaded. */
+  visible?: boolean;
+  onRevealBalance?: FlareAccountReveal;
   offline?: boolean;
-}>(), { busyActionId: undefined, error: undefined, formErrors: () => [], settleToken: 0, members: () => [], resolveUser: undefined, viewerId: undefined, offline: false });
+}>(), { visible: true, busyActionId: undefined, error: undefined, formErrors: () => [], settleToken: 0, members: () => [], resolveUser: undefined, viewerId: undefined, offline: false });
 const emit = defineEmits<{
   action: [id: string, payload: FlarePluginActionPayload];
   fileAction: [event: FlarePluginFileAction];
@@ -41,8 +44,9 @@ function forwardMembersRetry(): void { emit("membersRetry"); }
 const { t } = useFlareI18nOptional();
 const locale = useFlareLocaleOptional();
 const instance = getCurrentInstance();
-const hidden = ref(false), selected = ref<string>(), informationOpen = ref(false);
-const entries = computed(() => flareAccountEntries(props.view, t("pluginView.unknownStatus")));
+const selected = ref<string>(), informationOpen = ref(false);
+const { hidden, canReveal, toggleBalance, failed, display } = useAccountBalanceViewModel(props);
+const entries = computed(() => flareAccountEntries(display.value, t("pluginView.unknownStatus")));
 const warnAt = useFlarePluginWarnScope();
 /** R3: a badge or cell with a tone, or outside its declared values, as the kit Tag (the unknown status, never raw). */
 function statusOf(item: { text: string; tone?: string; unmapped?: boolean }, where: string): { text: string; tone: FlareTone } | undefined {
@@ -81,7 +85,7 @@ const walletTitle = computed(() => String(presentation.value.sectionTitle ?? sum
 const allActions = computed(() => {
   const seen = new Set<string>();
   return [...props.view.actions, ...(props.view.menuActions ?? [])].filter(action => {
-    if (seen.has(action.id)) return false;
+    if (action.id === "revealBalance" || seen.has(action.id)) return false;
     seen.add(action.id);
     return true;
   });
@@ -227,7 +231,7 @@ function forwardFileAction(event: FlarePluginFileAction): void { emit("fileActio
       <template v-if="!setup">
       <header class="flare-account-view__wallet-header">
         <h2>{{ walletTitle }}</h2>
-        <FlareIconButton :icon="hidden ? flareIcons['eye-off'] : flareIcons.eye" :ariaLabel="t(hidden ? 'account.showBalance' : 'account.hideBalance')" :aria-pressed="hidden" size="sm" @click="hidden = !hidden" />
+        <FlareIconButton :icon="hidden ? flareIcons['eye-off'] : flareIcons.eye" :ariaLabel="t(hidden ? 'account.showBalance' : 'account.hideBalance')" :aria-pressed="hidden" size="sm" :disabled="hidden && !canReveal" @click="toggleBalance" />
       </header>
       <!-- R2.1 / §5.1: the overview card holds the wallet and closes with the quick keys (a phone draws it as one card). -->
       <div class="flare-account-view__overview-card" data-overview-card="true">
@@ -278,9 +282,9 @@ function forwardFileAction(event: FlarePluginFileAction): void { emit("fileActio
       </div>
     </section>
     <section v-if="!isFlow && !isWallet && view.fields.length" class="flare-account-view__balance" :aria-label="view.fields[0].label">
-        <div class="flare-account-view__balance-label"><span>{{ view.fields[0].label }}</span><FlareIconButton :icon="hidden ? flareIcons['eye-off'] : flareIcons.eye" :ariaLabel="t(hidden ? 'account.showBalance' : 'account.hideBalance')" :aria-pressed="hidden" size="sm" @click="hidden = !hidden" /></div>
-        <p class="flare-account-view__amount" :aria-label="hidden ? t('account.balanceHidden') : undefined" data-account-balance="true">{{ hidden ? '••••' : flarePluginMoneyFormatted(view.fields[0].value, view.fields[0].format) }}</p>
-      <dl v-if="view.fields.length > 1" class="flare-account-view__stats"><div v-for="(field, index) in view.fields.slice(1)" :key="index"><dt>{{ field.label }}</dt><dd>{{ hidden ? '••••' : flarePluginMoneyFormatted(field.value, field.format) }}</dd></div></dl>
+        <div class="flare-account-view__balance-label"><span>{{ view.fields[0].label }}</span><FlareIconButton :icon="hidden ? flareIcons['eye-off'] : flareIcons.eye" :ariaLabel="t(hidden ? 'account.showBalance' : 'account.hideBalance')" :aria-pressed="hidden" size="sm" :disabled="hidden && !canReveal" @click="toggleBalance" /></div>
+        <p class="flare-account-view__amount" :aria-label="hidden ? t('account.balanceHidden') : undefined" data-account-balance="true">{{ hidden ? '••••' : flarePluginMoneyFormatted(display.fields[0].value, display.fields[0].format) }}</p>
+      <dl v-if="view.fields.length > 1" class="flare-account-view__stats"><div v-for="(field, index) in display.fields.slice(1)" :key="index"><dt>{{ field.label }}</dt><dd>{{ hidden ? '••••' : flarePluginMoneyFormatted(field.value, field.format) }}</dd></div></dl>
     </section>
     <template v-if="isFlow">
       <header v-if="presentation.stepLabel || presentation.description || presentation.summaryTitle" class="flare-account-view__flow-intro">
@@ -296,6 +300,7 @@ function forwardFileAction(event: FlarePluginFileAction): void { emit("fileActio
       </section>
     </template>
     <FlarePluginView :file-states="fileStates" :onFileAction="instance?.vnode.props?.onFileAction ? forwardFileAction : undefined" v-if="!isFlow && !isWallet && layout !== 'ledger' && urgent.length" :view="notices" embedded :busy-action-id="busyActionId" :offline="offline" :onAction="instance?.vnode.props?.onAction ? forwardAction : undefined" />
+    <FlareStatusBanner v-if="failed" :text="t('pluginRuntime.unavailable')" tone="danger" />
     <FlareStatusBanner v-if="error && !active && !inlineFormActionId" :text="error" tone="danger" :dot="false" />
     <section v-if="hasLedger" class="flare-account-view__ledger" :aria-label="String(presentation.sectionTitle ?? t('account.transactions'))">
       <h2 v-if="view.fields.length || presentation.sectionTitle">{{ typeof view.presentation?.props.sectionTitle === 'string' ? view.presentation.props.sectionTitle : t('account.transactions') }}</h2>

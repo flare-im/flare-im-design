@@ -30,11 +30,25 @@ describe("FlareContactDetail", () => {
     }));
     expect(host.get(".flare-contact-detail__account").text()).toBe("账号\u3000zhouyu");
     expect(host.getComponent({ name: "FlareAvatar" }).props("size")).toBe(86);
-    expect(host.text()).not.toContain("在路上");
+    expect(host.get(".flare-contact-detail__context").text()).toBe("在路上");
     expect(host.text()).not.toContain("IM ID");
     const order = Array.from((host.element as HTMLElement).querySelectorAll<HTMLElement>(".flare-contact-detail__card, .flare-contact-detail__actions, .host-after")).map((node) => node.className);
     expect(order).toEqual([expect.stringContaining("flare-contact-detail__card"), expect.stringContaining("flare-contact-detail__actions"), "host-after"]);
     expect(host.get('[data-contact-action="message"]').classes()).toContain("is-block");
+  });
+
+  it("S016 clears the signature on a revoked grant and keeps the host context", async () => {
+    const profile = ref({ ...contact, signature: "Private" });
+    host = mount(defineComponent({
+      setup() {
+        useFlareI18nProvider("zh-CN");
+        return () => h(FlareContactDetail as Component, { contact: profile.value, contextLines: ["Context"] });
+      },
+    }));
+    expect(host.findAll(".flare-contact-detail__context").map(row => row.text())).toEqual(["Private", "Context"]);
+    profile.value.signature = "";
+    await nextTick();
+    expect(host.findAll(".flare-contact-detail__context").map(row => row.text())).toEqual(["Context"]);
   });
 
   it("draws the host's context lines under the 账号 line, dropping empty ones, and none by default", () => {

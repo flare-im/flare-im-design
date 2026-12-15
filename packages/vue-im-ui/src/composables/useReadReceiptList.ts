@@ -80,7 +80,12 @@ function appended(pages: FlareReadReceiptPages, column: FlareReadReceiptColumn, 
  * The read list of the message `key` names (the kit's id for it, or any id the host opens the sheet with; empty: no
  * sheet). A new key reads both first pages again and drops whatever the previous one still had in flight.
  */
-export function useFlareReadReceiptList(key: MaybeRefOrGetter<string | null | undefined>, page: FlareReadReceiptPageLoader): FlareReadReceiptList {
+export function useFlareReadReceiptList(
+  key: MaybeRefOrGetter<string | null | undefined>,
+  page: FlareReadReceiptPageLoader,
+  /** Never request the other column when the viewer may only inspect unread members. */
+  unreadOnly: MaybeRefOrGetter<boolean> = false,
+): FlareReadReceiptList {
   const pages = shallowRef<FlareReadReceiptPages | null>(null);
   let generation = 0;
   /** Columns whose next page is being read: the sheet shows one busy column, but neither asks twice. */
@@ -92,7 +97,7 @@ export function useFlareReadReceiptList(key: MaybeRefOrGetter<string | null | un
     pages.value = { state: "loading", read: EMPTY, unread: EMPTY, loadingMore: null, loadMoreFailed: null };
     let next: FlareReadReceiptPages;
     try {
-      const [read, unread] = await Promise.all([page("read"), page("unread")]);
+      const [read, unread] = await Promise.all([toValue(unreadOnly) ? EMPTY : page("read"), page("unread")]);
       next = read && unread
         ? { state: "ready", read: members(read), unread: members(unread), loadingMore: null, loadMoreFailed: null }
         : { state: "unavailable", read: EMPTY, unread: EMPTY, loadingMore: null, loadMoreFailed: null };
@@ -121,7 +126,7 @@ export function useFlareReadReceiptList(key: MaybeRefOrGetter<string | null | un
     if (pages.value) pages.value = settle(pages.value);
   }
 
-  watch(() => toValue(key) || null, (opened) => {
+  watch([() => toValue(key) || null, () => toValue(unreadOnly)], ([opened]) => {
     if (opened) {
       void open();
       return;
@@ -129,7 +134,7 @@ export function useFlareReadReceiptList(key: MaybeRefOrGetter<string | null | un
     generation++;
     reading.clear();
     pages.value = null;
-  }, { immediate: true });
+  }, { immediate: true, flush: "sync" });
 
   const sheet = computed<FlareReadReceiptSheetBinding | null>(() => {
     const current = pages.value;

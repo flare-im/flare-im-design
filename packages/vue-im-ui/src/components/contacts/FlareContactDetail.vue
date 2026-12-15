@@ -14,7 +14,8 @@
  * spinner in place of its icon and locks that key alone; `busy` still locks everything.
  *
  * The `after` slot holds host content under the keys (the relation bar for someone who is not a friend).
- * `contextLines` are short host lines about how this profile was reached, under the 账号 line: 「这是我」 on the
+ * Hosts pass only the currently authorized `contact.signature`. It follows the 账号 line.
+ * `contextLines` are short host lines about how this profile was reached, after any signature: 「这是我」 on the
  * user's own card, 「由 X 推荐」 for a shared card (P6-11). Empty lines are dropped; none by default.
  */
 import { computed, getCurrentInstance } from "vue";
@@ -148,6 +149,7 @@ function onSelect(item: FlareSettingsItem) {
         <h2 class="flare-contact-detail__name">{{ contact.name }}</h2>
       </div>
       <p v-if="accountLine" class="flare-contact-detail__account">{{ accountLine }}</p>
+      <p v-if="contact.signature?.trim()" class="flare-contact-detail__context">{{ contact.signature }}</p>
       <p v-for="line in contextLines" :key="line" class="flare-contact-detail__context">{{ line }}</p>
     </div>
 

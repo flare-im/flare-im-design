@@ -28,6 +28,8 @@ const props = withDefaults(
     showCount?: boolean;
     maxlength?: number;
     autofocus?: boolean;
+    /** Do not offer browser completion or spell checking for a temporary field. */
+    ephemeral?: boolean;
   }>(),
   {
     placeholder: "",
@@ -103,6 +105,9 @@ onMounted(() => {
       :aria-required="control.required || undefined"
       :disabled="disabled"
       :maxlength="maxlength"
+      :autocomplete="ephemeral ? 'off' : undefined"
+      :autocorrect="ephemeral ? 'off' : undefined"
+      :spellcheck="ephemeral ? false : undefined"
       @input="onInput"
       @keydown="onKeydown"
     />

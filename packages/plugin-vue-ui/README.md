@@ -5,13 +5,15 @@ render the Core-resolved view with the shared `@flareim/design-vue` kit.
 
 Set `CorePluginHost.detailPresentation` to `"page"` for responsive card details:
 a side drawer on PC and a full screen on mobile. Omitting it preserves `"sheet"`.
-This affects declarative details; bundle contributions retain their own host.
+Use `CorePluginHost.declarativeDetail(pluginId, contributionId)` to select the authorized
+detail document when a contribution also offers a bundle. Other bundles keep their host.
 
 Detail refreshes keep previously loaded records and depth. A failed background
 read exposes a retry above those records. A next-page failure has its own error
 and completion signal so repeated identical failures can be retried without
 settling an action or discarding the list. Hosts still own record merging;
 read retries never replay a command.
+After a successful command, a failed refresh removes the old actions until a read succeeds.
 
 Web 页面宿主可通过 `detailPresentation: "page"` 选择完整详情呈现；默认面板保持兼容。
 详情刷新、分页与动作各自保留状态。读取失败继续显示记录，重试原读取；提交失败保留草稿，
@@ -61,6 +63,11 @@ answered `{ unavailable: true }`. The product layer supplies the scanner compone
 the host, so this package depends on no scan or business package.
 
 ### Confidential prompts
+
+`CorePluginPage.balanceProjection` lets the host validate the page, viewer and operation
+before enabling the balance eye. The eye alone invokes the sealed `revealBalance` action.
+The returned mapper validates the receipt and builds a temporary display. The page stack,
+navigation and subsequent actions continue to use the masked document.
 
 Mount `CorePluginCapabilityHost` once per signed-in session and route the engine's capability events to it.
 The host supplies `pluginIdentity(pluginId)` from its catalog and connects `complete` to the SDK.

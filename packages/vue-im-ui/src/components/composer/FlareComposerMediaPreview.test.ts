@@ -6,6 +6,7 @@ import FlareBottomSheet from "../general/FlareBottomSheet.vue";
 import NButton from "../general/FlareButton.vue";
 import FlareIconButton from "../general/FlareIconButton.vue";
 import NInput from "../form/FlareTextarea.vue";
+import FlareSettingsRow from "../profile/FlareSettingsRow.vue";
 import Preview from "./FlareComposerMediaPreview.vue";
 import FlareMediaUpload from "../media/FlareMediaUpload.vue";
 import ImagePreviewModal from "../message-preview/ImagePreviewModal.vue";
@@ -27,6 +28,29 @@ function setup(props: Record<string, unknown> = {}) {
 afterEach(() => wrappers.splice(0).forEach(wrapper => wrapper.unmount()));
 
 describe("shared media composer preview", () => {
+  it("C126 limits view once to a single uncaptioned photo and preserves the mode on failure", async () => {
+    const item = { id: "one", kind: "image", name: "one.png", previewUrl: "blob:one" };
+    const props = reactive({ allowReadOnce: true, kind: "image", items: [item], show: true });
+    const view = setup(props);
+    await flushPromises();
+    const toggle = () => view.getComponent(FlareSettingsRow);
+    view.getComponent(NInput).vm.$emit("update:modelValue", "caption");
+    await toggle().trigger("click");
+    expect(toggle().props("item")).toMatchObject({ disabled: true, value: false });
+    view.getComponent(NInput).vm.$emit("update:modelValue", "");
+    await flushPromises();
+    await toggle().trigger("click");
+    expect(view.findComponent(NInput).exists()).toBe(false);
+    await view.findAllComponents(NButton).at(-1)!.trigger("click");
+    expect(view.emitted("submit")).toEqual([["", true]]);
+    props.show = false;
+    await flushPromises();
+    props.show = true;
+    await flushPromises();
+    expect(toggle().props("item").value).toBe(true);
+    expect(setup({ ...props, kind: "imageGroup", items: [item, { ...item, id: "two" }] })
+      .findComponent(FlareSettingsRow).exists()).toBe(false);
+  });
   it("retains an editable caption and blocks Enter and send across a disconnect", async () => {
     const props = reactive({ sendBlocked: false });
     const wrapper = setup(props);

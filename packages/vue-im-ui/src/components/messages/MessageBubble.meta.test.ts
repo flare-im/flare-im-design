@@ -6,6 +6,9 @@ import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import MessageBubble from "./MessageBubble.vue";
 import MessageMeta from "./MessageMeta.vue";
+import { defaultMessageLifecycle } from "../../shared/contracts/message-lifecycle";
+import { flareImageGalleryItems } from "../../utils/imageGallery";
+import { messageTakesFocus } from "./timelineFocus";
 
 const hosts: ReturnType<typeof mount>[] = [];
 const contents: MessageLike["content"][] = [
@@ -43,6 +46,27 @@ function setup(
 afterEach(() => hosts.splice(0).forEach(host => host.unmount()));
 
 describe("timeline notices", () => {
+  it.each(["readOnce", "burnAfterRead", "expired"] as const)("C126–128 keeps %s out of all ordinary controls", async (ephemeral) => {
+    const openEphemeral = vi.fn();
+    const extra = { lifecycle: { ...defaultMessageLifecycle, ephemeral }, textPreview: "private" };
+    const view = setup({ contentType: "image", image: { url: "https://example.com/private.png" } }, false, "pc",
+      extra, {}, { openEphemeral });
+    const message = view.props("message");
+    expect(messageTakesFocus(message)).toBe(false);
+    expect(flareImageGalleryItems([message])).toEqual([]);
+    expect(view.html()).not.toMatch(/private|test-media|message-menu|message-hover-toolbar/);
+    expect(setup(contents[0], false, "h5", extra, {}, { multiSelectMode: true })
+      .find(".message-select").exists()).toBe(false);
+    if (ephemeral === "expired") {
+      expect(view.text()).toContain("已过期");
+      expect(view.find("button").exists()).toBe(false);
+      return;
+    }
+    expect(setup(contents[0], true, "pc", extra, {}, { openEphemeral }).find(".ephemeral-card button").exists()).toBe(false);
+    expect(setup(contents[0], false, "pc", extra).get(".ephemeral-card button").attributes("disabled")).toBeDefined();
+    await view.get(".ephemeral-card button").trigger("click");
+    expect(openEphemeral).toHaveBeenCalledExactlyOnceWith(message);
+  });
   it("uses the stored event label when the system notice carries just an event kind", () => {
     const bubble = setup({ contentType: "system", data: { eventKind: "group.created" } }, false, "pc", {
       textPreview: JSON.stringify({ k: "im.preview.system", a: { ek: "group.created", fb: "群聊「周末计划」已创建" } }),
@@ -174,6 +198,13 @@ describe("media message metadata", () => {
     expect(key.attributes("data-read-ring")).toBe("partial");
     expect(key.attributes("aria-label")).toBe("2 人已读，3 人未读，查看群消息回执");
     expect(key.attributes("title")).toBe("2 人已读，3 人未读");
+    await key.trigger("mouseenter");
+    expect(key.get("[role=tooltip]").text()).toBe("2 人已读，3 人未读");
+    await key.trigger("focus");
+    await key.trigger("mouseleave");
+    expect(key.find("[role=tooltip]").exists()).toBe(true);
+    await key.trigger("blur");
+    expect(key.find("[role=tooltip]").exists()).toBe(false);
     expect(key.find("path.message-meta-row__ring-fill").exists()).toBe(true);
     await key.trigger("click");
     expect(onReadReceiptOpen).toHaveBeenCalledWith("server-1");

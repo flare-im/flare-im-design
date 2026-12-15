@@ -31,7 +31,7 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
     if (!id) return false;
     const source = findMessage(prior.displayMessages.value, id);
     if (!source) return Boolean(prior.instance?.vnode.props?.onLocateMessage);
-    return !source.isRecalled && source.lifecycle?.mutation !== "recalled"
+    return !source.isRecalled && (source.lifecycle?.ephemeral ?? "none") === "none" && source.lifecycle?.mutation !== "recalled"
       && source.lifecycle?.mutation !== "deleted" && source.content?.contentType !== "placeholder";
   }
   /**
@@ -57,7 +57,11 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
 
   function announceLocated(message: MessageLike): void {
     const sender = String(message.senderDisplayName ?? "").trim() || t("quote.originalMessage");
-    const summary = previewTextFromMessageContent(message.content, locale.value).trim()
+    const ephemeral = message.lifecycle?.ephemeral ?? "none";
+    const summary = ephemeral === "readOnce" ? t("message.readOnce")
+      : ephemeral === "burnAfterRead" ? t("message.burned")
+      : ephemeral !== "none" ? t("message.expired")
+      : previewTextFromMessageContent(message.content, locale.value).trim()
       || t("preview.message");
     // Repeating the same string leaves a live region silent, so it is cleared first.
     locateAnnouncement.value = "";

@@ -12,6 +12,7 @@ import { useFlareI18nProvider } from "../../../shared/i18n/useFlareI18n";
 import type { FlarePluginPageViewModel } from "../../../shared/contracts/plugin-ui";
 import { PLUGIN_UI_VOCABULARY } from "../../../shared/contracts/plugin-ui-vocabulary";
 import FlarePluginPage from "../FlarePluginPage.vue";
+import { flareAccountDocument } from "../account/account";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 interface Case { id: string; variant: string; locale: string; page: string; view: Record<string, Json> }
@@ -114,6 +115,11 @@ const CONTRACT_COPY = new Map<string, string[]>([
   // Each select lists its real choices instead of an empty placeholder.
   ["暂无可用选项", []], ["No options available", []], ["unavailable", []],
   // Scoped to one sample ("<id>|<text>") where the string is too common to waive everywhere.
+  // Ordinary reads disclose no balances. Management actions moved behind the settings key.
+  ["home|1000.00", ["••••"]], ["wallet|1000.00", ["••••"]], ["wallet|0.00", ["••••"]],
+  ["recharge|1000.00", ["••••"]], ["withdrawal|1000.00", ["••••"]], ["lots|200.00", ["••••"]],
+  ...["设为默认", "关闭钱包", "确认关闭空钱包？"].map(text => [`wallet|${text}`, ["钱包设置"]] as [string, string[]]),
+  ...["Set default", "Close wallet", "Close this empty wallet?"].map(text => [`wallet|${text}`, ["Wallet settings"]] as [string, string[]]),
   // The result's state is its own block, read as a word.
   ["result|状态", []], ["result|Status", []],
   // The checkout leads with the amount to pay.
@@ -168,6 +174,29 @@ function blocks(view: Record<string, Json>): Array<Record<string, Json>> {
 enableAutoUnmount(afterEach);
 
 describe("wallet flow vectors with plain blocks", () => {
+  it.each(after.filter(c => ["home", "wallet", "recharge", "withdrawal", "lots"].includes(c.id)))(
+    "X136 $id/$locale never discloses a balance before verification", sample => {
+      const view = flareAccountDocument(sample.view as unknown as FlarePluginPageViewModel);
+      const info = information(sample.view);
+      expect(info.has("••••")).toBe(true);
+      expect(info.has(sample.id === "lots" ? "200.00" : "1000.00")).toBe(false);
+      if (!["home", "wallet"].includes(sample.id)) return;
+      expect(view.fields[0].value).toBe("••••");
+      expect(view.actions).toContainEqual(expect.objectContaining({
+        id: "revealBalance", target: { kind: "operation", operation: "plugin.wallet.balances.reveal" },
+      }));
+      const rows = view.blocks!.find(block => block.kind === "rows");
+      if (rows?.kind !== "rows") throw new Error("Missing account rows");
+      for (const row of rows.rows) {
+        expect(row.cells[0].text).toBe("••••");
+        if (sample.id === "wallet") expect(row.cells.slice(2).map(cell => cell.text)).toEqual(["••••", "••••", "••••"]);
+      }
+      if (sample.id === "wallet") {
+        expect(view.actions).toContainEqual(expect.objectContaining({ id: "settings",
+          target: expect.objectContaining({ kind: "page", page: "plugin.wallet.page.settings" }) }));
+      }
+    },
+  );
   it("rewrites every one of the 44 samples, one for one", () => {
     expect(before).toHaveLength(44);
     expect(after.map(key)).toEqual(before.map(key));

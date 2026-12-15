@@ -15,8 +15,14 @@ import FlareQuickTiles from "./FlareQuickTiles.vue";
 import FlareSettingsList from "./FlareSettingsList.vue";
 import FlareSettingsRow from "./FlareSettingsRow.vue";
 
-const props = defineProps<{ services: FlareMeServices | null }>();
-const emit = defineEmits<{ open: [item: FlareSettingsItem]; permissions: [] }>();
+const props = defineProps<{
+  services: FlareMeServices | null;
+  /** Resolve the host's ordered history against the current visible directory. */
+  recentIds?: readonly string[];
+  clearingRecent?: boolean;
+  recentError?: string;
+}>();
+const emit = defineEmits<{ open: [item: FlareSettingsItem]; permissions: []; clearRecent: []; retryRecent: [] }>();
 const instance = getCurrentInstance();
 const { t } = useFlareI18nOptional();
 const locale = useFlareLocaleOptional();
@@ -26,6 +32,8 @@ const query = computed(() => search.value.trim().toLowerCase());
 const category = ref("");
 const sheet = ref(false);
 const directory = computed(() => props.services?.catalog.map(item => ({ ...item, tile: true })) ?? []);
+const recent = computed(() => (props.recentIds ?? []).flatMap(id =>
+  directory.value.find(item => item.key === id) ?? []));
 const groups = computed(() => {
   const result = new Map<FlareServiceGroup, FlareSettingsItem[]>();
   for (const item of directory.value) {
@@ -100,6 +108,15 @@ function selectCategory(item: FlareSettingsItem) {
         <FlareSectionTitle :title="copy('me.frequentServices')" />
         <FlareQuickTiles :items="services.items" @select="emit('open', $event)" />
       </template>
+      <template v-if="!selected && recent.length">
+        <FlareSectionTitle :title="copy('me.recentServices')">
+          <FlareButton variant="text" :label="t('common.clear')" :disabled="clearingRecent" @click="emit('clearRecent')" />
+        </FlareSectionTitle>
+        <FlareSettingsList :sections="[{ items: recent, separated: false }]" @select="emit('open', $event)" />
+      </template>
+      <FlareSectionTitle v-if="!selected && recentError" :title="recentError">
+        <FlareButton variant="text" :label="t('common.retry')" @click="emit('retryRecent')" />
+      </FlareSectionTitle>
       <FlareFilterTabs
         v-if="groups.size > 1" class="flare-service-center__tabs"
         :ariaLabel="copy('me.serviceCategories')" :options="tabs.slice(0, shown)"

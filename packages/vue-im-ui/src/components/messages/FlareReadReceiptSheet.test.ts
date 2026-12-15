@@ -84,6 +84,13 @@ function mountSheet(input: Input, locale: "zh-CN" | "en-US" = "zh-CN", extra: Re
 
 const root = () => host!.find(".flare-read-receipt");
 const tabLabels = () => host!.findAll('[role="tab"]').map((tab) => tab.text().trim());
+it("P086 never renders a reader name or count in unread-only mode", () => {
+  mountSheet({ readers: 1, unread: 1, readCount: 99 }, "zh-CN", { unreadOnly: true });
+  expect(root().text()).toContain("U1");
+  expect(root().text()).not.toContain("R1");
+  expect(root().text()).not.toContain("99");
+  expect(tabLabels()).toEqual(["未读"]);
+});
 const rows = () => host!.findAll(".flare-read-receipt__row");
 function body(): string {
   if (host!.find(".flare-empty__spinner").exists()) return "spinner";

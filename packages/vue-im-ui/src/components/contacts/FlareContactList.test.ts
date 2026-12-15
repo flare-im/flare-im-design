@@ -14,6 +14,42 @@ const people = [
 const FOCUSABLE = "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
 
 describe("FlareContactList selection", () => {
+  it("P003 bounds 10,000 names, keeps the reading ID across insertions and reaches offscreen contacts", async () => {
+    const items = Array.from({ length: 10000 }, (_, i) => ({ id: String(i), name: "B" + String(i).padStart(5, "0") }));
+    const measure = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get")
+      .mockImplementation(function (this: HTMLElement) { return this.hasAttribute("data-contact-id") ? 52 : 34; });
+    const wrapper = mount(FlareContactList, { props: { items, onSelect: () => {} }, attachTo: document.body });
+    const list = wrapper.get(".flare-contact-list__scroll");
+    Object.defineProperty(list.element, "clientHeight", { value: 520 });
+    await nextTick();
+    measure.mockRestore();
+    expect(wrapper.findAll("[data-contact-id]").length).toBeLessThan(40);
+    list.element.scrollTop = 34 + 52 * 400 + 9;
+    await list.trigger("scroll");
+    expect(wrapper.findAll("[data-contact-id]").map(row => row.attributes("data-contact-id"))).toContain("400");
+    const more = [{ id: "a", name: "A" }, { id: "b", name: "B" }, ...items];
+    await wrapper.setProps({ items: more });
+    await nextTick();
+    expect(list.element.scrollTop).toBe(68 + 52 * 402 + 9);
+    expect(wrapper.vm.focusLast()).toBe(true);
+    await nextTick();
+    expect(document.activeElement?.closest("[data-contact-id]")?.getAttribute("data-contact-id")).toBe("9999");
+    expect(wrapper.vm.focusFirst()).toBe(true);
+    await nextTick();
+    expect(document.activeElement?.closest("[data-contact-id]")?.getAttribute("data-contact-id")).toBe("a");
+    wrapper.unmount();
+  });
+  it("restores a populated list and publishes only the scroll offset", async () => {
+    const wrapper = mount(FlareContactList, { props: { items: people, scrollOffset: 0 } });
+    const list = wrapper.get(".flare-contact-list__scroll");
+    Object.defineProperty(list.element, "clientHeight", { value: 120 });
+    await wrapper.setProps({ scrollOffset: 80 });
+    expect(list.element.scrollTop).toBe(80);
+    list.element.scrollTop = 32;
+    await list.trigger("scroll");
+    expect(wrapper.emitted("update:scrollOffset")?.at(-1)).toEqual([32]);
+    wrapper.unmount();
+  });
   it("moves between row controls without selecting and leaves trailing actions alone", async () => {
     const wrapper = mount(FlareContactList, {
       props: { items: people, indexed: false, onSelect: () => {} },

@@ -385,6 +385,31 @@ describe("CorePluginMessage", () => {
     expect(sheet().props("error")).toBeUndefined();
   });
 
+  it("X216 refreshes before allowing another write, then retries only the read on failure", async () => {
+    const first = { available: true, title: "Pending", fields: [], actions: [{ id: "complete", label: "Complete" }] };
+    const port = fakePort({ presentMessage: async () => card({ detail: true }), pluginDetail: async () => first });
+    const { view, wrapper, feed } = renderCard(port);
+    await flushPromises();
+    view().vm.$emit("openDetail"); await flushPromises();
+    const sheet = wrapper.getComponent(FlarePluginDetailSheet);
+    const refresh = deferred<unknown>();
+    port.pluginDetail.mockImplementationOnce(() => refresh.promise);
+    sheet.vm.$emit("action", "complete"); await flushPromises();
+    feed.announce("srv-1");
+    sheet.vm.$emit("action", "complete"); await flushPromises();
+    expect(port.invokeAction).toHaveBeenCalledTimes(1);
+    expect(port.pluginDetail).toHaveBeenCalledTimes(2);
+    refresh.reject(new Error("offline")); await flushPromises();
+    expect(sheet.props("error")).toBeTruthy();
+    expect(sheet.props("view")).toBeUndefined();
+    sheet.vm.$emit("action", "complete");
+    port.pluginDetail.mockResolvedValueOnce({ ...first, title: "Done", actions: [] });
+    sheet.vm.$emit("retry"); await flushPromises();
+    expect(port.pluginDetail).toHaveBeenCalledTimes(3);
+    expect(port.invokeAction).toHaveBeenCalledTimes(1);
+    expect(sheet.props("view")).toMatchObject({ title: "Done", actions: [] });
+  });
+
   it("does not open a detail the contribution does not declare", async () => {
     const { view, wrapper, port } = renderCard();
     await flushPromises();

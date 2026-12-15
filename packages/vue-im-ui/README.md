@@ -55,6 +55,7 @@ import "@flareim/design-vue/style.css";
 ## 消息与平台交互
 
 - `FlareMessageList` 显示宿主按当前窗口投影的 `quotePreview`。引用正文使用 `currentContent`，不会把原文摘要当作回复。原文已撤回、已删除或不可见时，宿主传入对应提示，列表禁用该原文的定位。
+- 仅看一次与阅后即焚消息只传 `lifecycle.ephemeral` 和信封信息，正文、摘要、附件不进列表。联网可查看时提供 `openEphemeral`，每次明确打开挂载一个 `FlareEphemeralViewer`，由 `consume` 返回临时内容与服务端剩余毫秒数。关闭、失焦或到期释放，换号与失权由宿主卸载。文字使用独立的 `FlareEphemeralComposer`。单图预览可开启 `allowReadOnce`，收到 `readOnce` 时只允许无说明的内联发送。
 - 普通会话打开最新消息时，宿主可给 `FlareMessageList` 传 `followInitialSync`，让列表从空页或仍有 `hasNewer` 缺口的缓存页跟随到最新消息。定位、未读锚点、手动翻页或滚动优先。历史窗口默认保留阅读位置。
 - 读取更早消息时保留 `messages` 并置 `loadingOlder`。超时或失败后关闭加载状态并传入 `olderError`。在 `hasOlder` 且宿主监听 `load-older` 时，列表提供「重试」，等待用户操作再请求。
 - `FlareComposer` 用 `replyId` 区分摘要相同的回复目标。选人或切换回复目标时，光标回到输入框。
@@ -106,6 +107,14 @@ General UI and IM UI are logical layers inside one cohesive package. They are no
 - `FlarePluginView` 和 `FlarePluginPage` 的单选投票在本地暂选。确认后继续执行插件声明的提醒和表单。取消或点回原项不产生请求。日程 `rsvp` 仍为单击回复，多选仍由提交按钮发送。
 - 宿主在消息渲染器上层调用 `provideFlareContentOffline(() => offline.value)`。卡片断线时保留暂选，允许取消，恢复连接后仍需确认。自定义渲染器可用 `useFlareContentOffline()` 读取同一状态。插件页面通过 `offline` 属性传递连接状态。
 - `FlareDangerConfirm` 的 `disabled` 只禁用确认，用户仍能取消和关闭。操作提交中用 `busy` 锁定全部控件。
+- `FlarePluginPage` 和 `FlareAccountView` 的 `onRevealBalance` 每次显示前向宿主请求验证。未提供时禁用显示键。验证成功的展示数据只留在当前组件，失焦、隐藏、离线、换号或页面更新时清除，晚到结果失效。
+- `FlarePluginDetailSheet` 通过 `offline` 禁止离线提交和翻页。读写过程中保留当前内容，等待操作完成。
+
+## 名单与最近服务
+
+- `FlareContactList` 按实测行高渲染视口附近的联系人。宿主分批替换 `items` 时，组件按首个可见联系人的 ID 保持位置。字母索引、键盘首尾跳转与 `focusContact(id)` 均可定位未挂载的行。
+- 管理者查看他人群消息时，把同一个 `unreadOnly` 传给 `useFlareReadReceiptList` 的第三个参数和 `FlareReadReceiptSheet`。前者只请求未读栏，后者隐藏已读人数和名单。权限失效时宿主关闭名单。
+- `FlareServiceCenter` 只从当前可见目录解析 `recentIds`，顺序由宿主提供。`clearRecent` 请求清除记录，`retryRecent` 请求重新读取。常用服务独立显示。
 
 ## Plugin administration lists
 

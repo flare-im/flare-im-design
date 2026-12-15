@@ -56,6 +56,8 @@ export interface MessageListProps {
   mediaDownloadStates?: Record<string, MessageMediaDownloadUiState>;
   showIncomingAvatar?: boolean;
   interactiveSenderAvatar?: boolean;
+  /** Only supply a consumer while the chat can open an incoming single-use message online. */
+  openEphemeral?: (message: MessageLike) => void;
   showSelfAvatar?: boolean;
   showGroupSenderName?: boolean;
   /**
@@ -174,6 +176,7 @@ const {
 defineExpose({
   scrollToBottom: ctx.scrollToBottom,
   scrollToMessage: ctx.scrollToMessage,
+  readingPosition: ctx.readingPosition,
   isAtBottom: ctx.isAtBottom,
   followTail: ctx.followTail,
 });
@@ -253,6 +256,7 @@ defineExpose({
             :fresh="freshIds.has(resolveMessageId(item.message))"
             :quote-locatable="quoteLocatable(item.message)"
             :interactive-sender-avatar="interactiveSenderAvatar"
+            :open-ephemeral="openEphemeral"
             @sender-open="$emit('senderOpen', $event)"
             @react="(id: string, emoji: string) => $emit('react', id, emoji)"
             @edit="$emit('edit', $event)"

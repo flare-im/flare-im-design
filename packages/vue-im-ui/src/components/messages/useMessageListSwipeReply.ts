@@ -45,7 +45,7 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
     // A control that drags on its own (a slider, a text field) keeps its gesture.
     if (target.closest("input, textarea, select, [contenteditable='true'], [role='slider']")) return null;
     const row = target.closest<HTMLElement>(".message-row[data-message-id]");
-    if (!row || row.dataset.surface === "centered" || row.classList.contains("message-row--system")
+    if (!row || row.dataset.ephemeral || row.dataset.surface === "centered" || row.classList.contains("message-row--system")
       || row.classList.contains("message-row--recalled")) return null;
     return row;
   }
