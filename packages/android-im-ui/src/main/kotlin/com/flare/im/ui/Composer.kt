@@ -83,9 +83,7 @@ internal fun composerToolKeys(
 }
 
 /**
- * Whether a "+" tile opens the composer's own recorder: the voice tile does whenever the voice key could, so both reach
- * the same recorder (as on Flutter) and a host never has to recreate the composer's voice mode. The host still gets the
- * recording through `onVoiceSend`; without a recorder the tile goes to the host's `onAction`.
+ * The built-in voice tile points back to the microphone. Without a recorder the host handles it.
  */
 internal fun composerPanelTileOpensRecorder(action: FlareComposerAction, offersVoice: Boolean): Boolean =
     action.id == "voice" && offersVoice
@@ -227,10 +225,16 @@ fun Composer(
     val blocked by rememberUpdatedState(disabled || sendBlocked)
     val hasActions = onAction != null && resolved.isNotEmpty()
     val allows = capabilities::allowsTool
-    val offersVoice = !editing && enableVoice && onVoiceSend != null && allows("voice")
+    val offersVoice = enableVoice && onVoiceSend != null && allows("voice")
     val hasMentions = mentionCandidates.isNotEmpty() || mentionEveryone
-    var voiceMode by remember(conversationKey, offersVoice) { mutableStateOf(false) }
     var expanded by remember(conversationKey) { mutableStateOf(false) }
+    val conflict = editing || replyTo != null
+    val voice = if (offersVoice) rememberInlineVoice(
+        conversationKey, disabled, sendBlocked, autoSendAtLimit = true, messageListState, onVoiceSend,
+        onKeyboard = {}, conflict = conflict, onBegin = { panels.active = null },
+    ) else null
+    val voiceMode = voice?.showStrip == true && !conflict
+    val voiceStrings = LocalFlareAppStrings.current
     // A plain-text edit overlays the draft. Its lifetime must not reset the draft's format.
     var richDraft by remember(conversationKey) { mutableStateOf(rich) }
     val richMode = !editing && allows("richText") && richDraft
@@ -255,21 +259,19 @@ fun Composer(
     )
 
     Column(
-        modifier.fillMaxWidth().composerSurface(draft.metrics)
+        modifier.fillMaxWidth().composerSurface(draft.metrics).dismissVoiceHint(voice?.clip)
             .onGloballyPositioned { panels.bounds = it.boundsInWindow().roundToIntRect() }
             .padding(top = 1.dp),
     ) {
         val hint = if (voiceMode) null else disabledReason ?: statusHint
         ComposerContext(compact, hint, editing, editPreview?.trim()?.ifEmpty { null } ?: text, onClearEdit, replyTo, replyLabel, onCancelReply)
-        if (voiceMode && offersVoice) {
-            Box(if (compact) Modifier.padding(start = FlareSizes.spacingSm, end = FlareSizes.spacingSm, top = FlareSizes.spacingXs) else Modifier) {
-                InlineVoiceComposer(
-                    conversationKey, disabled, onKeyboard = { voiceMode = false }, onSend = onVoiceSend,
-                    autoSendAtLimit = true, sendBlocked = sendBlocked, messageListState = messageListState,
-                )
+        if (voiceMode) {
+            Column(if (compact) Modifier.padding(start = FlareSizes.spacingSm, end = FlareSizes.spacingSm, top = FlareSizes.spacingXs) else Modifier) {
+                VoiceStrip(voice, disabled, sendBlocked, onKeyboard = voice.clear)
             }
             return@Column
         }
+        if (voice != null) VoiceFeedback(voice, panels.bounds, text)
         if (richMode) ComposerFormatting(
             compact, disabled, text, draft.selection, maxLength, allows("image"), onImage, disabledReason,
         ) { next, start, end ->
@@ -294,7 +296,7 @@ fun Composer(
             tools = {
                 ComposerTools(
                     compact, inline, panels, keys, emojiRecents?.keys.orEmpty(), onEmoji, onImage, onAttach, onActionsOpen,
-                    onVoice = { expanded = false; voiceMode = true }, onRichText = { richDraft = !richDraft },
+                    voice = voice, onRichText = { richDraft = !richDraft },
                     onTypeAt = {
                         val next = composerTextWithinLimit(text + "@", maxLength)
                         update(next, start = next.length, focus = true)
@@ -310,9 +312,8 @@ fun Composer(
                 panels.active = null
                 if (action.id == "burnAfterRead" && onBurnAfterRead != null) {
                     onBurnAfterRead()
-                } else if (composerPanelTileOpensRecorder(action, offersVoice)) {
-                    voiceMode = true
-                    expanded = false
+                } else if (composerPanelTileOpensRecorder(action, offersVoice) && voice != null) {
+                    voice.clip.tip = if (compact) voiceStrings.voiceHoldTip else voiceStrings.voiceHoldMouseTip
                 } else onAction?.invoke(action)
             },
             insertEmoji = { key ->

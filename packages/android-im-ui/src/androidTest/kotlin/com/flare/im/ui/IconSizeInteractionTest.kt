@@ -61,7 +61,7 @@ class IconSizeInteractionTest {
         if (mode == FlareApplicationResponsiveMode.Mobile) {
             val keys = labels.map { label ->
                 compose.onNodeWithContentDescription(label)
-                    .assertWidthIsEqualTo(44.dp).assertHeightIsEqualTo(44.dp).getUnclippedBoundsInRoot()
+                    .assertWidthIsEqualTo(48.dp).assertHeightIsEqualTo(48.dp).getUnclippedBoundsInRoot()
             }.sortedBy { it.left }
             val row = compose.onNodeWithTag("composer").assertWidthIsEqualTo(320.dp).getUnclippedBoundsInRoot()
             assertTrue(keys.zipWithNext().all { (a, b) -> a.right < b.left && a.top == b.top })

@@ -5,11 +5,14 @@ import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.os.SystemClock
 import androidx.annotation.RequiresPermission
+import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.DataInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
@@ -24,6 +27,10 @@ private const val MIN_BUFFER_BYTES = 4096
 private const val PEAK_BYTES = PCM_BYTES_PER_SECOND / 10
 
 internal fun voiceDurationMs(byteCount: Int): Int = (byteCount.toLong() * 1000 / PCM_BYTES_PER_SECOND).toInt()
+
+/** A blocking read can return a whole buffer after release. Never include the tail past the stop time. */
+internal fun voiceSegmentBytes(previous: Int, bytes: Int, elapsedMs: Long): Int =
+    minOf(bytes, previous + elapsedMs.coerceIn(0, VOICE_LIMIT_MS.toLong()).toInt() * (PCM_BYTES_PER_SECOND / 1000))
 
 /** Peak of a signed 16-bit PCM span. Read only samples that the microphone has already written. */
 internal fun voicePeak(pcm: ByteArray, offset: Int, length: Int): Double {
@@ -48,29 +55,52 @@ internal fun voiceLevels(pcm: ByteArray, byteCount: Int, paused: Boolean): List<
     return bars
 }
 
+internal interface VoiceRecorder {
+    val durationMs: Int
+    val amplitudes: List<Double>
+    val path: String?
+    fun begin()
+    fun pause()
+    @RequiresPermission(Manifest.permission.RECORD_AUDIO)
+    suspend fun record(context: Context)
+    fun close(keepFile: Boolean)
+}
+
+internal val LocalVoiceRecorder = staticCompositionLocalOf<() -> VoiceRecorder> { ::VoiceCapture }
+
 /** Lossless pause/resume. Microphone reads, WAV creation and cleanup run off the UI thread. */
-internal class VoiceCapture {
-    private val pcm by lazy { ByteArray(VOICE_CAPACITY) }
+internal class VoiceCapture : VoiceRecorder {
     private var recordedBytes = 0
-    @Volatile private var stopping = false
+    @Volatile private var stopMs: Long? = null
     @Volatile private var closed = false
-    @Volatile var durationMs = 0
+    @Volatile override var durationMs = 0
         private set
-    @Volatile var amplitudes = List(WAVE_SAMPLES) { 0.0 }
+    @Volatile override var amplitudes = List(WAVE_SAMPLES) { 0.0 }
         private set
-    var path: String? = null
+    override var path: String? = null
         private set
 
-    fun begin() {
-        stopping = false
+    override fun begin() {
+        stopMs = null
         durationMs = voiceDurationMs(recordedBytes)
     }
 
-    fun pause() { stopping = true }
+    override fun pause() {
+        if (stopMs == null) stopMs = SystemClock.elapsedRealtime()
+    }
 
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-    suspend fun record(context: Context) {
+    override suspend fun record(context: Context) {
         withContext(Dispatchers.IO) {
+            // A paused draft retains the WAV only. Rehydrate its PCM on explicit resume.
+            val pcm = ByteArray(VOICE_CAPACITY)
+            path?.let { source ->
+                DataInputStream(File(source).inputStream()).use {
+                    check(it.skipBytes(44) == 44)
+                    it.readFully(pcm, 0, recordedBytes)
+                }
+            }
+            if (stopMs != null || closed) return@withContext
             val size = maxOf(MIN_BUFFER_BYTES, AudioRecord.getMinBufferSize(
                 SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
             ))
@@ -80,12 +110,14 @@ internal class VoiceCapture {
             var bytes = recordedBytes
             try {
                 check(audio.state == AudioRecord.STATE_INITIALIZED)
+                if (stopMs != null || closed) return@withContext
                 audio.startRecording()
-                while (!stopping && !closed && bytes < pcm.size) {
+                val started = SystemClock.elapsedRealtime()
+                while (stopMs == null && !closed && bytes < pcm.size) {
                     ensureActive()
                     val n = audio.read(pcm, bytes, minOf(size, pcm.size - bytes))
                     check(n > 0)
-                    bytes += n
+                    bytes = stopMs?.let { voiceSegmentBytes(recordedBytes, bytes + n, it - started) } ?: (bytes + n)
                     amplitudes = voiceLevels(pcm, bytes, paused = false)
                     durationMs = voiceDurationMs(bytes)
                 }
@@ -94,12 +126,12 @@ internal class VoiceCapture {
                 audio.release()
             }
             ensureActive()
-            save(context.cacheDir, bytes)
+            save(context.cacheDir, pcm, bytes)
         }
     }
 
     @Synchronized
-    private fun save(directory: File, bytes: Int) {
+    private fun save(directory: File, pcm: ByteArray, bytes: Int) {
         if (closed) return
         val file = File.createTempFile("flare-voice-", ".wav", directory)
         try {
@@ -116,7 +148,7 @@ internal class VoiceCapture {
     }
 
     @Synchronized
-    fun close(keepFile: Boolean) {
+    override fun close(keepFile: Boolean) {
         closed = true
         if (!keepFile) path?.let { File(it).delete() }
     }

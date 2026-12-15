@@ -3,6 +3,8 @@ package com.flare.im.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -50,12 +52,13 @@ internal fun ComposerTool(
     val glyph: @Composable () -> Unit = {
         Icon(composerToolIcon(key.icon), key.label, Modifier.size(controlIconSize(compact)), tint = colors.glyph)
     }
-    val button = modifier.composerKeySize(compact).background(colors.fill, RoundedCornerShape(FlareSizes.radiusSm))
+    val button = modifier.composerKeySize().background(colors.fill, RoundedCornerShape(FlareSizes.radiusSm))
     val checked = key.checked
     if (checked == null) IconButton(onClick = action, enabled = key.enabled, modifier = button, content = glyph)
     else IconToggleButton(checked, { action() }, modifier = button, enabled = key.enabled, content = glyph)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ComposerTools(
     compact: Boolean,
@@ -67,7 +70,7 @@ internal fun ComposerTools(
     onImage: (() -> Unit)?,
     onAttach: (() -> Unit)?,
     onActionsOpen: (() -> Unit)?,
-    onVoice: () -> Unit,
+    voice: InlineVoice?,
     onRichText: () -> Unit,
     onTypeAt: () -> Unit,
     canSend: Boolean,
@@ -117,7 +120,9 @@ internal fun ComposerTools(
                         onTypeAt()
                     }
                 }
-                "voice" -> ComposerTool(key, compact) { leaveEditor(onVoice) }
+                "voice" -> if (voice != null) {
+                    ComposerTool(key, compact, Modifier.voiceInput(voice, compact, key.enabled)) { voice.start(null) }
+                }
                 "image" -> ComposerTool(key, compact, Modifier.composerDisabledReason(disabledReason)) {
                     if (!blocked) leaveEditor(onImage ?: onAttach)
                 }
@@ -140,10 +145,9 @@ internal fun ComposerTools(
         )
     }
     if (compact) {
-        Row(
+        FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = if (keys.isEmpty()) Arrangement.End else Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
         ) { row() }
     } else {
         Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) { row() }

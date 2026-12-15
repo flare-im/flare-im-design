@@ -353,9 +353,7 @@ private fun ComposerPanelTile(
     }
 }
 
-internal fun Modifier.composerKeySize(compact: Boolean): Modifier =
-    if (compact) size(FlareSizes.componentComposerActionWidth)
-    else size(FlareSizes.componentComposerToolbarIcon, FlareSizes.controlHeightMd)
+internal fun Modifier.composerKeySize(): Modifier = size(FlareSizes.touchTarget)
 
 /** The visible status line doubles as the reason announced on affected controls. */
 internal fun Modifier.composerDisabledReason(reason: String?): Modifier =
@@ -381,7 +379,7 @@ fun FlareComposerSendButton(
     val colors = flareColors()
     val compact = flareCompactOverlays()
     Box(
-        Modifier.composerKeySize(compact)
+        Modifier.composerKeySize()
             .composerDisabledReason(disabledReason.takeUnless { active })
             .clickable(enabled = active) { onSend?.invoke() },
         contentAlignment = Alignment.Center,

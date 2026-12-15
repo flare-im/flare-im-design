@@ -27,8 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
@@ -68,6 +71,10 @@ class RcScreenshotHarnessTest {
         compose.setContent { content() }
         compose.waitForIdle()
         shown.forEach { text -> compose.onNodeWithText(text).let { if (scroll) it.performScrollTo() else it }.assertIsDisplayed() }
+        if (name.startsWith("rc-components-")) {
+            compose.onNodeWithContentDescription(FlareStrings().send, useUnmergedTree = true)
+                .assertWidthIsEqualTo(24.dp).assertHeightIsEqualTo(24.dp).assertIsDisplayed()
+        }
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val screen = instrumentation.uiAutomation.takeScreenshot()
         val visibleFrame = Rect()
@@ -139,43 +146,49 @@ private fun RcComponentsFixture(dark: Boolean, fontScale: Float) {
                 Modifier.width(360.dp).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
               ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(label = "Continue", onClick = {})
-                    Button(label = "Retry", variant = FlareButtonVariant.Secondary, onClick = {})
-                }
-                Input(value = input, onValueChange = { input = it }, placeholder = "Message", clearable = true)
-                ConversationRow(
-                    item = ConversationRowData(
-                        id = "rc-conversation",
-                        title = "Design review",
-                        preview = "Latest message remains readable",
-                        timestampLabel = "23:59",
-                        unreadCount = 12,
-                    ),
-                    active = true,
-                    onSelect = {},
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    FlareMessageDeliveryStatus.entries.forEach { MessageStatus(it) }
-                }
-                MessageMeta(
-                    timestamp = "23:59",
-                    edited = true,
-                    status = FlareMessageDeliveryStatus.Read,
-                )
-                MessageBubble(
-                    message = FlareMessageData(
-                        id = "rc-message",
-                        senderId = "self",
-                        senderName = "You",
-                        content = FlareTextContent("A stable outgoing message with a readable delivery state."),
-                        timeLabel = "23:59",
-                        status = FlareMessageDeliveryStatus.Read,
+                // Reserve the composer first. At large font scales the samples above it can scroll.
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(label = "Continue", onClick = {})
+                        Button(label = "Retry", variant = FlareButtonVariant.Secondary, onClick = {})
+                    }
+                    Input(value = input, onValueChange = { input = it }, placeholder = "Message", clearable = true)
+                    ConversationRow(
+                        item = ConversationRowData(
+                            id = "rc-conversation",
+                            title = "Design review",
+                            preview = "Latest message remains readable",
+                            timestampLabel = "23:59",
+                            unreadCount = 12,
+                        ),
+                        active = true,
+                        onSelect = {},
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        FlareMessageDeliveryStatus.entries.forEach { MessageStatus(it) }
+                    }
+                    MessageMeta(
+                        timestamp = "23:59",
                         edited = true,
-                    ),
-                    currentUserId = "self",
-                )
-                Spacer(Modifier.padding(top = 2.dp))
+                        status = FlareMessageDeliveryStatus.Read,
+                    )
+                    MessageBubble(
+                        message = FlareMessageData(
+                            id = "rc-message",
+                            senderId = "self",
+                            senderName = "You",
+                            content = FlareTextContent("A stable outgoing message with a readable delivery state."),
+                            timeLabel = "23:59",
+                            status = FlareMessageDeliveryStatus.Read,
+                            edited = true,
+                        ),
+                        currentUserId = "self",
+                    )
+                    Spacer(Modifier.padding(top = 2.dp))
+                }
                 Composer(placeholder = "Write a message", onSend = {})
               }
             }
