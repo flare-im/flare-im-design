@@ -62,7 +62,7 @@ void main() {
       expect(cancelled, isTrue);
     });
 
-    testWidgets('voice toggle swaps the input for inline capture', (
+    testWidgets('tapping the mic gives a hint and keeps the editor', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -73,8 +73,9 @@ void main() {
       expect(find.byType(ExtendedTextField), findsOneWidget);
       await tester.tap(find.byIcon(flareIconMap['mic']!));
       await tester.pump();
-      expect(find.byType(FlareInlineVoice), findsOneWidget);
-      expect(find.byType(ExtendedTextField), findsNothing);
+      expect(find.byType(FlareInlineVoice), findsNothing);
+      expect(find.text('按住说话，松开发送'), findsOneWidget);
+      expect(find.byType(ExtendedTextField), findsOneWidget);
     });
 
     testWidgets('+ opens the inline action panel and reports selection', (

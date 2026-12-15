@@ -18,6 +18,19 @@ composer drafts. Applications must not import files below `lib/src`.
 
 During monorepo development, use a path dependency pointing to `packages/flutter-im-ui`.
 
+### Voice messages
+
+With `enableVoice` and `onVoiceSend`, tap the mic for a hint or hold it for
+280 ms to talk. Release to send, slide up to cancel, or press Escape. Enter,
+Space and screen reader activation start hands-free recording. A permission
+prompt ends the press. Press again after granting access.
+
+Use a stable `conversationKey` for each chat and set `sendBlocked` while offline.
+The mounted composer keeps interrupted clips in their original chat. Disposing
+the composer releases unsent clips. Return `true` from `onVoiceSend(path, durationMs)`
+when the host accepts the WAV and takes responsibility for its cleanup. Returning
+`false` keeps it available for retry.
+
 ## Components
 
 The package implements the General UI, IM UI, form, layout, media, contacts, call, profile, and pattern symbols declared in [`../../spec/components.json`](../../spec/components.json). The generated cross-platform symbol index is [`../../spec/public-export-map.json`](../../spec/public-export-map.json).

@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'dart:ui' show ViewFocusEvent, ViewFocusState;
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../models/haptics.dart';
-
 import '../../tokens/flare_strings.dart';
 import '../../tokens/flare_tokens.dart';
 
@@ -45,11 +49,7 @@ class _FlareVoiceHoldButtonState extends State<FlareVoiceHoldButton> {
       widget.cancelLabel ?? FlareStrings.of(context).composerVoiceCancel;
   bool _pressing = false;
   bool _willCancel = false;
-  double _originDy = 0;
-
-  void _finish() {
-    if (!_pressing) return;
-    final cancel = _willCancel;
+  void _finish(bool cancel) {
     setState(() {
       _pressing = false;
       _willCancel = false;
@@ -65,30 +65,17 @@ class _FlareVoiceHoldButtonState extends State<FlareVoiceHoldButton> {
         : (_willCancel ? colors.error : colors.primary);
     final fg = !_pressing ? colors.textSecondary : Colors.white;
 
-    // Recording starts on the *immediate* press (no long-press delay), matching
-    // iOS/Android: pointer-down → onStart, move up past the threshold → cancel
-    // state, release → onEnd / onCancel.
-    return Listener(
-      onPointerDown: (e) {
-        _originDy = e.position.dy;
-        setState(() {
-          _pressing = true;
-          _willCancel = false;
-        });
+    return VoicePress(
+      touchThreshold: widget.cancelThreshold,
+      onStart: (_) {
+        setState(() => _pressing = true);
         widget.onStart?.call();
       },
-      onPointerMove: (e) {
-        if (!_pressing) return;
-        final cancel = (e.position.dy - _originDy) < -widget.cancelThreshold;
-        // Sliding past the line changes what letting go means, so it is felt as well as seen.
-        if (flareHapticCrossed(was: _willCancel, now: cancel))
-          flareHapticTick();
-        if (cancel != _willCancel) setState(() => _willCancel = cancel);
-      },
-      onPointerUp: (_) => _finish(),
-      onPointerCancel: (_) => _finish(),
+      onSlide: (cancel) => setState(() => _willCancel = cancel),
+      onEnd: _finish,
+      onInterrupt: () => _finish(true),
       child: Container(
-        height: 40,
+        constraints: const BoxConstraints(minHeight: 48),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: bg,
@@ -105,4 +92,148 @@ class _FlareVoiceHoldButtonState extends State<FlareVoiceHoldButton> {
       ),
     );
   }
+}
+
+/// Shared by the standalone button and the composer's original mic key.
+/// The pointer owns the press even after moving outside the key.
+class VoicePress extends StatefulWidget {
+  const VoicePress({
+    super.key,
+    required this.child,
+    required this.onStart,
+    required this.onSlide,
+    required this.onEnd,
+    required this.onInterrupt,
+    this.onTap,
+    this.touchThreshold = 80,
+  });
+
+  final Widget child;
+  final ValueChanged<bool> onStart, onSlide, onEnd;
+  final ValueChanged<bool>? onTap;
+  final VoidCallback onInterrupt;
+  final double touchThreshold;
+
+  @override
+  State<VoicePress> createState() => VoicePressState();
+}
+
+class VoicePressState extends State<VoicePress> with WidgetsBindingObserver {
+  Timer? _timer;
+  PointerDownEvent? _down;
+  bool _held = false, _cancel = false;
+
+  bool get _mouse => _down?.kind == PointerDeviceKind.mouse;
+
+  void _begin(PointerDownEvent event) {
+    if (_down != null || event.buttons != kPrimaryButton) return;
+    _down = event;
+    _focus = FocusManager.instance.primaryFocus;
+    FocusManager.instance.addListener(_focusChanged);
+    WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_escape);
+    _timer = Timer(const Duration(milliseconds: 280), () {
+      _held = true;
+      widget.onStart(_mouse);
+    });
+  }
+
+  void _move(PointerEvent event) {
+    final down = _down;
+    if (down == null || event.pointer != down.pointer) return;
+    final delta = down.position - event.position;
+    if (!_held) {
+      if (delta.distance > 15) reset();
+      return;
+    }
+    final cancel = delta.dy > (_mouse ? 48 : widget.touchThreshold);
+    if (!flareHapticCrossed(was: _cancel, now: cancel)) return;
+    _cancel = cancel;
+    flareHapticTick();
+    widget.onSlide(cancel);
+  }
+
+  void _up(PointerUpEvent event) {
+    _move(event);
+    if (_down?.pointer != event.pointer) return;
+    final held = _held, cancel = _cancel, mouse = _mouse;
+    reset();
+    if (held) {
+      widget.onEnd(cancel);
+    } else {
+      widget.onTap?.call(mouse);
+    }
+  }
+
+  bool _escape(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape) {
+      return false;
+    }
+    final held = _held;
+    reset();
+    if (held) widget.onEnd(true);
+    return true;
+  }
+
+  FocusNode? _focus;
+
+  void _focusChanged() {
+    if (_focus != null && !_focus!.hasPrimaryFocus) interrupt();
+  }
+
+  void interrupt() {
+    final held = _held;
+    reset();
+    if (held) widget.onInterrupt();
+  }
+
+  void reset() {
+    if (_down == null) return;
+    FocusManager.instance.removeListener(_focusChanged);
+    _focus = null;
+    WidgetsBinding.instance.removeObserver(this);
+    HardwareKeyboard.instance.removeHandler(_escape);
+    _timer?.cancel();
+    _down = null;
+    _held = _cancel = false;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) interrupt();
+  }
+
+  @override
+  void didChangeViewFocus(ViewFocusEvent event) {
+    if (event.state == ViewFocusState.unfocused) interrupt();
+  }
+
+  @override
+  void dispose() {
+    reset();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.opaque,
+    onPointerDown: _begin,
+    onPointerMove: _move,
+    onPointerUp: _up,
+    onPointerCancel: (event) {
+      if (event.pointer == _down?.pointer) interrupt();
+    },
+    // Claim the pointer before the inner IconButton can also activate on up.
+    child: RawGestureDetector(
+      gestures: {
+        EagerGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+              EagerGestureRecognizer.new,
+              (_) {},
+            ),
+      },
+      child: widget.child,
+    ),
+  );
 }

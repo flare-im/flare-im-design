@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:extended_text_field/extended_text_field.dart';
 import 'flare_inline_voice.dart';
@@ -9,6 +11,10 @@ import '../emoji_sticker/flare_composer_emoji_span_builder.dart';
 import '../emoji_sticker/flare_emoji_sticker_catalog.dart';
 import '../emoji_sticker/flare_emoji_sticker_picker.dart';
 import 'composer/composer_field_row.dart';
+import 'composer/flare_voice_hold_button.dart';
+import 'flare_media_controller.dart';
+import 'flare_hit_slop.dart';
+import 'voice_waveform.dart';
 import 'composer/rich_text_composer_formatter.dart';
 
 import '../strings/flare_composer_strings.dart';
@@ -29,13 +35,15 @@ import '../platform/flare_platform.dart';
 
 export 'composer/flare_composer_action_panel.dart';
 export 'composer/flare_composer_parts.dart';
-export 'composer/flare_voice_hold_button.dart';
+export 'composer/flare_voice_hold_button.dart' show FlareVoiceHoldButton;
 export '../models/message_data.dart' show FlareReplyTarget;
 
 part 'composer/flare_composer_controller.dart';
 part 'flare_composer_format_bar.dart';
 part 'flare_composer_layout.dart';
 part 'flare_composer_panels.dart';
+part 'composer/flare_composer_voice.dart';
+part 'composer/voice_feedback.dart';
 
 enum FlareComposerSubmitMode { enter, modifierEnter }
 
@@ -149,7 +157,7 @@ class FlareComposer extends StatefulWidget {
   /// Called when the user opens the optional actions panel.
   final VoidCallback? onActionsOpen;
 
-  /// Show the voice (按住说话) toggle.
+  /// Show the mic key. Hold to talk or activate by keyboard for hands-free capture.
   final bool enableVoice;
   final Future<bool> Function(String path, int durationMs)? onVoiceSend;
   final VoidCallback? onVoiceStart;
@@ -205,8 +213,7 @@ class FlareComposerState extends State<FlareComposer> {
 
   /// Editing retains the original format. Only new messages can switch modes.
   bool get _richTool => _allowsTool('richText') && !widget.editing;
-  bool get _voiceTool =>
-      widget.enableVoice && _allowsTool('voice') && !widget.editing;
+  bool get _voiceTool => widget.enableVoice && _allowsTool('voice');
   bool get _effectiveRich => _richTool && (_richMode || widget.rich);
   String get _placeholder =>
       widget.placeholder ??
@@ -245,7 +252,13 @@ class FlareComposerState extends State<FlareComposer> {
   late List<String> _recentEmoji = widget.recentEmoji;
 
   bool _canSend = false;
-  bool _voiceMode = false;
+  final _voicePress = GlobalKey<VoicePressState>();
+  final _voicePortal = OverlayPortalController();
+  final _voices = <String, VoiceCapture>{};
+  VoiceCapture? _held;
+  bool _mouse = false, _cancelVoice = false;
+  Timer? _tipTimer;
+  String? _tip;
   bool _sending = false;
   int? _typedMentionOffset;
   TextEditingValue _lastValue = TextEditingValue.empty;
@@ -297,6 +310,7 @@ class FlareComposerState extends State<FlareComposer> {
     // A controller notifies for the caret and the selection too. Tapping into a composer that already
     // holds a draft changes nothing about the text, and must not tell the conversation someone is typing.
     final textChanged = previous.text != value.text;
+    if (textChanged) _hideVoiceTip();
     _lastValue = value;
     final can = value.text.trim().isNotEmpty;
     if (can != _canSend ||
@@ -454,7 +468,7 @@ class FlareComposerState extends State<FlareComposer> {
       null => true,
     };
     if (widget.disabled || !panelAvailable) _closeTransientPanels();
-    if (widget.disabled || !_voiceTool) _voiceMode = false;
+    _updateVoice(oldWidget);
     // Editing temporarily hides the draft's tools and keeps its formatting.
     if (!_allowsTool('richText') || (widget.disabled && !widget.editing)) {
       _richMode = false;
@@ -499,7 +513,6 @@ class FlareComposerState extends State<FlareComposer> {
     }
     if (widget.conversationKey != oldWidget.conversationKey) {
       if (_ownsController) _clearWithoutTyping();
-      _voiceMode = false;
       _closeTransientPanels();
       _expanded = false;
       _formatting = const RichComposerFormatting();
@@ -518,6 +531,10 @@ class FlareComposerState extends State<FlareComposer> {
     if (_ownsFocusNode) _focusNode.dispose();
     _emojiTrigger.dispose();
     _moreTrigger.dispose();
+    _tipTimer?.cancel();
+    for (final voice in _voices.values) {
+      voice.dispose();
+    }
     _popoverRevision.dispose();
     super.dispose();
   }
@@ -613,21 +630,13 @@ class FlareComposerState extends State<FlareComposer> {
         !_allowsTool('attachments') ||
         !_resolvedActions.any((x) => x.id == action.id && x.enabled))
       return;
-    _focusNode.unfocus();
-    // Closed first, so a page the host opens for the action lands on top.
     _closePopover();
-    // Voice is already a first-class composer mode. The Web composer exposes
-    // it both in the toolbar and in the "+" surface; selecting either entry
-    // must reach the same recorder instead of asking every host to recreate
-    // the composer's private state transition.
     if (action.id == 'voice' && _voiceTool && widget.onVoiceSend != null) {
-      setState(() {
-        _voiceMode = true;
-        _expanded = false;
-        _closeTransientPanels();
-      });
+      dismissPanel();
+      _voiceTip(!FlarePlatform.usesMobileComposerPanels(context));
       return;
     }
+    _focusNode.unfocus();
     if (action.id == 'burnAfterRead' && widget.onBurnAfterRead != null) {
       widget.onBurnAfterRead!();
     } else {
@@ -695,6 +704,7 @@ class FlareComposerState extends State<FlareComposer> {
           final m = _Metrics.of(
             constraints.maxWidth,
             _keyCount,
+            micExtra: _voiceTool ? _voiceTarget - 44 : 0,
             mobile: FlarePlatform.usesMobileComposerPanels(context),
           );
           _phone = m.mobile && !m.wide;
@@ -702,98 +712,6 @@ class FlareComposerState extends State<FlareComposer> {
               ? _phoneComposer(context, m, colors)
               : _composerBand(m, colors);
         },
-      ),
-    );
-  }
-
-  Widget _composerBand(
-    _Metrics m,
-    FlareColors colors, {
-    bool compactDraft = false,
-  }) {
-    final rich = _effectiveRich;
-    final panel = _panelContent(m);
-    final (hasText, hasLineBreak) = _rowInputs(_controller.text);
-    return Container(
-      decoration: BoxDecoration(
-        // White on every width, as the prototype draws it (C1).
-        color: colors.bgPrimary,
-        // The one line between the composer and the timeline, as on
-        // every kit (Vue `--flare-component-composer-border`): the
-        // timeline is the same bg.primary as the band, so without it the
-        // field reads as part of the thread.
-        border: Border(top: BorderSide(color: colors.borderPrimary)),
-      ),
-      // Focus redraws that line over the band, so the composer's size
-      // never changes (P6-2): a pointer only strengthens it, Tab draws
-      // the brand edge. Never null: a Container that gains one wraps
-      // its child anew, which would remount the field.
-      foregroundDecoration: BoxDecoration(
-        border: switch (_focusEdge) {
-          _FocusEdge.idle => null,
-          _FocusEdge.pointer => Border(
-            top: BorderSide(color: colors.borderHover),
-          ),
-          _FocusEdge.keyboard => Border(
-            top: BorderSide(
-              color: colors.primary,
-              width: FlareSizes.componentFocusRingWidth,
-            ),
-          ),
-        },
-      ),
-      padding: m.wide
-          ? EdgeInsets.fromLTRB(
-              FlareSizes.spacingMd,
-              rich ? 0 : FlareSizes.spacingSm,
-              FlareSizes.spacingMd,
-              FlareSizes.spacingSm,
-            )
-          // The prototype's phone band: 4 above, nothing below (C1).
-          : const EdgeInsets.only(top: FlareSizes.spacingXs),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ..._header(m),
-          if (_voiceMode && widget.onVoiceSend != null)
-            FlareInlineVoice(
-              disabled: widget.disabled,
-              sendBlocked: widget.sendBlocked,
-              onKeyboard: () {
-                setState(() => _voiceMode = false);
-                _focusInput();
-              },
-              onSend: widget.onVoiceSend!,
-            )
-          else ...[
-            if (!m.mobile && panel != null) panel,
-            Container(
-              key: const ValueKey('composer-editor'),
-              // Never null (see foregroundDecoration above).
-              margin: EdgeInsets.symmetric(
-                horizontal: m.wide ? 0 : _Metrics.phoneInset,
-              ),
-              color: colors.bgPrimary,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (rich) _formatBar(m, colors),
-                  ComposerFieldRow(
-                    key: const ValueKey('composer-field-row'),
-                    measure: m.wide,
-                    hasText: hasText,
-                    hasLineBreak: hasLineBreak,
-                    keysAtBottom: _expanded,
-                    field: _inputField(m, colors, compactDraft: compactDraft),
-                    keys: m.wide ? _tools(m) : _resizeTool(m),
-                  ),
-                ],
-              ),
-            ),
-            if (!m.wide) _tools(m),
-            if (m.mobile && panel != null) panel,
-          ],
-        ],
       ),
     );
   }

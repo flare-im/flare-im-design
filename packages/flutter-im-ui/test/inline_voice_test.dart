@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flare_im_design/src/components/media_source.dart';
 import 'package:flare_im_design/src/components/voice_waveform.dart';
-import 'package:record_platform_interface/record_platform_interface.dart';
+import 'voice_test_support.dart';
 import 'package:video_player/video_player.dart';
 
 class _PreviewPlayer extends ValueNotifier<VideoPlayerValue>
@@ -37,48 +37,6 @@ class _PreviewPlayer extends ValueNotifier<VideoPlayerValue>
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class FakeCapture extends RecordPlatform {
-  final data = StreamController<Uint8List>.broadcast();
-  int starts = 0, pauses = 0, resumes = 0, stops = 0, disposes = 0;
-  Completer<bool>? permission;
-  @override
-  Future<void> create(String id) async {}
-  @override
-  Future<bool> hasPermission(String id, {bool request = true}) async =>
-      permission == null ? true : permission!.future;
-  @override
-  Future<Stream<Uint8List>> startStream(String id, RecordConfig config) async {
-    starts++;
-    return data.stream;
-  }
-
-  @override
-  Stream<RecordState> onStateChanged(String id) => const Stream.empty();
-  @override
-  Future<void> pause(String id) async {
-    pauses++;
-  }
-
-  @override
-  Future<void> resume(String id) async {
-    resumes++;
-  }
-
-  @override
-  Future<String?> stop(String id) async {
-    stops++;
-    return null;
-  }
-
-  @override
-  Future<void> dispose(String id) async {
-    disposes++;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 const _strings = FlareStrings();
 
 void main() {
@@ -87,43 +45,8 @@ void main() {
   late Directory temp;
   setUp(() async {
     capture = FakeCapture();
-    RecordPlatform.instance = capture;
-    temp = await Directory.systemTemp.createTemp('flare-voice-test');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('plugins.flutter.io/path_provider'),
-          (_) async => temp.path,
-        );
+    temp = await installCapture(capture);
   });
-  tearDown(() async {
-    await capture.data.close();
-    if (await temp.exists()) await temp.delete(recursive: true);
-  });
-  Future<void> settleIO(WidgetTester tester) async {
-    await tester.pump();
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 30));
-    });
-    await tester.pump();
-  }
-
-  Future<void> waitFor(
-    WidgetTester tester,
-    bool Function() done, {
-    int tries = 100,
-  }) async {
-    for (var i = 0; i < tries && !done(); i++) {
-      await settleIO(tester);
-    }
-    expect(
-      done(),
-      isTrue,
-      reason: tester
-          .widgetList<Text>(find.byType(Text))
-          .map((t) => t.data)
-          .join(' | '),
-    );
-  }
 
   testWidgets(
     'pause/resume preserves PCM and failed send keeps a retryable WAV',
@@ -203,6 +126,7 @@ void main() {
   testWidgets(
     'keyboard cancels a pending microphone request without starting capture',
     (tester) async {
+      capture.granted = false;
       capture.permission = Completer<bool>();
       var keyboard = 0;
       await tester.pumpWidget(
@@ -594,9 +518,14 @@ void main() {
         ),
       );
       await tester.pumpWidget(host(false));
-      await tester.tap(find.byIcon(flareIconMap['mic']!));
+      Focus.of(
+        tester.element(find.byIcon(flareIconMap['mic']!)),
+      ).requestFocus();
       await tester.pump();
-      await record(tester, 32000);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await waitFor(tester, () => capture.starts == 1);
+      capture.data.add(Uint8List(32000));
+      await tester.pump();
       await tester.pumpWidget(host(true));
       expect(find.text(reason), findsOneWidget);
       expect(find.text(_strings.presenceOffline), findsNothing);
@@ -647,11 +576,14 @@ void main() {
         ),
       );
       await tester.pumpWidget(host(true));
-      await tester.tap(find.byTooltip(flareStringsEnglish.composerVoice));
+      Focus.of(
+        tester.element(find.byIcon(flareIconMap['mic']!)),
+      ).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();
       expect(find.text(reason), findsOneWidget);
       expect(find.byKey(const ValueKey('composer-status-hint')), findsNothing);
-      await tester.tap(find.byTooltip(flareStringsEnglish.inlineVoiceStart));
       await waitFor(tester, () => capture.starts == 1);
       capture.data.add(Uint8List(32000));
       await tester.pump(const Duration(milliseconds: 200));

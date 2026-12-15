@@ -64,7 +64,11 @@ class _VoiceSeekBarState extends State<FlareVoiceSeekBar> {
     final position = (ratio * duration).round();
     final colors = FlareColors.of(context);
     return Container(
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: BoxConstraints(
+        minHeight: Theme.of(context).platform == TargetPlatform.android
+            ? FlareSizes.touchTarget
+            : FlareSizes.touchTargetMin,
+      ),
       foregroundDecoration: _focus.hasFocus
           ? BoxDecoration(border: Border.all(color: widget.accent))
           : null,
@@ -73,9 +77,9 @@ class _VoiceSeekBarState extends State<FlareVoiceSeekBar> {
         children: [
           bars,
           ExcludeSemantics(
-            child: DefaultTextStyle(
+            child: DefaultTextStyle.merge(
               style: TextStyle(
-                fontSize: FlareSizes.fontSizeSm,
+                fontSize: FlareSizes.fontSizeMd,
                 color: colors.textSecondary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),

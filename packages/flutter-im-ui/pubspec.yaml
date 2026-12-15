@@ -22,7 +22,7 @@ workspace:
 dependencies:
   flutter_slidable: ^4.0.3
   extended_text_field: ^17.0.0
-  record: ^6.1.2
+  record: ^6.2.0
   video_player: ^2.10.1
   path_provider: ^2.1.5
   # Document capture: decode, bake the orientation, drop EXIF and re-encode a

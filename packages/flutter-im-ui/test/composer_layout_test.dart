@@ -297,9 +297,9 @@ void main() {
           expect(tester.takeException(), isNull);
           await tester.tap(find.byIcon(flareIconMap['mic']!));
           await tester.pump();
-          expect(find.byType(FlareInlineVoice), findsOneWidget);
-          await tester.tap(find.byIcon(flareIconMap['keyboard']!));
-          await tester.pump();
+          expect(find.byType(FlareInlineVoice), findsNothing);
+          expect(find.byType(ExtendedTextField), findsOneWidget);
+          expect(find.text('按住说话，松开发送'), findsOneWidget);
           expect(controller.text, 'Draft stays here');
           expect(tester.takeException(), isNull);
         },
@@ -545,7 +545,7 @@ void main() {
   });
 
   testWidgets(
-    'the more-panel voice action opens the same recorder as toolbar',
+    'the more-panel voice action points to the original mic, Enter records',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(390, 800);
@@ -575,6 +575,14 @@ void main() {
         expect(find.text(label), findsOneWidget);
       }
       await tester.tap(find.text('语音'));
+      await tester.pump();
+      expect(find.text('按住说话，松开发送'), findsOneWidget);
+      expect(find.byType(FlareInlineVoice), findsNothing);
+      Focus.of(
+        tester.element(find.byIcon(flareIconMap['mic']!)),
+      ).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
       expect(find.byType(FlareInlineVoice), findsOneWidget);
       final controls = find.descendant(

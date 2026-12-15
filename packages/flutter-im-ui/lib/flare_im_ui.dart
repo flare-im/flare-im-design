@@ -259,7 +259,7 @@ export 'src/components/flare_storage_usage.dart';
 
 export 'src/components/flare_conversation_workspace.dart';
 
-export 'src/components/flare_inline_voice.dart';
+export 'src/components/flare_inline_voice.dart' show FlareInlineVoice;
 
 export 'src/components/flare_plugin_view.dart';
 export 'src/components/flare_tag.dart';

@@ -21,6 +21,93 @@ extension _FlareComposerLayout on FlareComposerState {
     return widget.sendBlocked ? FlareComposerStrings.of(context).offline : null;
   }
 
+  Widget _composerBand(
+    _Metrics m,
+    FlareColors colors, {
+    bool compactDraft = false,
+  }) {
+    final rich = _effectiveRich;
+    final inset = _voiceTool
+        ? FlareSizes.spacingMd - (_voiceTarget - 34) / 2
+        : FlareSizes.spacingMd;
+    final vertical = _voiceTool && _voiceTarget == 48
+        ? 7.0
+        : FlareSizes.spacingSm;
+    final panel = _panelContent(m);
+    final (hasText, hasLineBreak) = FlareComposerState._rowInputs(
+      _controller.text,
+    );
+    return Container(
+      decoration: BoxDecoration(
+        // White on every width, as the prototype draws it (C1).
+        color: colors.bgPrimary,
+        // The one line between the composer and the timeline, as on
+        // every kit (Vue `--flare-component-composer-border`): the
+        // timeline is the same bg.primary as the band, so without it the
+        // field reads as part of the thread.
+        border: Border(top: BorderSide(color: colors.borderPrimary)),
+      ),
+      // Focus redraws that line over the band, so the composer's size
+      // never changes (P6-2): a pointer only strengthens it, Tab draws
+      // the brand edge. Never null: a Container that gains one wraps
+      // its child anew, which would remount the field.
+      foregroundDecoration: BoxDecoration(
+        border: switch (_focusEdge) {
+          _FocusEdge.idle => null,
+          _FocusEdge.pointer => Border(
+            top: BorderSide(color: colors.borderHover),
+          ),
+          _FocusEdge.keyboard => Border(
+            top: BorderSide(
+              color: colors.primary,
+              width: FlareSizes.componentFocusRingWidth,
+            ),
+          ),
+        },
+      ),
+      padding: m.wide
+          ? EdgeInsets.fromLTRB(inset, rich ? 0 : vertical, inset, vertical)
+          // The prototype's phone band: 4 above, nothing below (C1).
+          : const EdgeInsets.only(top: FlareSizes.spacingXs),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ..._header(m),
+          if (_voiceMode)
+            _draftBar(_voice!)
+          else ...[
+            if (!m.mobile && panel != null) panel,
+            Container(
+              key: const ValueKey('composer-editor'),
+              // Never null (see foregroundDecoration above).
+              margin: EdgeInsets.symmetric(
+                horizontal: m.wide ? 0 : _Metrics.phoneInset,
+              ),
+              color: colors.bgPrimary,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (rich) _formatBar(m, colors),
+                  ComposerFieldRow(
+                    key: const ValueKey('composer-field-row'),
+                    measure: m.wide,
+                    hasText: hasText,
+                    hasLineBreak: hasLineBreak,
+                    keysAtBottom: _expanded,
+                    field: _inputField(m, colors, compactDraft: compactDraft),
+                    keys: m.wide ? _tools(m) : _resizeTool(m),
+                  ),
+                ],
+              ),
+            ),
+            if (!m.wide) _tools(m),
+            if (m.mobile && panel != null) panel,
+          ],
+        ],
+      ),
+    );
+  }
+
   List<Widget> _header(_Metrics m) {
     final strings = FlareStrings.of(context);
     // Voice replaces the field with its own recording-specific explanation.
@@ -57,6 +144,7 @@ extension _FlareComposerLayout on FlareComposerState {
     VoidCallback? action, {
     bool active = false,
     bool expandable = false,
+    Color? activeColor,
     String? disabledReason,
     bool compact = false,
     FocusNode? focusNode,
@@ -95,9 +183,10 @@ extension _FlareComposerLayout on FlareComposerState {
           icon,
           color: disabled
               ? colors.textDisabled
-              : active && !compact
-              ? colors.primary
-              : colors.textSecondary,
+              : activeColor ??
+                    (active && !compact
+                        ? colors.primary
+                        : colors.textSecondary),
         ),
       ),
     );
@@ -127,22 +216,7 @@ extension _FlareComposerLayout on FlareComposerState {
           active: _panel == _ComposerPanel.mention,
           compact: m.wide,
         ),
-      if (_voiceTool)
-        _tool(
-          flareIconGlyph('mic'),
-          s.composerVoice,
-          widget.onVoiceSend == null
-              ? null
-              : () {
-                  _focusNode.unfocus();
-                  _setState(() {
-                    _voiceMode = true;
-                    _expanded = false;
-                    _closeTransientPanels();
-                  });
-                },
-          compact: m.wide,
-        ),
+      if (_voiceTool) _micKey(m, s),
       if (_allowsTool('image'))
         _tool(
           flareIconGlyph('image'),
@@ -555,7 +629,12 @@ class _Metrics {
   final double stripInset;
   final double toolInset;
 
-  factory _Metrics.of(double width, int keys, {required bool mobile}) {
+  factory _Metrics.of(
+    double width,
+    int keys, {
+    required bool mobile,
+    required double micExtra,
+  }) {
     // The Web kit's FLARE_BREAKPOINT_TABLET_MIN is the same 600px boundary.
     if (width >= FlareSizes.navigationRailMinWidth) {
       return _Metrics(
@@ -585,7 +664,7 @@ class _Metrics {
       ),
       stripHeight: FlareSizes.componentComposerActionWidth,
       stripInset: 6,
-      toolInset: ((width - keys * 44.0) / 2).clamp(0.0, phoneInset),
+      toolInset: ((width - keys * 44.0 - micExtra) / 2).clamp(0.0, phoneInset),
     );
   }
 }
