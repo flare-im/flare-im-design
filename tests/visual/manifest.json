@@ -209,7 +209,8 @@
         ],
         "linux": [
           "core_components.png",
-          "message_status.png"
+          "message_status.png",
+          "plugin_blocks.png"
         ]
       }
     },
