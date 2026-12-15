@@ -9,8 +9,8 @@ import 'flare_empty_state.dart';
 import 'flare_status_banner.dart';
 
 /// New friends — incoming requests with accept / reject, and the current
-/// user's outgoing requests with their pending status and, when [onWithdraw]
-/// is given, a withdraw action. Labels default to [FlareStrings].
+/// user's outgoing requests with their status. Only pending outgoing rows
+/// expose [onWithdraw]. Labels default to [FlareStrings].
 /// Spec: Contacts/NewFriendRequests (`FlareNewFriendRequests`).
 ///
 /// Row status is the host's, per request id: [pendingActions] puts a spinner
@@ -127,44 +127,7 @@ class FlareNewFriendRequests extends StatelessWidget {
                   ),
                 ),
               ),
-              if (r.direction == FlareFriendRequestDirection.outgoing) ...[
-                Text(
-                  strings.newFriendRequestsPending,
-                  style: TextStyle(
-                    color: colors.textSecondary,
-                    fontSize: FlareSizes.fontSizeSm,
-                  ),
-                ),
-                if (onWithdraw != null) ...[
-                  const SizedBox(width: FlareSizes.spacingSm),
-                  FlareButton(
-                    label: withdrawLabel ?? strings.newFriendRequestsWithdraw,
-                    variant: FlareButtonVariant.quiet,
-                    size: FlareControlSize.sm,
-                    onPressed: () => onWithdraw!(r),
-                  ),
-                ],
-              ] else ...[
-                // 两颗都走 kit 自己的 FlareButton。从前是 Material 的 OutlinedButton +
-                // FilledButton —— 拒绝那颗描边按钮和接受那颗填充按钮分量相当,两个都想被点;
-                // kit 从前没有「中性的低强度」这一档,现在有了 quiet。
-                FlareButton(
-                  label: rejectLabel ?? strings.newFriendRequestsReject,
-                  variant: FlareButtonVariant.quiet,
-                  size: FlareControlSize.sm,
-                  loading: pending == FlareFriendRequestAction.reject,
-                  disabled: pending != null,
-                  onPressed: onReject == null ? null : () => onReject!(r),
-                ),
-                const SizedBox(width: FlareSizes.spacingSm),
-                FlareButton(
-                  label: acceptLabel ?? strings.newFriendRequestsAccept,
-                  size: FlareControlSize.sm,
-                  loading: pending == FlareFriendRequestAction.accept,
-                  disabled: pending != null,
-                  onPressed: onAccept == null ? null : () => onAccept!(r),
-                ),
-              ],
+              ..._actions(r, pending, strings, colors.textSecondary),
             ],
           ),
         );
@@ -195,6 +158,54 @@ class FlareNewFriendRequests extends StatelessWidget {
         );
       },
     );
+  }
+
+  List<Widget> _actions(
+    FlareFriendRequest r,
+    FlareFriendRequestAction? pending,
+    FlareStrings strings,
+    Color statusColor,
+  ) {
+    if (r.direction == FlareFriendRequestDirection.outgoing) {
+      return [
+        Text(
+          r.outgoingPending
+              ? strings.newFriendRequestsPending
+              : strings.newFriendRequestsProcessed,
+          style: TextStyle(
+            color: statusColor,
+            fontSize: FlareSizes.fontSizeSm,
+          ),
+        ),
+        if (r.outgoingPending && onWithdraw != null) ...[
+          const SizedBox(width: FlareSizes.spacingSm),
+          FlareButton(
+            label: withdrawLabel ?? strings.newFriendRequestsWithdraw,
+            variant: FlareButtonVariant.quiet,
+            size: FlareControlSize.sm,
+            onPressed: () => onWithdraw!(r),
+          ),
+        ],
+      ];
+    }
+    return [
+      FlareButton(
+        label: rejectLabel ?? strings.newFriendRequestsReject,
+        variant: FlareButtonVariant.quiet,
+        size: FlareControlSize.sm,
+        loading: pending == FlareFriendRequestAction.reject,
+        disabled: pending != null,
+        onPressed: onReject == null ? null : () => onReject!(r),
+      ),
+      const SizedBox(width: FlareSizes.spacingSm),
+      FlareButton(
+        label: acceptLabel ?? strings.newFriendRequestsAccept,
+        size: FlareControlSize.sm,
+        loading: pending == FlareFriendRequestAction.accept,
+        disabled: pending != null,
+        onPressed: onAccept == null ? null : () => onAccept!(r),
+      ),
+    ];
   }
 }
 

@@ -664,6 +664,7 @@ const FlareStrings flareStringsEnglish = FlareStrings(
   newFriendRequestsAccept: 'Accept',
   newFriendRequestsEmpty: 'No new friend requests',
   newFriendRequestsPending: 'Waiting for a reply',
+  newFriendRequestsProcessed: 'Processed',
   newFriendRequestsReject: 'Decline',
   newFriendRequestsWithdraw: 'Withdraw',
   nextMonth: 'Next month',

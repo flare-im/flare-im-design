@@ -48,6 +48,7 @@ class FlareContactList extends StatefulWidget {
     this.activeId,
     this.groupMatches = const [],
     this.onSelectGroup,
+    this.groupTrailingBuilder,
   });
 
   final List<FlareContact> items;
@@ -66,6 +67,10 @@ class FlareContactList extends StatefulWidget {
   /// under 群聊 (C1). The list is empty only when both are.
   final List<FlareGroupSummary> groupMatches;
   final ValueChanged<FlareGroupSummary>? onSelectGroup;
+
+  /// Independent action at the end of each matching group, e.g. group info.
+  final Widget Function(BuildContext context, FlareGroupSummary group)?
+  groupTrailingBuilder;
 
   @override
   State<FlareContactList> createState() => _FlareContactListState();
@@ -123,8 +128,8 @@ class _FlareContactListState extends State<FlareContactList> {
         builder: (context, constraints) => ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            SizedBox(
-              height: constraints.maxHeight,
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
               child:
                   widget.empty ??
                   Center(
@@ -190,6 +195,7 @@ class _FlareContactListState extends State<FlareContactList> {
                         avatarUrl: g.avatarUrl,
                       ),
                       group: true,
+                      trailing: widget.groupTrailingBuilder?.call(context, g),
                       onSelect: widget.onSelectGroup == null
                           ? null
                           : () => widget.onSelectGroup!(g),

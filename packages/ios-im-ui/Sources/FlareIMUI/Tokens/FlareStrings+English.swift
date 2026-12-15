@@ -671,6 +671,7 @@ public extension FlareStrings {
             copy.newFriendRequestsAccept = "Accept"
             copy.newFriendRequestsEmpty = "No new friend requests"
             copy.newFriendRequestsPending = "Waiting for a reply"
+            copy.newFriendRequestsProcessed = "Processed"
             copy.newFriendRequestsWithdraw = "Withdraw"
             copy.nextMonth = "Next month"
             copy.noContacts = "No contacts yet"

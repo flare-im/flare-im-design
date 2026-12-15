@@ -79,6 +79,42 @@ void main() {
   });
 
   group('FlareContactItem / FlareContactList selection and trailing', () {
+    testWidgets('P010 both empty-list actions can scroll above the keyboard', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 540);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 390);
+      addTearDown(tester.view.reset);
+      final selected = <String>[];
+      const labels = ['Add friend', 'Clear search'];
+      await tester.pumpWidget(
+        _host(
+          FlareContactList(
+            items: const [],
+            empty: FlareEmptyState(
+              title: 'No contacts found',
+              actions: [
+                for (final label in labels)
+                  FlareButton(
+                    label: label,
+                    onPressed: () => selected.add(label),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      for (final label in labels) {
+        final button = find.text(label);
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+      }
+      expect(selected, labels);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a selectable row is a checkbox named after the contact', (
       tester,
     ) async {
@@ -179,6 +215,33 @@ void main() {
       id: 'r2',
       name: 'Bob',
       direction: FlareFriendRequestDirection.outgoing,
+      outgoingPending: true,
+    );
+
+    testWidgets(
+      'P034 processed requests have a status without a withdraw action',
+      (tester) async {
+        final withdrawn = <String>[];
+        await tester.pumpWidget(
+          _host(
+            FlareNewFriendRequests(
+              items: const [
+                outgoing,
+                FlareFriendRequest(
+                  id: 'r3',
+                  name: 'Carol',
+                  direction: FlareFriendRequestDirection.outgoing,
+                ),
+              ],
+              onWithdraw: (request) => withdrawn.add(request.id),
+            ),
+          ),
+        );
+        expect(find.text('已处理'), findsOneWidget);
+        expect(find.text('等待验证'), findsOneWidget);
+        await tester.tap(find.text('撤回'));
+        expect(withdrawn, ['r2']);
+      },
     );
 
     testWidgets('outgoing rows show pending and withdraw, not accept', (

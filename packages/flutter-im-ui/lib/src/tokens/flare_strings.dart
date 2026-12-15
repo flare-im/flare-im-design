@@ -935,6 +935,7 @@ class FlareStrings {
     this.newFriendRequestsReject = '拒绝',
     // en: Pending
     this.newFriendRequestsPending = '等待验证',
+    this.newFriendRequestsProcessed = '已处理',
     // en: Withdraw
     this.newFriendRequestsWithdraw = '撤回',
     this.contactMatchListAdd = '添加',
@@ -2628,6 +2629,7 @@ class FlareStrings {
   final String newFriendRequestsReject;
   // en: Pending
   final String newFriendRequestsPending;
+  final String newFriendRequestsProcessed;
   // en: Withdraw
   final String newFriendRequestsWithdraw;
   final String contactMatchListAdd;
@@ -4115,6 +4117,7 @@ class FlareStrings {
     String? newFriendRequestsAccept,
     String? newFriendRequestsReject,
     String? newFriendRequestsPending,
+    String? newFriendRequestsProcessed,
     String? newFriendRequestsWithdraw,
     String? contactMatchListAdd,
     String? contactMatchListEmpty,
@@ -5358,6 +5361,7 @@ class FlareStrings {
       newFriendRequestsAccept: newFriendRequestsAccept ?? this.newFriendRequestsAccept,
       newFriendRequestsReject: newFriendRequestsReject ?? this.newFriendRequestsReject,
       newFriendRequestsPending: newFriendRequestsPending ?? this.newFriendRequestsPending,
+      newFriendRequestsProcessed: newFriendRequestsProcessed ?? this.newFriendRequestsProcessed,
       newFriendRequestsWithdraw: newFriendRequestsWithdraw ?? this.newFriendRequestsWithdraw,
       contactMatchListAdd: contactMatchListAdd ?? this.contactMatchListAdd,
       contactMatchListEmpty: contactMatchListEmpty ?? this.contactMatchListEmpty,

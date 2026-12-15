@@ -675,6 +675,7 @@ public struct FlareStringsTable: Sendable {
     public var newFriendRequestsAccept: String = "接受"
     /// Status of a request the user sent (en "Pending").
     public var newFriendRequestsPending: String = "等待验证"
+    public var newFriendRequestsProcessed: String = "已处理"
     /// Withdraw a request the user sent (en "Withdraw").
     public var newFriendRequestsWithdraw: String = "撤回"
     // UnknownMessageView

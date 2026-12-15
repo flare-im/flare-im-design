@@ -703,6 +703,7 @@ fun flareStringsEnglish(): FlareStrings = FlareStrings {
     newFriendRequestsDecline = "Decline"
     newFriendRequestsEmpty = "No new friend requests"
     newFriendRequestsPending = "Waiting for a reply"
+    newFriendRequestsProcessed = "Processed"
     newFriendRequestsWithdraw = "Withdraw"
     nextMonth = "Next month"
     noContacts = "No contacts yet"

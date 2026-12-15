@@ -65,8 +65,7 @@ class FlareCallParticipant {
   final bool calling;
 }
 
-/// Who sent a friend request: [incoming] ones wait for the current user,
-/// [outgoing] ones wait for the other person.
+/// Who sent a friend request, independent of its processing status.
 enum FlareFriendRequestDirection { incoming, outgoing }
 
 class FlareFriendRequest {
@@ -77,6 +76,7 @@ class FlareFriendRequest {
     this.message,
     this.source,
     this.direction = FlareFriendRequestDirection.incoming,
+    this.outgoingPending = false,
   });
   final String id;
   final String name;
@@ -87,6 +87,9 @@ class FlareFriendRequest {
   /// 推荐"): its own secondary line under [message], never sharing its line.
   final String? source;
   final FlareFriendRequestDirection direction;
+
+  /// Only a pending outgoing request can be withdrawn by its sender.
+  final bool outgoingPending;
 }
 
 class FlareGroupSummary {

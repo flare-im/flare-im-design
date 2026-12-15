@@ -701,6 +701,7 @@
       "newFriendRequestsDecline",
       "// 我发出的申请（FriendRequestDirection.Outgoing）；en: \"Pending\" / \"Withdraw\"",
       "newFriendRequestsPending",
+      "newFriendRequestsProcessed",
       "newFriendRequestsWithdraw",
       "messageListEmpty",
       "messageListLoadOlder",
@@ -2513,6 +2514,7 @@
       "newFriendRequestsReject",
       "// en: Pending",
       "newFriendRequestsPending",
+      "newFriendRequestsProcessed",
       "// en: Withdraw",
       "newFriendRequestsWithdraw",
       "contactMatchListAdd",
@@ -3834,6 +3836,7 @@
       "newFriendRequestsAccept",
       "/// Status of a request the user sent (en \"Pending\").",
       "newFriendRequestsPending",
+      "newFriendRequestsProcessed",
       "/// Withdraw a request the user sent (en \"Withdraw\").",
       "newFriendRequestsWithdraw",
       "// UnknownMessageView",
@@ -11915,6 +11918,16 @@
         "android",
         "flutter",
         "ios"
+      ]
+    },
+    "newFriendRequestsProcessed": {
+      "zh": "已处理",
+      "en": "Processed",
+      "kits": [
+        "android",
+        "flutter",
+        "ios",
+        "vue"
       ]
     },
     "newFriendRequestsReject": {

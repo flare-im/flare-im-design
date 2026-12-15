@@ -2096,6 +2096,7 @@ export const flareMessagesZhCN: FlareMessageTree = {
     refresh: "刷新页面",
   },
   composerMention: "提及",
+  newFriendRequestsProcessed: "已处理",
 };
 
 export const flareMessagesEnUS: FlareMessageTree = {
@@ -4240,4 +4241,5 @@ export const flareMessagesEnUS: FlareMessageTree = {
     refresh: "Reload page",
   },
   composerMention: "Mention",
+  newFriendRequestsProcessed: "Processed",
 };

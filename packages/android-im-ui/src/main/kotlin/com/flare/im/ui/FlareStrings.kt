@@ -1348,6 +1348,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     // 我发出的申请（FriendRequestDirection.Outgoing）；en: "Pending" / "Withdraw"
     val newFriendRequestsPending: String
         get() = (overrides["newFriendRequestsPending"] as? String) ?: "等待验证"
+    val newFriendRequestsProcessed: String
+        get() = (overrides["newFriendRequestsProcessed"] as? String) ?: "已处理"
     val newFriendRequestsWithdraw: String
         get() = (overrides["newFriendRequestsWithdraw"] as? String) ?: "撤回"
     val messageListEmpty: String
@@ -4718,6 +4720,9 @@ class FlareStringsBuilder internal constructor() {
     var newFriendRequestsPending: String
         get() = (values["newFriendRequestsPending"] as? String) ?: "等待验证"
         set(value) { values["newFriendRequestsPending"] = value }
+    var newFriendRequestsProcessed: String
+        get() = (values["newFriendRequestsProcessed"] as? String) ?: "已处理"
+        set(value) { values["newFriendRequestsProcessed"] = value }
     var newFriendRequestsWithdraw: String
         get() = (values["newFriendRequestsWithdraw"] as? String) ?: "撤回"
         set(value) { values["newFriendRequestsWithdraw"] = value }

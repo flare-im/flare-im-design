@@ -995,7 +995,7 @@ class FlareAppStrings private constructor(
     /** 选择一个群聊 · Pick a group */
     val contactsGroupDetailResting: String get() = text("contacts.groupDetailResting")
 
-    /** 从列表中选择群聊，查看群资料和成员。 · Choose a group from the list to view its details and members. */
+    /** 点群聊进入聊天，点右侧的信息按钮查看群资料和成员。 · Select a group to chat or use its info button to view details and members. */
     val contactsGroupDetailRestingHint: String get() = text("contacts.groupDetailRestingHint")
 
     /** 暂无群聊，点右上角创建 · No groups yet — tap + to create one */
@@ -1009,6 +1009,9 @@ class FlareAppStrings private constructor(
 
     /** 加入群聊 · Join group */
     val contactsJoinGroup: String get() = text("contacts.joinGroup")
+
+    /** 我加入的群聊 · Groups I’ve joined */
+    val contactsJoinedGroups: String get() = text("contacts.joinedGroups")
 
     /** 好友列表加载失败 · Couldn't load contacts */
     val contactsLoadFailed: String get() = text("contacts.loadFailed")
@@ -1091,6 +1094,9 @@ class FlareAppStrings private constructor(
     /** 已发出的申请没有刷新 · Sent requests didn't refresh */
     val contactsSentRequestsStale: String get() = text("contacts.sentRequestsStale")
 
+    /** 正在同步好友 · Syncing friends */
+    val contactsSyncing: String get() = text("contacts.syncing")
+
     /** 移出 · Unblock */
     val contactsUnblock: String get() = text("contacts.unblock")
 
@@ -1105,6 +1111,9 @@ class FlareAppStrings private constructor(
 
     /** 已移出黑名单 · Removed from blocked users */
     val contactsUnblocked: String get() = text("contacts.unblocked")
+
+    /** 查看「{name}」的群资料 · View group info for {name} */
+    fun contactsViewGroupInfo(name: Any): String = format("contacts.viewGroupInfo", "name" to name)
 
     /** 撤回后对方将不再看到这条申请，你可以之后再次发送。 · They'll no longer see this request. You can send it again later. */
     val contactsWithdrawDescription: String get() = text("contacts.withdrawDescription")
@@ -3054,11 +3063,12 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["contacts.friendMoments"] = "朋友的动态"
     table["contacts.friendMore"] = "更多"
     table["contacts.groupDetailResting"] = "选择一个群聊"
-    table["contacts.groupDetailRestingHint"] = "从列表中选择群聊，查看群资料和成员。"
+    table["contacts.groupDetailRestingHint"] = "点群聊进入聊天，点右侧的信息按钮查看群资料和成员。"
     table["contacts.groupsEmpty"] = "暂无群聊，点右上角创建"
     table["contacts.groupsStale"] = "群聊列表没有刷新"
     table["contacts.indexLetter"] = "跳到 {letter}"
     table["contacts.joinGroup"] = "加入群聊"
+    table["contacts.joinedGroups"] = "我加入的群聊"
     table["contacts.loadFailed"] = "好友列表加载失败"
     table["contacts.loadingBlocked"] = "正在加载黑名单"
     table["contacts.loadingGroups"] = "正在加载群聊"
@@ -3086,11 +3096,13 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["contacts.sentRequestsEmptyHint"] = "你发出的好友申请会显示在这里。"
     table["contacts.sentRequestsLoadFailed"] = "已发出的申请加载失败"
     table["contacts.sentRequestsStale"] = "已发出的申请没有刷新"
+    table["contacts.syncing"] = "正在同步好友"
     table["contacts.unblock"] = "移出"
     table["contacts.unblockAria"] = "移出 {name}"
     table["contacts.unblockDescription"] = "移出后对方可以再次向你发送消息和好友申请。"
     table["contacts.unblockFailed"] = "移出黑名单失败，请重试。"
     table["contacts.unblocked"] = "已移出黑名单"
+    table["contacts.viewGroupInfo"] = "查看「{name}」的群资料"
     table["contacts.withdrawDescription"] = "撤回后对方将不再看到这条申请，你可以之后再次发送。"
     table["contacts.withdrawFailed"] = "撤回失败，请重试。"
     table["contacts.withdrawTitle"] = "撤回好友申请"
@@ -3180,12 +3192,12 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["groupDetail.pinFailed"] = "置顶没有成功，请重试"
     table["groupDetail.promoteFailed"] = "设为管理员失败，请重试"
     table["groupDetail.rejectRequestFailed"] = "拒绝入群申请失败，请重试"
-    table["groupDetail.removeMemberAction"] = "移出"
-    table["groupDetail.removeMemberDescription"] = "被移出的成员不再接收这个群的消息。"
-    table["groupDetail.removeMemberFailed"] = "移出成员失败，请重试。"
 }
 
 private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
+    table["groupDetail.removeMemberAction"] = "移出"
+    table["groupDetail.removeMemberDescription"] = "被移出的成员不再接收这个群的消息。"
+    table["groupDetail.removeMemberFailed"] = "移出成员失败，请重试。"
     table["groupDetail.removeMemberTitle"] = "移出成员"
     table["groupDetail.reportGroup"] = "举报群聊"
     table["groupDetail.reportTarget"] = "群聊：{name}"
@@ -3333,12 +3345,12 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["moments.likeFailed"] = "点赞没有成功，请重试"
     table["moments.loadFailedDescription"] = "请检查网络后重试。"
     table["moments.loadFailedTitle"] = "圈子加载失败"
-    table["moments.loadMoreFailed"] = "更多动态没有加载出来，请重试"
-    table["moments.locationHint"] = "留空即清除位置。"
-    table["moments.locationPlaceholder"] = "所在位置"
 }
 
 private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
+    table["moments.loadMoreFailed"] = "更多动态没有加载出来，请重试"
+    table["moments.locationHint"] = "留空即清除位置。"
+    table["moments.locationPlaceholder"] = "所在位置"
     table["moments.operationFailed"] = "操作未完成，请重试"
     table["moments.publishFailed"] = "动态没有发出，请重试"
     table["moments.replyFailed"] = "回复没有发出，请重试。"
@@ -3486,12 +3498,12 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["sdk.friendStatus"] = "好友"
     table["sdk.notInitialized"] = "SDK 尚未初始化"
     table["search.all"] = "综合"
-    table["search.ariaLabel"] = "全局搜索"
-    table["search.contacts"] = "联系人"
-    table["search.failed"] = "搜索失败"
 }
 
 private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
+    table["search.ariaLabel"] = "全局搜索"
+    table["search.contacts"] = "联系人"
+    table["search.failed"] = "搜索失败"
     table["search.groups"] = "群聊"
     table["search.idlePrompt"] = "输入关键词，搜索消息、联系人和群聊"
     table["search.localMessages"] = "消息"
@@ -3639,7 +3651,7 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(1788)
+    val table = HashMap<String, String>(1794)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -3977,11 +3989,12 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["contacts.friendMoments"] = "Friend’s moments"
     table["contacts.friendMore"] = "More"
     table["contacts.groupDetailResting"] = "Pick a group"
-    table["contacts.groupDetailRestingHint"] = "Choose a group from the list to view its details and members."
+    table["contacts.groupDetailRestingHint"] = "Select a group to chat or use its info button to view details and members."
     table["contacts.groupsEmpty"] = "No groups yet — tap + to create one"
     table["contacts.groupsStale"] = "Group list didn't refresh"
     table["contacts.indexLetter"] = "Jump to {letter}"
     table["contacts.joinGroup"] = "Join group"
+    table["contacts.joinedGroups"] = "Groups I’ve joined"
     table["contacts.loadFailed"] = "Couldn't load contacts"
     table["contacts.loadingBlocked"] = "Loading blocklist"
     table["contacts.loadingGroups"] = "Loading groups"
@@ -4009,11 +4022,13 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["contacts.sentRequestsEmptyHint"] = "Friend requests you send appear here."
     table["contacts.sentRequestsLoadFailed"] = "Couldn't load sent requests"
     table["contacts.sentRequestsStale"] = "Sent requests didn't refresh"
+    table["contacts.syncing"] = "Syncing friends"
     table["contacts.unblock"] = "Unblock"
     table["contacts.unblockAria"] = "Unblock {name}"
     table["contacts.unblockDescription"] = "They'll be able to message you and send friend requests again."
     table["contacts.unblockFailed"] = "Couldn't unblock. Try again."
     table["contacts.unblocked"] = "Removed from blocked users"
+    table["contacts.viewGroupInfo"] = "View group info for {name}"
     table["contacts.withdrawDescription"] = "They'll no longer see this request. You can send it again later."
     table["contacts.withdrawFailed"] = "Couldn't withdraw the request. Try again."
     table["contacts.withdrawTitle"] = "Withdraw friend request"
@@ -4103,12 +4118,12 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["groupDetail.pinFailed"] = "Could not pin the group. Try again."
     table["groupDetail.promoteFailed"] = "Could not make this member an admin. Try again."
     table["groupDetail.rejectRequestFailed"] = "Could not reject the request. Try again."
-    table["groupDetail.removeMemberAction"] = "Remove"
-    table["groupDetail.removeMemberDescription"] = "The member will stop receiving messages from this group."
-    table["groupDetail.removeMemberFailed"] = "Could not remove the member. Try again."
 }
 
 private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
+    table["groupDetail.removeMemberAction"] = "Remove"
+    table["groupDetail.removeMemberDescription"] = "The member will stop receiving messages from this group."
+    table["groupDetail.removeMemberFailed"] = "Could not remove the member. Try again."
     table["groupDetail.removeMemberTitle"] = "Remove member"
     table["groupDetail.reportGroup"] = "Report group"
     table["groupDetail.reportTarget"] = "Group: {name}"
@@ -4256,12 +4271,12 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["moments.likeFailed"] = "Couldn't like it. Try again."
     table["moments.loadFailedDescription"] = "Check your connection and try again."
     table["moments.loadFailedTitle"] = "Couldn't load Moments"
-    table["moments.loadMoreFailed"] = "Couldn't load more moments. Try again."
-    table["moments.locationHint"] = "Leave empty to clear the location."
-    table["moments.locationPlaceholder"] = "Where are you?"
 }
 
 private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
+    table["moments.loadMoreFailed"] = "Couldn't load more moments. Try again."
+    table["moments.locationHint"] = "Leave empty to clear the location."
+    table["moments.locationPlaceholder"] = "Where are you?"
     table["moments.operationFailed"] = "Could not complete the action. Try again."
     table["moments.publishFailed"] = "Couldn't post your moment. Try again."
     table["moments.replyFailed"] = "Couldn't send your reply. Try again."
@@ -4409,12 +4424,12 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["sdk.friendStatus"] = "Friend"
     table["sdk.notInitialized"] = "The SDK is not initialized"
     table["search.all"] = "Top"
-    table["search.ariaLabel"] = "Global search"
-    table["search.contacts"] = "Contacts"
-    table["search.failed"] = "Search failed"
 }
 
 private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
+    table["search.ariaLabel"] = "Global search"
+    table["search.contacts"] = "Contacts"
+    table["search.failed"] = "Search failed"
     table["search.groups"] = "Groups"
     table["search.idlePrompt"] = "Search messages, contacts and group chats"
     table["search.localMessages"] = "Messages"
@@ -4562,7 +4577,7 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(1788)
+    val table = HashMap<String, String>(1794)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

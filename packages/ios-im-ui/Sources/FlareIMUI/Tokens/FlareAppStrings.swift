@@ -1011,7 +1011,7 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 选择一个群聊 · Pick a group
     public var contactsGroupDetailResting: String { text("contacts.groupDetailResting") }
 
-    /// 从列表中选择群聊，查看群资料和成员。 · Choose a group from the list to view its details and members.
+    /// 点群聊进入聊天，点右侧的信息按钮查看群资料和成员。 · Select a group to chat or use its info button to view details and members.
     public var contactsGroupDetailRestingHint: String { text("contacts.groupDetailRestingHint") }
 
     /// 暂无群聊，点右上角创建 · No groups yet — tap + to create one
@@ -1025,6 +1025,9 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 加入群聊 · Join group
     public var contactsJoinGroup: String { text("contacts.joinGroup") }
+
+    /// 我加入的群聊 · Groups I’ve joined
+    public var contactsJoinedGroups: String { text("contacts.joinedGroups") }
 
     /// 好友列表加载失败 · Couldn't load contacts
     public var contactsLoadFailed: String { text("contacts.loadFailed") }
@@ -1107,6 +1110,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 已发出的申请没有刷新 · Sent requests didn't refresh
     public var contactsSentRequestsStale: String { text("contacts.sentRequestsStale") }
 
+    /// 正在同步好友 · Syncing friends
+    public var contactsSyncing: String { text("contacts.syncing") }
+
     /// 移出 · Unblock
     public var contactsUnblock: String { text("contacts.unblock") }
 
@@ -1121,6 +1127,9 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 已移出黑名单 · Removed from blocked users
     public var contactsUnblocked: String { text("contacts.unblocked") }
+
+    /// 查看「{name}」的群资料 · View group info for {name}
+    public func contactsViewGroupInfo(name: Any) -> String { format("contacts.viewGroupInfo", [("name", name)]) }
 
     /// 撤回后对方将不再看到这条申请，你可以之后再次发送。 · They'll no longer see this request. You can send it again later.
     public var contactsWithdrawDescription: String { text("contacts.withdrawDescription") }
@@ -3065,11 +3074,12 @@ private let flareAppStringsZhCN: [String: String] = [
     "contacts.friendMoments": "朋友的动态",
     "contacts.friendMore": "更多",
     "contacts.groupDetailResting": "选择一个群聊",
-    "contacts.groupDetailRestingHint": "从列表中选择群聊，查看群资料和成员。",
+    "contacts.groupDetailRestingHint": "点群聊进入聊天，点右侧的信息按钮查看群资料和成员。",
     "contacts.groupsEmpty": "暂无群聊，点右上角创建",
     "contacts.groupsStale": "群聊列表没有刷新",
     "contacts.indexLetter": "跳到 {letter}",
     "contacts.joinGroup": "加入群聊",
+    "contacts.joinedGroups": "我加入的群聊",
     "contacts.loadFailed": "好友列表加载失败",
     "contacts.loadingBlocked": "正在加载黑名单",
     "contacts.loadingGroups": "正在加载群聊",
@@ -3097,11 +3107,13 @@ private let flareAppStringsZhCN: [String: String] = [
     "contacts.sentRequestsEmptyHint": "你发出的好友申请会显示在这里。",
     "contacts.sentRequestsLoadFailed": "已发出的申请加载失败",
     "contacts.sentRequestsStale": "已发出的申请没有刷新",
+    "contacts.syncing": "正在同步好友",
     "contacts.unblock": "移出",
     "contacts.unblockAria": "移出 {name}",
     "contacts.unblockDescription": "移出后对方可以再次向你发送消息和好友申请。",
     "contacts.unblockFailed": "移出黑名单失败，请重试。",
     "contacts.unblocked": "已移出黑名单",
+    "contacts.viewGroupInfo": "查看「{name}」的群资料",
     "contacts.withdrawDescription": "撤回后对方将不再看到这条申请，你可以之后再次发送。",
     "contacts.withdrawFailed": "撤回失败，请重试。",
     "contacts.withdrawTitle": "撤回好友申请",
@@ -3962,11 +3974,12 @@ private let flareAppStringsEnUS: [String: String] = [
     "contacts.friendMoments": "Friend’s moments",
     "contacts.friendMore": "More",
     "contacts.groupDetailResting": "Pick a group",
-    "contacts.groupDetailRestingHint": "Choose a group from the list to view its details and members.",
+    "contacts.groupDetailRestingHint": "Select a group to chat or use its info button to view details and members.",
     "contacts.groupsEmpty": "No groups yet — tap + to create one",
     "contacts.groupsStale": "Group list didn't refresh",
     "contacts.indexLetter": "Jump to {letter}",
     "contacts.joinGroup": "Join group",
+    "contacts.joinedGroups": "Groups I’ve joined",
     "contacts.loadFailed": "Couldn't load contacts",
     "contacts.loadingBlocked": "Loading blocklist",
     "contacts.loadingGroups": "Loading groups",
@@ -3994,11 +4007,13 @@ private let flareAppStringsEnUS: [String: String] = [
     "contacts.sentRequestsEmptyHint": "Friend requests you send appear here.",
     "contacts.sentRequestsLoadFailed": "Couldn't load sent requests",
     "contacts.sentRequestsStale": "Sent requests didn't refresh",
+    "contacts.syncing": "Syncing friends",
     "contacts.unblock": "Unblock",
     "contacts.unblockAria": "Unblock {name}",
     "contacts.unblockDescription": "They'll be able to message you and send friend requests again.",
     "contacts.unblockFailed": "Couldn't unblock. Try again.",
     "contacts.unblocked": "Removed from blocked users",
+    "contacts.viewGroupInfo": "View group info for {name}",
     "contacts.withdrawDescription": "They'll no longer see this request. You can send it again later.",
     "contacts.withdrawFailed": "Couldn't withdraw the request. Try again.",
     "contacts.withdrawTitle": "Withdraw friend request",

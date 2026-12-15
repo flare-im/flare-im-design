@@ -555,6 +555,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "newFriendRequestsAccept",
     "newFriendRequestsDecline",
     "newFriendRequestsPending",
+    "newFriendRequestsProcessed",
     "newFriendRequestsWithdraw",
     "messageListEmpty",
     "messageListLoadOlder",
@@ -1767,6 +1768,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "newFriendRequestsAccept" -> this.newFriendRequestsAccept
     "newFriendRequestsDecline" -> this.newFriendRequestsDecline
     "newFriendRequestsPending" -> this.newFriendRequestsPending
+    "newFriendRequestsProcessed" -> this.newFriendRequestsProcessed
     "newFriendRequestsWithdraw" -> this.newFriendRequestsWithdraw
     "messageListEmpty" -> this.messageListEmpty
     "messageListLoadOlder" -> this.messageListLoadOlder

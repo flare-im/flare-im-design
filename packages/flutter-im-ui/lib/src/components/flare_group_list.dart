@@ -14,6 +14,8 @@ class FlareGroupList extends StatelessWidget {
     super.key,
     required this.items,
     this.onSelect,
+    this.header,
+    this.trailingBuilder,
     this.emptyText = '暂无群聊',
     this.empty,
     this.memberCountText,
@@ -22,6 +24,13 @@ class FlareGroupList extends StatelessWidget {
 
   final List<FlareGroupSummary> items;
   final ValueChanged<FlareGroupSummary>? onSelect;
+
+  /// Scrolls with the rows, even when the empty state replaces them.
+  final Widget? header;
+
+  /// Independent action at the end of each row, e.g. group info.
+  final Widget Function(BuildContext context, FlareGroupSummary group)?
+  trailingBuilder;
   final String emptyText;
 
   /// Replaces the kit empty state when the list is empty for a reason only the host knows
@@ -34,97 +43,95 @@ class FlareGroupList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
-    final strings = FlareStrings.of(context);
-    if (items.isEmpty) {
-      // Scrollable even with nothing in it, so a pull to refresh above still reaches the host.
-      return LayoutBuilder(
-        builder: (context, constraints) => ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            SizedBox(
-              height: constraints.maxHeight,
-              child: empty ?? Center(child: FlareEmptyState(title: emptyText)),
-            ),
-          ],
-        ),
-      );
-    }
     // The kit is also hosted by Cupertino-style app shells. InkWell still needs
     // a Material paint target there, so provide the smallest possible one inside
     // the reusable component instead of making every host wrap this list.
     return Material(
       type: MaterialType.transparency,
-      child: ListView.builder(
-        itemCount: items.length,
-        itemBuilder: (context, i) {
-          final g = items[i];
-          final current = activeId == g.id;
-          return InkWell(
-            onTap: onSelect == null ? null : () => onSelect!(g),
-            // Vue `.flare-group-list__row`: no chevron; the current row is
-            // tinted with a 3px primary bar at its start.
-            child: Ink(
-              decoration: current
-                  ? BoxDecoration(
-                      color: colors.bgSelected,
-                      border: BorderDirectional(
-                        start: BorderSide(color: colors.primary, width: 3),
-                      ),
-                    )
-                  : null,
-              child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  current ? FlareSizes.spacing2md - 3 : FlareSizes.spacing2md,
-                  FlareSizes.spacingSm,
-                  FlareSizes.spacing2md,
-                  FlareSizes.spacingSm,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          if (header != null) SliverToBoxAdapter(child: header),
+          if (items.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: empty ?? Center(child: FlareEmptyState(title: emptyText)),
+            )
+          else
+            SliverList.builder(
+              itemCount: items.length,
+              itemBuilder: (context, i) => _row(context, items[i]),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(BuildContext context, FlareGroupSummary g) {
+    final colors = FlareColors.of(context);
+    final strings = FlareStrings.of(context);
+    final current = activeId == g.id;
+    return InkWell(
+      onTap: onSelect == null ? null : () => onSelect!(g),
+      // Vue `.flare-group-list__row`: no chevron; the current row is
+      // tinted with a 3px primary bar at its start.
+      child: Ink(
+        decoration: current
+            ? BoxDecoration(
+                color: colors.bgSelected,
+                border: BorderDirectional(
+                  start: BorderSide(color: colors.primary, width: 3),
                 ),
-                child: Row(
+              )
+            : null,
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            current ? FlareSizes.spacing2md - 3 : FlareSizes.spacing2md,
+            FlareSizes.spacingSm,
+            FlareSizes.spacing2md,
+            FlareSizes.spacingSm,
+          ),
+          child: Row(
+            children: [
+              FlareAvatar(
+                userId: g.id,
+                displayName: g.name,
+                avatarUrl: g.avatarUrl,
+                size: FlareSizes.avatarSize,
+              ),
+              const SizedBox(width: FlareSizes.spacingMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    FlareAvatar(
-                      userId: g.id,
-                      displayName: g.name,
-                      avatarUrl: g.avatarUrl,
-                      size: FlareSizes.avatarSize,
+                    Text(
+                      g.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: current
+                            ? colors.primaryText
+                            : colors.textPrimary,
+                        fontSize: FlareSizes.fontSizeLg,
+                        fontWeight: current ? FontWeight.w600 : FontWeight.w500,
+                      ),
                     ),
-                    const SizedBox(width: FlareSizes.spacingMd),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            g.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: current
-                                  ? colors.primaryText
-                                  : colors.textPrimary,
-                              fontSize: FlareSizes.fontSizeLg,
-                              fontWeight: current
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                          Text(
-                            memberCountText?.call(g.memberCount) ??
-                                strings.memberCount(g.memberCount),
-                            style: TextStyle(
-                              color: colors.textTertiary,
-                              fontSize: FlareSizes.fontSizeSm,
-                            ),
-                          ),
-                        ],
+                    Text(
+                      memberCountText?.call(g.memberCount) ??
+                          strings.memberCount(g.memberCount),
+                      style: TextStyle(
+                        color: colors.textTertiary,
+                        fontSize: FlareSizes.fontSizeSm,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          );
-        },
+              ?trailingBuilder?.call(context, g),
+            ],
+          ),
+        ),
       ),
     );
   }

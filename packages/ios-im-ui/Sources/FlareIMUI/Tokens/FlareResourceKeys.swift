@@ -492,6 +492,7 @@ extension FlareStrings {
         case "newFriendRequestsEmpty": return self.newFriendRequestsEmpty
         case "newFriendRequestsAccept": return self.newFriendRequestsAccept
         case "newFriendRequestsPending": return self.newFriendRequestsPending
+        case "newFriendRequestsProcessed": return self.newFriendRequestsProcessed
         case "newFriendRequestsWithdraw": return self.newFriendRequestsWithdraw
         case "unknownMessageHint": return self.unknownMessageHint
         case "unknownMessageUnsupported": return self.unknownMessageUnsupported
@@ -1685,6 +1686,7 @@ extension FlareStrings {
         case "newFriendRequestsEmpty": self.newFriendRequestsEmpty = value
         case "newFriendRequestsAccept": self.newFriendRequestsAccept = value
         case "newFriendRequestsPending": self.newFriendRequestsPending = value
+        case "newFriendRequestsProcessed": self.newFriendRequestsProcessed = value
         case "newFriendRequestsWithdraw": self.newFriendRequestsWithdraw = value
         case "unknownMessageHint": self.unknownMessageHint = value
         case "unknownMessageUnsupported": self.unknownMessageUnsupported = value
