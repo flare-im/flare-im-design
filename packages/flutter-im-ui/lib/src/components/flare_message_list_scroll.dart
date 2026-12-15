@@ -15,7 +15,9 @@ extension _FlareMessageListScroll on _FlareMessageListState {
       final box = entry.value.currentContext?.findRenderObject();
       if (box is! RenderBox || !box.attached || !box.hasSize) continue;
       final y = box.localToGlobal(Offset.zero).dy - top;
-      if (y < viewport.size.height && y + box.size.height > 0)
+      // Search and the keyboard can leave only the paging button or no
+      // height at all. Keep the first cached row below the top in that case.
+      if (y + box.size.height > 0 && (only == null || y < viewport.size.height))
         rows.add((id: entry.key, offset: y));
     }
     rows.sort((a, b) => a.offset.compareTo(b.offset));

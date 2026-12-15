@@ -147,26 +147,43 @@ void main() {
       home: Scaffold(body: SizedBox(height: 400, child: list)),
     );
 
-    for (final panel in ['mention', 'emoji']) {
-      testWidgets('$panel search leaves paging inside the timeline', (
+    for (final (panel, platform) in const [
+      ('mention', TargetPlatform.android),
+      ('emoji', TargetPlatform.android),
+      ('mention', TargetPlatform.iOS),
+    ]) {
+      final ios = platform == TargetPlatform.iOS;
+      final name = ios ? 'iOS $panel' : panel;
+      testWidgets('$name search leaves paging inside the timeline', (
         tester,
       ) async {
         tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = const Size(392, 880);
+        tester.view.physicalSize = ios
+            ? const Size(402, 874)
+            : const Size(392, 880);
+        if (ios) tester.view.padding = const FakeViewPadding(top: 62);
         addTearDown(tester.view.reset);
         var requests = 0;
+        var last = 15;
+        late StateSetter refresh;
         await tester.pumpWidget(
           MaterialApp(
+            theme: ThemeData(platform: platform),
             home: Scaffold(
               appBar: AppBar(),
               body: Column(
                 children: [
                   Expanded(
-                    child: FlareMessageList(
-                      messages: rows(1, 15),
-                      currentUserId: 'me',
-                      hasOlder: true,
-                      onLoadOlder: () => requests++,
+                    child: StatefulBuilder(
+                      builder: (_, rebuild) {
+                        refresh = rebuild;
+                        return FlareMessageList(
+                          messages: rows(1, last),
+                          currentUserId: 'me',
+                          hasOlder: true,
+                          onLoadOlder: () => requests++,
+                        );
+                      },
                     ),
                   ),
                   const FlareComposer(
@@ -187,10 +204,11 @@ void main() {
         timeline.jumpTo(timeline.position.maxScrollExtent);
         await tester.pumpAndSettle();
         expect(older.hitTestable(), findsOneWidget);
+        final initial = tester.getTopLeft(find.text('第 1 条'));
         await tester.tap(find.byIcon(flareIconMap[panel]!));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(FlareSearchBar));
-        tester.view.viewInsets = const FakeViewPadding(bottom: 349);
+        tester.view.viewInsets = FakeViewPadding(bottom: ios ? 335 : 349);
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
@@ -198,17 +216,25 @@ void main() {
         final dock = find.byType(
           panel == 'mention' ? FlareMentionPicker : FlareEmojiStickerPicker,
         );
-        expect(tester.getBottomLeft(dock).dy, 531);
+        expect(tester.getBottomLeft(dock).dy, ios ? 539 : 531);
         final list = tester.getRect(find.byType(FlareMessageList));
-        expect(list.height, inExclusiveRange(0, 48));
+        expect(list.height, ios ? 0 : inExclusiveRange(0, 48));
         expect(timeline.position.viewportDimension, list.height);
         expect(list.bottom, tester.getTopLeft(find.byType(FlareComposer)).dy);
         expect(older.hitTestable(), findsNothing);
 
+        if (panel == 'mention') {
+          tester.testTextInput.enterText('n');
+          // A message arrives while search covers the first row.
+          refresh(() => last++);
+          await tester.pumpAndSettle();
+          await tester.tap(find.bySemanticsLabel(strings.collapse));
+          await tester.pumpAndSettle();
+        }
         tester.view.resetViewInsets();
         await tester.pumpAndSettle();
-        timeline.jumpTo(timeline.position.maxScrollExtent);
-        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(find.text('第 1 条')), initial);
+        expect(older.hitTestable(), findsOneWidget);
         await tester.tap(older);
         expect(requests, 1);
       });
