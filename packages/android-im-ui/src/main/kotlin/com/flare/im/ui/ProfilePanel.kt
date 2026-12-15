@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
@@ -140,12 +141,15 @@ private fun ProfileIdentity(
             }
         }
         if (onQr != null) {
-            val hit = pageIconSize(phone = !wide)
+            val phone = !wide && flareCompactOverlays()
+            // A standalone wide panel keeps its avatar row and its original 44 dp key.
+            val hit = if (!wide && !phone) DpSize(FlareSizes.touchTargetMin, FlareSizes.touchTargetMin)
+                else pageIconSize(phone)
             FlareIconControl(
                 label = flareStrings().myQrCode, onClick = onQr, minSize = hit.height,
                 shape = RoundedCornerShape(FlareSizes.radiusMd),
                 modifier = Modifier.width(hit.width).navigationFocusRing(),
-            ) { FlareIcon("qr", size = FlareSizes.iconSizeMd, tint = colors.textPrimary) }
+            ) { FlareIcon("qr", size = controlIconSize(phone), tint = colors.textPrimary) }
         }
         Spacer(Modifier.width(FlareSizes.spacingXs))
     }

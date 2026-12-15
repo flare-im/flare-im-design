@@ -73,7 +73,7 @@ fun ConversationScopeMenu(
                 fontSize = FlareSizes.fontSizeLg, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Box(Modifier.size(keySize), contentAlignment = Alignment.Center) {
-                FlareIcon("list-filter", tint = if (activeLabel != null) colors.primaryText else colors.textSecondary)
+                FlareIcon("list-filter", size = controlIconSize(phone), tint = if (activeLabel != null) colors.primaryText else colors.textSecondary)
             }
         }
         if (phone) {

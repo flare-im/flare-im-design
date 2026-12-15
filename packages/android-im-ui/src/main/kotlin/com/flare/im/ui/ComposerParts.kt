@@ -30,6 +30,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -377,15 +379,17 @@ fun FlareComposerSendButton(
     onSend: (() -> Unit)? = null,
 ) {
     val colors = flareColors()
+    val compact = flareCompactOverlays()
     Box(
-        Modifier.composerKeySize(flareCompactOverlays())
+        Modifier.composerKeySize(compact)
             .composerDisabledReason(disabledReason.takeUnless { active })
             .clickable(enabled = active) { onSend?.invoke() },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            flareIconVector("send"), label ?: flareStrings().send,
-            Modifier.size(FlareSizes.iconSizeMd),
+            if (compact) Icons.AutoMirrored.Filled.Send else flareIconVector("send"),
+            label ?: flareStrings().send,
+            Modifier.size(controlIconSize(compact)),
             tint = colors.primaryText.copy(alpha = if (active) 1f else FlareOpacity.sendDisabled),
         )
     }

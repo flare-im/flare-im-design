@@ -174,8 +174,7 @@ fun MessageBatchToolbar(
             .clip(shape)
             .background(colors.bgPrimary)
             .border(1.dp, colors.borderPrimary, shape)
-            // The exit button's 48 dp touch target is 16 dp taller than the 32 dp pills; the vertical
-            // padding gives those 8 dp a side back, so the bar keeps its height and the pills their place.
+            // The 48 dp exit target already leaves room above and below the action pills.
             .padding(horizontal = FlareSizes.spacing2md, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -223,8 +222,9 @@ private fun MessageBatchButton(
     onTap: (() -> Unit)?,
     tint: Color? = null,
 ) {
+    val phone = flareCompactOverlays()
     Row(
-        Modifier.height(FlareSizes.controlHeightSm)
+        Modifier.height(if (phone) FlareSizes.touchTargetMin else FlareSizes.controlHeightSm)
             .clip(RoundedCornerShape(FlareSizes.radiusMd))
             .background(colors.bgSecondary)
             .then(if (control.enabled && onTap != null) Modifier.clickable(role = Role.Button) { onTap() } else Modifier)
@@ -233,7 +233,8 @@ private fun MessageBatchButton(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs),
     ) {
-        Icon(flareIconVector(control.icon), contentDescription = null, tint = tint ?: colors.textPrimary, modifier = Modifier.size(FlareSizes.iconSizeSm))
+        Icon(flareIconVector(control.icon), contentDescription = null, tint = tint ?: colors.textPrimary,
+            modifier = Modifier.size(controlIconSize(phone, FlareSizes.iconSizeSm)))
         Text(control.label, color = tint ?: colors.textPrimary, fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeSm.value.sp)
     }
 }
@@ -253,6 +254,7 @@ private fun MessageBatchExitButton(colors: FlareColors, control: FlareIconContro
                 .clip(RoundedCornerShape(FlareSizes.radiusMd))
                 .background(colors.bgSecondary),
         )
-        Icon(flareIconVector(control.icon), contentDescription = null, tint = colors.textPrimary, modifier = Modifier.size(FlareSizes.iconSizeSm))
+        Icon(flareIconVector(control.icon), contentDescription = null, tint = colors.textPrimary,
+            modifier = Modifier.size(controlIconSize(flareCompactOverlays(), FlareSizes.iconSizeSm)))
     }
 }

@@ -21,7 +21,7 @@ class PageFidelityTest {
     }
 
     @Test fun pageKeysAndComposeLinksFitTheirHeaderOnBothWidths() {
-        assertEquals(DpSize(44.dp, 44.dp), pageIconSize(phone = true))
+        assertEquals(DpSize(48.dp, 48.dp), pageIconSize(phone = true))
         assertEquals(DpSize(38.dp, 36.dp), pageIconSize(phone = false))
         for (phone in listOf(true, false)) {
             val link = headerLinkLayout(phone)
@@ -29,7 +29,7 @@ class PageFidelityTest {
             assertEquals(pageIconSize(phone).height, link.minHeight)
             assertEquals(RoundedCornerShape(8.dp), link.shape)
             assertEquals(15.sp, link.font)
-            assertEquals(20.dp, link.iconSize)
+            assertEquals(if (phone) 24.dp else 20.dp, link.iconSize)
             assertEquals(FontWeight.Medium, link.weight)
             assertEquals(link.minWidth, link.hPad * 2 + link.iconSize + link.gap + 30.dp)
         }

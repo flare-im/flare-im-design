@@ -152,8 +152,8 @@ internal data class ButtonLayout(
 /** A header link hugs longer translations but keeps the page's normal key height. */
 internal fun headerLinkLayout(phone: Boolean) = ButtonLayout(
     minWidth = if (phone) 76.dp else 50.dp, minHeight = pageIconSize(phone).height,
-    font = FlareSizes.fontSizeXl, weight = FontWeight.Medium, iconSize = FlareSizes.iconSizeMd,
-    hPad = if (phone) FlareSizes.spacing2sm else 0.dp, vPad = 0.dp, shape = actionButtonShape,
+    font = FlareSizes.fontSizeXl, weight = FontWeight.Medium, iconSize = controlIconSize(phone),
+    hPad = if (phone) FlareSizes.spacingSm else 0.dp, vPad = 0.dp, shape = actionButtonShape,
     gap = if (phone) FlareSizes.spacing2xs else 0.dp,
 )
 
@@ -304,8 +304,11 @@ internal fun Modifier.flareDimmed(alpha: Float): Modifier = graphicsLayer { this
 
 internal val LocalFlareHeaderIcons = staticCompositionLocalOf { false }
 
+internal fun controlIconSize(phone: Boolean, desktop: Dp = FlareSizes.iconSizeMd): Dp =
+    if (phone) FlareSizes.iconSizeLg else desktop
+
 internal fun pageIconSize(phone: Boolean): DpSize =
-    if (phone) DpSize(FlareSizes.touchTargetMin, FlareSizes.touchTargetMin)
+    if (phone) DpSize(FlareSizes.touchTarget, FlareSizes.touchTarget)
     else DpSize(FlareSizes.componentIconButtonSideMd, FlareSizes.controlHeightMd)
 
 /**
@@ -338,7 +341,7 @@ fun IconButton(
     val baseGlyph: Dp = if (customSize != null) (customSize.value * 0.46f).roundToInt().dp
         else when (size) { FlareControlSize.Sm -> FlareSizes.componentIconButtonGlyphSm; FlareControlSize.Md -> FlareSizes.componentIconButtonGlyphMd; FlareControlSize.Lg -> FlareSizes.componentIconButtonGlyphLg }
     val glyphDp = when {
-        header -> FlareSizes.iconSizeMd
+        header -> controlIconSize(phone)
         phone -> maxOf(baseGlyph, FlareSizes.iconSizeMd)
         else -> baseGlyph
     }

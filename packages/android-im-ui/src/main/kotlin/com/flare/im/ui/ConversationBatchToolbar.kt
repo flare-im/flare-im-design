@@ -395,7 +395,8 @@ private fun BatchButton(
         horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs),
     ) {
         if (pending) BusySpinner(FlareSizes.iconSizeSm, fg, flareStrings().loading)
-        else Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(16.dp))
+        else Icon(icon, contentDescription = null, tint = fg,
+            modifier = Modifier.size(controlIconSize(flareCompactOverlays(), FlareSizes.iconSizeSm)))
         Text(label, color = fg, fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeMd.value.sp, maxLines = 1)
     }
 }
@@ -411,6 +412,7 @@ private fun BatchIconButton(colors: FlareColors, icon: ImageVector, label: Strin
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, contentDescription = label, tint = colors.textSecondary, modifier = Modifier.size(16.dp))
+        Icon(icon, contentDescription = label, tint = colors.textSecondary,
+            modifier = Modifier.size(controlIconSize(flareCompactOverlays(), FlareSizes.iconSizeSm)))
     }
 }

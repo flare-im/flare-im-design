@@ -128,16 +128,18 @@ fun Drawer(
                     .windowInsetsPadding(insets),
             ) {
                 if (!header.owned && flareOverlayHeaderVisible(title, titleHidden, actions != null, showClose, showBack)) {
-                    FlareOverlayHeader(
-                        title = title,
-                        titleHidden = titleHidden,
-                        showBack = showBack,
-                        showClose = showClose,
-                        enabled = dismissible,
-                        onBack = { (step ?: close)() },
-                        onClose = close,
-                        actions = actions,
-                    )
+                    CompositionLocalProvider(LocalFlareHeaderIcons provides compact) {
+                        FlareOverlayHeader(
+                            title = title,
+                            titleHidden = titleHidden,
+                            showBack = showBack,
+                            showClose = showClose,
+                            enabled = dismissible,
+                            onBack = { (step ?: close)() },
+                            onClose = close,
+                            actions = actions,
+                        )
+                    }
                 }
                 Column(Modifier.fillMaxWidth().weight(1f)) { content() }
                 if (footer != null) {

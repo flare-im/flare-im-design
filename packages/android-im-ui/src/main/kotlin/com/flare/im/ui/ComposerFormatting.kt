@@ -67,7 +67,7 @@ internal fun ComposerFormatting(
                     active -> colors.primaryText
                     else -> colors.textSecondary
                 }
-                Icon(icon, label, Modifier.size(FlareSizes.spacing2md), tint = tint)
+                Icon(icon, label, Modifier.size(controlIconSize(compact, FlareSizes.iconSizeXs)), tint = tint)
             }
         }
         // 文本样式: on touch the levels open in place as keys of their own (Vue coarse pointer); 正文 changes nothing.

@@ -48,7 +48,7 @@ internal fun ComposerTool(
 ) {
     val colors = composerToolColors(key, compact, flareColors())
     val glyph: @Composable () -> Unit = {
-        Icon(composerToolIcon(key.icon), key.label, Modifier.size(FlareSizes.iconSizeMd), tint = colors.glyph)
+        Icon(composerToolIcon(key.icon), key.label, Modifier.size(controlIconSize(compact)), tint = colors.glyph)
     }
     val button = modifier.composerKeySize(compact).background(colors.fill, RoundedCornerShape(FlareSizes.radiusSm))
     val checked = key.checked

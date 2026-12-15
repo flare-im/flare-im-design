@@ -23,6 +23,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -238,7 +239,7 @@ fun ConversationHeader(
                     label = flareStrings().back, onClick = onBack,
                     minSize = 0.dp, shape = RoundedCornerShape(FlareSizes.radiusMd), modifier = Modifier.size(pageIconSize(compact)),
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(FlareSizes.iconSizeMd), tint = colors.textPrimary)
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(controlIconSize(compact)), tint = colors.textPrimary)
                 }
             }
             val strings = flareStrings()
@@ -254,7 +255,7 @@ fun ConversationHeader(
             val sole = layout.soleOverflow
             if (sole != null) HeaderActionButton(sole, labelOf(sole), onAction, actionIcon = null, colors, glyph = Icons.Rounded.MoreHoriz)
             else if (layout.overflow.isNotEmpty()) HeaderActionMenu(layout.overflow, labelOf, Icons.Rounded.MoreHoriz, strings.conversationHeaderMoreActions, onAction, colors)
-            trailing?.invoke(this)
+            if (trailing != null) CompositionLocalProvider(LocalFlareHeaderIcons provides compact) { trailing() }
         }
         HorizontalDivider(Modifier.align(Alignment.BottomCenter), color = colors.borderPrimary)
     }
@@ -326,6 +327,7 @@ private fun HeaderActionButton(
     colors: FlareColors,
     glyph: ImageVector? = null,
 ) {
+    val compact = flareCompactOverlays()
     val active = action.pressed == true
     val tint = when {
         !action.enabled -> colors.textDisabled
@@ -339,11 +341,11 @@ private fun HeaderActionButton(
         checked = action.pressed,
         minSize = 0.dp,
         shape = RoundedCornerShape(FlareSizes.radiusMd),
-        modifier = Modifier.size(pageIconSize(flareCompactOverlays()))
+        modifier = Modifier.size(pageIconSize(compact))
             .background(if (active) colors.bgSelected else Color.Transparent, RoundedCornerShape(FlareSizes.radiusMd)),
     ) {
         if (glyph == null && actionIcon != null) actionIcon(action)
-        else Icon(glyph ?: headerActionIcon(action), null, Modifier.size(FlareSizes.iconSizeMd), tint = tint)
+        else Icon(glyph ?: headerActionIcon(action), null, Modifier.size(controlIconSize(compact)), tint = tint)
     }
 }
 
@@ -357,13 +359,14 @@ private fun HeaderActionMenu(
     onAction: ((ConversationHeaderAction) -> Unit)?,
     colors: FlareColors,
 ) {
+    val compact = flareCompactOverlays()
     var expanded by remember { mutableStateOf(false) }
     Box {
         FlareIconControl(
             label = label, onClick = { expanded = true }, enabled = onAction != null,
             minSize = 0.dp, shape = RoundedCornerShape(FlareSizes.radiusMd),
-            modifier = Modifier.size(pageIconSize(flareCompactOverlays())),
-        ) { Icon(trigger, null, Modifier.size(FlareSizes.iconSizeMd), tint = colors.textPrimary) }
+            modifier = Modifier.size(pageIconSize(compact)),
+        ) { Icon(trigger, null, Modifier.size(controlIconSize(compact)), tint = colors.textPrimary) }
         ActionMenu(
             expanded = expanded,
             items = actions.map { it.toActionItem(labelOf(it)) },
