@@ -215,16 +215,20 @@ private struct NavigationRailOverlay: View {
 /// Solid plus glyph shared by the New trigger in both navigation layouts.
 public struct FlareNewActionIcon: View {
     private let diameter: CGFloat
+    @Environment(\.flareControlMetrics) private var controls
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
 
     public init(diameter: CGFloat = FlareSizes.componentHeaderNewSize) { self.diameter = diameter }
 
     public var body: some View {
-        FlareIconImage(name: "add", size: FlareSizes.iconSizeMd, weight: .semibold)
+        let phone = controls.phone && diameter == FlareSizes.componentHeaderNewSize
+        let target = phone ? FlareSizes.touchTarget : FlareSizes.touchTargetMin
+        FlareIconImage(name: "add", size: phone ? controls.glyph : FlareSizes.iconSizeMd, weight: .semibold)
             .foregroundColor(.white)
             .frame(width: diameter, height: diameter)
             .background(Circle().fill(FlareColors.of(scheme, brand: brand).primary))
-            .flareTouchTarget()
+            .frame(minWidth: target, minHeight: target)
+            .contentShape(Rectangle())
     }
 }

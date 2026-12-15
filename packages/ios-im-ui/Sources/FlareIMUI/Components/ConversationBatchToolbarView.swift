@@ -103,6 +103,7 @@ public struct ConversationBatchToolbarView: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.flareControlMetrics) private var controls
 
     public init(selectedIds: [String], capabilities: ConversationBatchCapabilities, busy: Bool = false,
                 result: ConversationBatchResult? = nil, maxSelection: Int? = nil,
@@ -319,7 +320,7 @@ public struct ConversationBatchToolbarView: View {
         return Button(action: action) {
             HStack(spacing: 5) {
                 if pending { ProgressView().controlSize(.small).tint(fg) }
-                else { Image(systemName: icon).font(.system(size: 14)) }
+                else { Image(systemName: icon).font(.system(size: controls.toolbarGlyph)) }
                 Text(label).font(.system(size: FlareSizes.fontSizeMd, weight: .medium)).lineLimit(1)
             }
             .foregroundColor(fg)
@@ -336,7 +337,7 @@ public struct ConversationBatchToolbarView: View {
     private func iconButton(_ colors: FlareColors, _ icon: String, label: String, enabled: Bool,
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: 14)).foregroundColor(colors.textSecondary)
+            Image(systemName: icon).font(.system(size: controls.toolbarGlyph)).foregroundColor(colors.textSecondary)
                 .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
                 .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd).fill(colors.bgSecondary))
         }

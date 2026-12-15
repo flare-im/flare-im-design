@@ -63,6 +63,7 @@ public struct ButtonView: View {
 
     @Environment(\.flareCompactOverlays) private var phone
     @Environment(\.flareHeaderIcons) private var inHeader
+    @Environment(\.flareControlMetrics) private var controls
     @Environment(\.flareAuthLayout) private var layout
     @Environment(\.flareAuthInputAction) private var inputAction
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -87,6 +88,7 @@ public struct ButtonView: View {
     }
 
     private var height: CGFloat {
+        if inHeader && controls.phone { return FlareSizes.touchTarget }
         if authSubmit { return FlareAuthLayout.controlHeight }
         if headerLink || appearance == .pageAction { return phone ? FlareSizes.controlHeightLg : FlareSizes.controlHeightMd }
         return size.height
@@ -173,9 +175,9 @@ public struct ButtonView: View {
                             .accessibilityHidden(true)
                     }
                 } else if let icon {
-                    FlareIconImage(name: icon, size: appearance == .pageAction ? FlareSizes.iconSizeSm : FlareSizes.iconSizeMd)
-                        .frame(width: headerLink ? FlareSizes.iconSizeMd : nil,
-                               height: headerLink ? FlareSizes.iconSizeMd : nil)
+                    let glyph = appearance == .pageAction ? FlareSizes.iconSizeSm : FlareSizes.iconSizeMd
+                    FlareIconImage(name: icon, size: inHeader && controls.phone ? controls.glyph : glyph)
+                        .frame(width: headerLink ? controls.glyph : nil, height: headerLink ? controls.glyph : nil)
                 }
                 if let label {
                     Text(label).font(.system(size: labelSize * (layout.active ? layout.scale : textScale),
@@ -227,20 +229,22 @@ extension EnvironmentValues {
 /// Label for a header menu that supplies its own button and accessibility name.
 public struct FlareHeaderIconLabel: View {
     private let icon: String
-    @Environment(\.flareCompactOverlays) private var compact
+    private var menu = false
+    @Environment(\.flareControlMetrics) private var controls
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
 
     public init(_ icon: String) { self.icon = icon }
 
-    static func size(compact: Bool) -> CGSize {
-        compact ? CGSize(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin)
-                : CGSize(width: FlareSizes.componentIconButtonSideMd, height: FlareSizes.controlHeightMd)
+    init(menuIcon: String) {
+        icon = menuIcon
+        menu = true
     }
 
     public var body: some View {
-        let target = Self.size(compact: compact)
-        FlareIconImage(name: icon, size: FlareSizes.iconSizeMd, weight: .medium)
+        let metrics = menu ? FlareControlMetrics(phone: false, compact: controls.compact) : controls
+        let target = metrics.headerKey
+        FlareIconImage(name: icon, size: metrics.glyph, weight: .medium)
             .foregroundColor(FlareColors.of(scheme, brand: brand).textPrimary)
             .frame(width: target.width, height: target.height)
             .contentShape(RoundedRectangle(cornerRadius: FlareSizes.radiusMd))
@@ -259,11 +263,12 @@ public struct IconButtonView: View {
     private let tint: Color?
     private let background: Color?
     private let customSize: CGFloat?
+    private var composerKey = false
     private let action: (() -> Void)?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareHeaderIcons) private var headerIcons
-    @Environment(\.flareCompactOverlays) private var compactOverlays
+    @Environment(\.flareControlMetrics) private var controls
 
     public init(icon: String, accessibilityLabel: String, size: FlareControlSize = .md,
                 variant: IconButtonVariant = .plain, square: Bool = false, disabled: Bool = false,
@@ -275,10 +280,16 @@ public struct IconButtonView: View {
         self.action = action
     }
 
+    func asComposerKey() -> Self {
+        var button = self
+        button.composerKey = true
+        return button
+    }
+
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let baseSide = customSize ?? size.square
-        let target = FlareHeaderIconLabel.size(compact: compactOverlays)
+        let target = controls.headerKey
         let bg: Color = background ?? (active ? colors.bgSelected
             : variant == .solid ? colors.primary
             : variant == .tinted ? colors.bgSecondary
@@ -287,7 +298,7 @@ public struct IconButtonView: View {
             : active ? colors.primaryText
             : colors.textSecondary)
         let baseGlyph = customSize.map { (($0 * 0.46).rounded()) } ?? size.glyph
-        let iconSize = max(baseGlyph, compactOverlays ? FlareSizes.iconSizeMd : 0)
+        let iconSize = max(baseGlyph, controls.compact ? FlareSizes.iconSizeMd : 0)
         // §12.10: hover and press change the ground (solid: primaryHover / primaryActive; others bgHover); a host's
         // own `background` keeps its colour and only scales.
         let hover: Color = background ?? (active ? colors.bgSelected : variant == .solid ? colors.primaryHover : colors.bgHover)
@@ -296,7 +307,7 @@ public struct IconButtonView: View {
             if headerIcons {
                 FlareHeaderIconLabel(icon)
             } else {
-                FlareIconImage(name: icon, size: iconSize, weight: .medium)
+                FlareIconImage(name: icon, size: composerKey ? controls.glyph : iconSize, weight: .medium)
                     .foregroundColor(fg)
                     .frame(width: baseSide, height: baseSide)
                     .flareTouchTarget()

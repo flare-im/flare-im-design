@@ -41,11 +41,14 @@ final class PageFidelityTests: XCTestCase {
     func testHeaderTargetsAndReconnectStripFollowShellWidth() {
         for mode in [FlareApplicationResponsiveMode.mobile, .desktop] {
             let phone = mode == .mobile
-            let expected = phone ? CGSize(width: 44, height: 44) : CGSize(width: 38, height: 36)
+            let expected = phone ? CGSize(width: 48, height: 48) : CGSize(width: 38, height: 36)
             let add = IconButtonView(icon: "person-add", accessibilityLabel: "添加好友") {}
             XCTAssertEqual(size(add.environment(\.flareHeaderIcons, true), mode: mode), expected)
             XCTAssertEqual(size(FlareHeaderIconLabel("more"), mode: mode), expected)
-            XCTAssertEqual(size(ConversationScopeButton(selection: .all, onSelect: { _ in }), mode: mode), expected)
+            let filter = ConversationScopeButton(selection: .all, onSelect: { _ in })
+            XCTAssertEqual(size(filter.environment(\.flareHeaderIcons, true), mode: mode), expected)
+            XCTAssertEqual(size(filter, mode: mode), phone ? CGSize(width: 44, height: 44) : expected)
+            XCTAssertEqual(size(FlareNewActionIcon(), mode: mode).height, phone ? 48 : 44)
             XCTAssertEqual(size(ScreenHeaderView(title: "通讯录", actions: { add }), mode: mode).height, phone ? 56 : 60)
             let strip = StatusBannerView(text: "离线中", tone: .neutral, actionText: "重连", onAction: {}, strip: true)
             XCTAssertEqual(size(strip, mode: mode).height, phone ? 62 : 54)

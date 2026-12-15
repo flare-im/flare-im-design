@@ -492,7 +492,7 @@ public struct FlareComposerActionPanel: View {
 public struct FlareComposerSendButton: View {
     /// Shared with `ComposerView` so the two send keys can't drift.
     static let side = FlareSizes.componentComposerActionWidth
-    static let glyph = FlareSizes.iconSizeMd
+    @Environment(\.flareControlMetrics) private var controls
 
     private let active: Bool
     private let label: String?
@@ -511,7 +511,7 @@ public struct FlareComposerSendButton: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         Button { if active { onSend?() } } label: {
-            FlareIconImage(name: "send", size: Self.glyph)
+            FlareIconImage(name: "send", size: controls.glyph)
                 .frame(width: Self.side, height: Self.side)
                 .contentShape(Rectangle())
         }

@@ -34,6 +34,33 @@ final class ComposerToolsTests: XCTestCase {
 
     // MARK: Toolbar keys
 
+    func testComposerAndHeaderGlyphsFollowShellMode() {
+        var environment = EnvironmentValues()
+        for mode in [FlareApplicationResponsiveMode.mobile, .tablet, .desktop, .wideDesktop] {
+            environment.flareShellResponsiveMode = mode
+            let metrics = environment.flareControlMetrics
+            let phone = mode == .mobile
+            XCTAssertEqual(metrics.glyph, phone ? 24 : 20, "\(mode) composer and header")
+            XCTAssertEqual(metrics.toolbarGlyph, phone ? 24 : 14, "\(mode) batch and format keys")
+            XCTAssertEqual(metrics.headerKey, phone ? CGSize(width: 48, height: 48) : CGSize(width: 38, height: 36))
+        }
+    }
+
+    @MainActor
+    func testSixComposerKeysFitTheNarrowestPhone() throws {
+        let row = composer(tools: Set(tools).subtracting(["mention"]))
+        let keys = try row.inspect().findAll(FlareIconImage.self).filter { try $0.actualView().name != "expand" }
+        XCTAssertEqual(try keys.map { try $0.actualView().name }, ["emoji", "mic", "image", "rich-text", "add", "send"])
+        let width = 320 - 2 * FlareSizes.spacing2xs
+        let toolbar = ComposerInputLayout.phoneFrames(width: width, fieldHeight: 44, expanded: false)[2]
+        let sizes = try keys.map { key in
+            let frame = try key.fixedFrame()
+            return CGSize(width: frame.width, height: frame.height)
+        }
+        XCTAssertEqual(sizes, Array(repeating: CGSize(width: 44, height: 44), count: 6))
+        XCTAssertLessThanOrEqual(sizes.reduce(0) { $0 + $1.width }, toolbar.width)
+    }
+
     @MainActor
     func testDesktopPanelKeysUseMutedGlyphsOnSoftFillWithoutChangingPhoneOrMention() {
         for scheme in [ColorScheme.light, .dark] {

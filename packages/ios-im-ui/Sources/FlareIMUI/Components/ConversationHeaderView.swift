@@ -282,9 +282,7 @@ public struct ConversationHeaderView: View {
     }
 
     @Environment(\.flareCompactOverlays) private var compactOverlays
-    private let glyphSize = FlareSizes.iconSizeMd
-    private var buttonWidth: CGFloat { compactOverlays ? FlareSizes.touchTargetMin : FlareSizes.componentIconButtonSideMd }
-    private var buttonHeight: CGFloat { compactOverlays ? FlareSizes.touchTargetMin : 36 }
+    @Environment(\.flareControlMetrics) private var controls
 
     private func content(compact: Bool) -> some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
@@ -298,10 +296,10 @@ public struct ConversationHeaderView: View {
             if showBack {
                 Button(action: { onBack?() }) {
                     // In the header's own colour like its other keys, not the platform tint.
-                    FlareIconImage(name: "back", size: glyphSize)
+                    FlareIconImage(name: "back", size: controls.glyph)
                         .flipsForRightToLeftLayoutDirection(true)
                         .foregroundColor(colors.textPrimary)
-                        .frame(minWidth: buttonWidth, minHeight: buttonHeight).contentShape(Rectangle())
+                        .frame(minWidth: controls.headerKey.width, minHeight: controls.headerKey.height).contentShape(Rectangle())
                 }
                     .buttonStyle(.plain)
                     .disabled(onBack == nil)
@@ -316,7 +314,7 @@ public struct ConversationHeaderView: View {
             } else if !overflow.isEmpty {
                 actionMenu(overflow, icon: "more", label: strings.conversationHeaderMoreActions, colors: colors)
             }
-            if let trailing { trailing }
+            if let trailing { trailing.environment(\.flareHeaderIcons, controls.phone) }
         }
         .padding(.leading, compact ? 5 : FlareSizes.controlPadXMd)
         .padding(.trailing, compact ? FlareSizes.spacingMd : FlareSizes.spacing2sm)
@@ -369,11 +367,11 @@ public struct ConversationHeaderView: View {
         let label = Self.localizedLabel(action, kind: identity.kind, strings: strings)
         return Button(action: { onAction?(action) }) {
             Group {
-                if let glyph { FlareIconImage(name: glyph, size: glyphSize) }
+                if let glyph { FlareIconImage(name: glyph, size: controls.glyph) }
                 else if let actionIcon { actionIcon(action) }
-                else { Image(systemName: Self.symbol(action)).font(.system(size: glyphSize)) }
+                else { Image(systemName: Self.symbol(action)).font(.system(size: controls.glyph)) }
             }
-            .frame(minWidth: buttonWidth, minHeight: buttonHeight).contentShape(Rectangle())
+            .frame(minWidth: controls.headerKey.width, minHeight: controls.headerKey.height).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .foregroundColor(on ? colors.primaryText : colors.textPrimary)
@@ -392,8 +390,8 @@ public struct ConversationHeaderView: View {
                        accessibilityLabel: label, onSelect: { id in
             if let action = actions.first(where: { $0.id == id }) { onAction?(action) }
         }) {
-            FlareIconImage(name: icon, size: glyphSize)
-                .frame(minWidth: buttonWidth, minHeight: buttonHeight).contentShape(Rectangle())
+            FlareIconImage(name: icon, size: controls.glyph)
+                .frame(minWidth: controls.headerKey.width, minHeight: controls.headerKey.height).contentShape(Rectangle())
                 .foregroundColor(colors.textPrimary)
         }
         .disabled(onAction == nil)

@@ -226,7 +226,7 @@ public struct MomentActionPopoverView: View {
         guard !options.isEmpty else { return nil }
         return ActionMenuView(items: options, accessibilityLabel: strings.momentActions, title: strings.momentOptionsTitle,
                               presentation: compact ? .options : .anchored, onSelect: select) {
-            FlareHeaderIconLabel("more")
+            FlareHeaderIconLabel(menuIcon: "more")
         }
     }
 

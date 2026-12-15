@@ -119,7 +119,7 @@ public struct ConversationRowView: View {
             }
             let menu = ActionMenuView(items: entries, accessibilityLabel: item.title,
                                       presentation: .anchored, onSelect: chooseAction) {
-                FlareHeaderIconLabel("more")
+                FlareHeaderIconLabel(menuIcon: "more")
                     .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd).fill(colors.bgPrimary))
             }
             ZStack(alignment: .topTrailing) {

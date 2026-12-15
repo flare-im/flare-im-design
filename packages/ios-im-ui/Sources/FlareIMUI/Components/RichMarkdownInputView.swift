@@ -26,6 +26,7 @@ public struct RichMarkdownInputView: View {
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
+    @Environment(\.flareControlMetrics) private var controls
 
     public init(
         text: Binding<String>,
@@ -90,7 +91,11 @@ public struct RichMarkdownInputView: View {
 
     private func fmt(_ label: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: 16))
+            let side = controls.phone ? FlareSizes.touchTargetMin : nil
+            Image(systemName: icon)
+                .font(.system(size: controls.phone ? FlareSizes.iconSizeLg : FlareSizes.iconSizeSm))
+                .frame(minWidth: side, minHeight: side)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

@@ -48,6 +48,7 @@ struct FlareVideoControls: View {
     @Environment(\.flareStrings) private var strings
     @Environment(\.flareBrandTheme) private var brand
     @Environment(\.layoutDirection) private var direction
+    @Environment(\.flareControlMetrics) private var controls
     @GestureState private var scrubbing: Double?
 
     private var colors: FlareColors { FlareColors.of(.dark, brand: brand) }
@@ -69,7 +70,7 @@ struct FlareVideoControls: View {
             HStack(spacing: .zero) {
                 Button(action: toggle) {
                     Image(systemName: flareIconSymbol(playing ? "pause" : "play"))
-                        .font(.system(size: FlareSizes.iconSizeMd))
+                        .font(.system(size: controls.glyph))
                         .foregroundColor(colors.mediaOnStage)
                         .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
                         .contentShape(Rectangle())

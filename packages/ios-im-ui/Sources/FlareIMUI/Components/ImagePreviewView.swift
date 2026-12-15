@@ -44,6 +44,7 @@ public struct ImagePreviewView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
     @Environment(\.mediaLocateTitle) private var locateTitle
+    @Environment(\.flareControlMetrics) private var controls
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var colors: FlareColors { FlareColors.of(scheme, brand: brand) }
@@ -299,7 +300,7 @@ public struct ImagePreviewView: View {
         let side = FlareSizes.componentIconButtonSideMd
         return Button { action?() } label: {
             Image(systemName: flareIconSymbol(icon))
-                .font(.system(size: FlareSizes.componentIconButtonGlyphMd))
+                .font(.system(size: controls.glyph))
                 .foregroundColor(action == nil ? colors.textDisabled : colors.mediaOnStage)
                 .frame(width: side, height: side).background(Circle().fill(colors.mediaStageShade))
                 .flareTouchTarget()

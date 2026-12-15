@@ -47,6 +47,7 @@ public struct ComposerView: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
     @Environment(\.flareCompactOverlays) private var compactOverlays
+    @Environment(\.flareControlMetrics) private var controls
     @Environment(\.flareOverlayHostSize) private var hostSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var localText = ""
@@ -570,6 +571,7 @@ public struct ComposerView: View {
                                     Text(on ? "H\(headingLevel)" : "P")
                                 } else {
                                     Image(systemName: key.symbol)
+                                        .font(.system(size: controls.toolbarGlyph))
                                 }
                             }
                             .font(.system(size: FlareSizes.fontSizeLg))
@@ -702,7 +704,7 @@ public struct ComposerView: View {
         let style = Self.toolColors(icon: icon, active: active, compact: metrics.band, colors: colors)
         let unavailable = disabled || action == nil || disabledReason != nil
         return Button { if !unavailable { action?() } } label: {
-            FlareIconImage(name: icon, size: FlareSizes.iconSizeMd)
+            FlareIconImage(name: icon, size: controls.glyph)
                 .frame(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin).contentShape(Rectangle())
                 .foregroundColor(unavailable ? colors.textDisabled : style.glyph)
         }

@@ -190,6 +190,39 @@ final class VisualSnapshotTests: XCTestCase {
     }
 
     @MainActor
+    func testHostedComposerAndBackKeysDrawAtTheControlSize() throws {
+        for mode in [FlareApplicationResponsiveMode.mobile, .desktop] {
+            let phone = mode == .mobile
+            let size = NSSize(width: phone ? 320 : 640, height: 240)
+            let view = VStack(spacing: 0) {
+                FlarePageHeader(title: "", back: {}, backDisabled: false, actions: EmptyView())
+                ConversationHeaderView(identity: .init(id: "c", title: ""), showBack: true, onBack: {})
+                Spacer(minLength: 0)
+                ComposerView(text: .constant("A"), onSend: { _ in }, capabilities: .init(availableToolIDs: ["emoji"]))
+            }
+            .frame(width: size.width, height: size.height)
+            .environment(\.flareShellResponsiveMode, mode)
+            .environment(\.colorScheme, .light)
+            .environment(\.layoutDirection, .leftToRight)
+            let png = try nativeSnapshot(view, size: size, name: "controls-\(mode)")
+            let bitmap = try XCTUnwrap(NSBitmapImageRep(data: png))
+            // The SF symbols for back and emoji occupy 20/24 of the kit's square canvas.
+            let glyph: CGFloat = phone ? 24 : 20
+            let expectedInk = glyph * 20 / 24 * Self.snapshotScale
+            func checkInk(_ x: Range<Int>, _ y: Range<Int>, _ key: String) {
+                let columns = x.filter { col in
+                    y.contains { row in (bitmap.colorAt(x: col, y: row)?.greenComponent ?? 1) < 0.7 }
+                }
+                XCTAssertEqual(CGFloat(columns.count), expectedInk, accuracy: 1, "\(mode) \(key)")
+            }
+            checkInk(0..<108, 20..<90, "page back")
+            checkInk(0..<108, 140..<200, "chat back")
+            let center = phone ? 56 : bitmap.pixelsWide - 126
+            checkInk((center - 30)..<(center + 30), 400..<470, "composer emoji")
+        }
+    }
+
+    @MainActor
     func testInboxAndChatSnapshot() throws {
         let size = NSSize(width: 390 + 320 + 390, height: 400)
         for scheme in [ColorScheme.light, .dark] {

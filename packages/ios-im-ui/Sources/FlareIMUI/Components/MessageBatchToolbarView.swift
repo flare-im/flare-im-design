@@ -88,6 +88,7 @@ public struct MessageBatchToolbarView: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.flareControlMetrics) private var controls
 
     public init(selectedIds: [String], total: Int, capabilities: MessageBatchCapabilities,
                 unforwardableIds: Set<String> = [],
@@ -164,14 +165,15 @@ public struct MessageBatchToolbarView: View {
                         disabled: Bool, tint: Color? = nil) -> some View {
         Button { onTap?() } label: {
             HStack(spacing: 5) {
-                Image(systemName: icon).font(.system(size: 14))
+                Image(systemName: icon).font(.system(size: controls.toolbarGlyph))
                 Text(label).font(.system(size: FlareSizes.fontSizeMd, weight: .medium))
                     .lineLimit(1).fixedSize(horizontal: true, vertical: false)
             }
             .foregroundColor(tint ?? colors.textPrimary)
             .padding(.horizontal, FlareSizes.spacingMd)
-            .frame(height: 32)
+            .frame(height: controls.phone ? FlareSizes.touchTargetMin : FlareSizes.controlHeightSm)
             .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd).fill(colors.bgSecondary))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(disabled)
@@ -181,13 +183,15 @@ public struct MessageBatchToolbarView: View {
     /// The exit key: the kit icon `icon` on a 32pt ground, named `label`, with a 44pt target.
     private func iconButton(_ colors: FlareColors, _ icon: String, label: String, _ onTap: (() -> Void)?) -> some View {
         Button { onTap?() } label: {
-            Image(systemName: flareIconSymbol(icon)).font(.system(size: 14)).foregroundColor(colors.textSecondary)
+            Image(systemName: flareIconSymbol(icon))
+                .font(.system(size: controls.toolbarGlyph)).foregroundColor(colors.textSecondary)
                 .frame(width: 32, height: 32)
                 .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd).fill(colors.bgSecondary))
                 .flareTouchTarget()
         }
         .buttonStyle(.plain)
-        .flareCompactLayout(width: FlareSizes.controlHeightSm, height: FlareSizes.controlHeightSm)
+        .flareCompactLayout(width: controls.phone ? nil : FlareSizes.controlHeightSm,
+                            height: controls.phone ? nil : FlareSizes.controlHeightSm)
         .accessibilityLabel(label)
     }
 }

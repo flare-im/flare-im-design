@@ -101,6 +101,7 @@ public struct RelationActionBarView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
+    @Environment(\.flareControlMetrics) private var controls
 
     public init(relation: FlareRelationState,
                 capabilities: FlareRelationCapabilities = .init(),
@@ -234,7 +235,7 @@ public struct RelationActionBarView: View {
             if let onDismissError {
                 Button(action: onDismissError) {
                     Image(systemName: "xmark")
-                        .font(.system(size: 14))
+                        .font(.system(size: controls.toolbarGlyph))
                         .foregroundColor(colors.textSecondary)
                         .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
                 }
@@ -267,7 +268,7 @@ public struct RelationActionBarView: View {
                 if inProgress {
                     ProgressView().controlSize(.small).tint(fg)
                 } else {
-                    Image(systemName: Self.symbol(for: entry.action)).font(.system(size: 14))
+                    Image(systemName: Self.symbol(for: entry.action)).font(.system(size: controls.toolbarGlyph))
                 }
                 Text(text).font(.system(size: FlareSizes.fontSizeMd, weight: .medium)).lineLimit(1)
             }

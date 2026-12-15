@@ -391,6 +391,8 @@ public struct ConversationScopeButton: View {
     private let selection: FlareConversationScope
     private let onSelect: (FlareConversationScope) -> Void
     @Environment(\.flareAppStrings) private var app
+    @Environment(\.flareControlMetrics) private var controls
+    @Environment(\.flareHeaderIcons) private var inHeader
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
 
@@ -418,14 +420,17 @@ public struct ConversationScopeButton: View {
                               presentation: .options, onSelect: {
             if let scope = FlareConversationScope(rawValue: $0) { onSelect(scope) }
         }) {
-            if selection == .all {
+            if selection == .all && (inHeader || !controls.phone) {
                 FlareHeaderIconLabel("list-filter")
             } else {
                 HStack(spacing: FlareSizes.spacingXs) {
-                    Text(selection.label(app, active: true)).font(.system(size: FlareSizes.fontSizeMd)).lineLimit(1)
-                    FlareIconImage(name: "list-filter", size: FlareSizes.iconSizeMd)
+                    if selection != .all {
+                        Text(selection.label(app, active: true)).font(.system(size: FlareSizes.fontSizeMd)).lineLimit(1)
+                    }
+                    FlareIconImage(name: "list-filter", size: controls.glyph, weight: selection == .all ? .medium : .regular)
                 }
-                .foregroundColor(colors.primaryText)
+                .foregroundColor(selection == .all ? colors.textPrimary : colors.primaryText)
+                .frame(minHeight: inHeader && controls.phone ? FlareSizes.touchTarget : nil)
                 .flareTouchTarget()
             }
         }

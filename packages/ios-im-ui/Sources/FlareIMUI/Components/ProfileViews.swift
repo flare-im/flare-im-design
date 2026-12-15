@@ -24,6 +24,7 @@ public struct ProfilePanelView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
+    @Environment(\.flareControlMetrics) private var controls
 
     /// Panel entries built from host-overridable copy.
     public static func entries(for strings: FlareStrings) -> [FlareSettingsItem] {
@@ -95,9 +96,10 @@ public struct ProfilePanelView: View {
         return HStack(spacing: .zero) {
             identityRow(colors)
             if let onQr {
-                let target = FlareHeaderIconLabel.size(compact: layout == .page)
+                let metrics = FlareControlMetrics(phone: controls.phone && layout == .page, compact: layout == .page)
+                let target = metrics.headerKey
                 Button(action: onQr) {
-                    IconView("qr", size: FlareSizes.iconSizeMd, color: colors.textPrimary)
+                    IconView("qr", size: metrics.glyph, color: colors.textPrimary)
                         .frame(minWidth: target.width, minHeight: target.height)
                         .contentShape(Rectangle())
                 }

@@ -13,6 +13,8 @@ public struct VoiceRecordingBarView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
+    @Environment(\.flareControlMetrics) private var controls
+    private var glyph: CGFloat { controls.phone ? FlareSizes.iconSizeLg : FlareSizes.fontSize3xl }
     @State private var blink = false
 
     public init(durationLabel: String, amplitudes: [Double] = [], cancelling: Bool = false,
@@ -51,7 +53,7 @@ public struct VoiceRecordingBarView: View {
         Button { onCancel?() } label: {
             ZStack {
                 Circle().fill(cancelling ? colors.error : colors.bgSecondary)
-                Image(systemName: flareIconSymbol("delete")).font(.system(size: 18))
+                Image(systemName: flareIconSymbol("delete")).font(.system(size: glyph))
                     .foregroundColor(cancelling ? .white : colors.textSecondary)
             }
             .frame(width: 36, height: 36)
@@ -93,7 +95,7 @@ public struct VoiceRecordingBarView: View {
                     Circle().fill(
                         LinearGradient(colors: [colors.primary, colors.primary.opacity(0.82)],
                                        startPoint: .topLeading, endPoint: .bottomTrailing))
-                    FlareIconImage(name: "send", size: 18).foregroundColor(.white)
+                    FlareIconImage(name: "send", size: glyph).foregroundColor(.white)
                 }
                 .frame(width: 36, height: 36)
                 .flareTouchTarget()

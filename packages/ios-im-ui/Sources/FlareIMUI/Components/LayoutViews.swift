@@ -37,6 +37,7 @@ public struct ResponsiveLayoutView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
+    @Environment(\.flareControlMetrics) private var controls
 
     public init(activePane: FlarePane = .list, onPaneChange: ((FlarePane) -> Void)? = nil,
                 listWidth: CGFloat = FlareSizes.primaryPaneDefaultWidth,
@@ -92,10 +93,16 @@ public struct ResponsiveLayoutView: View {
             VStack(spacing: 0) {
                 if !hideMobileBar && onPaneChange != nil { HStack {
                     Button { onPaneChange?(activePane == .detail ? .chat : .list) } label: {
-                        // The 44pt target belongs to the label: a plain button is hit by its label only.
-                        Label(backLabel ?? strings.back, systemImage: flareIconSymbol("back"))
-                            .foregroundColor(FlareColors.of(scheme, brand: flareBrandTheme).primary)
-                            .flareTouchTarget(alignment: .leading)
+                        let side = controls.phone ? FlareSizes.touchTarget : FlareSizes.touchTargetMin
+                        Label {
+                            Text(backLabel ?? strings.back)
+                        } icon: {
+                            if controls.phone { FlareIconImage(name: "back", size: controls.glyph) }
+                            else { Image(systemName: flareIconSymbol("back")) }
+                        }
+                        .foregroundColor(FlareColors.of(scheme, brand: flareBrandTheme).primary)
+                        .frame(minWidth: side, minHeight: side, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     Spacer()

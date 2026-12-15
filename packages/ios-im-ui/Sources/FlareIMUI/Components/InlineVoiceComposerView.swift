@@ -153,6 +153,7 @@ struct InlineVoiceBar: View {
         IconButtonView(icon: icon, accessibilityLabel: label, disabled: blocked,
                        tint: accent ? colors.primaryText : colors.textSecondary,
                        customSize: FlareSizes.touchTargetMin, action: action)
+            .asComposerKey()
             .help(label)
     }
 
