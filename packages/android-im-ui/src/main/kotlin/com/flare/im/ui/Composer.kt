@@ -198,14 +198,20 @@ fun Composer(
     messageListState: FlareMessageListState? = null,
     /** Native mobile hosts keep the paged panels inline even on wide screens. */
     panelFormFactor: FlareComposerPanelFormFactor? = null,
+    controller: FlareComposerController? = null,
+    /** Invoked only on an explicit Paste, leaving text-only clipboards to EditText. */
+    onPasteImage: ((android.net.Uri) -> Unit)? = null,
+    onBurnAfterRead: (() -> Unit)? = null,
 ) {
     val strings = flareStrings()
     val compact = flareCompactOverlays()
     val inline = panelFormFactor?.let { it == FlareComposerPanelFormFactor.Mobile } ?: compact
     val panels = remember(conversationKey) { ComposerPanels() }
-    val draft = remember(conversationKey) { ComposerDraft() }
+    val draft = remember(conversationKey, controller) { ComposerDraft(controller) }
     val text = value ?: draft.local
+    androidx.compose.runtime.SideEffect { controller?.change(text) }
     fun update(next: String, user: Boolean = true, start: Int? = null, end: Int? = null, focus: Boolean = false) {
+        controller?.change(next)
         draft.replacement = start?.let { ComposerReplacement(next, it, end ?: it, focus) }
         if (value == null) draft.local = next
         onValueChange?.invoke(next)
@@ -273,6 +279,7 @@ fun Composer(
                 ComposerEditor(
                     draft, text, hint, disabled, expanded, if (editing) editPreview.orEmpty() else null,
                     replyKey = replyTo?.messageId.orEmpty().takeIf { !editing && replyTo != null },
+                    onPasteImage = onPasteImage.takeIf { !disabled && !editing && !sendBlocked && allows("image") },
                     onSubmit = ::send, onFocus = { panels.active = null },
                 ) {
                     val next = composerTextWithinLimit(it, maxLength)
@@ -312,7 +319,10 @@ fun Composer(
             sendSticker = composerStickerSender(disabled, sendBlocked, onSendSticker),
             disabledReason = disabledReason,
             text = text, maxLength = maxLength, candidates = mentionCandidates, everyone = mentionEveryone,
-            onMention = { next, caret -> update(next, start = caret, focus = true) },
+            onMention = { next, caret, everyone ->
+                update(next, start = caret, focus = true)
+                if (everyone) controller?.pickedEveryone("@${strings.everyone} ", caret)
+            },
         )
     }
 }
@@ -332,10 +342,10 @@ private fun Modifier.composerSurface(metrics: ComposerEditorMetrics): Modifier {
     }
 }
 
-private class ComposerDraft {
+private class ComposerDraft(val controller: FlareComposerController?) {
     val metrics = ComposerEditorMetrics()
     var local by mutableStateOf("")
-    var replacement by mutableStateOf<ComposerReplacement?>(null)
+    var replacement by mutableStateOf(controller?.selection?.let { ComposerReplacement(it.text, it.start, it.end) })
     var selection by mutableStateOf(0 to 0)
 }
 
@@ -348,6 +358,7 @@ private fun ComposerEditor(
     expanded: Boolean,
     editPreview: String?,
     replyKey: String?,
+    onPasteImage: ((android.net.Uri) -> Unit)?,
     onSubmit: () -> Unit,
     onFocus: () -> Unit,
     onEdit: (String) -> Unit,
@@ -360,7 +371,13 @@ private fun ComposerEditor(
         textColor = colors.textPrimary, hintColor = colors.textSecondary,
         fontWeight = FontWeight.Normal, fontStyle = FontStyle.Normal, textDecoration = TextDecoration.None,
         replacement = edit, onSubmit = onSubmit, editPreview = editPreview, replyKey = replyKey,
-        onSelectionChange = { a, b -> if (a >= 0 && b >= 0) draft.selection = minOf(a, b) to maxOf(a, b) },
+        onPasteImage = onPasteImage,
+        onSelectionChange = { a, b ->
+            if (a >= 0 && b >= 0) {
+                draft.selection = minOf(a, b) to maxOf(a, b)
+                draft.controller?.let { it.selection = it.selection.copy(start = a, end = b) }
+            }
+        },
         metrics = draft.metrics, modifier = Modifier.fillMaxWidth(),
     )
 }

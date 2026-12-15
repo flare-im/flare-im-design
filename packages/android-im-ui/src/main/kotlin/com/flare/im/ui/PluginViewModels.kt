@@ -51,6 +51,7 @@ data class PluginViewAction(
     val icon: String? = null,
     /** Why the action cannot run now (R2.5): its key is disabled and says this under it. */
     val disabledReason: String? = null,
+    val editText: PluginTextEdit? = null,
 )
 
 /** An action's target (flare-im-plugin-sdk-protocol UiActionTarget): `native` ([capability], [params], [into]), `operation` or `page`. */
@@ -500,6 +501,8 @@ data class PluginViewModel(
      * asks `update.plugin_upgrade_status` with it.
      */
     val minBuild: Long? = null,
+    /** Restrict the initial choice list to three rows in a message card. */
+    val summarizeChoices: Boolean = false,
 ) {
     /** This build cannot draw it: the kit shows [FlarePluginUpgradeNotice] instead. */
     val upgradeRequired: Boolean get() = !available && unavailableReason == PluginUnavailableReason.UpgradeRequired
@@ -1057,13 +1060,14 @@ internal object PluginViewFormat {
      * The countdown to [atMs]: mm:ss under an hour (each second), hours and minutes under a day, days and hours beyond
      * (each minute), and the deadline-passed text once it is reached.
      */
-    fun countdown(atMs: Long, nowMs: Long, strings: FlareStrings): PluginCountdown {
+    fun countdown(atMs: Long, nowMs: Long, strings: FlareStrings, untilStart: Boolean = false): PluginCountdown {
         val r = atMs - nowMs
         if (r <= 0) return PluginCountdown(strings.pluginViewDeadlinePassed, null)
+        val remaining = if (untilStart) strings.pluginViewStartsIn else strings.pluginViewRemaining
         fun unit(template: String, n: Long) = template.replace("{n}", n.toString())
         if (r < 3_600_000) {
             val s = (r / 1000).toInt()
-            return PluginCountdown(strings.pluginViewRemaining.replace("{time}", "${pad2(s / 60)}:${pad2(s % 60)}"), 1000)
+            return PluginCountdown(remaining.replace("{time}", "${pad2(s / 60)}:${pad2(s % 60)}"), 1000)
         }
         val time = if (r < 86_400_000) {
             val h = r / 3_600_000
@@ -1074,7 +1078,7 @@ internal object PluginViewFormat {
             val h = (r % 86_400_000) / 3_600_000
             unit(strings.myInviteUnitDays, d) + if (h > 0) " " + unit(strings.myInviteUnitHours, h) else ""
         }
-        return PluginCountdown(strings.pluginViewRemaining.replace("{time}", time), 60_000)
+        return PluginCountdown(remaining.replace("{time}", time), 60_000)
     }
 
     /**
@@ -1328,8 +1332,11 @@ internal data class PluginFormState(
     }
 
     /** Runs the check: the next state, and the values to submit (null, with every issue showing, when one fails). */
-    fun submit(inputs: List<PluginInput>): Pair<PluginFormState, Map<String, Any?>?> {
+    fun submit(inputs: List<PluginInput>, distinctOptions: Boolean = false): Pair<PluginFormState, Map<String, Any?>?> {
         val next = copy(attempted = true, clearedDependents = emptySet())
+        if (distinctOptions && inputs.any {
+                it.kind == PluginInputKind.Options && it.visibleIn(draft) && optionError(it) != null
+            }) return next to null
         if (PluginFormRules.check(inputs, draft).isNotEmpty()) return next to null
         return next to PluginFormRules.values(inputs, draft)
     }

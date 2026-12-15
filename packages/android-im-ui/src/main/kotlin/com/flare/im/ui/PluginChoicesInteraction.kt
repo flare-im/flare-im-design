@@ -1,5 +1,22 @@
 package com.flare.im.ui
 
+internal fun PluginChoicesBlock.preview(chosen: Set<Int>): List<PluginChoice> {
+    val visible = (chosen.take(3) + options.take(3).map { it.index }).distinct().take(3)
+    return options.filter { it.index in visible }
+}
+
+internal val PluginTimeBlock.rangeEnd: Long? get() = endMs?.takeIf { countdown && it > atMs }
+
+internal fun PluginTimeBlock.timer(now: Long, strings: FlareStrings): PluginCountdown? {
+    if (!countdown) return null
+    val end = rangeEnd ?: return PluginViewFormat.countdown(atMs, now, strings)
+    if (now >= end) return PluginCountdown(strings.pluginViewEnded, null)
+    if (now >= atMs) return PluginCountdown(strings.pluginViewStepCurrent, (end - now).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+    return PluginViewFormat.countdown(atMs, now, strings, untilStart = true)
+}
+
+internal fun PluginViewModel.replyDeadline() = blocks.filterIsInstance<PluginTimeBlock>().mapNotNull { it.rangeEnd }.minOrNull()
+
 /**
  * The choices blocks' local state: drafts by block position and the submit awaiting the host. A
  * submitted selection shows at once and pauses the block until a new view arrives (the truth) or the host reports a

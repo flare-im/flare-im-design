@@ -249,7 +249,9 @@ internal fun MessageBubbleRow(
     val receipt = flareMessageReceiptPresentation(conversationKind, self, status, message.readSummary)
     val label = flareMessageAccessibilityLabel(
         sender = message.senderName,
-        preview = flareMessagePreviewText(message.content, strings, locale.toLanguageTag()),
+        // Rich text exposes only visible runs through its own semantics. The plain preview can contain spoilers.
+        preview = if (message.content is FlareRichTextContent) strings.previewRichText
+            else flareMessagePreviewText(message.content, strings, locale.toLanguageTag()),
         time = time, self = self, status = status, strings = strings, locale = locale,
         conversationKind = conversationKind, readSummary = message.readSummary,
         resendDisabledReason = resendDisabledReason,
@@ -277,6 +279,8 @@ internal fun MessageBubbleRow(
             onMediaAction = onMediaAction, onMediaDownload = onMediaDownload, onMediaReveal = onMediaReveal,
             onOpenFile = onOpenFile, onOpenLink = onOpenLink, onLocateQuote = onLocateQuote, intents = intents,
             selectionMode = multiSelectMode,
+            canCopyCode = !multiSelectMode && message.content is FlareRichTextContent &&
+                messageMenu?.invoke(FlareMessageMenuScope(null), message).allowsCopy(),
             onToggleReaction = onReact?.takeUnless { multiSelectMode }?.let { cb -> { emoji -> cb(message, emoji) } },
             onReadReceiptOpen = openList,
         )
@@ -462,6 +466,7 @@ private fun MessageSurfaceBody(
     onLocateQuote: (() -> Unit)?,
     intents: MessageBodyIntents,
     selectionMode: Boolean,
+    canCopyCode: Boolean,
     onToggleReaction: ((String) -> Unit)?,
     onReadReceiptOpen: (() -> Unit)?,
 ) {
@@ -482,6 +487,7 @@ private fun MessageSurfaceBody(
             LocalFlareCardQuote provides (if (surface == FlareMessageSurface.Card) quoteView else null),
         ) {
             MessageContentView(
+                canCopyCode = canCopyCode,
                 content = message.content, isSelf = self, senderName = message.senderName, mediaState = mediaState,
                 // The core's id: the server's once it has one, else the client id the message was sent with.
                 messageId = message.serverId ?: message.id,

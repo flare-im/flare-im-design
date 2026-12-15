@@ -25,6 +25,36 @@ class ComposerEmojiPanelInteractionTest {
 
     private val strings = FlareStrings()
 
+    @Test fun aFailedStickerReplacementRemovesTheSendAction() {
+        val catalog = FlareEmojiStickerCatalog
+        val pack = "preview_test"
+        fun register(bytes: ByteArray) {
+            catalog.registerStickerPacks(listOf(FlareStickerPackRegistration(pack, "Preview", listOf(
+                FlareStickerAssetRegistration("party", "file:///missing", bytes),
+            ))))
+        }
+        val frame = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
+        val encoded = java.io.ByteArrayOutputStream()
+        frame.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, encoded)
+        frame.recycle()
+        register(encoded.toByteArray())
+        try {
+            var sent = 0
+            compose.setContent { MaterialTheme { FlareEmojiStickerPicker(onDismiss = {}, onSendSticker = { _, _ -> sent++ }) } }
+            compose.onNodeWithContentDescription(strings.sticker).performClick()
+            fun visible(label: String) = compose.onAllNodes(hasContentDescription(label)).fetchSemanticsNodes().isNotEmpty()
+            compose.waitUntil(5000) { visible("Preview") }
+            compose.onNodeWithContentDescription("Preview").performClick()
+            compose.waitUntil(5000) { visible("Preview party") }
+            compose.onNodeWithContentDescription("Preview party").assertHasClickAction().performClick()
+            compose.runOnIdle { register(byteArrayOf(9)) }
+            compose.waitUntil(5000) { !visible("Preview party") }
+            assertEquals(1, sent)
+        } finally {
+            catalog.unregisterStickerPack(pack)
+        }
+    }
+
     @Test fun theComposerOpensItsOwnPanel() {
         compose.setContent { MaterialTheme { Composer(onSend = {}) } }
 

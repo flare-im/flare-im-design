@@ -221,7 +221,7 @@ fun TextMessage(
     val linkColor = if (self) colors.messageOutgoingForeground else colors.primary
     val spans = remember(text, mentions) { drawableMentionSpans(text, mentions) }
     // Inline emoji: only text that holds a token at all waits for the catalog.
-    val mayHoldEmoji = remember(text) { flareMayHoldEmojiTokens(text) }
+    val mayHoldEmoji = !selectable && remember(text) { flareMayHoldEmojiTokens(text) }
     val catalogLoaded = if (mayHoldEmoji) rememberCatalogLoaded() else false
     val catalogRevision = if (mayHoldEmoji) FlareEmojiStickerCatalog.revision.collectAsState().value else 0
     if (catalogLoaded) {
@@ -327,6 +327,7 @@ internal fun ImageMessageBody(
     maxHeight: Int? = null,
     alt: String? = null,
     onTap: (() -> Unit)? = null,
+    animated: Boolean = false,
 ) {
     val colors = flareColors()
     // Flexible mode: given maxWidth/maxHeight, size within bounds preserving aspect
@@ -342,13 +343,16 @@ internal fun ImageMessageBody(
     val ground = sizeMod.clip(RoundedCornerShape(FlareSizes.radiusCard)).background(colors.bgTertiary)
     if (model != null && !failed) {
         key(attempt) {
-            AsyncImage(
-                model = model,
-                contentDescription = alt,
-                modifier = ground.onClickIf(onTap, strings.imagePreviewOpen),
-                contentScale = if (flexible) ContentScale.Fit else ContentScale.Crop,
-                onError = { failed = true },
-            )
+            Box {
+                AsyncImage(
+                    model = model,
+                    contentDescription = imageMotionLabel(alt, animated, strings),
+                    modifier = ground.onClickIf(onTap, strings.imagePreviewOpen),
+                    contentScale = if (flexible) ContentScale.Fit else ContentScale.Crop,
+                    onError = { failed = true },
+                )
+                if (animated) AnimatedImageBadge()
+            }
         }
     } else if (model != null) {
         Column(

@@ -448,7 +448,7 @@ internal fun AccountViewContent(
     if (information) BottomSheet(onClose = { information = false }, title = presentation["informationTitle"] as? String ?: strings.accountInformation) {
         Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(FlareSizes.spacingLg),
             verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
-            if (view.fields.isNotEmpty()) PluginDescriptionList(view.fields.map { if (hidden) it.copy(value = PLUGIN_HIDDEN_AMOUNT) else it })
+            if (view.fields.isNotEmpty()) PluginDescriptionList(view.fields.map { if (hidden) it.copy(value = PLUGIN_HIDDEN_AMOUNT, format = null) else it })
             if (otherBlocks.isNotEmpty()) actions(projection(blocks = otherBlocks), null, PluginViewActionLayout.Inline, false)
         }
     }
@@ -459,7 +459,7 @@ internal fun AccountViewContent(
                 IconButton("close", strings.close, disabled = busyActionId != null, onClick = { selectedId = null })
             }
             selected.block.columns.firstOrNull()?.label?.takeIf { it.isNotEmpty() }?.let { Text(it, color = colors.textSecondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-            Text(if (hidden && presentation["maskRowAmounts"] == true) "••••" else selected.amount, color = if (selected.amount.startsWith("+")) colors.successText else colors.textPrimary,
+            Text(if (hidden && (account.layout == AccountLayout.Wallet || presentation["maskRowAmounts"] == true)) PLUGIN_HIDDEN_AMOUNT else selected.amount, color = if (selected.amount.startsWith("+")) colors.successText else colors.textPrimary,
                 fontSize = FlareSizes.fontSize5xl, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(vertical = FlareSizes.spacingMd))
             selected.row.badge?.let { badge -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -467,8 +467,12 @@ internal fun AccountViewContent(
             } }
             selected.row.cells.forEachIndexed { index, cell -> if (index > 0) {
                 val column = selected.block.columns.getOrNull(index)
-                AccountDetailLine(column?.label.orEmpty(), if (column?.format == PluginRowsFormat.Time && cell.timeMs != null)
-                    PluginViewFormat.dateTime(cell.timeMs, FlareServerClock.nowMs(), strings, null) else cell.text)
+                AccountDetailLine(column?.label.orEmpty(), when {
+                    column?.format == PluginRowsFormat.Time && cell.timeMs != null ->
+                        PluginViewFormat.dateTime(cell.timeMs, FlareServerClock.nowMs(), strings, null)
+                    hidden && account.layout == AccountLayout.Wallet && index >= 2 && cell.tone == null -> PLUGIN_HIDDEN_AMOUNT
+                    else -> cell.text
+                })
             } }
             AccountDetailLine(presentation["rowKeyLabel"] as? String ?: strings.accountEntryId, selected.row.key)
             actions(projection(actions = selected.block.actions.filter { a -> selected.row.actions.any { it.id == a.id } }), selected, PluginViewActionLayout.Inline, true)

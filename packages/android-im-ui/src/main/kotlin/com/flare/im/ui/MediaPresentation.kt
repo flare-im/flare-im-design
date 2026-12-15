@@ -299,6 +299,7 @@ internal fun FlareMediaOverlay(
             is FlareMediaPresentation.Image -> {
                 val state = stateOf(presentation.messageId)
                 ImagePreview(
+                    onCancelSave = state?.onCancel,
                     show = true, imageSrc = presentation.src, onClose = host::dismiss, onDownload = presentation.onDownload,
                     downloading = state?.isDownloading == true, progressPct = state?.progressPct ?: 0,
                     saved = state?.isSaved == true, onReveal = presentation.onReveal,
@@ -310,6 +311,7 @@ internal fun FlareMediaOverlay(
             is FlareMediaPresentation.Video -> {
                 val state = stateOf(presentation.messageId)
                 VideoPlayer(
+                    onCancelSave = state?.onCancel,
                     show = true, videoSrc = presentation.src, onClose = host::dismiss, onDownload = presentation.onDownload,
                     downloadFeedback = if (mediaDownloadNotice(state, flareStrings()) == null) null else {
                         { MediaDownloadFeedback(state, presentation.onDownload) }

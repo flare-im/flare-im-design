@@ -10,23 +10,27 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
  * What the host does for a message list's pictures, videos and files. The kit never touches the SDK: these are the
- * three calls it needs, each keyed by the save key of the media ([flareMediaSaveKey], or the host's own `keyOf`).
+ * operations are keyed by the save key of the media ([flareMediaSaveKey], or the host's own `keyOf`).
  */
 interface FlareMessageMediaSaveHost {
     /**
-     * Save [content] of [message]; report how far it is (0–100) through [progress] when the host knows. Return false
+     * Save [content] of [message] and return the saved name. Report progress when known. Return null
      * when the platform took the file without a receipt on this device: its key stays a download. Throw on failure.
      */
-    suspend fun save(message: FlareMessageData, content: FlareMessageContent, progress: (Int) -> Unit): Boolean
+    suspend fun save(message: FlareMessageData, content: FlareMessageContent, progress: (Int) -> Unit): String?
 
-    /** Whether [key] is saved on this device and still there. Asked once per key when its message shows up. */
-    suspend fun isSaved(key: String): Boolean
+    /** Name of the verified local file, or null if no longer saved. */
+    suspend fun savedName(key: String, message: FlareMessageData, content: FlareMessageContent): String?
+
+    /** Recheck [active] after looking up a transfer and before sending the cancellation. */
+    suspend fun cancel(message: FlareMessageData, content: FlareMessageContent, active: () -> Boolean): Boolean
 
     /** Show the saved file of [key] in its folder. False when the file is gone: its key becomes a download again. */
     suspend fun reveal(key: String, message: FlareMessageData, content: FlareMessageContent): Boolean
@@ -69,16 +73,16 @@ class FlareMessageMediaSaves(
     private var unresolved by mutableStateOf(emptySet<String>())
 
     /** The list's keys are per row / tile. The host's keys identify actual saved copies across rows. */
-    private inline fun eachKey(messages: List<FlareMessageData>, visit: (String, String?) -> Unit) {
+    private inline fun eachKey(messages: List<FlareMessageData>, visit: (String, String?, FlareMessageData, FlareMessageContent) -> Unit) {
         for (message in messages) {
             if (!message.canShowMedia) continue
             val content = message.content
             if (content is FlareImageGroupContent) {
                 content.images.forEachIndexed { index, image ->
-                    visit(albumDownloadStateKey(message.id, index), keyOf(message, image))
+                    visit(albumDownloadStateKey(message.id, index), keyOf(message, image), message, image)
                 }
             } else if (flareMediaDownloadStateKey(message, content) != null) {
-                visit(message.id, keyOf(message, content))
+                visit(message.id, keyOf(message, content), message, content)
             }
         }
     }
@@ -87,7 +91,7 @@ class FlareMessageMediaSaves(
         val states = byKey
         if (states.isEmpty() && unresolved.isEmpty()) return emptyMap()
         return buildMap {
-            eachKey(messages) { row, key ->
+            eachKey(messages) { row, key, _, _ ->
                 if (key != null) states[key]?.let { put(row, it) }
                 else if (row in unresolved) put(row, FlareMediaDownloadState(FlareMediaDownloadStatus.Failed))
             }
@@ -100,23 +104,25 @@ class FlareMessageMediaSaves(
 
     /** Asks the host once per new key in [messages] whether it is saved, one at a time: a long history fans out nothing. */
     fun track(messages: List<FlareMessageData>) {
-        val pending = mutableListOf<String>()
-        eachKey(messages) { _, key -> if (key != null && asked.add(key)) pending.add(key) }
+        val pending = mutableListOf<Triple<String, FlareMessageData, FlareMessageContent>>()
+        eachKey(messages) { _, key, message, content ->
+            if (key != null && asked.add(key)) pending.add(Triple(key, message, content))
+        }
         if (pending.isEmpty()) return
         val previous = queue
         queue = scope.launch {
             previous?.join()
-            for (key in pending) {
+            for ((key, message, content) in pending) {
                 if (byKey[key] != null) continue
                 val saved = try {
-                    host.isSaved(key)
+                    host.savedName(key, message, content)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
                     asked.remove(key)
-                    false
+                    null
                 }
-                if (saved && byKey[key] == null) set(key, FlareMediaDownloadState(FlareMediaDownloadStatus.Done))
+                if (saved != null && byKey[key] == null) set(key, FlareMediaDownloadState(FlareMediaDownloadStatus.Done, fileName = saved))
             }
         }
     }
@@ -131,22 +137,47 @@ class FlareMessageMediaSaves(
         }
         if (row in unresolved) unresolved = unresolved - row
         if (byKey[key]?.isDownloading == true || byKey[key]?.isSaved == true) return
-        set(key, FlareMediaDownloadState(FlareMediaDownloadStatus.Downloading))
+        var finished = false
+        var cancelling: CompletableDeferred<Boolean>? = null
+        fun cancel() {
+            if (finished || cancelling != null) return
+            val answer = CompletableDeferred<Boolean>()
+            cancelling = answer
+            set(key, byKey.getValue(key).copy(onCancel = null))
+            scope.launch {
+                val confirmed = try {
+                    host.cancel(message, content) { !finished }
+                } catch (cancelled: CancellationException) {
+                    answer.cancel(cancelled)
+                    throw cancelled
+                } catch (_: Exception) { false }
+                answer.complete(confirmed)
+                if (!confirmed && !finished) {
+                    cancelling = null
+                    set(key, byKey.getValue(key).copy(onCancel = ::cancel))
+                }
+            }
+        }
+        set(key, FlareMediaDownloadState(FlareMediaDownloadStatus.Downloading, onCancel = ::cancel))
         scope.launch {
             val next = try {
                 val kept = host.save(message, content) { pct ->
-                    if (byKey[key]?.isDownloading == true) {
-                        set(key, FlareMediaDownloadState(FlareMediaDownloadStatus.Downloading, pct.coerceIn(0, 100)))
+                    if (!finished && byKey[key]?.isDownloading == true) {
+                        set(key, byKey.getValue(key).copy(progressPct = pct.coerceIn(0, 100)))
                     }
                 }
-                if (kept) FlareMediaDownloadState(FlareMediaDownloadStatus.Done) else null
+                finished = true
+                if (kept == null) {
+                    cancelling?.await()
+                    null
+                } else FlareMediaDownloadState(FlareMediaDownloadStatus.Done, fileName = kept)
             } catch (cancelled: CancellationException) {
                 set(key, null)
                 throw cancelled
             } catch (_: Exception) {
-                // The row and the active viewer both render the failure inline.
-                FlareMediaDownloadState(FlareMediaDownloadStatus.Failed)
-            }
+                finished = true
+                if (cancelling?.await() == true) null else FlareMediaDownloadState(FlareMediaDownloadStatus.Failed)
+            } finally { finished = true }
             set(key, next)
         }
     }
@@ -190,7 +221,10 @@ fun rememberFlareMessageMediaSaves(
         FlareMessageMediaSaves(scope, object : FlareMessageMediaSaveHost {
             override suspend fun save(message: FlareMessageData, content: FlareMessageContent, progress: (Int) -> Unit) =
                 latest.save(message, content, progress)
-            override suspend fun isSaved(key: String) = latest.isSaved(key)
+            override suspend fun savedName(key: String, message: FlareMessageData, content: FlareMessageContent) =
+                latest.savedName(key, message, content)
+            override suspend fun cancel(message: FlareMessageData, content: FlareMessageContent, active: () -> Boolean) =
+                latest.cancel(message, content, active)
             override suspend fun reveal(key: String, message: FlareMessageData, content: FlareMessageContent) =
                 latest.reveal(key, message, content)
         }, keyOf)

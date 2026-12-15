@@ -63,7 +63,7 @@ fun NewFriendRequests(
     LazyColumn(Modifier.fillMaxWidth()) {
         items(items, key = { it.id }) { req ->
             val answering = pending[req.id]
-            val outcome = requestOutcome(req.state, app, strings)
+            val outcome = requestOutcome(req.state, app, strings, req.direction)
             RequestRow(req, onView) {
                 when {
                     outcome != null -> Text(outcome, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm)
@@ -134,8 +134,13 @@ private fun IncomingActions(
 }
 
 /** Only a pending row can be answered or withdrawn. Unknown states have no action. */
-internal fun requestOutcome(state: FriendRequestState, app: FlareAppStrings, strings: FlareStrings): String? =
-    when (state) {
+internal fun requestOutcome(
+    state: FriendRequestState, app: FlareAppStrings, strings: FlareStrings,
+    direction: FriendRequestDirection = FriendRequestDirection.Incoming,
+): String? =
+    if (direction == FriendRequestDirection.Outgoing && state != FriendRequestState.Pending) {
+        strings.newFriendRequestsProcessed
+    } else when (state) {
         FriendRequestState.Sending -> strings.messageSending
         FriendRequestState.Pending -> null
         FriendRequestState.Accepted -> app.contactsAccepted

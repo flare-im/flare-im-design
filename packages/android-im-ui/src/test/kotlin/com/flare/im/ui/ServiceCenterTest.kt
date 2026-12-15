@@ -8,6 +8,30 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ServiceCenterTest {
+    @Test fun batchesCrossGroupsInOrderAndSearchIncludesUnloadedRows() {
+        val catalog = List(42) { SettingsItem("$it", "Service $it") }
+        val services = FlareMeServices(emptyList(), catalog, catalog.associate {
+            it.key to if (it.key.toInt() % 2 == 0) FlareServiceGroup.Assets else FlareServiceGroup.Activity
+        })
+        val sections = ServiceSections(services, "", null)
+        assertEquals((0..38 step 2).map { "$it" }, sections.shown(20).map { it.key })
+        assertEquals("1", sections.shown(40)[21].key)
+        assertEquals(42, sections.shown(60).size)
+        assertEquals("41", ServiceSections(services, "41", FlareServiceGroup.Assets).shown(20).single().key)
+    }
+
+    @Test fun balancesStartMaskedAndOnlyAnAllowedActionRevealsThem() = kotlinx.coroutines.runBlocking {
+        val mask = AccountMask()
+        val page = PluginViewModel(true, "Account")
+        assertTrue(mask.hidden)
+        mask.reveal(page) { null }
+        assertTrue(mask.hidden)
+        mask.reveal(page) { it }
+        assertFalse(mask.hidden)
+        mask.hide()
+        assertTrue(mask.hidden)
+    }
+
     private val menu = FlareMeMenu(
         listOf("Wallet", "Team space", "Work wallet", "Reports", "New").map {
             FlareMeMenuItem("plugin", it, title = it)

@@ -25,13 +25,17 @@ class MessageMediaSavesTest {
         var saves = 0
         var progress: ((Int) -> Unit)? = null
 
-        override suspend fun save(message: FlareMessageData, content: FlareMessageContent, progress: (Int) -> Unit): Boolean {
+        override suspend fun save(message: FlareMessageData, content: FlareMessageContent, progress: (Int) -> Unit): String? {
             saves += 1
             this.progress = progress
             if (fail) error("offline")
-            return answer?.await() ?: true
+            return if (answer?.await() != false) "saved" else null
         }
-        override suspend fun isSaved(key: String): Boolean { asked += key; return key in saved }
+        override suspend fun savedName(key: String, message: FlareMessageData, content: FlareMessageContent): String? {
+            asked += key
+            return "saved".takeIf { key in saved }
+        }
+        override suspend fun cancel(message: FlareMessageData, content: FlareMessageContent, active: () -> Boolean) = false
         override suspend fun reveal(key: String, message: FlareMessageData, content: FlareMessageContent) = there
     }
 

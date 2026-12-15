@@ -47,7 +47,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -160,7 +162,9 @@ private fun FlareStaticCatalogImage(
 ) {
     val context = LocalContext.current.applicationContext
     val revision by FlareEmojiStickerCatalog.revision.collectAsState()
-    val bitmap by produceState<Bitmap?>(null, assetPath, previewBytes?.contentHashCode(), remoteUrl, revision) {
+    // Discard the old clickable frame immediately when a recycled cell gets a new source.
+    val bitmap by key(assetPath, previewBytes?.contentHashCode(), remoteUrl, revision) {
+        produceState<Bitmap?>(null) {
         value = withContext(Dispatchers.IO) {
             previewBytes
                 ?.takeIf { it.isNotEmpty() && it.size <= staticImageByteBudget }
@@ -172,6 +176,7 @@ private fun FlareStaticCatalogImage(
                     ?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
                     ?.let(::readBounded)
                     ?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+        }
         }
     }
     val frame = bitmap
@@ -310,7 +315,11 @@ fun FlareStickerPackMessage(
                 .border(1.dp, colors.borderPrimary, RoundedCornerShape(FlareSizes.radiusLg)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.SentimentSatisfiedAlt, contentDescription = null, tint = colors.textSecondary)
+            if (source == null) {
+                val failure = flareStrings().stickerLoadFailed
+                Text(failure, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm,
+                    modifier = Modifier.clearAndSetSemantics { role = Role.Image; contentDescription = failure })
+            } else Icon(Icons.Outlined.SentimentSatisfiedAlt, contentDescription = null, tint = colors.textSecondary)
         }
     }
     if (source == null) {

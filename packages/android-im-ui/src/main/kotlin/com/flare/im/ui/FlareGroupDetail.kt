@@ -12,17 +12,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 private val groupDetailDefaults = FlareStrings()
@@ -44,7 +42,6 @@ data class FlareGroupDetailLabels(
     val myRemarkName: String = groupDetailDefaults.groupDetailMyRemarkName,
     val remarkPlaceholder: String = groupDetailDefaults.groupDetailRemarkPlaceholder,
     val myNickname: String = groupDetailDefaults.groupDetailMyNickname,
-    val muteNotif: String = groupDetailDefaults.groupDetailMuteNotif,
     val pinGroup: String = groupDetailDefaults.groupDetailPinGroup,
     // 群管理
     val discoverable: String = groupDetailDefaults.groupDetailDiscoverable,
@@ -114,7 +111,6 @@ fun flareGroupDetailLabels(strings: FlareStrings): FlareGroupDetailLabels = Flar
     myRemarkName = strings.groupDetailMyRemarkName,
     remarkPlaceholder = strings.groupDetailRemarkPlaceholder,
     myNickname = strings.groupDetailMyNickname,
-    muteNotif = strings.groupDetailMuteNotif,
     pinGroup = strings.groupDetailPinGroup,
     discoverable = strings.groupDetailDiscoverable,
     joinMode = strings.groupDetailJoinMode,
@@ -227,7 +223,7 @@ fun FlareGroupDetail(
     onToggleMuteAll: (Boolean) -> Unit = {},
     /** key ∈ {"onlyAdminCanAtAll", "onlyAdminCanPin", "shareCardPermission", "forbidGroupFriendRequests"}. */
     onSetFlag: (String, Boolean) -> Unit = { _, _ -> },
-    onToggleMyMuted: (Boolean) -> Unit = {},
+    onSetNotifyMode: (FlareGroupNotifyMode) -> Unit = {},
     onToggleMyPinned: (Boolean) -> Unit = {},
     onLoadJoinRequests: () -> Unit = {},
     onRespondRequest: (String, Boolean) -> Unit = { _, _ -> },
@@ -242,11 +238,8 @@ fun FlareGroupDetail(
     onRequestFriend: ((String) -> Unit)? = null,
     onLoadContacts: () -> Unit = {},
     onInviteMembers: (List<String>) -> Unit = {},
-    /**
-     * Optional host-backed member search. When set, the members sheet delegates non-empty queries
-     * to the host (for `im.group.search_members`) instead of filtering the loaded preview/list.
-     */
-    onSearchMembers: (suspend (String) -> List<Contact>)? = null,
+    /** Loads the next roster or search page using the host's opaque cursor. */
+    onLoadMembers: (suspend (String, String) -> FlareGroupMemberPage)? = null,
     onLeave: () -> Unit = {},
     /** 宿主自己的操作，画在「退出群聊」上方（FR-046）。 */
     extraActions: List<FlareDetailExtraAction> = emptyList(),
@@ -273,13 +266,15 @@ fun FlareGroupDetail(
         }
     }
     // Governance sheets / dialogs
+    var notifyOpen by remember(model?.groupId) { mutableStateOf(false) }
     var joinModeOpen by remember { mutableStateOf(false) }
     var joinRequestsOpen by remember { mutableStateOf(false) }
     var inviteLinkOpen by remember { mutableStateOf(false) }
     var inviteMembersOpen by remember { mutableStateOf(false) }
     // Per-member management: selected member id
     var memberSheet by remember { mutableStateOf<String?>(null) }
-    var membersOpen by remember { mutableStateOf(false) }
+    // A loading model has no authority to open the restored roster.
+    var rosterGroupId by rememberSaveable { mutableStateOf<String?>(null) }
     var transferTarget by remember { mutableStateOf<String?>(null) }
     // The member sheet draws what the host allows for that member and the host can act on; nothing opens no sheet.
     fun sheetEntries(m: FlareGroupDetailModel, id: String): List<FlareMemberRoleActionEntry> =
@@ -318,7 +313,7 @@ fun FlareGroupDetail(
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(detailScroll)) {
             GroupDetailMembers(
                 m, labels, showAdd = can(FlareGroupManagementEntry.InviteMembers),
-                onOpen = { membersOpen = true },
+                onOpen = { rosterGroupId = model.groupId },
                 onSelect = { id -> if (hasMemberActions(m, id)) memberSheet = id },
                 onInvite = { onLoadContacts(); inviteMembersOpen = true },
             )
@@ -343,11 +338,12 @@ fun FlareGroupDetail(
             }
 
             FlareGroupedCard {
-                groupPersonalRows(m, labels, can(FlareGroupManagementEntry.EditName)).forEach { row ->
+                groupPersonalRows(m, labels, can(FlareGroupManagementEntry.EditName), LocalFlareAppStrings.current).forEach { row ->
                     ChatDetailRow(
                         item = row,
                         onSelect = {
                             when (it.key) {
+                                "notifyMode" -> notifyOpen = true
                                 "myRemarkName" -> edit(FlareGroupDetailEditKind.Remark)
                                 "myNickname" -> edit(FlareGroupDetailEditKind.Nickname)
                                 "name" -> edit(FlareGroupDetailEditKind.Name)
@@ -355,7 +351,6 @@ fun FlareGroupDetail(
                         },
                         onToggle = { item, value ->
                             when (item.key) {
-                                "myMuted" -> onToggleMyMuted(value)
                                 "myPinned" -> onToggleMyPinned(value)
                             }
                         },
@@ -401,54 +396,24 @@ fun FlareGroupDetail(
         )
     }
 
-    // ── All members ─────────────────────────────────────────────────────────────
-    if (membersOpen && model != null) {
-        val m = model
-        val strings = flareStrings()
-        var query by remember { mutableStateOf("") }
-        var remoteMembers by remember(m.groupId, m.members, query) { mutableStateOf<List<Contact>?>(null) }
-        var searchingMembers by remember(m.groupId, m.members, query) { mutableStateOf(false) }
-        var memberSearchError by remember(m.groupId, m.members, query) { mutableStateOf<String?>(null) }
-        val latestSearch by rememberUpdatedState(onSearchMembers)
-        LaunchedEffect(m.groupId, m.members, query, onSearchMembers != null) {
-            val search = latestSearch
-            val trimmed = query.trim()
-            if (search == null || trimmed.isEmpty()) return@LaunchedEffect
-            delay(250)
-            searchingMembers = true
-            val result = runCatching { search(trimmed) }
-            ensureActive()
-            result
-                .onSuccess { remoteMembers = it }
-                .onFailure { remoteMembers = emptyList(); memberSearchError = it.message ?: strings.groupDetailNoMatchingMembers }
-            searchingMembers = false
+    if (notifyOpen && model?.notifyMode != null) {
+        val app = LocalFlareAppStrings.current
+        BottomSheet(title = app.groupDetailNotifyMode, onClose = { notifyOpen = false }) {
+            RadioGroup(
+                options = FlareGroupNotifyMode.entries.map { FlareSelectOption(it.name, it.label(app), model.savingPreference) },
+                value = model.notifyMode.name, optionLayout = FlareRadioOptionLayout.List,
+                onSelect = {
+                    notifyOpen = false
+                    if (it != model.notifyMode.name && !model.savingPreference) onSetNotifyMode(FlareGroupNotifyMode.valueOf(it))
+                },
+            )
         }
-        val matching = remember(m.members, query, remoteMembers, onSearchMembers) {
-            visibleGroupMembers(m.members, query, remoteMembers, onSearchMembers != null)
-        }
-        BottomSheet(onClose = { membersOpen = false }, title = strings.groupDetailMembersTitle(m.memberCount), fill = true) {
-            Box(Modifier.padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm)) {
-                SearchBar(value = query, onValueChange = { query = it }, placeholder = strings.groupDetailSearchMembers, loading = searchingMembers)
-            }
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                when {
-                    memberSearchError != null -> Text(
-                        memberSearchError.orEmpty(), color = colors.textSecondary, fontSize = FlareSizes.fontSizeLg,
-                    )
-                    searchingMembers && matching.isEmpty() -> BusySpinner(FlareSizes.iconSizeXl, colors.primaryText, strings.loading)
-                    matching.isEmpty() -> Text(
-                        strings.groupDetailNoMatchingMembers, color = colors.textSecondary, fontSize = FlareSizes.fontSizeLg,
-                    )
-                    else -> ContactList(
-                        items = matching,
-                        indexed = false,
-                        onSelect = { member ->
-                            if (hasMemberActions(m, member.id)) { membersOpen = false; memberSheet = member.id }
-                        },
-                    )
-                }
-            }
-        }
+    }
+
+    if (model != null && rosterGroupId == model.groupId) {
+        GroupMembersSheet(model, onClose = { rosterGroupId = null }, load = onLoadMembers, onSelect = { member ->
+            if (hasMemberActions(model, member.id)) { rosterGroupId = null; memberSheet = member.id }
+        })
     }
 
     // ── Per-member management ───────────────────────────────────────────────────

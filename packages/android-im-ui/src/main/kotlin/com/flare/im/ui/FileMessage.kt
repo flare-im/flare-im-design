@@ -69,6 +69,9 @@ fun FileMessage(
                 // Opening the file and saving it are separate actions with disjoint hit areas.
                 FileDetails(name, size, ext, icon, onOpen, Modifier.weight(1f))
                 if (downloading) {
+                    downloadState?.onCancel?.let { cancel ->
+                        IconButton("close", strings.mediaCancelSave, onClick = cancel)
+                    }
                     Box(Modifier.size(FlareSizes.touchTargetMin)) {
                         DownloadProgressRing(downloadState?.progressPct ?: 0, tint = colors.primaryText, ringSize = FlareSizes.iconSizeMd, showPercent = false)
                     }

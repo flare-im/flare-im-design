@@ -191,6 +191,7 @@ fun MessageContentView(
     selectionMode: Boolean = false,
     /** The sender's id, for a custom renderer ([FlareContentContext.senderId]); a message row fills it. */
     senderId: String? = null,
+    canCopyCode: Boolean = false,
 ) {
     val surface = LocalFlareMessageSurface.current
     val cardQuote = LocalFlareCardQuote.current
@@ -273,7 +274,7 @@ fun MessageContentView(
                 is FlareTextContent -> if (surface == FlareMessageSurface.BareMedia) FlareEmojiPackMessage(content.text.trim(), isSelf = isSelf)
                 else TextMessage(content.text, self = outgoing, onLinkTap = linkTap, mentions = content.mentions)
                 is FlareRichTextContent -> RichTextMessage(content.docJson, plainText = content.plainText, title = content.title,
-                    self = outgoing, onLinkTap = linkTap)
+                    self = outgoing, onLinkTap = linkTap, canCopyCode = canCopyCode && !selectionMode)
                 is FlareEmojiContent -> EmojiMessage(content.emoji, onTap = action)
                 is FlareStickerContent -> StickerMessage(url = content.url, packageId = content.packageId,
                     stickerId = content.stickerId, width = content.width, height = content.height, onTap = action)
@@ -318,7 +319,7 @@ fun MessageContentView(
                 is FlareLinkCardContent -> FlareMessageCardShell(card, cardQuote, padded = false) { fill ->
                     val domain = if (tap is FlareContentTap.WarnLink) LocalFlareAppStrings.current.chatLinkSourceWarning
                         else flareLinkCardDomain(content.url)
-                    LinkCardMessage(title = content.title, domain = domain,
+                    LinkCardMessage(title = content.title.ifBlank { safeExternalUrl(content.url).orEmpty() }, domain = domain,
                         description = content.description, thumb = content.imageUrl, onOpen = action, modifier = fill)
                 }
                 is FlarePollContent -> FlareMessageCardShell(card, cardQuote, padded = false) { fill ->
@@ -382,6 +383,7 @@ private fun SingleMediaMessage(content: FlareMessageContent, action: (() -> Unit
     when (content) {
         is FlareImageContent -> ImageMessageBody(
             model = image,
+            animated = content.animated,
             maxWidth = timelineImageWidth(LocalFlareTimelinePaneWidth.current).value.toInt(),
             maxHeight = 290, alt = content.alt, onTap = action,
         )
@@ -409,7 +411,7 @@ private fun SingleMediaMessage(content: FlareMessageContent, action: (() -> Unit
  * (a standalone body, a bubble) the body draws as it is. [fillWidth] controls whether the shell fills its width cap or follows the content.
  */
 @Composable
-internal fun FlareMessageCardShell(
+fun FlareMessageCardShell(
     card: Boolean,
     quote: (@Composable () -> Unit)?,
     padded: Boolean = true,

@@ -119,15 +119,19 @@ class ProfileAndMomentsInteractionTest {
 
     @Test fun theWideQrButtonUsesThePageKeyBounds() {
         var taps = 0
+        val scroll = androidx.compose.foundation.ScrollState(200)
         compose.setContent { MaterialTheme {
             ProfilePanel(
                 user = UserProfile(id = "u_lin", name = "林夏", flareId = "lin"),
-                entries = emptyList(), sidebar = true, onQr = { taps++ },
+                entries = emptyList(), sidebar = true, sidebarScrollState = scroll, onQr = { taps++ },
             )
         } }
         compose.onNodeWithContentDescription(strings.myQrCode)
             .assertWidthIsEqualTo(38.dp).assertHeightIsEqualTo(36.dp).performClick()
-        compose.runOnIdle { assertEquals(1, taps) }
+        compose.runOnIdle {
+            assertEquals(1, taps)
+            assertEquals(0, scroll.value)
+        }
     }
 
     // MARK: ProfileCard

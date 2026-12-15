@@ -19,6 +19,14 @@ class FlareTimeFormatTest {
 
     private val now = at(2026, 9, 14, 18, 30)
 
+    @Test fun fullHistoryTimeOmitsInvalidInstantsAndKeepsYearAndClock() {
+        assertEquals(null, FlareTimeFormat.fullDateTime(0, Locale.US))
+        assertEquals(null, FlareTimeFormat.fullDateTime(Long.MAX_VALUE, Locale.US))
+        val label = FlareTimeFormat.fullDateTime(now, Locale.US)!!
+        assertTrue(label.contains("2026"))
+        assertTrue(label.endsWith(FlareTimeFormat.messageTime(now, Locale.US)))
+    }
+
     @Test fun messageTimeFollowsTheLocaleClock() {
         assertEquals("9:05 AM", spaced(FlareTimeFormat.messageTime(at(2026, 9, 14, 9, 5), Locale.US)))
         assertEquals("9:30 PM", spaced(FlareTimeFormat.messageTime(at(2026, 9, 14, 21, 30), Locale.US)))

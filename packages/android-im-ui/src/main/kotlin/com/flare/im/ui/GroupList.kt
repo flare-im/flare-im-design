@@ -37,28 +37,31 @@ fun GroupList(
     empty: (@Composable () -> Unit)? = null,
     /** The group shown beside the list, drawn selected (Vue `active-id`). */
     activeId: String? = null,
+    /** Actions scroll with the directory even when no rows are available. */
+    header: (@Composable () -> Unit)? = null,
+    trailing: (@Composable (GroupSummary) -> Unit)? = null,
 ) {
     val strings = flareStrings()
     val emptyText = emptyText ?: strings.noGroups
-    if (items.isEmpty()) {
-        LazyColumn(Modifier.fillMaxSize()) {
-            item {
-                androidx.compose.foundation.layout.Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
-                    if (empty != null) empty() else EmptyState(title = emptyText)
-                }
+    LazyColumn(if (items.isEmpty()) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
+        if (header != null) item { header() }
+        if (items.isEmpty()) item {
+            val bounds = if (header == null) Modifier.fillParentMaxSize() else Modifier.fillMaxWidth()
+            androidx.compose.foundation.layout.Box(bounds, contentAlignment = Alignment.Center) {
+                if (empty != null) empty() else EmptyState(title = emptyText)
             }
         }
-        return
-    }
-    LazyColumn(Modifier.fillMaxWidth()) {
         items(items, key = { it.id }) { g ->
-            GroupItem(g, onSelect, active = g.id == activeId)
+            GroupItem(g, onSelect, active = g.id == activeId, trailing = trailing)
         }
     }
 }
 
 @Composable
-internal fun GroupItem(group: GroupSummary, onSelect: ((GroupSummary) -> Unit)?, active: Boolean = false) {
+internal fun GroupItem(
+    group: GroupSummary, onSelect: ((GroupSummary) -> Unit)?, active: Boolean = false,
+    trailing: (@Composable (GroupSummary) -> Unit)? = null,
+) {
     val colors = flareColors()
     val current = if (active) Modifier.background(colors.bgSelected).drawBehind {
         val line = 3.dp.toPx()
@@ -81,5 +84,7 @@ internal fun GroupItem(group: GroupSummary, onSelect: ((GroupSummary) -> Unit)?,
             )
             Text(flareStrings().memberCount(group.memberCount), color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm)
         }
+
+        trailing?.invoke(group)
     }
 }

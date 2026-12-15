@@ -47,12 +47,14 @@ class FlareShellTest {
         assertEquals(FlareApplicationNavigationPresentation.Bottom, imShellNavigation(FlareApplicationResponsiveMode.Mobile))
     }
 
-    @Test fun thePhoneNavigationStepsAsideForAPageBeyondTheRootAndARailNever() {
+    @Test fun navigationStepsAsideOnlyWhenDrillingIntoASinglePane() {
         assertEquals(true, flareShellNavigationVisible(FlareApplicationResponsiveMode.Mobile, 0))
         assertEquals(false, flareShellNavigationVisible(FlareApplicationResponsiveMode.Mobile, 1))
         assertEquals(false, flareShellNavigationVisible(FlareApplicationResponsiveMode.Mobile, 2))
         for (mode in listOf(FlareApplicationResponsiveMode.Tablet, FlareApplicationResponsiveMode.Desktop, FlareApplicationResponsiveMode.WideDesktop)) {
             assertEquals(true, flareShellNavigationVisible(mode, 1), mode.name)
+            assertEquals(false, flareShellNavigationVisible(mode, 1, singlePane = true), mode.name)
+            assertEquals(true, flareShellNavigationVisible(mode, 0, singlePane = true), mode.name)
         }
     }
 

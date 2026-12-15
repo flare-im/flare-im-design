@@ -92,7 +92,7 @@ fun ImageGroupMessage(
                                 .background(colors.bgTertiary)
                                 .then(if (onOpen != null) Modifier.clickable { onOpen(index) } else Modifier)
                                 .clearAndSetSemantics {
-                                    contentDescription = label
+                                    contentDescription = imageMotionLabel(label, image.animated, strings).orEmpty()
                                     if (hold != null) onLongClick(strings.actionMenuLabel) { hold(index); true }
                                     if (onOpen != null) {
                                         role = Role.Button
@@ -109,6 +109,7 @@ fun ImageGroupMessage(
                                     Text("+${layout.more}", color = Color.White, fontSize = FlareSizes.fontSize2xl, fontWeight = FontWeight.Bold)
                                 }
                             }
+                            if (image.animated) AnimatedImageBadge()
                         }
                     }
                 }

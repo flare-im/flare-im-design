@@ -158,13 +158,25 @@ internal fun PluginChoicesBlockView(
     locked: Boolean,
     offline: Boolean,
     busyActionId: String?,
+    summarize: Boolean = false,
+    replyDeadline: Long? = null,
     onSubmit: (PluginViewAction, List<Int>) -> Unit,
 ) {
     var state by choices
     val colors = flareColors()
     val strings = flareStrings()
     val action = block.action
-    val interactive = state.isInteractive(block, index, locked || offline)
+    var expanded by remember(block) { mutableStateOf(false) }
+    val summary = summarize && !expanded && block.options.size > 3
+    var ended by remember(replyDeadline) { mutableStateOf(replyDeadline != null && FlareServerClock.nowMs() >= replyDeadline) }
+    LaunchedEffect(replyDeadline) {
+        if (replyDeadline == null) return@LaunchedEffect
+        while (!ended) {
+            val wait = replyDeadline - FlareServerClock.nowMs()
+            if (wait > 0) delay(wait) else ended = true
+        }
+    }
+    val interactive = state.isInteractive(block, index, locked || offline || ended)
     val chosen = state.shown(block, index).toSet()
     val disconnected = offline && action != null && !block.closed
     val boxes = block.multiple && (interactive || disconnected)
@@ -172,13 +184,14 @@ internal fun PluginChoicesBlockView(
     val submitting = state.pending?.takeIf { it.block == index }
     val loading = submitting != null && submitting.actionId == busyActionId
     fun pick(option: Int) {
-        if (action == null) return
+        if (action == null || replyDeadline != null && FlareServerClock.nowMs() >= replyDeadline) return
         val (next, selection) = state.tap(block, index, option, locked || offline)
         state = next
         if (selection != null) onSubmit(action, selection)
     }
     Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
-        block.options.forEach { option ->
+        val options = if (summary) block.preview(chosen) else block.options
+        options.forEach { option ->
             val selected = option.index in chosen
             val waiting = disconnected || (interactive && state.capped(block, index, option.index))
             val percent = PluginViewFormat.percentText(option, block.showResults)
@@ -217,6 +230,11 @@ internal fun PluginChoicesBlockView(
                     votes?.let { Text(it, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm) }
                 }
             }
+        }
+        if (summary) {
+            val label = if (chosen.size > 3) strings.pluginViewSeeAllSelected else strings.pluginViewSeeAll
+            Button(label = label.replace("{count}", block.options.size.toString()).replace("{selected}", chosen.size.toString()),
+                appearance = FlareButtonAppearance.Text, block = true, onClick = { expanded = true })
         }
         val controls = if (block.multiple) boxes else action?.id != "rsvp" && (submitEnabled || loading)
         if (action != null && !block.closed && controls) {
@@ -506,17 +524,22 @@ internal fun PluginTimeBlockView(block: PluginTimeBlock) {
     val colors = flareColors()
     val strings = flareStrings()
     // `atMs` is the server's clock, so now is the server's too (spec/server-clock-vectors.json).
-    var now by remember { mutableLongStateOf(FlareServerClock.nowMs()) }
+    var now by remember(block) { mutableLongStateOf(FlareServerClock.nowMs()) }
     LaunchedEffect(block) {
         if (!block.countdown) return@LaunchedEffect
         while (true) {
             now = FlareServerClock.nowMs()
-            val wait = PluginViewFormat.countdownDelay(block.atMs, now) ?: break
+            val end = block.rangeEnd
+            val wait = when {
+                end != null && now >= end -> break
+                end != null && now >= block.atMs -> end - now
+                else -> minOf(block.atMs - now, PluginViewFormat.countdownDelay(block.atMs, now) ?: break)
+            }
             delay(wait)
         }
     }
     val text = PluginViewFormat.timeText(block.atMs, block.endMs, now, strings, null)
-    val countdown = if (block.countdown) PluginViewFormat.countdown(block.atMs, now, strings) else null
+    val countdown = block.timer(now, strings)
     Row(
         Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,

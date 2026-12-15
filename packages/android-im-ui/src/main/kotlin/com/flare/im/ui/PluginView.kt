@@ -328,6 +328,7 @@ internal fun PluginViewContent(
     fun emit(request: PluginActionRun, payload: PluginActionPayload) {
         val selection = payload.selection
         if (request.block != null && selection != null) {
+            if (request.action.id == "rsvp" && view.replyDeadline()?.let { FlareServerClock.nowMs() >= it } == true) return
             if (!canDispatch() || interaction.pending?.block == request.block) return
             interaction = interaction.submitted(request.block, request.action.id, selection)
         }
@@ -483,6 +484,7 @@ internal fun PluginViewContent(
                         Text(it, color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd)
                     }
                 PluginForm(inputs = pluginFormFields(view, action, bound), errors = if (inlineForm.submitted) formErrors else emptyList(),
+                    editText = action.editText,
                     submitLabel = action.label, busy = locked, error = failure.takeUnless { pageLayout }, members = members, membersLoading = membersLoading, membersError = membersError, onMemberSearch = onMemberSearch, onMembersRetry = onMembersRetry, membersRevision = membersRevision,  embedded = true,
                     hideSubmit = plan != null && plan.places.all.any { it.id == action.id },
                     submitToken = inlineSubmitToken, onSubmitState = { inlineSubmitState = it },
@@ -758,6 +760,7 @@ internal fun PluginViewContent(
         ) {
             PluginForm(
                 inputs = fields,
+                editText = request.action.editText,
                 errors = if (formSubmitted) formErrors else emptyList(),
                 busy = formPending,
                 error = if (formSubmitted) failure else null,
@@ -776,6 +779,7 @@ internal fun PluginViewContent(
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 PluginForm(
                     inputs = fields,
+                    editText = request.action.editText,
                     errors = if (formSubmitted) formErrors else emptyList(),
                     busy = formPending,
                     error = if (formSubmitted) failure else null,

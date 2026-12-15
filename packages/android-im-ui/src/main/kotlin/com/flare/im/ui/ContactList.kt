@@ -68,6 +68,8 @@ fun ContactList(
     /** Joined group hits follow the local friend matches and share their scroll position. */
     groupMatches: List<GroupSummary> = emptyList(),
     onOpenGroup: ((GroupSummary) -> Unit)? = null,
+    /** A group action independent of the row tap, such as viewing its profile. */
+    groupTrailing: (@Composable (GroupSummary) -> Unit)? = null,
     /** Optional fields scroll with the list, so a keyboard never strands a picker above the actions. */
     header: (@Composable () -> Unit)? = null,
 ) {
@@ -77,7 +79,8 @@ fun ContactList(
             ContactSelectionStrip(selectedItems, onToggleSelect)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 ContactList(items, indexed, loading, onSelect, selectable, selectedIds, onToggleSelect, trailing, empty,
-                    activeId = activeId, listState = listState, header = header)
+                    activeId = activeId, listState = listState, header = header,
+                    groupMatches = groupMatches, onOpenGroup = onOpenGroup, groupTrailing = groupTrailing)
             }
         }
         return
@@ -120,7 +123,8 @@ fun ContactList(
                 item(key = "matches/groups") { SettingsHeading(LocalFlareAppStrings.current.searchGroups) }
                 items(groupMatches, key = { "matches/group/${it.id}" }) { group ->
                     ContactItem(Contact(group.id, group.name, avatarUrl = group.avatarUrl), group = true,
-                        onSelect = onOpenGroup?.let { { it(group) } })
+                        onSelect = onOpenGroup?.let { { it(group) } },
+                        trailing = groupTrailing?.let { slot -> { slot(group) } })
                 }
             }
         }

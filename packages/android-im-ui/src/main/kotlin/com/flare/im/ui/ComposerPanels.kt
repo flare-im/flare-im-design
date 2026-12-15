@@ -114,7 +114,7 @@ internal fun ComposerPanelHost(
     maxLength: Int?,
     candidates: List<MentionCandidate>,
     everyone: Boolean,
-    onMention: (text: String, caret: Int) -> Unit,
+    onMention: (text: String, caret: Int, everyone: Boolean) -> Unit,
 ) {
     if (shown == null) return
     FlareNativeBackEffect(enabled = inline, onBack = panels::dismiss)
@@ -129,7 +129,7 @@ internal fun ComposerPanelHost(
         val next = composerTextWithinLimit(composerTextWithMention(text, name, start, count), maxLength)
         val caret = if (start == null) next.length else (start + name.length + 2).coerceAtMost(next.length)
         panels.active = null
-        onMention(next, caret)
+        onMention(next, caret, picked.isEveryone)
     }
     val content: @Composable () -> Unit = {
         when (shown) {

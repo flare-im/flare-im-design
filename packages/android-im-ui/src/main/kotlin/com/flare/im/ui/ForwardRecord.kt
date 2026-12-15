@@ -186,12 +186,31 @@ internal fun ForwardRecordMessage(
     }
 }
 
+internal fun FlareForwardContent.searchVisible(query: String, strings: FlareStrings, locale: Locale): List<FlareForwardItem> {
+    val key = query.trim()
+    return if (key.isEmpty()) items else items.filter {
+        flareForwardSender(it, strings).contains(key, ignoreCase = true) ||
+            flareForwardPreviewLine(it, strings, locale).contains(key, ignoreCase = true)
+    }
+}
+
 /** The drawer's list: every forwarded message with its sender, time and summary, and a non-text content under it. */
 @Composable
 private fun ForwardRecordList(content: FlareForwardContent, strings: FlareStrings, locale: Locale) {
+    var query by remember(content) { mutableStateOf("") }
+    val matches = remember(content, strings, locale, query) { content.searchVisible(query, strings, locale) }
+    Column {
+        SearchBar(query, { query = it }, placeholder = strings.forwardRecordSearch)
+        if (matches.isEmpty()) EmptyState(strings.noResults, icon = "search")
+        else androidx.compose.runtime.key(query) { ForwardMatches(matches, strings, locale) }
+    }
+}
+
+@Composable
+private fun ForwardMatches(matches: List<FlareForwardItem>, strings: FlareStrings, locale: Locale) {
     val colors = flareColors()
     LazyColumn(Modifier.fillMaxWidth()) {
-        itemsIndexed(content.items) { _, item ->
+        itemsIndexed(matches) { _, item ->
             Column(Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val sender = flareForwardSender(item, strings)

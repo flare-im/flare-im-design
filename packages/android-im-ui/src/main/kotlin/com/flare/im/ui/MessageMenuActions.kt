@@ -62,14 +62,14 @@ data class FlareMessageActionAvailability(
 val flareQuickReactions: List<String> = listOf("👍", "❤️", "😂", "😮", "😢", "🎉")
 
 /**
- * The text Copy puts on the clipboard for a message's [content], or null when there is none: the text of a
- * text body, or the core's plain text of a rich-text body (quotes reach the kit as their text). Images, voice,
- * video, files, cards and every other body have nothing to copy, even though the core's `canCopy` allows them
- * (it counts their preview token as text).
+ * Copy uses plain text or an original card title. A preview token, placeholder, ID or link is never a title.
  */
 fun flareMessageCopyText(content: FlareMessageContent?): String? = when (content) {
     is FlareTextContent -> content.text
     is FlareRichTextContent -> content.plainText
+    is FlareCardContent -> content.title.takeUnless { content.titleIsFallback || it.trim() == content.userId }
+    is FlareLinkCardContent -> content.title.takeUnless { it.trim() == content.url.trim() }
+    is FlareAnnouncementContent -> content.title.takeUnless { content.titleIsFallback || it.trim() == content.id }
     else -> null
 }?.takeIf { it.isNotBlank() }
 
@@ -101,7 +101,11 @@ fun messageMenuActions(
     // A pin for this reader only: its own name, so it never shares the pin's glyph in one sheet.
     offer(a.canPin, "pinSelf", strings.messageActionPinSelf, "pin-self")
     offer(a.canUnpin, "unpin", strings.messageActionUnpin, "unpin")
-    offer(a.canCopy && flareMessageCopyText(content) != null, "copy", strings.messageActionCopy, "copy")
+    val copyLabel = when (content) {
+        is FlareCardContent, is FlareLinkCardContent, is FlareAnnouncementContent -> strings.messageActionCopyTitle
+        else -> strings.messageActionCopy
+    }
+    offer(a.canCopy && flareMessageCopyText(content) != null, "copy", copyLabel, "copy")
     offer(a.canMultiSelect, "preview", strings.messageActionPreview, "eye")
     val album = content as? FlareImageGroupContent
     if (album == null || (imageIndex != null && imageIndex in album.images.indices)) {

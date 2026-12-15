@@ -69,6 +69,7 @@ fun ForwardPicker(
     busy: Boolean = false,
     error: String? = null,
     confirmLabel: String? = null,
+    confirmEnabled: Boolean = true,
 ) {
     val colors = flareColors()
     var query by remember { mutableStateOf("") }
@@ -179,10 +180,10 @@ fun ForwardPicker(
             ) {
                 Text(flareStrings().selectedCount(selected.size), color = colors.textSecondary,
                     fontSize = FlareSizes.fontSizeSm, modifier = Modifier.weight(1f))
-                val enabled = selected.isNotEmpty() && !busy
+                val enabled = selected.isNotEmpty() && !busy && confirmEnabled
                 Row(
                     Modifier.height(FlareSizes.controlHeightMd)
-                        .alpha(if (selected.isEmpty()) 0.4f else 1f)
+                        .alpha(if (!enabled) 0.4f else 1f)
                         .clip(RoundedCornerShape(FlareSizes.radiusLg))
                         .background(Brush.linearGradient(listOf(colors.primary, colors.primary.copy(alpha = 0.82f))))
                         .clickable(enabled = enabled, role = Role.Button) { onConfirm?.invoke(selected.toList()) }

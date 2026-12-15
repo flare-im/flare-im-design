@@ -38,6 +38,13 @@ object FlareTimeFormat {
     fun messageTime(epochMs: Long, locale: Locale, zone: ZoneId = ZoneId.systemDefault()): String =
         formatIn(cachedFormat(locale, FlareDateShape.Clock), epochMs, zone)
 
+    /** Account history uses an absolute local date even on the day of the event. */
+    fun fullDateTime(epochMs: Long, locale: Locale, zone: ZoneId = ZoneId.systemDefault()): String? {
+        if (epochMs !in 1L..8_640_000_000_000_000L) return null
+        val day = formatIn(cachedFormat(locale, FlareDateShape.FullDate), epochMs, zone)
+        return "$day ${messageTime(epochMs, locale, zone)}"
+    }
+
     fun conversationTime(
         epochMs: Long,
         yesterday: String,

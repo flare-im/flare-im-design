@@ -13,6 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,7 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 
 /** Searching spans the visible catalog, independent of the current tab. */
-internal class ServiceSections(services: FlareMeServices, query: String, category: FlareServiceGroup?) {
+internal class ServiceSections(private val services: FlareMeServices, query: String, category: FlareServiceGroup?) {
     private val keyword = query.trim()
     private val grouped = services.catalog.groupBy(services::groupFor)
     val categories = grouped.keys
@@ -34,6 +37,8 @@ internal class ServiceSections(services: FlareMeServices, query: String, categor
     } else emptyList()
     val groups = if (selected == null) grouped else grouped.filterKeys { it == selected }
 }
+
+private const val SERVICE_BATCH = 20
 
 /** The host owns the page header, management route and filter state across navigation. */
 @Composable
@@ -48,6 +53,7 @@ fun ServiceCenter(
 ) {
     val copy = LocalFlareAppStrings.current
     val sections = remember(services, query, category) { ServiceSections(services, query, category) }
+    var limit by remember(query, category) { mutableIntStateOf(SERVICE_BATCH) }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Column(Modifier.padding(start = pageInset, end = pageInset, top = FlareSizes.spacingMd, bottom = FlareSizes.spacingSm)) {
             SearchBar(value = query, onValueChange = onQuery, placeholder = copy.meSearchServices)
@@ -65,10 +71,22 @@ fun ServiceCenter(
                 title = if (sections.searching) copy.meServicesNoMatch else copy.meServicesEmpty,
                 description = copy.meServicesNoMatchHint,
             )
-            sections.searching -> sections.rows.forEach { SettingsRow(it.withServiceTile(), onSelect = onOpen) }
-            else -> sections.groups.forEach { (group, items) ->
-                SettingsHeading(group.label(copy))
-                items.forEach { SettingsRow(it.withServiceTile(), onSelect = onOpen) }
+            else -> {
+                var previous: FlareServiceGroup? = null
+                for (item in sections.shown(limit)) {
+                    val group = services.groupFor(item)
+                    if (!sections.searching && group != previous) SettingsHeading(group.label(copy))
+                    previous = group
+                    val load = summaries[item.key]
+                    key(item.key, load) {
+                        val summary = if (load == null) null else produceState<String?>(null) { value = load() }.value
+                        SettingsRow(item.copy(description = summary ?: item.description).withServiceTile(), onSelect = onOpen)
+                    }
+                }
+                if (limit < sections.ordered.size) Button(
+                    label = flareStrings().loadMore, block = true, appearance = FlareButtonAppearance.Text,
+                    onClick = { limit += SERVICE_BATCH },
+                )
             }
         }
         if (onPermissions != null) {

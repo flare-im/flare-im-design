@@ -9,6 +9,10 @@ class FriendRequestDirectionTest {
         val pending = FriendRequest("r1", "Ann", direction = FriendRequestDirection.Outgoing)
         assertEquals(FriendRequestState.Pending, pending.state)
         for ((app, strings) in listOf(FlareAppStrings.zhCN to FlareStrings(), FlareAppStrings.enUS to flareStringsEnglish())) {
+            for (state in FriendRequestState.entries) {
+                val expected = if (state == FriendRequestState.Pending) null else strings.newFriendRequestsProcessed
+                assertEquals(expected, requestOutcome(state, app, strings, pending.direction))
+            }
             assertEquals(null, requestOutcome(pending.state, app, strings))
             assertEquals(strings.messageSending, requestOutcome(FriendRequestState.Sending, app, strings))
             assertEquals(app.contactsAccepted, requestOutcome(FriendRequestState.Accepted, app, strings))

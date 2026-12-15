@@ -80,6 +80,10 @@ data class FlareImageGalleryItem(
     /** The strip follows the same local-copy preference and URL policy as the image body. */
     internal val thumbnailSource: String? get() = flarePlayableMediaUrl(flarePictureSource(image).src)
 
+    internal fun fileName(state: FlareMediaDownloadState?): String? =
+        state?.takeIf { it.isSaved }?.fileName?.takeIf { it.isNotBlank() }
+            ?: image.localPath?.takeIf { it.startsWith("/") }?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+
     internal val selection: FlareMediaPresentation.Gallery get() = FlareMediaPresentation.Gallery(messageId, index)
 
     /** Recover this tile from the latest row before handing anything to the host, including equal-looking photos. */
@@ -129,6 +133,7 @@ internal class FlareTimelineGallery(
     val items: List<FlareImageGalleryItem>,
     private val reveal: ((FlareImageGalleryItem) -> Unit)? = null,
     private val stateKey: (FlareImageGalleryItem) -> String? = { it.messageId },
+    val retry: (suspend (FlareImageGalleryItem) -> FlareImageContent?)? = null,
     private val download: ((FlareImageGalleryItem) -> Unit)?,
 ) {
     /** Resolve the original message and tile again after every timeline change. Never fall through to a neighbour. */
@@ -160,12 +165,14 @@ internal fun rememberTimelineGallery(
     messages: List<FlareMessageData>,
     onDownload: ((FlareMessageData, FlareMessageContent) -> Unit)?,
     onReveal: ((FlareMessageData, FlareMessageContent) -> Unit)?,
+    onRetry: (suspend (FlareImageGalleryItem) -> FlareImageContent?)?,
 ): FlareTimelineGallery {
     val pictures = remember(messages) { flareImageGalleryItems(messages) }
     val current by rememberUpdatedState(messages)
     val download by rememberUpdatedState(onDownload)
     val reveal by rememberUpdatedState(onReveal)
-    return remember(pictures, onDownload != null, onReveal != null) {
+    val retry by rememberUpdatedState(onRetry)
+    return remember(pictures, onDownload != null, onReveal != null, onRetry != null) {
         fun <T> withPicture(item: FlareImageGalleryItem, use: (FlareMessageData, FlareImageContent) -> T): T? {
             val owner = current.firstOrNull { it.id == item.messageId } ?: return null
             val picture = item.currentPicture(owner) ?: return null
@@ -173,6 +180,7 @@ internal fun rememberTimelineGallery(
         }
         FlareTimelineGallery(
             pictures,
+            retry = if (onRetry == null) null else ({ item -> retry?.invoke(item) }),
             reveal = if (onReveal == null) null else ({ item ->
                 withPicture(item) { owner, picture -> reveal?.invoke(owner, picture) }
             }),

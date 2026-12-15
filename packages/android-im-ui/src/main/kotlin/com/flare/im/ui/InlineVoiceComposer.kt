@@ -197,7 +197,7 @@ private fun RecordingStrip(
     val colors = flareColors()
     val shape = RoundedCornerShape(FlareSizes.radiusCard)
     val paused = state.phase == VoiceRecordingPhase.Paused
-    val compact = flareCompactOverlays()
+    val compact = flareCompactOverlays() || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f
     Column(
         Modifier.fillMaxWidth().border(1.dp, colors.borderPrimary, shape).background(colors.bgPrimary, shape)
             .padding(horizontal = FlareSizes.spacingXs, vertical = FlareSizes.spacing2xs)
@@ -276,13 +276,10 @@ private fun RecordingWave(state: VoiceRecording, capture: VoiceCapture, preview:
     VoiceWaveform(
         modifier, if (paused) voiceProgress(position, state.elapsedMs) else 1.0, capture.amplitudes,
         onSeek = source?.let { path -> { preview.seek(path, path, it) } },
+        previewMs = state.elapsedMs.takeIf { paused },
     )
-    val time = when {
-        paused && (playing || position > 0) -> voiceRemainingLabel(strings, state.elapsedMs, position)
-        paused -> voiceClock(state.elapsedMs / 1000)
-        else -> voiceClock(elapsed / 1000)
-    }
-    Text(time, Modifier.padding(horizontal = FlareSizes.spacingSm), fontSize = FlareSizes.fontSizeLg, color = flareColors().textSecondary)
+    if (!paused) Text(voiceClock(elapsed / 1000), Modifier.padding(horizontal = FlareSizes.spacingSm),
+        fontSize = FlareSizes.fontSizeLg, color = flareColors().textSecondary)
 }
 
 @Composable

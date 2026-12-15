@@ -43,8 +43,8 @@ class SettingsRowTest {
 
     @Test fun aGroupSettingThatCouldNotBeReadIsAValueRowNotASwitch() {
         val labels = FlareGroupDetailLabels()
-        val unreadable = FlareGroupDetailModel(groupId = "g1", name = "设计评审组", myMuted = null, myPinned = null)
-        assertNull(unreadable.myMuted)
+        val unreadable = FlareGroupDetailModel(groupId = "g1", name = "设计评审组", notifyMode = null, myPinned = null)
+        assertNull(unreadable.notifyMode)
         assertNull(unreadable.myPinned)
         // The copy the row shows instead of a state it does not have.
         assertEquals("暂时无法读取", labels.settingUnavailable)

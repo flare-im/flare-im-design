@@ -177,6 +177,21 @@ class MediaDefaultsTest {
     private val engines = mutableListOf<FakeEngine>()
     private val playback = FlareVoicePlayback { FakeEngine("").also { engines += it } }
 
+    @Test fun recordingPreviewSeeksWithoutPlayingAndFinishesAtZero() {
+        val file = "/cache/clip.wav"
+        playback.seek(file, file, voiceSeekFraction(36f, 90))
+        val engine = engines.single()
+        engine.prepared!!(5_000)
+        assertEquals(0, engine.started)
+        assertEquals("0:02.0", voicePreviewClock(playback.positionMs))
+        playback.toggle(file, file)
+        playback.seek(file, file, voiceSeekFraction(120f, 90))
+        assertEquals(5_000, playback.positionMs)
+        assertEquals(FlareVoicePhase.Playing, playback.phase)
+        engine.completed!!()
+        assertEquals(0, playback.positionMs)
+    }
+
     @Test fun aTapPlaysPausesAndResumesTheVoice() {
         playback.toggle("m1", "https://cdn/a.m4a")
         assertEquals("m1" to FlareVoicePhase.Preparing, playback.activeKey to playback.phase)

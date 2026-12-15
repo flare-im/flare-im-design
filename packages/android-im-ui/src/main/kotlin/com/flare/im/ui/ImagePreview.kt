@@ -53,6 +53,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -65,6 +68,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
+import coil.imageLoader
+import coil.request.CachePolicy
+import coil.request.ImageRequest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -164,6 +171,9 @@ fun ImagePreview(
     saved: Boolean = false,
     onReveal: (() -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
+    onCancelSave: (() -> Unit)? = null,
+    thumbnail: String? = null,
+    retryImage: (suspend () -> FlareImageContent?)? = null,
 ) {
     if (!show) return
     val strings = flareStrings()
@@ -197,24 +207,35 @@ fun ImagePreview(
                         "download" -> CircleButton(control, onDownload)
                         "reveal" -> CircleButton(control, onReveal)
                     }
-                    if (control.id == "close") androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                    if (control.id == "close") {
+                        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                        if (image == null && !loading && imageSrc.isNotBlank()) {
+                            val zoomed = transform.scale > 1f
+                            CircleButton(FlareIconControlSpec("zoom", if (zoomed) "zoom-out" else "zoom-in",
+                                if (zoomed) strings.imageZoomReset else strings.imageZoomIn), transform::toggleZoom)
+                            CircleButton(FlareIconControlSpec("rotate", "rotate", strings.imagePreviewRotate), transform::rotate)
+                        }
+                    }
                 }
                 if (onDownload != null && downloading) DownloadProgressRing(progressPct, tint = colors.mediaOnStage)
+                if (downloading && onCancelSave != null) {
+                    CircleButton(FlareIconControlSpec("cancelSave", "close", strings.mediaCancelSave), onCancelSave)
+                }
             }
-            if (galleryIndex != null && galleryCount != null && pages) {
-                Text(
-                    "${galleryIndex + 1} / $galleryCount",
-                    color = colors.mediaOnStage,
-                    fontSize = FlareSizes.fontSizeLg,
-                    modifier = Modifier.padding(horizontal = FlareSizes.touchTarget).clearAndSetSemantics {
-                        contentDescription = strings.imagePreviewPosition(galleryIndex + 1, galleryCount)
-                    },
-                )
-            }
+        }
+        if (galleryIndex != null && galleryCount != null && pages) {
+            Text(
+                "${galleryIndex + 1} / $galleryCount",
+                color = colors.mediaOnStage,
+                fontSize = FlareSizes.fontSizeLg,
+                modifier = Modifier.padding(horizontal = FlareSizes.touchTarget).clearAndSetSemantics {
+                    contentDescription = strings.imagePreviewPosition(galleryIndex + 1, galleryCount)
+                },
+            )
         }
         Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
             key(imageSrc, galleryIndex) {
-                transform.Picture(imageSrc, loading, image, pages, dismissAfter, onClose, onPrevious, onNext)
+                transform.Picture(imageSrc, loading, image, pages, dismissAfter, onClose, onPrevious, onNext, thumbnail, retryImage)
             }
             if (pages) {
                 Box(Modifier.align(Alignment.CenterStart).padding(FlareSizes.spacingSm)) {
@@ -230,10 +251,24 @@ fun ImagePreview(
 }
 
 /** A new page always opens at normal size, even if two pages use the same image source. */
-private class PreviewTransform {
+internal class PreviewTransform {
     var scale by mutableFloatStateOf(1f)
     var dragY by mutableFloatStateOf(0f)
     private var offset by mutableStateOf(Offset.Zero)
+    var turns by mutableIntStateOf(0)
+        private set
+
+    fun toggleZoom() {
+        scale = if (scale > 1f) 1f else 2f
+        offset = Offset.Zero
+    }
+
+    fun rotate() {
+        turns = (turns + 1) % 4
+        scale = 1f
+        dragY = 0f
+        offset = Offset.Zero
+    }
 
     @Composable
     fun Picture(
@@ -245,6 +280,8 @@ private class PreviewTransform {
         onClose: (() -> Unit)?,
         onPrevious: (() -> Unit)?,
         onNext: (() -> Unit)?,
+        thumbnail: String?,
+        retryImage: (suspend () -> FlareImageContent?)?,
     ) {
         val reducedMotion = flareReducedMotion()
         val scope = rememberCoroutineScope()
@@ -256,9 +293,7 @@ private class PreviewTransform {
                 .pointerInput(imageSrc) {
                     detectTapGestures(
                         onTap = { if (scale <= 1f) close?.invoke() },
-                        onDoubleTap = {
-                            if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
-                        },
+                        onDoubleTap = { toggleZoom() },
                     )
                 }
                 .pointerInput(pages, dismissAfter) {
@@ -308,19 +343,37 @@ private class PreviewTransform {
                 scaleY = scale
                 translationX = offset.x
                 translationY = offset.y + dragY
-            }
+            }.then(if (turns % 2 == 0) Modifier else Modifier.layout { measurable, constraints ->
+                val child = measurable.measure(Constraints.fixed(constraints.maxHeight, constraints.maxWidth))
+                layout(constraints.maxWidth, constraints.maxHeight) {
+                    child.place((constraints.maxWidth - child.width) / 2, (constraints.maxHeight - child.height) / 2)
+                }
+            }).graphicsLayer { rotationZ = turns * 90f }
             val tint = flareColors().mediaOnStage
             val strings = flareStrings()
             var attempt by remember { mutableIntStateOf(0) }
             var state by remember { mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty) }
-            val source = remember(imageSrc) { flarePlayableMediaUrl(imageSrc) }
+            val context = LocalContext.current
+            var source by remember(imageSrc) { mutableStateOf(flarePlayableMediaUrl(imageSrc)) }
+            var refreshing by remember { mutableStateOf(false) }
+            val fallback = flarePlayableMediaUrl(thumbnail)?.takeIf { it != source }
+            if (fallback != null && state !is AsyncImagePainter.State.Success) {
+                AsyncImage(fallback, null, modifier = Modifier.fillMaxSize().then(transform), contentScale = ContentScale.Fit)
+            }
             when {
-                loading -> BusySpinner(FlareSizes.iconSizeXl, tint, strings.loading)
+                loading || refreshing -> BusySpinner(FlareSizes.iconSizeXl, tint, strings.loading)
                 image != null -> Box(transform) { image() }
                 source != null && state !is AsyncImagePainter.State.Error -> {
                     key(attempt) {
                         AsyncImage(
-                            model = source,
+                            model = remember(source, attempt) {
+                                ImageRequest.Builder(context).data(source).decoderFactory(flareMotionDecoder()).apply {
+                                    if (attempt > 0) {
+                                        memoryCachePolicy(CachePolicy.DISABLED)
+                                        diskCachePolicy(CachePolicy.DISABLED)
+                                    }
+                                }.build()
+                            },
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
                             onState = { state = it },
@@ -331,7 +384,28 @@ private class PreviewTransform {
                         BusySpinner(FlareSizes.iconSizeXl, tint, strings.loading)
                     }
                 }
-                source != null -> ImagePreviewFailed(strings) { state = AsyncImagePainter.State.Empty; attempt++ }
+                source != null || retryImage != null -> ImagePreviewFailed(strings) {
+                    if (!refreshing) scope.launch {
+                        refreshing = true
+                        try {
+                            context.imageLoader.memoryCache?.let { cache ->
+                                cache.keys.filter { it.key == source }.forEach { cache.remove(it) }
+                            }
+                            if (retryImage != null) {
+                                val renewed = retryImage()
+                                source = flarePlayableMediaUrl(renewed?.localPath ?: renewed?.url)
+                            }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            source = null
+                        } finally {
+                            state = AsyncImagePainter.State.Empty
+                            attempt++
+                            refreshing = false
+                        }
+                    }
+                }
                 // An address the preview may not load: nothing to retry.
                 imageSrc.isNotBlank() -> ImagePreviewFailed(strings, onRetry = null)
                 else -> Icon(Icons.Outlined.BrokenImage, null, Modifier.size(FlareSizes.iconSizeXl), tint = tint.copy(alpha = FlareOpacity.muted))
@@ -422,6 +496,9 @@ internal fun ImageGalleryPreview(
     ImagePreview(
         show = true,
         imageSrc = page.item.source,
+        thumbnail = page.item.image.thumbnailUrl,
+        retryImage = gallery.retry?.let { retry -> suspend { retry(page.item) } },
+        onCancelSave = state?.onCancel,
         downloading = state?.isDownloading == true,
         progressPct = state?.progressPct ?: 0,
         onClose = onClose,
@@ -434,6 +511,10 @@ internal fun ImageGalleryPreview(
         onReveal = page.onReveal,
         footer = {
             MediaDownloadFeedback(state, page.onDownload)
+            page.item.fileName(state)?.let {
+                Text(it, color = flareColors().mediaOnStage, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
             ImageGalleryStrip(items, page.index, ::select)
         },
     )

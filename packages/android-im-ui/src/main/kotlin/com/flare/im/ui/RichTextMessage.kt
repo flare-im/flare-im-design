@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
@@ -25,6 +26,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +41,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -58,12 +70,13 @@ fun RichTextMessage(
     title: String = "",
     self: Boolean = false,
     selectable: Boolean = false,
+    canCopyCode: Boolean = false,
     onLinkTap: ((String) -> Unit)? = null,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
     val blocks = remember(docJson) { flareParseRichDoc(docJson) }
-    var revealed by remember(docJson) { mutableStateOf(false) }
+    var revealed by remember(LocalFlareMessageKey.current, docJson) { mutableStateOf(false) }
     val emojiKeys = remember(blocks) { flareRichEmojiKeys(blocks.orEmpty()) }
     val catalogLoaded = if (emojiKeys.isNotEmpty()) rememberCatalogLoaded() else false
     val drawable = remember(emojiKeys, catalogLoaded) {
@@ -89,7 +102,9 @@ fun RichTextMessage(
             if (blocks.isNullOrEmpty()) {
                 Text(plainText.trim().ifEmpty { strings.previewRichText }, color = foreground, fontSize = messageTextRole().fontSize)
             } else {
-                for (block in blocks) RichBlock(block, paint, inlineEmoji, onLinkTap) { revealed = true }
+                for (block in blocks) RichBlock(block, paint, inlineEmoji, onLinkTap, canCopyCode) { revealed = true }
+                if (revealed) Button(strings.messageSpoilerHide, FlareButtonVariant.Quiet, FlareControlSize.Sm,
+                    onClick = { revealed = false }, maintainTouchTarget = true)
             }
         }
     }
@@ -113,6 +128,7 @@ private fun RichBlock(
     paint: FlareRichPaint,
     inlineEmoji: Map<String, InlineTextContent>,
     onLinkTap: ((String) -> Unit)?,
+    canCopyCode: Boolean,
     onReveal: () -> Unit,
 ) {
     when (block) {
@@ -129,30 +145,68 @@ private fun RichBlock(
                 verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs),
             ) {
                 val quoted = paint.copy(foreground = paint.foreground.copy(alpha = 0.82f))
-                for (child in block.blocks) RichBlock(child, quoted, inlineEmoji, onLinkTap, onReveal)
+                for (child in block.blocks) RichBlock(child, quoted, inlineEmoji, onLinkTap, canCopyCode, onReveal)
             }
         }
-        is FlareRichBlock.Code -> Box(
+        is FlareRichBlock.Code -> Column(
             Modifier.clip(RoundedCornerShape(FlareSizes.radiusSm))
                 .background(paint.foreground.copy(alpha = 0.08f))
-                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingXs),
         ) {
-            Text(block.text, color = paint.foreground, fontFamily = FontFamily.Monospace,
-                fontSize = messageTextRole().fontSize * 0.92f, softWrap = false)
+            val style = TextStyle(color = paint.foreground, fontFamily = FontFamily.Monospace,
+                fontSize = messageTextRole().fontSize * 0.92f)
+            if (canCopyCode) SelectableCode(block.text, style)
+            else Text(block.text, style = style, softWrap = false, modifier = Modifier.horizontalScroll(rememberScrollState()))
         }
         is FlareRichBlock.ListBlock -> Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
             block.items.forEachIndexed { index, item ->
                 Row(horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
                     Text(if (block.ordered) "${index + 1}." else "•", color = paint.foreground, fontSize = messageTextRole().fontSize)
                     Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
-                        for (child in item) RichBlock(child, paint, inlineEmoji, onLinkTap, onReveal)
+                        for (child in item) RichBlock(child, paint, inlineEmoji, onLinkTap, canCopyCode, onReveal)
                     }
                 }
             }
         }
         FlareRichBlock.Divider -> Box(Modifier.fillMaxWidth().height(1.dp).background(paint.foreground.copy(alpha = 0.18f)))
     }
+}
+
+@Suppress("DEPRECATION")
+@Composable
+private fun SelectableCode(text: String, style: TextStyle) {
+    var value by remember(LocalFlareMessageKey.current, text) { mutableStateOf(TextFieldValue(text)) }
+    val focus = remember { FocusRequester() }
+    val toolbar = LocalTextToolbar.current
+    val clipboard = LocalClipboardManager.current
+    var bounds by remember { mutableStateOf(Rect.Zero) }
+    androidx.compose.runtime.DisposableEffect(LocalFlareMessageKey.current, text) {
+        onDispose {
+            if (!value.selection.collapsed) {
+                value = TextFieldValue(text)
+                toolbar.hide()
+            }
+        }
+    }
+    Button(flareStrings().messageSelectCode, FlareButtonVariant.Quiet, FlareControlSize.Sm, maintainTouchTarget = true,
+        onClick = {
+            focus.requestFocus()
+            value = value.copy(selection = TextRange(0, text.length))
+            toolbar.showMenu(bounds, onCopyRequested = {
+                val range = value.selection
+                if (!range.collapsed) clipboard.setText(AnnotatedString(text.substring(range.min, range.max)))
+                toolbar.hide()
+            })
+        })
+    BasicTextField(value, { value = it }, readOnly = true, textStyle = style,
+        modifier = Modifier.horizontalScroll(rememberScrollState()).focusRequester(focus)
+            .onGloballyPositioned { bounds = it.boundsInWindow() }
+            .onFocusChanged {
+                if (!it.isFocused && !value.selection.collapsed) {
+                    value = TextFieldValue(text)
+                    toolbar.hide()
+                }
+            })
 }
 
 @Composable

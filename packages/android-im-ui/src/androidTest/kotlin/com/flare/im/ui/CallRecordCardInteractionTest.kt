@@ -53,6 +53,8 @@ class CallRecordCardInteractionTest {
         }
         rule.onNodeWithText("群通话进行中 · 4 人", useUnmergedTree = true).assertExists()
         rule.onNodeWithText(zh.callRecordJoin).performClick()
+        assertEquals(0, joins)
+        rule.onNodeWithText(zh.callRecordJoinCall).performClick()
         assertEquals(1, joins)
     }
 

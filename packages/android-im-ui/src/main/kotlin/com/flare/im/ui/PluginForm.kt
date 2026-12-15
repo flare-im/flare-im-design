@@ -107,9 +107,24 @@ fun PluginForm(
     submitToken: Int = 0,
     /** Whether submit may run now and what to say under it (an upload running), for a key the page draws. */
     onSubmitState: ((PluginFormSubmitState) -> Unit)? = null,
+    distinctOptions: Boolean = false,
+    disabledToggles: Map<String, String> = emptyMap(),
+    onDraftChanged: ((Map<String, Any?>) -> Unit)? = null,
+    editText: PluginTextEdit? = null,
 ) {
     val strings = flareStrings()
-    var form by remember(inputs, values) { mutableStateOf(PluginFormState.initial(inputs, values)) }
+    var form by remember(inputs, values, editText) {
+        val initial = editText?.let { values.orEmpty() + (it.inputId to it.value) } ?: values
+        mutableStateOf(PluginFormState.initial(inputs, initial))
+    }
+    fun changed(next: PluginFormState) {
+        form = next
+        onDraftChanged?.invoke(next.savedDraft(inputs))
+    }
+    LaunchedEffect(disabledToggles, inputs, values) {
+        for (input in inputs) if (input.kind == PluginInputKind.Toggle &&
+            input.id in disabledToggles && form.draft[input.id] == true) changed(form.set(input.id, false, inputs))
+    }
     val fileScope = remember(inputs, values) { UUID.randomUUID().toString() }
     var fileGenerations by remember(fileScope) { mutableStateOf(inputs.filter { it.kind.isUpload }.associate { it.id to 0 }) }
     var localFiles by remember(fileScope) {
@@ -188,17 +203,21 @@ fun PluginForm(
             PluginFormRules.values(inputs, form.draft)))
     }
     fun set(id: String, value: Any?) {
-        val changed = form.draft[id] != value
-        form = form.set(id, value, inputs)
-        if (changed) inputs.filter { it.showWhen?.field == id && it.kind.isUpload }
+        val different = form.draft[id] != value
+        changed(form.set(id, value, inputs))
+        if (different) inputs.filter { it.showWhen?.field == id && it.kind.isUpload }
             .forEach { fileAction(it, PluginFileActionKind.Invalidate) }
-        if (changed) {
+        if (different) {
             val dependentIds = inputs.filter { it.showWhen?.field == id }.map { it.id }.toSet()
             numberText = numberText - dependentIds
             dateParts = dateParts - dependentIds
         }
     }
     fun errorText(input: PluginInput) = form.errorText(input, errors, strings)
+    fun rowError(input: PluginInput) = if (distinctOptions && input.kind == PluginInputKind.Options &&
+        (form.attempted || input.id in form.edited)) form.optionError(input) else null
+    val optionFocus = remember { FocusRequester() }
+    val optionBring = remember { BringIntoViewRequester() }
     // The host's fix is the input's value; one of another precision is never taken.
     LaunchedEffect(form.draft.keys, locationStates) {
         inputs.filter { it.kind == PluginInputKind.Location && it.visibleIn(form.draft) }.forEach { input ->
@@ -233,7 +252,8 @@ fun PluginForm(
     // 6.3: every required document photo before submit; the key says how many are missing.
     val documents = inputs.filter { it.visibleIn(form.draft) && it.kind == PluginInputKind.Document }
     val missing = pluginDocumentsMissing(documents, documents.associate { it.id to localFiles[it.id]?.phase })
-    val blocked = uploading || missing > 0 || pluginFormBlocked(inputs, form.draft)
+    val blocked = uploading || missing > 0 || pluginFormBlocked(inputs, form.draft) ||
+        editText?.unchanged(form.draft) == true || disabledToggles.keys.any { form.draft[it] == true }
     val transferring = uploads.any { localFiles[it.id]?.phase == PluginFilePhase.Selected || localFiles[it.id]?.phase == PluginFilePhase.Uploading }
     val submitCaption = when {
         transferring -> strings.pluginViewUploading
@@ -246,8 +266,8 @@ fun PluginForm(
     val reportState by rememberUpdatedState(onSubmitState)
     LaunchedEffect(submitState) { reportState?.invoke(submitState) }
     fun submit() {
-        if (busy || blocked) return
-        val (next, submitted) = form.submit(inputs)
+        if (busy || blocked || onSubmit == null) return
+        val (next, submitted) = form.submit(inputs, distinctOptions)
         form = next
         if (submitted != null) { inputs.filter { it.kind == PluginInputKind.Password }.forEach { set(it.id, "") }; onSubmit?.invoke(submitted) }
         else focusTick++
@@ -258,17 +278,19 @@ fun PluginForm(
     val imeEnd = WindowInsets.imeAnimationTarget
     LaunchedEffect(focusTick) {
         if (focusTick == 0) return@LaunchedEffect
-        val first = inputs.firstOrNull { it.visibleIn(form.draft) && errorText(it) != null } ?: return@LaunchedEffect
+        val first = inputs.firstOrNull { it.visibleIn(form.draft) && (errorText(it) != null || rowError(it) != null) } ?: return@LaunchedEffect
         val target = if (first.kind == PluginInputKind.Document) documents.firstOrNull() ?: first else first
-        bringers[target.id]?.bringIntoView()
-        runCatching { focusers[target.id]?.requestFocus() }
+        val option = rowError(target) != null
+        val bring = if (option) optionBring else bringers[target.id]
+        bring?.bringIntoView()
+        runCatching { (if (option) optionFocus else focusers[target.id])?.requestFocus() }
         // R11: the focus raises the keyboard, which animates in after that scroll and shrinks the page; once its inset
         // reaches the animation's end, bring the field into view again so the bottom action bar does not cover it.
         // No keyboard coming (a hardware one, a picker field): the wait times out and nothing else happens.
         withTimeoutOrNull(PLUGIN_FORM_KEYBOARD_SETTLE_MS) {
             snapshotFlow { imeNow.getBottom(density) to imeEnd.getBottom(density) }.first { (now, end) -> end > 0 && now == end }
         } ?: return@LaunchedEffect
-        bringers[target.id]?.bringIntoView()
+        bring?.bringIntoView()
     }
     // R6: a phone's fields are 48 high, a wide window's 40.
     val fieldSize = if (flareCompactOverlays()) FlareControlSize.Lg else FlareControlSize.Md
@@ -309,10 +331,12 @@ fun PluginForm(
                         set(input.id, raw.trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull()?.takeIf { it.isFinite() })
                     }, placeholder = input.placeholder, disabled = busy, size = fieldSize, error = errorText(input) != null, onSubmit = ::submit)
                 }
-                PluginInputKind.Toggle -> PluginFormField(null, help = input.help, issue = errorText(input), modifier = anchor(input)) {
+                PluginInputKind.Toggle -> PluginFormField(null, help = disabledToggles[input.id] ?: input.help, issue = errorText(input), modifier = anchor(input)) {
                     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                         Text(input.label, color = flareColors().textPrimary, fontSize = FlareSizes.fontSizeLg, modifier = Modifier.weight(1f))
-                        Switch(value = form.draft[input.id] as? Boolean ?: false, disabled = busy, onChange = { set(input.id, it) })
+                        val disabled = input.id in disabledToggles
+                        Switch(value = !disabled && form.draft[input.id] == true, disabled = busy || disabled,
+                            onChange = { set(input.id, it) })
                     }
                 }
                 PluginInputKind.Select -> PluginFormField(input.label, input.required, pluginSelectHelp(input, strings) ?: input.help, errorText(input), modifier = anchor(input)) {
@@ -342,22 +366,28 @@ fun PluginForm(
                             onChange = { update(parts.first to it) })
                     }
                 }
-                PluginInputKind.Options -> PluginFormField(input.label, input.required, input.help,errorText(input), modifier = anchor(input)) {
+                PluginInputKind.Options -> PluginFormField(input.label, input.required, input.help,
+                    errorText(input).takeIf { rowError(input) == null }, modifier = anchor(input)) {
                     val rows = form.rows(input.id)
+                    val problem = rowError(input)
                     val removable = form.canRemoveRow(input)
                     Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
                         rows.forEachIndexed { index, row ->
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
-                                Box(Modifier.weight(1f)) {
-                                    Input(value = row, onValueChange = { form = form.setRow(input, index, it) },
-                                        placeholder = strings.pollOptionHint(index + 1), disabled = busy, size = fieldSize)
+                                val issue = problem?.takeIf { it.index == index }?.issue
+                                val target = if (issue == null) Modifier else Modifier.bringIntoViewRequester(optionBring).focusRequester(optionFocus)
+                                PluginFormField(null, issue = issue?.let { PluginFormRules.issueText(it, input, strings) },
+                                    modifier = Modifier.weight(1f).then(target)) {
+                                    Input(value = row, onValueChange = { changed(form.setRow(input, index, it)) },
+                                        placeholder = strings.pollOptionHint(index + 1), disabled = busy, size = fieldSize,
+                                        error = issue != null, onSubmit = if (distinctOptions) ::submit else null)
                                 }
                                 IconButton(icon = "remove", contentDescription = strings.removeOption, size = FlareControlSize.Sm,
-                                    disabled = busy || !removable, onClick = { form = form.removeRow(input, index) })
+                                    disabled = busy || !removable, onClick = { changed(form.removeRow(input, index)) })
                             }
                         }
                         Button(label = strings.addOption, variant = FlareButtonVariant.Ghost, size = FlareControlSize.Sm, icon = "add",
-                            disabled = busy || !form.canAddRow(input), onClick = { form = form.addRow(input) })
+                            disabled = busy || !form.canAddRow(input), onClick = { changed(form.addRow(input)) })
                     }
                 }
                 PluginInputKind.Members -> PluginFormField(input.label, input.required, input.help,errorText(input), modifier = anchor(input)) {

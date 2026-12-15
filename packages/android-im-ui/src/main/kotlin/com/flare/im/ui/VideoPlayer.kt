@@ -106,6 +106,7 @@ fun VideoPlayer(
     saved: Boolean = false,
     onReveal: (() -> Unit)? = null,
     downloadFeedback: (@Composable () -> Unit)? = null,
+    onCancelSave: (() -> Unit)? = null,
 ) {
     if (!show) return
     val strings = flareStrings()
@@ -134,7 +135,10 @@ fun VideoPlayer(
             }
             keys.firstOrNull { it.id == "download" }?.let { PlayerKey(it, onDownload) }
             keys.firstOrNull { it.id == "reveal" }?.let { PlayerKey(it, onReveal) }
-            if (onDownload != null && downloading) DownloadProgressRing(progressPct)
+            if (onDownload != null && downloading) {
+                DownloadProgressRing(progressPct)
+                if (onCancelSave != null) PlayerKey(FlareIconControlSpec("cancelSave", "close", strings.mediaCancelSave), onCancelSave)
+            }
         }
     }
 }

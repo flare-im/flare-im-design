@@ -87,5 +87,6 @@ internal fun rememberShellDestination(
 }
 
 /** The phone navigation shows unless the active destination has a page beyond its root; a rail always shows. */
-internal fun flareShellNavigationVisible(mode: FlareApplicationResponsiveMode, activeDepth: Int): Boolean =
-    mode != FlareApplicationResponsiveMode.Mobile || activeDepth == 0
+internal fun flareShellNavigationVisible(
+    mode: FlareApplicationResponsiveMode, activeDepth: Int, singlePane: Boolean = false,
+): Boolean = activeDepth == 0 || (mode != FlareApplicationResponsiveMode.Mobile && !singlePane)

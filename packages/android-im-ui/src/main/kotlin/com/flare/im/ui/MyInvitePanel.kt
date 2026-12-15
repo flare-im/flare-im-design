@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -81,6 +82,8 @@ fun MyInvitePanel(
     onSelect: ((String) -> Unit)? = null,
     /** A hosting screen with the same title can show its own heading. */
     showTitle: Boolean = true,
+    /** Loaded separately only while the host permits showing profiles. Null means no inviter. */
+    onLoadInviter: (suspend () -> Contact?)? = null,
     /** Loads a page of direct children of an invitee. */
     onLoadChildren: (suspend (String, String?) -> FlareInviteeBranchPage)? = null,
 ) {
@@ -141,6 +144,10 @@ fun MyInvitePanel(
                     InviteCodeRow(code, onCopy)
                 }
             }
+        }
+
+        if (!loading && showProfiles && onLoadInviter != null) {
+            InviterRow(onLoadInviter, onSelect)
         }
 
         if (rows.isNotEmpty()) {
@@ -397,5 +404,32 @@ private fun InviteCodeRow(code: String, onCopy: ((String) -> Unit)?) {
                 copy()
             }
         }
+    }
+}
+
+@Composable
+private fun InviterRow(load: suspend () -> Contact?, onSelect: ((String) -> Unit)?) {
+    val strings = flareStrings()
+    var attempt by remember { mutableStateOf(0) }
+    var result by remember(attempt) { mutableStateOf<Result<Contact?>?>(null) }
+    LaunchedEffect(attempt) {
+        result = try {
+            Result.success(load())
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Result.failure(error)
+        }
+    }
+    SettingsHeading(strings.myInviteInviterTitle)
+    val contact = result?.getOrNull()
+    when {
+        result == null -> StatusBanner(text = strings.myInviteLoading)
+        result?.isFailure == true -> StatusBanner(
+            text = strings.myInviteInviterUnavailable, tone = FlareStatusTone.Warning,
+            actionText = strings.retry, onAction = { attempt++ },
+        )
+        contact == null -> SettingsNotice(strings.myInviteNoInviter)
+        else -> ContactItem(item = contact, onSelect = onSelect?.let { callback -> { callback(contact.id) } })
     }
 }

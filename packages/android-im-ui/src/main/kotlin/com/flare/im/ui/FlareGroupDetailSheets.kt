@@ -48,12 +48,18 @@ internal fun GroupJoinRequestsSheet(
     labels: FlareGroupDetailLabels,
     joinRequests: List<FlareGroupJoinRequestView>,
     loading: Boolean,
+    failed: Boolean,
+    onRetry: () -> Unit,
     onRespondRequest: (String, Boolean) -> Unit,
     onClose: () -> Unit,
 ) {
     val colors = flareColors()
     BottomSheet(onClose = onClose, title = labels.joinRequests, fill = true) {
-        if (loading || joinRequests.isEmpty()) {
+        if (failed && !loading) StatusBanner(
+            text = LocalFlareAppStrings.current.groupDetailJoinRequestsLoadFailed,
+            tone = FlareStatusTone.Warning, actionText = flareStrings().retry, onAction = onRetry,
+        )
+        if (joinRequests.isEmpty() && !failed) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(if (loading) labels.loading else labels.noRequests, color = colors.textPrimary)
             }

@@ -194,6 +194,7 @@ fun MessageList(
      * and the content (the picture on screen in the gallery); the host shows the file in its folder.
      */
     onMediaReveal: ((FlareMessageData, FlareMessageContent) -> Unit)? = null,
+    onRetryImage: (suspend (FlareImageGalleryItem) -> FlareImageContent?)? = null,
     /**
      * Host content under the newest message, scrolling with the timeline — the contract's `footer` slot,
      * as on Vue. The typing indicator lives here: it belongs to the conversation, not to the composer, and
@@ -478,7 +479,7 @@ fun MessageList(
     val locateHost = remember(locatedRowId, reducedMotion, locateClock) {
         LocateHighlightHost(locatedRowId, locateClock.asState(), reducedMotion)
     }
-    val gallery = rememberTimelineGallery(messages, onMediaDownload, onMediaReveal)
+    val gallery = rememberTimelineGallery(messages, onMediaDownload, onMediaReveal, onRetryImage)
     CompositionLocalProvider(
         LocalFlareMediaHost provides media, LocalLocateHighlight provides locateHost, LocalFlareImageGallery provides gallery,
         LocalFlareConversationId provides conversationId, LocalMediaDownloadStates provides mediaDownloadStates,

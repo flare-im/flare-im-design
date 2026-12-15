@@ -81,6 +81,7 @@ internal fun FlareComposerEmojiEditText(
     replacement: ComposerReplacement? = null,
     /** The selection as the person moves it, for a format key to wrap or prefix. */
     onSelectionChange: (Int, Int) -> Unit = { _, _ -> },
+    onPasteImage: ((android.net.Uri) -> Unit)? = null,
 ) {
     val catalogLoaded = rememberCatalogLoaded()
     val catalogRevision by FlareEmojiStickerCatalog.revision.collectAsState()
@@ -169,6 +170,7 @@ internal fun FlareComposerEmojiEditText(
             }
         },
         update = { field ->
+            field.pasteImage = onPasteImage
             field.rawTextChanged = { currentOnValueChange.value(it) }
             field.update(
                 raw = value,
@@ -198,6 +200,20 @@ internal fun composerHardwareSubmit(code: Int, shift: Boolean, composing: Boolea
         resolveFormKeyboardIntent("enter", composing = composing, submitOnEnter = true) == FlareFormKeyboardIntent.Submit
 
 private class FlareEmojiEditText(context: Context) : EditText(context) {
+    var pasteImage: ((android.net.Uri) -> Unit)? = null
+
+    override fun onTextContextMenuItem(id: Int): Boolean {
+        val receive = pasteImage
+        if (id == android.R.id.paste && isEnabled && receive != null) {
+            val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+            val clip = runCatching { clipboard?.primaryClip }.getOrNull()
+            if (clip != null && clip.itemCount == 1 && clip.description.hasMimeType("image/*")) {
+                clip.getItemAt(0).uri?.let { receive(it); return true }
+            }
+        }
+        return super.onTextContextMenuItem(id)
+    }
+
     var rawTextChanged: (String) -> Unit = {}
     var intrinsicWidth = 0f
         private set
@@ -318,10 +334,10 @@ private class FlareEmojiEditText(context: Context) : EditText(context) {
         val replace = text.toString() != raw
         val request = replacement?.takeIf { it !== appliedReplacement && it.text == raw }
         if (replace || request != null) {
-            val start = (request?.start ?: selectionStart).coerceIn(0, raw.length)
+            val start = (request?.start ?: raw.length).coerceIn(0, raw.length)
             syncing = true
             if (replace) setText(raw)
-            setSelection(start, (request?.end ?: start).coerceIn(start, raw.length))
+            setSelection(start, (request?.end ?: start).coerceIn(0, raw.length))
             syncing = false
         }
         appliedReplacement = replacement

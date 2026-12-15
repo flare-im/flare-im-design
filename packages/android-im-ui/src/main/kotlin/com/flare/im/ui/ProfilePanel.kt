@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,6 +54,7 @@ fun ProfilePanel(
     /** Replaces only the identity area while loading or retrying a failed profile. */
     identity: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
+    sidebarScrollState: ScrollState? = null,
 ) {
     val groups = if (page == null) profilePanelGroups(sections, entries, flareStrings()) else buildList {
         if (page.records.isNotEmpty()) add(SettingsSection(items = page.records))
@@ -63,7 +65,7 @@ fun ProfilePanel(
             user, onEdit, onQr, identityActionLabel, sidebar,
             signaturePlaceholder,
         )
-        Column(if (sidebar) Modifier.weight(1f).verticalScroll(rememberScrollState()) else Modifier) {
+        Column(if (sidebar) Modifier.weight(1f).verticalScroll(sidebarScrollState ?: rememberScrollState()) else Modifier) {
             page?.services?.let {
                 ProfileBand()
                 MeServicesPanel(it, current, onEntry)

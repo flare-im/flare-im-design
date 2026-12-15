@@ -144,7 +144,7 @@ fun AccessDiagnostics(
 }
 
 @Composable
-private fun AccessSection(title: String, collapsible: Boolean = false, content: @Composable () -> Unit) {
+fun AccessSection(title: String, collapsible: Boolean = false, content: @Composable () -> Unit) {
     val colors = flareColors()
     val heading: @Composable (Modifier) -> Unit = { modifier ->
         Text(

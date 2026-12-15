@@ -118,6 +118,7 @@ data class FlareCardContent(
     val sourceLabel: String? = null,
     val userId: String? = null,
     val kind: FlareCardKind = if (userId == null) FlareCardKind.Generic else FlareCardKind.Personal,
+    val titleIsFallback: Boolean = false,
 ) : FlareMessageContent {
     override val type get() = "card"
     internal val acceptsTap get() = kind.acceptsTap(userId)
@@ -172,6 +173,7 @@ data class FlareAnnouncementContent(
     val id: String,
     val title: String,
     val body: String = "",
+    val titleIsFallback: Boolean = false,
 ) : FlareMessageContent {
     override val type get() = "announcement"
 }
@@ -221,6 +223,8 @@ enum class FlareMediaDownloadStatus { Idle, Downloading, Done, Failed, Moved }
 data class FlareMediaDownloadState(
     val status: FlareMediaDownloadStatus = FlareMediaDownloadStatus.Idle,
     val progressPct: Int = 0,
+    val fileName: String? = null,
+    val onCancel: (() -> Unit)? = null,
 ) {
     val isDownloading: Boolean get() = status == FlareMediaDownloadStatus.Downloading
 

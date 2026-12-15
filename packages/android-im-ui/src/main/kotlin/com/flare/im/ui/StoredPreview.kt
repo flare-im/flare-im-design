@@ -112,7 +112,7 @@ private fun storedTokenText(
         "im.preview.announcement" -> arg("t").ifEmpty { s.previewAnnouncement }
         "im.preview.custom" -> localizedPreview(args["pv"], locale ?: java.util.Locale.getDefault().toLanguageTag())
             .ifEmpty { arg("d") }.ifEmpty { s.previewCustom }
-        "im.preview.placeholder" -> arg("t").ifEmpty { s.previewPlaceholder }
+        "im.preview.placeholder" -> s.previewPlaceholder
         "im.preview.unknown" -> s.previewUnknown
         else -> ""
     }

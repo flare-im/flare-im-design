@@ -155,6 +155,7 @@ private fun MessageReadRing(
     MessageStatusHint(
         label = ring.label(strings),
         buttonLabel = ring.buttonLabel(strings, flareLocale()),
+        focusableImage = false,
         modifier = target,
         onActivate = onOpen,
         inRow = inRow,

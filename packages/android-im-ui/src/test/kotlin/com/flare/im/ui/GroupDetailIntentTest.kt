@@ -38,14 +38,14 @@ class GroupDetailIntentTest {
 
     @Test fun personalRowsPutEditsAboveSwitchesAndNeverImplyUnreadSettingsAreOff() {
         val labels = FlareGroupDetailLabels()
-        val rows = groupPersonalRows(model.copy(myRemarkName = "", myNickname = "主持人"), labels, canRename = true)
-        assertEquals(listOf("myRemarkName", "myNickname", "name", "myMuted", "myPinned"), rows.map { it.key })
+        val rows = groupPersonalRows(model.copy(myRemarkName = "", myNickname = "主持人"), labels, canRename = true, app = FlareAppStrings.zhCN)
+        assertEquals(listOf("myRemarkName", "myNickname", "name", "notifyMode", "myPinned"), rows.map { it.key })
         assertEquals(listOf("edit", "edit", "edit", "mute", "pin"), rows.map { it.icon })
-        assertEquals(listOf("群备注", "我的群昵称", "修改群名称", "消息免打扰", "置顶该群"), rows.map { it.label })
+        assertEquals(listOf("群备注", "我的群昵称", "修改群名称", "通知方式", "置顶该群"), rows.map { it.label })
         assertEquals(labels.notSet, rows.first().detail)
         assertEquals("主持人", rows[1].detail)
-        val missing = groupPersonalRows(model.copy(myMuted = null, myPinned = null), labels, canRename = false)
-        assertEquals(listOf("myNickname", "myMuted", "myPinned"), missing.map { it.key })
+        val missing = groupPersonalRows(model.copy(notifyMode = null, myPinned = null), labels, canRename = false, app = FlareAppStrings.zhCN)
+        assertEquals(listOf("myNickname", "notifyMode", "myPinned"), missing.map { it.key })
         assertTrue(missing.takeLast(2).all { it.kind == FlareSettingKind.Value && it.detail == labels.settingUnavailable })
     }
 
@@ -160,15 +160,38 @@ class GroupDetailIntentTest {
         assertEquals(emptyList(), groupMembersMatching(model.members, "陈"))
     }
 
-    @Test fun hostBackedMemberSearchReplacesLocalFilteringOnlyWhenSupplied() {
-        val remote = listOf(Contact("remote", "Remote Ann"))
-        assertEquals(listOf("remote"), visibleGroupMembers(model.members, "ann", remote, remoteEnabled = true).map { it.id })
-        assertEquals(
-            listOf("ann"),
-            visibleGroupMembers(model.members, "ann", null, remoteEnabled = true).map { it.id },
-            "while a host-backed query is pending the sheet keeps the local fallback visible",
-        )
-        assertEquals(listOf("ann"), visibleGroupMembers(model.members, "ann", remote, remoteEnabled = false).map { it.id })
+    @Test fun rosterAndSearchTrackSeparateOpaqueCursorsAndRetryWithoutLosingRows() = runBlocking {
+        val roster = GroupMemberWindow(model.members, "opaque")
+        val search = GroupMemberWindow(emptyList(), "")
+        roster.load { error("offline") }
+        assertTrue(roster.failed)
+        assertEquals(model.members, roster.rows)
+        search.load {
+            assertEquals("", it)
+            FlareGroupMemberPage(listOf(Contact("bob", "Robert")), "search-next")
+        }
+        roster.load {
+            assertEquals("opaque", it)
+            FlareGroupMemberPage(listOf(Contact("bob", "Robert"), Contact("new", "Guest")), it)
+        }
+        assertFalse(roster.failed)
+        assertEquals("", roster.next)
+        assertEquals(4, roster.rows.size)
+        assertEquals("Robert", roster.rows.single { it.id == "bob" }.name)
+        assertEquals("search-next", search.next)
+        assertEquals(1, search.rows.size)
+    }
+
+    @Test fun notificationsDistinguishMentionsAndUnavailable() {
+        for (app in listOf(FlareAppStrings.zhCN, FlareAppStrings.enUS)) {
+            val modes = FlareGroupNotifyMode.entries.map {
+                val view = model.copy(notifyMode = it, savingPreference = true)
+                val row = groupPersonalRows(view, FlareGroupDetailLabels(), false, app).single { row -> row.key == "notifyMode" }
+                assertTrue(row.disabled)
+                row.detail
+            }
+            assertEquals(listOf(app.groupDetailNotifyAll, app.groupDetailNotifyMentions, app.groupDetailNotifyMuted), modes)
+        }
     }
 
     @Test fun eachEditorOpensOnTheCurrentValueWithItsLimits() {

@@ -14,7 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -163,6 +163,25 @@ fun flareCallRecordStatusText(
 /** Test tag of the tappable callback card or the group join button. */
 const val CALL_RECORD_ACTION_TAG = "flare-call-record-action"
 
+/** Optional context supplied by the timeline outside the plugin renderer. */
+data class FlareCallRecordDetails(val peer: String, val timeLabel: String?)
+val LocalCallRecordDetails = compositionLocalOf<FlareCallRecordDetails?> { null }
+
+internal fun callRecordMediaLabel(name: String, status: FlareCallRecordStatus, outgoing: Boolean, strings: FlareStrings): String {
+    if (status != FlareCallRecordStatus.Duration) return name
+    val direction = if (outgoing) strings.callRecordDirectionOutgoing else strings.callRecordDirectionIncoming
+    return "$name · $direction"
+}
+
+internal enum class CallPrompt { Details, Confirm }
+
+internal fun callRecordPrompt(action: FlareCallRecordAction?, enabled: Boolean, details: FlareCallRecordDetails?): CallPrompt? =
+    when {
+        action == null || !enabled -> null
+        action == FlareCallRecordAction.CallBack && details != null -> CallPrompt.Details
+        else -> CallPrompt.Confirm
+    }
+
 /**
  * The call record in the chat timeline — the media icon, one viewer-relative status line, the media name and at most
  * one action. Spec: Call/CallRecordCard (`CallRecordCard`); the rules are the shared table
@@ -200,16 +219,19 @@ fun CallRecordCard(
     val danger = flareCallRecordTone(status) == FlareCallRecordTone.Danger
     val action = flareCallRecordAction(scope, state, canJoin, canCallBack, disabled)
     val text = flareCallRecordStatusText(strings, status, joinedCount, durationSeconds)
-    val mediaText = if (media == FlareCallMode.Video) strings.callRecordVideo else strings.callRecordVoice
+    val name = if (media == FlareCallMode.Video) strings.callRecordVideo else strings.callRecordVoice
+    val mediaText = callRecordMediaLabel(name, status, viewerIsInitiator, strings)
     val accent = if (danger) colors.error else colors.primary
     val ink = if (danger) colors.errorText else colors.primaryText
     val quote = LocalFlareCardQuote.current
-    val callbackEnabled = action == FlareCallRecordAction.CallBack && !busy && onCallBack != null
-    var confirming by remember(media, scope, state, endReason, durationSeconds, joinedCount, viewerIsInitiator) {
-        mutableStateOf(false)
+    val details = LocalCallRecordDetails.current
+    val join = action == FlareCallRecordAction.Join
+    val handler = if (join) onJoin else onCallBack
+    val first = callRecordPrompt(action, !busy && handler != null, details)
+    val callbackEnabled = action == FlareCallRecordAction.CallBack && first != null
+    var prompt by remember(media, scope, state, endReason, durationSeconds, joinedCount, viewerIsInitiator, action, first, details) {
+        mutableStateOf<CallPrompt?>(null)
     }
-    // A capability or handler can disappear while the confirmation is visible.
-    LaunchedEffect(callbackEnabled) { if (!callbackEnabled) confirming = false }
     Box(modifier) {
         FlareMessageCardShell(card = true, quote = quote, padded = false, fillWidth = false) { shell ->
             val callback = if (action == FlareCallRecordAction.CallBack) {
@@ -219,8 +241,8 @@ fun CallRecordCard(
                     .then(if (onCallBack != null) Modifier.clickable(
                         enabled = callbackEnabled,
                         role = Role.Button,
-                        onClickLabel = strings.callRecordCallBack,
-                    ) { if (callbackEnabled && !confirming) confirming = true } else Modifier)
+                        onClickLabel = if (details == null) strings.callRecordCallBack else strings.callRecordDetails,
+                    ) { if (prompt == null) prompt = first } else Modifier)
             } else Modifier
             Row(
                 shell.then(callback).padding(horizontal = FlareSizes.spacingSm,
@@ -251,36 +273,52 @@ fun CallRecordCard(
                         lineHeight = (FlareSizes.fontSizeSm.value * FlareSizes.lineHeightSnug).sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                if (action == FlareCallRecordAction.Join) {
+                if (join && onJoin != null) {
                     Box(Modifier.testTag(CALL_RECORD_ACTION_TAG)) {
                         Button(
                             label = strings.callRecordJoin,
                             variant = FlareButtonVariant.Secondary,
                             size = FlareControlSize.Sm,
                             loading = busy,
-                            onClick = onJoin,
+                            onClick = { if (prompt == null) prompt = first },
                         )
                     }
                 }
             }
         }
     }
-    if (confirming && callbackEnabled) {
+    if (prompt != null && first != null) {
+        val showDetails = prompt == CallPrompt.Details && details != null
+        val title = if (showDetails || join) strings.callRecordDetails else strings.callRecordCallBack
         Modal(
-            title = "${strings.callRecordCallBack} · $mediaText",
-            onClose = { confirming = false },
+            title = "$title · $name",
+            onClose = { prompt = null },
             footer = {
                 Row(horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
                     Button(label = strings.cancel, variant = FlareButtonVariant.Secondary,
-                        onClick = { confirming = false })
-                    Button(label = strings.confirm, onClick = {
-                        if (confirming && callbackEnabled) {
-                            confirming = false
-                            onCallBack?.invoke()
+                        onClick = { prompt = null })
+                    val confirm = when {
+                        showDetails -> strings.callRecordCallBack
+                        join -> strings.callRecordJoinCall
+                        else -> strings.confirm
+                    }
+                    Button(label = confirm, onClick = {
+                        if (showDetails) prompt = CallPrompt.Confirm
+                        else if (prompt == CallPrompt.Confirm) {
+                            prompt = null
+                            handler?.invoke()
                         }
                     })
                 }
             },
-        ) { Text(strings.callRecordConfirmCallBack, color = colors.textPrimary) }
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
+                if (showDetails) {
+                    Text(details.peer, color = colors.textPrimary)
+                    details.timeLabel?.let { Text(it, color = colors.textSecondary) }
+                }
+                Text(if (showDetails || join) text else strings.callRecordConfirmCallBack, color = colors.textPrimary)
+            }
+        }
     }
 }

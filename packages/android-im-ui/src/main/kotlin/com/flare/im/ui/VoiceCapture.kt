@@ -21,6 +21,7 @@ private const val SAMPLE_RATE = 16_000
 private const val PCM_BYTES_PER_SECOND = SAMPLE_RATE * Short.SIZE_BYTES
 internal const val VOICE_CAPACITY = VOICE_LIMIT_MS / 1000 * PCM_BYTES_PER_SECOND
 private const val MIN_BUFFER_BYTES = 4096
+private const val PEAK_BYTES = PCM_BYTES_PER_SECOND / 10
 
 internal fun voiceDurationMs(byteCount: Int): Int = (byteCount.toLong() * 1000 / PCM_BYTES_PER_SECOND).toInt()
 
@@ -30,6 +31,21 @@ internal fun voicePeak(pcm: ByteArray, offset: Int, length: Int): Double {
     var peak = 0
     while (samples.hasRemaining()) peak = maxOf(peak, abs(samples.get().toInt()))
     return peak.toDouble() / -Short.MIN_VALUE
+}
+
+/** Last 3.2 seconds live, or the whole paused clip. Buckets follow PCM time, not AudioRecord reads. */
+internal fun voiceLevels(pcm: ByteArray, byteCount: Int, paused: Boolean): List<Double> {
+    val bytes = byteCount - byteCount % Short.SIZE_BYTES
+    val buckets = (bytes + PEAK_BYTES - 1) / PEAK_BYTES
+    val bars = MutableList(if (paused) minOf(WAVE_SAMPLES, buckets) else WAVE_SAMPLES) { 0.0 }
+    val start = if (paused) 0 else (buckets - WAVE_SAMPLES).coerceAtLeast(0)
+    for (i in start until buckets) {
+        val offset = i * PEAK_BYTES
+        val peak = voicePeak(pcm, offset, minOf(PEAK_BYTES, bytes - offset))
+        val index = if (paused) i * bars.size / buckets else WAVE_SAMPLES - buckets + i
+        bars[index] = maxOf(bars[index], peak)
+    }
+    return bars
 }
 
 /** Lossless pause/resume. Microphone reads, WAV creation and cleanup run off the UI thread. */
@@ -69,8 +85,8 @@ internal class VoiceCapture {
                     ensureActive()
                     val n = audio.read(pcm, bytes, minOf(size, pcm.size - bytes))
                     check(n > 0)
-                    amplitudes = amplitudes.drop(1) + voicePeak(pcm, bytes, n)
                     bytes += n
+                    amplitudes = voiceLevels(pcm, bytes, paused = false)
                     durationMs = voiceDurationMs(bytes)
                 }
                 audio.stop()
@@ -96,12 +112,7 @@ internal class VoiceCapture {
         path = file.path
         recordedBytes = bytes
         // The paused waveform spans the entire clip, including any earlier recorded segments.
-        val samples = bytes / Short.SIZE_BYTES
-        amplitudes = List(WAVE_SAMPLES) { i ->
-            val start = samples * i / WAVE_SAMPLES
-            val end = samples * (i + 1) / WAVE_SAMPLES
-            voicePeak(pcm, start * Short.SIZE_BYTES, (end - start) * Short.SIZE_BYTES)
-        }
+        amplitudes = voiceLevels(pcm, bytes, paused = true)
     }
 
     @Synchronized

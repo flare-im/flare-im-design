@@ -3,6 +3,7 @@ package com.flare.im.ui
 import android.content.Context
 import android.os.Build
 import coil.ImageLoader
+import coil.decode.Decoder
 import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import kotlinx.coroutines.Dispatchers
@@ -280,14 +281,11 @@ object FlareEmojiStickerCatalog {
     fun emojiBracketLabel(key: String, locale: String? = null): String = "[${emojiLabel(key, locale)}]"
 }
 
+internal fun flareMotionDecoder(): Decoder.Factory =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) ImageDecoderDecoder.Factory() else GifDecoder.Factory()
+
 /** Coil [ImageLoader] that animates webp (emoji/stickers) on API 28+. */
 fun flareEmojiStickerImageLoader(context: Context): ImageLoader =
     ImageLoader.Builder(context)
-        .components {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                add(ImageDecoderDecoder.Factory())
-            } else {
-                add(GifDecoder.Factory())
-            }
-        }
+        .components { add(flareMotionDecoder()) }
         .build()

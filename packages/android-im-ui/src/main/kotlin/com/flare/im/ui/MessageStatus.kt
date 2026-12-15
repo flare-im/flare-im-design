@@ -116,6 +116,9 @@ internal fun MessageFailureBadge(
     }
 }
 
+internal fun showMessageHint(windowActive: Boolean, hovered: Boolean, focused: Boolean, tapped: Boolean) =
+    windowActive && (hovered || focused || tapped)
+
 /** A non-layout hint shared by the checks, ring and failure badge. The disabled badge explains itself on touch. */
 @Composable
 internal fun MessageStatusHint(
@@ -126,6 +129,7 @@ internal fun MessageStatusHint(
     retryLabel: String? = null,
     disabledHint: Boolean = false,
     inRow: Boolean = false,
+    focusableImage: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -149,11 +153,12 @@ internal fun MessageStatusHint(
         contentAlignment = Alignment.Center,
     ) {
         if (onActivate == null && !disabledHint) {
-            Box(Modifier.focusable().semantics { role = Role.Image; contentDescription = label }) { content() }
+            val focus = if (focusableImage) Modifier.focusable() else Modifier
+            Box(focus.semantics { role = Role.Image; contentDescription = label }) { content() }
         } else {
             content()
         }
-        if ((hovered || focused || tapped) && LocalWindowInfo.current.isWindowFocused) ReceiptPopup(label)
+        if (showMessageHint(LocalWindowInfo.current.isWindowFocused, hovered, focused, tapped)) ReceiptPopup(label)
     }
 }
 

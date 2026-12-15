@@ -35,12 +35,10 @@ data class FlareGroupDetailModel(
      * not read, which leaves the 群备注 row out. Saved through `submitEdit` ([FlareGroupDetailEditKind.Remark]).
      */
     val myRemarkName: String? = null,
-    /**
-     * Viewer's per-group notification / pin preference; **null when the host could not read it** — the row
-     * then reads as unavailable instead of a switch claiming "off" for a setting nobody knows (Vue
-     * `FlareGroupDetailModel.myMuted`).
-     */
-    val myMuted: Boolean? = false,
+    /** Null means preferences could not be read. */
+    val notifyMode: FlareGroupNotifyMode? = FlareGroupNotifyMode.All,
+    val savingPreference: Boolean = false,
+    val membersCursor: String = "",
     val myPinned: Boolean? = false,
     /** Whether the group may appear in public group search. */
     val discoverable: Boolean = false,
@@ -83,17 +81,31 @@ internal fun groupPersonalRows(
     model: FlareGroupDetailModel,
     labels: FlareGroupDetailLabels,
     canRename: Boolean,
+    app: FlareAppStrings,
 ): List<SettingsItem> = buildList {
     model.myRemarkName?.let {
         add(SettingsItem("myRemarkName", labels.myRemarkName, icon = "edit", detail = it.ifEmpty { labels.notSet }))
     }
     add(SettingsItem("myNickname", labels.myNickname, icon = "edit", detail = model.myNickname.orEmpty().ifEmpty { labels.notSet }))
     if (canRename) add(SettingsItem("name", labels.editName, icon = "edit"))
-    fun preference(key: String, label: String, icon: String, state: Boolean?) = if (state == null)
-        SettingsItem(key, label, icon, kind = FlareSettingKind.Value, detail = labels.settingUnavailable)
-    else SettingsItem(key, label, icon, kind = FlareSettingKind.Toggle, value = state)
-    add(preference("myMuted", labels.muteNotif, "mute", model.myMuted))
-    add(preference("myPinned", labels.pinGroup, "pin", model.myPinned))
+    val mode = model.notifyMode
+    add(SettingsItem("notifyMode", app.groupDetailNotifyMode, "mute",
+        kind = if (mode == null) FlareSettingKind.Value else FlareSettingKind.Navigation,
+        detail = mode?.label(app) ?: labels.settingUnavailable, disabled = model.savingPreference))
+    add(SettingsItem("myPinned", labels.pinGroup, "pin",
+        kind = if (model.myPinned == null) FlareSettingKind.Value else FlareSettingKind.Toggle,
+        value = model.myPinned == true, disabled = model.savingPreference,
+        detail = labels.settingUnavailable.takeIf { model.myPinned == null }))
+}
+
+enum class FlareGroupNotifyMode {
+    All, Mentions, Muted;
+
+    internal fun label(app: FlareAppStrings) = when (this) {
+        All -> app.groupDetailNotifyAll
+        Mentions -> app.groupDetailNotifyMentions
+        Muted -> app.groupDetailNotifyMuted
+    }
 }
 
 /** 进群方式 label: the policy's choice label, or the not-set copy when the host does not know it. */
@@ -116,10 +128,6 @@ internal fun groupMembersMatching(members: List<Contact>, query: String): List<C
     val q = query.trim().lowercase()
     return if (q.isEmpty()) members else members.filter { it.name.lowercase().contains(q) }
 }
-
-/** Chooses the visible members while preserving the old local path when the host has no remote search. */
-internal fun visibleGroupMembers(localMembers: List<Contact>, query: String, remoteMembers: List<Contact>?, remoteEnabled: Boolean): List<Contact> =
-    if (remoteEnabled) remoteMembers ?: groupMembersMatching(localMembers, query) else groupMembersMatching(localMembers, query)
 
 /** What a group detail editor changes: the group's name, its announcement, or the viewer's nickname in it. */
 enum class FlareGroupDetailEditKind { Name, Announcement, Nickname, Remark }

@@ -556,10 +556,14 @@ fun IMAppKit(
         val mode = resolveApplicationResponsiveMode(maxWidth)
         val navigation = imShellNavigation(mode)
         val mobile = navigation == FlareApplicationNavigationPresentation.Bottom
+        // Reserve the rail when measuring so hiding it cannot immediately create a second pane.
+        val single = resolvePaneMode(maxWidth, textScale = LocalDensity.current.fontScale,
+            navigationWidth = navigationWidth(navigation)) == FlareWorkspacePaneMode.SinglePane
+        val hideRail = !mobile && !flareShellNavigationVisible(mode, registry.depth, single)
         // One structure for every mode, so the destination keeps its place when the window crosses a breakpoint: the
         // navigation column is an optional sibling before it, the bottom bar one after.
         Row(Modifier.fillMaxSize()) {
-            if (!mobile) AdaptiveNavigation(roots, active, mode, onNavigate,
+            if (!mobile && !hideRail) AdaptiveNavigation(roots, active, mode, onNavigate,
                 presentation = navigation, railHeader = railHeader)
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
@@ -574,7 +578,7 @@ fun IMAppKit(
                     },
                 )) {
                     CompositionLocalProvider(
-                        LocalFlareShellResponsiveMode provides mode,
+                        LocalFlareShellResponsiveMode provides if (hideRail) FlareApplicationResponsiveMode.Mobile else mode,
                         LocalFlareDestinationDepth provides registry,
                         LocalSearchTapScope provides searchTaps,
                     ) {

@@ -13,7 +13,7 @@ import androidx.compose.ui.text.style.TextDirection
 import java.net.URI
 
 /** Only hosts and non-default ports may reach the warning. Never include user info, paths or queries. */
-internal data class FlareLinkMismatch(val source: String, val destination: String) {
+data class FlareLinkMismatch(val source: String, val destination: String) {
     companion object {
         private val separator = Regex("""[\s·，。；：、！？（）《》“”<>()"',;|]+""")
         private val fileName = Regex(

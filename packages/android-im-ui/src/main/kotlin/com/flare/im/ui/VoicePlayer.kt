@@ -50,10 +50,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.sin
+import kotlin.math.roundToInt
 
 /** Five dp of the 44 dp play target on each side remains outside the visible disc. */
 internal val voicePlayDiscSize = FlareSizes.touchTargetMin - FlareSizes.spacing2sm
@@ -169,10 +172,17 @@ internal fun voiceSeekFraction(x: Float, width: Int): Double =
     if (width <= 0) 0.0 else (x.toDouble() / width).coerceIn(0.0, 1.0)
 
 /** An idle waveform dims as a whole. Once playback advances, only the remaining bars dim. */
-internal fun voiceWaveBarColor(accent: Color, fraction: Double, index: Int): Color = when {
+internal fun voiceWaveBarColor(accent: Color, fraction: Double, index: Int, count: Int = WAVE_SAMPLES): Color = when {
     fraction <= 0.0 -> accent.copy(alpha = 0.76f)
-    index < fraction * WAVE_SAMPLES -> accent
+    index < fraction * count -> accent
     else -> accent.copy(alpha = 0.34f)
+}
+
+internal fun voicePreviewClock(ms: Int) = "${voiceClock(ms / 1000)}.${ms / 100 % 10}"
+
+internal fun voiceStep(fraction: Double, forward: Boolean, previewMs: Int?): Double {
+    val step = if (previewMs != null && previewMs > 0) 100.0 / previewMs else 1.0 / WAVE_SAMPLES
+    return (fraction + if (forward) step else -step).coerceIn(0.0, 1.0)
 }
 
 /** A drag previews the target locally. Only the release asks the media engine to seek. */
@@ -183,6 +193,7 @@ internal fun VoiceWaveform(
     amplitudes: List<Double> = emptyList(),
     onSeek: ((Double) -> Unit)? = null,
     accent: Color = flareColors().primaryText,
+    previewMs: Int? = null,
 ) {
     val colors = flareColors()
     val samples = amplitudes.ifEmpty { defaultSamples }
@@ -190,18 +201,23 @@ internal fun VoiceWaveform(
     var drag by remember { mutableStateOf<Double?>(null) }
     var focused by remember { mutableStateOf(false) }
     val fraction = (drag ?: progress).coerceIn(0.0, 1.0)
-    val label = flareStrings().voiceMessage
+    val strings = flareStrings()
+    val label = if (previewMs != null) strings.voicePreviewPosition else strings.voiceMessage
+    val position = (fraction * (previewMs ?: 0)).roundToInt()
+    val remaining = (previewMs ?: 0) - position
     val input = if (onSeek == null) Modifier else Modifier
         .semantics {
             contentDescription = label
-            progressBarRangeInfo = ProgressBarRangeInfo(fraction.toFloat(), 0f..1f)
+            if (previewMs != null) stateDescription = strings.voicePreviewTime
+                .replace("{elapsed}", voicePreviewClock(position)).replace("{remaining}", voicePreviewClock(remaining))
+            progressBarRangeInfo = ProgressBarRangeInfo(fraction.toFloat(), 0f..1f, ((previewMs ?: 0) / 100 - 1).coerceAtLeast(0))
             setProgress { onSeek(it.toDouble().coerceIn(0.0, 1.0)); true }
         }
         .onKeyEvent {
             if (it.type != KeyEventType.KeyDown) return@onKeyEvent false
             val next = when (it.key) {
-                Key.DirectionLeft -> fraction - 1.0 / WAVE_SAMPLES
-                Key.DirectionRight -> fraction + 1.0 / WAVE_SAMPLES
+                Key.DirectionLeft -> voiceStep(fraction, false, previewMs)
+                Key.DirectionRight -> voiceStep(fraction, true, previewMs)
                 else -> return@onKeyEvent false
             }
             onSeek(next.coerceIn(0.0, 1.0))
@@ -219,13 +235,25 @@ internal fun VoiceWaveform(
             }
         }
     val ring = if (focused) Modifier.border(FlareSizes.componentFocusRingWidth, colors.borderSelected, RoundedCornerShape(FlareSizes.radiusSm)) else Modifier
-    Canvas(modifier.height(FlareSizes.touchTargetMin).then(ring).then(input).padding(vertical = FlareSizes.spacingSm)) {
-        val step = size.width / WAVE_SAMPLES
-        repeat(WAVE_SAMPLES) { i ->
+    Column(modifier.then(ring).then(input), horizontalAlignment = Alignment.CenterHorizontally) {
+        VoiceBars(samples, accent, fraction, if (previewMs != null) samples.size else WAVE_SAMPLES)
+        if (previewMs != null) Text(
+            "${voiceClock(position / 1000)}  −${voiceClock((remaining + 999) / 1000)}",
+            Modifier.clearAndSetSemantics {}, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm,
+        )
+    }
+}
+
+@Composable
+private fun VoiceBars(samples: List<Double>, accent: Color, fraction: Double, count: Int) {
+    Canvas(Modifier.fillMaxWidth().height(FlareSizes.touchTargetMin).padding(vertical = FlareSizes.spacingSm)) {
+        val step = size.width / count
+        repeat(count) { i ->
             val x = (i + 0.5f) * step
             val halfHeight = center.y * samples[i % samples.size].toFloat().coerceIn(0f, 1f)
-            val color = voiceWaveBarColor(accent, fraction, i)
-            drawLine(color, Offset(x, center.y - halfHeight), Offset(x, center.y + halfHeight), step / 2, cap = StrokeCap.Round)
+            val color = voiceWaveBarColor(accent, fraction, i, count)
+            drawLine(color, Offset(x, center.y - halfHeight), Offset(x, center.y + halfHeight),
+                minOf(step / 2, 4.dp.toPx()), cap = StrokeCap.Round)
         }
     }
 }

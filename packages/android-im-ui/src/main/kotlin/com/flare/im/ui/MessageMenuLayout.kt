@@ -13,7 +13,7 @@ data class FlareMessageMenuLayout(
 private const val quickActionLimit = 4
 private val quickPriority = listOf("resend", "reply", "forward", "save", "locate", "copy", "multiSelect", "pin", "unpin")
 private val listOrder = listOf(
-    "edit", "save", "locate", "copy", "multiSelect", "preview", "mark", "pin", "pinSelf", "unpin", "scan", "report",
+    "edit", "save", "cancelSave", "locate", "copy", "selectText", "multiSelect", "preview", "mark", "pin", "pinSelf", "unpin", "scan", "report",
 )
 private val dangerIds = listOf("recall", "deleteSelf", "deleteForMembers")
 

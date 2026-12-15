@@ -176,6 +176,53 @@ internal fun ComposerActionGrid(
     columns: Int = composerPanelColumns,
     rows: Int? = null,
 ) {
+    val filters = composerHasFilters(resolvedActions)
+    var group by remember(filters) { mutableStateOf("all") }
+    val visible = composerFilteredActions(resolvedActions, group)
+    val strings = flareStrings()
+    val colors = flareColors()
+    Column(Modifier.fillMaxWidth().background(colors.bgPrimary).padding(FlareSizes.spacing2sm)) {
+        Text(
+            strings.composerToolsTitle, color = colors.textSecondary, fontSize = FlareTextRoles.Section.fontSize,
+            fontWeight = FlareTextRoles.Section.fontWeight,
+            lineHeight = FlareTextRoles.Section.fontSize * FlareTextRoles.Section.lineHeight,
+            modifier = Modifier.semantics { heading() }.padding(
+                start = FlareSizes.spacing2xs, end = FlareSizes.spacing2xs,
+                top = FlareSizes.spacingXs, bottom = FlareSizes.spacingSm,
+            ),
+        )
+        if (filters) FilterTabs(
+            options = listOf(
+                FlareFilterTabOption("all", strings.composerFilterAll),
+                FlareFilterTabOption("attachments", strings.composerFilterAttachments),
+                FlareFilterTabOption("interactions", strings.composerFilterInteractions),
+            ),
+            selected = group,
+            onSelect = { group = it },
+        )
+        key(filters, group) {
+            ComposerActionPages(visible, formFactor, loading && group == "all", onAction, onDismiss, columns, rows)
+        }
+    }
+}
+
+internal fun composerHasFilters(actions: List<FlareComposerAction>) =
+    actions.any { it.group == "attachments" } && actions.any { it.group == "interactions" }
+
+internal fun composerFilteredActions(actions: List<FlareComposerAction>, group: String) =
+    if (group == "all" || !composerHasFilters(actions)) actions else actions.filter { it.group == group }
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ComposerActionPages(
+    resolvedActions: List<FlareComposerAction>,
+    formFactor: FlareComposerPanelFormFactor,
+    loading: Boolean,
+    onAction: ((FlareComposerAction) -> Unit)?,
+    onDismiss: (() -> Unit)?,
+    columns: Int,
+    rows: Int?,
+) {
     val colors = flareColors()
     val reducedMotion = flareReducedMotion()
     val paged = formFactor == FlareComposerPanelFormFactor.Mobile
@@ -186,27 +233,19 @@ internal fun ComposerActionGrid(
     val shownItems: List<FlareComposerAction?> = resolvedActions + List(placeholders) { null }
     val pages = if (paged) composerPanelPages(shownItems, rowCount, columns) else emptyList()
     val pageCount = pages.size
-    val pager = if (paged) rememberPagerState { pageCount } else null
+    val actionIds = resolvedActions.map { it.id }
+    val pager = if (paged) key(actionIds) { rememberPagerState { pageCount } } else null
     val keyboard = composerPanelKeyboard(resolvedActions, columns, rowCount, pager, pageCount, onAction, onDismiss)
     // Ids drawn so far: a tile not among them fades in. The first frame draws without a fade.
     val seen = remember { mutableSetOf<String>() }
     val drawn = remember { booleanArrayOf(false) }
-    val fresh = if (drawn[0]) resolvedActions.map { it.id }.filterNot { it in seen }.toSet() else emptySet()
+    val fresh = if (drawn[0]) actionIds.filterNot { it in seen }.toSet() else emptySet()
     SideEffect {
         seen.clear()
-        seen.addAll(resolvedActions.map { it.id })
+        seen.addAll(actionIds)
         drawn[0] = true
     }
-    Column(Modifier.fillMaxWidth().background(colors.bgPrimary).then(keyboard.panel).padding(FlareSizes.spacing2sm)) {
-        Text(
-            flareStrings().composerToolsTitle, color = colors.textSecondary, fontSize = FlareTextRoles.Section.fontSize,
-            fontWeight = FlareTextRoles.Section.fontWeight,
-            lineHeight = FlareTextRoles.Section.fontSize * FlareTextRoles.Section.lineHeight,
-            modifier = Modifier.semantics { heading() }.padding(
-                start = FlareSizes.spacing2xs, end = FlareSizes.spacing2xs,
-                top = FlareSizes.spacingXs, bottom = FlareSizes.spacingSm,
-            ),
-        )
+    Column(Modifier.fillMaxWidth().then(keyboard.panel)) {
         val grid = Modifier.fillMaxWidth()
         if (pager != null) {
             HorizontalPager(pager, grid.height(gridHeight), verticalAlignment = Alignment.Top) { index ->
@@ -229,7 +268,7 @@ internal fun ComposerActionGrid(
                 }
             }
         } else {
-            Box(grid.heightIn(max = gridHeight).verticalScroll(rememberScrollState())) {
+            Box(grid.heightIn(max = gridHeight).verticalScroll(key(actionIds) { rememberScrollState() })) {
                 ComposerPanelGrid(shownItems, columns, keyboard, fresh, reducedMotion, onAction)
             }
         }
