@@ -61,7 +61,9 @@ import "@flareim/design-vue/style.css";
 - `FlareComposer` 用 `replyId` 区分摘要相同的回复目标。选人或切换回复目标时，光标回到输入框。
 - 在手机布局中，`FlareComposer` 将成员选择器停靠在表情面板的位置。点击或键入 `@` 后可独立搜索成员，关闭时保留已输入的 `@`。宽屏浮层继续支持在正文里输入名字筛选。宿主通过 `mentionCandidates` 提供成员，单聊将 `capabilities.mentions` 设为 `false`。
 - 编辑富文本时，用 `@flareim/design-vue/utils` 的 `flareRichEditSource` 读取原始 Markdown 或 HTML。宿主独立保存草稿，向 `FlareComposer` 传 `editing`、`editId` 和原文。组件全选原文，提交后保留内容。宿主保存成功或用户取消时结束编辑并恢复草稿。
-- 断线时给 `FlareComposer` 和 `FlareComposerMediaPreview` 传 `sendBlocked`。把 `media-panel` 插槽的 `sendBlocked`、`disabledReason` 分别绑定到 `FlareEmojiStickerPicker` 的 `disabled`、`disabledReason`。输入框会解释原因，禁用发图、贴纸和「＋」面板的各项。仍可编辑草稿、插入表情与提及、录音和试听。录音留在面板里，重连后手动发送。
+- 断线时给 `FlareComposer` 和 `FlareComposerMediaPreview` 传 `sendBlocked`。把 `media-panel` 插槽的 `sendBlocked`、`disabledReason` 分别绑定到 `FlareEmojiStickerPicker` 的 `disabled`、`disabledReason`。输入框会解释原因，禁用发图、贴纸和「＋」面板的联网操作。仍可编辑草稿、插入表情与提及、录音和试听。录音留在面板里，重连后手动发送。
+- `FlareComposer` 的麦克风短按或「＋ → 语音」只给提示。按稳 280 ms 开始录音，松开发送。手机上滑超过 80 px、鼠标上移超过 48 px 后松开取消，移回可继续。按住时也可按 Esc 取消。键盘或读屏激活可免按录音，暂停后可试听、继续、发送或确认丢弃。录音不足 250 ms 不发送，满 65 秒尝试发送。仍使用 `sendVoiceHandler` 或 `send-voice`，宿主接收后由发送队列处理重试。
+- 浏览器授权弹窗结束当前按压。失焦或切换 `conversationKey` 时暂停，回到原会话后手动处理。一个挂载中的输入栏最多保留 8 个会话的录音，满额后先处理已有录音。卸载或更换账号的 `draftSelections` 会清空本地录音。
 - `FlareComposer` 拍照成功后通过 `files-drop` 打开宿主的附件确认流程。取消时无事件。权限或能力不可用时发出 `camera-error` 的 `unavailable`，拍摄或读取失败时发出 `failed`。宿主负责提示。
 - `useVoiceRecorder` 在窗口失焦或页面隐藏时暂停录音，回到前台后要手动继续。`FlareMessageList` 内的语音共用播放速度，切换语音时停止上一条。
 - 只有 `cardType` 为 `user` 且有 `id` 的名片才会触发 `cardOpen`。图片预览在原倍率下支持下拉关闭。视频播放失败时可重试，时间线重新向宿主解析地址。

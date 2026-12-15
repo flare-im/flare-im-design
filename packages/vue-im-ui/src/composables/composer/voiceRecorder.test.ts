@@ -46,3 +46,42 @@ it("releases an owned audio source exactly once, including constructor failure",
   expect(stop).toHaveBeenCalledTimes(2);
   expect(release).toHaveBeenCalledTimes(2);
 });
+
+it("disables the browser mic while paused and restores it only on explicit resume", async () => {
+  const track = { enabled: true, stop: vi.fn() };
+  vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [track] }) } });
+  vi.stubGlobal("MediaRecorder", class {
+    pause() {}
+    resume() {}
+  });
+  const session = await createWebVoiceRecorderAdapter().open();
+  session.pause();
+  expect(track.enabled).toBe(false);
+  session.resume();
+  expect(track.enabled).toBe(true);
+  session.release();
+  expect(track.stop).toHaveBeenCalledOnce();
+});
+
+it("releases the live input immediately if cancelled while loading the meter", async () => {
+  const stop = vi.fn();
+  const controller = new AbortController();
+  let ready!: () => void;
+  const meter = new Promise<void>(resolve => { ready = resolve; });
+  const addModule = vi.fn(() => meter);
+  vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop }] }) } });
+  vi.stubGlobal("MediaRecorder", class {});
+  vi.stubGlobal("AudioWorkletNode", class {});
+  vi.stubGlobal("AudioContext", class {
+    audioWorklet = { addModule };
+    async close() {}
+  });
+  const pending = createWebVoiceRecorderAdapter().open(controller.signal);
+  await Promise.resolve();
+  expect(addModule).toHaveBeenCalledOnce();
+  controller.abort();
+  expect(stop).toHaveBeenCalledOnce();
+  ready();
+  await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  expect(stop).toHaveBeenCalledOnce();
+});

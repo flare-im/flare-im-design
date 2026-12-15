@@ -1,20 +1,17 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import FlareButton from "../general/FlareButton.vue";
 import FlareIconButton from "../general/FlareIconButton.vue";
-import FlareVoiceHoldButton from "./FlareVoiceHoldButton.vue";
 import FlareSlider from "../form/FlareSlider.vue";
 import { flareIcons } from "../../shared/icons";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import { canFocusFlareModalTarget } from "../../shared/useModalSurface";
-import { formatVoiceDuration, type VoiceRecorder } from "../../composables/composer/useVoiceRecorder";
+import { formatVoiceDuration, useVoiceInterruption, type VoiceRecorder } from "../../composables/composer/useVoiceRecorder";
 
 // Shared voice composer: explicit tap-to-record, review, resume and send.
 // Capture state lives in the injected recorder; this panel only owns preview playback.
 const props = defineProps<{
   recorder: VoiceRecorder;
-  /** Phones offer a hold gesture; release reviews the clip before sending. */
-  holdToTalk?: boolean;
   /** A send is in flight; every control freezes until it settles. */
   submitting?: boolean;
   /** Offline. The person can still record, pause and play the local clip. */
@@ -49,7 +46,6 @@ const scrub = ref<number>();
 const position = computed(() => Math.min(elapsedMs.value, Math.max(0, scrub.value ?? playbackMs.value)));
 const remaining = computed(() => elapsedMs.value - position.value);
 const clock = (ms: number) => `${formatVoiceDuration(ms)}.${Math.floor(ms / 100) % 10}`;
-const holding = ref(false);
 const { recording, paused, requestPending, elapsedMs, levels, preview, previewUrl, hasSession, atLimit, maxMs } = props.recorder;
 /** Shorter than this is not a message (the shared 250 ms floor). */
 const MIN_VOICE_MS = 250;
@@ -60,8 +56,10 @@ const tooShort = computed(() => elapsedMs.value < MIN_VOICE_MS);
 const confirmingDiscard = ref(false);
 function askDiscard(): void {
   // Nothing recorded yet (no clip, or the microphone prompt is still open): nothing to lose, no question.
-  if (requestPending.value || (!hasSession.value && !preview.value)) { emit("discard"); return; }
+  if (props.submitting) return;
+  if (requestPending.value || (!hasSession.value && !preview.value)) { emit("close"); return; }
   if (recording.value) emit("pause");
+  pausePlayback();
   confirmingDiscard.value = true;
 }
 function confirmDiscard(): void { confirmingDiscard.value = false; emit("discard"); }
@@ -102,58 +100,55 @@ function ended() {
 watch(previewUrl, () => { pausePlayback(); ended(); });
 watch(hasSession, (session) => { if (!session && !preview.value) confirmingDiscard.value = false; });
 watch(() => props.submitting, (busy) => { if (busy) pausePlayback(); });
+useVoiceInterruption(pausePlayback);
 onBeforeUnmount(pausePlayback);
 const shown = computed(() => formatVoiceDuration(elapsedMs.value));
 const keyboardLabel = computed(() => hasSession.value || preview.value || requestPending.value
   ? t('composer.returnKeyboard') : t('composer.returnKeyboardIdle'));
 const unavailable = computed(() => props.submitting || requestPending.value);
 const offlineHint = computed(() => props.sendBlocked ? t("composer.voiceOfflineHint") : undefined);
-function startHold(): void { holding.value = true; emit("start"); }
-function cancelHold(): void {
-  holding.value = false;
-  // An automatic pause (disconnect or duration limit) unmounts the hold button.
-  if (!paused.value) emit("discard");
+const countdown = computed(() => Math.ceil((maxMs - elapsedMs.value) / 1000));
+function escape() {
+  if (confirmingDiscard.value) confirmingDiscard.value = false;
+  else askDiscard();
 }
-function finishHold(): void {
-  holding.value = false;
-  // Releasing during the permission prompt invalidates that capture request.
-  if (requestPending.value) { emit("discard"); return; }
-  if (!recording.value) return;
-  emit("pause");
-  if (tooShort.value) { emit("discard"); emit("tooShort"); }
-}
+watch([confirmingDiscard, paused], () => {
+  void nextTick(() => {
+    const button = returnButton.value?.$el as HTMLButtonElement | undefined;
+    const target = button?.parentElement?.querySelector<HTMLButtonElement>(
+      confirmingDiscard.value ? ".voice-discard-confirm button" : paused.value ? ".voice-preview button:enabled" : ".voice-record",
+    );
+    if (target && canFocusFlareModalTarget(target)) target.focus({ preventScroll: true });
+  });
+});
 </script>
 
 <template>
-  <section class="composer-voice-inline" :class="{ 'is-preview': paused }" :aria-label="t('composer.voice')">
-    <FlareIconButton ref="returnButton" size="md" :icon="flareIcons.keyboard" :disabled="submitting" :title="keyboardLabel" :ariaLabel="keyboardLabel" @click="emit('close')" />
+  <section @keydown.esc.stop.prevent="escape" class="composer-voice-inline" :class="{ 'is-preview': paused }" :aria-label="t('composer.voice')">
+    <FlareIconButton ref="returnButton" size="md" :icon="flareIcons.keyboard" :disabled="submitting" :title="keyboardLabel" :ariaLabel="keyboardLabel" @click="askDiscard" />
     <div v-if="confirmingDiscard" class="voice-discard-confirm" role="group" :aria-label="t('composer.voiceDiscardConfirm')">
       <span class="voice-discard-question">{{ t('composer.voiceDiscardConfirm') }}</span>
       <FlareButton size="sm" variant="ghost" :disabled="submitting" @click="confirmingDiscard = false">{{ t('common.cancel') }}</FlareButton>
       <FlareButton size="sm" variant="danger" :disabled="submitting" @click="confirmDiscard">{{ t('composer.discardRecording') }}</FlareButton>
     </div>
     <template v-else-if="!paused">
-      <FlareVoiceHoldButton v-if="holdToTalk && (!recording || holding)" class="voice-record"
-        :label="t('composer.holdToRecord')" :recording-label="t('composer.releaseToReview')"
-        :disabled="submitting" :busy="requestPending" slide-to-cancel
-        @start="startHold" @end="finishHold" @cancel="cancelHold">
-        <template #trailing><time v-if="recording">{{ shown }}</time></template>
-      </FlareVoiceHoldButton>
-      <FlareButton v-else class="voice-record" size="md" variant="secondary"
+      <FlareButton class="voice-record" size="md" variant="secondary"
         :icon="recording ? flareIcons.pause : flareIcons.mic" :disabled="unavailable" :loading="requestPending"
         :aria-label="requestPending ? t('composer.requestingMicrophone') : recording ? t('composer.pauseRecording') : t('composer.startRecording')"
         @click="recording ? pauseTap() : emit('start')">
         <span v-if="recording" class="voice-recording-dot" aria-hidden="true" />
         <span>{{ requestPending ? t('composer.requestingMicrophone') : recording ? t('composer.pauseRecording') : t('composer.startRecording') }}</span>
-        <time v-if="recording">{{ shown }}</time>
+        <time v-if="recording" role="timer" aria-live="off">{{ shown }}</time>
       </FlareButton>
       <span v-if="recording" class="voice-levels" aria-hidden="true">
         <i v-for="(peak, i) in levels" :key="i" :style="{ height: (10 + peak * 90) + '%' }" />
       </span>
+      <span v-if="recording && !sendBlocked && countdown <= 10" class="voice-limit">{{ t('voicePress.countdown', { count: countdown }) }}</span>
       <span v-if="idle" class="voice-limit">{{ t('composer.voiceMaxDuration', { seconds: Math.round(maxMs / 1000) }) }}</span>
       <FlareIconButton v-if="hasSession || requestPending" size="md" :icon="flareIcons.delete" :disabled="submitting" :title="t('composer.discardRecording')" :ariaLabel="t('composer.discardRecording')" @click="askDiscard" />
     </template>
     <template v-else>
+      <span v-if="!offlineHint" class="voice-limit" role="status">{{ atLimit ? t("voicePress.full") : t("voicePress.paused") }}</span>
       <div class="voice-preview">
         <FlareIconButton size="md" :icon="playing ? flareIcons.pause : flareIcons.play" :disabled="!preview || submitting" :title="t('composer.previewRecording')" :ariaLabel="t('composer.previewRecording')" :toggle="true" :active="playing" :aria-busy="playbackPending" @click="togglePlayback" />
         <div class="voice-scrubber">
@@ -171,7 +166,7 @@ function finishHold(): void {
       </div>
       <div class="voice-review-actions">
         <FlareIconButton size="md" :icon="flareIcons.delete" :disabled="submitting" :title="t('composer.discardRecording')" :ariaLabel="t('composer.discardRecording')" @click="askDiscard" />
-        <FlareIconButton v-if="hasSession && !atLimit" size="md" :icon="flareIcons.mic" :disabled="submitting" :title="t('composer.resumeRecording')" :ariaLabel="t('composer.resumeRecording')" @click="emit('resume')" />
+        <FlareIconButton v-if="hasSession && !atLimit" size="md" :icon="flareIcons.mic" :disabled="submitting" :title="t('composer.resumeRecording')" :ariaLabel="t('composer.resumeRecording')" @click="pausePlayback(); emit('resume')" />
         <FlareIconButton size="md" variant="solid" :icon="flareIcons.send" :disabled="!preview || sendBlocked || submitting || tooShort" :aria-busy="submitting" :title="offlineHint || sendLabel" :ariaLabel="sendLabel" :aria-description="offlineHint" @click="emit('send')" />
       </div>
     </template>
@@ -182,16 +177,23 @@ function finishHold(): void {
 
 <style scoped>
 .composer-voice-inline {
-  --voice-control-gap: calc(var(--flare-size-layout-touch-target) - var(--flare-size-component-icon-button-side-md));
-  display: flex; align-items: center; gap: var(--voice-control-gap); flex-wrap: nowrap;
+  --voice-control-gap: var(--flare-size-spacing-xs);
+  display: flex; align-items: center; gap: var(--voice-control-gap); flex-wrap: wrap;
   min-height: var(--flare-size-layout-touch-target); width: 100%; box-sizing: border-box;
   padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-sm);
 }
 .composer-voice-inline > :first-child, .voice-review-actions { flex: none; }
-.voice-record { flex: 1; min-width: 0; }
-.composer-voice-inline time { color: var(--flare-color-text-secondary); font: var(--flare-size-font-size-xs) var(--flare-component-font-family-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.composer-voice-inline :deep(button) {
+  min-width: var(--flare-size-layout-touch-target);
+  min-height: var(--flare-size-layout-touch-target);
+  height: auto;
+  white-space: normal;
+}
+.voice-record { flex: 1 1 max-content; min-width: 0; max-width: 100%; }
+.voice-record :deep(span) { flex-wrap: wrap; overflow-wrap: anywhere; }
+.composer-voice-inline time { color: var(--flare-color-text-secondary); font-size: max(.8125rem, var(--flare-size-font-size-md)); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .composer-voice-inline audio { display: none; }
-.voice-preview { display: flex; flex: 1; align-items: center; min-width: 0; gap: var(--voice-control-gap); }
+.voice-preview { display: flex; flex: 1 1 10rem; align-items: center; min-width: 0; gap: var(--voice-control-gap); }
 .voice-scrubber { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: center; min-width: var(--flare-size-layout-touch-target); height: var(--flare-size-layout-touch-target); }
 .voice-levels { display: flex; flex: 1; align-items: center; gap: 1px; height: var(--flare-size-icon-size-md); color: var(--flare-color-primary-text); }
 .voice-levels i { flex: 1; background: currentColor; border-radius: var(--flare-size-radius-full); }
@@ -199,8 +201,8 @@ function finishHold(): void {
 .voice-scrubber i:not(.is-played) { opacity: .35; }
 .voice-scrubber time { position: absolute; inset: 0 0 auto; text-align: center; line-height: 1; pointer-events: none; }
 .voice-seek { width: 100%; min-width: 0; min-height: var(--flare-size-layout-touch-target); margin: 0; height: var(--flare-size-layout-touch-target); box-sizing: border-box; padding: 0; cursor: pointer; }
-.voice-review-actions { display: flex; align-items: center; gap: var(--voice-control-gap); }
-.voice-limit { flex: none; color: var(--flare-color-text-tertiary); font-size: var(--flare-size-font-size-xs); white-space: nowrap; }
+.voice-review-actions { display: flex; flex-wrap: wrap; margin-inline-start: auto; align-items: center; gap: var(--voice-control-gap); }
+.voice-limit { color: var(--flare-color-text-secondary); font-size: max(.8125rem, var(--flare-size-font-size-md)); overflow-wrap: anywhere; }
 .voice-offline {
   margin: 0;
   padding-block-end: var(--flare-size-spacing-xs);
@@ -208,8 +210,8 @@ function finishHold(): void {
   text-align: center;
   font-size: var(--flare-size-font-size-sm);
 }
-.voice-discard-confirm { display: flex; flex: 1; align-items: center; min-width: 0; gap: var(--flare-size-spacing-xs); }
-.voice-discard-question { flex: 1; min-width: 0; color: var(--flare-color-text-primary); font-size: var(--flare-size-font-size-md); }
+.voice-discard-confirm { display: flex; flex-wrap: wrap; flex: 1; align-items: center; min-width: 0; gap: var(--flare-size-spacing-xs); }
+.voice-discard-question { flex: 1 1 8rem; min-width: 0; color: var(--flare-color-text-primary); font-size: var(--flare-size-font-size-md); }
 .voice-recording-dot { width: var(--flare-size-spacing-xs); height: var(--flare-size-spacing-xs); border-radius: var(--flare-size-radius-full); background: var(--flare-color-error); animation: voice-record-pulse 1s ease-in-out infinite alternate; }
 @keyframes voice-record-pulse { to { opacity: 0.35; } }
 @container flare-composer (max-width: 639px) { .composer-voice-inline { padding-inline: 0; } }

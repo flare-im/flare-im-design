@@ -10,6 +10,8 @@ import { inject, provide, type InjectionKey } from "vue";
 export type FlareVoiceCaptureState = "inactive" | "recording" | "paused";
 
 export interface FlareVoiceCaptureSession {
+  /** A system prompt consumed the press that acquired this input. */
+  readonly prompted?: boolean;
   /** MIME type of the produced chunks (may only be known after the first chunk). */
   readonly mimeType: string;
   readonly state: FlareVoiceCaptureState;
@@ -35,7 +37,7 @@ export interface FlareVoiceRecorderAdapter {
   /** Whether capture can be attempted at all in this runtime. */
   isSupported(): boolean;
   /** Acquire the microphone; rejects on permission denial or device errors. */
-  open(): Promise<FlareVoiceCaptureSession>;
+  open(signal?: AbortSignal): Promise<FlareVoiceCaptureSession>;
 }
 
 const PREFERRED_MIME_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
@@ -58,7 +60,15 @@ export function createWebVoiceRecorderAdapter(options: FlareWebVoiceRecorderOpti
         && Boolean(options.acquire || navigator.mediaDevices?.getUserMedia)
         && typeof MediaRecorder !== "undefined";
     },
-    async open() {
+    async open(signal) {
+      // Some browsers show permission UI without blurring the page. WebViews
+      // without microphone permission queries still report blur/pointercancel.
+      let prompted = false;
+      if (!options.acquire && navigator.permissions?.query) {
+        try { prompted = (await navigator.permissions.query({ name: "microphone" as PermissionName })).state === "prompt"; }
+        catch { /* The WebView may not support querying this permission. */ }
+      }
+      signal?.throwIfAborted();
       const acquired = options.acquire
         ? await options.acquire()
         : { stream: await navigator.mediaDevices.getUserMedia({ audio: true }) };
@@ -74,23 +84,30 @@ export function createWebVoiceRecorderAdapter(options: FlareWebVoiceRecorderOpti
         try { stream.getTracks().forEach(track => track.stop()); }
         finally { acquired.release?.(); }
       };
+      if (signal?.aborted) { release(); signal.throwIfAborted(); }
       const mimeType = preferredMimeType();
       let recorder: MediaRecorder;
       try { recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream); }
       catch (error) { release(); throw error; }
-      if (typeof AudioContext !== "undefined" && typeof AudioWorkletNode !== "undefined") {
+      if (!prompted && typeof AudioContext !== "undefined" && typeof AudioWorkletNode !== "undefined") {
+        signal?.addEventListener("abort", release, { once: true });
         try {
           audio = new AudioContext();
           await audio.audioWorklet.addModule(new URL("./voicePeaks.worklet.js", import.meta.url));
+          signal?.throwIfAborted();
           meter = new AudioWorkletNode(audio, "flare-voice-peaks", { channelCount: 1, channelCountMode: "explicit", numberOfOutputs: 0 });
           audio.createMediaStreamSource(stream).connect(meter);
         } catch {
           // Some WebViews allow MediaRecorder but disallow worklets. Keep recording without synthetic peaks.
           if (audio) void audio.close().catch(() => {});
           audio = meter = undefined;
+        } finally {
+          signal?.removeEventListener("abort", release);
         }
+        signal?.throwIfAborted();
       }
       const session: FlareVoiceCaptureSession = {
+        prompted,
         get mimeType() { return recorder.mimeType || mimeType; },
         get state() { return recorder.state; },
         onPeak(callback) { if (meter) meter.port.onmessage = event => callback(event.data); },
@@ -99,8 +116,17 @@ export function createWebVoiceRecorderAdapter(options: FlareWebVoiceRecorderOpti
           if (audio?.state === "suspended") void audio.resume().catch(() => {});
           meter?.port.postMessage(true);
         },
-        pause() { recorder.pause(); meter?.port.postMessage(false); },
-        resume() { recorder.resume(); meter?.port.postMessage(true); },
+        pause() {
+          recorder.pause();
+          meter?.port.postMessage(false);
+          // MediaRecorder.pause alone leaves the microphone live.
+          if (!options.acquire) stream.getTracks().forEach(track => { track.enabled = false; });
+        },
+        resume() {
+          recorder.resume();
+          if (!options.acquire) stream.getTracks().forEach(track => { track.enabled = true; });
+          meter?.port.postMessage(true);
+        },
         requestData: () => recorder.requestData(),
         stop: () => { if (recorder.state !== "inactive") recorder.stop(); },
         onData: (callback) => { recorder.ondataavailable = (event) => { if (event.data.size > 0) callback(event.data); }; },

@@ -4,7 +4,6 @@ import { useFlarePlatformSafe } from "../../../shared/platform/useFlarePlatform"
 import type { FlareComposerAttachAction } from "../EnhancedComposer.vue";
 import { PICKER_INTENTS, useComposerPicker } from "./composerPicker";
 import { composerPanelTrigger } from "./useComposerPopover";
-import type { useComposerVoice } from "./useComposerVoice";
 
 export type ComposerPanel = "emoji" | "sticker" | "more" | null;
 
@@ -34,8 +33,7 @@ export function useComposerPanels(
     richTextToolAvailable: ComputedRef<boolean>;
     moreAvailable: ComputedRef<boolean>;
     moreActions: ComputedRef<FlareComposerAttachAction[]>;
-    recorder: ReturnType<typeof useComposerVoice>["recorder"];
-    cancelVoiceRecording: () => void;
+    showVoiceHint: () => void;
     drop: { reset: () => void };
     closeMention: () => void;
     mentionMenuOpen: () => boolean;
@@ -51,23 +49,14 @@ export function useComposerPanels(
   const {
     root, mobilePanels, editingBlocked, resolvedActivePanel, setActivePanel, voicePanelOpen, inputExpanded,
     emojiToolAvailable, mentionToolAvailable, voiceToolAvailable, richTextToolAvailable, moreAvailable, moreActions,
-    recorder, cancelVoiceRecording, drop, closeMention, touchKeyboard, dismissTouchKeyboard, focusInput,
+    drop, closeMention, touchKeyboard, dismissTouchKeyboard, focusInput,
   } = context;
   const platform = useFlarePlatformSafe();
   const pickThrough = useComposerPicker(() => props.conversationKey, () => editingBlocked.value || !!props.sendBlocked, context);
 
   function closePanels(): void {
     closeMention();
-    voicePanelOpen.value = false;
-    cancelVoiceRecording();
     if (resolvedActivePanel.value) setActivePanel(null);
-  }
-  function openVoicePanel(): void {
-    if (editingBlocked.value || !voiceToolAvailable.value) return;
-    const next = !voicePanelOpen.value;
-    closePanels();
-    if (next) dismissTouchKeyboard();
-    voicePanelOpen.value = next;
   }
   /** A desktop popover (P6-4): the emoji or "+" panel opened upward from its key. */
   const popoverOpen = () => Boolean(resolvedActivePanel.value) && !mobilePanels.value;
@@ -111,26 +100,20 @@ export function useComposerPanels(
     dismissTouchKeyboard();
   }
   function onPanelEscape(event: KeyboardEvent): void {
-    if (event.key !== "Escape") return;
-    if (resolvedActivePanel.value || context.mentionMenuOpen() || voicePanelOpen.value) {
+    if (event.key !== "Escape" || voicePanelOpen.value) return;
+    if (resolvedActivePanel.value || context.mentionMenuOpen()) {
       event.preventDefault();
       event.stopPropagation();
-      const restoreVoiceToggle = voicePanelOpen.value && mobilePanels.value;
       const popoverTrigger = popoverOpen() ? composerPanelTrigger(root.value, resolvedActivePanel.value) : null;
       closePanels();
       if (popoverTrigger) returnFocus(popoverTrigger, false);
       else if (!mobilePanels.value) focusInput();
-      else if (restoreVoiceToggle) void nextTick(() => {
-        if (canFocusFlareModalTarget(root.value)) {
-          root.value?.querySelector<HTMLButtonElement>(".composer-toolbar__voice")?.focus({ preventScroll: true });
-        }
-      });
     } else if (inputExpanded.value) {
       event.preventDefault(); event.stopPropagation(); inputExpanded.value = false; focusInput();
     }
   }
   watch(() => props.activePanel, panel => {
-    if (panel) { closeMention(); voicePanelOpen.value = false; cancelVoiceRecording(); }
+    if (panel) closeMention();
   });
   /** The tool behind each composer-owned panel: emoji and stickers share the emoji tool, "+" is attachments. */
   function panelToolAvailable(panel: Exclude<ComposerPanel, null>): boolean {
@@ -144,18 +127,8 @@ export function useComposerPanels(
   watch(mentionToolAvailable, (available) => {
     if (!available) closeMention();
   });
-  watch(voiceToolAvailable, (available) => {
-    if (!available && voicePanelOpen.value) { voicePanelOpen.value = false; cancelVoiceRecording(); }
-  });
-  watch(() => props.conversationKey, () => { closePanels(); recorder.clearPreview(); inputExpanded.value = false; drop.reset(); });
+  watch(() => props.conversationKey, () => { closePanels(); inputExpanded.value = false; drop.reset(); });
   watch(editingBlocked, blocked => { if (blocked) closePanels(); });
-  watch(() => props.sendBlocked, blocked => {
-    if (!blocked || !voicePanelOpen.value) return;
-    // Connectivity may block sending, but does not revoke ownership of this draft.
-    // Pause capture and keep a finished clip; a pending acquisition has no clip yet.
-    if (recorder.recording.value) recorder.pause();
-    else if (recorder.requestPending.value) cancelVoiceRecording();
-  });
   onMounted(() => document.addEventListener("pointerdown", onOutsidePointer));
   onBeforeUnmount(() => document.removeEventListener("pointerdown", onOutsidePointer));
 
@@ -163,8 +136,6 @@ export function useComposerPanels(
     if (editingBlocked.value || !panelToolAvailable(panel)) return;
     const nextPanel = resolvedActivePanel.value === panel ? null : panel;
     closeMention();
-    voicePanelOpen.value = false;
-    cancelVoiceRecording();
     setActivePanel(nextPanel);
     // Desktop: an opened popover takes focus; closing it with its own key leaves focus on that key.
     if (!touchKeyboard()) { if (nextPanel) focusPopover(nextPanel); }
@@ -189,16 +160,17 @@ export function useComposerPanels(
 
   function build(id: string): void {
     const action = moreActions.value.find(item => item.id === id);
-    if (editingBlocked.value || props.sendBlocked || action?.enabled === false) return;
+    if (editingBlocked.value || action?.enabled === false) return;
     // A queued panel tap may outlive a refreshed menu. Images also have a toolbar shortcut.
     if (!action && !(id === "image" && context.imageToolAvailable.value)) return;
     const intent = action?.intent ?? id;
     // Without the voice tool the recorder is not offered here either; the intent goes to the host.
     if (intent === "voice" && voiceToolAvailable.value) {
       closePanels();
-      voicePanelOpen.value = true;
+      context.showVoiceHint();
       return;
     }
+    if (props.sendBlocked) return;
     closePanels();
     const picker = PICKER_INTENTS[intent as keyof typeof PICKER_INTENTS];
     if (picker && platform.capabilities.value[picker.capability] === "supported") {
@@ -210,5 +182,5 @@ export function useComposerPanels(
     if (!touchKeyboard()) focusInput();
   }
 
-  return { closePanels, openVoicePanel, onPanelEscape, toggle, toggleInputExpanded, toggleRichMode, build };
+  return { closePanels, onPanelEscape, toggle, toggleInputExpanded, toggleRichMode, build };
 }

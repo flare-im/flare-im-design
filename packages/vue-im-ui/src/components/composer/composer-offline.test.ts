@@ -42,8 +42,9 @@ it.each(["mobile", "desktop"])("explains offline actions and refreshes the open 
   props.sendBlocked = true;
   await nextTick();
   expect(wrapper.get(".composer-status-hint").text()).toBe(offline);
-  const disabled = wrapper.findAll("[data-action-id], .composer-toolbar__image, .composer-toolbar__send, .composer-format-button--image");
-  expect(disabled).toHaveLength(8);
+  expect(wrapper.get('[data-action-id="voice"]').attributes("disabled")).toBeUndefined();
+  const disabled = wrapper.findAll('[data-action-id]:not([data-action-id="voice"]), .composer-toolbar__image, .composer-toolbar__send, .composer-format-button--image');
+  expect(disabled).toHaveLength(7);
   for (const button of disabled) {
     expect(button.attributes("disabled")).toBeDefined();
     expect(button.attributes("aria-description")).toBe(button.attributes("data-action-id") === "custom" ? "无权限" : offline);

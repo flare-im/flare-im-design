@@ -17,12 +17,6 @@ function setup(props: Record<string, unknown> = {}, recorder?: FlareVoiceRecorde
   wrappers.push(host);
   return host.findComponent(Composer);
 }
-async function openVoiceFromMore(wrapper: ReturnType<typeof setup>) {
-  await wrapper.get('[aria-label="更多"]').trigger("click");
-  const voice = wrapper.findAll(".flare-action-panel__tile").find((tile) => tile.text().includes("语音"));
-  if (!voice) throw new Error("Expected the default voice action");
-  await voice.trigger("click");
-}
 afterEach(() => { wrappers.splice(0).forEach(w => w.unmount()); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe("FlareComposer interaction boundaries", () => {
@@ -56,7 +50,6 @@ describe("FlareComposer interaction boundaries", () => {
       open: async () => { throw new DOMException("private capture diagnostic", name); },
     });
     await wrapper.get('[aria-label="语音"]').trigger("click");
-    await wrapper.get('[aria-label="开始录音"]').trigger("click");
     await flushPromises();
     expect(wrapper.get('[role="status"]').text()).toContain(message);
     expect(wrapper.text()).not.toContain("private capture diagnostic");
@@ -532,8 +525,7 @@ describe("FlareComposer interaction boundaries", () => {
     vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
     vi.stubGlobal("MediaRecorder", class {});
     const wrapper = setup({ onSendVoice: vi.fn() });
-    await openVoiceFromMore(wrapper);
-    await wrapper.get('[aria-label="开始录音"]').trigger("click");
+    await wrapper.get(".composer-toolbar__voice").trigger("click");
     await wrapper.get('[aria-label="返回键盘并删除录音"]').trigger("click");
     resolveStream({ getTracks: () => [{ stop }] } as unknown as MediaStream);
     await flushPromises();
@@ -561,8 +553,7 @@ describe("FlareComposer interaction boundaries", () => {
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
     const send = vi.fn();
     const wrapper = setup({ modelValue: "文字草稿", sendVoiceHandler: send });
-    await openVoiceFromMore(wrapper);
-    await wrapper.get('[aria-label="开始录音"]').trigger("click");
+    await wrapper.get(".composer-toolbar__voice").trigger("click");
     await flushPromises();
     now = 2000;
     await wrapper.get('[aria-label="暂停录音"]').trigger("click");
@@ -603,9 +594,7 @@ describe("FlareComposer interaction boundaries", () => {
     const send = vi.fn();
     const props = reactive({ sendVoiceHandler: send, sendBlocked: false });
     const wrapper = setup(props);
-    await openVoiceFromMore(wrapper);
-    expect(wrapper.get(".voice-limit").text()).toBe("最长 65 秒");
-    await wrapper.get('[aria-label="开始录音"]').trigger("click");
+    await wrapper.get(".composer-toolbar__voice").trigger("click");
     await flushPromises();
     now = 1000 + 66_000;
     props.sendBlocked = disconnect;
@@ -633,16 +622,18 @@ describe("FlareComposer interaction boundaries", () => {
       ondataavailable: any; onstop: any;
       constructor() { recorder = this; }
       start() { this.state = "recording"; }
+      pause() { this.state = "paused"; }
+      requestData() {}
       stop() { this.state = "inactive"; }
     });
     const wrapper = setup({ modelValue: "保留文字", toolbarPresentation: "expanded", sendVoiceHandler: vi.fn() });
     await wrapper.get('[aria-label="语音"]').trigger("click");
-    await wrapper.get('[aria-label="开始录音"]').trigger("click");
     await flushPromises();
     await wrapper.get('[aria-label="返回键盘并删除录音"]').trigger("click");
+    await wrapper.get(".voice-discard-confirm button:last-child").trigger("click");
     recorder.ondataavailable({ data: new Blob(["late data"]) });
     recorder.onstop();
-    await wrapper.get('[aria-label="语音"]').trigger("click");
+    expect(wrapper.find(".composer-voice-inline").exists()).toBe(false);
     expect(stopTrack).toHaveBeenCalledOnce();
     expect(wrapper.find("audio").exists()).toBe(false);
     expect(wrapper.find("time").exists()).toBe(false);
@@ -664,8 +655,7 @@ describe("FlareComposer interaction boundaries", () => {
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
     const send = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(undefined);
     const wrapper = setup({ sendVoiceHandler: send });
-    await openVoiceFromMore(wrapper);
-    await wrapper.get('[aria-label="开始录音"]').trigger("click");
+    await wrapper.get(".composer-toolbar__voice").trigger("click");
     await flushPromises(); now = 2500;
     await wrapper.get('[aria-label="暂停录音"]').trigger("click");
     await wrapper.get('.composer-voice-inline [aria-label="发送"]').trigger("click");
@@ -697,8 +687,8 @@ describe("FlareComposer interaction boundaries", () => {
     const props = reactive({ modelValue: "keep text", sendBlocked: offline, sendVoiceHandler: send });
     const wrapper = setup(props, adapter);
     await wrapper.get(".composer-toolbar__voice").trigger("click");
-    expect(wrapper.find('[aria-label="返回键盘"]').exists()).toBe(true);
-    await wrapper.get('[aria-label="开始录音"]').trigger("click"); await flushPromises();
+    await flushPromises();
+    expect(wrapper.find('[aria-label="返回键盘并删除录音"]').exists()).toBe(true);
     now = 2500;
     if (offline) await wrapper.get('[aria-label="暂停录音"]').trigger("click");
     else props.sendBlocked = true;
@@ -710,7 +700,8 @@ describe("FlareComposer interaction boundaries", () => {
     expect(send).not.toHaveBeenCalled();
     props.sendBlocked = false; await nextTick();
     expect(send).not.toHaveBeenCalled();
-    expect(wrapper.find('[role="status"]').exists()).toBe(false);
+    expect(wrapper.find(".voice-offline").exists()).toBe(false);
+    expect(wrapper.get('[role="status"]').text()).toBe("录音已暂停");
     await wrapper.get('.composer-voice-inline [aria-label="发送"]').trigger("click"); await flushPromises();
     expect(send).toHaveBeenCalledOnce();
     expect(send.mock.calls[0][0].durationMs).toBe(1500);
@@ -722,8 +713,7 @@ describe("FlareComposer interaction boundaries", () => {
     const wrapper = setup({ modelValue: "keep draft", sendVoiceHandler: vi.fn() }, {
       isSupported: () => false, open: vi.fn(),
     });
-    await openVoiceFromMore(wrapper);
-    await wrapper.get('[aria-label="开始录音"]').trigger("click");
+    await wrapper.get(".composer-toolbar__voice").trigger("click");
     expect(wrapper.find('.composer-voice-error').exists()).toBe(true);
     await vi.advanceTimersByTimeAsync(4000);
     expect(wrapper.find('.composer-voice-error').exists()).toBe(true);

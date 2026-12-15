@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch, type Component } from "vue";
+import { computed, getCurrentInstance, nextTick, ref, watch, type Component } from "vue";
 import {
   AddOutline,
   AtOutline,
@@ -22,6 +22,7 @@ import ComposerFormatStrip from "./ComposerFormatStrip.vue";
 import ComposerMoreSurface from "./ComposerMoreSurface.vue";
 import type { FlareComposerPanelFormFactor } from "./FlareComposerActionPanel.vue";
 import ComposerUploadStrip, { type FlareComposerUploadPreview as UploadPreview } from "./ComposerUploadStrip.vue";
+import ComposerVoiceCue from "./ComposerVoiceCue.vue";
 import ComposerVoicePanel from "./ComposerVoicePanel.vue";
 import FlareComposerReplyStrip from "./FlareComposerReplyStrip.vue";
 import FlareComposerSendButton from "./FlareComposerSendButton.vue";
@@ -90,7 +91,7 @@ const props = withDefaults(defineProps<{
   moreCloseVisible?: boolean;
   disabled?: boolean;
   targetName?: string;
-  /** Reset transient panels and recordings when the host changes conversation. */
+  /** Scope voice drafts to their original conversation while this composer is mounted. */
   conversationKey?: string;
   draftSelections?: FlareDraftSelections;
   /** Omit for component-owned panel state; pass a value for controlled state. */
@@ -244,21 +245,20 @@ const {
 } = useComposerTools(props, t, voiceAvailable, disabledReason);
 
 // ── Voice (capture through the injected adapter; preview / confirm in the panel) ──
-const { voiceError, showVoiceError, recorder, voiceSubmitting, cancelVoiceRecording, startVoiceRecording, resumeVoiceRecording, sendVoicePreview } = useComposerVoice(props, {
-  t,
-  editingBlocked,
-  voicePanelOpen,
-  inputExpanded,
-  setActivePanel,
+const voice = useComposerVoice(props, {
+  t, root, editingBlocked, showReply, mobilePanels, voiceToolAvailable, voicePanelOpen,
+  closePanels: () => closePanels(),
   onCancel: () => emit("voice-cancel"),
   onSend: (payload) => emit("send-voice", payload),
 });
 
+const { recorder, voiceError, voiceSubmitting, hint, holding, phone, cancelling } = voice;
+
 // ── Panel choreography ─────────────────────────────────────────────────────
-const { closePanels, openVoicePanel, onPanelEscape, toggle, toggleInputExpanded, toggleRichMode, build } = useComposerPanels(props, {
+const { closePanels, onPanelEscape, toggle, toggleInputExpanded, toggleRichMode, build } = useComposerPanels(props, {
   root, mobilePanels, editingBlocked, resolvedActivePanel, setActivePanel, voicePanelOpen, inputExpanded,
   emojiToolAvailable, mentionToolAvailable, voiceToolAvailable, imageToolAvailable, richTextToolAvailable, moreAvailable, moreActions,
-  recorder, cancelVoiceRecording, drop,
+  showVoiceHint: voice.showVoiceHint, drop,
   // Set up further down; the panels only call them after setup.
   closeMention: () => closeMention(),
   mentionMenuOpen: () => mentionMenuOpen.value,
@@ -332,9 +332,7 @@ const {
   useRichEditor,
   editingBlocked,
   mentionToolAvailable,
-  voicePanelOpen,
   setActivePanel,
-  cancelVoiceRecording,
   textarea,
   touchKeyboard,
   dismissTouchKeyboard,
@@ -362,12 +360,6 @@ defineExpose({
 
 watch(useRichEditor, (enabled) => {
   if (enabled && inputFocused.value) focusInput();
-});
-
-
-onBeforeUnmount(() => {
-  cancelVoiceRecording();
-  recorder.clearPreview();
 });
 </script>
 
@@ -561,11 +553,11 @@ onBeforeUnmount(() => {
           circle
           quaternary
           class="composer-toolbar__voice"
-          :title="t('composer.voice')"
           :aria-label="t('composer.voice')"
-          :class="{ 'is-selected': voicePanelOpen }"
-          :disabled="editingBlocked || sending"
-          @click="openVoicePanel"
+          :aria-description="voice.description.value"
+          :class="{ 'is-selected': voicePanelOpen || holding || hint }"
+          :disabled="editingBlocked || sending || voiceSubmitting"
+          v-bind="voice.bindings"
         >
           <template #icon><n-icon aria-hidden="true" size="var(--studio-action-glyph)" :component="MicOutline" /></template>
         </n-button>
@@ -615,22 +607,26 @@ onBeforeUnmount(() => {
       />
       <slot v-else name="media-panel" :sendBlocked="submissionBlocked" :disabledReason="disabledReason" />
     </section>
+    <ComposerVoiceCue
+      v-if="hint || holding"
+      :hint="hint" :phone="phone" :cancelling="cancelling" :offline="sendBlocked" :recorder="recorder"
+    />
     <ComposerVoicePanel
+      :key="conversationKey"
       v-if="voicePanelOpen && voiceToolAvailable"
       :recorder="recorder"
-      :hold-to-talk="mobilePanels"
       :submitting="voiceSubmitting || sending"
       :send-blocked="sendBlocked"
       :send-label="sendTitle"
-      @start="startVoiceRecording"
+      @start="voice.start"
       @pause="recorder.pause()"
-      @resume="resumeVoiceRecording"
-      @discard="cancelVoiceRecording"
-      @send="sendVoicePreview"
-      @close="closePanels(); focusInput()"
-      @preview-failed="showVoiceError(t('composer.voicePreviewFailed'))"
-      @preview-started="voiceError = ''"
-      @too-short="showVoiceError(t('composer.voiceTooShort'))"
+      @resume="voice.resume"
+      @discard="voice.discard()"
+      @send="voice.sendVoicePreview"
+      @close="voice.discard()"
+      @preview-failed="voice.showVoiceError(t('composer.voicePreviewFailed'))"
+      @preview-started="voice.showVoiceError('')"
+      @too-short="voice.showVoiceError(t('composer.voiceTooShort'))"
     />
     <ComposerMoreSurface
       v-if="resolvedActivePanel === 'more' && moreAvailable && !editingBlocked"

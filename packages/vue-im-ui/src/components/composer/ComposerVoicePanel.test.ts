@@ -78,48 +78,24 @@ it("keeps offline review, discard and local recording available while blocking s
   expect(panel.get('[aria-label="发送"]').attributes("aria-description")).toBe(panel.get('[role="status"]').text());
   expect(panel.get('input[type="range"]').attributes('aria-valuetext')).toBe('已播放 0:00.0，剩余 0:05.0');
 });
-it("keeps the paused voice draft when a disconnect removes the mobile hold button", async () => {
-  const state = recorder();
-  state.paused.value = false;
-  const { panel } = render(state, { holdToTalk: true, sendBlocked: true });
-  const hold = panel.get(".flare-voice");
-  expect(hold.attributes("disabled")).toBeUndefined();
-  await hold.trigger("pointerdown", { isPrimary: true, pointerId: 1, clientY: 100 });
-  expect(panel.emitted("start")).toHaveLength(1);
-  state.paused.value = true;
-  await flushPromises();
-  expect(panel.find(".voice-preview").exists()).toBe(true);
-  expect(panel.emitted("discard")).toBeUndefined();
-});
 it("names a pending microphone request and provides an explicit cancellation", async () => {
   const state = recorder(); state.paused.value = false; state.requestPending.value = true;
   const { panel } = render(state);
   expect(panel.get('.voice-record').attributes('aria-label')).toBe('正在请求麦克风…');
   expect(panel.get('.voice-record').attributes('disabled')).toBeDefined();
   await panel.get('[aria-label="删除录音"]').trigger('click');
-  expect(panel.emitted('discard')).toHaveLength(1);
+  expect(panel.emitted('close')).toHaveLength(1);
   expect(panel.find('.voice-preview').exists()).toBe(false);
 });
 
-it("cancels a pending microphone request when a mobile hold is released", async () => {
-  const state=recorder();state.paused.value=false;state.requestPending.value=true;
-  const {panel}=render(state,{holdToTalk:true});
-  const hold=panel.get('.flare-voice');
-  await hold.trigger('pointerdown',{isPrimary:true,pointerId:1,clientY:200});
-  await hold.trigger('pointerup',{pointerId:1});
-  expect(panel.emitted('discard')).toHaveLength(1);
-  expect(panel.emitted('pause')).toBeUndefined();
-  expect(panel.emitted('send')).toBeUndefined();
-});
-it("reviews a completed mobile hold without automatically sending it", async () => {
-  const state=recorder();state.paused.value=false;state.recording.value=false;
-  const {panel}=render(state,{holdToTalk:true,onStart:()=>{state.recording.value=true;},onPause:()=>{state.recording.value=false;state.paused.value=true;}});
-  const hold=panel.get('.flare-voice');
-  await hold.trigger('pointerdown',{isPrimary:true,pointerId:1,clientY:200});
-  await hold.trigger('pointerup',{pointerId:1});
-  expect(panel.emitted('pause')).toHaveLength(1);
-  expect(panel.emitted('send')).toBeUndefined();
-  expect(panel.find('.voice-preview').exists()).toBe(true);
+it("asks before returning to the keyboard with a paused clip and lets Escape keep it", async () => {
+  const { panel } = render(recorder());
+  await panel.get('[aria-label="返回键盘并删除录音"]').trigger("click");
+  expect(panel.find(".voice-discard-confirm").exists()).toBe(true);
+  await panel.get('.voice-discard-confirm button').trigger('keydown', { key: "Escape" });
+  expect(panel.find(".voice-preview").exists()).toBe(true);
+  expect(panel.emitted('discard')).toBeUndefined();
+  expect(panel.emitted('close')).toBeUndefined();
 });
 
 // P6-7: the idle limit, the in-place discard question and the short-clip guard.

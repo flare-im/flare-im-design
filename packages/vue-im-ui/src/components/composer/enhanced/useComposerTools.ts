@@ -17,6 +17,7 @@ export function useComposerTools(
     readonly capabilities?: FlareComposerCapabilities;
     readonly actions?: FlareComposerAttachAction[];
     readonly actionsLoading?: boolean;
+    readonly sendBlocked?: boolean;
     readonly richMode: boolean;
     readonly editing: boolean;
   },
@@ -51,9 +52,10 @@ export function useComposerTools(
       actions: props.actions,
     }), t).filter((action) => voiceAvailable.value || (action.intent ?? action.id) !== "voice");
     const reason = disabledReason.value;
-    return !reason ? actions : actions.map(action => ({
-      ...action, enabled: false, disabledReason: action.disabledReason || reason,
-    }));
+    return !reason ? actions : actions.map(action => {
+      if (props.sendBlocked && voiceToolAvailable.value && (action.intent ?? action.id) === "voice") return action;
+      return { ...action, enabled: false, disabledReason: action.disabledReason || reason };
+    });
   });
   /** "+" is offered only while it has something to show: an emptied menu closes it and hides the key. */
   const moreAvailable = computed(() => attachmentsToolAvailable.value && (moreActions.value.length > 0 || props.actionsLoading === true));

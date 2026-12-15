@@ -40,9 +40,7 @@ export function useComposerMentions(
     editingBlocked: ComputedRef<boolean>;
     mentionToolAvailable: ComputedRef<boolean>;
     mentionMenuOpen: Ref<boolean>;
-    voicePanelOpen: Ref<boolean>;
     setActivePanel: (panel: null) => void;
-    cancelVoiceRecording: () => void;
     textarea: () => HTMLTextAreaElement | null;
     touchKeyboard: () => boolean;
     dismissTouchKeyboard: () => void;
@@ -51,8 +49,8 @@ export function useComposerMentions(
   },
 ) {
   const {
-    t, root, value, useRichEditor, editingBlocked, mentionToolAvailable, mentionMenuOpen, voicePanelOpen, setActivePanel,
-    cancelVoiceRecording, textarea, touchKeyboard, dismissTouchKeyboard, focusInput, insertAtCursor,
+    t, root, value, useRichEditor, editingBlocked, mentionToolAvailable, mentionMenuOpen, setActivePanel,
+    textarea, touchKeyboard, dismissTouchKeyboard, focusInput, insertAtCursor,
   } = context;
   const mentionPickerRef = ref<InstanceType<typeof FlareMentionPicker> | null>(null);
   const typedMentionContext = shallowRef<{ prefix: string; suffix: string; trigger?: Range } | null>(null);
@@ -79,8 +77,6 @@ export function useComposerMentions(
   function openMentionPicker(): void {
     if (editingBlocked.value || !mentionToolAvailable.value) return;
     setActivePanel(null);
-    voicePanelOpen.value = false;
-    cancelVoiceRecording();
     typedMentionContext.value = null;
     mentionMenuOpen.value = !mentionMenuOpen.value;
     if (touchKeyboard()) dismissTouchKeyboard();
@@ -112,8 +108,6 @@ export function useComposerMentions(
     const trigger = useRichEditor.value ? richMentionTrigger(root.value) : undefined;
     if (useRichEditor.value && !trigger) return;
     setActivePanel(null);
-    voicePanelOpen.value = false;
-    cancelVoiceRecording();
     mentionMenuOpen.value = true;
     // The desktop query follows this token. On a phone it stays unchanged while the dock searches.
     typedMentionContext.value = { prefix: next.slice(0, index + 1), suffix: next.slice(index + 1), trigger };

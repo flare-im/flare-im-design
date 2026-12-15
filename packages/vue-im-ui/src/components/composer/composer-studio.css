@@ -396,6 +396,24 @@
   inset: calc((var(--studio-action-height) - var(--flare-size-layout-touch-target-min)) / 2) 0;
 }
 
+.composer-studio.composer .composer-toolbar > .composer-toolbar__voice {
+  --studio-action-height: var(--flare-size-layout-touch-target-min);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (pointer: coarse) {
+  /* Leave all seven keys on one row at 320px with a 48px microphone. */
+  .composer.composer-studio.composer--phone {
+    padding-inline: clamp(0px, 50% - 156px, var(--flare-size-spacing-2xs));
+  }
+  .composer-studio.composer .composer-toolbar > .composer-toolbar__voice {
+    --flare-size-component-composer-action-width: var(--flare-size-layout-touch-target);
+    --studio-action-height: var(--flare-size-layout-touch-target);
+  }
+}
+
 .composer-studio.composer .composer-toolbar > .composer-expand {
   display: none;
 }
@@ -603,7 +621,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-/* Desktop (prototype #desktop): a 44 row inside 8 12, text 16 in from the edge, eight 34×36 keys edge to edge. */
+/* Desktop: compact keys, with a full-size target for hold-to-talk. */
 .composer-studio.composer--wide .composer-input-row {
   min-height: var(--flare-size-layout-touch-target-min);
   padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-lg);
@@ -617,7 +635,7 @@
   padding: 0;
 }
 
-.composer-studio.composer--wide .composer-toolbar > .n-button,
+.composer-studio.composer--wide .composer-toolbar > .n-button:not(.composer-toolbar__voice),
 .composer-studio.composer--wide .composer-toolbar .composer-mention-anchor > .n-button,
 .composer-studio.composer--wide .composer-toolbar > .composer-toolbar__send {
   flex-basis: 34px;

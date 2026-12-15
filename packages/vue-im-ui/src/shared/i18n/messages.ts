@@ -21,8 +21,33 @@ export const FLARE_DEFAULT_LOCALE: FlareLocale = "zh-CN";
  * hosts add or extend locales with {@link registerFlareMessages}.
  */
 export const flareMessages: Record<string, FlareMessageTree> = {
-  "zh-CN": flareMessagesZhCN,
-  "en-US": flareMessagesEnUS,
+  "zh-CN": {
+    ...flareMessagesZhCN,
+    voicePress: {
+      phone: "按住说话，松开发送", pointer: "按住鼠标左键说话",
+      keyboard: "键盘或读屏激活可免按录音。满 65 秒自动发送。",
+      slide: "上滑取消", move: "上移取消", slideBack: "滑回继续录音", moveBack: "移回继续录音",
+      keep: "松开保留", cancel: "松开取消", send: "松开发送", cancelled: "已取消录音",
+      short: "说话时间太短，未发送", finish: "请先完成当前编辑或回复",
+      countdown: "{count} 秒后自动发送", paused: "录音已暂停", full: "已录满 65 秒",
+      tryAgain: "已允许使用麦克风，请重新按住说话", failed: "发送失败，录音已保留",
+      draftsFull: "请先发送或丢弃其他会话中保留的录音",
+    },
+  },
+  "en-US": {
+    ...flareMessagesEnUS,
+    voicePress: {
+      phone: "Hold to talk, release to send", pointer: "Hold the left mouse button to talk",
+      keyboard: "Press Enter or Space, or activate with a screen reader to record hands-free. Sends automatically after 65 seconds.",
+      slide: "Slide up to cancel", move: "Move up to cancel", slideBack: "Slide back to continue", moveBack: "Move back to continue",
+      keep: "Release to keep", cancel: "Release to cancel", send: "Release to send", cancelled: "Recording cancelled",
+      short: "Recording too short. Nothing sent.", finish: "Finish your edit or reply first",
+      countdown: { one: "Sending in 1 second", other: "Sending in {count} seconds" },
+      paused: "Recording paused", full: "65-second limit reached",
+      tryAgain: "Microphone access granted. Hold to talk again.", failed: "Couldn’t send. Your recording is saved.",
+      draftsFull: "Send or discard a recording in another chat first",
+    },
+  },
 };
 
 /** The CLDR plural categories a message value may carry forms for. */

@@ -55,7 +55,10 @@ function fileExtension(mimeType: string): string {
  * token so a session dismissed while the permission prompt was open, or late
  * chunks from a cancelled session, never leak into the next one.
  */
-export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorder {
+export function createVoiceRecorder(options: UseVoiceRecorderOptions & {
+  onLimit?: () => void;
+  onPrompt?: () => void;
+}): VoiceRecorder {
   const maxMs = options.maxMs ?? 65_000;
   const timesliceMs = options.timesliceMs ?? 250;
   const recording = ref(false);
@@ -86,7 +89,9 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
   let startedAt = 0;
   let accumulatedMs = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
   let request = 0;
+  let acquisition: AbortController | undefined;
   let finalizeResolve: (() => void) | undefined;
 
   const hasSession = computed(() => sessionPresent.value);
@@ -94,15 +99,20 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
 
   function clearTimer(): void {
     if (timer !== undefined) clearInterval(timer);
+    clearTimeout(deadline);
     timer = undefined;
   }
   function tick(): void {
     elapsedMs.value = Math.min(maxMs, accumulatedMs + Date.now() - startedAt);
-    if (elapsedMs.value >= maxMs) pause();
+    if (elapsedMs.value >= maxMs && recording.value) {
+      pause();
+      options.onLimit?.();
+    }
   }
   function startTimer(): void {
     clearTimer();
-    timer = setInterval(tick, 150);
+    timer = setInterval(tick, 100);
+    deadline = setTimeout(tick, maxMs - accumulatedMs);
   }
   function clearPreview(): void {
     if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
@@ -146,13 +156,18 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
       return;
     }
     try {
-      const opened = await options.adapter.open();
+      acquisition = new AbortController();
+      const opened = await options.adapter.open(acquisition.signal);
       if (mine !== request) { opened.release(); return; }
+      if (opened.prompted && options.onPrompt) {
+        opened.release();
+        options.onPrompt();
+        return;
+      }
       session = opened;
       sessionPresent.value = true;
       chunks = [];
       accumulatedMs = 0;
-      startedAt = Date.now();
       elapsedMs.value = 0;
       paused.value = false;
       peaks.value = [];
@@ -175,17 +190,17 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
         finalizeResolve?.();
         finalizeResolve = undefined;
       });
-      opened.onError(() => {
-        if (mine !== request) return;
-        options.onError?.("failed");
-        cancel();
-      });
-      opened.onEnded(() => {
-        if (mine !== request) return;
-        cancel();
-        options.onError?.("microphone");
-      });
+      function inputLost(reason: "failed" | "microphone") {
+        if (mine !== request || session !== opened) return;
+        // Losing a device invalidates resume, not the audio already captured.
+        if (recording.value) freeze();
+        options.onError?.(reason);
+        if (opened.state !== "inactive") opened.stop();
+      }
+      opened.onError(() => inputLost("failed"));
+      opened.onEnded(() => inputLost("microphone"));
       opened.start(timesliceMs);
+      startedAt = Date.now();
       recording.value = true;
       startTimer();
     } catch (error) {
@@ -199,18 +214,25 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
         : name === "NotFoundError" ? "microphoneMissing"
           : name === "NotReadableError" ? "microphoneBusy" : "microphone");
     } finally {
-      if (mine === request) requestPending.value = false;
+      if (mine === request) {
+        acquisition = undefined;
+        requestPending.value = false;
+      }
     }
+  }
+
+  function freeze(): void {
+    accumulatedMs += Date.now() - startedAt;
+    elapsedMs.value = Math.min(maxMs, accumulatedMs);
+    recording.value = false;
+    paused.value = true;
+    clearTimer();
   }
 
   function pause(): void {
     if (!session || session.state !== "recording") return;
-    accumulatedMs += Date.now() - startedAt;
-    elapsedMs.value = Math.min(maxMs, accumulatedMs);
+    freeze();
     session.pause();
-    recording.value = false;
-    paused.value = true;
-    clearTimer();
     session.requestData();
   }
 
@@ -236,6 +258,8 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
   function cancel(): boolean {
     const had = Boolean(session || preview.value || requestPending.value);
     request += 1;
+    acquisition?.abort();
+    acquisition = undefined;
     requestPending.value = false;
     session?.stop();
     dropSession();
@@ -245,28 +269,33 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
     return had;
   }
 
-  function leavePage(): void {
-    if (requestPending.value) cancel();
-    else pause();
-  }
+  return { recording, paused, requestPending, elapsedMs, levels, preview, previewUrl, hasSession, atLimit, maxMs, start, pause, resume, finalize, cancel, clearPreview };
+}
+
+export function useVoiceInterruption(leavePage: () => void): void {
   function visibilityChanged(): void {
     if (document.hidden) leavePage();
   }
   onMounted(() => {
     document.addEventListener("visibilitychange", visibilityChanged);
     window.addEventListener("pagehide", leavePage);
-    // A desktop window can lose the foreground while it is still visible.
-    // The permission dialog can also blur the window before capture starts.
-    window.addEventListener("blur", pause);
+    window.addEventListener("blur", leavePage);
   });
   onBeforeUnmount(() => {
     document.removeEventListener("visibilitychange", visibilityChanged);
     window.removeEventListener("pagehide", leavePage);
-    window.removeEventListener("blur", pause);
-    cancel();
+    window.removeEventListener("blur", leavePage);
   });
+}
 
-  return { recording, paused, requestPending, elapsedMs, levels, preview, previewUrl, hasSession, atLimit, maxMs, start, pause, resume, finalize, cancel, clearPreview };
+export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorder {
+  const recorder = createVoiceRecorder(options);
+  useVoiceInterruption(() => {
+    if (recorder.requestPending.value) recorder.cancel();
+    else recorder.pause();
+  });
+  onBeforeUnmount(() => recorder.cancel());
+  return recorder;
 }
 
 export function formatVoiceDuration(ms: number): string {
