@@ -21,6 +21,7 @@ import 'flare_scene_panels.dart';
 import 'flare_search_bar.dart';
 import 'flare_section_title.dart';
 import 'flare_settings_list.dart';
+import 'flare_status_banner.dart';
 
 part 'flare_group_detail_settings.dart';
 part 'flare_group_detail_sheets.dart';
@@ -65,6 +66,7 @@ class FlareGroupDetail extends StatefulWidget {
     this.loading = false,
     this.joinRequests = const [],
     this.loadingJoinRequests = false,
+    this.joinRequestsFailed = false,
     this.inviteCode,
     this.inviteQrPayload,
     this.submitRemarkName,
@@ -82,7 +84,7 @@ class FlareGroupDetail extends StatefulWidget {
     this.onToggleMuteAll,
     this.onSetFlag,
     this.onRequestFriend,
-    this.onToggleMyMuted,
+    this.onSetNotifyMode,
     this.onToggleMyPinned,
     this.onLoadJoinRequests,
     this.onRespondRequest,
@@ -93,7 +95,7 @@ class FlareGroupDetail extends StatefulWidget {
     this.onRemoveMember,
     this.onLoadContacts,
     this.onInviteMembers,
-    this.onSearchMembers,
+    this.onLoadMembers,
     this.onLeave,
     this.onSearchHistory,
     this.extraActions = const [],
@@ -106,6 +108,9 @@ class FlareGroupDetail extends StatefulWidget {
   final bool loading;
   final List<FlareGroupJoinRequestView> joinRequests;
   final bool loadingJoinRequests;
+
+  /// A failed load does not clear the last successful rows.
+  final bool joinRequestsFailed;
   final String? inviteCode;
   final String? inviteQrPayload;
   final Future<void> Function(String)? submitRemarkName;
@@ -141,7 +146,7 @@ class FlareGroupDetail extends StatefulWidget {
   /// key ∈ {onlyAdminCanAtAll, onlyAdminCanPin, shareCardPermission}.
   final void Function(String key, bool value)? onSetFlag;
   final ValueChanged<String>? onRequestFriend;
-  final ValueChanged<bool>? onToggleMyMuted;
+  final ValueChanged<FlareGroupNotifyMode>? onSetNotifyMode;
   final ValueChanged<bool>? onToggleMyPinned;
   final VoidCallback? onLoadJoinRequests;
   final void Function(String requestId, bool accept)? onRespondRequest;
@@ -158,9 +163,10 @@ class FlareGroupDetail extends StatefulWidget {
   final VoidCallback? onLoadContacts;
   final ValueChanged<List<String>>? onInviteMembers;
 
-  /// Optional host-backed member search. When absent, the members sheet keeps
-  /// its local filter over [FlareGroupDetailModel.members].
-  final Future<List<FlareContact>> Function(String keyword)? onSearchMembers;
+  /// An empty keyword continues the roster. Each search starts at cursor ''.
+  /// Without a loader the sheet filters the supplied members locally.
+  final Future<FlareGroupMemberPage> Function(String keyword, String cursor)?
+  onLoadMembers;
   final VoidCallback? onLeave;
 
   /// Opens a search of this chat's history: the 查找聊天记录 row after 群公告
@@ -229,9 +235,10 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
   /// sheet opened and reloads them after each answer, so the sheet follows
   /// these props instead of copying them once.
   late final _joinRequests =
-      ValueNotifier<(List<FlareGroupJoinRequestView>, bool)>((
+      ValueNotifier<(List<FlareGroupJoinRequestView>, bool, bool)>((
         widget.joinRequests,
         widget.loadingJoinRequests,
+        widget.joinRequestsFailed,
       ));
 
   @override
@@ -245,6 +252,7 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
     final modelChanged = !identical(widget.model, oldWidget.model);
     final joinChanged =
         !identical(widget.joinRequests, oldWidget.joinRequests) ||
+        widget.joinRequestsFailed != oldWidget.joinRequestsFailed ||
         widget.loadingJoinRequests != oldWidget.loadingJoinRequests;
     if (!modelChanged && !joinChanged && invite == _invite.value) return;
     // The listeners are outside this subtree; tell them after this build.
@@ -257,7 +265,11 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
         widget.loadingInviteLink,
       );
       if (joinChanged) {
-        _joinRequests.value = (widget.joinRequests, widget.loadingJoinRequests);
+        _joinRequests.value = (
+          widget.joinRequests,
+          widget.loadingJoinRequests,
+          widget.joinRequestsFailed,
+        );
       }
     });
   }
@@ -438,7 +450,6 @@ class FlareGroupDetailLabels {
     this.myRemarkName = '群备注',
     this.remarkNamePlaceholder = '仅自己可见，留空清除',
     String? nicknamePlaceholder,
-    this.muteNotif = '消息免打扰',
     this.pinGroup = '置顶该群',
     // The component recognizes this legacy const default and resolves the
     // environment string, so a FlareStringsScope still localizes the row.
@@ -509,7 +520,6 @@ class FlareGroupDetailLabels {
   String get nicknamePlaceholder =>
       _nicknamePlaceholder ??
       const FlareStrings().groupDetailNicknamePlaceholder;
-  final String muteNotif;
   final String pinGroup;
   final String discoverable;
   final String joinMode;

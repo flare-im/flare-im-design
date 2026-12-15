@@ -25,6 +25,23 @@ enum FlareSearchBarAppearance {
   palette,
 }
 
+/// Keeps local results stable while an IME replaces a word. Remote searches
+/// treat composition as a clear so that pending results are invalidated.
+class FlareSearchController extends TextEditingController {
+  FlareSearchController() {
+    addListener(() {
+      if (!_composing) _committedText = text;
+    });
+  }
+
+  bool get _composing =>
+      value.isComposingRangeValid && !value.composing.isCollapsed;
+
+  String _committedText = '';
+  String get committedText => _committedText;
+  String get remoteQuery => _composing ? '' : text.trim();
+}
+
 class FlareSearchBar extends StatefulWidget {
   const FlareSearchBar({
     super.key,

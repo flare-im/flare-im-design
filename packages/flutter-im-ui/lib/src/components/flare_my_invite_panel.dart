@@ -31,6 +31,7 @@ class FlareMyInvitePanel extends StatelessWidget {
     this.onCopy,
     this.onLoadMore,
     this.onLoadChildren,
+    this.onLoadInviter,
     this.onSelect,
   });
 
@@ -71,7 +72,11 @@ class FlareMyInvitePanel extends StatelessWidget {
   )?
   onLoadChildren;
 
-  /// Carries the invitee's userId.
+  /// Loads the inviter only when profiles are permitted. Null means no inviter.
+  /// Change the panel key when the account or permission snapshot changes.
+  final Future<FlareContactBrief?> Function()? onLoadInviter;
+
+  /// Carries the selected inviter's or invitee's userId.
   final ValueChanged<String>? onSelect;
 
   String _depthLabel(FlareStrings s, FlareReferralDepth depth) =>
@@ -181,6 +186,10 @@ class FlareMyInvitePanel extends StatelessWidget {
                 ],
               ),
             ),
+            if (!loading && showProfiles && onLoadInviter != null) ...[
+              const SizedBox(height: FlareSizes.spacingMd),
+              _Inviter(load: onLoadInviter!, onSelect: onSelect),
+            ],
             if (rows.isNotEmpty) ...[
               const SizedBox(height: FlareSizes.spacingMd),
               Semantics(
@@ -291,6 +300,78 @@ class FlareMyInvitePanel extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Inviter extends StatefulWidget {
+  const _Inviter({required this.load, this.onSelect});
+
+  final Future<FlareContactBrief?> Function() load;
+  final ValueChanged<String>? onSelect;
+
+  @override
+  State<_Inviter> createState() => _InviterState();
+}
+
+class _InviterState extends State<_Inviter> {
+  late Future<FlareContactBrief?> _result = Future.sync(widget.load);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = FlareStrings.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            s.myInviteInviterTitle,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ),
+        FutureBuilder(
+          future: _result,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return Semantics(
+                liveRegion: true,
+                child: Text(s.myInviteLoading),
+              );
+            }
+            if (snapshot.hasError) {
+              return Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(s.myInviteInviterUnavailable),
+                  ),
+                  FlareButton(
+                    label: s.retry,
+                    size: FlareControlSize.sm,
+                    maintainTouchTarget: true,
+                    variant: FlareButtonVariant.ghost,
+                    onPressed: () => setState(() {
+                      _result = Future.sync(widget.load);
+                    }),
+                  ),
+                ],
+              );
+            }
+            final inviter = snapshot.data;
+            if (inviter == null) return Text(s.myInviteNoInviter);
+            return _PersonRow(
+              userId: inviter.userId,
+              displayName: inviter.displayName,
+              avatarUrl: inviter.avatarUrl,
+              onTap: widget.onSelect == null
+                  ? null
+                  : () => widget.onSelect!(inviter.userId),
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -502,8 +583,10 @@ class _InviteTreeNodeState extends State<_InviteTreeNode> {
         Row(
           children: [
             Expanded(
-              child: _InviteeRow(
-                invitee: invitee,
+              child: _PersonRow(
+                userId: invitee.userId,
+                displayName: invitee.displayName,
+                avatarUrl: invitee.avatarUrl,
                 joined: strings.myInviteJoined.replaceAll(
                   '{date}',
                   inviteJoinedDateLabel(invitee.joinedAt),
@@ -574,14 +657,18 @@ class _InviteTreeNodeState extends State<_InviteTreeNode> {
   }
 }
 
-class _InviteeRow extends StatelessWidget {
-  const _InviteeRow({
-    required this.invitee,
-    required this.joined,
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({
+    required this.userId,
+    required this.displayName,
+    this.avatarUrl,
+    this.joined,
     required this.onTap,
   });
-  final FlareInvitee invitee;
-  final String joined;
+  final String userId;
+  final String displayName;
+  final String? avatarUrl;
+  final String? joined;
   final VoidCallback? onTap;
 
   @override
@@ -589,7 +676,7 @@ class _InviteeRow extends StatelessWidget {
     final colors = FlareColors.of(context);
     return Semantics(
       button: onTap != null,
-      label: invitee.displayName,
+      label: displayName,
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
@@ -599,9 +686,9 @@ class _InviteeRow extends StatelessWidget {
             child: Row(
               children: [
                 FlareAvatar(
-                  userId: invitee.userId,
-                  displayName: invitee.displayName,
-                  avatarUrl: invitee.avatarUrl,
+                  userId: userId,
+                  displayName: displayName,
+                  avatarUrl: avatarUrl,
                   size: FlareSizes.avatarSize,
                 ),
                 const SizedBox(width: FlareSizes.spacingMd),
@@ -611,21 +698,23 @@ class _InviteeRow extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        invitee.displayName,
+                        displayName,
                         style: TextStyle(
                           fontSize: FlareSizes.fontSizeLg,
                           fontWeight: FontWeight.w500,
                           color: colors.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        joined,
-                        style: TextStyle(
-                          fontSize: FlareSizes.fontSizeSm,
-                          color: colors.textTertiary,
+                      if (joined case final label?) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: FlareSizes.fontSizeSm,
+                            color: colors.textTertiary,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),

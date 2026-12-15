@@ -248,9 +248,14 @@ void main() {
         home: Scaffold(
           body: FlareGroupDetail(
             model: _model(30),
-            onSearchMembers: (keyword) async {
+            onLoadMembers: (keyword, cursor) async {
               calls.add(keyword);
-              return const [FlareContact(id: 'remote', name: 'Remote Alice')];
+              return (
+                members: const [
+                  FlareContact(id: 'remote', name: 'Remote Alice'),
+                ],
+                nextCursor: '',
+              );
             },
           ),
         ),
@@ -294,7 +299,7 @@ void main() {
       );
       final model = ValueNotifier(_model(30));
       addTearDown(model.dispose);
-      final searches = <Completer<List<FlareContact>>>[];
+      final searches = <Completer<FlareGroupMemberPage>>[];
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -302,8 +307,8 @@ void main() {
               valueListenable: model,
               builder: (context, detail, _) => FlareGroupDetail(
                 model: detail,
-                onSearchMembers: (keyword) {
-                  final search = Completer<List<FlareContact>>();
+                onLoadMembers: (keyword, cursor) {
+                  final search = Completer<FlareGroupMemberPage>();
                   searches.add(search);
                   return search.future;
                 },
@@ -329,16 +334,19 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(searches, hasLength(2));
 
-      searches.first.complete(const [
-        FlareContact(id: 'hidden', name: 'Hidden Alice'),
-      ]);
+      searches.first.complete((
+        members: const [FlareContact(id: 'hidden', name: 'Hidden Alice')],
+        nextCursor: 'stale',
+      ));
       await tester.pump();
       expect(find.text('Hidden Alice'), findsNothing);
-      searches.last.complete(const [
-        FlareContact(id: 'owner', name: 'Owner Alice'),
-      ]);
+      searches.last.complete((
+        members: const [FlareContact(id: 'owner', name: 'Owner Alice')],
+        nextCursor: '',
+      ));
       await tester.pumpAndSettle();
       expect(find.text('Owner Alice'), findsOneWidget);
+      expect(find.text(_strings.loadMore), findsNothing);
     },
   );
 

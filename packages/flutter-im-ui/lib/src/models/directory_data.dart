@@ -125,6 +125,15 @@ class FlareUserProfile {
 /// backend numbers: hosts map their own values onto this and back.
 enum FlareGroupJoinPolicy { open, approval, invite }
 
+/// The per-group notification preference. The host maps SDK codes.
+enum FlareGroupNotifyMode { all, mentionOnly, muted }
+
+/// One directory or search page. An empty cursor ends that list.
+typedef FlareGroupMemberPage = ({
+  List<FlareContact> members,
+  String nextCursor,
+});
+
 /// The full data model for [FlareGroupDetail] — a group's settings/management
 /// page. Presentational: the host maps its own group state onto this and
 /// performs data updates when the component raises an intent.
@@ -137,6 +146,7 @@ class FlareGroupDetailModel {
     this.announcement,
     this.members = const [],
     this.membersRevision = 0,
+    this.membersCursor = '',
     required this.ownerId,
     this.adminIds = const [],
     this.mutedIds = const [],
@@ -144,7 +154,7 @@ class FlareGroupDetailModel {
     this.memberActions = const {},
     this.myNickname,
     this.myRemarkName,
-    this.myMuted,
+    this.myNotifyMode,
     this.myPinned,
     this.discoverable = false,
     this.joinPolicy,
@@ -164,6 +174,7 @@ class FlareGroupDetailModel {
 
   /// Changes when a fresh member snapshot invalidates open search results.
   final int membersRevision;
+  final String membersCursor;
   final String ownerId;
   final List<String> adminIds;
 
@@ -187,7 +198,7 @@ class FlareGroupDetailModel {
   /// Viewer's per-group notification / pin preference; null when the host
   /// could not read it, so the row claims no state (the same rule as
   /// [joinPolicy]: the kit never guesses).
-  final bool? myMuted;
+  final FlareGroupNotifyMode? myNotifyMode;
   final bool? myPinned;
 
   /// Whether this group may appear in public group search.

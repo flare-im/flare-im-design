@@ -7,6 +7,15 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
     FlareGroupJoinPolicy.invite => _l.joinInvite,
   };
 
+  String _notificationLabel(FlareGroupNotifyMode mode) {
+    final strings = FlareAppStrings.of(context);
+    return switch (mode) {
+      FlareGroupNotifyMode.all => strings.groupDetailNotifyAll,
+      FlareGroupNotifyMode.mentionOnly => strings.groupDetailNotifyMentions,
+      FlareGroupNotifyMode.muted => strings.groupDetailNotifyMuted,
+    };
+  }
+
   // ── Settings model ─────────────────────────────────────────────────────────
   List<FlareSettingsSection> _sections() {
     final m = _m;
@@ -68,22 +77,17 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
             ),
           // A setting that could not be read claims neither state: it shows
           // as information, not as a switch that is off.
-          if (m.myMuted case final muted?)
-            FlareSettingsItem(
-              key: 'notif',
-              label: _l.muteNotif,
-              icon: 'mute',
-              kind: FlareSettingKind.toggle,
-              value: muted,
-            )
-          else
-            FlareSettingsItem(
-              key: 'notif',
-              label: _l.muteNotif,
-              icon: 'mute',
-              kind: FlareSettingKind.value,
-              detail: _settingUnavailable,
-            ),
+          FlareSettingsItem(
+            key: 'notif',
+            label: FlareAppStrings.of(context).groupDetailNotifyMode,
+            icon: 'mute',
+            kind: m.myNotifyMode != null && widget.onSetNotifyMode != null
+                ? FlareSettingKind.navigation
+                : FlareSettingKind.value,
+            detail: m.myNotifyMode == null
+                ? _settingUnavailable
+                : _notificationLabel(m.myNotifyMode!),
+          ),
           if (m.myPinned case final pinned?)
             FlareSettingsItem(
               key: 'pin',
@@ -214,8 +218,26 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
         if (_can(FlareGroupManagementEntry.editName)) _editName();
       case 'announcement':
         _showAnnouncement();
+      case 'notif':
+        if (m.myNotifyMode != null && widget.onSetNotifyMode != null) {
+          _pickSetting(
+            FlareAppStrings.of(context).groupDetailNotifyMode,
+            m.myNotifyMode,
+            FlareGroupNotifyMode.values,
+            _notificationLabel,
+            (v) => widget.onSetNotifyMode?.call(v),
+          );
+        }
       case 'joinPolicy':
-        if (_can(FlareGroupManagementEntry.joinPolicy)) _pickJoinPolicy();
+        if (_can(FlareGroupManagementEntry.joinPolicy)) {
+          _pickSetting(
+            _l.joinMode,
+            m.joinPolicy,
+            FlareGroupJoinPolicy.values,
+            _joinPolicyLabel,
+            (v) => widget.onSetJoinPolicy?.call(v),
+          );
+        }
       case 'joinRequests':
         if (_can(FlareGroupManagementEntry.joinRequests)) _showJoinRequests();
       case 'inviteLink':
@@ -229,8 +251,6 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
         if (_can(FlareGroupManagementEntry.discoverable)) {
           widget.onToggleDiscoverable?.call(value);
         }
-      case 'notif':
-        widget.onToggleMyMuted?.call(value);
       case 'pin':
         widget.onToggleMyPinned?.call(value);
       case 'muteAll':

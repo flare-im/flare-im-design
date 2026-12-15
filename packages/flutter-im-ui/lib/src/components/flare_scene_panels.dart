@@ -8,6 +8,7 @@ import '../tokens/flare_tokens.dart';
 import 'flare_bottom_sheet.dart';
 import 'flare_button.dart';
 import 'flare_overlay.dart';
+import 'flare_route_scope.dart';
 import 'flare_status_banner.dart';
 import 'flare_transfer_queue.dart';
 import 'flare_transfer_progress.dart';
@@ -422,12 +423,14 @@ class FlareDangerConfirm extends StatelessWidget {
     String? confirmText,
     String? cancelText,
     ValueListenable<String?>? blockedReason,
+    FlareRouteScope? scope,
     Future<void> Function()? action,
   }) async {
     final busy = ValueNotifier<bool>(false);
     try {
       final confirmed = await FlareBottomSheet.show<bool>(
         context,
+        scope: scope,
         title: title,
         busy: busy,
         builder: (_) => _FlareDangerConfirmPresenter(

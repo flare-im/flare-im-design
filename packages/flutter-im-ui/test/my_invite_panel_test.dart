@@ -21,6 +21,32 @@ final _invitees = [
 const _stats = FlareReferralStats(direct: 5, l2: 12, l3: 40, total: 57);
 
 void main() {
+  testWidgets('inviter is hidden and never requested without profile access', (
+    tester,
+  ) async {
+    var calls = 0;
+    Widget panel(bool allowed) => _host(
+      FlareMyInvitePanel(
+        code: 'AB23CD',
+        invitees: const [],
+        showProfiles: allowed,
+        onLoadInviter: () async {
+          calls++;
+          return const FlareContactBrief(userId: 'parent', displayName: 'Pau');
+        },
+      ),
+    );
+    await tester.pumpWidget(panel(false));
+    expect(calls, 0);
+    expect(find.text('邀请人'), findsNothing);
+    await tester.pumpWidget(panel(true));
+    await tester.pumpAndSettle();
+    expect(find.text('Pau'), findsOneWidget);
+    await tester.pumpWidget(panel(false));
+    expect(find.text('Pau'), findsNothing);
+    expect(calls, 1);
+  });
+
   testWidgets('keeps the URL in the QR and copies only the code', (
     tester,
   ) async {

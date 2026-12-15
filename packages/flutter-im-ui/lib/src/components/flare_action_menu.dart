@@ -12,6 +12,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 import 'flare_bottom_sheet.dart';
+import 'flare_route_scope.dart';
 
 part 'flare_action_menu_launcher.dart';
 part 'flare_action_menu_layout.dart';
@@ -219,6 +220,7 @@ class FlareActionMenu extends StatefulWidget {
   ///
   /// A sheet carries a page-like head: the [label] in 24/600 with a close ✕
   /// over a hairline, and 57-high rows with 20 glyphs and 16px labels.
+  /// Revoking [scope] dismisses only menus belonging to that owner.
   static Future<String?> show(
     BuildContext context, {
     required List<FlareActionItem> items,
@@ -226,6 +228,7 @@ class FlareActionMenu extends StatefulWidget {
     Rect? anchor,
     FlareActionMenuPresentation presentation = FlareActionMenuPresentation.auto,
     ValueListenable<List<FlareActionItem>>? updates,
+    FlareRouteScope? scope,
     double? width,
     FlareActionMenuStyle? style,
   }) {
@@ -260,6 +263,7 @@ class FlareActionMenu extends StatefulWidget {
       // the sheet must not re-resolve itself into a centered Modal.
       return FlareBottomSheet.show<String>(
         context,
+        scope: scope,
         title: label,
         head: true,
         presentation: FlareSheetPresentation.sheet,
@@ -280,17 +284,20 @@ class FlareActionMenu extends StatefulWidget {
     return showPanel<String>(
       context,
       anchor: anchor,
-      builder: (_) => live(
-        (items) => _ActionMenuPanel(
-          items: items,
-          label: label,
-          sheet: false,
-          touch: capabilities.pointer != FlarePointerKind.fine,
-          byKeyboard: byKeyboard,
-          width: width,
-          style: look,
-        ),
-      ),
+      builder: (route) {
+        final panel = live(
+          (items) => _ActionMenuPanel(
+            items: items,
+            label: label,
+            sheet: false,
+            touch: capabilities.pointer != FlarePointerKind.fine,
+            byKeyboard: byKeyboard,
+            width: width,
+            style: look,
+          ),
+        );
+        return scope?.guard(route, panel) ?? panel;
+      },
     );
   }
 
@@ -374,6 +381,13 @@ class FlareActionMenu extends StatefulWidget {
 
 class _FlareActionMenuState extends State<FlareActionMenu> {
   bool _open = false;
+  FlareRouteScope? _scope;
+
+  @override
+  void dispose() {
+    _scope?.revoke();
+    super.dispose();
+  }
 
   Future<void> _show() async {
     // A sheet's scrim covers its key, so only an anchored menu marks the key
@@ -386,6 +400,7 @@ class _FlareActionMenuState extends State<FlareActionMenu> {
     try {
       final id = await FlareActionMenu.show(
         context,
+        scope: _scope ??= FlareRouteScope(),
         items: widget.items,
         label: widget.label,
         anchor: FlareActionMenu._globalRect(context),

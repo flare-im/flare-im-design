@@ -11,6 +11,7 @@ import 'flare_icon_button.dart';
 import 'flare_input.dart';
 import 'flare_modal.dart';
 import 'flare_overlay.dart';
+import 'flare_route_scope.dart';
 import 'flare_screen_header.dart';
 
 /// How a [FlareBottomSheet] appears (spec `presentation`).
@@ -158,8 +159,10 @@ class FlareBottomSheet extends StatelessWidget {
   ///
   /// [dialogWidth] sizes the dialog it becomes off the phone form factor
   /// (default the sheet dialog width).
+  /// Revoking [scope] removes this sheet even during a pending action.
   static Future<T?> show<T>(
     BuildContext context, {
+    FlareRouteScope? scope,
     String? title,
     String Function(BuildContext context)? titleBuilder,
     bool titleHidden = false,
@@ -231,6 +234,7 @@ class FlareBottomSheet extends StatelessWidget {
           ),
         );
       }
+      resolution = scope?.guard(routeContext, resolution) ?? resolution;
       // §12.10: reduced motion drops the route's slide, not the arrival.
       return still ? _FadeIn(child: resolution) : resolution;
     }

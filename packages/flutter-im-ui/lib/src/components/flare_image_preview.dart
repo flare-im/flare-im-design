@@ -8,6 +8,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
 import 'flare_icon_button.dart';
+import 'flare_route_scope.dart';
 import 'media_issue.dart' show flareMediaIssueLabel;
 
 /// Full-screen image viewer — zoom/pan, download with progress. Spec:
@@ -152,9 +153,11 @@ class FlareImagePreview extends StatefulWidget {
   /// image's live download state, which its key follows. [authorAt] and
   /// [timeLabelAt] name who sent each image and when. More than one image adds
   /// a strip of thumbnails at the bottom, the one on screen marked.
+  /// Revoking [scope] removes this gallery even under another route.
   static Future<void> presentGallery(
     BuildContext context, {
     required List<FlareImageContent> images,
+    FlareRouteScope? scope,
     int initialIndex = 0,
     ValueChanged<int>? onDownload,
     ValueChanged<int>? onReveal,
@@ -166,16 +169,19 @@ class FlareImagePreview extends StatefulWidget {
     return showGeneralDialog(
       context: context,
       barrierColor: Colors.transparent,
-      pageBuilder: (ctx, _, __) => _FlareImageGallery(
-        images: images,
-        initialIndex: initialIndex,
-        onClose: () => Navigator.of(ctx).maybePop(),
-        onDownload: onDownload,
-        onReveal: onReveal,
-        downloadStateAt: downloadStateAt,
-        authorAt: authorAt,
-        timeLabelAt: timeLabelAt,
-      ),
+      pageBuilder: (ctx, _, __) {
+        final gallery = _FlareImageGallery(
+          images: images,
+          initialIndex: initialIndex,
+          onClose: () => Navigator.of(ctx).maybePop(),
+          onDownload: onDownload,
+          onReveal: onReveal,
+          downloadStateAt: downloadStateAt,
+          authorAt: authorAt,
+          timeLabelAt: timeLabelAt,
+        );
+        return scope?.guard(ctx, gallery) ?? gallery;
+      },
     );
   }
 

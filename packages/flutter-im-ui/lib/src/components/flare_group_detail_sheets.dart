@@ -6,12 +6,12 @@ class _GroupMembersSheet extends StatefulWidget {
   const _GroupMembersSheet({
     required this.model,
     required this.onSelect,
-    this.onSearchMembers,
+    this.onLoadMembers,
   });
 
   final FlareGroupDetailModel? model;
   final ValueChanged<FlareContact> onSelect;
-  final Future<List<FlareContact>> Function(String keyword)? onSearchMembers;
+  final Future<FlareGroupMemberPage> Function(String, String)? onLoadMembers;
 
   @override
   State<_GroupMembersSheet> createState() => _GroupMembersSheetState();
@@ -19,10 +19,14 @@ class _GroupMembersSheet extends StatefulWidget {
 
 class _GroupMembersSheetState extends State<_GroupMembersSheet> {
   final _query = TextEditingController();
+  final _extra = <String, FlareContact>{};
+  final _matches = <String, FlareContact>{};
+  late String _cursor = widget.model?.membersCursor ?? '';
+  String _searchCursor = '';
+  String _keyword = '';
   Timer? _debounce;
-  var _remoteLoading = false;
-  String? _remoteError;
-  List<FlareContact>? _remoteMembers;
+  bool _loading = false;
+  bool _failed = false;
   int _generation = 0;
 
   @override
@@ -40,56 +44,62 @@ class _GroupMembersSheetState extends State<_GroupMembersSheet> {
         previous?.membersRevision == current?.membersRevision) {
       return;
     }
-    _debounce?.cancel();
-    _generation++;
-    _remoteLoading = false;
-    _remoteError = null;
-    _remoteMembers = null;
-    if (current != null && _query.text.trim().isNotEmpty) _onQuery();
+    _extra.clear();
+    _cursor = current?.membersCursor ?? '';
+    _restartSearch();
   }
 
   void _onQuery() {
-    final search = widget.onSearchMembers;
-    if (search == null) {
-      setState(() {});
-      return;
-    }
-    final text = _query.text.trim();
-    _debounce?.cancel();
-    if (text.isEmpty || widget.model == null) {
-      _generation++;
-      setState(() {
-        _remoteLoading = false;
-        _remoteError = null;
-        _remoteMembers = null;
-      });
-      return;
-    }
-    _debounce = Timer(const Duration(milliseconds: 250), () {
-      _runRemoteSearch(text, search);
+    final value = _query.value;
+    if (!value.composing.isCollapsed || value.text.trim() == _keyword) return;
+    setState(() {
+      _keyword = value.text.trim();
+      _restartSearch();
     });
   }
 
-  Future<void> _runRemoteSearch(
-    String text,
-    Future<List<FlareContact>> Function(String keyword) search,
-  ) async {
+  void _restartSearch() {
+    _debounce?.cancel();
+    _generation++;
+    _matches.clear();
+    _searchCursor = '';
+    _failed = false;
+    _loading = false;
+    if (_keyword.isNotEmpty &&
+        widget.model != null &&
+        widget.onLoadMembers != null) {
+      _debounce = Timer(const Duration(milliseconds: 250), _loadPage);
+    }
+  }
+
+  Future<void> _loadPage() async {
+    final load = widget.onLoadMembers;
+    if (_loading || load == null || widget.model == null) return;
     final generation = ++_generation;
+    final searching = _keyword.isNotEmpty;
+    final cursor = searching ? _searchCursor : _cursor;
     setState(() {
-      _remoteLoading = true;
-      _remoteError = null;
+      _loading = true;
+      _failed = false;
     });
     try {
-      final found = await search(text);
+      final page = await load(_keyword, cursor);
       if (!mounted || generation != _generation) return;
-      setState(() => _remoteMembers = found);
-    } catch (e) {
-      if (!mounted || generation != _generation) return;
-      setState(() => _remoteError = e.toString());
-    } finally {
-      if (mounted && generation == _generation) {
-        setState(() => _remoteLoading = false);
+      final rows = searching ? _matches : _extra;
+      for (final member in page.members) {
+        rows[member.id] = member;
       }
+      final next = page.nextCursor == cursor ? '' : page.nextCursor;
+      if (searching) {
+        _searchCursor = next;
+      } else {
+        _cursor = next;
+      }
+    } catch (_) {
+      if (mounted && generation == _generation) _failed = true;
+    } finally {
+      if (mounted && generation == _generation)
+        setState(() => _loading = false);
     }
   }
 
@@ -104,18 +114,18 @@ class _GroupMembersSheetState extends State<_GroupMembersSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = FlareStrings.of(context);
-    final colors = FlareColors.of(context);
     final members = widget.model?.members ?? const <FlareContact>[];
-    final text = _query.text.trim().toLowerCase();
-    final search = widget.onSearchMembers;
-    final matching = search != null && text.isNotEmpty
-        ? _remoteMembers ?? const <FlareContact>[]
-        : text.isEmpty
-        ? members
-        : [
+    final text = _keyword.toLowerCase();
+    final searching = widget.onLoadMembers != null && text.isNotEmpty;
+    final rows = searching
+        ? _matches.values.toList()
+        : {
             for (final member in members)
-              if (member.name.toLowerCase().contains(text)) member,
-          ];
+              if (text.isEmpty || member.name.toLowerCase().contains(text))
+                member.id: member,
+            ..._extra,
+          }.values.toList();
+    final cursor = searching ? _searchCursor : _cursor;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -127,38 +137,36 @@ class _GroupMembersSheetState extends State<_GroupMembersSheet> {
           child: FlareSearchBar(
             controller: _query,
             placeholder: strings.groupDetailSearchMembers,
-            loading: _remoteLoading,
+            loading: _loading,
           ),
         ),
         Expanded(
-          child: _remoteError != null
-              ? Center(
-                  child: Text(
-                    _remoteError!,
-                    style: TextStyle(
-                      color: colors.textSecondary,
-                      fontSize: FlareSizes.fontSizeLg,
-                    ),
-                  ),
-                )
-              : matching.isEmpty && !_remoteLoading
-              ? Center(
-                  child: Text(
-                    strings.groupDetailNoMatchingMembers,
-                    style: TextStyle(
-                      color: colors.textSecondary,
-                      fontSize: FlareSizes.fontSizeLg,
-                    ),
-                  ),
-                )
-              : matching.isEmpty
-              ? const Center(child: CircularProgressIndicator())
-              : FlareContactList(
-                  items: matching,
+          child: rows.isNotEmpty
+              ? FlareContactList(
+                  items: rows,
                   indexed: false,
                   onSelect: widget.onSelect,
-                ),
+                )
+              : _failed || _loading || (_debounce?.isActive ?? false)
+              ? const SizedBox.shrink()
+              : Center(child: Text(strings.groupDetailNoMatchingMembers)),
         ),
+        if (_failed)
+          FlareStatusBanner(
+            text: searching
+                ? FlareAppStrings.of(context).groupDetailMemberSearchFailed
+                : strings.groupDetailMemberLoadFailed,
+            tone: FlareStatusTone.warning,
+            actionText: strings.retry,
+            onAction: _loadPage,
+          )
+        else if (widget.onLoadMembers != null && cursor.isNotEmpty)
+          FlareButton(
+            label: strings.loadMore,
+            loading: _loading,
+            variant: FlareButtonVariant.secondary,
+            onPressed: _loadPage,
+          ),
       ],
     );
   }
@@ -210,13 +218,18 @@ class _CheckboxListTileLike extends StatelessWidget {
 }
 
 extension _FlareGroupDetailSheets on _FlareGroupDetailState {
-  // ── Join policy ─────────────────────────────────────────────────────────────
-  Future<void> _pickJoinPolicy() async {
-    // An unknown policy opens with nothing selected; saving waits for a pick.
-    var draft = _m?.joinPolicy;
+  Future<void> _pickSetting<T extends Enum>(
+    String title,
+    T? current,
+    List<T> options,
+    String Function(T) label,
+    ValueChanged<T> onSave,
+  ) async {
+    final groupId = _m?.groupId;
+    var draft = current;
     final ok = await FlareBottomSheet.show<bool>(
       context,
-      title: _l.joinMode,
+      title: title,
       builder: (c) => StatefulBuilder(
         builder: (c, setSheet) => SingleChildScrollView(
           padding: const EdgeInsets.all(FlareSizes.spacingLg),
@@ -228,15 +241,10 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
                 vertical: true,
                 value: draft?.name ?? '',
                 options: [
-                  for (final policy in FlareGroupJoinPolicy.values)
-                    FlareSelectOption(
-                      value: policy.name,
-                      label: _joinPolicyLabel(policy),
-                    ),
+                  for (final policy in options)
+                    FlareSelectOption(value: policy.name, label: label(policy)),
                 ],
-                onSelect: (v) => setSheet(
-                  () => draft = FlareGroupJoinPolicy.values.byName(v),
-                ),
+                onSelect: (v) => setSheet(() => draft = options.byName(v)),
               ),
               const SizedBox(height: FlareSizes.spacingLg),
               Row(
@@ -264,7 +272,9 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
       ),
     );
     final picked = draft;
-    if (ok == true && picked != null) widget.onSetJoinPolicy?.call(picked);
+    if (mounted && _m?.groupId == groupId && ok == true && picked != null) {
+      onSave(picked);
+    }
   }
 
   // ── Join requests ─────────────────────────────────────────────────────────────
@@ -282,7 +292,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
         builder: (c, setSheet) => ValueListenableBuilder(
           valueListenable: _joinRequests,
           builder: (c, state, _) {
-            final (requests, loading) = state;
+            final (requests, loading, failed) = state;
             if (!identical(requests, seen)) {
               seen = requests;
               answered.clear();
@@ -295,9 +305,20 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
 
             return Column(
               children: [
+                if (failed)
+                  FlareStatusBanner(
+                    text: FlareAppStrings.of(
+                      c,
+                    ).groupDetailJoinRequestsLoadFailed,
+                    tone: FlareStatusTone.warning,
+                    actionText: _strings.retry,
+                    onAction: widget.onLoadJoinRequests,
+                  ),
                 Expanded(
-                  child: loading
+                  child: loading && requests.isEmpty
                       ? Center(child: Text(_l.loading))
+                      : failed && requests.isEmpty
+                      ? const SizedBox.shrink()
                       : requests.isEmpty
                       ? Center(
                           child: Text(
@@ -459,11 +480,9 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
         final m = _model.value;
         return _GroupMembersSheet(
           model: m,
-          onSearchMembers: widget.onSearchMembers,
+          onLoadMembers: widget.onLoadMembers,
           onSelect: (member) {
-            if (m == null || groupDetailMemberActions(m, member.id).isEmpty) {
-              return;
-            }
+            if (!_canOpenMember(member.id)) return;
             Navigator.pop(c, member.id);
           },
         );
@@ -474,14 +493,15 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
 
   // ── Member actions ─────────────────────────────────────────────────────────────
   /// A member the host allows nothing on opens no sheet.
-  void _onMemberSelect(String id) {
+  bool _canOpenMember(String id) {
     final m = _m;
-    if (m == null ||
-        (groupDetailMemberActions(m, id).isEmpty &&
-            m.memberActions[id]?.canRequestFriend != true)) {
-      return;
-    }
-    _memberActions(id);
+    return m != null &&
+        (groupDetailMemberActions(m, id).isNotEmpty ||
+            m.memberActions[id]?.canRequestFriend == true);
+  }
+
+  void _onMemberSelect(String id) {
+    if (_canOpenMember(id)) _memberActions(id);
   }
 
   Future<void> _memberActions(String id) async {

@@ -191,6 +191,7 @@ export 'src/components/flare_responsive_layout.dart';
 export 'src/components/flare_shell_scope.dart'
     show FlareShellScope, FlareDestinationDepth;
 export 'src/components/flare_rich_markdown_input.dart';
+export 'src/components/flare_route_scope.dart';
 export 'src/components/flare_screen.dart';
 export 'src/components/flare_screen_header.dart';
 export 'src/components/flare_scroll_to_latest.dart';
