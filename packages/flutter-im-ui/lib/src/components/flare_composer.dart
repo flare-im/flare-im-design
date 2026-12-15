@@ -58,6 +58,7 @@ class FlareComposer extends StatefulWidget {
     this.focusNode,
     this.onSendRich,
     this.onImage,
+    this.onPasteImage,
     this.rich = false,
     this.placeholder,
     this.disabled = false,
@@ -101,6 +102,8 @@ class FlareComposer extends StatefulWidget {
   final FocusNode? focusNode;
   final ValueChanged<String>? onSendRich;
   final VoidCallback? onImage;
+  /// Read an image only on explicit paste. Return false for normal text paste.
+  final Future<bool> Function()? onPasteImage;
   final bool rich;
 
   /// Copy for the inline reply strip and the hold-to-talk button. Defaults are

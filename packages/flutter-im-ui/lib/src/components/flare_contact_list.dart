@@ -37,6 +37,7 @@ class FlareContactList extends StatefulWidget {
   const FlareContactList({
     super.key,
     required this.items,
+    this.restorationId,
     this.indexed = true,
     this.loading = false,
     this.onSelect,
@@ -52,6 +53,9 @@ class FlareContactList extends StatefulWidget {
   });
 
   final List<FlareContact> items;
+
+  /// Restores the directory position independently of search results.
+  final String? restorationId;
   final bool indexed;
   final bool loading;
   final ValueChanged<FlareContact>? onSelect;
@@ -149,6 +153,7 @@ class _FlareContactListState extends State<FlareContactList> {
         // Letter headers stay pinned while their group scrolls under them —
         // same as iOS (pinnedViews) / Android (stickyHeader).
         CustomScrollView(
+          restorationId: widget.restorationId,
           slivers: [
             for (final g in groups)
               SliverMainAxisGroup(

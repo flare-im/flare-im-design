@@ -161,6 +161,7 @@ class FlareAppLayout extends StatelessWidget {
     this.hasDetail = false,
     this.primaryWidth = FlareSizes.primaryPaneDefaultWidth,
     this.detailWidth = FlareSizes.detailPaneDefaultWidth,
+    this.onPaneBack,
     this.onLayoutChange,
     this.label,
   }) : _selectedPane = activePane;
@@ -179,6 +180,11 @@ class FlareAppLayout extends StatelessWidget {
   final bool hasDetail;
   final double primaryWidth, detailWidth;
 
+  /// Collapse the selected panes into a page stack at compact widths. Back
+  /// or an edge swipe reports the dismissed pane. The host owns selection
+  /// and supplies stable keys to move live content between layouts.
+  final ValueChanged<FlareWorkspacePane>? onPaneBack;
+
   /// The presentation this frame settled on, reported after the first layout
   /// and on every change.
   final ValueChanged<FlareWorkspacePresentation>? onLayoutChange;
@@ -186,11 +192,13 @@ class FlareAppLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget active() => switch (activePane) {
-      FlareWorkspacePane.primary => primary ?? content,
-      FlareWorkspacePane.detail => detail ?? content,
-      FlareWorkspacePane.content => content,
-    };
+    Widget active() => onPaneBack != null && primary != null && _beyondRoot
+        ? _CompactPanes(layout: this)
+        : switch (activePane) {
+            FlareWorkspacePane.primary => primary ?? content,
+            FlareWorkspacePane.detail => detail ?? content,
+            FlareWorkspacePane.content => content,
+          };
     final body = LayoutBuilder(
       builder: (context, constraints) {
         final textScale = MediaQuery.textScalerOf(context).scale(1);
@@ -288,6 +296,52 @@ class FlareAppLayout extends StatelessWidget {
           if (floating != null) floating!,
           if (command != null) command!,
         ],
+      ),
+    );
+  }
+}
+
+class _CompactPanes extends StatefulWidget {
+  const _CompactPanes({required this.layout});
+  final FlareAppLayout layout;
+
+  @override
+  State<_CompactPanes> createState() => _CompactPanesState();
+}
+
+class _CompactPanesState extends State<_CompactPanes> {
+  final _navigator = GlobalKey<NavigatorState>();
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = widget.layout;
+    return NavigatorPopHandler(
+      enabled: TickerMode.valuesOf(context).enabled,
+      onPopWithResult: (_) => _navigator.currentState?.maybePop(),
+      child: HeroControllerScope.none(
+        child: Navigator(
+          key: _navigator,
+          pages: [
+            MaterialPage<void>(
+              key: const ValueKey(FlareWorkspacePane.primary),
+              child: layout.primary!,
+            ),
+            MaterialPage<void>(
+              key: const ValueKey(FlareWorkspacePane.content),
+              child: layout.content,
+            ),
+            if (layout.activePane == FlareWorkspacePane.detail)
+              MaterialPage<void>(
+                key: const ValueKey(FlareWorkspacePane.detail),
+                child: layout.detail!,
+              ),
+          ],
+          onDidRemovePage: (page) {
+            if (mounted && page.key == ValueKey(widget.layout.activePane)) {
+              widget.layout.onPaneBack?.call(widget.layout.activePane);
+            }
+          },
+        ),
       ),
     );
   }

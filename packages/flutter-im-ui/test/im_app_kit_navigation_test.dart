@@ -341,6 +341,28 @@ void main() {
     },
   );
 
+  testWidgets('H006 a plain root list also scrolls on reselect', (
+    tester,
+  ) async {
+    _size(tester, 1280);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      _shell(
+        active: 'chats',
+        navigated: [],
+        destination: (_, id) => ListView(
+          controller: scroll,
+          children: const [SizedBox(height: 3000)],
+        ),
+      ),
+    );
+    scroll.jumpTo(600);
+    await tester.tap(_railPart(find.text('Chats')));
+    await tester.pumpAndSettle();
+    expect(scroll.offset, 0);
+  });
+
   testWidgets(
     'wide shortcuts: Primary+K searches, Primary+N opens ＋, F and Comma go to the host',
     (tester) async {

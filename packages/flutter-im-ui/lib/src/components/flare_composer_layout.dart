@@ -1,5 +1,17 @@
 part of 'flare_composer.dart';
 
+class _PasteImageAction extends Action<PasteTextIntent> {
+  _PasteImageAction(this.paste);
+
+  final Future<void> Function(VoidCallback) paste;
+
+  @override
+  Object? invoke(PasteTextIntent intent) {
+    final editor = callingAction;
+    return paste(() => editor?.invoke(intent));
+  }
+}
+
 // The composer layout: tool keys, the input field, inline panels, the width
 // metrics and the status hint over the field.
 extension _FlareComposerLayout on FlareComposerState {
@@ -233,6 +245,54 @@ extension _FlareComposerLayout on FlareComposerState {
       (_voiceTool ? 1 : 0) +
       (widget.enableMentions && _allowsTool('mention') ? 1 : 0);
 
+  bool get _canPasteImage =>
+      widget.onPasteImage != null &&
+      !widget.disabled &&
+      !widget.editing &&
+      !widget.sendBlocked &&
+      _allowsTool('image');
+
+  Future<void> _paste(VoidCallback pasteText) async {
+    final controller = _controller;
+    final conversation = widget.conversationKey;
+    if (_canPasteImage && await widget.onPasteImage!()) return;
+    if (mounted &&
+        !widget.disabled &&
+        _focusNode.hasFocus &&
+        _controller == controller &&
+        widget.conversationKey == conversation) {
+      pasteText();
+    }
+  }
+
+  Widget _editMenu(BuildContext context, ExtendedEditableTextState editor) {
+    final items = editor.contextMenuButtonItems;
+    if (_canPasteImage) {
+      final index = items.indexWhere(
+        (item) => item.type == ContextMenuButtonType.paste,
+      );
+      final paste = ContextMenuButtonItem(
+        type: ContextMenuButtonType.paste,
+        onPressed: () {
+          editor.hideToolbar();
+          unawaited(
+            _paste(() => editor.pasteText(SelectionChangedCause.toolbar)),
+          );
+        },
+      );
+      if (index == -1) {
+        // Flutter checks for text only. An image may still be available.
+        items.add(paste);
+      } else {
+        items[index] = paste;
+      }
+    }
+    return AdaptiveTextSelectionToolbar.buttonItems(
+      anchors: editor.contextMenuAnchors,
+      buttonItems: items,
+    );
+  }
+
   Widget _inputField(
     _Metrics m,
     FlareColors colors, {
@@ -241,7 +301,7 @@ extension _FlareComposerLayout on FlareComposerState {
     final inline = _effectiveRich
         ? _formatting.inlineStyles
         : const <RichComposerInlineStyle>{};
-    return Padding(
+    final field = Padding(
       padding: m.text,
       child: Focus(
         // Only sees the field's keys; Tab goes straight to the field (P6-2).
@@ -276,11 +336,10 @@ extension _FlareComposerLayout on FlareComposerState {
             child: Listener(
               onPointerDown: _fieldPointerDown,
               child: ExtendedTextField(
-                // Keep the editable state and its platform text-input connection
-                // alive while the async catalog arrives. Re-keying this field used
-                // to discard the first keystroke on a cold composer. The rebuilt
-                // span builder below is enough to repaint restored `[key]` drafts.
+                // Re-keying when the catalog loads loses the first keystroke.
+                // The span builder repaints restored `[key]` drafts in place.
                 key: const ValueKey('composer-input'),
+                extendedContextMenuBuilder: _editMenu,
                 specialTextSpanBuilder: FlareComposerEmojiSpanBuilder(
                   delegate: widget.specialTextSpanBuilder,
                   locale: Localizations.localeOf(context).toLanguageTag(),
@@ -348,6 +407,10 @@ extension _FlareComposerLayout on FlareComposerState {
           ),
         ),
       ),
+    );
+    return Actions(
+      actions: {if (_canPasteImage) PasteTextIntent: _PasteImageAction(_paste)},
+      child: field,
     );
   }
 

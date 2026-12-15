@@ -16,7 +16,7 @@ part of 'application_composition.dart';
 /// away the shell shows the latest visited root still present (else the
 /// first) and asks the host to navigate there. Tapping the active root again
 /// tells the host (which returns to the root page if it is beyond it); at the
-/// root the destination's kit list scrolls back to the top.
+/// root the destination's first scrollable vertical list returns to the top.
 ///
 /// On wide layouts with a hardware keyboard, Primary+K invokes
 /// [FlareIMAppConfiguration.searchAction], Primary+N opens the rail's ＋ menu,
@@ -220,17 +220,30 @@ class _FlareIMAppKitState extends State<FlareIMAppKit> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final mode = flareApplicationResponsiveModeForWidth(
-        constraints.maxWidth,
-        textScale: MediaQuery.textScalerOf(context).scale(1),
-      );
+      final scale = MediaQuery.textScalerOf(context).scale(1);
+      final active = _active;
+      final belowRoot = (_depths[active]?.value ?? 0) > 0;
+      // A full-page drill-down also covers the rail when the list and
+      // content cannot fit together. Measure with the rail reserved so
+      // reclaiming its width cannot immediately reopen the split.
+      final fullPage =
+          belowRoot &&
+          flarePaneModeForWidth(
+                constraints.maxWidth - MediaQuery.paddingOf(context).horizontal,
+                navigationWidth: FlareSizes.navigationRailWidth + 1,
+                textScale: scale,
+              ) ==
+              FlareWorkspacePaneMode.singlePane;
+      final mode = fullPage
+          ? FlareApplicationResponsiveMode.mobile
+          : flareApplicationResponsiveModeForWidth(
+              constraints.maxWidth,
+              textScale: scale,
+            );
       _mode = mode;
       final mobile = mode == FlareApplicationResponsiveMode.mobile;
-      final active = _active;
       final navigationHidden =
-          mobile &&
-          ((_depths[active]?.value ?? 0) > 0 ||
-              MediaQuery.viewInsetsOf(context).bottom > 0);
+          mobile && (belowRoot || MediaQuery.viewInsetsOf(context).bottom > 0);
       final destinations = Stack(
         key: _destinationsKey,
         fit: StackFit.expand,
@@ -242,8 +255,11 @@ class _FlareIMAppKitState extends State<FlareIMAppKit> {
               reselect: _reselects[id],
               child: _Destination(
                 active: id == active,
-                child: Builder(
-                  builder: (context) => widget.destinationBuilder(context, id),
+                child: _ScrollTopOnReselect(
+                  child: Builder(
+                    builder: (context) =>
+                        widget.destinationBuilder(context, id),
+                  ),
                 ),
               ),
             ),

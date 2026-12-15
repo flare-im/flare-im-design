@@ -15,6 +15,7 @@ class FlareConversationList extends StatelessWidget {
   const FlareConversationList({
     super.key,
     required this.items,
+    this.restorationId,
     this.activeId,
     this.loading = false,
     this.onSelect,
@@ -25,6 +26,9 @@ class FlareConversationList extends StatelessWidget {
   });
 
   final List<ConversationRowData> items;
+
+  /// Restores the list position within the host's window and account scope.
+  final String? restorationId;
 
   /// Id of the open conversation (highlighted).
   final String? activeId;
@@ -72,6 +76,7 @@ class FlareConversationList extends StatelessWidget {
         return false;
       },
       child: ListView.builder(
+        restorationId: restorationId,
         // Rows run edge to edge at every width (prototype `.session`).
         padding: EdgeInsets.zero,
         findChildIndexCallback: (key) {

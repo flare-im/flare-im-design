@@ -295,7 +295,7 @@ class FlareConversationListContainer extends StatelessWidget {
           if (filters != null) filters!,
           if (status != null) status!,
           if (pinned != null && state.status == FlareViewStatus.ready) pinned!,
-          Expanded(child: _ScrollTopOnReselect(child: body)),
+          Expanded(child: body),
           if (archived != null && state.status == FlareViewStatus.ready)
             archived!,
           if (state.hasMore && !loadingMore && onLoadMore != null)
@@ -365,11 +365,14 @@ class _ScrollTopOnReselectState extends State<_ScrollTopOnReselect> {
     ScrollPosition? position;
     void visit(Element element) {
       if (position != null) return;
-      if (element is StatefulElement &&
-          element.state is ScrollableState &&
-          (element.state as ScrollableState).position.axis == Axis.vertical) {
-        position = (element.state as ScrollableState).position;
-        return;
+      if (element is StatefulElement && element.state is ScrollableState) {
+        final scroll = (element.state as ScrollableState).position;
+        if (scroll.axis == Axis.vertical &&
+            scroll.hasContentDimensions &&
+            scroll.maxScrollExtent > scroll.minScrollExtent) {
+          position = scroll;
+          return;
+        }
       }
       element.visitChildren(visit);
     }
