@@ -324,6 +324,13 @@ public struct MessageListView: View {
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture().onEnded { FlareLayerPlatform.endEditing() })
         #endif
+        .preference(
+            key: VoiceConnection.self,
+            value: VoiceConnection(
+                scope: conversationId.map {
+                    VoiceScope(account: currentUserId, conversation: $0)
+                })
+        )
         .flareMessageReceiptTips()
         .modifier(MessageMenuHost())
         // A framed editor can lose its layout priority. Yield the phone timeline first.

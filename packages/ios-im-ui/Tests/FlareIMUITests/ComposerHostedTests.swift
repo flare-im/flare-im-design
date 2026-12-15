@@ -521,3 +521,72 @@ final class ComposerHostedTests: XCTestCase {
     }
 }
 #endif
+
+#if os(macOS)
+    extension ComposerHostedTests {
+        @MainActor
+        func testMicTapKeepsFieldFocusAndDraftAndNeverRequestsAudio() throws {
+            _ = NSApplication.shared
+            let model = Model()
+            let composer = ComposerView(
+                text: Binding(get: { model.draft }, set: { model.draft = $0 }),
+                enableVoice: true,
+                onVoiceSend: { _, _ in
+                    XCTFail("Tap sent voice")
+                    return false
+                })
+            let host = NSHostingView(
+                rootView: VStack {
+                    Spacer()
+                    composer
+                }.frame(width: 640, height: 320))
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 640, height: 320),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.contentView = host
+            window.makeKeyAndOrderFront(nil)
+            defer { window.orderOut(nil) }
+            settle(window)
+            func descendant<T: NSView>(_ type: T.Type, in parent: NSView) -> T? {
+                if let child = parent as? T { return child }
+                return parent.subviews.compactMap { descendant(type, in: $0) }.first
+            }
+            let field = try XCTUnwrap(descendant(NSTextField.self, in: host))
+            XCTAssertTrue(window.makeFirstResponder(field))
+            settle(window)
+            let editor = try XCTUnwrap(window.firstResponder as? NSTextView)
+            let text = model.draft
+            let surface = try XCTUnwrap(descendant(VoicePressSurface.Surface.self, in: host))
+            let voice = try XCTUnwrap(surface.input?.voice)
+            voice.restore(
+                InlineVoiceCapture(requestAccess: {
+                    XCTFail("Tap requested permission")
+                    return false
+                }))
+            settle(window)
+            XCTAssertGreaterThanOrEqual(surface.bounds.width, 44)
+            XCTAssertGreaterThanOrEqual(surface.bounds.height, 44)
+            let point = surface.convert(NSPoint(x: surface.bounds.midX, y: surface.bounds.midY), to: nil)
+            let hit = host.hitTest(host.superview?.convert(point, from: nil) ?? point)
+            let target = try XCTUnwrap(hit as? VoicePressSurface.Surface)
+            XCTAssertTrue(target === surface)
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                let event = try XCTUnwrap(
+                    NSEvent.mouseEvent(
+                        with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                        windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+                // XCTest has no active app window. Dispatch to the actual hit-tested native responder.
+                if type == .leftMouseDown { target.mouseDown(with: event) } else { target.mouseUp(with: event) }
+                XCTAssertEqual(voice.mode, type == .leftMouseDown ? .pending : .idle)
+            }
+            XCTAssertEqual(voice.mode, .idle)
+            XCTAssertEqual(voice.tip, .hold(true))
+            XCTAssertTrue(window.firstResponder === editor)
+            XCTAssertEqual(model.draft, text)
+            editor.insertText("!", replacementRange: NSRange(location: text.utf16.count, length: 0))
+            render(window, until: { voice.tip == nil })
+            XCTAssertNil(voice.tip)
+            XCTAssertEqual(model.draft, text + "!")
+        }
+    }
+#endif

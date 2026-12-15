@@ -5,6 +5,7 @@ public extension View {
     /// overlay consumes the composer anchor. Opening it never resizes the timeline.
     func flareComposerPanelHost() -> some View {
         environment(\.composerPanelHosted, true)
+            .modifier(VoiceDraftHost())
             .overlayPreferenceValue(ComposerPopupKey.self) { popup in
                 if let popup {
                     GeometryReader { proxy in

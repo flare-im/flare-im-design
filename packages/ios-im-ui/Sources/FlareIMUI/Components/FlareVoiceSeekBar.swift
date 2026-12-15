@@ -91,7 +91,9 @@ struct FlareVoiceSeekBar: View {
         duration * VoicePlayerView.fraction(at: x, width: width, rtl: direction == .rightToLeft)
     }
 
-    static func waveform(_ levels: [Double], live: Bool, progress: Double, colors: FlareColors) -> some View {
+    static func waveform(_ levels: [Double], live: Bool, progress: Double, colors: FlareColors, ink: Color? = nil)
+        -> some View
+    {
         let samples = FlareVoicePeaks.bars(levels, live: live)
         let wave = FlareVoiceWaveform(colors: colors, outbound: false,
                                       played: Int((progress * Double(samples.count)).rounded(.up)))
@@ -103,7 +105,7 @@ struct FlareVoiceSeekBar: View {
                 var line = Path()
                 line.move(to: CGPoint(x: x, y: (size.height - height) / 2))
                 line.addLine(to: CGPoint(x: x, y: (size.height + height) / 2))
-                context.stroke(line, with: .color(wave.color(at: index)), lineWidth: min(2.5, pitch * 0.6))
+                context.stroke(line, with: .color(ink ?? wave.color(at: index)), lineWidth: min(2.5, pitch * 0.6))
             }
         }
         .accessibilityHidden(true)

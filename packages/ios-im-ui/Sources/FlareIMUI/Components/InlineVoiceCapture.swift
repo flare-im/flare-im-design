@@ -56,6 +56,11 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
     var canSend: Bool { state == .paused && !busy && !sendBlocked && elapsed >= Self.minimum }
     var canResume: Bool { state == .paused && !busy && elapsed < Self.limit }
 
+    var countdown: Int? {
+        guard state == .recording, elapsed >= Self.limit - 10, elapsed < Self.limit else { return nil }
+        return Int(ceil(Self.limit - elapsed))
+    }
+
     private var recorder: InlineVoiceSegment?
     private let playback: FlareVoicePlayback
     private var playerState: AnyCancellable?
@@ -74,10 +79,18 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
     }
     private var sendGeneration = 0
     private var onLimit: (() -> Void)?
-    private let requestAccess: () async -> Bool
+    private let requestAccess: () async -> Bool?
     private let record: (TimeInterval, AVAudioRecorderDelegate) throws -> InlineVoiceSegment
 
-    init(requestAccess: @escaping () async -> Bool = { await AVCaptureDevice.requestAccess(for: .audio) },
+    // A new grant ends this gesture. Only a fresh activation may open the microphone.
+    init(
+        requestAccess: @escaping () async -> Bool? = {
+            switch AVCaptureDevice.authorizationStatus(for: .audio) {
+            case .authorized: return true
+            case .notDetermined: return await AVCaptureDevice.requestAccess(for: .audio) ? nil : false
+            default: return false
+            }
+        },
          engine: FlareVoiceEngine? = nil, record: ((TimeInterval, AVAudioRecorderDelegate) throws -> InlineVoiceSegment)? = nil) {
         self.requestAccess = requestAccess
         self.record = record ?? Self.recordSegment
@@ -88,6 +101,11 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
             self?.playing = phase == .playing
             if phase == .failed { self?.failure = .audio(CocoaError(.fileReadUnknown).localizedDescription) }
         }
+    }
+
+    deinit {
+        timer?.invalidate()
+        InlineVoiceFile.release(segments + [clip].compactMap { $0 })
     }
 
     private static func recordSegment(remaining: TimeInterval, delegate: AVAudioRecorderDelegate) throws -> InlineVoiceSegment {
@@ -106,6 +124,16 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
         }
     }
 
+    /// Bind UI work to the current take before the task first reaches the main actor.
+    @discardableResult
+    func schedule(_ work: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+        let request = generation
+        return Task {
+            guard request == generation else { return }
+            await work()
+        }
+    }
+
     func start(onLimit: (() -> Void)?) async {
         guard !busy, state == .idle || canResume else { return }
         let request = generation
@@ -113,7 +141,7 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
         failure = nil
         defer { if request == generation { busy = false } }
         let granted = await requestAccess()
-        guard request == generation else { return }
+        guard request == generation, !Task.isCancelled, let granted else { return }
         guard granted else { failure = .permission; return }
         Self.pauseCurrent()
         FlareVoicePlayback.stopCurrent()
@@ -134,10 +162,12 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
 
     private func startTimer() {
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: Self.meterInterval, repeats: true) { [weak self] timer in
+        let meter = Timer(timeInterval: Self.meterInterval, repeats: true) { [weak self] timer in
             guard let self else { timer.invalidate(); return }
             Task { @MainActor in self.tick() }
         }
+        timer = meter
+        RunLoop.main.add(meter, forMode: .common)
     }
 
     func tick() {

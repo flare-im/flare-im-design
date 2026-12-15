@@ -6,7 +6,7 @@ import XCTest
 /// The composer's tool row and "+" panel as the composer menu drives them: the host picks the toolbar keys
 /// (`availableToolIDs`), the built-in items come in one order with one set of icons and the kit's copy, the format
 /// key is the kit's own "T", a tile with a name the registry does not know draws the plugin glyph, and the voice
-/// tile opens the composer's own recorder.
+/// tile points back to the mic.
 final class ComposerToolsTests: XCTestCase {
     private let s = FlareStrings()
     private let tools = ["emoji", "mention", "voice", "image", "richText", "attachments"]
@@ -196,14 +196,16 @@ final class ComposerToolsTests: XCTestCase {
         XCTAssertNotEqual(flareIconSymbol("plugin"), "questionmark")
     }
 
-    /// The voice tile is the composer's own: it opens the recorder the voice key opens (as on Flutter), and the
+    /// The voice tile is the composer's own: it shows the hint at the microphone, and the
     /// host gets the recording through `onVoiceSend`. Without a recorder, and for every other tile, the host decides.
-    func testTheVoiceTileOpensTheComposersRecorder() {
+    func testTheVoiceTilePointsBackToTheMicrophone() {
         let voice = FlareComposerAction(id: "voice", icon: "mic", kind: .feature)
-        XCTAssertTrue(ComposerView.panelTileOpensRecorder(voice, offersVoice: true))
-        XCTAssertFalse(ComposerView.panelTileOpensRecorder(voice, offersVoice: false), "no recorder: the host handles it")
+        XCTAssertTrue(ComposerView.panelTileShowsVoiceHint(voice, offersVoice: true))
+        XCTAssertFalse(
+            ComposerView.panelTileShowsVoiceHint(voice, offersVoice: false), "no recorder: the host handles it")
         for id in ["image", "camera", "video", "file", "location", "card", "poll", "plugin:plugin.redpacket.send"] {
-            XCTAssertFalse(ComposerView.panelTileOpensRecorder(FlareComposerAction(id: id, icon: "image"), offersVoice: true), id)
+            XCTAssertFalse(
+                ComposerView.panelTileShowsVoiceHint(FlareComposerAction(id: id, icon: "image"), offersVoice: true), id)
         }
     }
 

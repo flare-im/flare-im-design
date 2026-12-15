@@ -27,6 +27,7 @@ public struct InlineVoiceComposerView: View {
     public var body: some View {
         InlineVoiceBar(capture: capture, disabled: disabled, sendBlocked: sendBlocked, sendAtLimit: sendAtLimit,
                        onKeyboard: onKeyboard, onSend: onSend)
+        .onDisappear { capture.cancel() }
     }
 }
 
@@ -40,9 +41,11 @@ struct InlineVoiceBar: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
     @Environment(\.scenePhase) private var phase
+    @Environment(\.flareAppStrings) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.flareStrings) private var strings
     @ScaledMetric(relativeTo: .subheadline) private var textSize = FlareSizes.fontSizeLg
-    @ScaledMetric(relativeTo: .caption) private var hintSize = FlareSizes.fontSizeSm
+    @ScaledMetric(relativeTo: .footnote) private var hintSize = FlareSizes.fontSizeMd
 
     private var colors: FlareColors { FlareColors.of(scheme, brand: brand) }
 
@@ -60,8 +63,13 @@ struct InlineVoiceBar: View {
             .background(colors.bgPrimary)
             .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusCard))
             .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusCard).strokeBorder(colors.borderPrimary, lineWidth: 1))
+            if let remaining = capture.countdown, !sendBlocked {
+                Text(app.voiceCountdown(remaining)).font(.system(size: hintSize)).foregroundColor(colors.errorText)
+            }
             if let failure = capture.failure, capture.state != .confirmingDiscard {
-                Text(failure.message(strings)).font(.system(size: hintSize)).foregroundColor(colors.errorText)
+                Text(failure == .short ? app.voiceContinueShort : failure.message(strings)).font(
+                    .system(size: hintSize)
+                ).foregroundColor(colors.errorText)
             }
             if sendBlocked, capture.state != .confirmingDiscard, capture.failure == nil || capture.state != .idle {
                 Text(strings.inlineVoiceComposerOffline)
@@ -71,11 +79,9 @@ struct InlineVoiceBar: View {
         }
         .onAppear { capture.sendBlocked = sendBlocked }
         .onChange(of: sendBlocked) { capture.sendBlocked = $0 }
-        .onDisappear { capture.cancel() }
         .onChange(of: disabled) { value in if value { capture.suspend() } }
         .onChange(of: phase) { value in
-            if value == .background { capture.suspend() }
-            else if value != .active { capture.pause() }
+            if value != .active { capture.suspend() }
         }
     }
 
@@ -86,7 +92,7 @@ struct InlineVoiceBar: View {
                 .font(.system(size: textSize)).foregroundColor(colors.textSecondary)
                 .frame(maxWidth: .infinity)
             key("mic", strings.inlineVoiceComposerStart, accent: true, blocked: disabled || capture.busy) {
-                Task { await start() }
+                capture.schedule { await start() }
             }
         }
     }
@@ -104,7 +110,7 @@ struct InlineVoiceBar: View {
     private var preview: some View {
         FlareVoiceSeekBar(levels: capture.levels, duration: capture.elapsed, position: capture.previewPosition,
                           colors: colors, seek: capture.busy || capture.elapsed == 0 ? nil : { value in
-            Task { await capture.seek(to: value) }
+                    capture.schedule { await capture.seek(to: value) }
         })
         .frame(minWidth: hintSize * 9)
     }
@@ -114,19 +120,21 @@ struct InlineVoiceBar: View {
             key("delete", strings.inlineVoiceComposerDiscard, blocked: capture.busy, action: capture.requestDiscard)
             if capture.state == .paused {
                 key(capture.playing ? "pause" : "play", strings.inlineVoiceComposerPreview, blocked: capture.busy) {
-                    Task { await capture.preview() }
+                    capture.schedule { await capture.preview() }
                 }
                 if !stacked { preview }
                 else { Spacer(minLength: 0) }
                 if capture.elapsed < InlineVoiceCapture.limit {
                     key("mic", strings.inlineVoiceComposerResume, accent: true,
-                        blocked: disabled || !capture.canResume) { Task { await start() } }
+                        blocked: disabled || !capture.canResume
+                    ) { capture.schedule { await start() } }
                 }
                 key("send", strings.sendVoice, accent: true,
                     blocked: disabled || sendBlocked || !capture.canSend, action: send)
                     .accessibilityHint(sendBlocked ? strings.inlineVoiceComposerOffline : "")
             } else {
-                FlareVoiceSeekBar.waveform(capture.levels, live: true, progress: 1, colors: colors).frame(height: textSize)
+                FlareVoiceSeekBar.waveform(reduceMotion ? [] : capture.levels, live: true, progress: 1, colors: colors)
+                    .frame(height: textSize)
                 Text(flareVoiceDuration(Int(capture.elapsed)))
                     .font(.system(size: textSize).monospacedDigit()).foregroundColor(colors.textSecondary)
                     .fixedSize()
@@ -136,15 +144,20 @@ struct InlineVoiceBar: View {
     }
 
     private var confirmation: some View {
-        HStack(spacing: FlareSizes.spacingSm) {
-            Text(strings.voiceDiscardConfirm).font(.system(size: textSize)).foregroundColor(colors.textPrimary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            ButtonView(label: strings.cancel, variant: .quiet, size: .sm, maintainTouchTarget: true) {
-                capture.answerDiscard(false)
-            }
-            ButtonView(label: strings.inlineVoiceComposerDiscard, variant: .danger, size: .sm, maintainTouchTarget: true) {
-                capture.answerDiscard(true)
-            }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: FlareSizes.spacingSm) { confirmationItems }.fixedSize(horizontal: true, vertical: false)
+            VStack(spacing: FlareSizes.spacingSm) { confirmationItems }
+        }
+    }
+
+    @ViewBuilder private var confirmationItems: some View {
+        Text(strings.voiceDiscardConfirm).font(.system(size: textSize)).foregroundColor(colors.textPrimary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        ButtonView(label: strings.cancel, variant: .quiet, size: .sm, maintainTouchTarget: true) {
+            capture.answerDiscard(false)
+        }
+        ButtonView(label: strings.inlineVoiceComposerDiscard, variant: .danger, size: .sm, maintainTouchTarget: true) {
+            capture.answerDiscard(true)
         }
     }
 

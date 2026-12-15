@@ -22,7 +22,7 @@ final class ComposerEditTests: XCTestCase {
         XCTAssertThrowsError(try view.inspect().find(text: "reply"))
         let names = try view.inspect().findAll(ViewType.Button.self).compactMap { try? $0.accessibilityLabel().string() }
         XCTAssertFalse(names.contains(strings.composerRichText))
-        XCTAssertFalse(names.contains(strings.composerVoice))
+        XCTAssertTrue(names.contains(strings.composerVoice), "The mic explains why editing blocks voice")
         XCTAssertFalse(names.contains(strings.send))
         try view.inspect().find(ViewType.Button.self, where: {
             try $0.accessibilityLabel().string() == self.strings.composerSaveEdit
