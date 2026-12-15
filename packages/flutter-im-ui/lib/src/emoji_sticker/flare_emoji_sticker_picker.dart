@@ -64,11 +64,7 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
   void Function(String, String)? get _sendSticker =>
       widget.stickerDisabledReason == null ? widget.onSendSticker : null;
 
-  /// The lab's cells: 8 columns, 44 high (46 wide in a 400 panel).
-  static const _emojiCells = SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: 8,
-    mainAxisExtent: 44,
-  );
+  static const _rowHeight = 44.0;
 
   @override
   void initState() {
@@ -219,7 +215,27 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
           _emojiGrid(recent, section: 'recent'),
         ],
         _heading(colors, strings.emojiAll, top: recent.isNotEmpty),
-        _emojiGrid(keys, section: 'all'),
+        SliverLayoutBuilder(
+          builder: (context, constraints) {
+            // Use the measured headings and recent row so the viewport opens
+            // on whole rows, even when the user scales the text.
+            final available =
+                constraints.viewportMainAxisExtent -
+                constraints.precedingScrollExtent;
+            final rows = available ~/ _rowHeight;
+            final extra = rows > 0 ? available % _rowHeight : 0.0;
+            final grid = _emojiGrid(
+              keys,
+              section: 'all',
+              spacing: rows > 1 ? extra / (rows - 1) : extra,
+            );
+            if (available <= 0 || rows > 0) return grid;
+            return SliverPadding(
+              padding: EdgeInsets.only(top: available),
+              sliver: grid,
+            );
+          },
+        ),
       ],
     );
   }
@@ -236,9 +252,17 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
         ),
       );
 
-  Widget _emojiGrid(List<String> keys, {required String section}) {
+  Widget _emojiGrid(
+    List<String> keys, {
+    required String section,
+    double spacing = 0,
+  }) {
     return SliverGrid.builder(
-      gridDelegate: _emojiCells,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 8,
+        mainAxisExtent: _rowHeight,
+        mainAxisSpacing: spacing,
+      ),
       itemCount: keys.length,
       itemBuilder: (context, i) {
         final key = keys[i];

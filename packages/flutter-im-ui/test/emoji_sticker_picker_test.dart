@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// P6-3: search, the recent row and the sticker hint.
+/// P6-3: the emoji grid, the recent row and the sticker hint.
 void main() {
   setUpAll(() => FlareEmojiStickerCatalog.instance.ensureLoaded());
 
@@ -36,11 +36,13 @@ void main() {
 
   Future<void> pumpPicker(
     WidgetTester tester, {
+    double width = 400,
+    double height = FlareSizes.componentEmojiPanelHeight,
     List<String> recentEmoji = const [],
     ValueChanged<String>? onInsertEmoji,
   }) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(400, 800);
+    tester.view.physicalSize = Size(width, 800);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
@@ -48,6 +50,7 @@ void main() {
           body: Align(
             alignment: Alignment.bottomCenter,
             child: FlareEmojiStickerPicker(
+              height: height,
               recentEmoji: recentEmoji,
               onInsertEmoji: onInsertEmoji,
               onSendSticker: (_, _) {},
@@ -92,6 +95,60 @@ void main() {
     );
     // The ninth key starts the second row.
     expect(tester.getTopLeft(cell('partying_face')).dy, greaterThan(first.top));
+  });
+
+  for (final width in [320.0, 400.0, 800.0]) {
+    testWidgets('emoji previews open centred in whole rows at width $width', (
+      tester,
+    ) async {
+      final keys = FlareEmojiStickerCatalog.instance.emojiKeys;
+      for (final recent in [
+        <String>[],
+        ['alien'],
+      ]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await pumpPicker(tester, width: width, recentEmoji: recent);
+        final viewport = tester.getRect(find.byType(CustomScrollView));
+        expect(
+          viewport.contains(tester.getCenter(cell('saluting_face'))),
+          isTrue,
+        );
+        for (final key in keys) {
+          final tile = cell(key);
+          if (tile.evaluate().isEmpty) continue;
+          final bounds = tester.getRect(tile);
+          final preview = tester.getRect(
+            find.descendant(of: tile, matching: find.byType(SizedBox)).first,
+          );
+          expect(preview.center, bounds.center, reason: key);
+          expect(preview.intersect(bounds), preview, reason: key);
+          if (viewport.overlaps(preview)) {
+            expect(preview.intersect(viewport), preview, reason: key);
+          }
+        }
+      }
+    });
+  }
+
+  testWidgets('a short panel can scroll to and insert the last emoji', (
+    tester,
+  ) async {
+    final last = FlareEmojiStickerCatalog.instance.emojiKeys.last;
+    String? inserted;
+    await pumpPicker(
+      tester,
+      height: 190,
+      recentEmoji: const ['alien'],
+      onInsertEmoji: (key) => inserted = key,
+    );
+    final viewport = tester.getRect(find.byType(CustomScrollView));
+    expect(cell('smiling_face').hitTestable(), findsNothing);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1600));
+    await tester.pumpAndSettle();
+    final bounds = tester.getRect(cell(last));
+    expect(bounds.intersect(viewport), bounds);
+    await tester.tap(cell(last));
+    expect(inserted, last);
   });
 
   testWidgets('the close key collapses the panel', (tester) async {

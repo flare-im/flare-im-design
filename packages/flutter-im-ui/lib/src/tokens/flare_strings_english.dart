@@ -369,7 +369,6 @@ const FlareStrings flareStringsEnglish = FlareStrings(
   emojiPickerEmoji: 'Emoji',
   emojiPickerEmpty: 'No emoji',
   emojiRecent: 'Recently used',
-  emojiSearchResults: 'Results',
   emptyStickerPack: 'This pack has no stickers',
   everyone: 'Everyone',
   everyoneHasRead: 'Everyone has read this',

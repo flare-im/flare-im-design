@@ -577,7 +577,6 @@ class FlareStrings {
     this.emojiRecent = '最近使用',
     this.emojiAll = '全部表情',
     this.emojiPanelCollapse = '收起面板',
-    this.emojiSearchResults = '搜索结果',
     this.stickerTapToSend = '点按即发送',
     this.noMatchingEmoji = '没有匹配的表情',
     this.emptyStickerPack = '该表情包暂无贴纸',
@@ -2286,7 +2285,6 @@ class FlareStrings {
   final String emojiRecent;
   final String emojiAll;
   final String emojiPanelCollapse;
-  final String emojiSearchResults;
   final String stickerTapToSend;
   final String noMatchingEmoji;
   final String emptyStickerPack;
@@ -3956,7 +3954,6 @@ class FlareStrings {
     String? emojiRecent,
     String? emojiAll,
     String? emojiPanelCollapse,
-    String? emojiSearchResults,
     String? stickerTapToSend,
     String? noMatchingEmoji,
     String? emptyStickerPack,
@@ -5250,7 +5247,6 @@ class FlareStrings {
       emojiRecent: emojiRecent ?? this.emojiRecent,
       emojiAll: emojiAll ?? this.emojiAll,
       emojiPanelCollapse: emojiPanelCollapse ?? this.emojiPanelCollapse,
-      emojiSearchResults: emojiSearchResults ?? this.emojiSearchResults,
       stickerTapToSend: stickerTapToSend ?? this.stickerTapToSend,
       noMatchingEmoji: noMatchingEmoji ?? this.noMatchingEmoji,
       emptyStickerPack: emptyStickerPack ?? this.emptyStickerPack,

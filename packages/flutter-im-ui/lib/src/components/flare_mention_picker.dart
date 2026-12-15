@@ -49,7 +49,7 @@ class FlareMentionPicker extends StatefulWidget {
   /// that frames it, such as a sheet.
   final bool framed;
 
-  /// Uses the phone composer's emoji panel surface and search field.
+  /// Shares the phone composer's picker surface with a member search field.
   final bool docked;
 
   @override
