@@ -10859,8 +10859,8 @@
         }
       ],
       "notes": {
-        "en": "A part of [Composer](/en/components/composer) — use it standalone to build your own input bar.",
-        "zh": "属于 [Composer](/components/composer) 的部件 —— 可单独使用，自拼输入栏。"
+        "en": "Use this [Composer](/en/components/composer) panel standalone in a custom input bar. On phones the title is a screen reader heading only. Wider layouts also display the title.",
+        "zh": "可单独使用这个 [Composer](/components/composer) 面板自拼输入栏。手机仅为读屏保留「聊天工具」标题，宽屏同时显示标题。"
       },
       "platforms": {
         "vue": {
@@ -11025,8 +11025,8 @@
         }
       ],
       "notes": {
-        "en": "A part of [Composer](/en/components/composer) — the native composers embed it; hosts open it standalone for reactions or custom bars. Generic data-driven pickers stay separate: [EmojiPicker](/en/components/emoji-picker), [StickerPanel](/en/components/sticker-panel).",
-        "zh": "属于 [Composer](/components/composer) 的部件 —— 原生 Composer 内嵌它，宿主也可单独打开用于回应或自拼输入栏。数据驱动的通用选择器保持独立：[EmojiPicker](/components/emoji-picker)、[StickerPanel](/components/sticker-panel)。"
+        "en": "The [Composer](/en/components/composer) emoji tab shows recents when available, then all emoji. It has no search field or search keyboard input. Hosts can also open it for reactions or custom bars. [EmojiPicker](/en/components/emoji-picker) and [StickerPanel](/en/components/sticker-panel) remain independent.",
+        "zh": "[Composer](/components/composer) 的表情页签按顺序展示「最近使用」（有记录时）和「全部表情」，不提供搜索框或搜索键盘参数。宿主也可单独打开用于回应或自拼输入栏。[EmojiPicker](/components/emoji-picker) 和 [StickerPanel](/components/sticker-panel) 保持独立。"
       },
       "platforms": {
         "vue": {

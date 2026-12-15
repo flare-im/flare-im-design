@@ -23,7 +23,10 @@ import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
@@ -42,6 +45,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.performKeyInput
@@ -66,13 +70,62 @@ class ComposerPanelPlacementTest {
     private val otherMember = MentionCandidate("member-2", "Blossom")
     private val action = FlareComposerAction("test-attachment", label = "Test attachment", icon = "file")
 
+    @Test fun onlyWideScreensReserveARowForTheToolsHeadingEvenWhenPaging() {
+        val mode = mutableStateOf(FlareApplicationResponsiveMode.Mobile)
+        compose.setContent {
+            CompositionLocalProvider(LocalFlareShellResponsiveMode provides mode.value) {
+                MaterialTheme { FlareComposerActionPanel(actions = listOf(action), formFactor = FlareComposerPanelFormFactor.Mobile) }
+            }
+        }
+        val heading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+        val title = compose.onNodeWithText(strings.composerToolsTitle)
+        val tile = compose.onNodeWithText(action.label!!)
+        title.assertDoesNotExist()
+        compose.onNodeWithContentDescription(strings.composerToolsTitle).assert(heading)
+        val phoneTop = tile.fetchSemanticsNode().boundsInRoot.top
+        compose.runOnIdle { mode.value = FlareApplicationResponsiveMode.Tablet }
+        title.assert(heading)
+        assertBelow(title, tile)
+        assertTrue(tile.fetchSemanticsNode().boundsInRoot.top > phoneTop)
+    }
+
+    @Test fun emojiTabShowsRecentsAndCatalogWithoutSearch() {
+        compose.setContent {
+            MaterialTheme { FlareEmojiStickerPicker(onDismiss = {}, recentEmojiKeys = listOf("smiling_face")) }
+        }
+        compose.waitUntil(5_000) { compose.onAllNodes(hasText(strings.emojiAll)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasSetTextAction()).assertDoesNotExist()
+        assertBelow(compose.onNodeWithText(strings.emojiRecent), compose.onNodeWithText(strings.emojiAll))
+    }
+
+    @Test fun shortEmojiPanelOpensWithWholeImages() {
+        compose.setContent {
+            MaterialTheme { FlareEmojiStickerPicker(onDismiss = {}, onInsertEmoji = {}, modifier = Modifier.height(350.dp)) }
+        }
+        val cells = compose.onAllNodes(hasAnyAncestor(hasScrollAction()) and hasClickAction())
+        val images = compose.onAllNodes(
+            hasAnyAncestor(hasScrollAction()) and SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription),
+            useUnmergedTree = true,
+        )
+        compose.waitUntil(10_000) {
+            val drawn = cells.fetchSemanticsNodes().filterNot { it.boundsInRoot.isEmpty }
+            drawn.isNotEmpty() && drawn.all { it.config.contains(SemanticsProperties.ContentDescription) }
+        }
+        val visible = images.fetchSemanticsNodes().filterNot { it.boundsInRoot.isEmpty }
+        assertTrue(visible.isNotEmpty())
+        visible.forEach {
+            assertEquals(it.size.height.toFloat(), it.boundsInRoot.height, 1f)
+            assertEquals(it.size.width.toFloat(), it.boundsInRoot.width, 1f)
+        }
+    }
+
     @Test fun phonePanelsStayBelowTheEditorAndToolsAndAreMutuallyExclusive() {
         compose.setContent {
             CompositionLocalProvider(LocalFlareShellResponsiveMode provides FlareApplicationResponsiveMode.Mobile) {
                 MaterialTheme { subject() }
             }
         }
-        val editor = compose.onNode(hasSetTextAction() and !hasContentDescription(strings.searchEmoji), useUnmergedTree = true)
+        val editor = compose.onNode(hasSetTextAction(), useUnmergedTree = true)
         // The open panel's emoji tab reads the same name; the composer's key is the toggle.
         val emoji = compose.onNode(hasContentDescription(strings.composerEmoji) and isToggleable())
         val mention = compose.onNodeWithContentDescription(strings.composerMention)
@@ -87,7 +140,7 @@ class ComposerPanelPlacementTest {
         emoji.assertIsOn()
         assertBelow(editor, emoji)
         assertBelow(emoji, picker)
-        val emojiSearch = compose.onNodeWithContentDescription(strings.searchEmoji).fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithContentDescription(strings.searchEmoji).assertDoesNotExist()
 
         mention.performClick()
         emoji.assertIsOff()
@@ -97,7 +150,8 @@ class ComposerPanelPlacementTest {
         compose.onNodeWithText(strings.composerMention).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         assertBelow(mention, candidate)
         val search = compose.onNodeWithContentDescription(strings.searchMembers).assertIsNotFocused()
-        assertEquals(emojiSearch, search.fetchSemanticsNode().boundsInRoot)
+        assertBelow(mention, search)
+        assertBelow(search, candidate)
         search.performClick().performTextInput("no match")
         compose.onNodeWithText(strings.noMatchingMembers).assertExists()
 
@@ -106,9 +160,10 @@ class ComposerPanelPlacementTest {
         candidate.assertDoesNotExist()
         more.assertIsOn()
         assertBelow(editor, more)
-        val heading = compose.onNodeWithText(strings.composerToolsTitle)
-        assertBelow(more, heading)
-        assertBelow(heading, tile)
+        compose.onNodeWithText(strings.composerToolsTitle).assertDoesNotExist()
+        compose.onNodeWithContentDescription(strings.composerToolsTitle)
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        assertBelow(more, tile)
 
         editor.performSemanticsAction(SemanticsActions.RequestFocus).assertIsFocused()
         more.assertIsOff()
@@ -174,7 +229,7 @@ class ComposerPanelPlacementTest {
         }
         val more = compose.onNodeWithContentDescription(strings.composerMore)
         val emoji = compose.onNode(hasContentDescription(strings.composerEmoji) and isToggleable())
-        val editor = compose.onNode(hasSetTextAction() and !hasContentDescription(strings.searchEmoji), useUnmergedTree = true)
+        val editor = compose.onNode(hasSetTextAction(), useUnmergedTree = true)
         val original = editor.fetchSemanticsNode().boundsInWindow
         fun scrollAnchor() = compose.runOnIdle { timeline.firstVisibleItemIndex to timeline.firstVisibleItemScrollOffset }
         val anchor = scrollAnchor()
@@ -200,7 +255,7 @@ class ComposerPanelPlacementTest {
         assertEquals(original, editor.fetchSemanticsNode().boundsInWindow)
         assertEquals(anchor, scrollAnchor())
         emoji.performClick()
-        val search = compose.onNodeWithContentDescription(strings.searchEmoji)
+        compose.onNodeWithContentDescription(strings.searchEmoji).assertDoesNotExist()
         val panel = compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, strings.composerEmoji))
         val size = panel.fetchSemanticsNode().size
         val outside = compose.onNodeWithContentDescription(strings.close)
@@ -210,11 +265,11 @@ class ComposerPanelPlacementTest {
             assertEquals(minOf(window.width - 2 * inset, FlareSizes.componentEmojiPanelWidth.roundToPx()), size.width)
             assertEquals(FlareSizes.componentEmojiPanelHeight.roundToPx(), size.height)
         }
-        assertTrue(search.fetchSemanticsNode().boundsInWindow.bottom <= emoji.fetchSemanticsNode().boundsInWindow.top)
+        assertTrue(panel.fetchSemanticsNode().boundsInWindow.bottom <= emoji.fetchSemanticsNode().boundsInWindow.top)
         // On a short window the scrim's centre lies under the emoji card. Tap its exposed gutter.
         val gutter = panel.fetchSemanticsNode().boundsInRoot.left
         outside.performTouchInput { click(center.copy(x = gutter / 2)) }
-        search.assertDoesNotExist()
+        panel.assertDoesNotExist()
         emoji.assertIsFocused()
         assertEquals(original, editor.fetchSemanticsNode().boundsInWindow)
         assertEquals(anchor, scrollAnchor())

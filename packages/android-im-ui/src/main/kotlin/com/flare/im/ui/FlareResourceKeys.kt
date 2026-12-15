@@ -167,7 +167,6 @@ internal val flareStringKeys: Set<String> = setOf(
     "emojiRecent",
     "emojiAll",
     "emojiPanelCollapse",
-    "emojiSearchResults",
     "stickerTapToSend",
     "noMatchingEmoji",
     "emptyStickerPack",
@@ -1428,7 +1427,6 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "emojiRecent" -> this.emojiRecent
     "emojiAll" -> this.emojiAll
     "emojiPanelCollapse" -> this.emojiPanelCollapse
-    "emojiSearchResults" -> this.emojiSearchResults
     "stickerTapToSend" -> this.stickerTapToSend
     "noMatchingEmoji" -> this.noMatchingEmoji
     "emptyStickerPack" -> this.emptyStickerPack

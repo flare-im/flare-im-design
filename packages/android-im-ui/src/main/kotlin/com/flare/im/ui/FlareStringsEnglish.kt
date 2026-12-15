@@ -385,7 +385,6 @@ fun flareStringsEnglish(): FlareStrings = FlareStrings {
     emojiAll = "All emoji"
     emojiPanelCollapse = "Collapse panel"
     emojiRecent = "Recently used"
-    emojiSearchResults = "Results"
     emojiStickerPickerEmoji = "Emoji"
     emojiStickerPickerLoading = "Loading emoji"
     emptyStickerPack = "This pack has no stickers"

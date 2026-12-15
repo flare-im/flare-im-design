@@ -236,7 +236,6 @@
       "emojiRecent",
       "emojiAll",
       "emojiPanelCollapse",
-      "emojiSearchResults",
       "stickerTapToSend",
       "noMatchingEmoji",
       "emptyStickerPack",
@@ -2167,7 +2166,6 @@
       "emojiRecent",
       "emojiAll",
       "emojiPanelCollapse",
-      "emojiSearchResults",
       "stickerTapToSend",
       "noMatchingEmoji",
       "emptyStickerPack",
@@ -3566,7 +3564,6 @@
       "emojiRecent",
       "emojiAll",
       "emojiPanelCollapse",
-      "emojiSearchResults",
       "stickerTapToSend",
       "noMatchingEmoji",
       "emptyStickerPack",
@@ -16509,15 +16506,6 @@
     "emojiPanelCollapse": {
       "zh": "收起面板",
       "en": "Collapse panel",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "emojiSearchResults": {
-      "zh": "搜索结果",
-      "en": "Results",
       "kits": [
         "android",
         "flutter",

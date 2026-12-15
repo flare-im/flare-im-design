@@ -184,7 +184,12 @@ internal fun ComposerActionGrid(
     val strings = flareStrings()
     val colors = flareColors()
     Column(Modifier.fillMaxWidth().background(colors.bgPrimary).padding(FlareSizes.spacing2sm)) {
-        Text(
+        if (flareCompactOverlays()) {
+            Spacer(Modifier.fillMaxWidth().height(1.dp).semantics {
+                contentDescription = strings.composerToolsTitle
+                heading()
+            })
+        } else Text(
             strings.composerToolsTitle, color = colors.textSecondary, fontSize = FlareTextRoles.Section.fontSize,
             fontWeight = FlareTextRoles.Section.fontWeight,
             lineHeight = FlareTextRoles.Section.fontSize * FlareTextRoles.Section.lineHeight,

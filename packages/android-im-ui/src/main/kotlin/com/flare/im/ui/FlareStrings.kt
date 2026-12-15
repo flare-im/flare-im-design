@@ -447,8 +447,6 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["emojiAll"] as? String) ?: "全部表情"
     val emojiPanelCollapse: String
         get() = (overrides["emojiPanelCollapse"] as? String) ?: "收起面板"
-    val emojiSearchResults: String
-        get() = (overrides["emojiSearchResults"] as? String) ?: "搜索结果"
     val stickerTapToSend: String
         get() = (overrides["stickerTapToSend"] as? String) ?: "点按即发送"
     val noMatchingEmoji: String
@@ -3509,9 +3507,6 @@ class FlareStringsBuilder internal constructor() {
     var emojiPanelCollapse: String
         get() = (values["emojiPanelCollapse"] as? String) ?: "收起面板"
         set(value) { values["emojiPanelCollapse"] = value }
-    var emojiSearchResults: String
-        get() = (values["emojiSearchResults"] as? String) ?: "搜索结果"
-        set(value) { values["emojiSearchResults"] = value }
     var stickerTapToSend: String
         get() = (values["stickerTapToSend"] as? String) ?: "点按即发送"
         set(value) { values["stickerTapToSend"] = value }

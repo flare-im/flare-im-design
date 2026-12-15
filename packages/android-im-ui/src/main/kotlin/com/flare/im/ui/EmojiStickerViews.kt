@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -46,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
@@ -54,9 +57,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -370,24 +373,16 @@ private val leadingEmoji = listOf(
     "squinting_face_with_tongue", "grinning_squinting_face", "expressionless_face", "grinning_cat",
 ).withIndex().associate { (index, key) -> key to index }
 
-/** The two sections shown by the composer. Searches use the Chinese resource name in every locale. */
+/** The two sections shown by the composer. */
 internal data class EmojiPickerSections(val recent: List<String>, val keys: List<String>)
 
 internal fun emojiPickerSections(
     recent: List<String>,
     available: List<String>,
-    query: String,
 ): EmojiPickerSections {
     val ordered = available.sortedBy { leadingEmoji[it] ?: leadingEmoji.size }
-    val term = query.trim()
-    if (term.isEmpty()) {
-        val visible = flareVisibleRecentEmoji(recent, available).take(FLARE_EMOJI_RECENT_MAX)
-        return EmojiPickerSections(visible, ordered)
-    }
-    val matches = ordered.filter { key ->
-        key.contains(term, ignoreCase = true) || FlareEmojiStickerCatalog.emojiLabel(key, "zh-Hans").contains(term)
-    }
-    return EmojiPickerSections(emptyList(), matches)
+    val visible = flareVisibleRecentEmoji(recent, available).take(FLARE_EMOJI_RECENT_MAX)
+    return EmojiPickerSections(visible, ordered)
 }
 
 /**
@@ -467,51 +462,26 @@ private fun PickerTab(label: String, selected: Boolean, onSelect: () -> Unit) {
 
 @Composable
 private fun EmojiPackGrid(recent: List<String>, revision: Int, onInsertEmoji: ((String) -> Unit)?) {
-    val strings = flareStrings()
-    var draft by remember { mutableStateOf(TextFieldValue()) }
-    var query by remember { mutableStateOf("") }
-    val sections = remember(recent, revision, query) {
-        emojiPickerSections(recent, FlareEmojiStickerCatalog.emojiKeys, query)
+    val sections = remember(recent, revision) {
+        emojiPickerSections(recent, FlareEmojiStickerCatalog.emojiKeys)
     }
-    Column {
-        SearchBar(
-            value = draft,
-            onValueChange = { next ->
-                draft = next
-                next.flareCommittedSearchQuery()?.let { query = it }
-            },
-            placeholder = strings.searchEmoji,
-            compact = true,
-        )
-        if (sections.keys.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(strings.noMatchingEmoji, color = flareColors().textSecondary, fontSize = FlareSizes.fontSizeLg)
-            }
-        } else {
-            // A new query starts at its first match even if the full catalog had been scrolled.
-            val heading = if (query.isEmpty()) strings.emojiAll else strings.emojiSearchResults
-            key(query) { EmojiResultsGrid(sections, heading, onInsertEmoji) }
-        }
-    }
-}
-
-@Composable
-private fun EmojiResultsGrid(sections: EmojiPickerSections, heading: String, onInsertEmoji: ((String) -> Unit)?) {
     val strings = flareStrings()
     val locale = currentLocaleTag()
     val colors = flareColors()
-    fun LazyGridScope.section(title: String, keys: List<String>) {
+    val lineHeight = FlareTextRoles.Caption.fontSize * FlareTextRoles.Caption.lineHeight
+    val headingHeight = with(LocalDensity.current) { lineHeight.toDp() } + FlareSizes.spacingSm * 2
+    fun LazyGridScope.section(title: String, keys: List<String>, rowHeight: Dp) {
         if (keys.isEmpty()) return
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
-                title, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm,
-                fontWeight = FontWeight.Medium, modifier = Modifier.padding(vertical = FlareSizes.spacingSm),
+                title, color = colors.textTertiary, fontSize = FlareTextRoles.Caption.fontSize, lineHeight = lineHeight,
+                fontWeight = FontWeight.Medium, modifier = Modifier.height(headingHeight).wrapContentHeight(),
             )
         }
         items(keys) { key ->
             val preview = FlareEmojiStickerCatalog.emojiStaticPreviewBytes(key)
             Box(
-                Modifier.fillMaxWidth().height(FlareSizes.touchTargetMin).clip(RoundedCornerShape(FlareSizes.radiusLg))
+                Modifier.fillMaxWidth().height(rowHeight).clip(RoundedCornerShape(FlareSizes.radiusLg))
                     .clickable(enabled = onInsertEmoji != null, role = Role.Button) { onInsertEmoji?.invoke(key) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -525,12 +495,16 @@ private fun EmojiResultsGrid(sections: EmojiPickerSections, heading: String, onI
             }
         }
     }
-    LazyVerticalGrid(
-        // Eight columns at 390–400 dp. Narrow panes keep the minimum tap target.
-        columns = GridCells.Adaptive(FlareSizes.touchTargetMin),
-    ) {
-        section(strings.emojiRecent, sections.recent)
-        section(heading, sections.keys)
+    BoxWithConstraints {
+        // Share the remaining height among whole rows so a short panel never opens mid-glyph.
+        val minRow = FlareSizes.touchTargetMin
+        val headings = if (sections.recent.isEmpty()) 1 else 2
+        val available = (maxHeight - headingHeight * headings).coerceAtLeast(minRow)
+        val rowHeight = available / (available / minRow).toInt()
+        LazyVerticalGrid(columns = GridCells.Adaptive(minRow)) {
+            section(strings.emojiRecent, sections.recent, rowHeight)
+            section(strings.emojiAll, sections.keys, rowHeight)
+        }
     }
 }
 

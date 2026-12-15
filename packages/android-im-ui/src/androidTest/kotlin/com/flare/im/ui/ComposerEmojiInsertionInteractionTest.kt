@@ -21,7 +21,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import org.junit.Assert.assertEquals
@@ -32,10 +31,7 @@ class ComposerEmojiInsertionInteractionTest {
     @get:Rule val compose = createComposeRule()
 
     @Test fun replacingTheSameTokenCollapsesSelectionAndOnlyReopeningPublishesRecents() {
-        val strings = FlareStrings {
-            emojiAll = "Full catalog"
-            emojiSearchResults = "Matching emoji"
-        }
+        val strings = FlareStrings { emojiAll = "Full catalog" }
         val key = "smiling_face"
         val token = "[$key]"
         val draft = mutableStateOf(token)
@@ -86,24 +82,12 @@ class ComposerEmojiInsertionInteractionTest {
         }
         emoji.performClick()
         emoji.performClick()
-        assertSearchHeadings(strings, key)
+        compose.onNodeWithContentDescription(strings.searchEmoji).assertDoesNotExist()
+        compose.onNodeWithText(strings.emojiRecent).assertExists()
+        compose.onNodeWithText(strings.emojiAll).assertExists()
         compose.onNodeWithContentDescription(strings.sticker).performClick()
         compose.onNodeWithText(strings.stickerTapToSend).assertExists()
         compose.runOnIdle { assertEquals(token + token, draft.value) }
-    }
-
-    private fun assertSearchHeadings(strings: FlareStrings, key: String) {
-        compose.onNodeWithText(strings.emojiRecent).assertExists()
-        val search = compose.onNodeWithContentDescription(strings.searchEmoji)
-        search.performTextInput(key)
-        compose.onNodeWithText(strings.emojiSearchResults).assertExists()
-        compose.onNodeWithText(strings.emojiAll).assertDoesNotExist()
-        compose.onNodeWithText(strings.emojiRecent).assertDoesNotExist()
-        search.performTextInput("_no_such_emoji")
-        compose.onNodeWithText(strings.noMatchingEmoji).assertExists()
-        compose.onNodeWithContentDescription(strings.clear).performClick()
-        compose.onNodeWithText(strings.emojiRecent).assertExists()
-        compose.onNodeWithText(strings.emojiAll).assertExists()
     }
 
     @Test fun phonePanelUsesTheSharedHeightAndShrinksToTheSpaceLeftBelowTheTools() {

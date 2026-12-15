@@ -27,6 +27,8 @@ Mobile controls have at least 44 logical-pixel targets; the shared accessibility
 
 Emoji and stickers, member mentions, and More use one active panel. On desktop the panel opens above the editor; in mobile layouts it follows the editor and toolbar in the same surface. Web and Flutter resolve the layout from the app viewport and mobile input environment; a narrow conversation column alone does not move a desktop panel below the editor. Native Android and iOS keep it below, including on tablets. Opening from the toolbar dismisses the soft keyboard; typing `@` keeps the editor focused. Member choices always come from the current SDK roster.
 
+On phones, the More panel keeps its title as a screen reader heading without a visible row. Wider layouts show the heading. The emoji tab lists available recents followed by the full catalog, with no search field. Its grid opens on whole rows and centres each complete first frame in its cell. The member picker keeps its search field.
+
 The inbox uses the shared conversation filters and list. It does not repeat the global search entry as a local conversation search field. Search inside an open chat and the destination picker used when forwarding are independent.
 
 Theme propagation covers the input surface, border, focus ring, send action, disabled action, attachment controls, reply preview, mention treatment, errors, offline state, and upload progress. Components consume semantic or component tokens only.
