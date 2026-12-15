@@ -29,7 +29,7 @@ android {
 
     defaultConfig {
         minSdk = 26
-        resValue("color", "flare_bg_primary", primaryBackground(designTokens))
+        resValue("color", "flare_bg_primary_light", primaryBackground(designTokens))
         resValue("color", "flare_bg_primary_dark", primaryBackground(designTokens["dark"] as Map<*, *>))
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
