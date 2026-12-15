@@ -78,6 +78,36 @@ Finder _button(String label) => find.bySemanticsLabel(label);
 
 void main() {
   testWidgets(
+    'recent services use visible rows, reopen and clear independently of pins',
+    (tester) async {
+      String? opened;
+      var cleared = 0;
+      await tester.pumpWidget(
+        _host(
+          FlareServiceCenter(
+            services: _services(pins: [], hidden: ['任务']),
+            recentIds: const ['已撤销', '任务', '签到', '日程'],
+            onOpen: (row) => opened = row.key,
+            onClearRecent: () => cleared++,
+          ),
+        ),
+      );
+      expect(find.text('最近使用'), findsOneWidget);
+      expect(find.text('任务'), findsNothing);
+      expect(find.text('已撤销'), findsNothing);
+      expect(find.text('签到'), findsNWidgets(2));
+      await tester.tap(find.text('签到').first);
+      expect(opened, '签到');
+      await tester.tap(find.text('清除'));
+      expect(cleared, 1);
+      await tester.enterText(find.byType(EditableText), '任务');
+      await tester.pumpAndSettle();
+      expect(find.text('最近使用'), findsNothing);
+      expect(find.text('清除'), findsNothing);
+      expect(find.text('任务'), findsOneWidget); // Only the query itself.
+    },
+  );
+  testWidgets(
     'X134 only a displayed authorized row resolves its directory subtitle',
     (tester) async {
       var reads = 0;

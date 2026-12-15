@@ -112,6 +112,7 @@ FlareReadReceiptLayout flareReadReceiptLayout({
   required int unread,
   int? readCount,
   int? unreadCount,
+  bool unreadOnly = false,
   bool readHasMore = false,
   bool unreadHasMore = false,
   FlareReadReceiptColumn? loadingMore,
@@ -119,7 +120,8 @@ FlareReadReceiptLayout flareReadReceiptLayout({
 }) {
   final tabs = switch (state) {
     FlareReadReceiptState.ready || FlareReadReceiptState.loading => [
-      FlareReadReceiptTab(FlareReadReceiptColumn.read, readCount),
+      if (!unreadOnly)
+        FlareReadReceiptTab(FlareReadReceiptColumn.read, readCount),
       FlareReadReceiptTab(FlareReadReceiptColumn.unread, unreadCount),
     ],
     _ => null,

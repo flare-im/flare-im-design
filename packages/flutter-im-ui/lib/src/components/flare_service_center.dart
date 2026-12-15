@@ -23,11 +23,21 @@ class FlareServiceCenter extends StatefulWidget {
     required this.services,
     required this.onOpen,
     this.onPermissions,
+    this.recentIds = const [],
+    this.onClearRecent,
+    this.recentError,
+    this.onRetryRecent,
   });
 
   final FlareMeServices services;
   final ValueChanged<FlareSettingsItem> onOpen;
   final VoidCallback? onPermissions;
+
+  /// IDs in most-recent order. Only current, visible catalog entries open.
+  final List<String> recentIds;
+  final VoidCallback? onClearRecent;
+  final String? recentError;
+  final VoidCallback? onRetryRecent;
 
   @override
   State<FlareServiceCenter> createState() => _FlareServiceCenterState();
@@ -62,6 +72,8 @@ class _FlareServiceCenterState extends State<FlareServiceCenter> {
         groups.length > 1 && groups.keys.any((g) => g.name == _category)
         ? _category
         : '';
+    final visible = {for (final item in services.catalog) item.key: item};
+    final recent = [for (final id in widget.recentIds.toSet()) ?visible[id]];
     final sections = <FlareSettingsSection>[];
     var remaining = _limit;
     for (final group in groups.entries) {
@@ -103,6 +115,32 @@ class _FlareServiceCenterState extends State<FlareServiceCenter> {
             FlareSectionTitle(copy.meFrequentServices),
             FlareQuickTiles(items: services.items, onSelect: widget.onOpen),
           ],
+          if (selected.isEmpty && recent.isNotEmpty) ...[
+            FlareSectionTitle(
+              copy.meRecentServices,
+              trailing: FlareButton(
+                variant: FlareButtonVariant.text,
+                maintainTouchTarget: true,
+                label: FlareStrings.of(context).clear,
+                onPressed: widget.onClearRecent,
+              ),
+            ),
+            FlareSettingsList(
+              shrinkWrap: true,
+              onSelect: widget.onOpen,
+              sections: [FlareSettingsSection(items: recent, separated: false)],
+            ),
+          ],
+          if (selected.isEmpty && widget.recentError != null)
+            FlareSectionTitle(
+              widget.recentError!,
+              trailing: FlareButton(
+                variant: FlareButtonVariant.text,
+                maintainTouchTarget: true,
+                label: FlareStrings.of(context).retry,
+                onPressed: widget.onRetryRecent,
+              ),
+            ),
           if (groups.length > 1) _tabs(copy, groups.keys, selected),
         ],
         if (groups.isEmpty)

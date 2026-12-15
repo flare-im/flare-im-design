@@ -22,6 +22,10 @@ During monorepo development, use a path dependency pointing to `packages/flutter
 
 The package implements the General UI, IM UI, form, layout, media, contacts, call, profile, and pattern symbols declared in [`../../spec/components.json`](../../spec/components.json). The generated cross-platform symbol index is [`../../spec/public-export-map.json`](../../spec/public-export-map.json).
 
+`FlareContactList` builds visible rows lazily. Supply a fresh list when the directory changes and keep each contact ID stable to retain the reading position. The letter index still covers the loaded directory.
+
+`FlareServiceCenter` resolves `recentIds` against the supplied visible catalog. The host handles `onClearRecent` and `onRetryRecent` and supplies the next confirmed IDs. Recent rows share the normal open callback and are hidden during search or category filtering.
+
 ## Usage
 
 ```dart

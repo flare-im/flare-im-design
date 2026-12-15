@@ -1613,6 +1613,9 @@ class FlareAppStrings private constructor(
     /** 加入群聊 · Join a group */
     val joinGroupSheetTitleFallback: String get() = text("joinGroup.sheetTitleFallback")
 
+    /** 暂时无法加入该群聊。 · You can’t join this group right now. */
+    val joinGroupUnavailable: String get() = text("joinGroup.unavailable")
+
     /** 全部服务 · All services */
     val meAllServices: String get() = text("me.allServices")
 
@@ -1660,6 +1663,12 @@ class FlareAppStrings private constructor(
 
     /** 资料没有保存，请重试。 · Profile not saved. Try again. */
     val meProfileSaveFailed: String get() = text("me.profileSaveFailed")
+
+    /** 最近使用未同步 · Recent services didn’t sync */
+    val meRecentFailed: String get() = text("me.recentFailed")
+
+    /** 最近使用 · Recently used */
+    val meRecentServices: String get() = text("me.recentServices")
 
     /** 共 {count} 条 · {count} reports */
     fun meReportsCount(count: Any): String = format("me.reportsCount", "count" to count)
@@ -1870,6 +1879,12 @@ class FlareAppStrings private constructor(
 
     /** 封面图片 URL · Cover image URL */
     val momentsCoverPlaceholder: String get() = text("moments.coverPlaceholder")
+
+    /** 封面跟随个人资料的可见范围。 · Your profile visibility also applies to your cover. */
+    val momentsCoverPrivacyHint: String get() = text("moments.coverPrivacyHint")
+
+    /** 封面保存失败，请重试。 · Couldn’t save the cover. Try again. */
+    val momentsCoverSaveFailed: String get() = text("moments.coverSaveFailed")
 
     /** 封面图片 · Cover photo */
     val momentsCoverTitle: String get() = text("moments.coverTitle")
@@ -2123,7 +2138,7 @@ class FlareAppStrings private constructor(
     /** 仅好友 · Friends only */
     val privacyProfileFriends: String get() = text("privacy.profileFriends")
 
-    /** 头像和昵称始终可见。 · Your avatar and nickname are always visible. */
+    /** 设置谁能看到你的签名、地区、生日和圈子封面。头像和昵称始终可见。 · Choose who can see your bio, region, birthday and Moments cover. Your avatar and nickname are always visible. */
     val privacyProfileHint: String get() = text("privacy.profileHint")
 
     /** 当前的资料可见性暂不支持在此修改。 · The current profile visibility setting can’t be changed here. */
@@ -2624,7 +2639,7 @@ class FlareAppStrings private constructor(
     /** 密码已更新。再次登录时请使用新密码。 · Password updated. Use your new password the next time you sign in. */
     val settingsPasswordChanged: String get() = text("settings.passwordChanged")
 
-    /** 忘记密码？请联系管理员重置。 · Forgot your password? Ask your administrator to reset it. */
+    /** 修改后本机保持登录，其他设备将退出登录。忘记密码？请联系管理员重置。 · You’ll stay signed in here. Other devices will be signed out. Forgot your password? Ask your administrator to reset it. */
     val settingsPasswordHelp: String get() = text("settings.passwordHelp")
 
     /** 新密码不能与当前密码相同。 · Choose a password different from the current one. */
@@ -2678,7 +2693,7 @@ class FlareAppStrings private constructor(
     /** 永久注销 · Permanently delete */
     val settingsResignConfirm: String get() = text("settings.resignConfirm")
 
-    /** 注销立即生效，无法撤销。你将无法再访问此账号的资料、联系人和消息。对方保留的聊天记录不会被删除。 · Deletion is immediate and permanent. You will lose access to your profile, contacts and messages. Other people will keep their copies of your chats. */
+    /** 注销立即生效，无法撤销。用同一登录方式重新注册会创建新账号，不会保留原有资料、联系人和消息。对方保留的消息中，你将显示为「已注销用户」。 · Deletion is immediate and permanent. Registering again with the same login creates a new account without your profile, contacts or messages. Others will see “Deleted user” in the messages they keep. */
     val settingsResignDescription: String get() = text("settings.resignDescription")
 
     /** 无法确认账号已注销。请取消并检查账号状态。 · Account deletion could not be confirmed. Cancel and check your account status. */
@@ -3488,6 +3503,7 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["joinGroup.searchingHint"] = "正在获取结果…"
     table["joinGroup.sheetTitle"] = "加入「{name}」"
     table["joinGroup.sheetTitleFallback"] = "加入群聊"
+    table["joinGroup.unavailable"] = "暂时无法加入该群聊。"
     table["me.allServices"] = "全部服务"
     table["me.avatarUpdateFailed"] = "头像没有更新，请重试。"
     table["me.backToChats"] = "回到消息"
@@ -3504,6 +3520,8 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["me.privacyLoadFailed"] = "隐私设置加载失败"
     table["me.profileLoadFailed"] = "个人资料加载失败"
     table["me.profileSaveFailed"] = "资料没有保存，请重试。"
+    table["me.recentFailed"] = "最近使用未同步"
+    table["me.recentServices"] = "最近使用"
     table["me.reportsCount"] = "共 {count} 条"
     table["me.reportsEmpty"] = "还没有举报记录"
     table["me.reportsEmptyHint"] = "在联系人、群聊或动态页面可以发起举报。"
@@ -3558,12 +3576,12 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["momentActivity.markRead"] = "标为已读"
     table["momentActivity.momentLabel"] = "{name} 的动态"
     table["momentActivity.new"] = "收到 {count} 条新的圈子互动，点击圈子中的互动消息查看"
-    table["momentActivity.participatingComment"] = "{name} 评论了你参与的动态"
-    table["momentActivity.participatingLike"] = "{name} 赞了你参与的动态"
-    table["momentActivity.readFailed"] = "未读状态未确认，请重试"
 }
 
 private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
+    table["momentActivity.participatingComment"] = "{name} 评论了你参与的动态"
+    table["momentActivity.participatingLike"] = "{name} 赞了你参与的动态"
+    table["momentActivity.readFailed"] = "未读状态未确认，请重试"
     table["momentActivity.readLoaded"] = "将已加载消息标为已读"
     table["momentActivity.receivedComment"] = "{name} 评论了你的动态"
     table["momentActivity.receivedLike"] = "{name} 赞了你的动态"
@@ -3577,6 +3595,8 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["moments.composerTitle"] = "发布动态"
     table["moments.coverHint"] = "封面仅本次会话生效。"
     table["moments.coverPlaceholder"] = "封面图片 URL"
+    table["moments.coverPrivacyHint"] = "封面跟随个人资料的可见范围。"
+    table["moments.coverSaveFailed"] = "封面保存失败，请重试。"
     table["moments.coverTitle"] = "封面图片"
     table["moments.deleteDescription"] = "删除后不可恢复，评论与点赞会一并移除。"
     table["moments.deleteFailed"] = "删除失败，请重试。"
@@ -3661,7 +3681,7 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["privacy.cardHint"] = "他人通过会话中分享的个人名片添加你。"
     table["privacy.messagesTitle"] = "消息接收"
     table["privacy.profileFriends"] = "仅好友"
-    table["privacy.profileHint"] = "头像和昵称始终可见。"
+    table["privacy.profileHint"] = "设置谁能看到你的签名、地区、生日和圈子封面。头像和昵称始终可见。"
     table["privacy.profileUnavailable"] = "当前的资料可见性暂不支持在此修改。"
     table["privacy.profileVisibility"] = "资料可见性"
     table["privacy.qrHint"] = "他人扫描你的个人二维码后添加你。"
@@ -3709,14 +3729,14 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["profile.processingStatus"] = "处理进度"
     table["profile.profileAndAvatar"] = "资料与头像"
     table["profile.removeFromListFailed"] = "没有移出名单，请重试"
+}
+
+private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["profile.thisBrowser"] = "Web · 本机"
     table["profile.thisDevice"] = "Flutter · 本机"
     table["profile.title"] = "个人资料"
     table["profile.visibleRange"] = "可见时间范围"
     table["profile.warning"] = "告警"
-}
-
-private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["redPacket.membersLoadFailed"] = "无法读取群成员，请稍后重试"
     table["redPacket.refundedNote"] = "红包已过期，未领取的金额已退回发红包的人"
     table["redPacket.title"] = "红包"
@@ -3831,7 +3851,7 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["settings.notificationSettingsSaveFailed"] = "通知设置没有保存，请重试"
     table["settings.passwordChangeFailed"] = "未能修改密码，请检查当前密码后重试。"
     table["settings.passwordChanged"] = "密码已更新。再次登录时请使用新密码。"
-    table["settings.passwordHelp"] = "忘记密码？请联系管理员重置。"
+    table["settings.passwordHelp"] = "修改后本机保持登录，其他设备将退出登录。忘记密码？请联系管理员重置。"
     table["settings.passwordUnchanged"] = "新密码不能与当前密码相同。"
     table["settings.pickHideFrom"] = "选择不让他看我的好友"
     table["settings.pickMute"] = "选择不看他的好友"
@@ -3849,7 +3869,7 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["settings.removeFromListFailed"] = "没能把 {name} 移出名单，请重试"
     table["settings.resignAccount"] = "注销账号"
     table["settings.resignConfirm"] = "永久注销"
-    table["settings.resignDescription"] = "注销立即生效，无法撤销。你将无法再访问此账号的资料、联系人和消息。对方保留的聊天记录不会被删除。"
+    table["settings.resignDescription"] = "注销立即生效，无法撤销。用同一登录方式重新注册会创建新账号，不会保留原有资料、联系人和消息。对方保留的消息中，你将显示为「已注销用户」。"
     table["settings.resignFailed"] = "无法确认账号已注销。请取消并检查账号状态。"
     table["settings.revokeDevice"] = "下线"
     table["settings.revokeDeviceConfirm"] = "确认下线"
@@ -3862,14 +3882,14 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["settings.servicePermissions"] = "服务权限"
     table["settings.servicePermissionsScope"] = "本机"
     table["settings.sessionLastActive"] = "最近活跃：{time}"
+}
+
+private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["settings.sessionPlatforms.android"] = "Android"
     table["settings.sessionPlatforms.flutter"] = "客户端"
     table["settings.sessionPlatforms.ios"] = "iOS"
     table["settings.sessionPlatforms.linux"] = "Linux"
     table["settings.sessionPlatforms.macos"] = "macOS"
-}
-
-private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["settings.sessionPlatforms.tauri"] = "桌面客户端"
     table["settings.sessionPlatforms.web"] = "网页版"
     table["settings.sessionPlatforms.windows"] = "Windows"
@@ -3942,7 +3962,7 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(1938)
+    val table = HashMap<String, String>(1948)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -4490,6 +4510,7 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["joinGroup.searchingHint"] = "Fetching results…"
     table["joinGroup.sheetTitle"] = "Join “{name}”"
     table["joinGroup.sheetTitleFallback"] = "Join a group"
+    table["joinGroup.unavailable"] = "You can’t join this group right now."
     table["me.allServices"] = "All services"
     table["me.avatarUpdateFailed"] = "Avatar not updated. Try again."
     table["me.backToChats"] = "Back to chats"
@@ -4506,6 +4527,8 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["me.privacyLoadFailed"] = "Couldn't load privacy settings"
     table["me.profileLoadFailed"] = "Couldn't load your profile"
     table["me.profileSaveFailed"] = "Profile not saved. Try again."
+    table["me.recentFailed"] = "Recent services didn’t sync"
+    table["me.recentServices"] = "Recently used"
     table["me.reportsCount"] = "{count} reports"
     table["me.reportsEmpty"] = "No reports yet"
     table["me.reportsEmptyHint"] = "You can report from a contact, a group, or a moment."
@@ -4560,12 +4583,12 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["momentActivity.markRead"] = "Mark read"
     table["momentActivity.momentLabel"] = "{name}'s moment"
     table["momentActivity.new"] = "{count} new circle activities. Open Activity in Moments to view."
-    table["momentActivity.participatingComment"] = "{name} commented on a post you participated in"
-    table["momentActivity.participatingLike"] = "{name} liked a post you participated in"
-    table["momentActivity.readFailed"] = "Read status was not confirmed. Try again."
 }
 
 private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
+    table["momentActivity.participatingComment"] = "{name} commented on a post you participated in"
+    table["momentActivity.participatingLike"] = "{name} liked a post you participated in"
+    table["momentActivity.readFailed"] = "Read status was not confirmed. Try again."
     table["momentActivity.readLoaded"] = "Mark loaded activity as read"
     table["momentActivity.receivedComment"] = "{name} commented on your post"
     table["momentActivity.receivedLike"] = "{name} liked your post"
@@ -4579,6 +4602,8 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["moments.composerTitle"] = "New moment"
     table["moments.coverHint"] = "The cover lasts for this session only."
     table["moments.coverPlaceholder"] = "Cover image URL"
+    table["moments.coverPrivacyHint"] = "Your profile visibility also applies to your cover."
+    table["moments.coverSaveFailed"] = "Couldn’t save the cover. Try again."
     table["moments.coverTitle"] = "Cover photo"
     table["moments.deleteDescription"] = "This can't be undone. Its comments and likes go with it."
     table["moments.deleteFailed"] = "Couldn't delete it. Try again."
@@ -4663,7 +4688,7 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["privacy.cardHint"] = "People can add you from a contact card shared in a conversation."
     table["privacy.messagesTitle"] = "Incoming messages"
     table["privacy.profileFriends"] = "Friends only"
-    table["privacy.profileHint"] = "Your avatar and nickname are always visible."
+    table["privacy.profileHint"] = "Choose who can see your bio, region, birthday and Moments cover. Your avatar and nickname are always visible."
     table["privacy.profileUnavailable"] = "The current profile visibility setting can’t be changed here."
     table["privacy.profileVisibility"] = "Profile visibility"
     table["privacy.qrHint"] = "People can add you by scanning your personal QR code."
@@ -4711,14 +4736,14 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["profile.processingStatus"] = "Processing status"
     table["profile.profileAndAvatar"] = "Profile and avatar"
     table["profile.removeFromListFailed"] = "Could not remove from the list. Try again."
+}
+
+private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["profile.thisBrowser"] = "Web · This device"
     table["profile.thisDevice"] = "Flutter · This device"
     table["profile.title"] = "Profile"
     table["profile.visibleRange"] = "Visible time range"
     table["profile.warning"] = "Warning"
-}
-
-private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["redPacket.membersLoadFailed"] = "Couldn't load the members. Try again later."
     table["redPacket.refundedNote"] = "This packet expired. What was not opened went back to the sender."
     table["redPacket.title"] = "Red packet"
@@ -4833,7 +4858,7 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["settings.notificationSettingsSaveFailed"] = "Couldn't save notification settings. Try again."
     table["settings.passwordChangeFailed"] = "Could not change your password. Check your current password and try again."
     table["settings.passwordChanged"] = "Password updated. Use your new password the next time you sign in."
-    table["settings.passwordHelp"] = "Forgot your password? Ask your administrator to reset it."
+    table["settings.passwordHelp"] = "You’ll stay signed in here. Other devices will be signed out. Forgot your password? Ask your administrator to reset it."
     table["settings.passwordUnchanged"] = "Choose a password different from the current one."
     table["settings.pickHideFrom"] = "Pick friends to hide your moments from"
     table["settings.pickMute"] = "Pick friends whose moments to hide"
@@ -4851,7 +4876,7 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["settings.removeFromListFailed"] = "Could not remove {name} from the list. Try again."
     table["settings.resignAccount"] = "Delete account"
     table["settings.resignConfirm"] = "Permanently delete"
-    table["settings.resignDescription"] = "Deletion is immediate and permanent. You will lose access to your profile, contacts and messages. Other people will keep their copies of your chats."
+    table["settings.resignDescription"] = "Deletion is immediate and permanent. Registering again with the same login creates a new account without your profile, contacts or messages. Others will see “Deleted user” in the messages they keep."
     table["settings.resignFailed"] = "Account deletion could not be confirmed. Cancel and check your account status."
     table["settings.revokeDevice"] = "Sign out"
     table["settings.revokeDeviceConfirm"] = "Sign out"
@@ -4864,14 +4889,14 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["settings.servicePermissions"] = "Service permissions"
     table["settings.servicePermissionsScope"] = "This device"
     table["settings.sessionLastActive"] = "Last active: {time}"
+}
+
+private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["settings.sessionPlatforms.android"] = "Android"
     table["settings.sessionPlatforms.flutter"] = "App"
     table["settings.sessionPlatforms.ios"] = "iOS"
     table["settings.sessionPlatforms.linux"] = "Linux"
     table["settings.sessionPlatforms.macos"] = "macOS"
-}
-
-private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["settings.sessionPlatforms.tauri"] = "Desktop app"
     table["settings.sessionPlatforms.web"] = "Web"
     table["settings.sessionPlatforms.windows"] = "Windows"
@@ -4944,7 +4969,7 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(1938)
+    val table = HashMap<String, String>(1948)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

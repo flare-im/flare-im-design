@@ -141,7 +141,10 @@ class FlareReadReceiptSheet extends StatefulWidget
 }
 
 class _FlareReadReceiptSheetState extends State<FlareReadReceiptSheet> {
-  late FlareReadReceiptColumn _active =
+  FlareReadReceiptColumn get _active => widget.list?.unreadOnly == true
+      ? FlareReadReceiptColumn.unread
+      : _selected;
+  late FlareReadReceiptColumn _selected =
       widget.initialTab ??
       ((widget.unreadCount ?? 0) > 0
           ? FlareReadReceiptColumn.unread
@@ -192,8 +195,9 @@ class _FlareReadReceiptSheetState extends State<FlareReadReceiptSheet> {
       active: _active,
       readers: _readers.length,
       unread: _unread.length,
-      readCount: widget.readCount,
-      unreadCount: widget.unreadCount,
+      readCount: widget.readCount ?? _pages?.read.count,
+      unreadCount: widget.unreadCount ?? _pages?.unread.count,
+      unreadOnly: widget.list?.unreadOnly ?? false,
       readHasMore: _pages?.read.hasMore ?? widget.readHasMore,
       unreadHasMore: _pages?.unread.hasMore ?? widget.unreadHasMore,
       loadingMore: _pages == null ? widget.loadingMore : _pages!.loadingMore,
@@ -306,7 +310,7 @@ class _FlareReadReceiptSheetState extends State<FlareReadReceiptSheet> {
               tab.column,
               label(tab),
               _active == tab.column,
-              () => setState(() => _active = tab.column),
+              () => setState(() => _selected = tab.column),
             ),
         ],
       ),

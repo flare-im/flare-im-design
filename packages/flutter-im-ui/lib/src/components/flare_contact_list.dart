@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderSliverList;
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 
 import '../models/directory_data.dart';
@@ -83,6 +84,86 @@ class FlareContactList extends StatefulWidget {
 class _FlareContactListState extends State<FlareContactList> {
   final Map<String, GlobalKey> _keys = {};
 
+  final _lists = <String, GlobalKey>{};
+  final _scroll = ScrollController();
+  late var _sections = _groups;
+  int _revision = 0;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  // Keep the first visible contact in place when another page, a rename or
+  // a removal changes the order above it. Only visit laid-out rows.
+  @override
+  void didUpdateWidget(FlareContactList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.items, widget.items)) return;
+    final previous = _sections;
+    _sections = _groups;
+    final revision = ++_revision;
+    if (!_scroll.hasClients ||
+        _scroll.offset <= 0 ||
+        oldWidget.restorationId != widget.restorationId)
+      return;
+    final anchor = _visibleContact(previous);
+    if (anchor == null) return;
+    final offset = _scroll.offset;
+    var index = 0;
+    for (final (section, group) in _sections.indexed) {
+      final row = group.value.indexWhere((item) => item.id == anchor.id);
+      if (row >= 0) {
+        final delta =
+            (index + row - anchor.index) * anchor.height +
+            (section - anchor.section) * FlareSectionTitle.minHeight;
+        if (delta == 0) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted ||
+              revision != _revision ||
+              !_scroll.hasClients ||
+              _scroll.position.isScrollingNotifier.value)
+            return;
+          _scroll.jumpTo(
+            (offset + delta).clamp(0.0, _scroll.position.maxScrollExtent),
+          );
+        });
+        return;
+      }
+      index += group.value.length;
+    }
+  }
+
+  ({String id, int index, int section, double height})? _visibleContact(
+    List<MapEntry<String, List<FlareContact>>> groups,
+  ) {
+    var index = 0;
+    final viewport = context.findRenderObject();
+    for (final (section, group) in groups.indexed) {
+      final list = _lists[group.key]?.currentContext?.findRenderObject();
+      if (list is RenderSliverList && list.geometry?.visible == true) {
+        var child = list.firstChild;
+        while (child != null && child.hasSize) {
+          final y = child.localToGlobal(Offset.zero, ancestor: viewport).dy;
+          if (y + child.size.height > FlareSectionTitle.minHeight) {
+            final row = list.indexOf(child);
+            if (row >= group.value.length) return null;
+            return (
+              id: group.value[row].id,
+              index: index + row,
+              section: section,
+              height: child.size.height,
+            );
+          }
+          child = list.childAfter(child);
+        }
+      }
+      index += group.value.length;
+    }
+    return null;
+  }
+
   List<MapEntry<String, List<FlareContact>>> get _groups {
     final map = <String, List<FlareContact>>{};
     for (final c in widget.items) {
@@ -146,13 +227,14 @@ class _FlareContactListState extends State<FlareContactList> {
         ),
       );
     }
-    final groups = _groups;
+    final groups = _sections;
 
     return Stack(
       children: [
         // Letter headers stay pinned while their group scrolls under them —
         // same as iOS (pinnedViews) / Android (stickyHeader).
         CustomScrollView(
+          controller: _scroll,
           restorationId: widget.restorationId,
           slivers: [
             for (final g in groups)
@@ -168,44 +250,52 @@ class _FlareContactListState extends State<FlareContactList> {
                       ),
                     ),
                   ),
-                  SliverList.list(
-                    children: [
-                      for (final c in g.value)
-                        FlareContactItem(
-                          item: c,
-                          onSelect: widget.onSelect == null
-                              ? null
-                              : () => widget.onSelect!(c),
-                          selectable: widget.selectable,
-                          selected: widget.selectedIds.contains(c.id),
-                          onToggleSelect: widget.onToggleSelect == null
-                              ? null
-                              : () => widget.onToggleSelect!(c),
-                          trailing: widget.trailingBuilder?.call(context, c),
-                          current: widget.activeId == c.id,
-                        ),
-                    ],
+                  SliverList.builder(
+                    key: _lists.putIfAbsent(g.key, () => GlobalKey()),
+                    itemCount: g.value.length,
+                    itemBuilder: (context, index) {
+                      final c = g.value[index];
+                      return FlareContactItem(
+                        key: ValueKey(c.id),
+                        item: c,
+                        onSelect: widget.onSelect == null
+                            ? null
+                            : () => widget.onSelect!(c),
+                        selectable: widget.selectable,
+                        selected: widget.selectedIds.contains(c.id),
+                        onToggleSelect: widget.onToggleSelect == null
+                            ? null
+                            : () => widget.onToggleSelect!(c),
+                        trailing: widget.trailingBuilder?.call(context, c),
+                        current: widget.activeId == c.id,
+                      );
+                    },
                   ),
                 ],
               ),
             if (widget.groupMatches.isNotEmpty)
-              SliverList.list(
-                children: [
-                  FlareSectionTitle(FlareAppStrings.of(context).searchGroups),
-                  for (final g in widget.groupMatches)
-                    FlareContactItem(
-                      item: FlareContact(
-                        id: g.id,
-                        name: g.name,
-                        avatarUrl: g.avatarUrl,
-                      ),
-                      group: true,
-                      trailing: widget.groupTrailingBuilder?.call(context, g),
-                      onSelect: widget.onSelectGroup == null
-                          ? null
-                          : () => widget.onSelectGroup!(g),
+              SliverList.builder(
+                itemCount: widget.groupMatches.length + 1,
+                itemBuilder: (context, index) {
+                  if (index == 0)
+                    return FlareSectionTitle(
+                      FlareAppStrings.of(context).searchGroups,
+                    );
+                  final g = widget.groupMatches[index - 1];
+                  return FlareContactItem(
+                    key: ValueKey(g.id),
+                    item: FlareContact(
+                      id: g.id,
+                      name: g.name,
+                      avatarUrl: g.avatarUrl,
                     ),
-                ],
+                    group: true,
+                    trailing: widget.groupTrailingBuilder?.call(context, g),
+                    onSelect: widget.onSelectGroup == null
+                        ? null
+                        : () => widget.onSelectGroup!(g),
+                  );
+                },
               ),
           ],
         ),

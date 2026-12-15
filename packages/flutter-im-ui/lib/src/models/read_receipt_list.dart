@@ -16,9 +16,16 @@ import 'read_receipt.dart';
 /// cursor while there is one.
 @immutable
 class FlareReadReceiptMembers {
-  const FlareReadReceiptMembers({this.people = const [], this.nextCursor});
+  const FlareReadReceiptMembers({
+    this.people = const [],
+    this.nextCursor,
+    this.count,
+  });
 
   final List<FlareContact> people;
+
+  /// Total from the page snapshot when there is no live summary on the message.
+  final int? count;
 
   /// The cursor of the column's next page; null on its last page.
   final String? nextCursor;
@@ -29,6 +36,7 @@ class FlareReadReceiptMembers {
   @override
   bool operator ==(Object other) =>
       other is FlareReadReceiptMembers &&
+      other.count == count &&
       other.nextCursor == nextCursor &&
       listEquals(
         other.people.map((p) => p.id).toList(),
@@ -37,7 +45,7 @@ class FlareReadReceiptMembers {
 
   @override
   int get hashCode =>
-      Object.hash(nextCursor, Object.hashAll(people.map((p) => p.id)));
+      Object.hash(count, nextCursor, Object.hashAll(people.map((p) => p.id)));
 
   @override
   String toString() =>
@@ -93,7 +101,7 @@ class FlareReadReceiptPages {
     final shown = members(column);
     final FlareReadReceiptMembers next;
     if (page == null) {
-      next = FlareReadReceiptMembers(people: shown.people);
+      next = FlareReadReceiptMembers(people: shown.people, count: shown.count);
     } else {
       final listed = {for (final person in shown.people) person.id};
       next = FlareReadReceiptMembers(
@@ -103,6 +111,7 @@ class FlareReadReceiptPages {
             if (listed.add(person.id)) person,
         ],
         nextCursor: page.nextCursor,
+        count: page.count ?? shown.count,
       );
     }
     return _with(
@@ -176,6 +185,10 @@ class FlareReadReceiptListState extends ChangeNotifier {
   /// The key of the open message, or null.
   String? get key => _key;
 
+  /// Restricts the sheet, initial load, retry and paging to the unread column.
+  bool get unreadOnly => _unreadOnly;
+  bool _unreadOnly = false;
+
   void _set(FlareReadReceiptPages? next) {
     if (_disposed || next == _pages) return;
     _pages = next;
@@ -183,10 +196,11 @@ class FlareReadReceiptListState extends ChangeNotifier {
   }
 
   /// Opens the list of the message [key] names (null or empty: closes it).
-  /// The same key again does nothing.
-  void open(String? key) {
+  /// Changing [unreadOnly] discards previous pages even for the same key.
+  void open(String? key, {bool unreadOnly = false}) {
     final opened = key == null || key.isEmpty ? null : key;
-    if (opened == _key) return;
+    if (opened == _key && unreadOnly == _unreadOnly) return;
+    _unreadOnly = unreadOnly;
     _key = opened;
     if (opened == null) {
       _drop();
@@ -204,6 +218,7 @@ class FlareReadReceiptListState extends ChangeNotifier {
   /// the list is ready, the column has a next page and is not reading it
   /// already; the other column pages on its own meanwhile.
   Future<void> loadMore(FlareReadReceiptColumn column) async {
+    if (_unreadOnly && column != FlareReadReceiptColumn.unread) return;
     final current = _pages;
     if (current == null || current.state != FlareReadReceiptState.ready) {
       return;
@@ -223,7 +238,11 @@ class FlareReadReceiptListState extends ChangeNotifier {
     FlareReadReceiptPages Function(FlareReadReceiptPages) settle;
     try {
       final next = await _page(column, cursor);
-      settle = (latest) => latest._appended(column, next);
+      settle = (latest) => _unreadOnly && next == null
+          ? const FlareReadReceiptPages(
+              state: FlareReadReceiptState.unavailable,
+            )
+          : latest._appended(column, next);
     } catch (_) {
       settle = (latest) => latest._failed(column);
     }
@@ -239,13 +258,15 @@ class FlareReadReceiptListState extends ChangeNotifier {
     _set(const FlareReadReceiptPages(state: FlareReadReceiptState.loading));
     FlareReadReceiptPages next;
     try {
-      // Both at once: either failing fails the pair, either not offered makes
-      // the list unavailable.
+      // Never request a column the viewer cannot open.
       final answers = await Future.wait([
-        _page(FlareReadReceiptColumn.read, null),
+        if (!_unreadOnly) _page(FlareReadReceiptColumn.read, null),
         _page(FlareReadReceiptColumn.unread, null),
       ]);
-      final read = answers[0], unread = answers[1];
+      final read = answers.length == 1
+          ? const FlareReadReceiptMembers()
+          : answers.first;
+      final unread = answers.last;
       next = read != null && unread != null
           ? FlareReadReceiptPages(
               state: FlareReadReceiptState.ready,

@@ -31,6 +31,45 @@ Widget _host(Widget child, {double width = 390}) => MaterialApp(
 );
 
 void main() {
+  testWidgets(
+    'P086 unread-only sheet never reads or displays the other column',
+    (tester) async {
+      final calls = <FlareReadReceiptColumn>[];
+      final list = FlareReadReceiptListState((column, cursor) async {
+        calls.add(column);
+        return FlareReadReceiptMembers(
+          people: _people('person', 1),
+          nextCursor: 'more',
+        );
+      });
+      addTearDown(list.dispose);
+      list.open('message', unreadOnly: true);
+      await tester.pumpWidget(
+        _host(FlareReadReceiptSheet.list(list: list, unreadCount: 2)),
+      );
+      await tester.pumpAndSettle();
+      expect(calls, [FlareReadReceiptColumn.unread]);
+      expect(find.text('person1'), findsOneWidget);
+      expect(find.text(const FlareStrings().unreadTab(2)), findsOneWidget);
+      expect(find.text(const FlareStrings().readTab(0)), findsNothing);
+      expect(
+        find.byKey(FlareReadReceiptSheet.tabKey(FlareReadReceiptColumn.read)),
+        findsNothing,
+      );
+      await list.retry();
+      expect(calls, [
+        FlareReadReceiptColumn.unread,
+        FlareReadReceiptColumn.unread,
+      ]);
+      list.open('message');
+      await tester.pumpAndSettle();
+      expect(calls.skip(2), [
+        FlareReadReceiptColumn.read,
+        FlareReadReceiptColumn.unread,
+      ]);
+    },
+  );
+
   final cases = (_table['cases'] as List).cast<Map<String, dynamic>>();
 
   test('the vector file holds the cases this kit reads', () {

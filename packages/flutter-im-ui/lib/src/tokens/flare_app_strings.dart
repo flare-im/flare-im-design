@@ -1630,6 +1630,9 @@ class FlareAppStrings {
   /// 加入群聊 · Join a group
   String get joinGroupSheetTitleFallback => _text('joinGroup.sheetTitleFallback');
 
+  /// 暂时无法加入该群聊。 · You can’t join this group right now.
+  String get joinGroupUnavailable => _text('joinGroup.unavailable');
+
   /// 全部服务 · All services
   String get meAllServices => _text('me.allServices');
 
@@ -1677,6 +1680,12 @@ class FlareAppStrings {
 
   /// 资料没有保存，请重试。 · Profile not saved. Try again.
   String get meProfileSaveFailed => _text('me.profileSaveFailed');
+
+  /// 最近使用未同步 · Recent services didn’t sync
+  String get meRecentFailed => _text('me.recentFailed');
+
+  /// 最近使用 · Recently used
+  String get meRecentServices => _text('me.recentServices');
 
   /// 共 {count} 条 · {count} reports
   String meReportsCount({required Object count}) => _format('me.reportsCount', {'count': count});
@@ -1887,6 +1896,12 @@ class FlareAppStrings {
 
   /// 封面图片 URL · Cover image URL
   String get momentsCoverPlaceholder => _text('moments.coverPlaceholder');
+
+  /// 封面跟随个人资料的可见范围。 · Your profile visibility also applies to your cover.
+  String get momentsCoverPrivacyHint => _text('moments.coverPrivacyHint');
+
+  /// 封面保存失败，请重试。 · Couldn’t save the cover. Try again.
+  String get momentsCoverSaveFailed => _text('moments.coverSaveFailed');
 
   /// 封面图片 · Cover photo
   String get momentsCoverTitle => _text('moments.coverTitle');
@@ -2140,7 +2155,7 @@ class FlareAppStrings {
   /// 仅好友 · Friends only
   String get privacyProfileFriends => _text('privacy.profileFriends');
 
-  /// 头像和昵称始终可见。 · Your avatar and nickname are always visible.
+  /// 设置谁能看到你的签名、地区、生日和圈子封面。头像和昵称始终可见。 · Choose who can see your bio, region, birthday and Moments cover. Your avatar and nickname are always visible.
   String get privacyProfileHint => _text('privacy.profileHint');
 
   /// 当前的资料可见性暂不支持在此修改。 · The current profile visibility setting can’t be changed here.
@@ -2641,7 +2656,7 @@ class FlareAppStrings {
   /// 密码已更新。再次登录时请使用新密码。 · Password updated. Use your new password the next time you sign in.
   String get settingsPasswordChanged => _text('settings.passwordChanged');
 
-  /// 忘记密码？请联系管理员重置。 · Forgot your password? Ask your administrator to reset it.
+  /// 修改后本机保持登录，其他设备将退出登录。忘记密码？请联系管理员重置。 · You’ll stay signed in here. Other devices will be signed out. Forgot your password? Ask your administrator to reset it.
   String get settingsPasswordHelp => _text('settings.passwordHelp');
 
   /// 新密码不能与当前密码相同。 · Choose a password different from the current one.
@@ -2695,7 +2710,7 @@ class FlareAppStrings {
   /// 永久注销 · Permanently delete
   String get settingsResignConfirm => _text('settings.resignConfirm');
 
-  /// 注销立即生效，无法撤销。你将无法再访问此账号的资料、联系人和消息。对方保留的聊天记录不会被删除。 · Deletion is immediate and permanent. You will lose access to your profile, contacts and messages. Other people will keep their copies of your chats.
+  /// 注销立即生效，无法撤销。用同一登录方式重新注册会创建新账号，不会保留原有资料、联系人和消息。对方保留的消息中，你将显示为「已注销用户」。 · Deletion is immediate and permanent. Registering again with the same login creates a new account without your profile, contacts or messages. Others will see “Deleted user” in the messages they keep.
   String get settingsResignDescription => _text('settings.resignDescription');
 
   /// 无法确认账号已注销。请取消并检查账号状态。 · Account deletion could not be confirmed. Cancel and check your account status.
@@ -3495,6 +3510,7 @@ const Map<String, String> _zhCN = {
   'joinGroup.searchingHint': '正在获取结果…',
   'joinGroup.sheetTitle': '加入「{name}」',
   'joinGroup.sheetTitleFallback': '加入群聊',
+  'joinGroup.unavailable': '暂时无法加入该群聊。',
   'me.allServices': '全部服务',
   'me.avatarUpdateFailed': '头像没有更新，请重试。',
   'me.backToChats': '回到消息',
@@ -3511,6 +3527,8 @@ const Map<String, String> _zhCN = {
   'me.privacyLoadFailed': '隐私设置加载失败',
   'me.profileLoadFailed': '个人资料加载失败',
   'me.profileSaveFailed': '资料没有保存，请重试。',
+  'me.recentFailed': '最近使用未同步',
+  'me.recentServices': '最近使用',
   'me.reportsCount': '共 {count} 条',
   'me.reportsEmpty': '还没有举报记录',
   'me.reportsEmptyHint': '在联系人、群聊或动态页面可以发起举报。',
@@ -3581,6 +3599,8 @@ const Map<String, String> _zhCN = {
   'moments.composerTitle': '发布动态',
   'moments.coverHint': '封面仅本次会话生效。',
   'moments.coverPlaceholder': '封面图片 URL',
+  'moments.coverPrivacyHint': '封面跟随个人资料的可见范围。',
+  'moments.coverSaveFailed': '封面保存失败，请重试。',
   'moments.coverTitle': '封面图片',
   'moments.deleteDescription': '删除后不可恢复，评论与点赞会一并移除。',
   'moments.deleteFailed': '删除失败，请重试。',
@@ -3665,7 +3685,7 @@ const Map<String, String> _zhCN = {
   'privacy.cardHint': '他人通过会话中分享的个人名片添加你。',
   'privacy.messagesTitle': '消息接收',
   'privacy.profileFriends': '仅好友',
-  'privacy.profileHint': '头像和昵称始终可见。',
+  'privacy.profileHint': '设置谁能看到你的签名、地区、生日和圈子封面。头像和昵称始终可见。',
   'privacy.profileUnavailable': '当前的资料可见性暂不支持在此修改。',
   'privacy.profileVisibility': '资料可见性',
   'privacy.qrHint': '他人扫描你的个人二维码后添加你。',
@@ -3832,7 +3852,7 @@ const Map<String, String> _zhCN = {
   'settings.notificationSettingsSaveFailed': '通知设置没有保存，请重试',
   'settings.passwordChangeFailed': '未能修改密码，请检查当前密码后重试。',
   'settings.passwordChanged': '密码已更新。再次登录时请使用新密码。',
-  'settings.passwordHelp': '忘记密码？请联系管理员重置。',
+  'settings.passwordHelp': '修改后本机保持登录，其他设备将退出登录。忘记密码？请联系管理员重置。',
   'settings.passwordUnchanged': '新密码不能与当前密码相同。',
   'settings.pickHideFrom': '选择不让他看我的好友',
   'settings.pickMute': '选择不看他的好友',
@@ -3850,7 +3870,7 @@ const Map<String, String> _zhCN = {
   'settings.removeFromListFailed': '没能把 {name} 移出名单，请重试',
   'settings.resignAccount': '注销账号',
   'settings.resignConfirm': '永久注销',
-  'settings.resignDescription': '注销立即生效，无法撤销。你将无法再访问此账号的资料、联系人和消息。对方保留的聊天记录不会被删除。',
+  'settings.resignDescription': '注销立即生效，无法撤销。用同一登录方式重新注册会创建新账号，不会保留原有资料、联系人和消息。对方保留的消息中，你将显示为「已注销用户」。',
   'settings.resignFailed': '无法确认账号已注销。请取消并检查账号状态。',
   'settings.revokeDevice': '下线',
   'settings.revokeDeviceConfirm': '确认下线',
@@ -4467,6 +4487,7 @@ const Map<String, String> _enUS = {
   'joinGroup.searchingHint': 'Fetching results…',
   'joinGroup.sheetTitle': 'Join “{name}”',
   'joinGroup.sheetTitleFallback': 'Join a group',
+  'joinGroup.unavailable': 'You can’t join this group right now.',
   'me.allServices': 'All services',
   'me.avatarUpdateFailed': 'Avatar not updated. Try again.',
   'me.backToChats': 'Back to chats',
@@ -4483,6 +4504,8 @@ const Map<String, String> _enUS = {
   'me.privacyLoadFailed': 'Couldn\'t load privacy settings',
   'me.profileLoadFailed': 'Couldn\'t load your profile',
   'me.profileSaveFailed': 'Profile not saved. Try again.',
+  'me.recentFailed': 'Recent services didn’t sync',
+  'me.recentServices': 'Recently used',
   'me.reportsCount': '{count} reports',
   'me.reportsEmpty': 'No reports yet',
   'me.reportsEmptyHint': 'You can report from a contact, a group, or a moment.',
@@ -4553,6 +4576,8 @@ const Map<String, String> _enUS = {
   'moments.composerTitle': 'New moment',
   'moments.coverHint': 'The cover lasts for this session only.',
   'moments.coverPlaceholder': 'Cover image URL',
+  'moments.coverPrivacyHint': 'Your profile visibility also applies to your cover.',
+  'moments.coverSaveFailed': 'Couldn’t save the cover. Try again.',
   'moments.coverTitle': 'Cover photo',
   'moments.deleteDescription': 'This can\'t be undone. Its comments and likes go with it.',
   'moments.deleteFailed': 'Couldn\'t delete it. Try again.',
@@ -4637,7 +4662,7 @@ const Map<String, String> _enUS = {
   'privacy.cardHint': 'People can add you from a contact card shared in a conversation.',
   'privacy.messagesTitle': 'Incoming messages',
   'privacy.profileFriends': 'Friends only',
-  'privacy.profileHint': 'Your avatar and nickname are always visible.',
+  'privacy.profileHint': 'Choose who can see your bio, region, birthday and Moments cover. Your avatar and nickname are always visible.',
   'privacy.profileUnavailable': 'The current profile visibility setting can’t be changed here.',
   'privacy.profileVisibility': 'Profile visibility',
   'privacy.qrHint': 'People can add you by scanning your personal QR code.',
@@ -4804,7 +4829,7 @@ const Map<String, String> _enUS = {
   'settings.notificationSettingsSaveFailed': 'Couldn\'t save notification settings. Try again.',
   'settings.passwordChangeFailed': 'Could not change your password. Check your current password and try again.',
   'settings.passwordChanged': 'Password updated. Use your new password the next time you sign in.',
-  'settings.passwordHelp': 'Forgot your password? Ask your administrator to reset it.',
+  'settings.passwordHelp': 'You’ll stay signed in here. Other devices will be signed out. Forgot your password? Ask your administrator to reset it.',
   'settings.passwordUnchanged': 'Choose a password different from the current one.',
   'settings.pickHideFrom': 'Pick friends to hide your moments from',
   'settings.pickMute': 'Pick friends whose moments to hide',
@@ -4822,7 +4847,7 @@ const Map<String, String> _enUS = {
   'settings.removeFromListFailed': 'Could not remove {name} from the list. Try again.',
   'settings.resignAccount': 'Delete account',
   'settings.resignConfirm': 'Permanently delete',
-  'settings.resignDescription': 'Deletion is immediate and permanent. You will lose access to your profile, contacts and messages. Other people will keep their copies of your chats.',
+  'settings.resignDescription': 'Deletion is immediate and permanent. Registering again with the same login creates a new account without your profile, contacts or messages. Others will see “Deleted user” in the messages they keep.',
   'settings.resignFailed': 'Account deletion could not be confirmed. Cancel and check your account status.',
   'settings.revokeDevice': 'Sign out',
   'settings.revokeDeviceConfirm': 'Sign out',
