@@ -228,7 +228,11 @@ extension _FlareComposerLayout on FlareComposerState {
         height: compact ? 36 : FlareSizes.componentComposerActionWidth,
       ),
       style: IconButton.styleFrom(
-        backgroundColor: filled ? colors.bgHover : Colors.transparent,
+        backgroundColor: !filled
+            ? Colors.transparent
+            : activeColor == null
+            ? colors.bgHover
+            : colors.bgSelected,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
         ),

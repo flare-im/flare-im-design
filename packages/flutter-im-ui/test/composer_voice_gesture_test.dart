@@ -146,7 +146,7 @@ void main() {
       if (phone) {
         expect(
           tester.getBottomLeft(find.text('松开发送')).dy,
-          lessThan(tester.getTopLeft(find.byType(FlareComposer)).dy),
+          lessThan(tester.getTopLeft(mic).dy),
         );
       }
       expect(find.textContaining(phone ? '上滑取消' : '上移取消'), findsOneWidget);

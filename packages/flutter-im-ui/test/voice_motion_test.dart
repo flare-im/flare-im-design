@@ -250,6 +250,7 @@ void main() {
           .map((box) => box.color);
       expect(backgrounds, contains(FlareColors.light.error));
       final frozen = tester.widget<FlareVoiceWaveform>(wave).levels;
+      expect(frozen, contains(greaterThan(.7)));
       capture.data.add(Uint8List(3200)..[1] = 121);
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.widget<FlareVoiceWaveform>(wave).levels, frozen);

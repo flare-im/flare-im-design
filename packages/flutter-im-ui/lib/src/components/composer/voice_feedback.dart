@@ -2,68 +2,88 @@ part of '../flare_composer.dart';
 
 const _tipDuration = Duration(milliseconds: 1800);
 
+abstract final class _VoiceSizes {
+  static const width = 246.0, maxFraction = .82, height = 68.0, radius = 24.0;
+  static const mouseWidth = 226.0, mouseFraction = .96, mouseRadius = 19.0;
+  static const compactHeight = 320.0, compactOrb = 54.0;
+  static const gap = 28.0, grip = 52.0, glyph = 26.0, text = 17.0;
+  static const floorCurve = 30.0, overhang = .18, inset = 18.0, top = 22.0;
+  static const mouseMeter = 29.0, mouseBar = 2.5, bar = 3.0;
+  static const mouseTop = 13.0, mouseGap = 9.0, blur = 2.0;
+}
+
 extension _VoiceFeedback on FlareComposerState {
-  Widget _voiceFeedback(BuildContext overlay, OverlayChildLayoutInfo info) {
+  Widget _voiceFeedback(OverlayChildLayoutInfo info, bool wide) {
     final voice = _held;
     final tip = _tip;
     if (tip == null && voice == null) return const SizedBox.shrink();
-    final bounds = info.overlaySize;
+    final colors = FlareColors.of(context);
     final key = MatrixUtils.transformRect(
       info.childPaintTransform,
       Offset.zero & info.childSize,
     );
-    final bar = context.findRenderObject()! as RenderBox;
-    final top = bar
-        .localToGlobal(
-          Offset.zero,
-          ancestor: Overlay.of(context).context.findRenderObject(),
-        )
-        .dy;
-    final width =
-        (tip != null
-                ? 254.0
-                : _mouse
-                ? 226.0
-                : 246.0)
-            .clamp(0.0, bounds.width - 16);
-    final left = (key.center.dx - width / 2).clamp(
-      8.0,
-      bounds.width - width - 8,
+    final ancestor = Overlay.of(context).context.findRenderObject();
+    Rect bounds(RenderBox box) => MatrixUtils.transformRect(
+      box.getTransformTo(ancestor),
+      Offset.zero & box.size,
     );
-    final arrow = (key.center.dx - left).clamp(14.0, width - 14);
-    final colors = FlareColors.of(context);
-    // On touch, leave the editor and the first 80 px of the slide unobscured.
-    final anchor = tip != null
-        ? top
-        : _mouse
-        ? key.top
-        : math.min(top, key.center.dy - 80);
-    final bottom = (bounds.height - anchor + 12).clamp(
-      8.0,
-      bounds.height - 100,
+    // The chat scaffold can occupy just one column of a wider overlay.
+    final scaffold = context.findAncestorStateOfType<ScaffoldState>();
+    final box = scaffold?.context.findRenderObject();
+    final screen = Offset.zero & info.overlaySize;
+    final chat = box is RenderBox ? screen.intersect(bounds(box)) : screen;
+    final bar = bounds(context.findRenderObject()! as RenderBox);
+    // A visible keyboard resizes the scaffold body, not the overlay.
+    final pane = Rect.fromLTRB(
+      chat.left,
+      chat.top,
+      chat.right,
+      math.min(chat.bottom, bar.bottom),
+    );
+    final touch = tip == null && !_mouse;
+    final width = math.min(
+      tip != null ? 254.0 : _VoiceSizes.mouseWidth,
+      math.min(
+        pane.width - 2 * FlareSizes.spacingSm,
+        pane.width * _VoiceSizes.mouseFraction,
+      ),
+    );
+    final left = (key.center.dx - width / 2).clamp(
+      pane.left + FlareSizes.spacingSm,
+      pane.right - width - FlareSizes.spacingSm,
+    );
+    final arrow = (key.center.dx - left).clamp(
+      _VoiceSizes.inset,
+      width - _VoiceSizes.inset,
+    );
+    final bottom =
+        screen.bottom -
+        (tip != null
+            ? bar.top - FlareSizes.spacingMd
+            : key.top +
+                  (wide ? (key.height - FlareSizes.controlHeightMd) / 2 : 0) -
+                  FlareSizes.spacing2sm);
+    final child = Material(
+      type: MaterialType.transparency,
+      child: tip != null
+          ? _VoiceEntry(
+              key: ObjectKey(_tipTimer),
+              effect: _VoiceEffect.tip,
+              child: _tipBubble(tip, arrow, colors),
+            )
+          : ValueListenableBuilder<int>(
+              valueListenable: voice!.elapsedSeconds,
+              builder: (_, seconds, _) =>
+                  _recordingBubble(voice, seconds, arrow, colors, pane.size),
+            ),
     );
     return IgnorePointer(
       child: Stack(
         children: [
-          Positioned(
-            left: left,
-            width: width,
-            bottom: bottom,
-            child: Material(
-              type: MaterialType.transparency,
-              child: tip != null
-                  ? _VoiceEntry(
-                      key: ObjectKey(_tipTimer),
-                      effect: _VoiceEffect.tip,
-                      child: _tipBubble(tip, arrow, colors),
-                    )
-                  : ValueListenableBuilder<int>(
-                      valueListenable: voice!.elapsedSeconds,
-                      builder: (_, seconds, _) =>
-                          _recordingBubble(voice, seconds, arrow, colors),
-                    ),
-            ),
-          ),
+          if (touch)
+            Positioned.fromRect(rect: pane, child: child)
+          else
+            Positioned(left: left, width: width, bottom: bottom, child: child),
         ],
       ),
     );
@@ -93,18 +113,21 @@ extension _VoiceFeedback on FlareComposerState {
     Widget child, {
     bool tip = false,
   }) {
-    final side = tip ? 9.0 : 14.0;
+    final side = tip ? _VoiceSizes.mouseGap : FlareSizes.spacingLg;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned(
           left: arrow - side / 2,
-          bottom: -side / 2 + 1,
+          bottom: tip ? -FlareSizes.spacingXs : -FlareSizes.spacing2xs,
           child: Transform.rotate(
-            angle: .785398,
-            child: SizedBox.square(
-              dimension: side,
-              child: ColoredBox(color: background),
+            angle: math.pi / 4,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(FlareSizes.radiusBubbleTail),
+              child: SizedBox.square(
+                dimension: side,
+                child: ColoredBox(color: background),
+              ),
             ),
           ),
         ),
@@ -114,11 +137,69 @@ extension _VoiceFeedback on FlareComposerState {
             color: background,
             boxShadow: FlareShadows.of(Theme.of(context).brightness).md,
             borderRadius: BorderRadius.circular(
-              tip ? FlareSizes.radiusLg : FlareSizes.radius2xl,
+              tip
+                  ? FlareSizes.radiusLg
+                  : _mouse
+                  ? _VoiceSizes.mouseRadius
+                  : _VoiceSizes.radius,
             ),
           ),
-          padding: EdgeInsets.symmetric(horizontal: 16, vertical: tip ? 8 : 14),
+          padding: tip
+              ? const EdgeInsets.symmetric(
+                  horizontal: FlareSizes.spacingLg,
+                  vertical: FlareSizes.spacingSm,
+                )
+              : _mouse
+              ? const EdgeInsets.fromLTRB(
+                  FlareSizes.spacingLg,
+                  _VoiceSizes.mouseTop,
+                  FlareSizes.spacingLg,
+                  FlareSizes.spacing2md,
+                )
+              : const EdgeInsets.symmetric(
+                  horizontal: FlareSizes.spacingXl,
+                  vertical: FlareSizes.spacing2xs,
+                ),
           child: child,
+        ),
+      ],
+    );
+  }
+
+  Widget _meter(VoiceCapture voice, int seconds, FlareColors colors) {
+    final ink = colors.messageStatusOnOutgoing;
+    Widget wave(List<double> levels) => FlareVoiceWaveform(
+      levels: levels,
+      color: ink,
+      barWidth: _mouse ? _VoiceSizes.mouseBar : _VoiceSizes.bar,
+      maxHeight: _mouse
+          ? _VoiceSizes.mouseMeter
+          : FlareSizes.componentRecordIconSize,
+    );
+    return Row(
+      children: [
+        Expanded(
+          child: RepaintBoundary(
+            child: flareReduceMotion(context)
+                ? wave(List.filled(32, 0))
+                : _cancelLevels != null
+                ? wave(_cancelLevels!)
+                : ListenableBuilder(
+                    listenable: voice,
+                    builder: (_, _) => wave(voice.levels),
+                  ),
+          ),
+        ),
+        SizedBox(width: _mouse ? FlareSizes.spacing2md : FlareSizes.spacingLg),
+        Text(
+          flareVoiceClock(seconds),
+          style: TextStyle(
+            color: ink,
+            fontSize: _mouse ? FlareSizes.fontSizeXl : _VoiceSizes.text,
+            height: 1.4,
+            fontWeight: _mouse ? FontWeight.w500 : FontWeight.w600,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
       ],
     );
@@ -129,76 +210,147 @@ extension _VoiceFeedback on FlareComposerState {
     int seconds,
     double arrow,
     FlareColors colors,
+    Size pane,
   ) {
     final signal = _cancelVoice ? colors.error : colors.primary;
-    Widget wave(List<double> levels) =>
-        FlareVoiceWaveform(levels: levels, color: Colors.white, maxHeight: 32);
-    final meter = Row(
-      children: [
-        if (_cancelVoice) ...[
-          FlareIcon.themed('close', color: Colors.white, size: 22),
-          const SizedBox(width: 8),
-        ],
-        Expanded(
-          child: RepaintBoundary(
-            child: _cancelVoice || flareReduceMotion(context)
-                ? wave(List.filled(32, 0))
-                : ListenableBuilder(
-                    listenable: voice,
-                    builder: (_, _) => wave(voice.levels),
-                  ),
-          ),
-        ),
-        const SizedBox(width: 14),
-        Text(
-          flareVoiceClock(seconds),
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-            fontFeatures: [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
+    final meter = _meter(voice, seconds, colors);
+    final compact = !_mouse && pane.height <= _VoiceSizes.compactHeight;
+    final hint = _releaseHint(voice, colors, compact);
+    final width = math.min(
+      _VoiceSizes.width,
+      pane.width * _VoiceSizes.maxFraction,
     );
-    final hint = _releaseHint(voice, colors);
     Widget bubble(Widget content) => _VoiceEntry(
       key: ObjectKey(voice),
       effect: _VoiceEffect.bubble,
       immediate: _cancelVoice,
-      child: _bubble(signal, arrow, content),
+      child: _bubble(signal, _mouse ? arrow : width / 2, content),
     );
     if (_mouse) {
       return bubble(
         Column(
           mainAxisSize: MainAxisSize.min,
-          children: [meter, const SizedBox(height: 9), hint],
+          children: [
+            meter,
+            const SizedBox(height: _VoiceSizes.mouseGap),
+            hint,
+          ],
         ),
       );
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        bubble(
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
-            child: meter,
+    final solid = MediaQuery.highContrastOf(context) || reduceTransparency;
+    final height = compact ? _VoiceSizes.compactOrb : _VoiceSizes.height;
+    final cue = DecoratedBox(
+      key: const ValueKey('voice-cue'),
+      decoration: BoxDecoration(
+        color: solid ? colors.bgSecondary : null,
+        gradient: solid
+            ? null
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  colors.scrim.withValues(alpha: FlareOpacity.voiceHint),
+                  colors.scrim.withValues(alpha: FlareOpacity.back),
+                ],
+              ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          SizedBox(
+            width: width,
+            child: bubble(
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: height - 2 * FlareSizes.spacing2xs,
+                ),
+                child: meter,
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 20),
-        _VoiceEntry(
-          effect: _VoiceEffect.hint,
-          immediate: _cancelVoice,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-            child: hint,
+          SizedBox(height: compact ? FlareSizes.spacingLg : _VoiceSizes.gap),
+          _VoiceEntry(
+            effect: _VoiceEffect.hint,
+            immediate: _cancelVoice || solid,
+            child: _floor(hint, colors, compact),
           ),
+        ],
+      ),
+    );
+    if (solid) return cue;
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: _VoiceSizes.blur,
+          sigmaY: _VoiceSizes.blur,
         ),
-      ],
+        child: cue,
+      ),
     );
   }
 
-  Widget _releaseHint(VoiceCapture voice, FlareColors colors) {
+  Widget _floor(Widget hint, FlareColors colors, bool compact) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return Padding(
+      key: const ValueKey('voice-floor'),
+      padding: compact
+          ? const EdgeInsets.all(FlareSizes.spacing2sm)
+          : EdgeInsets.fromLTRB(
+              FlareSizes.spacingMd,
+              _VoiceSizes.top,
+              FlareSizes.spacingMd,
+              math.max(bottom, _VoiceSizes.inset),
+            ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: compact ? FlareSizes.touchTargetMin : 0,
+            ),
+            child: Center(child: hint),
+          ),
+          if (!compact) ...[
+            const SizedBox(height: FlareSizes.spacing2md),
+            Center(
+              child: ExcludeSemantics(
+                child: DecoratedBox(
+                  key: const ValueKey('voice-grip'),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _cancelVoice
+                        ? Color.alphaBlend(
+                            colors.errorText.withValues(
+                              alpha: FlareOpacity.tintWeak,
+                            ),
+                            colors.bgPrimary,
+                          )
+                        : colors.bgSelected,
+                  ),
+                  child: SizedBox.square(
+                    dimension: _VoiceSizes.grip,
+                    child: Center(
+                      child: FlareIcon.themed(
+                        _cancelVoice ? 'close' : 'mic',
+                        color: _cancelVoice
+                            ? colors.errorText
+                            : colors.primaryText,
+                        size: _VoiceSizes.glyph,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _releaseHint(VoiceCapture voice, FlareColors colors, bool compact) {
     final copy = FlareComposerStrings.of(context);
     final result = _cancelVoice
         ? widget.voiceCancelLabel ?? copy.releaseCancel
@@ -216,8 +368,8 @@ extension _VoiceFeedback on FlareComposerState {
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 12,
-      runSpacing: 4,
+      spacing: _mouse ? FlareSizes.spacing2md : _VoiceSizes.inset,
+      runSpacing: FlareSizes.spacingXs,
       children: [
         Semantics(
           liveRegion: true,
@@ -226,12 +378,17 @@ extension _VoiceFeedback on FlareComposerState {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: _mouse
-                  ? Colors.white
+                  ? colors.messageStatusOnOutgoing
                   : _cancelVoice
                   ? colors.errorText
                   : colors.textPrimary,
-              fontWeight: FontWeight.w600,
-              fontSize: _mouse ? FlareSizes.fontSizeXl : 17,
+              height: 1.4,
+              fontWeight: _mouse ? FontWeight.w500 : FontWeight.w600,
+              fontSize: _mouse
+                  ? FlareSizes.fontSizeMd
+                  : compact
+                  ? FlareSizes.fontSize2xl
+                  : _VoiceSizes.text,
             ),
           ),
         ),
@@ -239,13 +396,35 @@ extension _VoiceFeedback on FlareComposerState {
           '${_cancelVoice ? "↓" : "↑"} $action${countdown ? " · ${copy.remaining(voice.remaining)}" : ""}',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: _mouse ? Colors.white : colors.textSecondary,
-            fontSize: FlareSizes.fontSizeMd,
+            color: _mouse
+                ? colors.messageStatusOnOutgoing
+                : colors.textSecondary,
+            height: 1.4,
+            fontWeight: FontWeight.w500,
+            fontSize: _mouse ? FlareSizes.fontSizeMd : FlareSizes.fontSizeXl,
           ),
         ),
       ],
     );
   }
+}
+
+// Match the prototype's oversized ellipse, clipped to the pane at each edge.
+class _VoiceFloorClipper extends CustomClipper<Path> {
+  const _VoiceFloorClipper();
+
+  @override
+  Path getClip(Size size) {
+    final extra = size.width * _VoiceSizes.overhang;
+    final rect = Rect.fromLTRB(-extra, 0, size.width + extra, size.height);
+    final curve = Radius.elliptical(rect.width / 2, _VoiceSizes.floorCurve);
+    return Path()..addRRect(
+      RRect.fromRectAndCorners(rect, topLeft: curve, topRight: curve),
+    );
+  }
+
+  @override
+  bool shouldReclip(_VoiceFloorClipper oldClipper) => false;
 }
 
 enum _VoiceEffect { tip, bubble, hint, draft }
@@ -355,15 +534,14 @@ class _VoiceEntryState extends State<_VoiceEntry>
               0,
               FlareSizes.componentVoiceHintOffset * (1 - normal),
             ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
+            child: ClipPath(
+              clipper: const _VoiceFloorClipper(),
+              child: ColoredBox(
                 color: FlareColors.of(context).bgPrimary.withValues(
                   alpha: 1 - (1 - FlareOpacity.voiceHint) * (1 - fast),
                 ),
-                boxShadow: FlareShadows.of(Theme.of(context).brightness).card,
-                borderRadius: BorderRadius.circular(FlareSizes.radius2xl),
+                child: child,
               ),
-              child: child,
             ),
           );
         case _VoiceEffect.draft:

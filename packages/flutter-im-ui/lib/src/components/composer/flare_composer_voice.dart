@@ -61,13 +61,15 @@ extension _FlareComposerVoice on FlareComposerState {
     final label = widget.voiceLabel ?? strings.composerVoice;
     void handsFree() => _beginVoice(null);
     Widget icon(bool down) => _tool(
-      _cancelVoice ? 'close' : 'mic',
+      _cancelVoice && !_mouse ? 'close' : 'mic',
       label,
       enabled ? handsFree : null,
       compact: metrics.wide,
       active: down || _held != null,
       activeColor: _cancelVoice
           ? FlareColors.of(context).errorText
+          : down && metrics.wide
+          ? FlareColors.of(context).primaryText
           : down
           ? FlareColors.of(context).primary
           : null,
@@ -79,7 +81,7 @@ extension _FlareComposerVoice on FlareComposerState {
       // The compact and wide toolbars must move the portal with its trigger.
       key: GlobalObjectKey(_voicePortal),
       controller: _voicePortal,
-      overlayChildBuilder: _voiceFeedback,
+      overlayChildBuilder: (_, info) => _voiceFeedback(info, metrics.wide),
       child: TapRegion(
         onTapInside: (_) => _hideVoiceTip(),
         onTapOutside: (_) => _hideVoiceTip(),
@@ -88,7 +90,10 @@ extension _FlareComposerVoice on FlareComposerState {
           onTap: _voiceTip,
           onStart: _beginVoice,
           onSlide: (cancel) {
-            if (_held != null) _setState(() => _cancelVoice = cancel);
+            final voice = _held;
+            if (voice != null) {
+              _setState(() => _cancelLevels = cancel ? voice.levels : null);
+            }
           },
           onEnd: (cancel) {
             final voice = _held;
@@ -145,7 +150,7 @@ extension _FlareComposerVoice on FlareComposerState {
   void _endPress() {
     _voicePress.currentState?.reset();
     _held = null;
-    _cancelVoice = false;
+    _cancelLevels = null;
     _dismissFeedback();
   }
 

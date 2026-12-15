@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderProxyBox;
@@ -35,6 +36,8 @@ import '../models/form_behavior.dart';
 import '../models/display_name.dart' show flareQuoteSenderText;
 import '../models/message_data.dart' show FlareReplyTarget;
 import '../platform/flare_platform.dart';
+import '../platform/reduce_transparency_native.dart'
+    if (dart.library.js_interop) '../platform/reduce_transparency_web.dart';
 
 export 'composer/flare_composer_action_panel.dart';
 export 'composer/flare_composer_parts.dart';
@@ -264,7 +267,9 @@ class FlareComposerState extends State<FlareComposer> {
   final _voicePortal = OverlayPortalController();
   final _voices = <String, VoiceCapture>{};
   VoiceCapture? _held;
-  bool _mouse = false, _cancelVoice = false;
+  bool _mouse = false;
+  List<double>? _cancelLevels;
+  bool get _cancelVoice => _cancelLevels != null;
   Timer? _tipTimer;
   String? _tip;
   bool _sending = false;
