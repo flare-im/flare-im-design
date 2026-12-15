@@ -119,7 +119,16 @@ jobs:
           path: |
             packages/flutter-im-ui/test/goldens/baselines/linux/
             packages/flutter-im-ui/test/goldens/failures/
-      - run: dart pub publish --dry-run
+      # The package took the repository's name but its entry library kept lib/flare_im_ui.dart, so pub warns
+      # that the two differ (exit 65). That one warning is accepted; any other warning or error fails.
+      - name: dart pub publish --dry-run
+        run: |
+          set +e
+          out=$(dart pub publish --dry-run 2>&1); code=$?
+          echo "$out"
+          [ "$code" -eq 0 ] && exit 0
+          [ "$code" -eq 65 ] && grep -q '^Package has 1 warning' <<<"$out" \
+            && grep -q '"flare_im_ui", should match the name of the package, "flare_im_design"' <<<"$out"
       - run: flutter pub get
         working-directory: examples/flutter
       - run: flutter build web
