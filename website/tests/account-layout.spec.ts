@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 const vectors = JSON.parse(readFileSync(new URL("../../spec/account-layout-vectors.json", import.meta.url), "utf8")) as {
   metrics: { pageGutter: number; gridInnerThreshold: number; cardGap: number; formMaxWidth: number };
   viewports: Array<{ width: number; outerWidth: number }>;
-  cases: Array<{ id: string; layout: string; expected: { urgentTexts: string[]; informationTexts: string[]; exactAmounts: string[] } }>;
+  cases: Array<{ id: string; locale: string; layout: string; expected: { urgentTexts: string[]; informationTexts: string[]; exactAmounts: string[] } }>;
 };
 // Plugin experience R1 changed the outside gutters. The grid threshold is a content width.
 const desktopGutter = 24;
@@ -44,13 +44,16 @@ for (const viewport of vectors.viewports) for (const mode of ["light", "dark"] a
         expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(48);
       }
       if (item.layout === "wallet") {
+        const balance = page.locator("[data-account-balance]").first();
+        await expect(balance).toHaveText("••••");
+        await page.getByRole("button", { name: item.locale === "zh-CN" ? "显示余额" : "Show balance", exact: true }).click();
+        await expect(balance).toHaveText(item.expected.exactAmounts[0]);
         const cards = page.locator("[data-account-entry]");
         await expect(cards).toHaveCount(2);
         const first = (await cards.nth(0).boundingBox())!, second = (await cards.nth(1).boundingBox())!;
         const twoColumns = viewport.outerWidth >= gridBreakpoint;
         expect(Math.abs(first.y - second.y) < 1, item.id).toBe(twoColumns);
         if (twoColumns) expect(first.height, `${item.id}: long content sets its own card height`).toBeGreaterThan(second.height);
-        await expect(page.locator("[data-account-balance]").first()).toHaveText(item.expected.exactAmounts[0]);
         if (phone) {
           const details = page.locator(".flare-account-view__wallet-card-details");
           await expect(details).toHaveCSS("flex-wrap", "wrap");

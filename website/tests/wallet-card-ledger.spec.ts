@@ -18,7 +18,10 @@ for (const width of [320, 1360]) for (const mode of ["light", "dark"] as const) 
       return {key: rows.rows[0].key, input: rows.rows[0].actions.find(action => action.id === view.presentation.props.rowEntryAction)!.input};
     }, mode);
     const card = page.locator("[data-wallet-card]");
-    await expect(card.locator("[data-account-balance]")).toHaveText("1000.00");
+    const balance = card.locator("[data-account-balance]");
+    await expect(balance).toHaveText("••••");
+    await page.getByRole("button", {name: "显示余额", exact: true}).click();
+    await expect(balance).toHaveText("1000.00");
     if (width === 320) {
       await expect(card.locator("dt")).toHaveText(["资金类型与币种", "状态"]);
       await expect(card.locator("dd")).toHaveText(["CNY · cash", "正常"]);

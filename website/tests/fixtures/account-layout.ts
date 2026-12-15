@@ -27,6 +27,7 @@ export function mountAccountLayoutFixture(index: number, state = "loaded", width
         view: { ...item.view, ...(state === "unavailable" ? { available: false, unavailableReason: "feature_disabled" } : {}), ...(state === "document" ? { presentation: undefined } : {}) } as unknown as FlarePluginPageViewModel,
       }),
       back: true, onRefresh: () => undefined,
+      onRevealBalance: async (view: FlarePluginPageViewModel) => view,
       onAction: (id: string, payload: FlarePluginPageActionPayload) => emittedLayoutActions.push({ id, payload }),
     });
   } });

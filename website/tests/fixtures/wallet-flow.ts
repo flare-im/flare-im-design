@@ -33,6 +33,7 @@ function mountWalletView(item: {locale: string; page: string; view: unknown}) {
       view: item.view as unknown as FlarePluginPageViewModel,
       back: true,
       onRefresh: () => undefined,
+      onRevealBalance: async (view: FlarePluginPageViewModel) => view,
       onAction: (id: string, payload: FlarePluginPageActionPayload) => emittedWalletActions.push({id, payload}),
     });
   } });

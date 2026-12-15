@@ -34,6 +34,7 @@ for (const width of [320, 390, 1360]) {
           });
           expect(overflow, `${item.id}/${item.variant}/${item.locale}: overflowing actions`).toEqual([]);
           if (item.view.presentation.props.layout === "flow") await expect(page.locator("[data-account-balance], [data-account-empty]")).toHaveCount(0);
+          if (item.view.presentation.props.layout === "wallet") await expect(account.locator("[data-account-balance]")).toHaveText("••••");
           if (item.id === "home") {
             const actions = item.view.presentation.actions;
             const quick = page.locator('[data-overview-card] [data-place="quick"] [data-action-id]');
@@ -63,6 +64,8 @@ for (const width of [320, 390, 1360]) {
       await expect(page.locator('[data-wallet-card]')).toHaveCount(width < 600 ? 1 : 2);
       await expect(page.locator('[data-other-wallets] [data-account-entry]')).toHaveCount(width < 600 ? 1 : 0);
       const amounts = page.locator('[data-account-balance], .flare-account-view__other-wallet-balance');
+      await expect(amounts).toHaveText(['••••', '••••']);
+      await page.getByRole('button', {name: '显示余额', exact: true}).click();
       await expect(amounts).toHaveText(['1000.00', '88.50']);
       await expect(page.getByRole('heading', {name: '我的钱包', exact: true})).toHaveCount(1);
       const first = await cards.nth(0).boundingBox(), second = await cards.nth(1).boundingBox();
