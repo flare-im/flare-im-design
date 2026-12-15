@@ -1,6 +1,9 @@
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'glyph_finder.dart';
 
 // Lifecycle mutation and reactions as the thread renders them; fixtures only.
 
@@ -27,6 +30,89 @@ FlareMessageData _message(
 );
 
 void main() {
+  testWidgets('the whole picked row toggles by tap or Space with one summary', (
+    tester,
+  ) async {
+    var toggles = 0;
+    await tester.pumpWidget(
+      _host(
+        FlareMessageList(
+          currentUserId: 'me',
+          messages: [_message('m', 'ann', 'shipped')],
+          multiSelectMode: true,
+          selectedIds: const {'m'},
+          onToggleSelect: (_) => toggles++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final row = tester.getRect(find.byType(FlareMessageBubble));
+    expect(row.height, greaterThanOrEqualTo(44));
+    await tester.tapAt(row.centerRight - const Offset(1, 0));
+    await tester.tap(find.text('shipped'), warnIfMissed: false);
+    expect(toggles, 2);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    expect(toggles, 3);
+    final check = find.byWidgetPredicate(
+      (w) => w is FlareIcon && w.name == 'check',
+    );
+    final mark = find.ancestor(of: check, matching: selectionMark).first;
+    expect(tester.getSize(check), const Size.square(16));
+    expect(tester.getSize(mark), const Size.square(22));
+    await tester.tap(mark);
+    expect(toggles, 4);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('shipped'))),
+      isSemantics(isSelected: true, hasTapAction: true),
+    );
+  });
+
+  testWidgets(
+    'selection tint takes 120 ms or is immediate with reduced motion',
+    (tester) async {
+      Future<void> pump(bool selected, {bool reduce = false}) =>
+          tester.pumpWidget(
+            _host(
+              MediaQuery(
+                data: MediaQueryData(disableAnimations: reduce),
+                child: FlareMessageBubble(
+                  message: _message('m', 'ann', 'shipped'),
+                  currentUserId: 'me',
+                  multiSelectMode: true,
+                  selected: selected,
+                  onToggleSelect: (_) {},
+                ),
+              ),
+            ),
+          );
+      Color? tint() {
+        final backdrop = find
+            .ancestor(
+              of: selectionMark.first,
+              matching: find.byType(DecoratedBox),
+            )
+            .first;
+        return (tester.widget<DecoratedBox>(backdrop).decoration
+                as BoxDecoration)
+            .color;
+      }
+
+      await pump(false);
+      expect(tester.getSize(selectionMark.first), const Size.square(22));
+      await pump(true);
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(tint()?.a, allOf(greaterThan(0), lessThan(1)));
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(tint(), const Color(0xffeee8fb));
+      await pump(false, reduce: true);
+      expect(tint()?.a, 0);
+      await pump(true, reduce: true);
+      expect(tint(), const Color(0xffeee8fb));
+    },
+  );
+
   group('recalled messages', () {
     testWidgets('show a notice instead of their content and take no actions', (
       tester,
@@ -94,7 +180,7 @@ void main() {
       expect(find.text(_strings.messageRecalledSelf), findsOneWidget);
       expect(find.byType(FlareAvatar), findsNothing);
       expect(find.byType(FlareMessageStatus), findsNothing);
-      expect(find.byIcon(Icons.radio_button_unchecked), findsNothing);
+      expect(selectionMark, findsNothing);
       await tester.tap(find.text(_strings.messageRecalledPeer));
       expect(toggled, isEmpty);
     });

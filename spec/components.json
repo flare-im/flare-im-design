@@ -18178,6 +18178,31 @@
             "zh": "使用浮动工具条布局",
             "en": "Uses the floating toolbar presentation"
           }
+        },
+        {
+          "name": "headerTarget",
+          "type": "HTMLElement",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "zh": "会话标题栏的挂载点。未指定时，选择栏紧邻操作栏。",
+            "en": "Conversation header mount point. Without a target the selection header sits directly above the actions."
+          }
+        },
+        {
+          "name": "reviewSummary",
+          "type": "(id: string) => string",
+          "required": false,
+          "platforms": [
+            "vue",
+            "flutter"
+          ],
+          "description": {
+            "zh": "按已选消息 id 提供可展示的摘要。提供时点数量可复核，移除单项触发 remove(id)。",
+            "en": "User-visible preview by selected id. Enables review from the count. Removing an item emits remove(id)."
+          }
         }
       ],
       "states": [],
@@ -18185,11 +18210,12 @@
         "action",
         "selectAll",
         "clearSelection",
-        "exit"
+        "exit",
+        "remove"
       ],
       "notes": {
-        "en": "The forward keys count and report only the forwardable ids (the selection minus unforwardableIds, in selection order): forwardEach needs one, forwardMerged two; every other action counts and reports the whole selection (spec/message-batch-vectors.json forward). While the selection holds unforwardable ids the count gets a second line, messageBatchUnforwardable(count) (Vue batch.unforwardable), one form for 1 in English. Flutter embeds it with FlareMessageBatchToolbar.slot(composer: Widget, toolbar: FlareMessageBatchToolbar?). The input stays mounted in the same bottom slot, without focus while hidden. Selection takes effect immediately. Only the toolbar and the changed check fade in for 150 ms. Bulk selection and reduced motion settle immediately.",
-        "zh": "转发键只计入并上报可转发的 id（选择减去 unforwardableIds，保持选择顺序）：逐条转发至少 1 个，合并转发至少 2 个；其余动作计入并上报整个选择（spec/message-batch-vectors.json 的 forward）。选择里有不可转发项时，计数下方多一行 messageBatchUnforwardable(count)（Vue 为 batch.unforwardable），英文 1 条用单数。Flutter 通过 FlareMessageBatchToolbar.slot(composer: Widget, toolbar: FlareMessageBatchToolbar?) 共用底部位置。输入框保留原实例，隐藏时不接收焦点。选择立即生效，只有工具条和变化的选中标记淡入 150 毫秒。批量选择和减少动态时直接呈现。"
+        "zh": "Flutter 将同一工具条的 header 置于会话标题栏，Vue 用 headerTarget。Flutter 通过 FlareMessageBatchToolbar.slot 共用底部位置，输入框保持挂载，隐藏时不能获焦。操作栏和单项勾选标记淡入 150 毫秒，行底色过渡 120 毫秒。批量勾选和减少动态时标记与底色立即切换。取消退出，全选只选已加载的可选消息，全选后切换为清空。清空保留多选。复核用手机底部面板或桌面对话框。宿主按时间顺序传入已选 id。逐条转发至少 1 条、合并至少 2 条可转发消息，排除 unforwardableIds 并提示数量，其余操作保留全部选择（spec/message-batch-vectors.json）。SwiftUI 和 Compose 暂保留原布局与事件。",
+        "en": "Mount the same Flutter toolbar’s header in the conversation app bar or use headerTarget in Vue. Flutter uses FlareMessageBatchToolbar.slot to keep the composer mounted and unfocusable while hidden. The toolbar and individual marks fade in over 150 ms. The row tint changes over 120 ms. Bulk updates and reduced motion settle marks and tint immediately. Cancel exits. Select all covers loaded eligible messages, then becomes Clear, which stays in selection mode. Review in a phone sheet or desktop dialog. Supply ids in timeline order. Forward each requires one forwardable id and merge requires two. Both omit unforwardableIds and show the excluded count. Other actions keep all selected ids (spec/message-batch-vectors.json). SwiftUI and Compose retain their current layout and events."
       },
       "platforms": {
         "vue": {
@@ -18214,7 +18240,7 @@
         "labelRequired": true,
         "focusable": "descendants",
         "keyboardBehavior": [
-          "Tab visits interactive descendants in visual order; the exit key is the last one, on every platform",
+          "In Flutter and Vue, Tab follows the header, rows and actions. Space toggles the focused row. Ctrl+A or Cmd+A selects the loaded eligible messages. Escape dismisses review first.",
           "Escape exits the selection (`exit`) while the toolbar is mounted with an exit handler and no modal surface or aria-modal dialog is on top, no editable control has focus, and the toolbar is the topmost visible contextual layer; while `busy` the key is consumed and nothing exits",
           "The platform back exits the selection under the same rule before it leaves the page; while `busy` it is consumed"
         ],

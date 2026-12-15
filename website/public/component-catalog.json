@@ -10853,14 +10853,16 @@
         "action",
         "selectAll",
         "clearSelection",
-        "exit"
+        "exit",
+        "remove"
       ],
       "states": [],
       "interactions": [
         "action",
         "selectAll",
         "clearSelection",
-        "exit"
+        "exit",
+        "remove"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -10902,7 +10904,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#MessageBatchToolbar",
-      "searchText": "messagebatchtoolbar message im-ui stable message message 消息 action selectall clearselection exit supportsconfiguration supportscustomactions supportscapabilities batch toolbar — the host declares its capabilities, the toolbar reports one action with the selected ids. 多选批量条 —— 宿主声明能做什么，工具条带着选中 id 上报一个动作。"
+      "searchText": "messagebatchtoolbar message im-ui stable message message 消息 action selectall clearselection exit remove supportsconfiguration supportscustomactions supportscapabilities batch toolbar — the host declares its capabilities, the toolbar reports one action with the selected ids. 多选批量条 —— 宿主声明能做什么，工具条带着选中 id 上报一个动作。"
     },
     {
       "name": "MentionPicker",

@@ -86,12 +86,13 @@ void main() {
     'the list hands the host the message, and multi-select turns the controls off',
     (tester) async {
       final intents = <String>[];
+      final picked = <String>[];
       Widget list({bool selecting = false}) => host(
         FlareMessageList(
           messages: [message('m1', poll), message('m2', openTask)],
           currentUserId: 'me',
           multiSelectMode: selecting,
-          onToggleSelect: (_) {},
+          onToggleSelect: (message) => picked.add(message.id),
           onVote: (m, index) => intents.add('vote ${m.id}:$index'),
           onTaskToggle: (m, done) => intents.add('task ${m.id}:$done'),
         ),
@@ -104,13 +105,12 @@ void main() {
 
       await tester.pumpWidget(list(selecting: true));
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .getSemantics(find.bySemanticsLabel('提交周报'))
-            .getSemanticsData()
-            .hasAction(SemanticsAction.tap),
-        isFalse,
-      );
+      // One accessible control per row. Card actions stay inert.
+      expect(find.bySemanticsLabel('提交周报'), findsNothing);
+      await tester.tap(find.text('日料'), warnIfMissed: false);
+      await tester.tap(find.text('提交周报'), warnIfMissed: false);
+      expect(picked, ['m1', 'm2']);
+      expect(intents, ['vote m1:2', 'task m2:true']);
     },
   );
 }

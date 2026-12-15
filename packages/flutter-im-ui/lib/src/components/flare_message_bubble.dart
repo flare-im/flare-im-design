@@ -20,6 +20,7 @@ import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
 import 'flare_ephemeral_message.dart';
 import 'flare_hit_slop.dart';
+import 'flare_icon.dart';
 import 'flare_icon_button.dart';
 import 'flare_message_change.dart';
 import 'flare_overlay.dart';
@@ -33,6 +34,7 @@ import 'flare_message_motion_scope.dart';
 import 'flare_upload_progress.dart';
 import 'flare_message_status.dart';
 import 'flare_reaction_summary.dart';
+import 'message_batch_colors.dart';
 
 part 'flare_message_bubble_surface.dart';
 part 'flare_message_bubble_layout.dart';
@@ -415,46 +417,28 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
       },
     );
 
-    final content = selecting
-        ? Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(right: FlareSizes.spacingSm),
-                child: FlareMessageChange(
-                  value: b.selected,
-                  child: Icon(
-                    b.selected
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked,
-                    color: b.selected ? colors.primary : colors.textTertiary,
-                    size: 22,
-                  ),
-                ),
-              ),
-              Expanded(child: row),
-            ],
-          )
-        : row;
-
     final pointerMenu = capabilities.contextMenu && !selecting && _hasMenu;
-    final body = Container(
-      color: b.selected
-          ? colors.messageSelectedBackground
-          : _touch != null && !selecting && b.onLongPress != null
-          ? colors.bgHover
-          : Colors.transparent,
-      // The desktop column is 880 inside the 912 timeline; a phone's gutter is
-      // the prototype thread's 11 (T6).
-      padding: EdgeInsets.symmetric(
-        horizontal:
-            (MediaQuery.maybeSizeOf(context)?.width ?? double.infinity) <
-                FlareSizes.navigationRailMinWidth
-            ? FlareSizes.spacing2sm + 1
-            : FlareSizes.spacingLg,
-        vertical: rowPadding,
-      ),
-      child: content,
-    );
+    // The desktop column is 880 inside the 912 timeline; a phone's gutter is
+    // the prototype thread's 11 (T6).
+    final gutter =
+        (MediaQuery.maybeSizeOf(context)?.width ?? double.infinity) <
+            FlareSizes.navigationRailMinWidth
+        ? FlareSizes.spacing2sm + 1
+        : FlareSizes.spacingLg;
+    final body = selecting
+        ? _selection(row, gutter)
+        : Container(
+            color: b.selected
+                ? colors.messageSelectedBackground
+                : _touch != null && b.onLongPress != null
+                ? colors.bgHover
+                : Colors.transparent,
+            padding: EdgeInsets.symmetric(
+              horizontal: gutter,
+              vertical: rowPadding,
+            ),
+            child: row,
+          );
 
     if (message.isEphemeral) {
       return Semantics(container: true, label: message.senderName, child: body);
@@ -467,14 +451,23 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
           : null,
       hoverColor: toolbarAvailable ? Colors.transparent : null,
       focusColor: toolbarAvailable ? Colors.transparent : null,
-      onTap: selecting ? () => b.onToggleSelect?.call(message) : null,
+      onTap: selecting && b.onToggleSelect != null
+          ? () => b.onToggleSelect!(message)
+          : null,
+      onFocusChange: selecting
+          ? (value) => setState(() => _focused = value)
+          : null,
+      overlayColor: selecting
+          ? const WidgetStatePropertyAll(Colors.transparent)
+          : null,
+      splashFactory: selecting ? NoSplash.splashFactory : null,
       onLongPress: selecting || b.onLongPress == null
           ? null
           : () => b.onLongPress!(message),
       onSecondaryTapUp: pointerMenu
           ? (details) => _openMenuAt(details.globalPosition)
           : null,
-      child: FlareHitSlopRegion(child: body),
+      child: selecting ? body : FlareHitSlopRegion(child: body),
     );
     if (!selecting && b.onLongPress != null) {
       gestures = _pressFeedback(gestures);
@@ -493,6 +486,75 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
       );
     }
     return _semantics(context, strings, gestures);
+  }
+
+  Widget _selection(Widget row, double gutter) {
+    final colors = MessageBatchColors.of(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: gutter - 7, vertical: 1),
+      child: MessageBatchTint(
+        color: b.selected ? colors.tint : Colors.transparent,
+        immediate:
+            flareReduceMotion(context) ||
+            FlareMessageMotionScope.bulkOf(context),
+        child: Container(
+          constraints: const BoxConstraints(
+            minHeight: FlareSizes.touchTargetMin,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 7,
+            vertical: rowPadding - 1,
+          ),
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 8, end: 14),
+                child: FlareMessageChange(
+                  value: b.selected,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: b.selected ? colors.focus : null,
+                      border: Border.all(
+                        color: b.selected ? colors.focus : colors.off,
+                        width: 1.6,
+                      ),
+                      boxShadow: _focused
+                          ? [
+                              BoxShadow(color: colors.focus, spreadRadius: 5),
+                              BoxShadow(
+                                color: b.selected
+                                    ? colors.tint
+                                    : colors.surface,
+                                spreadRadius: 3,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: b.selected
+                        ? Center(
+                            child: FlareIcon(
+                              'check',
+                              size: 16,
+                              color: colors.check,
+                            ),
+                          )
+                        : null,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: ExcludeFocus(
+                  child: ExcludeSemantics(child: IgnorePointer(child: row)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   /// One reading unit (receipt vectors → accessibility): sender, summary,
@@ -544,7 +606,8 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     };
     return Semantics(
       container: true,
-      explicitChildNodes: true,
+      explicitChildNodes: !selecting,
+      button: selecting ? true : null,
       label: label,
       selected: selecting ? b.selected : null,
       customSemanticsActions: actions.isEmpty ? null : actions,

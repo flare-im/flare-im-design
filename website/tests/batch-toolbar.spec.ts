@@ -1,21 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-/**
- * 多选工具条的两件事,只有真引擎答得出来:
- *
- * 一、退出键永远够得着。非浮动的条在任何宽度都换行(三端原生的那张图);浮动的条浮在时间线上
- *    不能长第二行,键横向滚,退出键用 sticky 钉在末端 —— 滚到哪一头它都在,而且 Tab 聚焦的键
- *    停在它前面,不钻到它的地面底下。改前 ≤599px 的非浮动条是一条隐藏滚动条的横向带,退出键排最后,
- *    手机上刚进多选它就在视野之外。happy-dom 没有布局,sticky / scroll-padding / 溢出全是零。
- *
- * 二、退出的三条路径由工具条自己拥有:Escape、平台返回(网页里是浏览器返回)、页头返回箭头的第一下。
- *    每一条都有一个「不该退」的对面:面板在上、焦点在输入框、批量进行中、藏起来。
- *
- * 靶子是 MessageBatchToolbarDemo:第一舞台是 app 的用法(页头 + 输入框位置的工具条),第二舞台是
- * 360px 的浮动条,五个能力全开才真的溢出 —— 每条断言之前先证明夹具确实溢出,不溢出直接红。
- */
+// 浏览器验证真实排版和返回顺序。第一舞台将多选头部挂到会话标题位置，
+// 第二舞台保留 360px 的浮动形态，头部和操作在同一个组件里。
 const FRAME = "/embed/component-frame?name=MessageBatchToolbar&viewport=desktop";
 const FLOATING = ".flare-batch-toolbar--floating";
+const HEADER = ".stage--inline .flare-batch-header";
 const INLINE = ".flare-batch-toolbar:not(.flare-batch-toolbar--floating)";
 
 async function open(page: Page): Promise<void> {
@@ -24,72 +13,74 @@ async function open(page: Page): Promise<void> {
   await page.locator(INLINE).waitFor();
 }
 
-async function metrics(strip: Locator) {
-  return strip.evaluate((node) => ({
-    clientWidth: node.clientWidth,
-    scrollWidth: node.scrollWidth,
-    scrollLeft: node.scrollLeft,
-    left: node.getBoundingClientRect().left,
-    right: node.getBoundingClientRect().right,
-  }));
+async function expectRow(buttons: Locator, labels: string[]) {
+  await expect(buttons).toHaveText(labels);
+  const boxes = await buttons.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+  for (const [i, box] of boxes.entries()) {
+    expect(Math.abs(box.y - boxes[0].y)).toBeLessThan(1);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    if (i) expect(box.x).toBeGreaterThanOrEqual(boxes[i - 1].right - 0.5);
+    await expect(buttons.nth(i)).toBeInViewport({ ratio: 1 });
+  }
 }
 
-test.describe("the exit key is always reachable", () => {
-  test("the floating strip overflows at the end and pins the exit key at both scroll extremes", async ({ page }) => {
-    await open(page);
-    const strip = page.locator(`${FLOATING} .flare-batch-toolbar__actions`);
-    const exit = strip.locator(".flare-batch-toolbar__exit");
-    const firstKey = strip.locator(".flare-batch-btn").first();
-
-    // 前提:夹具确实溢出,否则下面什么也证明不了。
-    const start = await metrics(strip);
-    expect(start.scrollWidth, "the fixture must overflow").toBeGreaterThan(start.clientWidth);
-    // 溢出落在末端:起始键在 scrollLeft=0 时够得着(flex-end 会把它推出起始边,永远滚不到)。
-    expect((await firstKey.boundingBox())!.x).toBeGreaterThanOrEqual(start.left);
-    expect(await strip.getAttribute("data-scroll-end")).toBe("true");
-
-    const exitAtStart = (await exit.boundingBox())!;
-    expect(exitAtStart.x + exitAtStart.width).toBeLessThanOrEqual(start.right + 0.5);
-    expect(exitAtStart.x).toBeGreaterThanOrEqual(start.left);
-
-    await strip.evaluate((node) => { node.scrollLeft = node.scrollWidth; });
-    await expect.poll(() => strip.getAttribute("data-scroll-end")).toBeNull();
-    const end = await metrics(strip);
-    expect(end.scrollLeft).toBeGreaterThan(0);
-    // 第一个键滚出去了,退出键还在同一个位置。
-    expect((await firstKey.boundingBox())!.x).toBeLessThan(end.left);
-    const exitAtEnd = (await exit.boundingBox())!;
-    expect(Math.abs(exitAtEnd.x - exitAtStart.x)).toBeLessThan(1);
-  });
-
-  test("a key focused by the keyboard stops short of the pinned exit key", async ({ page }) => {
-    await open(page);
-    const strip = page.locator(`${FLOATING} .flare-batch-toolbar__actions`);
-    const exit = strip.locator(".flare-batch-toolbar__exit");
-    await strip.evaluate((node) => { node.scrollLeft = 0; });
-    const remove = strip.getByRole("button", { name: "删除" });
-    await remove.focus();
-    await expect(remove).toBeFocused();
-    const key = (await remove.boundingBox())!;
-    const ground = (await exit.boundingBox())!;
-    // 焦点环 2px offset + 2px outline 也得在地面之外。
-    expect(key.x + key.width + 4).toBeLessThanOrEqual(ground.x + 0.5);
-  });
-
-  for (const width of [1024, 390]) {
-    test(`the inline bar wraps instead of scrolling at ${width}px`, async ({ page }) => {
+test.describe("selection header and actions", () => {
+  for (const width of [390, 1024]) {
+    test(`three header controls and three actions stay in their rows at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page);
-      const strip = page.locator(`${INLINE} .flare-batch-toolbar__actions`);
-      const m = await metrics(strip);
-      expect(m.scrollWidth).toBeLessThanOrEqual(m.clientWidth + 1);
-      const exit = strip.locator(".flare-batch-toolbar__exit button");
-      await expect(exit).toBeInViewport();
-      // 换行了才会比一行高;在窄的那档必须换行,宽的那档允许一行。
-      const bar = (await page.locator(INLINE).boundingBox())!;
-      if (width === 390) expect(bar.height).toBeGreaterThan(60);
+      const header = page.locator(HEADER);
+      const toolbar = page.locator(INLINE);
+      const actions = toolbar.locator(".flare-batch-toolbar__actions > .flare-batch-btn");
+      await expectRow(header.getByRole("button"), ["取消", "已选 3 条", "全选"]);
+      await expectRow(actions, ["逐条转发", "合并转发", "删除"]);
+      expect((await header.boundingBox())!.y).toBeLessThan((await toolbar.boundingBox())!.y);
+      const wide = (await toolbar.boundingBox())!.width >= 608;
+      expect(wide).toBe(width === 1024);
+      for (const action of await actions.all()) {
+        const icon = (await action.locator(".flare-icon").boundingBox())!;
+        const label = (await action.getByText(/逐条转发|合并转发|删除/).boundingBox())!;
+        if (wide) {
+          expect(icon.x + icon.width).toBeLessThanOrEqual(label.x);
+          expect(Math.abs(icon.y + icon.height / 2 - label.y - label.height / 2)).toBeLessThan(2);
+        } else {
+          expect(icon.y + icon.height).toBeLessThanOrEqual(label.y);
+          expect(Math.abs(icon.x + icon.width / 2 - label.x - label.width / 2)).toBeLessThan(2);
+        }
+      }
+      await actions.first().click();
+      await expect(page.locator("[data-demo-status]")).toContainText("forwardEach");
+      await header.getByText("已选 3 条").click();
+      const sheet = page.getByRole("dialog");
+      await expect(sheet).toBeVisible();
+      await sheet.getByRole("button", { name: /取消选择|移除/ }).first().click();
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+      await expect(header.getByText("已选 2 条")).toBeVisible();
+      await header.getByText("全选").click();
+      await expect(header.getByText("已选 8 条")).toBeVisible();
+      await header.getByText("清空").click();
+      await expect(header.getByText("选择消息")).toBeVisible();
+      for (const action of await actions.all()) await expect(action).toBeDisabled();
     });
   }
+
+  test("the floating stage keeps Cancel and keyboard actions reachable without scrolling", async ({ page }) => {
+    await open(page);
+    const bar = page.locator(FLOATING);
+    const header = bar.locator(".flare-batch-header");
+    const actions = bar.locator(".flare-batch-toolbar__actions > .flare-batch-btn");
+    await expectRow(header.getByRole("button"), ["取消", "已选 3 条", "全选"]);
+    await expectRow(actions, ["逐条转发", "合并转发", "删除"]);
+    expect(await bar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await actions.first().focus();
+    await page.keyboard.press("Tab");
+    await expect(actions.nth(1)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("[data-demo-status]")).toContainText("forwardMerged");
+    await header.getByText("取消").click();
+    await expect(page.locator(".flare-batch-toolbar")).toHaveCount(0);
+  });
 });
 
 test.describe("leaving the selection", () => {
@@ -99,7 +90,7 @@ test.describe("leaving the selection", () => {
     await page.getByRole("button", { name: "模拟批量进行中" }).click();
     await page.keyboard.press("Escape");
     await expect(page.locator(INLINE)).toBeVisible();
-    await expect(page.locator(`${INLINE} [aria-label="退出多选"]`)).toBeDisabled();
+    await expect(page.locator(`${HEADER} [aria-label="退出多选"]`)).toBeDisabled();
     await page.getByRole("button", { name: "结束批量" }).click();
     await page.keyboard.press("Escape");
     await expect(page.locator(".flare-batch-toolbar")).toHaveCount(0);
@@ -131,11 +122,11 @@ test.describe("leaving the selection", () => {
     await expect(page.locator(".flare-batch-toolbar")).toHaveCount(0);
   });
 
-  test("the header's back arrow leaves the selection first, then the page", async ({ page }) => {
+  test("Cancel restores the conversation header, then back leaves the page", async ({ page }) => {
     await open(page);
-    // 用舞台自己定位:第一下之后工具条就卸载了,从它出发的定位器再也解析不到。
-    const back = page.locator('[aria-label="换行形态"]').getByRole("button", { name: "返回" });
-    await back.click();
+    const back = page.locator(".stage--inline").getByRole("button", { name: "返回" });
+    await expect(back).toBeHidden();
+    await page.locator(HEADER).getByText("取消").click();
     await expect(page.locator(".flare-batch-toolbar")).toHaveCount(0);
     await expect(page.locator("[data-demo-backs]")).toHaveText("返回次数 0");
     await back.click();

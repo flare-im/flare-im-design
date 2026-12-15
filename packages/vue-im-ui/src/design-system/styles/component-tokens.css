@@ -18,6 +18,13 @@
 }
 
 :root {
+  --flare-batch-surface: #fff;
+  --flare-batch-label: #20232d;
+  --flare-batch-off: #5c6371;
+  --flare-batch-focus: #6d28d9;
+  --flare-batch-danger: #c62828;
+  --flare-batch-tint: #eee8fb;
+  --flare-batch-check: #fff;
   --flare-component-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Inter, "Segoe UI", sans-serif;
   /* Code / technical text (raw payloads, slash commands, elapsed time). Was
      spelled three different ways across six declarations. */
@@ -109,6 +116,13 @@
 }
 
 [data-flare-theme="dark"] {
+  --flare-batch-surface: #20232b;
+  --flare-batch-label: #f2f2f2;
+  --flare-batch-off: #aaabb0;
+  --flare-batch-focus: #c4b5fd;
+  --flare-batch-danger: #f87171;
+  --flare-batch-tint: #302643;
+  --flare-batch-check: #302643;
   --flare-component-message-pinned-bg: color-mix(in srgb, var(--flare-color-warning) 16%, var(--flare-color-bg-primary));
   --flare-component-message-pinned-border: color-mix(in srgb, var(--flare-color-warning) 42%, var(--flare-color-border-primary));
   /* Dark avatars: the hue sinks into the dark surface and the initials turn light, so an

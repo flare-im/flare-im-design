@@ -109,11 +109,17 @@ describe("MessageList host intents", () => {
     host.unmount();
   });
 
-  it("turns the controls off while selecting", async () => {
-    const host = mountList({ multiSelectMode: true, onVote: () => {}, onTaskToggle: () => {} });
+  it("toggles the selected row instead of activating a card while selecting", async () => {
+    const cardAction = vi.fn();
+    const onToggleSelect = vi.fn();
+    const host = mountList({ multiSelectMode: true, onToggleSelect, onVote: cardAction, onTaskToggle: cardAction });
     await flushPromises();
     expect(host.findAll(".fm-vote button.opt")).toHaveLength(0);
     expect(host.find(".fm-task button.box").exists()).toBe(false);
+    await host.get(".fm-vote").trigger("click");
+    await host.get(".fm-task").trigger("click");
+    expect(onToggleSelect.mock.calls).toEqual([["server-1"], ["server-2"]]);
+    expect(cardAction).not.toHaveBeenCalled();
     host.unmount();
   });
 

@@ -7,6 +7,7 @@ import { NIcon } from "naive-ui";
 import { messageContentTypeForUi } from "../../utils/messageContent";
 import { useLongPress } from "../../composables/useLongPress";
 import { useMessageMenuInteraction } from "../../composables/chat/useMessageMenuInteraction";
+import FlareIcon from "../general/FlareIcon.vue";
 import MessageContentView from "./MessageContentView.vue";
 import type { FlareLocationValue } from "../../shared/contracts/location";
 import MessageBubbleHoverToolbar from "./MessageBubbleHoverToolbar.vue";
@@ -308,12 +309,6 @@ function emitMediaHoverAction(): void {
   emit("mediaAction", messageId(), model.action);
 }
 
-// In multi-select the content is inert and the whole row is the target: a tap anywhere toggles the selection.
-function onRowClick(event: MouseEvent): void {
-  if (!showSelectControl.value) return;
-  if ((event.target as HTMLElement | null)?.closest?.(".message-select")) return;
-  emit("toggle-select", messageId());
-}
 </script>
 
 <template>
@@ -321,7 +316,7 @@ function onRowClick(event: MouseEvent): void {
     class="message-row"
     :class="{
       'message-row--self': self,
-      'message-row--selected': selected,
+      'message-row--selected': showSelectControl && selected,
       'message-row--system': isSystemLike,
       'message-row--recalled': isRecalled,
       'message-row--selectable': showSelectControl,
@@ -338,19 +333,19 @@ function onRowClick(event: MouseEvent): void {
     :data-surface="surface"
     @focusin="onRowFocusin"
     @focusout="onRowFocusout"
-    @click="onRowClick"
+    @click="showSelectControl && emit('toggle-select', messageId())"
   >
     <button
       v-if="showSelectControl"
       type="button"
       role="checkbox"
       class="message-select"
-      :class="{ 'message-select--on': selected }"
       :aria-checked="Boolean(selected)"
       :aria-label="t('message.selectMessage', { label: bubbleA11yLabel() })"
-      @click="emit('toggle-select', messageId())"
     >
-      <span v-if="selected" class="message-select__check" aria-hidden="true" />
+      <span class="message-select__mark" aria-hidden="true">
+        <FlareIcon v-if="selected" name="check" :size="16" />
+      </span>
     </button>
 
     <component
@@ -362,7 +357,7 @@ function onRowClick(event: MouseEvent): void {
       :style="senderAvatarUrl ? undefined : { background: senderTint.bg, color: senderTint.fg }"
       :aria-hidden="canOpenSender ? undefined : true"
       :aria-label="canOpenSender ? senderLabel : undefined"
-      @click.stop="canOpenSender && emit('senderOpen', message.senderId)"
+      @click="canOpenSender && emit('senderOpen', message.senderId)"
     >
       <img
         v-if="senderAvatarUrl"
@@ -373,7 +368,7 @@ function onRowClick(event: MouseEvent): void {
       <span v-else>{{ senderInitial }}</span>
     </component>
 
-    <div v-if="showSenderMeta" class="message-meta">
+    <div v-if="showSenderMeta" class="message-meta" :aria-hidden="showSelectControl || undefined">
       <span class="message-meta__name">{{ senderLabel }}</span>
     </div>
 
@@ -396,6 +391,7 @@ function onRowClick(event: MouseEvent): void {
       v-else
       class="message-bubble-host"
       :class="bubbleHostClassNames"
+      :inert="multiSelectMode || undefined"
     >
       <!-- With the hover toolbar the menu and the toolbar share a row; otherwise the menu sits in the host itself. -->
       <ToolbarRow :on="showMenuChrome && profile.showHoverToolbar" :self="self">

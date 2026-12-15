@@ -194,7 +194,7 @@ void main() {
             total: 5,
             capabilities: const FlareMessageBatchCapabilities(delete: true),
             onExit: () => exits++,
-          ),
+          ).header,
         ),
       ),
     );

@@ -27,27 +27,12 @@ void main() {
         ),
       );
 
-  testWidgets('message action and exit glyphs follow the window width', (
+  testWidgets('uses one stroke action and no duplicate exit glyph', (
     tester,
   ) async {
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    for (final width in [320.0, 1024.0]) {
-      tester.view.physicalSize = Size(width, 800);
-      await tester.pumpWidget(host(onExit: () {}));
-      final selectAll = find.byIcon(Icons.done_all);
-      final delete = strokeGlyph('delete');
-      final close = strokeGlyph('close');
-      expect(selectAll, findsOneWidget);
-      expect(delete, findsOneWidget);
-      expect(close, findsNWidgets(2));
-      final size = Size.square(width == 320 ? 24 : 16);
-      expect(tester.getSize(selectAll), size);
-      expect(tester.getSize(delete), size);
-      for (final icon in close.evaluate()) {
-        expect(icon.size, size);
-      }
-    }
+    await tester.pumpWidget(host(onExit: () {}));
+    expect(strokeGlyph('close'), findsNothing);
+    expect(tester.getSize(strokeGlyph('delete')), const Size.square(22));
   });
 
   testWidgets('Escape leaves the selection, unless a text field has focus', (

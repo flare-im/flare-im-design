@@ -1273,16 +1273,48 @@
       "en-US": "Batch actions"
     },
     "batch.selected": {
-      "zh-CN": "已选择",
-      "en-US": "selected"
+      "zh-CN": "已选 {count} 条",
+      "en-US": "{count} selected"
+    },
+    "batch.empty": {
+      "zh-CN": "选择消息",
+      "en-US": "Select messages"
+    },
+    "batch.review": {
+      "zh-CN": "查看或清空选择",
+      "en-US": "Review or clear selection"
+    },
+    "batch.remove": {
+      "zh-CN": "取消选择",
+      "en-US": "Deselect"
     },
     "batch.selectAll": {
       "zh-CN": "全选",
       "en-US": "Select all"
     },
+    "batch.reset": {
+      "zh-CN": "清空",
+      "en-US": "Clear"
+    },
     "batch.clear": {
-      "zh-CN": "清除选择",
+      "zh-CN": "清空选择",
       "en-US": "Clear selection"
+    },
+    "batch.mergeHint": {
+      "zh-CN": "至少选择 2 条可转发消息才能合并",
+      "en-US": "Select at least two forwardable messages to merge"
+    },
+    "batch.forwardHint": {
+      "zh-CN": "暂无可逐条转发的消息",
+      "en-US": "No selected messages can be forwarded"
+    },
+    "batch.excluded": {
+      "zh-CN": "不可转发",
+      "en-US": "Cannot forward"
+    },
+    "batch.busy": {
+      "zh-CN": "正在处理所选消息",
+      "en-US": "Working on the selected messages"
     },
     "batch.forwardEach": {
       "zh-CN": "逐条转发",

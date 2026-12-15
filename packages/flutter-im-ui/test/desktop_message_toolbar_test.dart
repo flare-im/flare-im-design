@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 FlareMessageData _message(String id, {bool self = false, bool long = false}) =>
     FlareMessageData(
       id: id,
@@ -613,15 +615,7 @@ void main() {
         ),
       );
       double mark(String id) {
-        final glyph = find.descendant(
-          of: _row(id),
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is Icon &&
-                (w.icon == Icons.check_circle_rounded ||
-                    w.icon == Icons.radio_button_unchecked),
-          ),
-        );
+        final glyph = find.descendant(of: _row(id), matching: selectionMark);
         expect(glyph, findsOneWidget);
         return alpha(tester, glyph);
       }
@@ -640,10 +634,21 @@ void main() {
       await tester.pump(FlareMotion.fast ~/ 2);
       expect(mark('a'), 1);
       expect(mark('b'), inExclusiveRange(0, 1));
+      final rowTint = find
+          .ancestor(
+            of: find.descendant(of: _row('b'), matching: selectionMark),
+            matching: find.byType(DecoratedBox),
+          )
+          .first;
+      Color? tint() =>
+          (tester.widget<DecoratedBox>(rowTint).decoration as BoxDecoration)
+              .color;
       await tester.pumpWidget(host({'a', 'b', 'c', 'd'}));
       steady();
+      expect(tint(), const Color(0xffeee8fb));
       await tester.pumpWidget(host({}));
       steady();
+      expect(tint()?.a, 0);
       await tester.pumpWidget(host({'b'}));
       await tester.pump(FlareMotion.fast);
       await tester.pumpWidget(host({'d'}));
@@ -670,7 +675,7 @@ void main() {
       await tester.pumpWidget(host(false));
       final before = tester.getRect(_surface('check'));
       await tester.pumpWidget(host(true));
-      final check = find.byIcon(Icons.check_circle_rounded);
+      final check = strokeGlyph('check');
       expect(check, findsOneWidget);
       expect(alpha(tester, _surface('check')), 1);
       expect(alpha(tester, check), lessThan(1));
@@ -680,7 +685,7 @@ void main() {
       await tester.pumpWidget(host(false));
       expect(check, findsNothing);
       await tester.pump(FlareMotion.fast);
-      expect(alpha(tester, find.byIcon(Icons.radio_button_unchecked)), 1);
+      expect(alpha(tester, selectionMark), 1);
     },
   );
 

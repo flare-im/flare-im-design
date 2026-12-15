@@ -1707,6 +1707,15 @@
       "messageBatchUnforwardableOne",
       "// en: Exit multi-select",
       "messageBatchExit",
+      "messageBatchCount",
+      "messageBatchEmpty",
+      "messageBatchReset",
+      "messageBatchClearAll",
+      "messageBatchReview",
+      "messageBatchRemove",
+      "messageBatchMergeHint",
+      "messageBatchForwardHint",
+      "messageBatchBusy",
       "// 提及",
       "searchMembers",
       "everyone",
@@ -10951,6 +10960,69 @@
         "android",
         "flutter",
         "ios"
+      ]
+    },
+    "messageBatchCount": {
+      "zh": "已选 {count} 条",
+      "en": "{count} selected",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "messageBatchEmpty": {
+      "zh": "选择消息",
+      "en": "Select messages",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "messageBatchReset": {
+      "zh": "清空",
+      "en": "Clear",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "messageBatchClearAll": {
+      "zh": "清空选择",
+      "en": "Clear selection",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "messageBatchReview": {
+      "zh": "查看或清空选择",
+      "en": "Review or clear selection",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "messageBatchRemove": {
+      "zh": "取消选择",
+      "en": "Deselect",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "messageBatchMergeHint": {
+      "zh": "至少选择 2 条可转发消息才能合并",
+      "en": "Select at least two forwardable messages to merge",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "messageBatchForwardHint": {
+      "zh": "暂无可逐条转发的消息",
+      "en": "No selected messages can be forwarded",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "messageBatchBusy": {
+      "zh": "正在处理所选消息",
+      "en": "Working on the selected messages",
+      "kits": [
+        "flutter"
       ]
     },
     "messageBatchExit": {

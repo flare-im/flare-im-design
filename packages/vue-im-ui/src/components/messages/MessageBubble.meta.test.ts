@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { mount } from "@vue/test-utils";
 import { h } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
+import FlareIcon from "../general/FlareIcon.vue";
 import MessageBubble from "./MessageBubble.vue";
 import MessageMeta from "./MessageMeta.vue";
 import { defaultMessageLifecycle } from "../../shared/contracts/message-lifecycle";
@@ -230,6 +233,34 @@ describe("media message metadata", () => {
 });
 
 describe("multi-select and the row's reading unit", () => {
+  it.each(["h5", "pc"] as const)("keeps the %s sender visible, with one keyboard target for the row", async mode => {
+    const bubble = setup({ contentType: "text", data: { text: "Hello" } }, false, mode, {}, {}, {
+      multiSelectMode: true, selected: true, interactiveSenderAvatar: true,
+      rowPresentation: { showSenderName: true, showAvatar: true, reserveAvatarSpace: true, avatarPlacement: "leading", tail: true },
+    });
+    expect(bubble.get(".message-meta__name").text()).toBe("Ivy");
+    expect(bubble.get(".message-avatar").element.tagName).toBe("DIV");
+    const control = bubble.get<HTMLButtonElement>('button[role="checkbox"]');
+    expect(control.element.tabIndex).toBe(0);
+    expect(control.attributes("aria-checked")).toBe("true");
+    expect(control.attributes("aria-label")).toMatch(/Ivy.*Hello/);
+    expect(control.getComponent(FlareIcon).props("name")).toBe("check");
+    // Space on the native button generates a click with detail zero.
+    await control.trigger("click", { detail: 0 });
+    await bubble.get(".message-avatar").trigger("click");
+    expect(bubble.emitted("toggle-select")).toEqual([["server-1"], ["server-1"]]);
+    expect(bubble.emitted("senderOpen")).toBeUndefined();
+  });
+
+  it("makes a 22px mark a whole-row target and only animates the tint when allowed", () => {
+    const css = readFileSync(resolve(__dirname, "../../design-system/styles/chat/message-bubble.css"), "utf8");
+    expect(css).toMatch(/\.message-row--selectable\s*\{[^}]*min-height:\s*44px/);
+    expect(css).toMatch(/\.message-select\s*\{[^}]*inset:\s*0;/);
+    expect(css).toMatch(/\.message-select__mark\s*\{[^}]*width:\s*22px;[^}]*height:\s*22px;/);
+    expect(css).toMatch(/\.message-row--selected[^{}]*\{[^}]*var\(--flare-batch-tint\)/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.message-row--selectable[^{}]*\{[^}]*background-color 120ms/);
+  });
+
   it("makes the content inert and toggles the selection from anywhere on the row", async () => {
     const bubble = setup({ contentType: "text", text: { text: "Hello" } }, false, "pc", {}, {}, { multiSelectMode: true, selected: false });
     const body = bubble.get(".message-bubble-body");

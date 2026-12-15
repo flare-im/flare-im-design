@@ -17,7 +17,7 @@ import { onScopeDispose, toValue, watch, type MaybeRefOrGetter, type Ref } from 
 import { useFlarePlatformSafe } from "./platform/useFlarePlatform";
 import { claimNativeBack } from "./platform/useFlareNativeBack";
 import { hasFlareModalSurface } from "./useModalSurface";
-import { resolveContextualLayerEscape } from "./contracts/contextual-layer";
+import { canHandleContextualKey, resolveContextualLayerEscape } from "./contracts/contextual-layer";
 
 interface ContextualLayer {
   id: symbol;
@@ -83,6 +83,9 @@ export function isForeignSurface(target: EventTarget | null, root: HTMLElement |
 export interface FlareContextualLayerOptions {
   /** 这层活着没有。挂在宿主是否监听退出事件上(没人听的层既不吞键也不认领返回)。 */
   active: MaybeRefOrGetter<boolean>;
+  onSelectAll?: () => void;
+  /** A teleported part of the layer also gives focus back on exit. */
+  focusRoot?: Ref<HTMLElement | null>;
   /** 这层的根元素:可见性、页面归属、焦点归还都看它。 */
   root: Ref<HTMLElement | null>;
   /** 为 false 时 Escape 与平台返回被吃掉而不是退出(批量进行中)。缺省 true。 */
@@ -108,7 +111,10 @@ export function useFlareContextualLayer(options: FlareContextualLayerOptions): v
 
   function onKeydown(event: KeyboardEvent): void {
     const target = (event.composedPath?.()[0] ?? event.target) as EventTarget | null;
-    const intent = resolveContextualLayerEscape({
+    const selectAll = options.onSelectAll && (event.ctrlKey || event.metaKey) &&
+      !event.shiftKey && !event.altKey && event.key.toLowerCase() === "a";
+    if (event.key !== "Escape" && !selectAll) return;
+    const input = {
       key: event.key,
       composing: event.isComposing || event.keyCode === 229,
       defaultPrevented: event.defaultPrevented,
@@ -118,7 +124,14 @@ export function useFlareContextualLayer(options: FlareContextualLayerOptions): v
       topmost: topLayer() === layer,
       visible: isVisible(options.root.value),
       busy: !layer.dismissible(),
-    });
+    };
+    if (selectAll) {
+      if (!canHandleContextualKey(input)) return;
+      event.preventDefault();
+      if (!input.busy && !event.repeat) options.onSelectAll?.();
+      return;
+    }
+    const intent = resolveContextualLayerEscape(input);
     if (intent === "ignore") return;
     event.preventDefault();
     if (intent === "exit") options.onDismiss();
@@ -151,7 +164,8 @@ export function useFlareContextualLayer(options: FlareContextualLayerOptions): v
     if (index !== -1) layers.splice(index, 1);
     // 退出键随这层一起卸载时焦点不该掉到 body 上:还给打开这层之前拿着焦点的那个控件。
     const activeEl = document.activeElement;
-    if ((activeEl === document.body || Boolean(options.root.value?.contains(activeEl))) && opener?.isConnected) opener.focus();
+    const ownsFocus = options.root.value?.contains(activeEl) || options.focusRoot?.value?.contains(activeEl);
+    if ((activeEl === document.body || ownsFocus) && opener?.isConnected) opener.focus();
     opener = null;
   }
 

@@ -173,30 +173,39 @@ void main() {
   ) async {
     final reported = <String>[];
     var selectedAll = 0, cleared = 0;
-    await tester.pumpWidget(
-      _host(
-        FlareMessageBatchToolbar(
-          selectedIds: const ['a', 'b'],
-          total: 5,
-          capabilities: const FlareMessageBatchCapabilities(
-            forwardEach: true,
-            forwardMerged: true,
-            pin: true,
-            pinSelf: true,
-            delete: true,
-          ),
-          onAction: (action, ids) =>
-              reported.add('${action.name}:${ids.join(",")}'),
-          onSelectAll: () => selectedAll++,
-          onClearSelection: () => cleared++,
+    Widget host(int total) {
+      final toolbar = FlareMessageBatchToolbar(
+        selectedIds: const ['a', 'b'],
+        total: total,
+        capabilities: const FlareMessageBatchCapabilities(
+          forwardEach: true,
+          forwardMerged: true,
+          pin: true,
+          pinSelf: true,
+          delete: true,
         ),
-      ),
-    );
+        onAction: (action, ids) =>
+            reported.add('${action.name}:${ids.join(",")}'),
+        onSelectAll: () => selectedAll++,
+        onClearSelection: () => cleared++,
+      );
+      return _host(
+        Column(
+          children: [
+            SizedBox(height: 55, child: toolbar.header),
+            toolbar,
+          ],
+        ),
+      );
+    }
+
+    await tester.pumpWidget(host(5));
 
     await tester.tap(find.text(_strings.messageBatchPin));
     await tester.tap(find.text(_strings.forwardMerged));
     await tester.tap(find.text(_strings.selectAll));
-    await tester.tap(find.text(_strings.messageBatchClear));
+    await tester.pumpWidget(host(2));
+    await tester.tap(find.text(_strings.messageBatchReset));
     await tester.pump();
 
     expect(reported, ['pin:a,b', 'forwardMerged:a,b']);

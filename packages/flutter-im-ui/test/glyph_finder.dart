@@ -13,3 +13,11 @@ Finder strokeGlyph(String name) => find.byWidgetPredicate(
 Color strokeColor(WidgetTester tester, String name) =>
     (tester.widget<CustomPaint>(strokeGlyph(name)).painter! as FlareStrokeGlyph)
         .color;
+
+Finder get selectionMark => find.byWidgetPredicate((widget) {
+  if (widget is! DecoratedBox) return false;
+  final box = widget.decoration;
+  return box is BoxDecoration &&
+      box.shape == BoxShape.circle &&
+      box.border != null;
+});

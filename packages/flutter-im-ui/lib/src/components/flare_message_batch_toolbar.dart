@@ -4,10 +4,13 @@ import 'package:flutter/services.dart';
 import '../models/plural.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
+import '../models/directory_data.dart';
+import 'flare_bottom_sheet.dart';
+import 'flare_button.dart';
 import 'flare_icon.dart';
 import 'flare_message_change.dart';
-import 'icon_control.dart';
+import 'flare_route_scope.dart';
+import 'message_batch_colors.dart';
 
 /// Batch actions a host may expose over a multi-selection of messages.
 enum FlareMessageBatchAction {
@@ -121,6 +124,8 @@ class FlareMessageBatchToolbar extends StatelessWidget {
     this.onSelectAll,
     this.onClearSelection,
     this.onExit,
+    this.reviewSummary,
+    this.onRemove,
   });
 
   final List<String> selectedIds;
@@ -136,6 +141,13 @@ class FlareMessageBatchToolbar extends StatelessWidget {
   final VoidCallback? onSelectAll;
   final VoidCallback? onClearSelection;
   final VoidCallback? onExit;
+
+  /// A user-visible preview for each picked message, in [selectedIds] order.
+  final String Function(String id)? reviewSummary;
+  final ValueChanged<String>? onRemove;
+
+  /// Use this in the conversation app bar and this widget in the composer slot.
+  PreferredSizeWidget get header => _BatchHeader(this);
 
   /// One measured bottom slot. The draft stays mounted and keeps its
   /// footprint. Wrapped actions can grow the slot once, never per frame.
@@ -154,153 +166,184 @@ class FlareMessageBatchToolbar extends StatelessWidget {
         value: toolbar == null ? null : true,
         child: toolbar == null
             ? const SizedBox.shrink()
-            : Padding(
-                padding: const EdgeInsets.all(FlareSizes.spacingSm),
-                child: SafeArea(top: false, child: toolbar),
-              ),
+            : SafeArea(top: false, child: toolbar),
       ),
     ],
   );
 
-  /// The meta's count of selected messages the forward keys leave out.
   static const Key unforwardableKey = ValueKey('flare-batch-unforwardable');
 
   @override
   Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
+    final colors = MessageBatchColors.of(context);
     final strings = FlareStrings.of(context);
-    final count = selectedIds.length;
-    final glyph = flareControlIconSize(context, desktop: FlareSizes.iconSizeSm);
     final available = messageBatchActionsAvailable(
       selectedIds,
       capabilities,
       busy,
       unforwardableIds,
     );
-    final unforwardable = messageBatchUnforwardableCount(
+    final excluded = messageBatchUnforwardableCount(
       selectedIds,
       unforwardableIds,
     );
-    final locale = flareCopyLocaleOf(context);
-    final visible = FlareMessageBatchAction.values
-        .where(capabilities.allows)
-        .toList(growable: false);
     return _MessageBatchExitScope(
       onExit: onExit,
+      onSelectAll: total == 0 ? null : onSelectAll,
       busy: busy,
       child: Container(
-        // Every key sits in a touch-target-tall run, and the exit key's target
-        // reaches past the key to the toolbar's end edge, so the toolbar gives
-        // that difference back to keep its height and inset.
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          14,
-          10 - _targetInset,
-          0,
-          10 - _targetInset,
-        ),
         decoration: BoxDecoration(
-          color: colors.bgPrimary,
-          borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-          border: Border.all(color: colors.borderPrimary),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1415131C),
-              blurRadius: 16,
-              offset: Offset(0, 6),
-            ),
-          ],
+          color: colors.surface,
+          border: Border(
+            top: BorderSide(color: FlareColors.of(context).borderPrimary),
+          ),
         ),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // At large text sizes the count wraps instead of starving the keys.
-            Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: FlareSizes.spacing3xs,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: '$count',
-                          style: TextStyle(
-                            color: colors.primaryText,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        TextSpan(
-                          text: ' / $total · ${strings.selectedSuffix}',
-                          style: TextStyle(color: colors.textSecondary),
-                        ),
-                      ],
+            if (excluded > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    strings.messageBatchUnforwardableCount(
+                      excluded,
+                      flareCopyLocaleOf(context),
                     ),
-                    style: const TextStyle(fontSize: FlareSizes.fontSizeMd),
+                    key: unforwardableKey,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: colors.off, fontSize: 13),
                   ),
-                  // The forward keys leave these out: say how many.
-                  if (unforwardable > 0)
-                    Text(
-                      strings.messageBatchUnforwardableCount(
-                        unforwardable,
-                        locale,
-                      ),
-                      key: unforwardableKey,
-                      style: TextStyle(
-                        color: colors.textTertiary,
-                        fontSize: FlareSizes.fontSizeXs,
-                      ),
-                    ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(width: FlareSizes.spacingMd),
-            Expanded(
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: FlareSizes.spacingSm,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  _button(
-                    colors,
-                    glyph,
-                    icon: const Icon(Icons.done_all),
-                    label: strings.selectAll,
-                    disabled: total == 0 || busy,
-                    onTap: onSelectAll,
-                  ),
-                  _button(
-                    colors,
-                    glyph,
-                    icon: const FlareIcon.themed('close'),
-                    label: strings.messageBatchClear,
-                    disabled: count == 0 || busy,
-                    onTap: onClearSelection,
-                  ),
-                  for (final action in visible)
-                    _button(
-                      colors,
-                      glyph,
-                      icon: FlareIcon.themed(_icon(action)),
-                      label: _label(action, strings),
-                      color: action == FlareMessageBatchAction.delete
-                          ? colors.error
-                          : null,
-                      disabled: !available.contains(action),
-                      onTap: () => onAction?.call(
-                        action,
-                        messageBatchActionIds(
-                          action,
-                          selectedIds,
-                          unforwardableIds,
-                        ),
+            LayoutBuilder(
+              builder: (_, constraints) {
+                final wide = constraints.maxWidth >= 608;
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 620),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: wide ? 4 : 3,
+                      ),
+                      child: Row(
+                        children: [
+                          for (final action
+                              in FlareMessageBatchAction.values.where(
+                                capabilities.allows,
+                              ))
+                            Expanded(
+                              child: _action(
+                                context,
+                                action,
+                                colors,
+                                strings,
+                                wide,
+                                available.contains(action),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                  _exitButton(colors, strings.messageBatchExit, glyph),
-                ],
-              ),
+                  ),
+                );
+              },
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _action(
+    BuildContext context,
+    FlareMessageBatchAction action,
+    MessageBatchColors colors,
+    FlareStrings strings,
+    bool wide,
+    bool enabled,
+  ) {
+    final danger = action == FlareMessageBatchAction.delete;
+    final label = _label(action, strings);
+    final icon = FlareIcon(
+      _icon(action),
+      size: 22,
+      color: !enabled
+          ? colors.off.withValues(alpha: .58)
+          : danger
+          ? colors.danger
+          : colors.focus,
+    );
+    final ids = messageBatchActionIds(action, selectedIds, unforwardableIds);
+    final scope = danger ? strings.messageActionDeleteSelf : label;
+    final total = strings.forwardRecordTotalCount(
+      ids.length,
+      flareCopyLocaleOf(context),
+    );
+    final text = Text(
+      label,
+      semanticsLabel: '$scope · $total',
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: wide ? 15 : 14,
+        height: 1.28,
+        fontWeight: enabled ? FontWeight.w500 : FontWeight.w400,
+        color: !enabled
+            ? colors.off
+            : danger
+            ? colors.danger
+            : colors.label,
+      ),
+    );
+    final body = wide
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              icon,
+              Flexible(child: text),
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 3,
+            children: [icon, text],
+          );
+    final size = BoxConstraints(minHeight: wide ? 48 : 56);
+    if (!enabled) {
+      final hint = busy
+          ? strings.messageBatchBusy
+          : switch (action) {
+              FlareMessageBatchAction.forwardMerged =>
+                strings.messageBatchMergeHint,
+              FlareMessageBatchAction.forwardEach =>
+                strings.messageBatchForwardHint,
+              _ => strings.messageBatchEmpty,
+            };
+      return Semantics(
+        button: true,
+        enabled: false,
+        label: '$label · $hint',
+        excludeSemantics: true,
+        child: Tooltip(
+          message: hint,
+          child: ConstrainedBox(
+            constraints: size,
+            child: Center(child: body),
+          ),
+        ),
+      );
+    }
+    return ConstrainedBox(
+      constraints: size,
+      child: FlareButton(
+        block: true,
+        variant: FlareButtonVariant.quiet,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+        onPressed: () => onAction?.call(action, ids),
+        child: body,
       ),
     );
   }
@@ -321,84 +364,233 @@ class FlareMessageBatchToolbar extends StatelessWidget {
         FlareMessageBatchAction.pinSelf => strings.messageBatchPinSelf,
         FlareMessageBatchAction.delete => strings.delete,
       };
+}
 
-  static const double _key = 32;
+String _count(FlareStrings strings, int count) => count == 0
+    ? strings.messageBatchEmpty
+    : strings.messageBatchCount.replaceAll('{count}', '$count');
 
-  /// How far the exit control's touch target reaches past its key on each side.
-  static const double _targetInset = (FlareSizes.touchTarget - _key) / 2;
+class _BatchHeader extends StatefulWidget implements PreferredSizeWidget {
+  const _BatchHeader(this.batch);
+  final FlareMessageBatchToolbar batch;
 
-  Widget _button(
-    FlareColors colors,
-    double glyph, {
-    required Widget icon,
-    required String label,
-    required bool disabled,
-    Color? color,
-    VoidCallback? onTap,
-  }) {
-    final fg = disabled ? colors.textTertiary : (color ?? colors.textPrimary);
-    return Opacity(
-      opacity: disabled ? 0.5 : 1,
-      child: GestureDetector(
-        onTap: disabled ? null : onTap,
-        behavior: HitTestBehavior.opaque,
-        // A touch target tall, like the exit key beside it; the key itself
-        // keeps its 32-point look.
-        child: SizedBox(
-          height: FlareSizes.touchTarget,
-          child: Center(
-            widthFactor: 1,
-            child: Container(
-              height: _key,
-              padding: const EdgeInsets.symmetric(
-                horizontal: FlareSizes.spacing2sm,
-              ),
-              decoration: BoxDecoration(
-                color: colors.bgSecondary,
-                borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconTheme.merge(
-                    data: IconThemeData(size: glyph, color: fg),
-                    child: icon,
-                  ),
-                  const SizedBox(width: FlareSizes.spacingXs),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: fg,
-                      fontSize: FlareSizes.fontSizeSm,
+  @override
+  Size get preferredSize => const Size.fromHeight(55);
+
+  @override
+  State<_BatchHeader> createState() => _BatchHeaderState();
+}
+
+class _BatchHeaderState extends State<_BatchHeader> {
+  final _scope = FlareRouteScope();
+  ValueNotifier<FlareMessageBatchToolbar>? _reviewing;
+
+  @override
+  void didUpdateWidget(_BatchHeader oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final review = _reviewing;
+    if (review == null) return;
+    // The sheet is in a different route. Refresh it after the chat rebuilds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _reviewing != review) return;
+      review.value = widget.batch;
+    });
+  }
+
+  @override
+  void dispose() {
+    _scope.revoke();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = MessageBatchColors.of(context);
+    final strings = FlareStrings.of(context);
+    final batch = widget.batch;
+    final n = batch.selectedIds.length;
+    final count = _count(strings, n);
+    final all = n > 0 && n == batch.total;
+    final review = n > 0 && batch.reviewSummary != null;
+    final side = TextStyle(
+      color: colors.label,
+      fontSize: 16,
+      fontWeight: FontWeight.w400,
+    );
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(
+          bottom: BorderSide(color: FlareColors.of(context).borderPrimary),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _control(
+                    batch.onExit,
+                    Text(
+                      strings.cancel,
+                      semanticsLabel: strings.messageBatchExit,
+                      style: side,
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+              Flexible(
+                flex: 2,
+                fit: FlexFit.tight,
+                child: Center(
+                  child: _control(
+                    review ? _review : null,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 4,
+                      children: [
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            count,
+                            semanticsLabel: review
+                                ? '$count · ' + strings.messageBatchReview
+                                : count,
+                            style: side.copyWith(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (review)
+                          FlareIcon(
+                            'chevron-down',
+                            size: 15,
+                            color: colors.off,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: _control(
+                    batch.total == 0
+                        ? null
+                        : all
+                        ? batch.onClearSelection
+                        : batch.onSelectAll,
+                    Text(
+                      all ? strings.messageBatchReset : strings.selectAll,
+                      semanticsLabel: all
+                          ? strings.messageBatchClearAll
+                          : strings.selectAll,
+                      style: side.copyWith(color: colors.focus),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  /// The key starts where the gap after the last action ends; its touch target
-  /// reaches past it toward the toolbar's edge.
-  Widget _exitButton(FlareColors colors, String label, double glyph) {
-    return FlareIconControl(
-      label: label,
-      onTap: onExit,
-      alignment: AlignmentDirectional.centerStart,
-      child: Container(
-        height: _key,
-        width: _key,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: colors.bgSecondary,
-          borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-        ),
-        child: FlareIcon('close', size: glyph, color: colors.textSecondary),
-      ),
+  Widget _control(VoidCallback? onTap, Widget child) {
+    final label = FittedBox(fit: BoxFit.scaleDown, child: child);
+    if (onTap == null) return label;
+    return FlareButton(
+      appearance: FlareButtonAppearance.text,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      disabled: widget.batch.busy,
+      onPressed: onTap,
+      child: label,
     );
+  }
+
+  Future<void> _review() async {
+    final strings = FlareStrings.of(context);
+    final review = _reviewing = ValueNotifier(widget.batch);
+    try {
+      await FlareBottomSheet.show<void>(
+        context,
+        scope: _scope,
+        listenable: review,
+        showClose: true,
+        titleBuilder: (_) => _count(strings, review.value.selectedIds.length),
+        builder: (inner) {
+          final batch = review.value;
+          final summary = batch.reviewSummary;
+          if (batch.selectedIds.isEmpty || summary == null) {
+            final route = ModalRoute.of(inner)!;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (route.isCurrent) route.navigator!.pop();
+            });
+            return const SizedBox.shrink();
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: batch.selectedIds.length,
+                  itemBuilder: (_, index) {
+                    final id = batch.selectedIds[index];
+                    final text = summary(id);
+                    return FlareButton(
+                      variant: FlareButtonVariant.quiet,
+                      block: true,
+                      size: FlareControlSize.lg,
+                      disabled: batch.busy,
+                      onPressed: batch.onRemove == null
+                          ? null
+                          : () => batch.onRemove!(id),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              text,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              semanticsLabel:
+                                  '${strings.messageBatchRemove} · $text',
+                            ),
+                          ),
+                          if (batch.onRemove != null)
+                            const FlareIcon('close', size: 18),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+              if (batch.onClearSelection != null)
+                FlareButton(
+                  block: true,
+                  variant: FlareButtonVariant.secondary,
+                  label: strings.messageBatchClearAll,
+                  disabled: batch.busy,
+                  onPressed: () {
+                    Navigator.pop(inner);
+                    batch.onClearSelection!();
+                  },
+                ),
+            ],
+          );
+        },
+      );
+    } finally {
+      _reviewing = null;
+      review.dispose();
+    }
   }
 }
 
@@ -407,19 +599,20 @@ class FlareMessageBatchToolbar extends StatelessWidget {
 /// consumed and nothing exits — the same rule as the disabled exit key. Without an [onExit]
 /// handler nothing is claimed.
 ///
-/// Escape is read from [HardwareKeyboard] rather than a [Shortcuts] binding: shortcuts only see
-/// keys while focus is inside their subtree, and the toolbar never holds focus (its keys are
-/// gesture targets) — in a chat the focus is in the composer or nowhere. The handler steps aside
+/// Escape and select-all are read from [HardwareKeyboard] rather than a [Shortcuts] binding: shortcuts only see
+/// keys while focus is inside their subtree, and the list and toolbar are siblings. The handler steps aside
 /// when another route is on top or an editable control has focus (its own Escape comes first),
 /// so nothing here fires under a dialog or while typing.
 class _MessageBatchExitScope extends StatefulWidget {
   const _MessageBatchExitScope({
     required this.onExit,
+    required this.onSelectAll,
     required this.busy,
     required this.child,
   });
 
   final VoidCallback? onExit;
+  final VoidCallback? onSelectAll;
   final bool busy;
   final Widget child;
 
@@ -441,12 +634,19 @@ class _MessageBatchExitScopeState extends State<_MessageBatchExitScope> {
   }
 
   bool _onKey(KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape) {
-      return false;
-    }
-    final onExit = widget.onExit;
-    if (onExit == null || !mounted) return false;
+    if (event is! KeyDownEvent || !mounted) return false;
+    final keyboard = HardwareKeyboard.instance;
+    final select =
+        event.logicalKey == LogicalKeyboardKey.keyA &&
+        (keyboard.isMetaPressed || keyboard.isControlPressed) &&
+        !keyboard.isShiftPressed &&
+        !keyboard.isAltPressed;
+    final action = select
+        ? widget.onSelectAll
+        : event.logicalKey == LogicalKeyboardKey.escape
+        ? widget.onExit
+        : null;
+    if (action == null) return false;
     if (ModalRoute.of(context)?.isCurrent == false) return false;
     final focused = FocusManager.instance.primaryFocus?.context;
     if (focused != null &&
@@ -454,7 +654,7 @@ class _MessageBatchExitScopeState extends State<_MessageBatchExitScope> {
             focused.findAncestorWidgetOfExactType<EditableText>() != null)) {
       return false;
     }
-    if (!widget.busy) onExit();
+    if (!widget.busy) action();
     return true;
   }
 

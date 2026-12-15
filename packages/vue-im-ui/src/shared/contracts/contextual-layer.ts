@@ -31,13 +31,12 @@ export interface FlareContextualLayerEscapeInput {
   busy?: boolean;
 }
 
+export function canHandleContextualKey(input: FlareContextualLayerEscapeInput): boolean {
+  return !input.composing && !input.defaultPrevented && !input.modalOpen && !input.editableTarget &&
+    !input.foreignSurface && input.topmost !== false && input.visible !== false;
+}
+
 export function resolveContextualLayerEscape(input: FlareContextualLayerEscapeInput): FlareContextualLayerEscapeIntent {
-  if (input.key !== "Escape") return "ignore";
-  if (input.composing) return "ignore";
-  if (input.defaultPrevented) return "ignore";
-  if (input.modalOpen) return "ignore";
-  if (input.editableTarget) return "ignore";
-  if (input.foreignSurface) return "ignore";
-  if (input.topmost === false || input.visible === false) return "ignore";
+  if (input.key !== "Escape" || !canHandleContextualKey(input)) return "ignore";
   return input.busy ? "swallow" : "exit";
 }

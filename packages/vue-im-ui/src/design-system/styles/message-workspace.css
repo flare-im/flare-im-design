@@ -232,10 +232,6 @@
   flex-shrink: 0;
 }
 
-.message-row--selected .message-bubble {
-  box-shadow: 0 0 0 2px var(--flare-color-message-selected-border);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .runtime-status-dot--busy,
   .composer-status-hint__dot--pulse {

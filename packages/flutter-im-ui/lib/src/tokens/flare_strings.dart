@@ -156,6 +156,15 @@ class FlareStrings {
     this.messageBatchUnforwardableOne = '{count} 条不支持转发',
     // en: Exit multi-select
     this.messageBatchExit = '退出多选',
+    this.messageBatchCount = '已选 {count} 条',
+    this.messageBatchEmpty = '选择消息',
+    this.messageBatchReset = '清空',
+    this.messageBatchClearAll = '清空选择',
+    this.messageBatchReview = '查看或清空选择',
+    this.messageBatchRemove = '取消选择',
+    this.messageBatchMergeHint = '至少选择 2 条可转发消息才能合并',
+    this.messageBatchForwardHint = '暂无可逐条转发的消息',
+    this.messageBatchBusy = '正在处理所选消息',
     // 提及
     this.searchMembers = '搜索成员',
     this.everyone = '所有人',
@@ -1826,6 +1835,15 @@ class FlareStrings {
   final String messageBatchUnforwardableOne;
   // en: Exit multi-select
   final String messageBatchExit;
+  final String messageBatchCount;
+  final String messageBatchEmpty;
+  final String messageBatchReset;
+  final String messageBatchClearAll;
+  final String messageBatchReview;
+  final String messageBatchRemove;
+  final String messageBatchMergeHint;
+  final String messageBatchForwardHint;
+  final String messageBatchBusy;
   // 提及
   final String searchMembers;
   final String everyone;
@@ -3562,6 +3580,15 @@ class FlareStrings {
     String? messageBatchUnforwardable,
     String? messageBatchUnforwardableOne,
     String? messageBatchExit,
+    String? messageBatchCount,
+    String? messageBatchEmpty,
+    String? messageBatchReset,
+    String? messageBatchClearAll,
+    String? messageBatchReview,
+    String? messageBatchRemove,
+    String? messageBatchMergeHint,
+    String? messageBatchForwardHint,
+    String? messageBatchBusy,
     String? searchMembers,
     String? everyone,
     String? notifyEveryone,
@@ -4855,6 +4882,15 @@ class FlareStrings {
       messageBatchUnforwardable: messageBatchUnforwardable ?? this.messageBatchUnforwardable,
       messageBatchUnforwardableOne: messageBatchUnforwardableOne ?? this.messageBatchUnforwardableOne,
       messageBatchExit: messageBatchExit ?? this.messageBatchExit,
+      messageBatchCount: messageBatchCount ?? this.messageBatchCount,
+      messageBatchEmpty: messageBatchEmpty ?? this.messageBatchEmpty,
+      messageBatchReset: messageBatchReset ?? this.messageBatchReset,
+      messageBatchClearAll: messageBatchClearAll ?? this.messageBatchClearAll,
+      messageBatchReview: messageBatchReview ?? this.messageBatchReview,
+      messageBatchRemove: messageBatchRemove ?? this.messageBatchRemove,
+      messageBatchMergeHint: messageBatchMergeHint ?? this.messageBatchMergeHint,
+      messageBatchForwardHint: messageBatchForwardHint ?? this.messageBatchForwardHint,
+      messageBatchBusy: messageBatchBusy ?? this.messageBatchBusy,
       searchMembers: searchMembers ?? this.searchMembers,
       everyone: everyone ?? this.everyone,
       notifyEveryone: notifyEveryone ?? this.notifyEveryone,

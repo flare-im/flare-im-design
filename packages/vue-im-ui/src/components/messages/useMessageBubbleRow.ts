@@ -52,19 +52,17 @@ export function useMessageBubbleRow(
     () =>
       !isSystemLike.value
       && !isRecalled.value
-      && !props.multiSelectMode
       && rowPresentation.value.showSenderName,
   );
   const showSenderAvatar = computed(
     () =>
       !isSystemLike.value
       && !isRecalled.value
-      && !props.multiSelectMode
       && rowPresentation.value.showAvatar,
   );
-  const canOpenSender = computed(() => Boolean(props.interactiveSenderAvatar && props.message.senderId));
+  const canOpenSender = computed(() => Boolean(!props.multiSelectMode && props.interactiveSenderAvatar && props.message.senderId));
   const reserveAvatarSpace = computed(() =>
-    !isSystemLike.value && !isRecalled.value && !props.multiSelectMode && rowPresentation.value.reserveAvatarSpace,
+    !isSystemLike.value && !isRecalled.value && rowPresentation.value.reserveAvatarSpace,
   );
 
   const showSelectControl = computed(

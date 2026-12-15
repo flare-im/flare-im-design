@@ -92,7 +92,7 @@
 }
 
 .message-row--avatar-gutter:not(.message-row--avatar-trailing):not(.message-row--system) {
-  padding-left: calc(var(--flare-message-avatar-box) + var(--flare-message-avatar-gap));
+  padding-left: calc(var(--flare-message-selection-gutter, 0px) + var(--flare-message-avatar-box) + var(--flare-message-avatar-gap));
 }
 
 .message-row--avatar-gutter.message-row--avatar-trailing:not(.message-row--system) {
@@ -100,74 +100,85 @@
 }
 
 .message-row--selectable {
+  --flare-message-selection-gutter: 44px;
+  isolation: isolate;
   min-height: 44px;
-  padding-inline: 36px;
+  padding-left: var(--flare-message-selection-gutter);
 }
 
-.message-row--selectable:not(.message-row--self):not(.message-row--system):not(.message-row--recalled) {
-  padding-left: 64px;
+.message-row--selectable::before {
+  content: "";
+  position: absolute;
+  inset: -6px -7px;
+  z-index: -1;
+  border-radius: 12px;
+  background-color: transparent;
+}
+
+.message-row--selected::before {
+  background-color: var(--flare-batch-tint);
 }
 
 .message-select {
   position: absolute;
-  left: var(--flare-size-spacing-2md);
-  top: 50%;
+  inset: 0;
   z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: var(--flare-size-icon-size-md);
-  height: var(--flare-size-icon-size-md);
-  /* 它是 position:absolute 的:被撑到 44 之后这个圆点会盖住 left:0 起的头像。 */
-  min-width: var(--flare-size-icon-size-md);
-  min-height: var(--flare-size-icon-size-md);
+  justify-content: flex-start;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
   padding: 0;
-  border: 1px solid var(--flare-color-message-selected-border);
-  border-radius: var(--flare-size-radius-full);
-  color: #ffffff;
-  background: var(--flare-color-message-selected-background);
-  box-shadow: none;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--flare-batch-off);
   cursor: pointer;
-  line-height: 0;
-  transform: translateY(-50%);
-  transition:
-    border-color var(--flare-component-motion-fast),
-    background var(--flare-component-motion-fast),
-    color var(--flare-component-motion-fast),
-    transform var(--flare-component-motion-fast);
-}
-.message-select::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: max(100%, var(--flare-size-layout-touch-target));
-  height: max(100%, var(--flare-size-layout-touch-target));
+  touch-action: pan-y pinch-zoom;
 }
 
-.message-select:hover,
+.message-select__mark {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  margin-inline-start: 8px;
+  border: 1.6px solid currentColor;
+  border-radius: 50%;
+}
+
+.message-select[aria-checked="true"] .message-select__mark {
+  border-color: var(--flare-batch-focus);
+  background-color: var(--flare-batch-focus);
+  color: var(--flare-batch-check);
+}
+
 .message-select:focus-visible {
-  border-color: color-mix(in srgb, var(--flare-color-primary) 46%, var(--flare-color-border-primary));
-  transform: translateY(-50%);
   outline: none;
 }
 
-.message-select--on {
-  color: #ffffff;
-  border-color: var(--flare-color-message-selected-border);
-  background: var(--flare-color-message-selected-border);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 20%);
+.message-select:focus-visible .message-select__mark {
+  outline: 2px solid var(--flare-batch-focus);
+  outline-offset: 3px;
 }
 
-.message-select__check {
-  display: block;
-  width: 8px;
-  height: 5px;
-  border-bottom: 2px solid currentColor;
-  border-left: 2px solid currentColor;
-  transform: rotate(-45deg);
-  transform-origin: center;
+@media (prefers-reduced-motion: reduce) {
+  /* Even the global 0.01ms duration can paint one frame of the old check. */
+  .message-row--selectable::before, .message-select__mark, .message-select__mark * {
+    transition-property: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .message-row--selectable::before {
+    transition: background-color 120ms;
+  }
+
+  .message-select__mark {
+    transition: background-color 120ms, border-color 120ms;
+  }
 }
 
 /* The avatar's top is the row's top, level with the sender name (or the bubble without one). */
@@ -180,7 +191,7 @@ button.message-avatar {
 .message-avatar {
   position: absolute;
   top: calc((var(--flare-message-avatar-box) - var(--flare-size-component-message-avatar-size)) / 2);
-  left: calc((var(--flare-message-avatar-box) - var(--flare-size-component-message-avatar-size)) / 2);
+  left: calc(var(--flare-message-selection-gutter, 0px) + (var(--flare-message-avatar-box) - var(--flare-size-component-message-avatar-size)) / 2);
   display: grid;
   place-items: center;
   width: var(--flare-size-component-message-avatar-size);
@@ -660,10 +671,6 @@ button.message-avatar::after {
   pointer-events: none;
 }
 
-.message-row--selectable {
-  cursor: pointer;
-}
-
 .message-bubble.message-bubble-self.message-bubble--chromeless-card:not(.message-bubble--chromeless-media) {
   color: var(--flare-color-text-primary);
   background: transparent !important;
@@ -711,14 +718,6 @@ button.message-avatar::after {
     width: fit-content;
   }
 
-  .message-row--selectable:not(.message-row--self):not(.message-row--system):not(.message-row--recalled) {
-    padding-left: 36px;
-  }
-
-  .message-row--selectable.message-row--with-avatar:not(.message-row--self):not(.message-row--system):not(.message-row--recalled) {
-    padding-left: 58px;
-  }
-
   .message-row .message-bubble,
   .message-menu-anchor .message-bubble {
     max-width: 100%;
@@ -730,19 +729,5 @@ button.message-avatar::after {
   .message-bubble-body--trailing-status {
     width: fit-content;
     max-width: 100%;
-  }
-}
-
-@container flare-timeline (min-width: 900px) {
-  .message-row--selectable {
-    padding-inline: 40px;
-  }
-
-  .message-row--selectable:not(.message-row--self):not(.message-row--system):not(.message-row--recalled) {
-    padding-left: 68px;
-  }
-
-  .message-row--selectable .message-select {
-    left: var(--flare-size-spacing-lg);
   }
 }
