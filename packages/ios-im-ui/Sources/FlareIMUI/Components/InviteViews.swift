@@ -369,6 +369,7 @@ public struct InviteCodeFieldView: View {
 
 /// The invite code, a registration QR when configured, and referral information.
 public struct MyInvitePanelView: View {
+    private let onLoadInviter: (() async throws -> FlareInviteInviter)?
     private let code: String
     private let shareURL: String?
     private let stats: FlareReferralStats?
@@ -396,7 +397,9 @@ public struct MyInvitePanelView: View {
                 loadingMore: Bool = false, loading: Bool = false, title: String? = nil,
                 onCopy: ((String) -> Void)? = nil, onLoadMore: (() -> Void)? = nil,
                 onSelect: ((String) -> Void)? = nil,
+                onLoadInviter: (() async throws -> FlareInviteInviter)? = nil,
                 onLoadChildren: ((String, String?) async throws -> FlareInviteeBranchPage)? = nil) {
+        self.onLoadInviter = onLoadInviter
         self.code = code; self.shareURL = shareURL; self.stats = stats; self.maxDepthShown = maxDepthShown
         self.invitees = invitees; self.showProfiles = showProfiles; self.hasMore = hasMore
         self.loadingMore = loadingMore; self.loading = loading; self.title = title
@@ -417,6 +420,9 @@ public struct MyInvitePanelView: View {
             }
 
             codeCard(colors)
+            if !loading, showProfiles, let onLoadInviter {
+                InviteInviterView(load: onLoadInviter, select: onSelect)
+            }
             statistics(colors)
             if showProfiles && maxDepthShown > 0 { relationshipsCard(colors, standalone: standalone) }
         }

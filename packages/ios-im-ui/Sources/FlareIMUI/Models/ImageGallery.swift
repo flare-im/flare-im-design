@@ -72,6 +72,7 @@ struct FlareImageGallerySource {
     var albumAction: ((FlareMessageData, Int, FlareMediaSaveAction) -> Void)? = nil
     var states: [String: FlareMediaDownloadState] = [:]
     var row: FlareMessageData? = nil
+    var retry: (@MainActor (FlareImageGalleryItem) async -> FlareImageContent?)? = nil
 
     func downloadAction(_ owner: FlareMessageData, index: Int) -> (() -> Void)? {
         action(.save, owner: owner, index: index, handler: download)

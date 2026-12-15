@@ -75,19 +75,19 @@ extension FlareGroupDetail {
 
 // MARK: - Supporting views
 
-/// The join-policy sheet's body: the choices as a kit radio group starting at the current policy — none when it is
+/// The group settings sheet: the choices as a kit radio group starting at the current policy — none when it is
 /// unknown, and then save waits for a pick — over [cancel · save] (Vue); saving reports the pick.
-struct FlareGroupJoinPolicyPicker: View {
-    let policy: FlareGroupJoinPolicy?
+struct FlareGroupSettingPicker<Choice: RawRepresentable>: View where Choice.RawValue == String {
+    let policy: Choice?
     let options: [FlareSelectOption]
     var cancelLabel = ""
     var saveLabel = ""
     var onCancel: () -> Void = {}
-    let onPick: (FlareGroupJoinPolicy) -> Void
+    let onPick: (Choice) -> Void
     @State private var draft: String?
 
     var body: some View {
-        let picked = FlareGroupJoinPolicy(rawValue: draft ?? policy?.rawValue ?? "")
+        let picked = Choice(rawValue: draft ?? policy?.rawValue ?? "")
         VStack(spacing: FlareSizes.spacingLg) {
             RadioGroupView(options: options, selection: Binding(
                 get: { draft ?? policy?.rawValue ?? "" },

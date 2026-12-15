@@ -73,7 +73,8 @@ extension MessageListView {
             .mediaDefaults(mediaSession, gallery: FlareImageGallerySource(messages: messages, download: onMediaDownload,
                                                                           reveal: onMediaReveal,
                                                                           albumAction: menu?.albumAction,
-                                                                          states: mediaDownloadStates, row: msg))
+                                                                          states: mediaDownloadStates, row: msg, retry: imageRetry))
+            .environment(\.flareCodeSelection, handlesMenus && menu?.allowsCodeSelection(msg) == true)
             .environment(\.flareMessageConversationId, conversationId)
             .accessibilityFocused($readingCursor, equals: msg.id)
             .contentShape(Rectangle())

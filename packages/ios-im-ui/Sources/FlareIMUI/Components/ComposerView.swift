@@ -1,21 +1,5 @@
 import SwiftUI
 
-/// The shell chooses the control sizes independently of the draft's available width.
-private struct ComposerMetrics {
-    let band: Bool
-    var text: EdgeInsets {
-        guard band else { return EdgeInsets(top: 0, leading: FlareSizes.spacingLg, bottom: 0, trailing: 0) }
-        return EdgeInsets(top: FlareSizes.spacing2sm, leading: 9, bottom: FlareSizes.spacing2sm, trailing: 0)
-    }
-    var stripKey: CGSize {
-        band ? CGSize(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin)
-            : CGSize(width: FlareSizes.componentComposerToolbarIcon, height: FlareSizes.controlHeightSm)
-    }
-    var stripInset: CGFloat { band ? FlareSizes.spacing2xs : 0 }
-    var toolWidth: CGFloat? { band ? nil : FlareSizes.componentComposerToolbarIcon }
-    var toolHeight: CGFloat? { band ? nil : 36 }
-}
-
 /// The shared message composer. Phones place panels below the tools. Wide
 /// chat panes use ``SwiftUI/View/flareComposerPanelHost()`` to float panels
 /// above their triggers. The host owns local echo and persistence.
@@ -55,6 +39,9 @@ public struct ComposerView: View {
     private let onClearEdit: (() -> Void)?
     private let statusHint: String?
     private let sendBlocked: Bool
+    private let selection: Binding<FlareComposerSelection?>?
+    private let onPickEveryone: ((Range<Int>) -> Void)?
+    private let onPasteImage: ((NSItemProvider) -> Void)?
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -154,7 +141,10 @@ public struct ComposerView: View {
         /// Why the conversation cannot be written to (read-only group, outdated build), shown above the field.
         statusHint: String? = nil,
         /// Offline keeps local editing, mentions, emoji and recording available while disabling all sends.
-        sendBlocked: Bool = false
+        sendBlocked: Bool = false,
+        selection: Binding<FlareComposerSelection?>? = nil,
+        onPickEveryone: ((Range<Int>) -> Void)? = nil,
+        onPasteImage: ((NSItemProvider) -> Void)? = nil
     ) {
         self.draft = text; self.onImage = onImage; self.onSendRich = onSendRich
         self.onUserInput = onUserInput
@@ -191,6 +181,7 @@ public struct ComposerView: View {
         self.onClearEdit = onClearEdit
         self.statusHint = statusHint
         self.sendBlocked = sendBlocked
+        self.selection = selection; self.onPickEveryone = onPickEveryone; self.onPasteImage = onPasteImage
     }
 
     private var allowsSending: Bool { !disabled && !sendBlocked }
@@ -212,7 +203,7 @@ public struct ComposerView: View {
         return sendBlocked ? strings.composerOffline : nil
     }
     func panelActions(_ strings: FlareStrings) -> [FlareComposerAction] {
-        let items = resolveComposerActions(defaults: FlareComposerActionPanel.actions(for: strings),
+        var items = resolveComposerActions(defaults: FlareComposerActionPanel.actions(for: strings),
                                            capabilities: capabilities, actions: actions)
         return sendBlocked ? items.map { $0.blocked(strings.composerOffline) } : items
     }
@@ -333,7 +324,7 @@ public struct ComposerView: View {
             onFocus: { entry in
                 focus = entry
                 if entry != .idle { panelFlow.close() }
-            })
+            }, selection: editing ? nil : selection, onPasteImage: allowsSending && !editing ? onPasteImage : nil)
     }
 
     private func expandKey(_ colors: FlareColors) -> some View {
@@ -377,7 +368,7 @@ public struct ComposerView: View {
         case .mention where hasMentionPicker:
             let query = panelFlow.mentionQuery(in: text)
             if m.band {
-                MentionPickerView(candidates: mentionCandidates, allowEveryone: true, docked: true,
+                MentionPickerView(candidates: mentionCandidates, allowEveryone: false, docked: true,
                                   onSelect: pickMention, onClose: { dismissPanel(.mention) })
                     .onAppear {
                         FlareLayerPlatform.endEditing()
@@ -386,7 +377,7 @@ public struct ComposerView: View {
                     .onDisappear { dockedMentionPresented?.wrappedValue = false }
                     .onChange(of: dockedMentionPresented?.wrappedValue) { if $0 == false { dismissPanel(.mention) } }
             } else if panelFlow.mentionTrigger == nil || query != nil {
-                MentionPickerView(candidates: mentionCandidates, allowEveryone: true, editorQuery: query,
+                MentionPickerView(candidates: mentionCandidates, allowEveryone: false, editorQuery: query,
                                   onSelect: pickMention, onClose: { panelFlow.close(.mention) })
                     .padding(.horizontal, m.band ? FlareSizes.spacingSm : 0)
                     .padding(.vertical, FlareSizes.spacingXs)
@@ -750,13 +741,20 @@ public struct ComposerView: View {
 
     private func pickMention(_ selected: MentionCandidate) {
         guard panelFlow.active == .mention, !sendAccess.mentions.isEmpty,
-              let candidate = MentionPickerView.results(sendAccess.mentions, allowEveryone: true,
+              let candidate = MentionPickerView.results(sendAccess.mentions, allowEveryone: false,
                   everyoneLabel: strings.everyone, query: "").first(where: {
                       $0.id == selected.id && $0.isEveryone == selected.isEveryone
                   }) else { return }
         let suffix = panelFlow.mentionSuffixLength
         let updated = panelFlow.pick(candidate, into: text, everyoneLabel: strings.everyone)
-        if updated != text { textBinding.wrappedValue = updated }
+        if updated != text {
+            textBinding.wrappedValue = updated
+            let end = updated.count - suffix - 1
+            let start = end - strings.everyone.count - 1
+            if candidate.isEveryone, !editing, text == updated, start >= 0 {
+                onPickEveryone?(start..<end)
+            }
+        }
         focusEditor(.caret(max(0, updated.count - suffix)))
     }
 
@@ -766,33 +764,5 @@ public struct ComposerView: View {
             guard panelFlow.active == nil, !voiceMode else { return }
             insertion.focus?(selection)
         }
-    }
-
-    /// Where a typed "@" opens the picker: a pure insertion (a keystroke, an IME commit or a paste) that
-    /// ends in "@" at the start of a word. An "@" inside a word, such as an email address, stays text.
-    static func typedMentionTrigger(previous: String, next: String) -> Int? {
-        let old = Array(previous), new = Array(next)
-        let inserted = new.count - old.count
-        guard inserted >= 1 else { return nil }
-        var start = 0
-        while start < old.count, new[start] == old[start] { start += 1 }
-        guard Array(new[(start + inserted)...]) == Array(old[start...]) else { return nil }
-        let index = start + inserted - 1
-        guard new[index] == "@", index == 0 || new[index - 1].isWhitespace else { return nil }
-        return index
-    }
-
-    /// `text` with "@name " put in: over the typed token at `trigger` when it is still there, else at the
-    /// end on a word boundary.
-    static func insertingMention(_ name: String, into text: String, at trigger: Int?, queryLength: Int = 0) -> String {
-        let token = "@\(name) "
-        var characters = Array(text)
-        if let trigger, characters.indices.contains(trigger), trigger + queryLength < characters.count,
-           characters[trigger] == "@" {
-            characters.replaceSubrange(trigger...(trigger + queryLength), with: Array(token))
-            return String(characters)
-        }
-        let separator = text.isEmpty || text.last?.isWhitespace == true ? "" : " "
-        return text + separator + token
     }
 }

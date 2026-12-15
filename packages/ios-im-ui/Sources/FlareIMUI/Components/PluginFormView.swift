@@ -34,6 +34,10 @@ public struct PluginFormView: View {
     private let onMemberSearch: ((String) -> Void)?
     private let onMembersRetry: (() -> Void)?
     private let onSubmit: (([String: PluginJSONValue]) -> Void)?
+    private let distinctOptions: Bool
+    private let disabledToggles: [String: String]
+    private let editText: [String: String]
+    private let onDraftChanged: (([String: PluginJSONValue]) -> Void)?
     private let onCancel: (() -> Void)?
     private let fileStates: [String: PluginFileState]
     private let onFileAction: ((PluginFileAction) -> Void)?
@@ -73,7 +77,13 @@ public struct PluginFormView: View {
                 onLocationAction: ((PluginLocationAction) -> Void)? = nil,
                 nativeRequest: PluginNativeIntoRequest? = nil,
                 pinSubmit: Bool = false,
+                distinctOptions: Bool = false, disabledToggles: [String: String] = [:],
+                editText: [String: String] = [:], onDraftChanged: (([String: PluginJSONValue]) -> Void)? = nil,
                 onSubmit: (([String: PluginJSONValue]) -> Void)? = nil, onCancel: (() -> Void)? = nil) {
+        self.distinctOptions = distinctOptions
+        self.disabledToggles = disabledToggles
+        self.editText = editText
+        self.onDraftChanged = onDraftChanged
         self.embedded = embedded
         self.pinSubmit = pinSubmit && embedded
         self.nativeRequest = nativeRequest
@@ -83,7 +93,10 @@ public struct PluginFormView: View {
         self.busy = busy; self.disabled = disabled; self.error = error; self.members = members
         self.membersLoading = membersLoading; self.membersRevision = membersRevision; self.membersError = membersError
         self.onMemberSearch = onMemberSearch; self.onMembersRetry = onMembersRetry; self.onSubmit = onSubmit; self.onCancel = onCancel
-        let state = PluginFormState(inputs: inputs, values: values)
+        var state = PluginFormState(inputs: inputs, values: values)
+        for input in inputs where input.kind == .toggle && disabledToggles[input.id] != nil {
+            state.draft[input.id] = .bool(false)
+        }
         self._form = State(initialValue: state)
         self._numberText = State(initialValue: Self.numberTexts(inputs, state))
     }
@@ -105,7 +118,7 @@ public struct PluginFormView: View {
     /// R6: a select with no choices, an upload still running or a required photo not taken (§6.3) holds the submit
     /// key.
     private var submitHeld: Bool {
-        form.filePending || photosMissing > 0 || PluginFormRules.visibleInputs(inputs, form.draft).contains {
+        form.unchanged(editText) || form.filePending || photosMissing > 0 || PluginFormRules.visibleInputs(inputs, form.draft).contains {
             $0.kind == .select && ($0.choices ?? []).isEmpty
         }
     }
@@ -220,6 +233,10 @@ public struct PluginFormView: View {
             form = PluginFormState(inputs: inputs, values: values)
             numberText = Self.numberTexts(inputs, form)
         }
+        .onChange(of: disabledToggles) { disabled in
+            for input in inputs where input.kind == .toggle && disabled[input.id] != nil { set(input.id, .bool(false)) }
+        }
+        .onChange(of: form.draft) { _ in onDraftChanged?(form.restorable) }
         .onChange(of: membersRevision) { _ in
             selectedMembers = [:]; picking = nil
             for input in inputs where input.kind == .members { set(input.id, .array([])) }
@@ -265,9 +282,10 @@ public struct PluginFormView: View {
     /// Submits a clean form; returns the first wrong field when the check stops it.
     @discardableResult private func submit() -> String? {
         guard !frozen, !submitHeld else { return nil }
-        guard let values = form.submit(inputs) else {
-            return PluginFormRules.check(PluginFormRules.visibleInputs(inputs, form.draft), form.draft).first?.input
-        }
+        form.attempted = true
+        if let wrong = form.firstWrongField(distinctOptions: distinctOptions) { return wrong }
+        guard var values = form.submit(inputs) else { return nil }
+        for id in disabledToggles.keys where values[id] != nil { values[id] = .bool(false) }
         for input in inputs where input.kind == .password { form.draft[input.id] = .string("") }
         onSubmit?(values)
         return nil
@@ -340,12 +358,12 @@ public struct PluginFormView: View {
                     #endif
             }
         case .toggle:
-            FormFieldView(hint: input.help, error: errorText(input)) {
+            FormFieldView(hint: disabledToggles[input.id] ?? input.help, error: errorText(input)) {
                 HStack(spacing: FlareSizes.spacingMd) {
                     Text(input.label).font(.system(size: FlareSizes.fontSizeLg * textScale)).foregroundColor(colors.textPrimary)
                     Spacer(minLength: 0)
                     SwitchView(isOn: Binding(get: { form.draft[input.id]?.boolValue ?? false },
-                                             set: { set(input.id, .bool($0)) }), disabled: frozen)
+                                             set: { set(input.id, .bool($0)) }), disabled: frozen || disabledToggles[input.id] != nil)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -375,7 +393,8 @@ public struct PluginFormView: View {
                 }
             }
         case .options:
-            FormFieldView(label: input.label, required: input.required, hint: input.help, error: errorText(input)) {
+            let rowError = distinctOptions && form.wrongOption(input) != nil
+            FormFieldView(label: input.label, required: input.required, hint: input.help, error: rowError ? nil : errorText(input)) {
                 optionRows(input, colors)
             }
         case .file, .image, .document:
@@ -566,15 +585,23 @@ public struct PluginFormView: View {
     private func optionRows(_ input: PluginInput, _ colors: FlareColors) -> some View {
         let rows = form.rows(input.id)
         let removable = form.canRemoveRow(input)
+        let failure = distinctOptions && (form.attempted || form.edited.contains(input.id)) ? form.wrongOption(input) : nil
         return VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
             ForEach(Array(rows.indices), id: \.self) { index in
-                HStack(spacing: FlareSizes.spacingXs) {
-                    InputView(text: Binding(get: { form.rows(input.id).indices.contains(index) ? form.rows(input.id)[index] : "" },
-                                            set: { form.setRow(input, index, $0) }),
-                              placeholder: strings.pollOptionHint(index + 1), disabled: frozen)
-                    IconButtonView(icon: "remove", accessibilityLabel: strings.removeOption, size: .sm,
-                                   disabled: frozen || !removable) { form.removeRow(input, index) }
+                let anchor = "\(input.id).\(index)"
+                let error = failure.flatMap { $0.index == index ? PluginFormRules.issueText($0.issue, input, strings) : nil }
+                FormFieldView(error: error) {
+                    HStack(spacing: FlareSizes.spacingXs) {
+                        InputView(text: Binding(get: { form.rows(input.id).indices.contains(index) ? form.rows(input.id)[index] : "" },
+                                                set: { form.setRow(input, index, $0) }),
+                                  placeholder: strings.pollOptionHint(index + 1), disabled: frozen,
+                                  focusRequest: wrongRequest?.id == anchor ? wrongRequest?.token ?? 0 : 0,
+                                  onSubmit: distinctOptions ? submitOrFocus : nil)
+                        IconButtonView(icon: "remove", accessibilityLabel: strings.removeOption, size: .sm,
+                                       disabled: frozen || !removable) { form.removeRow(input, index) }
+                    }
                 }
+                .id(anchor)
             }
             ButtonView(label: strings.addOption, variant: .ghost, size: .sm, disabled: frozen || !form.canAddRow(input),
                        icon: "add") { form.addRow(input) }

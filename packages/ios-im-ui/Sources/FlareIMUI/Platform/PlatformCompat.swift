@@ -362,12 +362,15 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
     let insertion: ComposerInsertion
     let onSubmit: () -> Void
     let onFocus: (ComposerFocus) -> Void
+    var selection: Binding<FlareComposerSelection?>? = nil
+    var onPasteImage: ((NSItemProvider) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> UITextView {
         let view = ComposerTextView()
         view.focusChanged = onFocus
+        view.onPasteImage = onPasteImage
         view.onSubmit = onSubmit
         insertion.insert = { [weak view, weak coordinator = context.coordinator] token in
             guard let view, let coordinator else { return false }
@@ -392,6 +395,7 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.parent = self
         (view as? ComposerTextView)?.focusChanged = onFocus
+        (view as? ComposerTextView)?.onPasteImage = onPasteImage
         (view as? ComposerTextView)?.onSubmit = onSubmit
         let editable = !disabled
         if view.isEditable != editable { view.isEditable = editable }
@@ -420,6 +424,7 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
     final class Coordinator: NSObject, UITextViewDelegate {
         var parent: FlareComposerEmojiUIKitEditor
         private var rendering = false
+        private var composing = false
         private var lastStyle: Style?
 
         struct Style: Equatable {
@@ -478,8 +483,22 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
         func textViewDidChange(_ textView: UITextView) {
             guard !rendering else { return }
             textView.invalidateIntrinsicContentSize()
+            guard textView.markedTextRange == nil else { composing = true; return }
+            composing = false
             let raw = rawText(from: textView.attributedText)
             if parent.text != raw { parent.text = raw }
+            textViewDidChangeSelection(textView)
+        }
+
+        func textViewDidChangeSelection(_ view: UITextView) {
+            // Some input methods end composition with only a selection notification.
+            guard !rendering, view.markedTextRange == nil else { return }
+            if composing { textViewDidChange(view); return }
+            guard let selection = parent.selection,
+                  view.isFirstResponder, let content = view.attributedText else { return }
+            let raw = rawText(from: content)
+            guard raw == parent.text else { return }
+            selection.wrappedValue = FlareComposerSelection(text: raw, rendered: content.string, range: view.selectedRange)
         }
 
         func render(_ raw: String, in view: UITextView, moveCaretToEnd: Bool) {
@@ -489,7 +508,8 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
             let oldSelection = view.selectedRange
             view.attributedText = result
             view.selectedRange = moveCaretToEnd || NSMaxRange(oldSelection) > result.length
-                ? NSRange(location: result.length, length: 0) : oldSelection
+                ? parent.selection?.wrappedValue?.restored(text: raw, rendered: result.string)
+                    ?? NSRange(location: result.length, length: 0) : oldSelection
             applyTypingAttributes(to: view)
             lastStyle = style
         }

@@ -96,6 +96,9 @@ public struct PluginView: View {
     /// R7: the result block's done key.
     var onDone: (() -> Void)?
     private let clock: PluginViewClock
+    private var summarizeChoices = false
+    private var editText: [String: [String: String]] = [:]
+    @State private var endedAt: Int64 = 0
     @State private var references = false
     /// A host drawing the task bar's keys itself (the account view's setup key) takes them on a pointer too.
     @Environment(\.flarePluginHoistsBar) var hoistsBar
@@ -157,7 +160,8 @@ public struct PluginView: View {
                 onLocationAction: ((PluginLocationAction) -> Void)? = nil,
                 protectedMedia: [String: PluginProtectedMediaState] = [:],
                 onProtectedMediaRead: ((PluginProtectedMediaRead) -> Void)? = nil,
-                offline: Bool = false, onDone: (() -> Void)? = nil) {
+                offline: Bool = false, onDone: (() -> Void)? = nil,
+                summarizeChoices: Bool = false, editText: [String: [String: String]] = [:]) {
         self.init(view: view, icon: icon, displayName: displayName, viewerId: viewerId, busy: busy,
                   busyActionId: busyActionId, error: error, embedded: embedded,
                   inset: inset, actionLayout: actionLayout, showError: showError, labelRows: labelRows, inlineFormActionId: inlineFormActionId, inlineFormTitle: inlineFormTitle, inlineFormDescription: inlineFormDescription, resolveUser: resolveUser, members: members, membersLoading: membersLoading, membersRevision: membersRevision, membersError: membersError, onMemberSearch: onMemberSearch, onMembersRetry: onMembersRetry,  formErrors: formErrors,
@@ -167,6 +171,7 @@ public struct PluginView: View {
         self.locationStates = locationStates; self.onLocationAction = onLocationAction
         self.protectedMedia = protectedMedia; self.onProtectedMediaRead = onProtectedMediaRead
         self.offline = offline; self.onDone = onDone
+        self.summarizeChoices = summarizeChoices; self.editText = editText
     }
 
     /// This view as a page's body (how ``FlarePluginPage`` passes its own on): offline and the result's done key.
@@ -224,20 +229,6 @@ public struct PluginView: View {
         self._users = State(initialValue: users)
         self._host = State(initialValue: PluginHostSignal(busy: busy, busyActionId: busyActionId, error: error,
                                                           formErrors: formErrors, settleToken: settleToken))
-    }
-
-    /// The padding of `inset` (spec rules.inset): sheet is the bottom sheet's (``PluginFormView``'s), sheetTop the same
-    /// without the bottom one, none nothing. It goes around whatever the view draws, the card shell included.
-    static func insetPadding(_ inset: PluginViewInset) -> EdgeInsets {
-        switch inset {
-        case .none: return EdgeInsets()
-        case .sheet:
-            return EdgeInsets(top: FlareSizes.spacingMd, leading: FlareSizes.spacingLg, bottom: FlareSizes.spacingXl,
-                              trailing: FlareSizes.spacingLg)
-        case .sheetTop:
-            return EdgeInsets(top: FlareSizes.spacingMd, leading: FlareSizes.spacingLg, bottom: 0,
-                              trailing: FlareSizes.spacingLg)
-        }
     }
 
     /// What the host reports now, compared whole on every change.
@@ -547,10 +538,11 @@ public struct PluginView: View {
         case .fields(let fields): PluginFieldRows(fields: fields.fields)
         case .choices(let choices):
             PluginChoicesBlockView(
-                block: choices,
+                block: choices, summarize: summarizeChoices,
                 shown: interaction.shown(choices, at: index),
                 capped: Set(choices.options.map(\.index).filter { interaction.capped(choices, at: index, option: $0) }),
-                interactive: onAction != nil && !view.readOnly && interaction.isInteractive(choices, at: index, locked: locked),
+                interactive: onAction != nil && !view.readOnly && interaction.isInteractive(choices, at: index, locked: locked)
+                    && (choices.action?.id != "rsvp" || !view.replyEnded(at: max(endedAt, clock.now()))),
                 offline: offline && !view.readOnly,
                 submitEnabled: interaction.submitEnabled(choices, at: index),
                 submitLoading: interaction.pending?.block == index && interaction.pending?.actionId == busyActionId,
@@ -564,7 +556,7 @@ public struct PluginView: View {
         case .people(let people): PluginPeopleBlockView(block: people, users: users)
         case .status(let status): PluginStatusBlockView(block: status)
         case .progress(let progress): PluginProgressBlockView(block: progress)
-        case .time(let time): PluginTimeBlockView(block: time, clock: clock)
+        case .time(let time): PluginTimeBlockView(block: time, clock: clock) { endedAt = clock.now() }
         case .divider: PluginDivider()
         case .note(let note): PluginNoteBlockView(block: note)
         case .rows(let rows):
@@ -660,13 +652,15 @@ public struct PluginView: View {
 
     /// An action's form: in a sheet with cancel and submit, or as a page whose submit is pinned on touch.
     private func actionForm(_ request: PluginActionRun, page: Bool) -> some View {
-        PluginFormView(inputs: PluginExperienceRules.drawnInputs(view, request.action), errors: formSubmitted ? formErrors : [],
+        PluginFormView(inputs: PluginExperienceRules.drawnInputs(view, request.action),
+                       values: editText[request.action.id]?.mapValues(PluginJSONValue.string), errors: formSubmitted ? formErrors : [],
                        submitLabel: request.action.label,
                        busy: formPending, error: formSubmitted ? failure : nil, members: members, membersLoading: membersLoading, membersRevision: membersRevision, membersError: membersError, onMemberSearch: onMemberSearch, onMembersRetry: onMembersRetry,
                        embedded: page,
                        fileStates: fileStates, onFileAction: onFileAction,
                        locationStates: locationStates, onLocationAction: onLocationAction,
                        nativeRequest: nativeRequest, pinSubmit: page && !FlarePluginPage.refreshKeyInHeader,
+                       editText: editText[request.action.id] ?? [:],
                        onSubmit: { values in formSubmitted = true; emit(request, formValues: values) },
                        onCancel: { if !formPending { formRun = nil; formSubmitted = false } })
             .pageForm()
@@ -688,7 +682,7 @@ public struct PluginView: View {
     }
 
     private func pick(_ block: PluginChoicesBlock, at index: Int, option: Int) {
-        guard let action = block.action else { return }
+        guard let action = block.action, action.id != "rsvp" || !view.replyEnded(at: clock.now()) else { return }
         guard let selection = interaction.tap(block, at: index, option: option, locked: locked) else { return }
         run(action, PluginActionPayload(selection: selection), block: index)
     }
@@ -764,6 +758,7 @@ public struct PluginView: View {
     }
 
     private func emit(_ request: PluginActionRun, formValues: [String: PluginJSONValue]?) {
+        if request.action.id == "rsvp", view.replyEnded(at: clock.now()) { return }
         let payload = PluginActionFlow.payload(request.payload, formValues: formValues)
         if let block = request.block, let selection = payload.selection {
             guard request.canConfirm(view, viewerId: viewerId, locked: locked,
@@ -778,15 +773,5 @@ public struct PluginView: View {
         guard let resolveUser else { return }
         let found = await Self.resolved(ids, known: users, resolveUser: resolveUser)
         if !found.isEmpty { users.merge(found) { _, new in new } }
-    }
-
-    /// The host's answers for the ids not known yet; an id it cannot answer keeps the fallback.
-    static func resolved(_ ids: [String], known: [String: PluginUser],
-                         resolveUser: @Sendable (String) async -> PluginUser?) async -> [String: PluginUser] {
-        var found: [String: PluginUser] = [:]
-        for id in ids where known[id] == nil && found[id] == nil {
-            if let user = await resolveUser(id) { found[id] = user }
-        }
-        return found
     }
 }

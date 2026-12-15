@@ -54,6 +54,12 @@ public struct FlareMessageMenuSource {
                            content: message.content, mediaSaved: mediaSaved(message))
     }
 
+    func allowsCodeSelection(_ message: FlareMessageData) -> Bool {
+        !hiddenActions.contains("copy") && !message.isRecalled && !message.isDeleted && !message.isEphemeral &&
+            message.content is FlareRichTextContent && availability(message)?.canCopy == true &&
+            flareCopyableText(message.content) != nil
+    }
+
     /// A pointer-capable idiom still supports the same touch long press as a phone.
     public static var pointerIdiom: Bool { flareDeviceIsPointerFirst() }
 }

@@ -20,6 +20,7 @@ public struct ProfilePanelView: View {
     private let onToggle: ((FlareSettingsItem, Bool) -> Void)?
     private let layout: FlareProfilePanelLayout
     private let services: MeServicesView?
+    private let scrollToTop: Int
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
@@ -47,7 +48,7 @@ public struct ProfilePanelView: View {
                 onEntry: ((FlareSettingsItem) -> Void)? = nil,
                 onToggle: ((FlareSettingsItem, Bool) -> Void)? = nil,
                 layout: FlareProfilePanelLayout = .page,
-                services: MeServicesView? = nil) {
+                services: MeServicesView? = nil, scrollToTop: Int = 0) {
         self.user = user
         self.entries = entries
         self.sections = sections
@@ -57,6 +58,7 @@ public struct ProfilePanelView: View {
         self.onEdit = onEdit; self.onQr = onQr; self.onEntry = onEntry; self.onToggle = onToggle
         self.layout = layout
         self.services = services
+        self.scrollToTop = scrollToTop
     }
 
     public var body: some View {
@@ -64,7 +66,10 @@ public struct ProfilePanelView: View {
             if let identity { identity } else { header }
             if layout == .sidebar {
                 // The identity stays put while the groups scroll.
-                ScrollView { groups }
+                ScrollViewReader { proxy in
+                    ScrollView { groups.id("profile-entries") }
+                        .onChange(of: scrollToTop) { _ in proxy.scrollTo("profile-entries", anchor: .top) }
+                }
             } else {
                 groups
             }

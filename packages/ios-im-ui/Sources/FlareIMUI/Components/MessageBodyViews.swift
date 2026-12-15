@@ -151,7 +151,12 @@ public struct TextMessageView: View {
         self.onLinkTap = onLinkTap
     }
     @ViewBuilder public var body: some View {
-        if let loneEmoji = flareLoneEmojiPackKey(text) {
+        if selectable {
+            let colors = FlareColors.of(scheme, brand: flareBrandTheme)
+            let role = compact ? FlareTextRoles.messageMobile : FlareTextRoles.message
+            MessageTextSelection(text: text, size: role.fontSize * textScale, color: bodyForeground ??
+                (isSelf ? colors.messageOutgoingForeground : colors.messageIncomingForeground))
+        } else if let loneEmoji = flareLoneEmojiPackKey(text) {
             FlareEmojiPackMessage(emoji: loneEmoji, isSelf: isSelf)
         } else {
             let colors = FlareColors.of(scheme, brand: flareBrandTheme)
@@ -164,7 +169,6 @@ public struct TextMessageView: View {
                 .frame(minHeight: messageSize * role.lineHeight)
                 // The bubble's foreground when a row sets one (a failed message's failure surface), else the side's.
                 .foregroundColor(bodyForeground ?? (isSelf ? colors.messageOutgoingForeground : colors.messageIncomingForeground))
-                .textSelectableIf(selectable)
                 .environment(\.openURL, OpenURLAction { url in
                     switch Self.linkTap(url.absoluteString, hostHandles: onLinkTap != nil) {
                     case .host(let raw):

@@ -48,7 +48,7 @@ struct MessageRowMenu: ViewModifier {
                     guard let target, target.id == message.id else { return nil }
                     let key = flareMediaDownloadStateKey(message, imageIndex: target.imageIndex)
                     let state = key.flatMap { states[$0] }
-                    let scoped = source.targeting(message, index: target.imageIndex, state: state)
+                    let scoped = source.targeting(message, index: target.imageIndex, state: state, strings: strings)
                     return MessagePopup(anchor: anchor, surface: target.surface, message: message,
                                         media: MessageMediaMenu(index: target.imageIndex, state: state),
                                         source: scoped, prefetcher: prefetcher, onReact: onReact,

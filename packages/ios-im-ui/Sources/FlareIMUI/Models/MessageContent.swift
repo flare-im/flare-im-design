@@ -189,13 +189,15 @@ public struct FlareCardContent: FlareMessageContent {
 
     public let kind: Kind
     public let title: String
+    public let titleIsFallback: Bool
     public let subtitle: String?
     public let imageURL: String?
     /// A display-safe line supplied by the host. A contact's raw subtitle can contain an account handle.
     public let sourceLabel: String?
     public let userId: String?
     public init(title: String, subtitle: String? = nil, imageURL: String? = nil, sourceLabel: String? = nil,
-                userId: String? = nil, kind: Kind? = nil) {
+                userId: String? = nil, kind: Kind? = nil, titleIsFallback: Bool = false) {
+        self.titleIsFallback = titleIsFallback
         self.title = title; self.subtitle = subtitle; self.imageURL = imageURL; self.sourceLabel = sourceLabel
         self.kind = kind ?? (userId == nil ? .generic : .personal)
         let id = userId?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -332,7 +334,19 @@ public struct FlareMediaDownloadState: Sendable, Equatable {
     public let progressPct: Int
     /// An optional localized explanation for assistive technology on a failed save.
     public let failureHint: String?
-    public init(status: FlareMediaDownloadStatus = .idle, progressPct: Int = 0, failureHint: String? = nil) {
+    /// Last path component of a verified local copy, never a remote URL.
+    public let fileName: String?
+    public let onCancel: (@MainActor @Sendable () -> Void)?
+
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.status == rhs.status && lhs.progressPct == rhs.progressPct && lhs.failureHint == rhs.failureHint &&
+            lhs.fileName == rhs.fileName && (lhs.onCancel == nil) == (rhs.onCancel == nil)
+    }
+
+    public init(status: FlareMediaDownloadStatus = .idle, progressPct: Int = 0, failureHint: String? = nil,
+                fileName: String? = nil, onCancel: (@MainActor @Sendable () -> Void)? = nil) {
+        self.fileName = fileName
+        self.onCancel = onCancel
         self.failureHint = failureHint
         self.status = status; self.progressPct = progressPct
     }

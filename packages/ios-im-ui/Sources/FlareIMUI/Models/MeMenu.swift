@@ -167,7 +167,7 @@ private func flareMeMenuBuiltinLabel(_ id: String, _ strings: FlareStrings, _ ap
 /// Projects the SDK menu in its original order (spec/me-page-vectors.json). Supply both copy tables
 /// in the same locale. Host details apply only to personal records. Service summaries stay private.
 public func flareMePage(_ menu: FlareMeMenu, layout: FlareServiceLayout? = nil, labels: [String: String] = [:],
-                        summaries: [String: String] = [:], strings: FlareStrings = FlareStrings(),
+                        summaries: [String: String] = [:], serviceSubtitles: [String: String] = [:], strings: FlareStrings = FlareStrings(),
                         appStrings: FlareAppStrings = .forEnglish(false)) -> FlareMePage {
     var seen = Set<String>()
     var services: [FlareSettingsItem] = []
@@ -180,6 +180,7 @@ public func flareMePage(_ menu: FlareMeMenu, layout: FlareServiceLayout? = nil, 
             let title = item.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             services.append(FlareSettingsItem(key: item.id, label: title.isEmpty ? strings.meMenuPluginFallback : title,
                                               icon: icon, tag: item.upgrade == nil ? nil : strings.pluginUpgradeBadge,
+                                              sub: item.upgrade == nil ? serviceSubtitles[item.id] : nil,
                                               tile: .forIcon(item.icon ?? icon)))
         case .builtin:
             guard let copy = flareMeMenuBuiltinLabel(item.id, strings, appStrings) else { continue }

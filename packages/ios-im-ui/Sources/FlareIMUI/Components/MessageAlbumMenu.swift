@@ -28,7 +28,23 @@ extension EnvironmentValues {
 
 extension FlareMessageMenuSource {
     /// Keep the P5 menu and its permission checks. Only the media actions are scoped to a tile.
-    func targeting(_ message: FlareMessageData, index: Int?, state: FlareMediaDownloadState?) -> Self {
+    func targeting(_ message: FlareMessageData, index: Int?, state: FlareMediaDownloadState?,
+                   strings: FlareStrings = FlareStrings()) -> Self {
+        if state?.isDownloading == true {
+            return Self(availability: availability, prefetch: prefetch,
+                        hiddenActions: hiddenActions.union(["save", "locate"]),
+                        extraActions: { row in
+                            var extras = extraActions(row)
+                            if state?.onCancel != nil && !hiddenActions.contains("save") {
+                                extras.append(.init(id: "cancelSave", label: strings.mediaCancelSave, icon: "close"))
+                            }
+                            return extras
+                        }, perform: { row, id in
+                            if id == "cancelSave", row.id == message.id {
+                                Task { @MainActor in state?.onCancel?() }
+                            } else { perform(row, id) }
+                        })
+        }
         guard let album = message.content as? FlareImageGroupContent else { return self }
         let valid = index.flatMap { album.images.indices.contains($0) ? $0 : nil }
         let allowed = valid != nil && albumAction != nil

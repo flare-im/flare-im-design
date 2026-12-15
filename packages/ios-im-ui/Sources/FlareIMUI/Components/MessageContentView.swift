@@ -217,6 +217,7 @@ public struct MessageContentView: View {
     private var gallery: FlareImageGallerySource?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
+    @Environment(\.flareCodeSelection) private var codeSelection
     @Environment(\.flareTimelineWidth) private var timelineWidth
     @Environment(\.flareCompactOverlays) private var compact
     @Environment(\.flareStrings) private var strings
@@ -437,11 +438,14 @@ public struct MessageContentView: View {
         case let c as FlareRichTextContent:
             RichTextMessageView(docJson: c.docJson, plainText: c.plainText, title: c.title, isSelf: ctx.isSelf,
                                 onLinkTap: onOpenLink)
+                .id(ctx.messageId)
+                .environment(\.flareCodeSelection, codeSelection && !ctx.previewMode && !ctx.selectionMode)
         case let c as FlareEmojiContent:
             EmojiMessageView(emoji: c.emoji, onTap: action)
         case let c as FlareStickerContent:
-            StickerMessageView(url: c.url, packageId: c.packageId, stickerId: c.stickerId,
-                width: c.width, height: c.height, onTap: action)
+            FlareStickerPackMessage(stickerId: c.stickerId ?? "", packageId: c.packageId,
+                                    url: c.url, width: c.width, height: c.height)
+                .flareMessageTap(action)
         case let c as FlareImageContent:
             let picture = flarePictureSource(c)
             let frame = imageFrame(c)
@@ -450,7 +454,7 @@ public struct MessageContentView: View {
                                  { session.open(c, messageId: messageId, index: 0, gallery: gallery, onDownload: download,
                                                 onReveal: reveal, downloadId: downloadId) }
                              },
-                             allowLocalFile: picture.local)
+                             allowLocalFile: picture.local, animated: c.animated)
         case let c as FlareImageGroupContent:
             ImageGroupMessageView(images: c.images, description: c.description, isSelf: ctx.isSelf,
                                   onOpen: albumOpener(c, session: session))
@@ -591,7 +595,7 @@ struct FlareVoiceMessageBody: View {
 /// The kit card shell: the card surface of the kit's own card bodies (`spec/message-surface-vectors.json`
 /// rules.cardShell) — card radius, the primary background and a hairline, at most ``FlareSizes/componentRichCardWidth``
 /// wide — with the quote slot inside it at its top. `padded` gives a body without inner padding the shell's md.
-struct FlareMessageCardShell<Content: View>: View {
+public struct FlareMessageCardShell<Content: View>: View {
     let padded: Bool
     var fillWidth = true
     var maxWidth = FlareSizes.componentRichCardWidth
@@ -600,7 +604,15 @@ struct FlareMessageCardShell<Content: View>: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareMessageCardQuote) private var quote
 
-    var body: some View {
+    public init(padded: Bool, fillWidth: Bool = true, maxWidth: CGFloat = FlareSizes.componentRichCardWidth,
+                @ViewBuilder content: () -> Content) {
+        self.padded = padded
+        self.fillWidth = fillWidth
+        self.maxWidth = maxWidth
+        self.content = content()
+    }
+
+    public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let shape = RoundedRectangle(cornerRadius: FlareSizes.radiusCard, style: .continuous)
         FlareMessageCardLayout(fillWidth: fillWidth, maxWidth: maxWidth) {

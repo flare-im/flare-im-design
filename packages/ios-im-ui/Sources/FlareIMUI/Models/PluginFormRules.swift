@@ -299,6 +299,45 @@ struct PluginFormState: Equatable, Sendable {
         return PluginFormRules.values(inputs, draft)
     }
 
+    /// Report the original row before the normal option serializer trims and drops empty items.
+    func wrongOption(_ input: PluginInput) -> (index: Int, issue: PluginFormIssue)? {
+        var seen = Set<String>()
+        for (index, raw) in rows(input.id).enumerated() {
+            let value = PluginFormRules.trimmed(raw)
+            if value.isEmpty { return (index, .required) }
+            if !seen.insert(value).inserted { return (index, .duplicateItem) }
+            if let limit = PluginFormRules.maxLength(input), PluginFormRules.length(value) > limit {
+                return (index, .tooLong)
+            }
+        }
+        return nil
+    }
+
+    var restorable: [String: PluginJSONValue] {
+        var result: [String: PluginJSONValue] = [:]
+        for input in PluginFormRules.visibleInputs(inputs, draft)
+            where [.text, .options, .toggle, .select, .number, .datetime].contains(input.kind) {
+            result[input.id] = draft[input.id]
+        }
+        return result
+    }
+
+    func unchanged(_ text: [String: String]) -> Bool {
+        text.contains { key, baseline in
+            PluginFormRules.trimmed(draft[key]?.stringValue ?? "") == PluginFormRules.trimmed(baseline)
+        }
+    }
+
+    func firstWrongField(distinctOptions: Bool) -> String? {
+        for input in PluginFormRules.visibleInputs(inputs, draft) {
+            if distinctOptions && input.kind == .options, let row = wrongOption(input) {
+                return "\(input.id).\(row.index)"
+            }
+            if PluginFormRules.check(input, draft[input.id]) != nil { return input.id }
+        }
+        return nil
+    }
+
     // Options rows.
 
     func rows(_ id: String) -> [String] { (draft[id]?.arrayValue ?? []).map { $0.stringValue ?? "" } }

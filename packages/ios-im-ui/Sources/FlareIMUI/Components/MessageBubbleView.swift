@@ -326,7 +326,8 @@ public struct MessageBubbleView: View {
     static func accessibilityLabel(_ message: FlareMessageData, isSelf: Bool, conversationKind: FlareConversationKind,
                                    strings: FlareStrings, locale: Locale, resendDisabledReason: String? = nil) -> String {
         let label = flareMessageAccessibilityLabel(
-            sender: message.senderName, preview: flareMessagePreviewText(message.content, strings: strings),
+            sender: message.senderName, preview: message.content is FlareRichTextContent
+                ? strings.previewRichText : flareMessagePreviewText(message.content, strings: strings),
             time: message.timeLabel, isSelf: isSelf, status: message.receiptStatus,
             conversationKind: conversationKind, readSummary: message.readSummary, strings: strings, locale: locale,
             resendDisabledReason: resendDisabledReason)
@@ -361,7 +362,7 @@ public struct MessageBubbleView: View {
                                                 onToggleSelect: onToggleSelect)))
             // Keep album tile actions, player controls and download retries individually reachable.
             .accessibilityElement(children: (card || hasReactionFooter || message.content is FlareAudioContent
-                || message.content is FlareImageGroupContent || mediaState?.hasIssue == true)
+                || message.content is FlareImageGroupContent || message.content is FlareRichTextContent || mediaState?.hasIssue == true)
                 && !multiSelectMode ? .contain : .combine)
             .accessibilityLabel(Self.accessibilityLabel(message, isSelf: isSelf, conversationKind: conversationKind,
                                                         strings: strings, locale: locale,

@@ -99,14 +99,14 @@ final class CallRecordComponentsTests: XCTestCase {
         }
     }
 
-    func testJoinReachesTheHostAndCallBackWaitsForConfirmation() throws {
+    func testJoinAndCallBackWaitForConfirmation() throws {
         var joins = 0, callBacks = 0
         let join = CallRecordCardView(media: .video, scope: .group, state: .ongoing, joinedCount: 4,
                                       viewerIsInitiator: false, canJoin: true, canCallBack: false,
                                       onJoin: { joins += 1 }, onCallBack: { callBacks += 1 })
         XCTAssertNoThrow(try join.inspect().find(text: zh.callRecordJoin))
         try join.inspect().find(ViewType.Button.self).tap()
-        XCTAssertEqual(joins, 1)
+        XCTAssertEqual(joins, 0, "A group call needs explicit confirmation")
         XCTAssertEqual(callBacks, 0)
 
         let callBack = CallRecordCardView(media: .audio, scope: .single, state: .ended, endReason: .completed,

@@ -10,6 +10,7 @@ enum ComposerReturn {
 
 #if canImport(UIKit)
 import UIKit
+import UniformTypeIdentifiers
 
 /// A pointer reaches the text view through a touch hit test before UIKit
 /// starts editing. Hardware Tab traversal enters without that touch.
@@ -18,6 +19,19 @@ final class ComposerTextView: UITextView {
     var focusChanged: ((ComposerFocus) -> Void)?
 
     var onSubmit: (() -> Void)?
+    var onPasteImage: ((NSItemProvider) -> Void)?
+
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == #selector(paste(_:)), onPasteImage != nil, UIPasteboard.general.hasImages { return true }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    override func paste(_ sender: Any?) {
+        guard let onPasteImage, let image = UIPasteboard.general.itemProviders.first(where: {
+            $0.hasItemConformingToTypeIdentifier(UTType.image.identifier)
+        }) else { return super.paste(sender) }
+        onPasteImage(image)
+    }
 
     /// Only a hardware key reaches this path. Software Return stays a line break.
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {

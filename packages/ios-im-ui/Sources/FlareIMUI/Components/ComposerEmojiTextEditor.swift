@@ -1,6 +1,25 @@
 import Foundation
 import SwiftUI
 
+/// The native editor compresses emoji tokens. Restore only when both the protocol and rendered text match.
+public struct FlareComposerSelection: Equatable, Sendable {
+    public let text: String
+    let rendered: String
+    let range: NSRange
+
+    public init(text: String, rendered: String, range: NSRange) {
+        self.text = text; self.rendered = rendered; self.range = range
+    }
+
+    func restored(text: String, rendered: String) -> NSRange? {
+        guard text.utf16.elementsEqual(self.text.utf16), rendered.utf16.elementsEqual(self.rendered.utf16),
+              range.location >= 0, range.location <= rendered.utf16.count,
+              range.length >= 0, range.length <= rendered.utf16.count - range.location,
+              Range(range, in: rendered) != nil else { return nil }
+        return range
+    }
+}
+
 struct ComposerEmojiTokenRun: Equatable {
     let range: NSRange
     let key: String
@@ -52,6 +71,8 @@ struct FlareComposerEmojiTextEditor: View {
     let insertion: ComposerInsertion
     let onSubmit: () -> Void
     let onFocus: (ComposerFocus) -> Void
+    var selection: Binding<FlareComposerSelection?>? = nil
+    var onPasteImage: ((NSItemProvider) -> Void)? = nil
     @ObservedObject private var catalog = FlareEmojiStickerCatalog.shared
     @FocusState private var focused: Bool
     @Environment(\.flareOverlayHostSize) private var hostSize
@@ -72,7 +93,8 @@ struct FlareComposerEmojiTextEditor: View {
         FlareComposerEmojiUIKitEditor(
             text: $text, disabled: disabled, lines: lines, fontSize: fontSize,
             bold: bold, italic: italic, strike: strike, underline: underline,
-            textColor: textColor, insertion: insertion, onSubmit: onSubmit, onFocus: onFocus
+            textColor: textColor, insertion: insertion, onSubmit: onSubmit, onFocus: onFocus,
+            selection: selection, onPasteImage: onPasteImage
         )
         .overlay(alignment: .topLeading) {
             if text.isEmpty {

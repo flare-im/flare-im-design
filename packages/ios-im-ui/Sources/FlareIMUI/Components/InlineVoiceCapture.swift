@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import Combine
 
 /// Minutes have no leading zero. Durations and remaining playback time use the same display.
 func flareVoiceDuration(_ seconds: Int) -> String {
@@ -50,12 +51,14 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
     @Published private(set) var playing = false
     @Published private(set) var elapsed: TimeInterval = 0
     @Published private(set) var failure: Failure?
-    private(set) var levels: [Double] = []
+    @Published private(set) var levels: [Double] = []
+    @Published private(set) var previewPosition: TimeInterval = 0
     var canSend: Bool { state == .paused && !busy && !sendBlocked && elapsed >= Self.minimum }
     var canResume: Bool { state == .paused && !busy && elapsed < Self.limit }
 
     private var recorder: InlineVoiceSegment?
-    private var player: AVAudioPlayer?
+    private let playback: FlareVoicePlayback
+    private var playerState: AnyCancellable?
     private var timer: Timer?
     private var segments: [URL] = []
     private var clip: URL?
@@ -75,10 +78,16 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
     private let record: (TimeInterval, AVAudioRecorderDelegate) throws -> InlineVoiceSegment
 
     init(requestAccess: @escaping () async -> Bool = { await AVCaptureDevice.requestAccess(for: .audio) },
-         record: ((TimeInterval, AVAudioRecorderDelegate) throws -> InlineVoiceSegment)? = nil) {
+         engine: FlareVoiceEngine? = nil, record: ((TimeInterval, AVAudioRecorderDelegate) throws -> InlineVoiceSegment)? = nil) {
         self.requestAccess = requestAccess
         self.record = record ?? Self.recordSegment
+        playback = FlareVoicePlayback(engine: engine)
         super.init()
+        playback.$elapsed.assign(to: &$previewPosition)
+        playerState = playback.$phase.sink { [weak self] phase in
+            self?.playing = phase == .playing
+            if phase == .failed { self?.failure = .audio(CocoaError(.fileReadUnknown).localizedDescription) }
+        }
     }
 
     private static func recordSegment(remaining: TimeInterval, delegate: AVAudioRecorderDelegate) throws -> InlineVoiceSegment {
@@ -111,7 +120,7 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
         do {
             let segment = try record(Self.limit - accumulated, self)
             if let clip { InlineVoiceFile.release([clip]); self.clip = nil }
-            player = nil
+            playback.stop()
             recorder = segment
             segments.append(segment.url)
             state = .recording
@@ -138,8 +147,6 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
             levels.append(recorder.amplitude)
             elapsed = min(Self.limit, accumulated + recorder.currentTime)
             if elapsed >= Self.limit { finishSegment(full: true) }
-        } else if playing, player?.isPlaying != true {
-            stopPreview()
         }
     }
 
@@ -184,6 +191,13 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
         elapsed = accumulated
         recorder.stop()
         state = .paused
+        let captured = segments
+        // Live meters use the platform's current peak. Once closed, read exact PCM16 peaks across every segment.
+        Task { [weak self] in
+            guard let peaks = try? await FlareVoicePeaks.read(captured), !peaks.isEmpty,
+                  self?.segments == captured, self?.state != .recording else { return }
+            self?.levels = peaks
+        }
         failure = elapsed < Self.minimum ? .short : nil
         FlareMediaAudioSession.deactivate()
         Self.current = nil
@@ -204,12 +218,7 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
     }
 
     private func stopPreview() {
-        guard playing else { return }
-        timer?.invalidate()
-        player?.pause()
-        playing = false
-        FlareMediaAudioSession.deactivate()
-        Self.current = nil
+        if playing, let clip { playback.toggle(id: clip.path, url: clip.path) }
     }
 
     func preview() async {
@@ -219,19 +228,18 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
         let request = generation
         defer { if request == generation { busy = false } }
         guard let clip = await preparedClip() else { return }
-        Self.pauseCurrent()
-        FlareVoicePlayback.stopCurrent()
-        do {
-            FlareMediaAudioSession.activate()
-            if player == nil { player = try AVAudioPlayer(contentsOf: clip) }
-            guard player?.play() == true else { throw CocoaError(.fileReadUnknown) }
-            Self.current = self
-            playing = true
-            startTimer()
-        } catch {
-            FlareMediaAudioSession.deactivate()
-            failure = .audio(error.localizedDescription)
-        }
+        if case .audio = failure { failure = nil }
+        playback.toggle(id: clip.path, url: clip.path)
+    }
+
+    /// Seeking never starts playback. The shared player cues an idle clip in its paused state.
+    func seek(to position: TimeInterval) async {
+        guard !busy, state == .paused, elapsed > 0, position.isFinite else { return }
+        busy = true
+        let request = generation
+        defer { if request == generation { busy = false } }
+        guard let clip = await preparedClip() else { return }
+        playback.seek(id: clip.path, url: clip.path, fraction: position / elapsed, duration: elapsed)
     }
 
     /// A suspension can arrive after the limit callback but before the
@@ -295,7 +303,7 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
     func cancel() {
         generation += 1
         pause()
-        player = nil
+        playback.stop()
         if let clip { segments.append(clip) }
         InlineVoiceFile.release(segments)
         segments = []

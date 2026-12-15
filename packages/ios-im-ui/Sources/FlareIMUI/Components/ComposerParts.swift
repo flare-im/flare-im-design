@@ -73,6 +73,8 @@ public struct FlareComposerAction: Identifiable {
     public let icon: String
     /// Built-in feature or plugin entry; nil for a host's own tile.
     public let kind: FlareComposerActionKind?
+    public static let attachments = "attachments"
+    public static let interactions = "interactions"
     public let group: String?
     public let order: Int?
     public let visible: Bool
@@ -215,6 +217,7 @@ public struct FlareComposerActionPanel: View {
     @Environment(\.flareStrings) private var strings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page = 0
+    @State private var group = "all"
     @State private var highlighted: String?
     @FocusState private var focused: String?
     @GestureState private var drag: CGFloat = 0
@@ -278,6 +281,16 @@ public struct FlareComposerActionPanel: View {
         gridHeight(rows: desktopRows) + 2 * FlareSizes.spacing2sm + FlareSizes.spacingXl + FlareSizes.spacingSm
     }
 
+    static func showsFilters(_ actions: [FlareComposerAction]) -> Bool {
+        actions.contains { $0.group == FlareComposerAction.attachments } &&
+            actions.contains { $0.group == FlareComposerAction.interactions }
+    }
+
+    static func filtered(_ actions: [FlareComposerAction], group: String) -> [FlareComposerAction] {
+        guard group != "all", showsFilters(actions) else { return actions }
+        return actions.filter { $0.group == group }
+    }
+
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let resolved = resolveComposerActions(
@@ -285,7 +298,8 @@ public struct FlareComposerActionPanel: View {
             capabilities: capabilities,
             actions: self.actions
         )
-        let actions = resolved + (loading ? (0..<Self.loadingSlots(after: resolved.count, columns: columns)).map {
+        let filters = Self.showsFilters(resolved)
+        let actions = Self.filtered(resolved, group: group) + (loading && (!filters || group == "all") ? (0..<Self.loadingSlots(after: resolved.count, columns: columns)).map {
             FlareComposerAction(id: Self.loadingIDPrefix + String($0), icon: "", enabled: false)
         } : [])
         let keyboard = ComposerPanelKeyboard(actions: actions, columns: columns, rowsPerPage: paged ? rowCount : nil)
@@ -295,6 +309,13 @@ public struct FlareComposerActionPanel: View {
                 .foregroundColor(colors.textSecondary)
                 .frame(height: FlareSizes.spacingXl)
                 .padding(.horizontal, FlareSizes.spacing2xs)
+            if filters {
+                FilterTabsView(options: [
+                    .init(value: "all", label: strings.composerFilterAll),
+                    .init(value: FlareComposerAction.attachments, label: strings.composerFilterAttachments),
+                    .init(value: FlareComposerAction.interactions, label: strings.composerFilterInteractions),
+                ], selection: $group)
+            }
             if paged {
                 mobileGrid(actions, colors)
             } else {
@@ -316,6 +337,12 @@ public struct FlareComposerActionPanel: View {
         .background(colors.bgPrimary)
         // Rebind hardware shortcuts when availability changes while the panel remains open.
         .background { if onAction != nil { shortcuts(keyboard, actions).id(keyboard) } }
+        .onChange(of: filters) { enabled in
+            if !enabled { group = "all"; page = 0; highlighted = nil }
+        }
+        .onChange(of: actions.map(\.id)) { _ in
+            if filters { page = 0; highlighted = nil; restoreFocus(keyboard) }
+        }
         .onAppear { restoreFocus(keyboard) }
         .onChange(of: keyboard) { restoreFocus($0) }
         .onChange(of: page) { _ in restoreFocus(keyboard) }

@@ -161,6 +161,7 @@ public struct ContactListView: View {
     @Environment(\.flareAppStrings) private var app
     private let matchingGroups: [GroupSummary]
     private let onSelectGroup: ((GroupSummary) -> Void)?
+    private let groupTrailing: ((GroupSummary) -> AnyView)?
     private let activeGroupId: String?
     private let scrollToTop: Int
     private let items: [Contact]
@@ -203,7 +204,9 @@ public struct ContactListView: View {
                 selection: [Contact] = [], selectionLabel: String? = nil,
                 removeSelectionLabel: ((String) -> String)? = nil, activeId: String? = nil,
                 scrollToTop: Int = 0, matchingGroups: [GroupSummary] = [], activeGroupId: String? = nil,
-                onSelectGroup: ((GroupSummary) -> Void)? = nil) {
+                onSelectGroup: ((GroupSummary) -> Void)? = nil,
+                groupTrailing: ((GroupSummary) -> AnyView)? = nil) {
+        self.groupTrailing = groupTrailing
         self.matchingGroups = matchingGroups
         self.onSelectGroup = onSelectGroup
         self.activeGroupId = activeGroupId
@@ -353,6 +356,7 @@ public struct ContactListView: View {
                             ForEach(matchingGroups) { group in
                                 ContactItemView(item: .init(id: group.id, name: group.name, avatarURL: group.avatarURL),
                                                 current: group.id == activeGroupId, group: true,
+                                                trailing: groupTrailing?(group),
                                                 onSelect: onSelectGroup.map { select in { select(group) } })
                                     .background(group.id == activeGroupId ? colors.bgSelected : Color.clear)
                             }
@@ -437,9 +441,14 @@ public struct NewFriendRequestsView: View {
         }
     }
 
+    static func outgoingStatus(_ status: FlareFriendRequestStatus, strings: FlareStrings) -> String {
+        status == .pending ? strings.newFriendRequestsPending : strings.newFriendRequestsProcessed
+    }
+
     private func statusText(_ request: FriendRequest) -> String? {
+        if request.direction == .outgoing { return Self.outgoingStatus(request.status, strings: strings) }
         switch request.status {
-        case .pending: return request.direction == .outgoing ? strings.newFriendRequestsPending : nil
+        case .pending: return nil
         case .accepted: return copy.contactsAccepted
         case .rejected: return copy.contactsRejected
         case .cancelled: return copy.contactsCancelled
@@ -521,6 +530,9 @@ public enum FlareFriendRequestAnswer: Sendable, Equatable { case accept, reject 
 
 /// My groups. Spec: Contacts/GroupList (`GroupListView`).
 public struct GroupListView: View {
+    private let header: AnyView?
+    private let sectionTitle: String?
+    private let trailing: ((GroupSummary) -> AnyView)?
     private let items: [GroupSummary]
     private let onSelect: ((GroupSummary) -> Void)?
     private let emptyText: String?
@@ -536,21 +548,31 @@ public struct GroupListView: View {
     ///   - activeId: The group the detail pane beside the list shows (Vue `activeId`): that row on the selected ground,
     ///     its name in the primary colour and semibold, read as selected.
     public init(items: [GroupSummary], emptyText: String? = nil, empty: AnyView? = nil,
-                onSelect: ((GroupSummary) -> Void)? = nil, activeId: String? = nil) {
+                onSelect: ((GroupSummary) -> Void)? = nil, activeId: String? = nil,
+                header: AnyView? = nil, sectionTitle: String? = nil,
+                trailing: ((GroupSummary) -> AnyView)? = nil) {
+        self.header = header; self.sectionTitle = sectionTitle; self.trailing = trailing
         self.items = items; self.emptyText = emptyText; self.empty = empty; self.onSelect = onSelect
         self.activeId = activeId
     }
 
     public var body: some View {
-        if items.isEmpty {
-            if let empty { empty } else { EmptyStateView(title: emptyText ?? strings.noGroups, icon: "group") }
+        if items.isEmpty && header == nil && sectionTitle == nil {
+            emptyState
         } else {
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    GroupDirectoryRows(items: items, activeId: activeId, onSelect: onSelect)
+                    header
+                    if let sectionTitle { FlareSectionTitle(title: sectionTitle) }
+                    if items.isEmpty { emptyState }
+                    GroupDirectoryRows(items: items, activeId: activeId, onSelect: onSelect, trailing: trailing)
                 }
             }
         }
+    }
+
+    @ViewBuilder private var emptyState: some View {
+        if let empty { empty } else { EmptyStateView(title: emptyText ?? strings.noGroups, icon: "group") }
     }
 }
 
@@ -559,6 +581,7 @@ private struct GroupDirectoryRows: View {
     let items: [GroupSummary]
     let activeId: String?
     let onSelect: ((GroupSummary) -> Void)?
+    let trailing: ((GroupSummary) -> AnyView)?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
     @Environment(\.flareStrings) private var strings
@@ -567,28 +590,31 @@ private struct GroupDirectoryRows: View {
         let colors = FlareColors.of(scheme, brand: brand)
         ForEach(items) { group in
             let current = group.id == activeId
-            Button { onSelect?(group) } label: {
-                HStack(spacing: FlareSizes.spacingMd) {
-                    AvatarView(userId: group.id, displayName: group.name, avatarURL: group.avatarURL,
-                               size: FlareSizes.avatarSize)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(group.name)
-                            .font(.system(size: FlareSizes.fontSizeLg, weight: current ? .semibold : .medium))
-                            .foregroundColor(current ? colors.primaryText : colors.textPrimary)
-                            .lineLimit(1)
-                        Text(strings.memberCount(group.memberCount))
-                            .font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary)
+            HStack(spacing: 0) {
+                Button { onSelect?(group) } label: {
+                    HStack(spacing: FlareSizes.spacingMd) {
+                        AvatarView(userId: group.id, displayName: group.name, avatarURL: group.avatarURL,
+                                   size: FlareSizes.avatarSize)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(group.name)
+                                .font(.system(size: FlareSizes.fontSizeLg, weight: current ? .semibold : .medium))
+                                .foregroundColor(current ? colors.primaryText : colors.textPrimary)
+                                .lineLimit(1)
+                            Text(strings.memberCount(group.memberCount))
+                                .font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary)
+                        }
+                        Spacer(minLength: .zero)
                     }
-                    Spacer(minLength: .zero)
+                    .padding(.horizontal, FlareSizes.spacing2md)
+                    .padding(.vertical, FlareSizes.spacingSm)
+                    .background(current ? colors.bgSelected : Color.clear)
+                    .overlay(alignment: .leading) { if current { colors.primary.frame(width: 3) } }
+                    .contentShape(Rectangle())
                 }
-                .padding(.horizontal, FlareSizes.spacing2md)
-                .padding(.vertical, FlareSizes.spacingSm)
-                .background(current ? colors.bgSelected : Color.clear)
-                .overlay(alignment: .leading) { if current { colors.primary.frame(width: 3) } }
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(current ? .isSelected : [])
+                trailing?(group).padding(.trailing, FlareSizes.controlPadXMd)
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(current ? .isSelected : [])
         }
     }
 }

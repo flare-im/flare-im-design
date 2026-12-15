@@ -24,6 +24,24 @@ final class FeedbackDismissalTests: XCTestCase {
     }
 
     @MainActor
+    func testCancellingTheOwnerOnlyClosesItsOwnConfirmation() async {
+        let feedback = FlareFeedback(announce: { _ in })
+        let text = FlareStrings.english.retry
+        let confirmation = Task { await feedback.confirm(.init(title: text, description: text)) }
+        let prompt = Task { await feedback.prompt(.init(title: text)) }
+        for _ in 0..<1_000 where feedback.confirmRequest == nil || feedback.promptRequest == nil { await Task.yield() }
+        XCTAssertNotNil(feedback.confirmRequest)
+        confirmation.cancel()
+        for _ in 0..<1_000 where feedback.confirmRequest != nil { await Task.yield() }
+        XCTAssertNil(feedback.confirmRequest)
+        XCTAssertNotNil(feedback.promptRequest)
+        feedback.dismissAll()
+        let result = await confirmation.value
+        XCTAssertFalse(result)
+        _ = await prompt.value
+    }
+
+    @MainActor
     func testAnOldConfirmationCanNeitherResurfaceNorCloseANewRequest() async throws {
         let feedback = FlareFeedback(announce: { _ in })
         for fail in [true, false] {

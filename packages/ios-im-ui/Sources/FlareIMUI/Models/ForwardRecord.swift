@@ -90,6 +90,7 @@ public func flareForwardSummary(_ item: FlareForwardItem, strings: FlareStrings,
     let oneLine: (String) -> String = {
         $0.components(separatedBy: .newlines).joined(separator: " ").trimmingCharacters(in: .whitespaces)
     }
+    if let placeholder = item.content as? FlarePlaceholderContent { return placeholder.label }
     let plain = oneLine(flareMessagePreviewText(FlareTextContent(item.plainText), strings: strings,
                                                 locale: locale.identifier))
     if !plain.isEmpty { return plain }

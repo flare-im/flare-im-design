@@ -485,7 +485,7 @@ public struct WorkspaceFrameView: View {
 ///
 /// Every destination opened so far stays in the hierarchy (invisible, not hit-testable and hidden from
 /// VoiceOver while another is active), like `TabView`, so coming back finds the list scrolled where it was and a
-/// pushed chat still open; a change of mode does not rebuild them either. The phone navigation steps aside while
+/// pushed chat still open; a change of mode does not rebuild them either. Single-pane navigation steps aside while
 /// the active destination shows a page beyond its root (``SwiftUI/View/flareDestinationDepth(_:)``).
 public struct IMAppKitView: View {
     private let configuration: FlareIMAppConfiguration
@@ -498,7 +498,7 @@ public struct IMAppKitView: View {
     @State private var visited: [String] = []
     @State private var heightWithoutKeyboard: CGFloat = 0
     @Environment(\.flareShellNavigationProbe) private var navigationProbe
-    /// Text scaling raises the minimum chat width. It never removes a rail that fits.
+    /// Text scaling raises the minimum chat width.
     @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
     /// - Parameter navigationHeader: The side navigation's ``AdaptiveNavigationView`` header (wide modes only).
@@ -527,10 +527,14 @@ public struct IMAppKitView: View {
         let visit = resolveNavigationVisit(items: ids, active: activeID, visited: visited)
         let selection = Selection(requested: activeID, visit: visit)
         GeometryReader { geometry in
-            let mode = resolveApplicationResponsiveMode(width: geometry.size.width)
+            // Reserve the rail while measuring so hiding it cannot immediately reopen the split.
+            let belowRoot = depths.depth(of: visit.active) > 0
+            let page = belowRoot && resolvePaneMode(width: geometry.size.width, textScale: textScale,
+                                                    navigationWidth: FlareSizes.navigationRailWidth) == .singlePane
+            let mode = page ? .mobile : resolveApplicationResponsiveMode(width: geometry.size.width, textScale: textScale)
             let mobile = mode == .mobile
             let keyboardCoversBottom = geometry.size.height + 1 < heightWithoutKeyboard
-            let navigationHidden = mobile && (depths.depth(of: visit.active) > 0 || keyboardCoversBottom)
+            let navigationHidden = mobile && (belowRoot || keyboardCoversBottom)
             // One structure for every mode, so the destinations keep their identity when the window crosses a
             // breakpoint: the navigation column is an optional sibling before them, the bottom bar one after.
             HStack(spacing: 0) {

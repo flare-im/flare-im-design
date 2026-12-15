@@ -18,6 +18,7 @@ public struct RichTextMessageView: View {
     private let selectable: Bool
     private let onLinkTap: ((String) -> Void)?
     @State private var revealed = false
+    @Environment(\.flareCodeSelection) private var codeSelection
     @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -43,7 +44,7 @@ public struct RichTextMessageView: View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let role = compact ? FlareTextRoles.messageMobile : FlareTextRoles.message
         let paint = Paint(colors: colors, isSelf: isSelf, size: role.fontSize * textScale,
-                          strings: strings, revealed: revealed, bodyForeground: bodyForeground)
+                          strings: strings, revealed: revealed, bodyForeground: bodyForeground, codeSelection: codeSelection)
         VStack(alignment: .leading, spacing: FlareSizes.spacing2xs) {
             let heading = title.trimmingCharacters(in: .whitespacesAndNewlines)
             if !heading.isEmpty {
@@ -52,6 +53,10 @@ public struct RichTextMessageView: View {
             if let blocks, !blocks.isEmpty {
                 ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                     Self.block(block, paint: paint)
+                }
+                if revealed {
+                    Button(strings.messageSpoilerHide) { revealed = false }
+                        .frame(minHeight: FlareSizes.touchTarget)
                 }
             } else {
                 let flat = plainText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -100,6 +105,7 @@ public struct RichTextMessageView: View {
         /// The foreground of the surface the body is drawn on, when the row or its container sets one (a failed
         /// message's failure surface, a forward record's neutral palette); else the side's.
         var bodyForeground: Color? = nil
+        var codeSelection = false
         var foreground: Color {
             bodyForeground ?? (isSelf ? colors.messageOutgoingForeground : colors.messageIncomingForeground)
         }
@@ -125,6 +131,11 @@ public struct RichTextMessageView: View {
                 .overlay(alignment: .leading) { Rectangle().fill(paint.foreground.opacity(0.42)).frame(width: 3) }
             )
         case .code(let text, _):
+            if paint.codeSelection && !text.isEmpty {
+                return AnyView(MessageTextSelection(text: text, size: paint.size * 0.92, color: paint.foreground, code: true)
+                    .padding(FlareSizes.spacingSm)
+                    .background(RoundedRectangle(cornerRadius: FlareSizes.radiusSm).fill(paint.foreground.opacity(0.08))))
+            }
             return AnyView(
                 ScrollView(.horizontal, showsIndicators: false) {
                     Text(verbatim: text)

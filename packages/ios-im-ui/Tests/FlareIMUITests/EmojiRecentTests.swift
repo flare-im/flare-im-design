@@ -113,12 +113,20 @@ final class EmojiRecentTests: XCTestCase {
             let page = FlareEmojiStickerPicker.StickerPage(pack: pack, catalog: .shared) { sent = [$0, $1] }
             let tree = try page.inspect()
             XCTAssertEqual(try tree.find(ViewType.VStack.self).text(0).string(), FlareStrings().stickerTapToSend)
-            let button = try tree.find(ViewType.ScrollView.self).find(ViewType.Button.self)
+            let tile = try tree.find(ViewType.ScrollView.self).find(FlareEmojiStickerPicker.StickerTile.self).actualView()
+            let pending = try tile.inspect().find(ViewType.Button.self)
+            XCTAssertTrue(pending.isDisabled())
+            XCTAssertThrowsError(try pending.tap())
+            XCTAssertTrue(sent.isEmpty)
+            let frame = tile.source.data.map { flareDecodeAnimatedData($0, firstFrameOnly: true) }
+                ?? flareDecodeAnimatedFile(url: tile.source.url, firstFrameOnly: true)
+            let button = try tile.button(frameReady: frame?.frames.first != nil).inspect().find(ViewType.Button.self)
             XCTAssertEqual(try button.accessibilityHint().string(), FlareStrings().stickerTapToSend)
             try button.tap()
             XCTAssertEqual(sent, [pack.id, first])
             let blocked = FlareEmojiStickerPicker.StickerPage(pack: pack, catalog: .shared, onSend: nil)
-            let unavailable = try blocked.inspect().find(ViewType.Button.self)
+            let blockedTile = try blocked.inspect().find(FlareEmojiStickerPicker.StickerTile.self).actualView()
+            let unavailable = try blockedTile.button(frameReady: true).inspect().find(ViewType.Button.self)
             XCTAssertTrue(unavailable.isDisabled())
             XCTAssertThrowsError(try unavailable.tap())
         }

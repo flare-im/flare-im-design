@@ -5,7 +5,6 @@ import SwiftUI
 public struct FlareGlobalSearchPage {
     let layout: FlareGlobalSearchLayout
     let position: FlareSearchPosition
-    let directory: FlareSearchSnapshot?
     let onLookup: (String) -> Void
     let conversations: [ConversationRowData]
     let onRecent: (String) -> Void
@@ -15,7 +14,6 @@ public struct FlareGlobalSearchPage {
     let onEdit: () -> Void
 
     public init(layout: FlareGlobalSearchLayout, position: FlareSearchPosition = FlareSearchPosition(),
-                directory: FlareSearchSnapshot? = nil,
                 onLookup: @escaping (String) -> Void,
                 conversations: [ConversationRowData],
                 onRecent: @escaping (String) -> Void,
@@ -23,7 +21,6 @@ public struct FlareGlobalSearchPage {
                 onEdit: @escaping () -> Void) {
         self.layout = layout
         self.position = position
-        self.directory = directory
         self.onLookup = onLookup
         let ids = layout.sections.first { $0.kind == .recentConversations }?.ids ?? []
         self.conversations = ids.compactMap { id in conversations.first { $0.id == id } }

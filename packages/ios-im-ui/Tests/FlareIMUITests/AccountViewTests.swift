@@ -313,9 +313,10 @@ final class AccountViewTests: XCTestCase {
         let unknown = PluginViewModel(available: true, title: "", blocks: [.rows(PluginRowsBlock(columns: [], rows: [PluginRow(key: "unknown", cells: [])]))])
         XCTAssertNil(FlareAccountEntry.entries(unknown).first?.timeMs)
     }
-    @MainActor func testAccountPresentationShowsOriginalBalance() throws {
+    @MainActor func testAccountPresentationHidesBalanceByDefault() throws {
         let account = FlareAccountView(view: try view())
-        XCTAssertNoThrow(try account.inspect().find(text: "¥1,288.66"))
+        XCTAssertThrowsError(try account.inspect().find(text: "¥1,288.66"))
+        XCTAssertNoThrow(try account.inspect().find(text: "••••"))
         XCTAssertNoThrow(try account.inspect().find(text: "交易记录"))
     }
     func testSlotsOnlyOrderVisibleActionsAndKeepGuards() {
@@ -442,7 +443,9 @@ final class AccountViewTests: XCTestCase {
         XCTAssertEqual(model.fields.first?.value, "900.00")
         XCTAssertEqual(entries.map { $0.row.actions.first?.input["walletId"]?.stringValue }, ["wallet-cny-fixture", "wallet-usd-fixture"])
         let tree = try FlareAccountView(view: model, onAction: { _, _ in }).inspect()
-        XCTAssertNoThrow(try tree.find(text: "1000.00")); XCTAssertNoThrow(try tree.find(text: "88.50"))
+        XCTAssertThrowsError(try tree.find(text: "1000.00"))
+        XCTAssertThrowsError(try tree.find(text: "88.50"))
+        XCTAssertGreaterThanOrEqual(tree.findAll(ViewType.Text.self, where: { try $0.string() == "••••" }).count, 2)
         // §12.23: a pointer draws no section title row (the page header names the page); the section keeps it for the
         // reader. The phone keeps its one title row.
         let titles = tree.findAll(ViewType.Text.self).compactMap { try? $0.string() }
@@ -474,31 +477,34 @@ final class AccountViewTests: XCTestCase {
     @MainActor func testPointerWalletCardsKeepTheBalanceAndOneFootLine() throws {
         let tree = try FlareAccountView(view: walletHome(), onAction: { _, _ in }).inspect()
         for label in ["余额", "资金类型与币种", "CNY · cash", "USD · cash", "我的钱包"] { XCTAssertThrowsError(try tree.find(text: label), label) }
-        XCTAssertNoThrow(try tree.find(text: "1000.00")); XCTAssertNoThrow(try tree.find(text: "88.50"))
+        XCTAssertThrowsError(try tree.find(text: "1000.00"))
+        XCTAssertThrowsError(try tree.find(text: "88.50"))
+        XCTAssertGreaterThanOrEqual(tree.findAll(ViewType.Text.self, where: { try $0.string() == "••••" }).count, 2)
         for (id, status) in [("0/cny", "正常"), ("0/usd", "冻结")] {
             let foot = try tree.find(viewWithAccessibilityIdentifier: "account-entry-foot:\(id)")
             XCTAssertNoThrow(try foot.find(text: status)); XCTAssertNoThrow(try foot.find(text: "查看明细"))
         }
     }
     @MainActor func testPointerQuickKeysShareTheirRowWithTheEye() throws {
-        let hide = FlareStrings().accountHideBalance
+        let reveal = FlareStrings().accountShowBalance
         let tree = try FlareAccountView(view: walletHome(), onAction: { _, _ in }).inspect()
         let row = try tree.find(viewWithAccessibilityIdentifier: "flare-account-quick-row")
         XCTAssertNoThrow(try row.find(button: "充值")); XCTAssertNoThrow(try row.find(button: "提现"))
-        XCTAssertNoThrow(try row.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == hide }))
-        XCTAssertEqual(tree.findAll(ViewType.Button.self, where: { (try? $0.accessibilityLabel().string()) == hide }).count, 1)
+        XCTAssertNoThrow(try row.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == reveal }))
+        XCTAssertEqual(tree.findAll(ViewType.Button.self, where: { (try? $0.accessibilityLabel().string()) == reveal }).count, 1)
         // Only the eye: still in that row, at its end.
         let keyless = PluginViewModel(available: true, title: "钱包", blocks: walletHome().blocks, presentation: .init(renderer: "account", props: ["layout": "wallet"], actions: [:]))
         let alone = try FlareAccountView(view: keyless, onAction: { _, _ in }).inspect().find(viewWithAccessibilityIdentifier: "flare-account-quick-row")
-        XCTAssertNoThrow(try alone.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == hide }))
+        XCTAssertNoThrow(try alone.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == reveal }))
     }
-    @MainActor func testPhoneWalletHomeIsUnchanged() throws {
+    @MainActor func testPhoneWalletHomeMasksWalletFields() throws {
         let tree = try FlareAccountView(view: walletHome(), onAction: { _, _ in }).accountPhoneForm(true).inspect()
         // 5.1 phone: the title row with the eye, the default wallet's card with its label, details and keys, the others as rows.
-        for label in ["我的钱包", "余额", "资金类型与币种", "CNY · cash", FlareStrings().accountOtherWallets, "旅行钱包"] { XCTAssertNoThrow(try tree.find(text: label), label) }
+        for label in ["我的钱包", "余额", "资金类型与币种", "••••", FlareStrings().accountOtherWallets, "旅行钱包"] { XCTAssertNoThrow(try tree.find(text: label), label) }
         XCTAssertNoThrow(try tree.find(button: "充值"))
-        XCTAssertNoThrow(try tree.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == FlareStrings().accountHideBalance }))
+        XCTAssertNoThrow(try tree.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == FlareStrings().accountShowBalance }))
         XCTAssertThrowsError(try tree.find(viewWithAccessibilityIdentifier: "flare-account-quick-row"))
+        XCTAssertThrowsError(try tree.find(text: "CNY · cash"))
         XCTAssertThrowsError(try tree.find(viewWithAccessibilityIdentifier: "account-entry-foot:0/cny"))
     }
     #if os(macOS)

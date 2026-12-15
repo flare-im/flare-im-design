@@ -1,5 +1,27 @@
 import SwiftUI
 
+/// The timeline supplies only its own peer and verified timestamp.
+public struct FlareCallRecordDetails {
+    public let peer: String
+    public let time: String?
+
+    public init(peer: String, time: String?) {
+        self.peer = peer
+        self.time = time
+    }
+}
+
+private enum CallDetailsKey: EnvironmentKey {
+    static let defaultValue: FlareCallRecordDetails? = nil
+}
+
+public extension EnvironmentValues {
+    var flareCallRecordDetails: FlareCallRecordDetails? {
+        get { self[CallDetailsKey.self] }
+        set { self[CallDetailsKey.self] = newValue }
+    }
+}
+
 // MARK: - CallRecordCard
 
 /// The call record in the chat timeline — the media icon, one viewer-relative status line, the media name and at
@@ -27,8 +49,11 @@ public struct CallRecordCardView: View {
     private let busy: Bool
     private let onJoin: (() -> Void)?
     private let onCallBack: (() -> Void)?
-    @State private var confirmingCallBack = false
-    @State private var callBackConfirmed = false
+    @Environment(\.flareCallRecordDetails) private var details
+    @State private var confirming = false
+    @State private var requested: FlareCallRecordAction?
+    @State private var confirmed = false
+    @State private var showingDetails = false
     @ScaledMetric(relativeTo: .body) private var statusFontSize = FlareSizes.fontSizeLg
     @ScaledMetric(relativeTo: .caption) private var mediaFontSize = FlareSizes.fontSizeSm
     @Environment(\.flareStrings) private var strings
@@ -61,7 +86,31 @@ public struct CallRecordCardView: View {
         FlareCallRecordRules.text(status, strings: strings, joinedCount: joinedCount, durationSeconds: durationSeconds)
     }
 
-    var mediaText: String { media == .video ? strings.callRecordVideo : strings.callRecordVoice }
+    var mediaName: String { media == .video ? strings.callRecordVideo : strings.callRecordVoice }
+
+    var mediaText: String {
+        guard status == .duration else { return mediaName }
+        return "\(mediaName) · \(viewerIsInitiator ? strings.callRecordDirectionOutgoing : strings.callRecordDirectionIncoming)"
+    }
+
+    private var mayConfirm: Bool {
+        guard !busy, let requested, requested == action else { return false }
+        return requested == .join ? onJoin != nil : onCallBack != nil
+    }
+
+    private func ask(_ choice: FlareCallRecordAction) {
+        guard !confirming, !busy, action == choice else { return }
+        requested = choice
+        showingDetails = choice == .callBack && details != nil
+        confirmed = false
+        confirming = true
+    }
+
+    private func finish() {
+        defer { confirmed = false; requested = nil }
+        guard confirmed, mayConfirm else { return }
+        if requested == .join { onJoin?() } else { onCallBack?() }
+    }
 
     private var canActivateCallBack: Bool {
         action == .callBack && !busy && onCallBack != nil
@@ -71,9 +120,7 @@ public struct CallRecordCardView: View {
         FlareMessageCardShell(padded: false, fillWidth: false) {
             if action == .callBack {
                 Button {
-                    guard canActivateCallBack, !confirmingCallBack else { return }
-                    callBackConfirmed = false
-                    confirmingCallBack = true
+                    if canActivateCallBack { ask(.callBack) }
                 } label: {
                     recordContents
                 }
@@ -82,25 +129,31 @@ public struct CallRecordCardView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(mediaText)
                 .accessibilityValue(statusText)
-                .accessibilityHint(strings.callRecordCallBack)
+                .accessibilityHint(details == nil ? strings.callRecordCallBack : strings.callRecordDetails)
             } else {
                 recordContents
             }
         }
         .accessibilityElement(children: .contain)
-        .flareModal(isPresented: $confirmingCallBack,
-                    title: "\(strings.callRecordCallBack) · \(mediaText)",
-                    footer: AnyView(CallRecordConfirmationActions(isPresented: $confirmingCallBack,
-                                                                  enabled: canActivateCallBack) {
-                        callBackConfirmed = true
-                    }), onDismiss: {
-                        guard callBackConfirmed else { return }
-                        callBackConfirmed = false
-                        guard canActivateCallBack else { return }
-                        onCallBack?()
-                    }) {
-            Text(strings.callRecordConfirmCallBack)
+        .flareModal(isPresented: $confirming,
+                    title: "\(showingDetails || requested == .join ? strings.callRecordDetails : strings.callRecordCallBack) · \(mediaName)",
+                    footer: AnyView(CallRecordConfirmationActions(isPresented: $confirming, enabled: mayConfirm,
+                        label: showingDetails ? strings.callRecordCallBack : requested == .join ? strings.callRecordJoinCall : nil,
+                        advances: showingDetails) {
+                            if showingDetails { showingDetails = false } else { confirmed = true }
+                        }), onDismiss: finish) {
+            if showingDetails, let details {
+                VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
+                    Text(details.peer)
+                    if let time = details.time { Text(time) }
+                    Text(statusText)
+                }
+            } else {
+                Text(requested == .join ? statusText : strings.callRecordConfirmCallBack)
+            }
         }
+        .onChange(of: mayConfirm) { enabled in if !enabled { confirming = false } }
+        .onDisappear { requested = nil; confirming = false }
     }
 
     private var recordContents: some View {
@@ -131,10 +184,10 @@ public struct CallRecordCardView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(mediaText)
             .accessibilityValue(statusText)
-            if action == .join {
+            if action == .join, onJoin != nil {
                 ButtonView(label: strings.callRecordJoin,
                            variant: .secondary, size: .sm, loading: busy,
-                           action: onJoin)
+                           action: { ask(.join) })
                     .fixedSize()
             }
         }
@@ -149,15 +202,17 @@ public struct CallRecordCardView: View {
 struct CallRecordConfirmationActions: View {
     @Binding var isPresented: Bool
     let enabled: Bool
+    var label: String? = nil
+    var advances = false
     let onConfirm: () -> Void
     @Environment(\.flareStrings) private var strings
 
     var body: some View {
         HStack(spacing: FlareSizes.spacingSm) {
             ButtonView(label: strings.cancel, variant: .secondary) { isPresented = false }
-            ButtonView(label: strings.confirm, disabled: !enabled) {
+            ButtonView(label: label ?? strings.confirm, disabled: !enabled) {
                 guard isPresented, enabled else { return }
-                isPresented = false
+                if !advances { isPresented = false }
                 onConfirm()
             }
         }

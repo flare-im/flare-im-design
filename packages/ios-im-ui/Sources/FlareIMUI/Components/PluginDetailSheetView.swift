@@ -53,6 +53,7 @@ public struct PluginDetailSheetView: View {
     private let members: [PluginMember]
     private let settleToken: Int
     private let loadingMore: Bool
+    private let editText: [String: [String: String]]
     private let onLoadMore: ((String) -> Void)?
     private let onRetry: (() -> Void)?
     private let onAction: ((String, PluginActionPayload) -> Void)?
@@ -69,7 +70,8 @@ public struct PluginDetailSheetView: View {
                 actionError: String? = nil, formErrors: [PluginFormError] = [], members: [PluginMember] = [],
                 settleToken: Int = 0, loadingMore: Bool = false,
                 onRetry: (() -> Void)? = nil, onAction: ((String, PluginActionPayload) -> Void)? = nil,
-                onLoadMore: ((String) -> Void)? = nil) {
+                editText: [String: [String: String]] = [:], onLoadMore: ((String) -> Void)? = nil) {
+        self.editText = editText
         self.title = title; self.view = view; self.loading = loading; self.error = error
         self.resolveUser = resolveUser; self.viewerId = viewerId; self.busyActionId = busyActionId
         self.offline = offline
@@ -140,7 +142,7 @@ public struct PluginDetailSheetView: View {
                         PluginView(view: view, viewerId: viewerId, busyActionId: busyActionId, error: actionError,
                                    embedded: true,
                                    resolveUser: resolveUser, members: members, formErrors: formErrors,
-                                   settleToken: settleToken, onAction: onAction, offline: offline)
+                                   settleToken: settleToken, onAction: onAction, offline: offline, editText: editText)
                         loadMoreKey(paging.key(cursor: view.nextCursor, loadingMore: loadingMore))
                     }
                 }

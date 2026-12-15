@@ -590,7 +590,10 @@ struct PluginTimeBlockView: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
 
-    init(block: PluginTimeBlock, clock: PluginViewClock) {
+    var onEnd: (() -> Void)?
+
+    init(block: PluginTimeBlock, clock: PluginViewClock, onEnd: (() -> Void)? = nil) {
+        self.onEnd = onEnd
         self.block = block; self.clock = clock
         self._nowMs = State(initialValue: clock.now())
     }
@@ -599,7 +602,7 @@ struct PluginTimeBlockView: View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let text = PluginViewFormat.timeText(atMs: block.atMs, endMs: block.endMs, nowMs: nowMs, strings,
                                              utcOffsetMinutes: clock.utcOffsetMinutes)
-        let countdown = block.countdown ? PluginViewFormat.countdown(atMs: block.atMs, nowMs: nowMs, strings) : nil
+        let countdown = block.countdown(at: nowMs, strings: strings)
         HStack(alignment: .firstTextBaseline, spacing: FlareSizes.spacingSm) {
             if let label = block.label, !label.isEmpty {
                 Text(label).font(.system(size: FlareSizes.fontSizeMd * textScale)).foregroundColor(colors.textSecondary)
@@ -623,6 +626,11 @@ struct PluginTimeBlockView: View {
         while !Task.isCancelled {
             let now = clock.now()
             if now != nowMs { nowMs = now }
+            if let end = block.rangeEnd, now >= block.atMs {
+                guard now < end else { onEnd?(); return }
+                await flarePluginSleep(ms: min(end - now, 60_000))
+                continue
+            }
             guard let delay = PluginViewFormat.countdownDelay(atMs: block.atMs, nowMs: now) else { return }
             await flarePluginSleep(ms: delay)
         }
@@ -688,5 +696,31 @@ extension EnvironmentValues {
     var flarePluginHoistsBar: Bool {
         get { self[FlarePluginHoistsBarKey.self] }
         set { self[FlarePluginHoistsBarKey.self] = newValue }
+    }
+}
+
+extension PluginView {
+    /// The padding of `inset` (spec rules.inset): sheet is the bottom sheet's (``PluginFormView``'s), sheetTop the same
+    /// without the bottom one, none nothing. It goes around whatever the view draws, the card shell included.
+    static func insetPadding(_ inset: PluginViewInset) -> EdgeInsets {
+        switch inset {
+        case .none: return EdgeInsets()
+        case .sheet:
+            return EdgeInsets(top: FlareSizes.spacingMd, leading: FlareSizes.spacingLg, bottom: FlareSizes.spacingXl,
+                              trailing: FlareSizes.spacingLg)
+        case .sheetTop:
+            return EdgeInsets(top: FlareSizes.spacingMd, leading: FlareSizes.spacingLg, bottom: 0,
+                              trailing: FlareSizes.spacingLg)
+        }
+    }
+
+    /// The host's answers for the ids not known yet; an id it cannot answer keeps the fallback.
+    static func resolved(_ ids: [String], known: [String: PluginUser],
+                         resolveUser: @Sendable (String) async -> PluginUser?) async -> [String: PluginUser] {
+        var found: [String: PluginUser] = [:]
+        for id in ids where known[id] == nil && found[id] == nil {
+            if let user = await resolveUser(id) { found[id] = user }
+        }
+        return found
     }
 }

@@ -114,15 +114,11 @@ public struct SearchPanelView: View {
     }
     private var waiting: Bool { !isIdle(submitted) && (snapshot.criteria != submitted || snapshot.state == .loading) }
 
-    private var resultGroups: [SearchResultGroup] {
-        snapshot.groups + (global?.directory?.groups ?? [])
-    }
-
     private var rows: [SearchRow] {
         guard let global, !composing, !editing, draft == submitted, !waiting else { return [] }
         return SearchRow.rows(recent: global.conversations.map(\.id), quickAccess: global.layout.quickAccess,
-                              services: global.onServices != nil, groups: resultGroups,
-                              lookup: global.layout.lookup && global.directory == nil)
+                              services: global.onServices != nil, groups: snapshot.groups,
+                              lookup: global.layout.lookup)
     }
 
     private var activeRow: SearchRow? {
@@ -173,7 +169,7 @@ public struct SearchPanelView: View {
         case .services: global.onServices?()
         case .lookup: global.onLookup(submitted.query)
         case .hit(let kind, let id):
-            if let item = resultGroups.lazy.flatMap(\.items).first(where: { $0.kind == kind && $0.id == id }) {
+            if let item = snapshot.groups.lazy.flatMap(\.items).first(where: { $0.kind == kind && $0.id == id }) {
                 onOpen?(item)
             }
         }
@@ -380,7 +376,7 @@ public struct SearchPanelView: View {
                                      onAction: { onSearch(submitted) })
                         .padding(.horizontal, gutter)
                 }
-                if global?.layout.localEmpty == true && (global?.directory == nil || global?.directory?.state == .loading) {
+                if global?.layout.localEmpty == true {
                     status(appStrings.searchLocalOnly, colors, gutter: gutter)
                 } else if global?.layout.localEmpty != true {
                     SearchResultsView(groups: snapshot.groups, query: submitted.query, onOpen: { item in
@@ -389,21 +385,7 @@ public struct SearchPanelView: View {
                     }, onViewAll: viewAll)
                     .disabled(composing)
                 }
-                if let global, let directory = global.directory {
-                    if directory.state == .loading {
-                        loading(colors, gutter: gutter)
-                    } else if let error = directory.error {
-                        StatusBannerView(text: error, tone: .danger, actionText: strings.retry,
-                                         onAction: { global.onLookup(submitted.query) })
-                            .padding(.horizontal, gutter)
-                    } else if !global.layout.localEmpty && directory.groups.allSatisfy({ $0.items.isEmpty }) {
-                        status(strings.noResults, colors, gutter: gutter)
-                    } else {
-                        SearchResultsView(groups: directory.groups, query: submitted.query,
-                                          onOpen: { pick(.hit($0.kind, $0.id)) })
-                            .disabled(composing)
-                    }
-                } else if let global, global.layout.lookup {
+                if let global, global.layout.lookup {
                     SearchResultRowView(row: .lookup, title: appStrings.searchLookupRemote,
                                         subtitle: appStrings.searchLookupRemoteHint, open: { pick(.lookup) })
                         .disabled(composing)

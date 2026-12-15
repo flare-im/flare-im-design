@@ -37,7 +37,14 @@ struct FlareMediaPresentation: Identifiable, Equatable {
 struct FlareGalleryImage: Equatable {
     let url: String
     let alt: String?
-    let thumbnail: FlarePictureSource
+    let animated: Bool
+    let thumbnailOnly: Bool
+    /// Independent fallback for a failed original. The strip still prefers the SDK's local copy.
+    let previewThumbnail: FlarePictureSource?
+    var thumbnail: FlarePictureSource {
+        if !local, let previewThumbnail { return previewThumbnail }
+        return FlarePictureSource(src: url, local: local)
+    }
     let author: String
     let timeLabel: String
     let sentAt: Date?
@@ -50,18 +57,26 @@ struct FlareGalleryImage: Equatable {
     /// The host's reveal handler for this image, once it is saved.
     let onReveal: (() -> Void)?
 
+    let retry: (@MainActor () async -> FlareImageContent?)?
+
     init(url: String, alt: String?, local: Bool = false, onDownload: (() -> Void)?, downloadId: String? = nil,
          onReveal: (() -> Void)? = nil, thumbnail: FlarePictureSource? = nil,
-         author: String = "", timeLabel: String = "", sentAt: Date? = nil) {
+         thumbnailOnly: Bool = false, animated: Bool = false, author: String = "", timeLabel: String = "", sentAt: Date? = nil,
+         retry: (@MainActor () async -> FlareImageContent?)? = nil) {
+        self.animated = animated
+        self.retry = retry
         self.url = url; self.alt = alt; self.local = local; self.onDownload = onDownload
         self.downloadId = downloadId; self.onReveal = onReveal
-        self.thumbnail = thumbnail ?? FlarePictureSource(src: url, local: local)
+        self.thumbnailOnly = thumbnailOnly
+        self.previewThumbnail = thumbnail
         self.author = author; self.timeLabel = timeLabel; self.sentAt = sentAt
     }
 
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.url == rhs.url && lhs.alt == rhs.alt && lhs.local == rhs.local && lhs.downloadId == rhs.downloadId
-            && lhs.thumbnail == rhs.thumbnail && lhs.author == rhs.author && lhs.timeLabel == rhs.timeLabel && lhs.sentAt == rhs.sentAt
+            && lhs.previewThumbnail == rhs.previewThumbnail && lhs.thumbnailOnly == rhs.thumbnailOnly
+            && lhs.animated == rhs.animated
+            && lhs.author == rhs.author && lhs.timeLabel == rhs.timeLabel && lhs.sentAt == rhs.sentAt
     }
 }
 
@@ -283,9 +298,11 @@ final class FlareMediaSession: ObservableObject {
                 onDownload: owner.flatMap { gallery.downloadAction($0, index: item.index) },
                 downloadId: owner.flatMap { flareMediaDownloadStateKey($0, imageIndex: item.index) },
                 onReveal: owner.flatMap { gallery.revealAction($0, index: item.index) },
-                thumbnail: flarePictureSource(item.image),
-                author: owner?.senderName ?? "", timeLabel: owner?.timeLabel ?? "",
-                sentAt: owner.flatMap { $0.sentAtMs > 0 ? Date(timeIntervalSince1970: TimeInterval($0.sentAtMs) / 1000) : nil })
+                thumbnail: item.image.thumbnailURL.map { FlarePictureSource(src: $0.trimmingCharacters(in: .whitespacesAndNewlines), local: false) },
+                thumbnailOnly: !picture.local && item.image.url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                animated: item.image.animated, author: owner?.senderName ?? "", timeLabel: owner?.timeLabel ?? "",
+                sentAt: owner.flatMap { $0.sentAtMs > 0 ? Date(timeIntervalSince1970: TimeInterval($0.sentAtMs) / 1000) : nil },
+                retry: gallery.retry.map { renew in { await renew(item) } })
         }
         viewer.presentation = FlareMediaPresentation(.gallery(images: images, index: start ?? 0))
     }
@@ -412,7 +429,7 @@ struct FlareVideoViewer: View {
                         player: AnyView(FlareVideoSurface(playback: playback, onClose: onClose, poster: poster)),
                         onClose: onClose, onDownload: state?.hasIssue == true ? nil : onDownload,
                         downloading: state?.isDownloading ?? false, progressPct: state?.progressPct ?? 0,
-                        saved: state?.isSaved ?? false, onReveal: onReveal)
+                        saved: state?.isSaved ?? false, onReveal: onReveal, onCancel: state?.onCancel)
             .safeAreaInset(edge: .top, spacing: .zero) {
                 MediaDownloadIssueView(state: state, retry: onDownload)
                     .environment(\.colorScheme, .dark)

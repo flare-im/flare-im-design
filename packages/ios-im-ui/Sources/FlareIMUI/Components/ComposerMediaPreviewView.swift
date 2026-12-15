@@ -1,4 +1,16 @@
 import SwiftUI
+import UniformTypeIdentifiers
+
+public extension View {
+    /// Only the active desktop composer accepts system file providers.
+    func flareAttachmentDrop(enabled: Bool, receive: @escaping ([NSItemProvider]) -> Void) -> some View {
+        onDrop(of: enabled ? [UTType.fileURL, .data] : [], isTargeted: nil) { providers in
+            guard enabled, !providers.isEmpty else { return false }
+            receive(providers)
+            return true
+        }
+    }
+}
 
 /// Content of a confirmation sheet. The host owns local files, their order and the draft across retries.
 /// Only images can open a local preview. Files have no caption field.

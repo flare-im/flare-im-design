@@ -19,6 +19,7 @@ public struct VideoPlayerView: View {
     private let player: AnyView?
     private let onPlay: (() -> Void)?
     private let onClose: (() -> Void)?
+    private let onCancel: (@MainActor @Sendable () -> Void)?
     private let onDownload: (() -> Void)?
     private let downloading: Bool
     private let progressPct: Int
@@ -41,7 +42,8 @@ public struct VideoPlayerView: View {
         downloading: Bool = false,
         progressPct: Int = 0,
         saved: Bool = false,
-        onReveal: (() -> Void)? = nil
+        onReveal: (() -> Void)? = nil,
+        onCancel: (@MainActor @Sendable () -> Void)? = nil
     ) {
         self.show = show
         self.videoSrc = videoSrc
@@ -55,6 +57,7 @@ public struct VideoPlayerView: View {
         self.progressPct = progressPct
         self.saved = saved
         self.onReveal = onReveal
+        self.onCancel = onCancel
     }
 
     public var body: some View {
@@ -97,8 +100,12 @@ public struct VideoPlayerView: View {
             case .folder?:
                 chromeKey("folder", label: locateTitle) { onReveal?() }
             case .progress?:
-                FlareMediaDownloadRing(progressPct: progressPct)
-                    .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
+                if let onCancel {
+                    chromeKey("close", label: strings.mediaCancelSave) { onCancel() }
+                } else {
+                    FlareMediaDownloadRing(progressPct: progressPct)
+                        .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
+                }
             case .download?:
                 chromeKey("download", label: strings.download) { onDownload?() }
             case nil:

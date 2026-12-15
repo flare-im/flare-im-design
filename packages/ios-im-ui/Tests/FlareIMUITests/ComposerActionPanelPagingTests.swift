@@ -10,6 +10,22 @@ final class ComposerActionPanelPagingTests: XCTestCase {
         (0..<count).map { FlareComposerAction(id: "a\($0)", label: "a\($0)", icon: "plugin") }
     }
 
+    @MainActor
+    func testBothGroupsEnableFiltersAndRevocationRestoresAll() throws {
+        let tiles = [FlareComposerAction(id: "a", icon: "image", group: "attachments"),
+                     .init(id: "unknown", icon: "plugin"),
+                     .init(id: "b", icon: "plugin", group: "interactions"),
+                     .init(id: "c", icon: "file", group: "attachments")]
+        typealias Panel = FlareComposerActionPanel
+        XCTAssertNoThrow(try Panel(actions: tiles).inspect().find(FilterTabsView.self))
+        XCTAssertEqual(Panel.filtered(tiles, group: "all").map(\.id), ["a", "unknown", "b", "c"])
+        XCTAssertEqual(Panel.filtered(tiles, group: "attachments").map(\.id), ["a", "c"])
+        XCTAssertEqual(Panel.filtered(tiles, group: "interactions").map(\.id), ["b"])
+        let remaining = tiles.filter { $0.id != "b" }
+        XCTAssertEqual(Panel.filtered(remaining, group: "interactions").map(\.id), ["a", "unknown", "c"])
+        XCTAssertThrowsError(try Panel(actions: remaining).inspect().find(FilterTabsView.self))
+    }
+
     func testAPhonePagesTheGridByRowsAndColumns() {
         let ids = (0..<11).map { "a\($0)" }
         XCTAssertEqual(composerPanelPages(ids, rows: 2, columns: 4).map(\.count), [8, 3])

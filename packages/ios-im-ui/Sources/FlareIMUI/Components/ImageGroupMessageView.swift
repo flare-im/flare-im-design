@@ -79,8 +79,10 @@ public struct ImageGroupMessageView: View {
             }
         }
         .frame(width: side, height: side)
+        .overlay(alignment: .bottomTrailing) { if images[index].animated { AnimatedImageBadge() } }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Self.label(index, count: images.count, layout: layout, strings: strings))
+        .accessibilityLabel(AnimatedImageBadge.label(Self.label(index, count: images.count, layout: layout, strings: strings),
+                                                     animated: images[index].animated, strings: strings))
         if let onOpen {
             Button { onOpen(index) } label: { picture }
                 .buttonStyle(.plain)

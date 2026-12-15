@@ -4493,6 +4493,7 @@
       "groupDetailNoMatchingMembers",
       "/// en: \"\\(name), edit profile\" — the profile panel's identity row, which opens the profile editor.",
       "profilePanelEditProfile",
+      "profilePanelMenuIncomplete",
       "/// en: \"Reply to \\(name): \\(text)\" — a moment comment row that replies to its comment.",
       "momentReplyToComment",
       "momentCommentsTitle",
@@ -15357,7 +15358,8 @@
       "en": "Some entries could not be loaded. Try again.",
       "kits": [
         "android",
-        "flutter"
+        "flutter",
+        "ios"
       ]
     },
     "progressBarLabel": {

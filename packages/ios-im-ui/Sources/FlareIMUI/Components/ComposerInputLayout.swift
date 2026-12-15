@@ -78,3 +78,19 @@ struct ComposerInputLayout: Layout {
         ]
     }
 }
+
+/// The shell chooses the control sizes independently of the draft's available width.
+struct ComposerMetrics {
+    let band: Bool
+    var text: EdgeInsets {
+        guard band else { return EdgeInsets(top: 0, leading: FlareSizes.spacingLg, bottom: 0, trailing: 0) }
+        return EdgeInsets(top: FlareSizes.spacing2sm, leading: 9, bottom: FlareSizes.spacing2sm, trailing: 0)
+    }
+    var stripKey: CGSize {
+        band ? CGSize(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin)
+            : CGSize(width: FlareSizes.componentComposerToolbarIcon, height: FlareSizes.controlHeightSm)
+    }
+    var stripInset: CGFloat { band ? FlareSizes.spacing2xs : 0 }
+    var toolWidth: CGFloat? { band ? nil : FlareSizes.componentComposerToolbarIcon }
+    var toolHeight: CGFloat? { band ? nil : 36 }
+}

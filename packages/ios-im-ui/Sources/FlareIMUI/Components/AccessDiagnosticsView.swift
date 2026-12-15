@@ -126,37 +126,8 @@ public struct AccessDiagnosticsView: View {
         }
     }
 
-    @ViewBuilder
-    private func section<Content: View>(_ title: String, _ colors: FlareColors, collapsible: Bool = false,
-                                        @ViewBuilder content: () -> Content) -> some View {
-        let heading = Text(title)
-            .font(.system(size: FlareTextRoles.body.fontSize, weight: .semibold))
-            .frame(minHeight: bodyHeight)
-            .foregroundColor(colors.textPrimary)
-            .accessibilityAddTraits(.isHeader)
-        if collapsible {
-            let shape = RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
-            let detail = content()
-            DisclosureGroup {
-                VStack(alignment: .leading, spacing: FlareSizes.spacingMd) { detail }
-                    .padding(.top, FlareSizes.spacingSm)
-            } label: {
-                heading.frame(minHeight: FlareSizes.touchTargetMin, alignment: .leading)
-            }
-            .padding(.horizontal, FlareSizes.spacingMd)
-            .padding(.vertical, FlareSizes.spacingXs)
-            .background(shape.fill(colors.bgElevated))
-            .overlay(shape.strokeBorder(colors.borderSecondary).allowsHitTesting(false))
-        } else {
-            VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
-                heading
-                content()
-            }
-        }
-    }
-
     private func current(_ model: FlareAccessDiagnosticsModel, _ colors: FlareColors) -> some View {
-        section(strings.accessDiagnosticsCurrent, colors, collapsible: compact) {
+        AccessSectionView(strings.accessDiagnosticsCurrent, collapsible: compact) {
             fact(strings.accessDiagnosticsAccessPoint, status?.accessPointId, colors)
             fact(strings.accessDiagnosticsRegion, status?.regionId, colors)
             fact(strings.accessDiagnosticsProtocol, flareAccessProtocolLabel(status?.protocol), colors)
@@ -208,7 +179,7 @@ public struct AccessDiagnosticsView: View {
     }
 
     private func lines(_ model: FlareAccessDiagnosticsModel, _ colors: FlareColors) -> some View {
-        section(strings.accessDiagnosticsLines, colors, collapsible: compact) {
+        AccessSectionView(strings.accessDiagnosticsLines, collapsible: compact) {
             if model.regions.isEmpty {
                 Text(strings.accessDiagnosticsNoLines)
                     .font(FlareTextRoles.body.font)
@@ -290,7 +261,7 @@ public struct AccessDiagnosticsView: View {
     }
 
     private func recovery(_ colors: FlareColors) -> some View {
-        section(strings.accessDiagnosticsRecovery, colors) {
+        AccessSectionView(strings.accessDiagnosticsRecovery) {
             if onRefresh != nil || onExportDiagnostics != nil {
                 FlareFlowLayout(spacing: FlareSizes.spacingSm, lineSpacing: FlareSizes.spacingSm) {
                     if let onRefresh {
@@ -387,6 +358,50 @@ private struct FlareImportAnswerFollower: ViewModifier {
         guard outcome != nil else { return }
         DispatchQueue.main.async {
             withAnimation { proxy.scrollTo(AccessDiagnosticsView.importAnswerID, anchor: .bottom) }
+        }
+    }
+}
+
+/// A group in network diagnostics, optionally collapsed until the user requests advanced controls.
+public struct AccessSectionView<Content: View>: View {
+    private let title: String
+    private let collapsible: Bool
+    private let content: Content
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+
+    public init(_ title: String, collapsible: Bool = false, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.collapsible = collapsible
+        self.content = content()
+    }
+
+    public var body: some View {
+        let colors = FlareColors.of(scheme, brand: brand)
+        let bodyHeight = FlareTextRoles.body.fontSize * FlareTextRoles.body.lineHeight
+        let heading = Text(title)
+            .font(.system(size: FlareTextRoles.body.fontSize, weight: .semibold))
+            .frame(minHeight: bodyHeight)
+            .foregroundColor(colors.textPrimary)
+            .accessibilityAddTraits(.isHeader)
+        if collapsible {
+            let shape = RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
+            let detail = content
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: FlareSizes.spacingMd) { detail }
+                    .padding(.top, FlareSizes.spacingSm)
+            } label: {
+                heading.frame(minHeight: FlareSizes.touchTargetMin, alignment: .leading)
+            }
+            .padding(.horizontal, FlareSizes.spacingMd)
+            .padding(.vertical, FlareSizes.spacingXs)
+            .background(shape.fill(colors.bgElevated))
+            .overlay(shape.strokeBorder(colors.borderSecondary).allowsHitTesting(false))
+        } else {
+            VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
+                heading
+                content
+            }
         }
     }
 }

@@ -41,6 +41,7 @@ struct RichLinkWarningPresenter: ViewModifier {
 }
 
 struct CheckedLinkCardView: View {
+    @Environment(\.flareStrings) private var kit
     let card: FlareLinkCardContent
     let mediaAction: (() -> Void)?
     let onOpenLink: ((String) -> Void)?
@@ -53,7 +54,7 @@ struct CheckedLinkCardView: View {
         // A title or description is free text. Only siteName claims a source.
         let mismatch = target.flatMap { FlareLinkMismatch.check($0, label: card.siteName) }
         let domain = mismatch == nil ? (target?.host ?? "") : strings.chatLinkSourceWarning
-        LinkCardMessageView(title: card.title.isEmpty ? (target?.host ?? "") : card.title, domain: domain,
+        LinkCardMessageView(title: card.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? (target?.absoluteString ?? kit.previewLink) : card.title, domain: domain,
                             thumb: card.imageURL, description: card.description, onOpen: target.map { url in
             {
                 if let mismatch { warning = mismatch }

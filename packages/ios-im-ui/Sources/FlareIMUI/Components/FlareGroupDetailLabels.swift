@@ -15,7 +15,6 @@ public struct FlareGroupDetailLabels: Sendable {
     public var members: String?
     // 我在本群
     public var myNickname: String?
-    public var muteNotif: String?
     public var pinGroup: String?
     // 群管理
     public var discoverable: String?
@@ -89,7 +88,6 @@ public struct FlareGroupDetailLabels: Sendable {
         announcementEmpty: String? = nil,
         members: String? = nil,
         myNickname: String? = nil,
-        muteNotif: String? = nil,
         pinGroup: String? = nil,
         discoverable: String? = nil,
         joinMode: String? = nil,
@@ -136,7 +134,7 @@ public struct FlareGroupDetailLabels: Sendable {
         self.notSet = notSet
         self.groupName = groupName; self.announcement = announcement
         self.announcementEmpty = announcementEmpty; self.members = members
-        self.myNickname = myNickname; self.muteNotif = muteNotif; self.pinGroup = pinGroup
+        self.myNickname = myNickname; self.pinGroup = pinGroup
         self.discoverable = discoverable
         self.joinMode = joinMode; self.joinRequests = joinRequests; self.muteAll = muteAll
         self.inviteLink = inviteLink; self.onlyAdminAtAll = onlyAdminAtAll
@@ -171,7 +169,6 @@ public extension FlareGroupDetailLabels {
         public let announcementEmpty: String
         public let members: String
         public let myNickname: String
-        public let muteNotif: String
         public let pinGroup: String
         public let discoverable: String
         public let joinMode: String
@@ -230,7 +227,6 @@ public extension FlareGroupDetailLabels {
             announcementEmpty: announcementEmpty ?? strings.groupDetailAnnouncementEmpty,
             members: members ?? strings.groupMembers,
             myNickname: myNickname ?? strings.groupDetailMyNickname,
-            muteNotif: muteNotif ?? strings.groupDetailMuteNotif,
             pinGroup: pinGroup ?? strings.groupDetailPinGroup,
             discoverable: discoverable ?? strings.groupDetailDiscoverable,
             joinMode: joinMode ?? strings.groupDetailJoinMode,

@@ -7,6 +7,23 @@ struct FlareServiceDirectory {
     let selected: String
     let sections: [FlareSettingsSection]
 
+    static let batch = 20
+
+    func page(limit: Int) -> (groups: [FlareSettingsSection], more: Bool) {
+        var remaining = limit
+        var groups: [FlareSettingsSection] = []
+        var more = false
+        for section in sections {
+            let items = Array(section.items.prefix(remaining))
+            remaining -= items.count
+            if !items.isEmpty {
+                groups.append(.init(title: section.title, items: items, separated: section.separated))
+            }
+            if items.count != section.items.count { more = true; break }
+        }
+        return (groups, more)
+    }
+
     init(services: FlareMeServices, query: String, category: String, strings: FlareAppStrings) {
         searching = !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         if searching {
@@ -38,11 +55,14 @@ struct FlareServiceDirectory {
 /// The host supplies the scroll view, screen title and management action.
 public struct ServiceCenterView: View {
     private let services: FlareMeServices
+    private let revision: Int
+    private let onDisplay: ((String) -> Void)?
     private let onOpen: (FlareSettingsItem) -> Void
     private let onPermissions: (() -> Void)?
     @State private var query = ""
     @State private var category = ""
     @State private var showCategories = false
+    @Environment(\.flareDestinationActive) private var active
     @Environment(\.flareAppStrings) private var strings
     @Environment(\.flareStrings) private var kit
     @Environment(\.colorScheme) private var scheme
@@ -57,6 +77,7 @@ public struct ServiceCenterView: View {
 
     public var body: some View {
         let directory = FlareServiceDirectory(services: services, query: query, category: category, strings: strings)
+        let page = directory.page(limit: limit)
         VStack(alignment: .leading, spacing: 0) {
             SearchBarView(text: $query, placeholder: strings.meSearchServices, dismissesKeyboardOnOutsideTap: true)
                 .padding(.horizontal, FlareSizes.controlPadXMd)
@@ -71,7 +92,10 @@ public struct ServiceCenterView: View {
                 EmptyStateView(title: directory.searching ? strings.meServicesNoMatch : strings.meServicesEmpty,
                                description: strings.meServicesNoMatchHint, icon: "search")
             } else {
-                SettingsListView(sections: directory.sections, onSelect: onOpen, scrollable: false)
+                SettingsListView(sections: page.groups, onSelect: onOpen, scrollable: false)
+                if page.more {
+                    ButtonView(label: kit.loadMore, variant: .text, block: true) { limit += FlareServiceDirectory.batch }
+                }
             }
             if let onPermissions {
                 FlareSectionBand()

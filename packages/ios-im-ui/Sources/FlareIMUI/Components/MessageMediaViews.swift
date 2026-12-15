@@ -14,6 +14,7 @@ public struct ImageMessageView: View {
     private let alt: String?
     private let onTap: (() -> Void)?
     private let allowLocalFile: Bool
+    private let animated: Bool
     /// The picture failed to load; the next tap loads it again instead of opening it.
     @State private var failed = false
     @State private var attempt = 0
@@ -23,7 +24,8 @@ public struct ImageMessageView: View {
     @Environment(\.flareStrings) private var strings
     @Environment(\.flareMessageBodyForeground) private var bodyForeground
     public init(src: String? = nil, width: CGFloat = 132, height: CGFloat = 92,
-                alt: String? = nil, onTap: (() -> Void)? = nil, allowLocalFile: Bool = false) {
+                alt: String? = nil, onTap: (() -> Void)? = nil, allowLocalFile: Bool = false, animated: Bool = false) {
+        self.animated = animated
         self.src = src; self.width = width; self.height = height; self.alt = alt; self.onTap = onTap
         self.allowLocalFile = allowLocalFile
     }
@@ -37,12 +39,14 @@ public struct ImageMessageView: View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         picture(colors)
             .frame(width: width, height: height)
+            .overlay(alignment: .bottomTrailing) { if animated && !failed { AnimatedImageBadge() } }
             .clipped()
             .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusCard, style: .continuous))
             .accessibilityElement(children: .ignore)
             .flareMessageTap(Self.tap(failed: failed, retry: { failed = false; attempt += 1 }, onTap: onTap))
             .accessibilityLabel(failed ? "\(strings.imageLoadFailed) · \(strings.retry)"
-                                : (alt?.isEmpty == false ? alt! : strings.messageImage))
+                                : AnimatedImageBadge.label(alt?.isEmpty == false ? alt! : strings.messageImage,
+                                                           animated: animated, strings: strings))
             .accessibilityValue(failed ? alt ?? "" : "")
             .onChange(of: src) { _ in failed = false; attempt = 0 }
     }
@@ -278,7 +282,7 @@ public struct VoiceMessageView: View {
 /// edge, `onDownload` or `onReveal`. Override the leading [icon] to show a per-file-type glyph.
 ///
 /// The key follows `downloadState`, the host's view of the file on this device: a download while it is not saved
-/// (`idle`, or `failed` — try again), the save's progress while `downloading` (not pressable), and once it is saved
+/// (`idle`, or `failed` — try again), the save's progress while `downloading`, and once it is saved
 /// (done) a folder that shows where it was saved. A saved file without a reveal handler keeps the download key.
 public struct FileMessageView: View {
     enum Key: Equatable {
@@ -365,23 +369,30 @@ public struct FileMessageView: View {
         .frame(maxWidth: FlareSizes.componentRichCardWidth, alignment: .leading)
     }
 
-    /// A download or reveal action becomes a noninteractive progress ring during a save.
+    /// A save offers cancellation when supported, otherwise only the progress ring.
     @ViewBuilder
     private func keyView(_ key: Key, _ colors: FlareColors) -> some View {
         let tint = colors.primaryText
         switch key {
         case .progress(let pct):
-            ZStack {
-                Circle().stroke(tint.opacity(0.25), lineWidth: 2)
-                Circle().trim(from: 0, to: CGFloat(pct) / 100)
-                    .stroke(tint, style: StrokeStyle(lineWidth: 2, lineCap: .round)).rotationEffect(.degrees(-90))
+            if let cancel = downloadState?.onCancel {
+                Button { cancel() } label: {
+                    IconView("close", color: tint).frame(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin)
+                        .background(Circle().fill(colors.bgTertiary))
+                }.buttonStyle(.plain).accessibilityLabel(strings.mediaCancelSave)
+            } else {
+                ZStack {
+                    Circle().stroke(tint.opacity(0.25), lineWidth: 2)
+                    Circle().trim(from: 0, to: CGFloat(pct) / 100)
+                        .stroke(tint, style: StrokeStyle(lineWidth: 2, lineCap: .round)).rotationEffect(.degrees(-90))
+                }
+                .frame(width: FlareSizes.iconSizeSm, height: FlareSizes.iconSizeSm)
+                .frame(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin)
+                .background(Circle().fill(colors.bgTertiary))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(strings.downloading)
+                .accessibilityValue("\(pct)%")
             }
-            .frame(width: FlareSizes.iconSizeSm, height: FlareSizes.iconSizeSm)
-            .frame(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin)
-            .background(Circle().fill(colors.bgTertiary))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(strings.downloading)
-            .accessibilityValue("\(pct)%")
         case .download, .folder:
             let folder = key == .folder
             Button { (folder ? onReveal : onDownload)?() } label: {

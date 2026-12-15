@@ -26,10 +26,10 @@ public struct FlareGroupDetailModel: Sendable {
     public var memberActions: [String: FlareMemberActions]
     /// Viewer's own nickname in this group ("" = not set).
     public var myNickname: String
-    /// Viewer's per-group notification / pin preference.
-    /// The viewer's own notification and pin settings; nil when they could not be read, so the row
-    /// claims no state instead of drawing a switch that says "off" (Vue `myMuted: boolean | null`).
-    public var myMuted: Bool?
+    /// An unavailable preference stays unset until a successful read.
+    public var notifyMode: FlareGroupNotifyMode?
+    public var savingNotifyMode: Bool
+    public var memberCursor: String
     public var myPinned: Bool?
     /// Whether this group may appear in public group search.
     public var discoverable: Bool
@@ -49,7 +49,8 @@ public struct FlareGroupDetailModel: Sendable {
                 adminIds: [String] = [], mutedIds: [String] = [],
                 capabilities: FlareGroupCapabilities = .none,
                 memberActions: [String: FlareMemberActions] = [:],
-                myNickname: String = "", myMuted: Bool? = nil,
+                myNickname: String = "", notifyMode: FlareGroupNotifyMode? = nil,
+                savingNotifyMode: Bool = false, memberCursor: String = "",
                 myPinned: Bool? = nil, discoverable: Bool = false,
                 joinPolicy: FlareGroupJoinPolicy? = nil, muteAll: Bool = false,
                 onlyAdminCanAtAll: Bool = false, onlyAdminCanPin: Bool = false,
@@ -59,7 +60,9 @@ public struct FlareGroupDetailModel: Sendable {
         self.memberCount = memberCount; self.announcement = announcement; self.members = members
         self.ownerId = ownerId; self.adminIds = adminIds; self.mutedIds = mutedIds
         self.capabilities = capabilities; self.memberActions = memberActions; self.myNickname = myNickname
-        self.myMuted = myMuted; self.myPinned = myPinned; self.discoverable = discoverable
+        self.notifyMode = notifyMode; self.savingNotifyMode = savingNotifyMode
+        self.memberCursor = memberCursor
+        self.myPinned = myPinned; self.discoverable = discoverable
         self.joinPolicy = joinPolicy
         self.muteAll = muteAll; self.onlyAdminCanAtAll = onlyAdminCanAtAll
         self.onlyAdminCanPin = onlyAdminCanPin; self.shareCardPermission = shareCardPermission
@@ -100,4 +103,16 @@ public enum FlareGroupFlag: String, Sendable {
     case onlyAdminCanPin
     case shareCardPermission
     case forbidGroupFriendRequests
+}
+
+public enum FlareGroupNotifyMode: String, CaseIterable, Sendable {
+    case all, mentionOnly, muted
+
+    func label(_ strings: FlareAppStrings) -> String {
+        switch self {
+        case .all: return strings.groupDetailNotifyAll
+        case .mentionOnly: return strings.groupDetailNotifyMentions
+        case .muted: return strings.groupDetailNotifyMuted
+        }
+    }
 }

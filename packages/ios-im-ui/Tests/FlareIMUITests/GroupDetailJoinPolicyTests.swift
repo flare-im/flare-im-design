@@ -28,10 +28,10 @@ final class GroupDetailJoinPolicyTests: XCTestCase {
     @MainActor
     func testThePickerSelectsTheCurrentPolicyAndNothingWhenUnknown() throws {
         let options = FlareGroupDetail.joinPolicyOptions(copy)
-        let unknown = try FlareGroupJoinPolicyPicker(policy: nil, options: options, onPick: { _ in })
+        let unknown = try FlareGroupSettingPicker<FlareGroupJoinPolicy>(policy: nil, options: options, onPick: { _ in })
             .inspect().find(RadioGroupView.self)
         XCTAssertFalse(options.map(\.value).contains(try selection(of: unknown)), "nothing selected")
-        let known = try FlareGroupJoinPolicyPicker(policy: .approval, options: options, onPick: { _ in })
+        let known = try FlareGroupSettingPicker<FlareGroupJoinPolicy>(policy: .approval, options: options, onPick: { _ in })
             .inspect().find(RadioGroupView.self)
         XCTAssertEqual(try selection(of: known), "approval")
     }
@@ -39,11 +39,11 @@ final class GroupDetailJoinPolicyTests: XCTestCase {
     @MainActor
     func testSavingReportsThePolicyAndWaitsForOneWhenUnknown() throws {
         var picked: [FlareGroupJoinPolicy] = []
-        let known = FlareGroupJoinPolicyPicker(policy: .invite, options: FlareGroupDetail.joinPolicyOptions(copy),
+        let known = FlareGroupSettingPicker<FlareGroupJoinPolicy>(policy: .invite, options: FlareGroupDetail.joinPolicyOptions(copy),
                                                saveLabel: copy.save, onPick: { picked.append($0) })
         try known.inspect().find(button: copy.save).tap()
         XCTAssertEqual(picked, [.invite])
-        let unknown = FlareGroupJoinPolicyPicker(policy: nil, options: FlareGroupDetail.joinPolicyOptions(copy),
+        let unknown = FlareGroupSettingPicker<FlareGroupJoinPolicy>(policy: nil, options: FlareGroupDetail.joinPolicyOptions(copy),
                                                  saveLabel: copy.save, onPick: { picked.append($0) })
         XCTAssertTrue(try unknown.inspect().find(button: copy.save).isDisabled(), "save waits for a pick")
     }

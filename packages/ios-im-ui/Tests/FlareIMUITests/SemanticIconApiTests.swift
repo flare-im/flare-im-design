@@ -117,14 +117,14 @@ final class SettingsRowKindTests: XCTestCase {
     }
 
     /// A per-group setting that could not be read claims neither state: an information row, not an
-    /// "off" switch (Vue `myMuted: boolean | null`).
+    /// "off" switch.
     func testAnUnreadableGroupSettingBecomesAValueRow() {
         let strings = FlareStrings()
-        let unknown = FlareGroupDetailModel(groupId: "g1", name: "组", myMuted: nil, myPinned: nil)
-        XCTAssertNil(unknown.myMuted)
+        let unknown = FlareGroupDetailModel(groupId: "g1", name: "组", notifyMode: nil, myPinned: nil)
+        XCTAssertNil(unknown.notifyMode)
         XCTAssertNil(unknown.myPinned)
-        let known = FlareGroupDetailModel(groupId: "g1", name: "组", myMuted: true, myPinned: false)
-        XCTAssertEqual(known.myMuted, true)
+        let known = FlareGroupDetailModel(groupId: "g1", name: "组", notifyMode: .muted, myPinned: false)
+        XCTAssertEqual(known.notifyMode, .muted)
         XCTAssertEqual(strings.groupDetailSettingUnavailable, "暂时无法读取")
     }
 }

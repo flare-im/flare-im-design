@@ -28,6 +28,7 @@ public struct FlareGroupDetail: View {
     private let loading: Bool
     private let joinRequests: [FlareGroupJoinRequestView]
     private let loadingJoinRequests: Bool
+    private let joinRequestsFailed: Bool
     private let inviteCode: String?
     private let loadingInviteLink: Bool
     private let invitableContacts: [Contact]
@@ -45,7 +46,7 @@ public struct FlareGroupDetail: View {
     private let onSetJoinPolicy: ((FlareGroupJoinPolicy) -> Void)?
     private let onToggleMuteAll: ((Bool) -> Void)?
     private let onSetFlag: ((FlareGroupFlag, Bool) -> Void)?
-    private let onToggleMyMuted: ((Bool) -> Void)?
+    private let onSetNotifyMode: ((FlareGroupNotifyMode) -> Void)?
     private let onToggleMyPinned: ((Bool) -> Void)?
     private let onLoadJoinRequests: (() -> Void)?
     private let onRespondRequest: ((String, Bool) -> Void)?
@@ -58,7 +59,7 @@ public struct FlareGroupDetail: View {
     private let onLoadContacts: (() -> Void)?
     private let onInviteMembers: (([String]) -> Void)?
     private let memberRosterRevision: UInt64
-    private let onSearchMembers: ((String) async throws -> [Contact])?
+    private let onLoadMembers: ((String, String) async throws -> FlareMemberPage)?
     private let onLeave: (() -> Void)?
     /// Host actions the kit cannot know about, drawn above leaving the group (FR-046).
     private let extraActions: [FlareDetailExtraAction]
@@ -97,19 +98,7 @@ public struct FlareGroupDetail: View {
     @State private var pendingTransfer: Contact?
     // The group title opens the full roster.
     @State private var showMembers = false
-    @State private var memberQuery = ""
-    private struct MemberSearchKey: Equatable {
-        let groupId: String?
-        let revision: UInt64
-        let memberIds: [String]
-        let query: String
-    }
-    @State private var memberSearchResult: (key: MemberSearchKey, members: [Contact])?
-    @State private var memberSearchLoading = false
-    @State private var memberSearchError: String?
-    /// Bumped by the failed search's retry: the same query runs again.
-    @State private var memberSearchRetry = 0
-    private struct MemberSearchRun: Equatable { let key: MemberSearchKey; let retry: Int }
+    @State private var showNotificationPicker = false
     /// A member chosen in the members sheet; their dialog opens once the sheet is gone.
     @State private var pendingMemberAction: Contact?
 
@@ -118,7 +107,7 @@ public struct FlareGroupDetail: View {
     private enum JoinPolicyPicking: Identifiable { case shown; var id: Int { 0 } }
 
     public init(model: FlareGroupDetailModel?, loading: Bool = false,
-                joinRequests: [FlareGroupJoinRequestView] = [], loadingJoinRequests: Bool = false,
+                joinRequests: [FlareGroupJoinRequestView] = [], loadingJoinRequests: Bool = false, joinRequestsFailed: Bool = false,
                 inviteCode: String? = nil, loadingInviteLink: Bool = false,
                 invitableContacts: [Contact] = [], labels: FlareGroupDetailLabels = FlareGroupDetailLabels(),
                 afterInfo: AnyView? = nil, footer: AnyView? = nil,
@@ -128,7 +117,7 @@ public struct FlareGroupDetail: View {
                 onToggleDiscoverable: ((Bool) -> Void)? = nil,
                 onSetJoinPolicy: ((FlareGroupJoinPolicy) -> Void)? = nil,
                 onToggleMuteAll: ((Bool) -> Void)? = nil, onSetFlag: ((FlareGroupFlag, Bool) -> Void)? = nil,
-                onToggleMyMuted: ((Bool) -> Void)? = nil, onToggleMyPinned: ((Bool) -> Void)? = nil,
+                onSetNotifyMode: ((FlareGroupNotifyMode) -> Void)? = nil, onToggleMyPinned: ((Bool) -> Void)? = nil,
                 onLoadJoinRequests: (() -> Void)? = nil, onRespondRequest: ((String, Bool) -> Void)? = nil,
                 onEnsureInviteLink: (() -> Void)? = nil,
                 onPromoteMember: ((_ userId: String, _ admin: Bool) -> Void)? = nil,
@@ -138,12 +127,13 @@ public struct FlareGroupDetail: View {
                 onRequestFriend: ((String) -> Void)? = nil, onLoadContacts: (() -> Void)? = nil,
                 onInviteMembers: (([String]) -> Void)? = nil,
                 memberRosterRevision: UInt64 = 0,
-                onSearchMembers: ((String) async throws -> [Contact])? = nil,
+                onLoadMembers: ((String, String) async throws -> FlareMemberPage)? = nil,
                 onLeave: (() -> Void)? = nil,
                 extraActions: [FlareDetailExtraAction] = [], onExtraAction: ((String) -> Void)? = nil,
                 submitEdit: ((FlareGroupEditField, String) async throws -> Void)? = nil,
                 inviteUrl: String? = nil) {
         self.model = model; self.loading = loading; self.joinRequests = joinRequests
+        self.joinRequestsFailed = joinRequestsFailed
         self.loadingJoinRequests = loadingJoinRequests; self.inviteCode = inviteCode
         self.loadingInviteLink = loadingInviteLink; self.invitableContacts = invitableContacts
         self.labels = labels; self.afterInfo = afterInfo; self.footer = footer
@@ -152,7 +142,7 @@ public struct FlareGroupDetail: View {
         self.onUpdateAnnouncement = onUpdateAnnouncement; self.onUpdateMyNickname = onUpdateMyNickname
         self.onToggleDiscoverable = onToggleDiscoverable
         self.onSetJoinPolicy = onSetJoinPolicy; self.onToggleMuteAll = onToggleMuteAll
-        self.onSetFlag = onSetFlag; self.onToggleMyMuted = onToggleMyMuted
+        self.onSetFlag = onSetFlag; self.onSetNotifyMode = onSetNotifyMode
         self.onToggleMyPinned = onToggleMyPinned; self.onLoadJoinRequests = onLoadJoinRequests
         self.onRespondRequest = onRespondRequest; self.onEnsureInviteLink = onEnsureInviteLink
         self.onPromoteMember = onPromoteMember; self.onMuteMember = onMuteMember
@@ -160,7 +150,7 @@ public struct FlareGroupDetail: View {
         self.onRequestFriend = onRequestFriend
         self.onLoadContacts = onLoadContacts; self.onInviteMembers = onInviteMembers
         self.memberRosterRevision = memberRosterRevision
-        self.onSearchMembers = onSearchMembers; self.onLeave = onLeave
+        self.onLoadMembers = onLoadMembers; self.onLeave = onLeave
         self.extraActions = extraActions; self.onExtraAction = onExtraAction
         self.submitEdit = submitEdit; self.inviteUrl = inviteUrl
     }
@@ -227,9 +217,18 @@ public struct FlareGroupDetail: View {
             }
         }
         .onChange(of: editKind) { _ in editError = nil }
+        .flareBottomSheet(isPresented: $showNotificationPicker, title: app.groupDetailNotifyMode) {
+            FlareGroupSettingPicker(policy: model?.notifyMode, options: FlareGroupNotifyMode.allCases.map {
+                .init(value: $0.rawValue, label: $0.label(app))
+            }, cancelLabel: copy.cancel, saveLabel: copy.save, onCancel: { showNotificationPicker = false }) { mode in
+                showNotificationPicker = false
+                guard let model, model.notifyMode != nil, !model.savingNotifyMode, model.notifyMode != mode else { return }
+                onSetNotifyMode?(mode)
+            }
+        }
         // ── Join policy: the current one selected (none when unknown); a pick closes and emits ──
         .flareBottomSheet(item: $joinPolicyPicker, title: copy.joinMode) { _ in
-            FlareGroupJoinPolicyPicker(policy: model?.joinPolicy, options: Self.joinPolicyOptions(copy),
+            FlareGroupSettingPicker(policy: model?.joinPolicy, options: Self.joinPolicyOptions(copy),
                                        cancelLabel: copy.cancel, saveLabel: copy.save,
                                        onCancel: { joinPolicyPicker = nil }) { policy in
                 joinPolicyPicker = nil
@@ -253,6 +252,7 @@ public struct FlareGroupDetail: View {
                               onCancel: { transferTarget = nil })
         }
         // ── Sub-steps: short overlays (a sheet on the phone form factor, a Modal otherwise) ──
+        .onChange(of: can(.joinRequests)) { if !$0 { showJoinRequests = false } }
         .flareBottomSheet(isPresented: $showJoinRequests, title: copy.joinRequests,
                           size: .large) { joinRequestsSheet }
         .flareBottomSheet(isPresented: $showInviteLink, title: copy.inviteLink) { inviteLinkSheet }
@@ -329,7 +329,7 @@ public struct FlareGroupDetail: View {
                     },
                     onAddMember: { onLoadContacts?(); showInvite = true },
                     title: displayName(m), memberCountText: { _ in "" }, total: m.memberCount,
-                    onViewAll: { memberQuery = ""; showMembers = true }
+                    onViewAll: { showMembers = true }
                 )
                 SettingsListView(sections: [infoSection(m)], onSelect: onRowSelect, scrollable: false)
                 if let afterInfo {
@@ -404,9 +404,10 @@ public struct FlareGroupDetail: View {
             items.append(.init(key: "editName", label: copy.editName, icon: "edit"))
         }
         // Unavailable settings retain their own positions without suggesting the switch is off.
-        items.append(.init(key: "myMuted", label: copy.muteNotif, icon: "mute",
-                           kind: m.myMuted == nil ? .value : .toggle, value: m.myMuted ?? false,
-                           detail: m.myMuted == nil ? copy.settingUnavailable : nil))
+        items.append(.init(key: "notifyMode", label: app.groupDetailNotifyMode, icon: "mute",
+                           kind: m.notifyMode == nil ? .value : .navigation,
+                           detail: m.notifyMode?.label(app) ?? copy.settingUnavailable,
+                           disabled: m.savingNotifyMode || onSetNotifyMode == nil))
         items.append(.init(key: "myPinned", label: copy.pinGroup, icon: "pin",
                            kind: m.myPinned == nil ? .value : .toggle, value: m.myPinned ?? false,
                            detail: m.myPinned == nil ? copy.settingUnavailable : nil))
@@ -474,6 +475,8 @@ public struct FlareGroupDetail: View {
             } else {
                 showAnnouncement = true
             }
+        case "notifyMode" where model?.notifyMode != nil && model?.savingNotifyMode == false:
+            showNotificationPicker = true
         case "joinPolicy" where can(.joinPolicy):
             joinPolicyPicker = .shown
         case "joinRequests" where can(.joinRequests):
@@ -488,7 +491,6 @@ public struct FlareGroupDetail: View {
     private func onRowToggle(_ item: FlareSettingsItem, _ on: Bool) {
         switch item.key {
         case "discoverable" where can(.discoverable): onToggleDiscoverable?(on)
-        case "myMuted": onToggleMyMuted?(on)
         case "myPinned": onToggleMyPinned?(on)
         case "muteAll" where can(.muteAll): onToggleMuteAll?(on)
         case "atAll" where can(.onlyAdminCanAtAll): onSetFlag?(.onlyAdminCanAtAll, on)
@@ -575,10 +577,16 @@ public struct FlareGroupDetail: View {
     private var joinRequestsSheet: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         return VStack(spacing: 0) {
+            if joinRequestsFailed {
+                StatusBannerView(text: app.groupDetailJoinRequestsLoadFailed, tone: .warning, actionText: strings.retry,
+                                 onAction: onLoadJoinRequests)
+            }
             Group {
-                if loadingJoinRequests {
+                if loadingJoinRequests && joinRequests.isEmpty {
                     EmptyStateView(title: labels.loading ?? strings.loading, icon: "join-request", loading: true)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if joinRequests.isEmpty && joinRequestsFailed {
+                    Spacer(minLength: 0)
                 } else if joinRequests.isEmpty {
                     Text(copy.noRequests).font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textTertiary)
                         .frame(maxWidth: .infinity).padding(.vertical, FlareSizes.spacing2xl)
@@ -608,60 +616,13 @@ public struct FlareGroupDetail: View {
         .background(colors.bgPrimary.ignoresSafeArea())
     }
 
-    /// Every member with a search field; choosing one who can be managed closes the sheet and opens the
-    /// same member dialog as the grid.
     private var membersSheet: some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let members = model?.members ?? []
-        let key = MemberSearchKey(groupId: model?.groupId, revision: memberRosterRevision, memberIds: members.map(\.id),
-                                  query: memberQuery.trimmingCharacters(in: .whitespacesAndNewlines))
-        let searched = memberSearchResult?.key == key ? memberSearchResult?.members : nil
-        let matching = Self.visibleMembers(members, query: memberQuery, searched: searched, remoteEnabled: onSearchMembers != nil)
-        return VStack(spacing: 0) {
-            SearchBarView(text: $memberQuery, placeholder: strings.groupDetailSearchMembers, loading: memberSearchLoading,
-                          committedOnly: true)
-                .padding(.horizontal, FlareSizes.spacingLg)
-                .padding(.vertical, FlareSizes.spacingSm)
-            if let memberSearchError {
-                EmptyStateView(title: memberSearchError, actionText: onSearchMembers != nil ? strings.retry : nil,
-                               icon: "warning", tone: .error,
-                               onAction: { memberSearchRetry &+= 1 })
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if memberSearchLoading && matching.isEmpty {
-                EmptyStateView(title: labels.loading ?? strings.loading, icon: "people", loading: true)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if matching.isEmpty {
-                EmptyStateView(title: strings.groupDetailNoMatchingMembers,
-                               actionText: memberQuery.trimmingCharacters(in: .whitespaces).isEmpty ? nil : strings.clearSearch,
-                               icon: "search", onAction: { memberQuery = "" })
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ContactListView(items: matching, indexed: false, onSelect: { member in
-                    if memberSelectable(member) { chooseListedMember(member) }
-                })
-            }
+        GroupDetailMembersView(initial: .init(members: model?.members ?? [], nextCursor: model?.memberCursor ?? ""),
+                               load: onLoadMembers) { member in
+            if memberSelectable(member) { chooseListedMember(member) }
         }
-        .background(colors.bgPrimary.ignoresSafeArea())
-        .task(id: MemberSearchRun(key: key, retry: memberSearchRetry)) { await runMemberSearch(key) }
-    }
-
-    @MainActor private func runMemberSearch(_ key: MemberSearchKey) async {
-        memberSearchResult = nil
-        memberSearchError = nil
-        memberSearchLoading = false
-        guard let onSearchMembers, key.groupId != nil, !key.query.isEmpty else { return }
-        do {
-            memberSearchLoading = true
-            try await Task.sleep(nanoseconds: 250_000_000)
-            let found = try await onSearchMembers(key.query)
-            guard !Task.isCancelled else { return }
-            memberSearchResult = (key, found)
-        } catch {
-            guard !Task.isCancelled else { return }
-            memberSearchResult = (key, [])
-            memberSearchError = error.localizedDescription.isEmpty ? strings.groupDetailNoMatchingMembers : error.localizedDescription
-        }
-        memberSearchLoading = false
+        .id(memberRosterRevision)
+        .id(model?.groupId)
     }
 
     /// Whether choosing `member` offers anything: the host allows at least one action on them.

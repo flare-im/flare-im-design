@@ -109,6 +109,8 @@ final class LocalPictureAndVideoDownloadTests: XCTestCase {
         XCTAssertEqual(index, 1)
         XCTAssertEqual(images.map(\.url), [cachedPath, "/tmp/cache/0.jpg", "https://cdn.example/1.jpg"])
         XCTAssertEqual(images.map(\.local), [true, true, false])
+        XCTAssertEqual(images[0].previewThumbnail, FlarePictureSource(src: "https://cdn.example/a-thumb.png", local: false))
+        XCTAssertFalse(images[0].thumbnailOnly)
 
         // Inspect each control separately. A flattened inspection can visit a thumbnail's label more than once.
         let strip: [URL?] = [URL(fileURLWithPath: cachedPath), URL(fileURLWithPath: "/tmp/cache/0.jpg"),
@@ -125,6 +127,21 @@ final class LocalPictureAndVideoDownloadTests: XCTestCase {
                 XCTAssertEqual(try item.labelView().find(ViewType.AsyncImage.self).url(), expected)
             }
         }
+    }
+
+    @MainActor
+    func testThumbnailAloneDoesNotCountAsALoadedOriginal() throws {
+        let photo = FlareImageContent(url: " ", thumbnailURL: "https://cdn.example/only-thumb.png", animated: true)
+        let row = message(photo, from: "ann")
+        let media = session()
+        media.open(photo, messageId: row.id, index: 0,
+                   gallery: FlareImageGallerySource(messages: [row], download: nil), onDownload: nil)
+        let presentation = try XCTUnwrap(media.viewer.presentation)
+        guard case let .gallery(images, index) = presentation.kind else { return XCTFail("missing gallery") }
+        XCTAssertTrue(images[index].animated)
+        XCTAssertTrue(images[index].thumbnailOnly)
+        let viewer = FlareImageGalleryViewer(images: images, startIndex: index, onClose: {})
+        XCTAssertNoThrow(try viewer.inspect().find(text: s.imageLoadFailed))
     }
 
     // MARK: A file address in message content is not

@@ -219,12 +219,20 @@ public final class FlareFeedback: ObservableObject {
     /// false when cancelled. One request at a time: a newer request replaces an idle one, which
     /// resolves false; while an action runs a newer request resolves false at once.
     public func confirm(_ options: FlareConfirmOptions) async -> Bool {
-        if confirmRequest?.busy == true { return false }
+        guard !Task.isCancelled, confirmRequest?.busy != true else { return false }
         if confirmRequest != nil { close(false) }
-        return await withCheckedContinuation { continuation in
-            settle = continuation
-            nextConfirmId += 1
-            confirmRequest = FlareConfirmRequest(id: nextConfirmId, options: options)
+        nextConfirmId += 1
+        let requestID = nextConfirmId
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                settle = continuation
+                confirmRequest = FlareConfirmRequest(id: requestID, options: options)
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                guard let self, self.confirmRequest?.id == requestID else { return }
+                self.close(false)
+            }
         }
     }
 

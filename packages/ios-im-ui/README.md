@@ -219,8 +219,29 @@ the highlighted item and Escape returns focus to the opener.
 `focusFirstOnAppear: true`。后台刷新和其他页面不请求焦点。
 
 宽屏会话行通过 `capabilities` 和 `onAction` 提供指针菜单。长按继续由
-`onLongPress` 打开操作面板。未选择会话时，给 `ConversationRestingPane(label:)`
-传入当前空态、读取失败或选择会话的读屏提示。图标使用固定方框，按钮命中区域独立于图形大小。
+`onLongPress` 打开操作面板。未选择会话时，右栏用 `EmptyStateView` 提供重试、发起聊天或添加好友。
+只有目录已加载且好友数明确时，才按好友数量选择引导动作。
+
+给 `ConversationListView` 和 `ContactListView` 分别加 `.flareListRestoration(key)`，
+让 iOS 按窗口保存垂直偏移。键应包含应用、用户、登录代次和列表标识，临时搜索结果传 `nil`。
+`IMAppKitView` 按预留侧栏后的宽度判断能否并排。单栏详情用 `.flareDestinationDepth(true)`
+隐藏导航，返回列表时恢复。重选侧栏资料页时，改变 `ProfilePanelView.scrollToTop` 让入口列表回顶。
+
+### 服务目录与确认框
+
+`ServiceCenterView` 先在完整目录内筛选，再按分类顺序每次显示 20 项。
+目录版本变化时更新 `revision`，宿主在 `onDisplay` 中按服务标识去重并检查授权。
+通过 `flareMePage` 的 `serviceSubtitles` 传入已获准展示的摘要。隐藏页面时保持
+`flareDestinationActive` 为假，让账户页重新遮挡余额。
+
+`ServiceCenterView` 的 `recentIDs` 只匹配当前可见目录，保留最近使用顺序。
+`onClearRecent` 清除历史，`onRetryRecent` 只重新读取。账户金额由宿主核验密封支付密码和回执后传入。
+插件卡片详情提交期间禁用翻页，提交后由宿主刷新已打开的页面。
+`NotificationAlertSettingsView` 将前台提醒、声音和振动分开。硬件不支持振动时隐藏该行，提交仍保留其值。
+
+`FlareFeedback.confirm` 跟随发起任务的取消。撤销权限时取消对应任务，
+其他页面的确认框和输入框继续保留。对不可重复的操作，结果未明时用
+`DangerConfirmView` 禁用确认，保留取消与重新读取的入口。
 
 ### 全局搜索
 

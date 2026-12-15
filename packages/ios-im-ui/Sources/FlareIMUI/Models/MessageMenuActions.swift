@@ -63,8 +63,17 @@ public let flareQuickReactions = ["👍", "❤️", "😂", "😮", "😢", "�
 /// Copy requires both this text and `canCopy`: a placeholder in the core preview
 /// can otherwise make a media message appear to have copyable text.
 public func flareCopyableText(_ content: FlareMessageContent?) -> String? {
-    guard let text = (content as? FlareTextContent)?.text ?? (content as? FlareRichTextContent)?.plainText else {
-        return nil
+    let text: String
+    switch content {
+    case let body as FlareTextContent: text = body.text
+    case let rich as FlareRichTextContent: text = rich.plainText
+    case let card as FlareCardContent where !card.titleIsFallback &&
+        card.title.trimmingCharacters(in: .whitespacesAndNewlines) != card.userId:
+        text = card.title
+    case let card as FlareLinkCardContent where card.title.trimmingCharacters(in: .whitespacesAndNewlines) != card.url:
+        text = card.title
+    case let announcement as FlareAnnouncementContent: text = announcement.title
+    default: return nil
     }
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     return trimmed.isEmpty ? nil : text
@@ -78,6 +87,7 @@ public func messageMenuActions(_ availability: FlareMessageActionAvailability, s
                                mediaSaved: Bool = false) -> [FlareMessageMenuEntry] {
     let a = availability
     let copyable = flareCopyableText(content) != nil
+    let copyTitle = content is FlareCardContent || content is FlareLinkCardContent || content is FlareAnnouncementContent
     let canEdit = a.canEdit && ((content as? FlareRichTextContent)?.hasEditableSource ?? true)
     let candidates: [(Bool, String, String, String)] = [
         (a.canReply, "reply", strings.messageActionReply, "reply"),
@@ -89,7 +99,7 @@ public func messageMenuActions(_ availability: FlareMessageActionAvailability, s
         (a.canPin, "pin", strings.messageActionPin, "pin"),
         (a.canPin, "pinSelf", strings.messageActionPinSelf, "pin-self"),
         (a.canUnpin, "unpin", strings.messageActionUnpin, "unpin"),
-        (a.canCopy && copyable, "copy", strings.messageActionCopy, "copy"),
+        (a.canCopy && copyable, "copy", copyTitle ? strings.messageActionCopyTitle : strings.messageActionCopy, "copy"),
         (a.canMultiSelect, "preview", strings.messageActionPreview, "eye"),
         mediaSaved ? (a.canSave, "locate", strings.messageActionLocate, "folder")
             : (a.canSave, "save", strings.messageActionSave, "download"),

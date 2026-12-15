@@ -131,7 +131,7 @@ private func storedTokenText(
         return or(or(storedLocalizedPreview(args["pv"], locale: locale ?? Locale.current.identifier), arg("d")),
                   s.previewCustom)
     case "im.preview.placeholder":
-        return or(arg("t"), s.previewPlaceholder)
+        return s.previewPlaceholder
     case "im.preview.unknown":
         return s.previewUnknown
     default:

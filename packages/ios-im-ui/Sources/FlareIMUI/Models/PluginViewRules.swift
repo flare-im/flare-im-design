@@ -292,7 +292,8 @@ enum PluginViewFormat {
 
     /// The countdown to `atMs`: mm:ss under an hour (each second), hours and minutes under a day, days and hours
     /// beyond (each minute), and the deadline-passed text once it is reached.
-    static func countdown(atMs: Int64, nowMs: Int64, _ strings: FlareStrings) -> PluginCountdown {
+    static func countdown(atMs: Int64, nowMs: Int64, _ strings: FlareStrings, untilStart: Bool = false) -> PluginCountdown {
+        let template = untilStart ? strings.pluginViewStartsIn : strings.pluginViewRemaining
         let r = atMs - nowMs
         if r <= 0 { return PluginCountdown(text: strings.pluginViewDeadlinePassed, refreshMs: nil) }
         func unit(_ template: String, _ n: Int64) -> String { template.replacingOccurrences(of: "{n}", with: String(n)) }
@@ -300,7 +301,7 @@ enum PluginViewFormat {
         if r < 3_600_000 {
             let s = Int(r / 1000)
             time = "\(pad2(s / 60)):\(pad2(s % 60))"
-            return PluginCountdown(text: strings.pluginViewRemaining.replacingOccurrences(of: "{time}", with: time),
+            return PluginCountdown(text: template.replacingOccurrences(of: "{time}", with: time),
                                    refreshMs: 1000)
         }
         if r < 86_400_000 {
@@ -312,7 +313,7 @@ enum PluginViewFormat {
             let h = (r % 86_400_000) / 3_600_000
             time = unit(strings.myInviteUnitDays, d) + (h > 0 ? " " + unit(strings.myInviteUnitHours, h) : "")
         }
-        return PluginCountdown(text: strings.pluginViewRemaining.replacingOccurrences(of: "{time}", with: time),
+        return PluginCountdown(text: template.replacingOccurrences(of: "{time}", with: time),
                                refreshMs: 60_000)
     }
 
@@ -601,5 +602,26 @@ enum PluginSettleRules {
         let pending = new.busy || new.busyActionId == actionId
         guard new.settleToken != old.settleToken || (wasPending && !pending) else { return .wait }
         return new.failed ? .keep : .close
+    }
+}
+
+extension PluginTimeBlock {
+    var rangeEnd: Int64? { countdown && (endMs ?? atMs) > atMs ? endMs : nil }
+
+    func countdown(at now: Int64, strings: FlareStrings) -> PluginCountdown? {
+        guard countdown else { return nil }
+        guard let end = rangeEnd else { return PluginViewFormat.countdown(atMs: atMs, nowMs: now, strings) }
+        if now >= end { return PluginCountdown(text: strings.pluginViewEnded, refreshMs: nil) }
+        if now >= atMs { return PluginCountdown(text: strings.pluginViewStepCurrent, refreshMs: Int(end - now)) }
+        return PluginViewFormat.countdown(atMs: atMs, nowMs: now, strings, untilStart: true)
+    }
+}
+
+extension PluginViewModel {
+    func replyEnded(at now: Int64) -> Bool {
+        blocks.contains { block in
+            guard case .time(let time) = block, let end = time.rangeEnd else { return false }
+            return now >= end
+        }
     }
 }

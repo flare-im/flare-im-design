@@ -199,16 +199,11 @@ public struct MessageMetaView: View {
                 button
             }
         } else {
-            let image = mark
+            mark
                 .accessibilityElement(children: .ignore)
                 .accessibilityAddTraits(.isImage)
                 .accessibilityLabel(name)
-                .modifier(MessageReceiptTip(label: name, focused: ringFocused))
-            if #available(iOS 17.0, macOS 14.0, *) {
-                image.focusable().focused($ringFocused)
-            } else {
-                image
-            }
+                .modifier(MessageReceiptTip(label: name))
         }
     }
 }

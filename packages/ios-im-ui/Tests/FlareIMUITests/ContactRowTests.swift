@@ -151,7 +151,9 @@ final class ContactRowTests: XCTestCase {
         for (status, text) in statuses {
             let row = FriendRequest(id: "r", name: "Amy", direction: .outgoing, status: status)
             let page = try NewFriendRequestsView(items: [row], onWithdraw: { _ in XCTFail() }).inspect()
-            XCTAssertNoThrow(try page.find(text: text))
+            XCTAssertNoThrow(try page.find(text: strings.newFriendRequestsProcessed))
+            let incoming = FriendRequest(id: "i", name: "Amy", direction: .incoming, status: status)
+            XCTAssertNoThrow(try NewFriendRequestsView(items: [incoming]).inspect().find(text: text))
             XCTAssertThrowsError(try page.find(text: strings.newFriendRequestsPending))
             XCTAssertThrowsError(try page.find(button: strings.newFriendRequestsWithdraw))
         }

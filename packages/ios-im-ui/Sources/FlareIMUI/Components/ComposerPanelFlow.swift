@@ -60,3 +60,33 @@ struct ComposerPanelFlow {
         typedMention = nil
     }
 }
+
+extension ComposerView {
+    /// Where a typed "@" opens the picker: a pure insertion (a keystroke, an IME commit or a paste) that
+    /// ends in "@" at the start of a word. An "@" inside a word, such as an email address, stays text.
+    static func typedMentionTrigger(previous: String, next: String) -> Int? {
+        let old = Array(previous), new = Array(next)
+        let inserted = new.count - old.count
+        guard inserted >= 1 else { return nil }
+        var start = 0
+        while start < old.count, new[start] == old[start] { start += 1 }
+        guard Array(new[(start + inserted)...]) == Array(old[start...]) else { return nil }
+        let index = start + inserted - 1
+        guard new[index] == "@", index == 0 || new[index - 1].isWhitespace else { return nil }
+        return index
+    }
+
+    /// `text` with "@name " put in: over the typed token at `trigger` when it is still there, else at the
+    /// end on a word boundary.
+    static func insertingMention(_ name: String, into text: String, at trigger: Int?, queryLength: Int = 0) -> String {
+        let token = "@\(name) "
+        var characters = Array(text)
+        if let trigger, characters.indices.contains(trigger), trigger + queryLength < characters.count,
+           characters[trigger] == "@" {
+            characters.replaceSubrange(trigger...(trigger + queryLength), with: Array(token))
+            return String(characters)
+        }
+        let separator = text.isEmpty || text.last?.isWhitespace == true ? "" : " "
+        return text + separator + token
+    }
+}

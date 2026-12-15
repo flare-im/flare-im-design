@@ -37,7 +37,8 @@ public struct ImagePreviewView: View {
     private let onNext: (() -> Void)?
     private let providedImageContent: AnyView?
 
-    @State private var scale: CGFloat = 1
+    @State private var transform = ImagePreviewTransform()
+    private var scale: CGFloat { transform.scale }
     @State private var dragOffset: CGFloat = 0
     @Environment(\.flareStrings) private var strings
     @Environment(\.colorScheme) private var scheme
@@ -78,6 +79,7 @@ public struct ImagePreviewView: View {
         self.timeLabel = timeLabel
         self.downloadState = .init(status: saved ? .done : downloading ? .downloading : .idle,
                                    progressPct: progressPct)
+        _transform = State(initialValue: ImagePreviewTransform(scale: zoomMin))
         self.zoomMin = zoomMin
         self.zoomMax = zoomMax
         self.onClose = onClose
@@ -153,7 +155,7 @@ public struct ImagePreviewView: View {
                 }
             }
             .onChange(of: galleryIndex) { _ in
-                scale = zoomMin
+                transform = ImagePreviewTransform(scale: zoomMin)
                 dragOffset = 0
             }
             .accessibilityElement(children: .contain)
@@ -161,11 +163,25 @@ public struct ImagePreviewView: View {
         }
     }
 
+    static func fileName(_ saved: String?, source: String, local: Bool) -> String? {
+        if let saved, !saved.isEmpty { return saved }
+        guard local, let url = flarePictureURL(source, local: true), url.isFileURL else { return nil }
+        return url.lastPathComponent.isEmpty ? nil : url.lastPathComponent
+    }
+
+    private var galleryImage: FlareGalleryImage? {
+        guard let galleryIndex, let items = thumbnails?.images, items.indices.contains(galleryIndex) else { return nil }
+        return items[galleryIndex]
+    }
+
     private var toolbar: some View {
         HStack(spacing: FlareSizes.spacingSm) {
             circleButton("close", label: strings.imagePreviewClose, onClose)
                 .keyboardShortcut(.cancelAction)
             VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
+                if let name = Self.fileName(downloadState.fileName, source: imageSrc, local: allowLocalFile) {
+                    Text(verbatim: name).font(.system(size: FlareSizes.fontSizeSm)).truncationMode(.middle)
+                }
                 if let author, !author.isEmpty {
                     Text(verbatim: author).font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
                 }
@@ -182,6 +198,16 @@ public struct ImagePreviewView: View {
                     .fixedSize()
                     .accessibilityLabel(strings.imagePreviewPosition(galleryIndex + 1, galleryCount))
             }
+            if providedImageContent == nil && !imageSrc.isEmpty {
+                circleButton("rotate", label: strings.imagePreviewRotate) {
+                    transform.rotate(minimum: zoomMin)
+                    dragOffset = 0
+                }
+                if zoomMax > zoomMin {
+                    circleButton(scale > zoomMin ? "zoom-out" : "zoom-in",
+                                 label: scale > zoomMin ? strings.imageZoomReset : strings.imageZoomIn, toggleZoom)
+                }
+            }
             saveKey
         }
         .foregroundColor(colors.mediaOnStage)
@@ -194,7 +220,10 @@ public struct ImagePreviewView: View {
                                          saved: downloadState.isSaved, canReveal: onReveal != nil) {
             case .folder?:
                 circleButton("folder", label: locateTitle, onReveal)
-            case .progress?: progressRing
+            case .progress?:
+                if let cancel = downloadState.onCancel {
+                    circleButton("close", label: strings.mediaCancelSave) { cancel() }
+                } else { progressRing }
             case .download?: circleButton("download", label: strings.download, onDownload)
             case nil: EmptyView()
             }
@@ -206,42 +235,40 @@ public struct ImagePreviewView: View {
         if loading {
             ProgressView().tint(colors.mediaOnStage)
         } else if let providedImageContent {
-            interactiveImage(providedImageContent).onTapGesture { onClose?() }
-        } else if let url = flarePictureURL(imageSrc, local: allowLocalFile) {
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .success(let image):
-                    interactiveImage(image.resizable().scaledToFit())
-                case .failure:
-                    failed
-                default:
-                    ProgressView().tint(colors.mediaOnStage)
-                }
-            }
-            .onTapGesture { onClose?() }
+            interactiveImage(providedImageContent)
         } else {
-            failed
+            let original = galleryImage?.thumbnailOnly == true ? "" : imageSrc
+            PreviewOriginalImage(source: .init(src: original, local: allowLocalFile),
+                                 thumbnail: galleryImage?.previewThumbnail, animated: galleryImage?.animated == true,
+                                 retry: galleryImage?.retry) { image in
+                interactiveImage(image.resizable().scaledToFit())
+            }
         }
     }
 
-    /// Hosts may render authenticated in-memory content without giving the kit
-    /// a private URL or file. Viewer zoom, close and accessibility stay shared.
-    private func interactiveImage<Content: View>(_ image: Content) -> some View {
-        image.scaleEffect(scale)
-            .gesture(MagnificationGesture().onChanged { value in
-                scale = min(max(zoomMin, value), zoomMax)
-            }.onEnded { _ in
-                if scale < zoomMin { scale = zoomMin }
-            })
-            .accessibilityLabel(alt.flatMap { $0.isEmpty ? nil : $0 } ?? strings.messageImage)
+    private func toggleZoom() {
+        transform.toggle(minimum: zoomMin, maximum: zoomMax)
+        dragOffset = 0
     }
 
-    /// The image could not load: its glyph and what happened; the close key still closes.
-    private var failed: some View {
-        VStack(spacing: FlareSizes.spacingMd) {
-            IconView("image", size: FlareSizes.iconSizeXl, color: colors.mediaOnStage)
-                .accessibilityHidden(true)
-            Text(strings.imageLoadFailed).font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.mediaOnStage)
+    private func interactiveImage<Content: View>(_ image: Content) -> some View {
+        GeometryReader { reader in
+            let frame = transform.frame(reader.size)
+            image.frame(width: frame.width, height: frame.height)
+                .rotationEffect(.degrees(Double(transform.turns) * 90))
+                .scaleEffect(scale)
+                .offset(transform.pan)
+                .position(x: reader.size.width / 2, y: reader.size.height / 2)
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2, perform: toggleZoom)
+                .onTapGesture { onClose?() }
+                .simultaneousGesture(MagnificationGesture().onChanged { value in
+                    transform.zoom(value, minimum: zoomMin, maximum: zoomMax, size: reader.size)
+                }.onEnded { _ in transform.endZoom() })
+                .simultaneousGesture(DragGesture().onChanged { value in
+                    if scale > zoomMin { transform.drag(value.translation, size: reader.size) }
+                }.onEnded { _ in transform.endDrag() })
+                .accessibilityLabel(alt.flatMap { $0.isEmpty ? nil : $0 } ?? strings.messageImage)
         }
     }
 

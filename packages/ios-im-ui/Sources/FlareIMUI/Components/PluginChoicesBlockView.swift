@@ -4,6 +4,8 @@ import SwiftUI
 /// stay listed, dimmed and not tappable.
 struct PluginChoicesBlockView: View {
     let block: PluginChoicesBlock
+    var summarize = false
+    @State private var expanded = false
     let shown: [Int]
     var capped: Set<Int> = []
     let interactive: Bool
@@ -19,12 +21,26 @@ struct PluginChoicesBlockView: View {
     @Environment(\.flareStrings) private var strings
     @Environment(\.locale) private var locale
 
+    static func preview(_ options: [PluginChoice], shown: [Int]) -> [PluginChoice] {
+        var indices = Set(shown.prefix(3))
+        for option in options.prefix(3) where indices.count < 3 { indices.insert(option.index) }
+        return options.filter { indices.contains($0.index) }
+    }
+
     var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let chosen = Set(shown)
+        let collapsed = summarize && !expanded && block.options.count > 3
         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
-            ForEach(block.options) { option in
+            ForEach(collapsed ? Self.preview(block.options, shown: shown) : block.options) { option in
                 row(option, selected: chosen.contains(option.index), colors)
+            }
+            if collapsed {
+                let label = chosen.count > 3
+                    ? strings.pluginViewSeeAllSelected.replacingOccurrences(of: "{count}", with: String(block.options.count))
+                        .replacingOccurrences(of: "{selected}", with: String(chosen.count))
+                    : PluginViewFormat.seeAll(block.options.count, strings)
+                ButtonView(label: label, variant: .text, block: true) { expanded = true }
             }
             if let action = block.action, !block.closed, showsControls {
                 HStack(spacing: FlareSizes.spacingSm) {

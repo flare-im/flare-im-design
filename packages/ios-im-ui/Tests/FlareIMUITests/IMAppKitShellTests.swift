@@ -100,6 +100,28 @@ final class IMAppKitShellTests: XCTestCase {
     }
 
     @MainActor
+    func testH008NarrowRailIsHiddenOnlyWhileADetailOwnsTheSinglePane() {
+        let model = Model(width: 710, active: "chats")
+        let window = show(model) { id, model in
+            FlareScreen(title: id, onBack: model.page ? {} : nil) { Text(id) }
+        }
+        defer { window.orderOut(nil) }
+        XCTAssertEqual(model.navigation.last, true)
+        model.page = true
+        Self.spin()
+        XCTAssertEqual(model.navigation.last, false)
+        model.width = 900
+        Self.spin()
+        XCTAssertEqual(model.navigation.last, true)
+        model.width = 710
+        Self.spin()
+        XCTAssertEqual(model.navigation.last, false)
+        model.page = false
+        Self.spin()
+        XCTAssertEqual(model.navigation.last, true)
+    }
+
+    @MainActor
     func testAFrameInsideAPhoneShellShowsOnePaneAndAChatInTheListsPlaceIsAPage() {
         let model = Model(width: 390, active: "chats")
         var reports: [FlareWorkspacePresentation] = []

@@ -92,18 +92,32 @@ struct InlineVoiceBar: View {
     }
 
     private var recording: some View {
+        ViewThatFits(in: .horizontal) {
+            controls(stacked: false)
+            VStack(spacing: FlareSizes.spacingXs) {
+                if capture.state == .paused { preview }
+                controls(stacked: true)
+            }
+        }
+    }
+
+    private var preview: some View {
+        FlareVoiceSeekBar(levels: capture.levels, duration: capture.elapsed, position: capture.previewPosition,
+                          colors: colors, seek: capture.busy || capture.elapsed == 0 ? nil : { value in
+            Task { await capture.seek(to: value) }
+        })
+        .frame(minWidth: hintSize * 9)
+    }
+
+    private func controls(stacked: Bool) -> some View {
         HStack(spacing: FlareSizes.spacingXs) {
             key("delete", strings.inlineVoiceComposerDiscard, blocked: capture.busy, action: capture.requestDiscard)
             if capture.state == .paused {
                 key(capture.playing ? "pause" : "play", strings.inlineVoiceComposerPreview, blocked: capture.busy) {
                     Task { await capture.preview() }
                 }
-            }
-            waveform
-            Text(flareVoiceDuration(Int(capture.elapsed)))
-                .font(.system(size: textSize).monospacedDigit()).foregroundColor(colors.textSecondary)
-                .fixedSize()
-            if capture.state == .paused {
+                if !stacked { preview }
+                else { Spacer(minLength: 0) }
                 if capture.elapsed < InlineVoiceCapture.limit {
                     key("mic", strings.inlineVoiceComposerResume, accent: true,
                         blocked: disabled || !capture.canResume) { Task { await start() } }
@@ -112,26 +126,13 @@ struct InlineVoiceBar: View {
                     blocked: disabled || sendBlocked || !capture.canSend, action: send)
                     .accessibilityHint(sendBlocked ? strings.inlineVoiceComposerOffline : "")
             } else {
+                FlareVoiceSeekBar.waveform(capture.levels, live: true, progress: 1, colors: colors).frame(height: textSize)
+                Text(flareVoiceDuration(Int(capture.elapsed)))
+                    .font(.system(size: textSize).monospacedDigit()).foregroundColor(colors.textSecondary)
+                    .fixedSize()
                 key("pause", strings.inlineVoiceComposerPause, accent: true, action: capture.pause)
             }
         }
-    }
-
-    private var waveform: some View {
-        Canvas { context, size in
-            let pitch = FlareSizes.spacingXs
-            let samples = capture.levels.suffix(max(0, Int(size.width / pitch)))
-            for (index, level) in samples.enumerated() {
-                let x = CGFloat(index) * pitch + pitch / 2
-                let height = min(size.height, max(1, size.height * sqrt(level)))
-                var line = Path()
-                line.move(to: CGPoint(x: x, y: (size.height - height) / 2))
-                line.addLine(to: CGPoint(x: x, y: (size.height + height) / 2))
-                context.stroke(line, with: .color(colors.primary), lineWidth: 1)
-            }
-        }
-        .frame(height: textSize)
-        .accessibilityHidden(true)
     }
 
     private var confirmation: some View {

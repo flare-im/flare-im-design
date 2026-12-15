@@ -19,6 +19,9 @@ public struct ForwardPickerView: View {
     private let busy: Bool
     private let title: String?
     private let sendLabel: String?
+    private let shareCard: FlareContactPickerEntry?
+    private let shareBlockedReason: String?
+    @State private var confirming: ForwardTarget?
     private var selected: Set<String> {
         get { selection?.wrappedValue ?? localSelection }
         nonmutating set {
@@ -30,10 +33,12 @@ public struct ForwardPickerView: View {
     public init(targets: [ForwardTarget], multiple: Bool = true, dismissible: Bool = true,
                 title: String? = nil, sendLabel: String? = nil,
                 selection: Binding<Set<String>>? = nil, busy: Bool = false,
+                shareCard: FlareContactPickerEntry? = nil, shareBlockedReason: String? = nil,
                 onConfirm: (([String]) -> Void)? = nil, onClose: (() -> Void)? = nil) {
-        self.targets = targets; self.multiple = multiple; self.dismissible = dismissible
+        self.targets = targets; self.multiple = multiple && shareCard == nil; self.dismissible = dismissible
         self.selection = selection; self.busy = busy
         self.title = title; self.sendLabel = sendLabel
+        self.shareCard = shareCard; self.shareBlockedReason = shareBlockedReason
         self.onConfirm = onConfirm; self.onClose = onClose
     }
 
@@ -72,35 +77,11 @@ public struct ForwardPickerView: View {
             .padding([.leading, .top], FlareSizes.spacingLg).padding(.trailing, FlareSizes.spacingSm)
             .padding(.bottom, FlareSizes.spacingMd)
 
-            HStack(spacing: FlareSizes.spacing2xs) {
-                IconView("search", size: 17, color: colors.textTertiary)
-                TextField(strings.searchConversations, text: $query)
-                    .textFieldStyle(.plain)
-                    .accessibilityLabel(strings.searchConversations)
-                    .font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.textPrimary)
+            if let shareCard, let confirming {
+                confirmation(shareCard, target: confirming)
+            } else {
+                picker(colors)
             }
-            .padding(.horizontal, FlareSizes.spacing2sm).frame(height: 38)
-            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).fill(colors.bgSecondary))
-            .padding(.horizontal, FlareSizes.spacingLg).padding(.bottom, FlareSizes.spacingSm)
-
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(filtered) { t in row(colors, t) }
-                }
-            }
-            .frame(height: min(300, CGFloat(filtered.count) * (38 + 2 * FlareSizes.spacingSm)))
-
-            Divider().overlay(colors.borderPrimary)
-
-            HStack(spacing: FlareSizes.spacingMd) {
-                Text(strings.selectedCount(selected.count)).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textSecondary)
-                Spacer()
-                ButtonView(label: sendLabel ?? strings.send, loading: busy, disabled: selected.isEmpty || busy, icon: "send") {
-                    let picked = targets.map(\.id).filter(selected.contains)
-                    if !busy, !picked.isEmpty { onConfirm?(picked) }
-                }
-            }
-            .padding(FlareSizes.spacingMd)
         }
         .disabled(busy)
         .flareLayerDismissDisabled(busy)
@@ -108,6 +89,65 @@ public struct ForwardPickerView: View {
         .background(RoundedRectangle(cornerRadius: FlareSizes.radiusXl).fill(colors.bgPrimary)
             .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusXl).stroke(colors.borderPrimary, lineWidth: 1)))
         .shadow(color: Color.black.opacity(0.16), radius: 28, y: 12)
+    }
+
+    @ViewBuilder private func picker(_ colors: FlareColors) -> some View {
+        HStack(spacing: FlareSizes.spacing2xs) {
+            IconView("search", size: 17, color: colors.textTertiary)
+            TextField(strings.searchConversations, text: $query)
+                .textFieldStyle(.plain)
+                .accessibilityLabel(strings.searchConversations)
+                .font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.textPrimary)
+        }
+        .padding(.horizontal, FlareSizes.spacing2sm).frame(height: 38)
+        .background(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).fill(colors.bgSecondary))
+        .padding(.horizontal, FlareSizes.spacingLg).padding(.bottom, FlareSizes.spacingSm)
+
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(filtered) { t in row(colors, t) }
+            }
+        }
+        .frame(height: min(300, CGFloat(filtered.count) * (38 + 2 * FlareSizes.spacingSm)))
+
+        Divider().overlay(colors.borderPrimary)
+
+        HStack(spacing: FlareSizes.spacingMd) {
+            Text(strings.selectedCount(selected.count)).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textSecondary)
+            Spacer()
+            ButtonView(label: sendLabel ?? strings.send, loading: busy, disabled: selected.isEmpty || busy, icon: "send") {
+                let picked = targets.map(\.id).filter(selected.contains)
+                guard !busy, !picked.isEmpty else { return }
+                if shareCard != nil {
+                    confirming = targets.first { $0.id == picked.first }
+                } else { onConfirm?(picked) }
+            }
+        }
+        .padding(FlareSizes.spacingMd)
+    }
+
+    private func confirmation(_ card: FlareContactPickerEntry, target: ForwardTarget) -> some View {
+        let available = !busy && shareBlockedReason == nil && targets.contains { $0.id == target.id }
+        return VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
+            HStack {
+                AvatarView(userId: card.userId, displayName: card.name, avatarURL: card.avatarUrl, size: 38)
+                Text(card.name)
+            }
+            Text(strings.forwardTo).font(.subheadline)
+            HStack {
+                AvatarView(userId: target.id, displayName: target.name, avatarURL: target.avatarURL, size: 38)
+                Text(target.name)
+            }
+            if let shareBlockedReason { StatusBannerView(text: shareBlockedReason, tone: .danger, dot: false) }
+            HStack {
+                ButtonView(label: strings.cancel, variant: .secondary) { confirming = nil }
+                Spacer()
+                ButtonView(label: sendLabel ?? strings.send, loading: busy, disabled: !available, icon: "send") {
+                    if available { onConfirm?([target.id]) }
+                }
+            }
+        }
+        .padding(FlareSizes.spacingLg)
     }
 
     private func row(_ colors: FlareColors, _ t: ForwardTarget) -> some View {

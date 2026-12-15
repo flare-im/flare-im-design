@@ -2,10 +2,10 @@ import Foundation
 
 /// Compare only the source a sender claims with the actual link. No path, credentials,
 /// query or fragment may enter a warning.
-struct FlareLinkMismatch: Hashable, Identifiable {
+public struct FlareLinkMismatch: Hashable, Identifiable {
     let source: String
     let destination: String
-    var id: Self { self }
+    public var id: Self { self }
 
     private static let separators = CharacterSet.whitespacesAndNewlines
         .union(CharacterSet(charactersIn: "·，。；：、！？（）《》“”<>()\"',;|"))
@@ -39,7 +39,7 @@ struct FlareLinkMismatch: Hashable, Identifiable {
         }
     }
 
-    static func check(_ target: URL, label: String?) -> Self? {
+    public static func check(_ target: URL, label: String?) -> Self? {
         guard let actual = Site(target), let label else { return nil }
         for token in label.components(separatedBy: separators) {
             let explicit = token.contains("://")

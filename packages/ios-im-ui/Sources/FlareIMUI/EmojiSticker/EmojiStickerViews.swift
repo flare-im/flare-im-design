@@ -122,13 +122,16 @@ func stickerMessageSize(_ pixels: CGSize) -> CGSize {
 struct FlareAnimatedBundleImage<Fallback: View>: View {
     private let url: URL?
     private let pixels: CGSize
+    private let previewFrame: ((Image) -> AnyView)?
     private let fallback: () -> Fallback
     @State private var animation: FlareAnimatedFrames?
     @State private var index = 0
     @State private var decoded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(url: URL?, pixels: CGSize = .zero, @ViewBuilder fallback: @escaping () -> Fallback) {
+    public init(url: URL?, pixels: CGSize = .zero, previewFrame: ((Image) -> AnyView)? = nil,
+                @ViewBuilder fallback: @escaping () -> Fallback) {
+        self.previewFrame = previewFrame
         self.url = url
         self.pixels = pixels
         self.fallback = fallback
@@ -138,21 +141,25 @@ struct FlareAnimatedBundleImage<Fallback: View>: View {
         let size = stickerMessageSize(animation?.frames.first?.size ?? pixels)
         Group {
             if let animation {
-                Image(flarePlatformImage: animation.frames[min(index, animation.frames.count - 1)])
-                    .resizable().scaledToFit()
-            } else if decoded {
+                let image = Image(flarePlatformImage: animation.frames[min(index, animation.frames.count - 1)])
+                if let previewFrame { previewFrame(image) }
+                else { image.resizable().scaledToFit() }
+            } else if decoded || url == nil {
                 fallback()
+            } else if previewFrame != nil {
+                ProgressView()
             } else {
                 Color.clear
             }
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: previewFrame == nil ? size.width : nil, height: previewFrame == nil ? size.height : nil)
         .task(id: "\(url?.absoluteString ?? ""):\(reduceMotion)") {
             index = 0
             animation = nil
             decoded = false
+            guard let url else { return }
             let source: FlareAnimatedImageSource
-            if let url, ["https", "http"].contains(url.scheme?.lowercased() ?? "") {
+            if ["https", "http"].contains(url.scheme?.lowercased() ?? "") {
                 do { source = .data(try await flareLoadAnimatedData(from: url)) }
                 catch {
                     if !Task.isCancelled { decoded = true }
@@ -209,7 +216,10 @@ struct FlareStaticResourceImage<Fallback: View>: View {
     @State private var image: FlarePlatformImage?
     @State private var decoded = false
 
-    init(url: URL?, data: Data? = nil, @ViewBuilder fallback: @escaping () -> Fallback) {
+    private let onReady: ((Bool) -> Void)?
+
+    init(url: URL?, data: Data? = nil, onReady: ((Bool) -> Void)? = nil, @ViewBuilder fallback: @escaping () -> Fallback) {
+        self.onReady = onReady
         self.url = url
         self.data = data
         self.fallback = fallback
@@ -224,18 +234,21 @@ struct FlareStaticResourceImage<Fallback: View>: View {
         .task(id: "\(url?.absoluteString ?? ""):\(data?.count ?? 0)") {
             decoded = false
             image = nil
+            onReady?(false)
             let frame: FlarePlatformImage?
             if let data {
                 frame = await flareDecodeAnimatedDataAsync(data, firstFrameOnly: true)?.frames.first
             } else if let url, ["https", "http"].contains(url.scheme?.lowercased() ?? "") {
                 let remote = try? await flareLoadAnimatedData(from: url)
-                frame = remote.flatMap { flareDecodeAnimatedData($0, firstFrameOnly: true)?.frames.first }
+                if let remote { frame = await flareDecodeAnimatedDataAsync(remote, firstFrameOnly: true)?.frames.first }
+                else { frame = nil }
             } else {
                 frame = await flareDecodeAnimatedFileAsync(url: url, firstFrameOnly: true)?.frames.first
             }
             guard !Task.isCancelled else { return }
             image = frame
             decoded = true
+            onReady?(frame != nil)
         }
     }
 }
@@ -272,6 +285,7 @@ public struct FlareEmojiPackMessage: View {
 
 /// Sticker message body — a bundled pack sticker (packageId + stickerId), else url.
 public struct FlareStickerPackMessage: View {
+    @Environment(\.flareStrings) private var strings
     private let stickerId: String
     private let packageId: String?
     private let url: String?
@@ -302,11 +316,21 @@ public struct FlareStickerPackMessage: View {
             ["https", "http"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil
         }
         // The message plays the sticker (a GIF / animated WebP); the picker and previews keep the first frame.
-        return FlareAnimatedBundleImage(url: bundleURL ?? remoteURL, pixels: pixels) {
-            RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
-                .fill(colors.bgHover)
+        return FlareAnimatedBundleImage(url: bundleURL, pixels: pixels) {
+            FlareAnimatedBundleImage(url: remoteURL, pixels: pixels) {
+                VStack(spacing: FlareSizes.spacingXs) {
+                    Image(systemName: "face.smiling")
+                    Text(strings.stickerLoadFailed).font(.caption).multilineTextAlignment(.center)
+                }
+                .foregroundColor(colors.textSecondary)
+                .padding(FlareSizes.spacingXs)
+                .frame(minWidth: FlareSizes.touchTarget, minHeight: FlareSizes.touchTarget)
+                .background(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).fill(colors.bgHover))
                 .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).stroke(colors.borderPrimary))
-                .overlay(Image(systemName: "face.smiling").foregroundColor(colors.textSecondary))
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isImage)
+                .accessibilityLabel(strings.stickerLoadFailed)
+            }
         }
     }
 }
@@ -540,11 +564,35 @@ public struct FlareEmojiStickerPicker: View {
         }
 
         private func sticker(_ id: String, side: CGFloat) -> some View {
-            Button { if canSend { onSend?(pack.id, id) } } label: {
-                FlareStaticResourceImage(
-                    url: catalog.stickerImageURL(stickerId: id, packageId: pack.id),
-                    data: catalog.stickerStaticPreviewData(stickerId: id, packageId: pack.id)
-                ) { Text(id) }
+            let source = StickerSource(url: catalog.stickerImageURL(stickerId: id, packageId: pack.id),
+                                       data: catalog.stickerStaticPreviewData(stickerId: id, packageId: pack.id))
+            return StickerTile(source: source, pack: pack, id: id, side: side,
+                               disabledReason: disabledReason, onSend: onSend)
+                .id(source)
+        }
+    }
+
+    struct StickerSource: Hashable {
+        let url: URL?
+        let data: Data?
+    }
+
+    struct StickerTile: View {
+        let source: StickerSource
+        let pack: FlareStickerPack
+        let id: String
+        let side: CGFloat
+        let disabledReason: String?
+        let onSend: ((String, String) -> Void)?
+        @State private var ready = false
+        @Environment(\.flareStrings) private var strings
+
+        var body: some View { button(frameReady: ready) }
+
+        func button(frameReady: Bool) -> some View {
+            let canSend = frameReady && disabledReason == nil && onSend != nil
+            return Button { if canSend { onSend?(pack.id, id) } } label: {
+                FlareStaticResourceImage(url: source.url, data: source.data, onReady: { ready = $0 }) { Text(id) }
                     .frame(width: side, height: side)
                     .contentShape(Rectangle())
             }

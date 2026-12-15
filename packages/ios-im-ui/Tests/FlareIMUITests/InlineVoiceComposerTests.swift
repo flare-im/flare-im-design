@@ -42,6 +42,33 @@ final class InlineVoiceComposerTests: XCTestCase {
                        })
     }
 
+    func testRecordingPreviewCuesWithoutPlayingAndHoldsPositionUntilFinish() async throws {
+        let take = Take(8), engine = FakeVoiceEngine()
+        try take.writeWave()
+        let capture = InlineVoiceCapture(requestAccess: { true }, engine: engine, record: { _, _ in take })
+        defer { capture.cancel() }
+        await capture.start(onLimit: nil)
+        capture.pause()
+        await capture.seek(to: -1)
+        XCTAssertEqual(engine.positions, [0])
+        XCTAssertTrue(engine.rates.isEmpty)
+        XCTAssertFalse(capture.playing)
+        await capture.seek(to: 2)
+        await capture.preview()
+        XCTAssertTrue(capture.playing)
+        engine.onProgress?(3.75)
+        await capture.preview()
+        XCTAssertFalse(capture.playing)
+        XCTAssertEqual(capture.previewPosition, 3.75)
+        await capture.preview()
+        await capture.seek(to: 15)
+        XCTAssertTrue(capture.playing)
+        XCTAssertEqual(engine.positions, [0, 2, 8])
+        engine.onFinish?()
+        XCTAssertEqual(capture.previewPosition, 0)
+        XCTAssertFalse(capture.playing)
+    }
+
     func testReadyShowsLocalizedLimitAndElapsedHasUnpaddedMinutes() throws {
         let ready = bar(InlineVoiceCapture())
         XCTAssertNoThrow(try ready.inspect().find(text: "最长 65 秒"))
@@ -157,6 +184,9 @@ final class InlineVoiceComposerTests: XCTestCase {
         capture.finished(url: take.url, success: true)
         XCTAssertEqual(capture.failure, .send)
         XCTAssertFalse(capture.canResume)
+        XCTAssertThrowsError(try view.inspect().find(ViewType.Button.self, where: {
+            try $0.accessibilityLabel().string() == self.strings.inlineVoiceComposerResume
+        }))
         XCTAssertTrue(capture.canSend)
         XCTAssertEqual(attempted.count, 1)
         let accepted = await capture.send { url, _ in

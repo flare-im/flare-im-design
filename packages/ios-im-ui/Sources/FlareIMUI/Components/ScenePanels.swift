@@ -135,6 +135,7 @@ public struct DangerConfirmView: View {
     let title: String
     let description: String
     let target: String
+    let blocked: Bool
     let busy: Bool
     let error: String?
     let confirmText: String?
@@ -143,11 +144,13 @@ public struct DangerConfirmView: View {
     let onCancel: () -> Void
 
     public init(title: String, description: String, target: String, busy: Bool = false, error: String? = nil,
+                blocked: Bool = false,
                 confirmText: String? = nil, cancelText: String? = nil,
                 onConfirm: @escaping () -> Void, onCancel: @escaping () -> Void) {
         self.title = title
         self.description = description
         self.target = target
+        self.blocked = blocked
         self.busy = busy
         self.error = error
         self.confirmText = confirmText
@@ -214,6 +217,6 @@ public struct DangerConfirmView: View {
         ButtonView(label: cancelText ?? strings.cancel, variant: .secondary, size: .lg,
                    disabled: busy, block: true, action: onCancel)
         ButtonView(label: confirmText ?? strings.confirm, variant: .danger, size: .lg,
-                   loading: busy, disabled: busy, block: true, action: onConfirm)
+                   loading: busy, disabled: busy || blocked, block: true, action: onConfirm)
     }
 }

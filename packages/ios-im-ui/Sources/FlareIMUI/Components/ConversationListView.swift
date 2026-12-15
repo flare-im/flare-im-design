@@ -61,6 +61,7 @@ public struct ConversationListView: View {
                 ConversationRowView(item: item, active: item.id == activeId, onSelect: onSelect,
                                     onLongPress: onLongPress, compact: !phone,
                                     capabilities: capabilities, onAction: onAction)
+                .flareListProbe(item.id == items.first?.id)
                 .accessibilityFocused($focusedRow, equals: item.id)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(colors.bgPrimary)

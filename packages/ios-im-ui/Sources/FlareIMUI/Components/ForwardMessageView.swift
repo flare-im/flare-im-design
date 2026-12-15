@@ -117,6 +117,14 @@ struct ForwardRecordDetails: View {
     @Environment(\.flareStrings) private var strings
     @Environment(\.locale) private var locale
 
+    @State private var query = ""
+
+    static func matches(_ item: FlareForwardItem, query: String, strings: FlareStrings, locale: Locale) -> Bool {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return term.isEmpty || flareForwardSender(item, strings: strings).lowercased().contains(term) ||
+            flareForwardSummary(item, strings: strings, locale: locale).lowercased().contains(term)
+    }
+
     /// The initial drawn for a sender (``flareForwardSenderInitial(_:)``).
     static func initial(_ item: FlareForwardItem) -> String { flareForwardSenderInitial(item) }
 
@@ -128,45 +136,52 @@ struct ForwardRecordDetails: View {
 
     var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(content.items.enumerated()), id: \.offset) { _, item in
-                    HStack(alignment: .top, spacing: FlareSizes.spacingMd) {
-                        Text(Self.initial(item))
-                            .font(.system(size: FlareSizes.fontSizeMd, weight: .semibold))
-                            .foregroundColor(colors.primaryText)
-                            .frame(width: 36, height: 36)
-                            .background(Circle().fill(colors.bgTertiary))
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
-                            HStack(spacing: FlareSizes.spacingSm) {
-                                Text(flareForwardSender(item, strings: strings))
-                                    .font(.system(size: FlareSizes.fontSizeMd, weight: .medium))
-                                    .foregroundColor(colors.textPrimary)
+        let matches = content.items.indices.filter { Self.matches(content.items[$0], query: query, strings: strings, locale: locale) }
+        VStack(spacing: 0) {
+            SearchBarView(text: $query, placeholder: strings.forwardRecordSearch)
+                .padding(FlareSizes.spacingMd)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    if matches.isEmpty { EmptyStateView(title: strings.noResults) }
+                    ForEach(matches, id: \.self) { index in
+                        let item = content.items[index]
+                        HStack(alignment: .top, spacing: FlareSizes.spacingMd) {
+                            Text(Self.initial(item))
+                                .font(.system(size: FlareSizes.fontSizeMd, weight: .semibold))
+                                .foregroundColor(colors.primaryText)
+                                .frame(width: 36, height: 36)
+                                .background(Circle().fill(colors.bgTertiary))
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
+                                HStack(spacing: FlareSizes.spacingSm) {
+                                    Text(flareForwardSender(item, strings: strings))
+                                        .font(.system(size: FlareSizes.fontSizeMd, weight: .medium))
+                                        .foregroundColor(colors.textPrimary)
+                                        .lineLimit(1)
+                                    Spacer(minLength: 0)
+                                    if item.sentAtMs > 0 {
+                                        Text(FlareTimeFormat.dateTime(Date(timeIntervalSince1970: TimeInterval(item.sentAtMs) / 1000),
+                                                                      locale: locale))
+                                            .font(.system(size: FlareSizes.fontSizeSm))
+                                            .foregroundColor(colors.textTertiary)
+                                    }
+                                }
+                                Text(flareForwardSummary(item, strings: strings, locale: locale))
+                                    .font(.system(size: FlareSizes.fontSizeMd))
+                                    .foregroundColor(colors.textSecondary)
                                     .lineLimit(1)
-                                Spacer(minLength: 0)
-                                if item.sentAtMs > 0 {
-                                    Text(FlareTimeFormat.dateTime(Date(timeIntervalSince1970: TimeInterval(item.sentAtMs) / 1000),
-                                                                  locale: locale))
-                                        .font(.system(size: FlareSizes.fontSizeSm))
-                                        .foregroundColor(colors.textTertiary)
+                                if Self.drawsContent(item), let body = item.content {
+                                    MessageContentView(content: body, isSelf: false, previewMode: true, senderName: item.senderName)
+                                        .onSurface(.bareMedia)
+                                        .environment(\.flareMessageBodyForeground, colors.textPrimary)
+                                        .padding(.top, FlareSizes.spacingXs)
                                 }
                             }
-                            Text(flareForwardSummary(item, strings: strings, locale: locale))
-                                .font(.system(size: FlareSizes.fontSizeMd))
-                                .foregroundColor(colors.textSecondary)
-                                .lineLimit(1)
-                            if Self.drawsContent(item), let body = item.content {
-                                MessageContentView(content: body, isSelf: false, senderName: item.senderName)
-                                    .onSurface(.bareMedia)
-                                    .environment(\.flareMessageBodyForeground, colors.textPrimary)
-                                    .padding(.top, FlareSizes.spacingXs)
-                            }
                         }
+                        .padding(.horizontal, FlareSizes.spacingLg)
+                        .padding(.vertical, FlareSizes.spacingMd)
+                        .accessibilityElement(children: .combine)
                     }
-                    .padding(.horizontal, FlareSizes.spacingLg)
-                    .padding(.vertical, FlareSizes.spacingMd)
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
