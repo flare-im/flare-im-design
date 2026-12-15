@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/workspace_layout.dart';
 import '../tokens/flare_tokens.dart';
+import 'action_icon.dart';
 import 'flare_shell_scope.dart';
 import 'workspace_presentation_report.dart';
 
@@ -115,7 +116,12 @@ class FlareResponsiveLayout extends StatelessWidget {
                     ? FlarePane.chat
                     : FlarePane.list,
               ),
-              icon: const Icon(Icons.arrow_back),
+              icon: Icon(
+                Icons.arrow_back,
+                size: flarePhoneControls(context)
+                    ? FlareSizes.iconSizeLg
+                    : null,
+              ),
               label: Text(backLabel),
               style: TextButton.styleFrom(
                 foregroundColor: colors.primary,

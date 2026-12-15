@@ -12,8 +12,8 @@ import 'flare_button.dart';
 /// white glyph (the phone header's ＋ at [FlareSizes.componentHeaderNewSize]).
 enum FlareIconButtonVariant { plain, tinted, solid }
 
-/// Draws the icon keys inside a page header as the prototype's header keys
-/// (R4): a 44 square on a phone, 38 × 36 wider, radius md, a 20 ink glyph.
+/// Page header keys use 24 glyphs in 48 squares on phones and 20 glyphs
+/// in 38 × 36 keys on wide layouts.
 /// [muted] keeps the secondary glyph colour (a filter bar's key).
 class FlareHeaderIconScope extends InheritedWidget {
   const FlareHeaderIconScope({
@@ -122,7 +122,7 @@ class _FlareIconButtonState extends State<FlareIconButton> {
         FlareControlSize.lg => FlareSizes.componentIconButtonSideLg,
       };
 
-  // A solid circle carries a larger glyph: 20 in the header's 32 (prototype `.newItem`).
+  // A solid circle carries a larger glyph outside phone headers.
   double get _glyph => widget.customSize != null
       ? (widget.customSize! *
                 (widget.variant == FlareIconButtonVariant.solid ? .625 : .46))
@@ -138,9 +138,14 @@ class _FlareIconButtonState extends State<FlareIconButton> {
     final colors = FlareColors.of(context);
     final phone = FlareHeaderIconScope.phoneWidth(context);
     final solid = widget.variant == FlareIconButtonVariant.solid;
-    final scope = solid ? null : FlareHeaderIconScope.maybeOf(context);
-    final header = scope != null;
-    final glyph = header
+    final scope = FlareHeaderIconScope.maybeOf(context);
+    // Custom discs (new chat and media viewers) keep their own shape.
+    final header = scope != null && !solid && widget.customSize == null;
+    final phoneHeader =
+        scope != null && !scope.muted && flarePhoneControls(context);
+    final glyph = phoneHeader
+        ? FlareSizes.iconSizeLg
+        : header
         ? FlareSizes.iconSizeMd
         : phone && !solid
         ? math.max(_glyph, FlareSizes.iconSizeMd)
@@ -148,7 +153,9 @@ class _FlareIconButtonState extends State<FlareIconButton> {
     final box = !header
         ? Size.square(_side)
         : phone
-        ? const Size.square(FlareSizes.touchTargetMin)
+        ? Size.square(
+            phoneHeader ? FlareSizes.touchTarget : FlareSizes.touchTargetMin,
+          )
         : const Size(
             FlareSizes.componentIconButtonSideMd,
             FlareSizes.controlHeightMd,

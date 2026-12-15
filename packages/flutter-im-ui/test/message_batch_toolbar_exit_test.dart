@@ -25,6 +25,25 @@ void main() {
         ),
       );
 
+  testWidgets('message action and exit glyphs follow the window width', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final width in [320.0, 1024.0]) {
+      tester.view.physicalSize = Size(width, 800);
+      await tester.pumpWidget(host(onExit: () {}));
+      final icons = find.descendant(
+        of: find.byType(FlareMessageBatchToolbar),
+        matching: find.byType(Icon),
+      );
+      expect(icons, findsNWidgets(4));
+      for (final icon in icons.evaluate()) {
+        expect(icon.size, Size.square(width == 320 ? 24 : 16));
+      }
+    }
+  });
+
   testWidgets('Escape leaves the selection, unless a text field has focus', (
     tester,
   ) async {

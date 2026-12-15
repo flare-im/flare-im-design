@@ -167,6 +167,14 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byIcon(flareIconMap['delete']!)),
+        const Size.square(24),
+      );
+      expect(
+        tester.getSize(find.byIcon(Icons.close).first),
+        const Size.square(24),
+      );
       await tester.tap(find.text('删除'));
       await tester.pump();
       expect(emitted.single.$1, FlareConversationBatchAction.delete);

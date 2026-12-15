@@ -36,26 +36,93 @@ Finder _box(Finder of) =>
     find.descendant(of: of, matching: find.byType(AnimatedContainer)).first;
 
 void main() {
-  testWidgets('phone: a 44 back key at 5, the title at 52, 44 icon keys '
-      'with a 20 ink glyph, 发表 a 44-high link with its glyph', (tester) async {
+  testWidgets('single-pane chat back key uses the phone header size', (
+    tester,
+  ) async {
+    _size(tester, const Size(320, 800));
+    await tester.pumpWidget(
+      _host(
+        FlareResponsiveLayout(
+          list: const SizedBox(),
+          chat: const SizedBox(),
+          activePane: FlarePane.chat,
+          onPaneChange: (_) {},
+        ),
+      ),
+    );
+    expect(
+      tester.getSize(find.byIcon(Icons.arrow_back)),
+      const Size.square(24),
+    );
+    expect(
+      tester.getSize(find.byType(TextButton)).height,
+      greaterThanOrEqualTo(48),
+    );
+  });
+
+  testWidgets(
+    'phone screen header keeps its height and the solid action disc',
+    (tester) async {
+      _size(tester, const Size(320, 844));
+      await tester.pumpWidget(
+        _host(
+          const FlareScreenHeader(
+            title: '消息',
+            leading: FlareIconButton(icon: 'back', semanticLabel: '返回'),
+            actions: [
+              FlareIconButton(
+                icon: 'add',
+                semanticLabel: '新建',
+                variant: FlareIconButtonVariant.solid,
+                customSize: FlareSizes.componentHeaderNewSize,
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(FlareScreenHeader)).height, 56);
+      for (final action in ['back', 'add']) {
+        final icon = find.byIcon(flareIconMap[action]!);
+        expect(tester.getSize(icon), const Size.square(24));
+        expect(
+          tester.getSize(
+            find.ancestor(of: icon, matching: find.byType(FlareIconButton)),
+          ),
+          const Size.square(48),
+        );
+      }
+      expect(
+        tester.getSize(_box(find.byType(FlareIconButton).last)),
+        const Size.square(FlareSizes.componentHeaderNewSize),
+      );
+    },
+  );
+
+  testWidgets('phone: 48 header keys with 24 glyphs and the title at 52', (
+    tester,
+  ) async {
     _size(tester, const Size(390, 844));
     await tester.pumpWidget(_host(_page(onBack: () {})));
 
     final back = find.byType(IconButton).first;
-    expect(tester.getSize(back), const Size.square(44));
-    expect(tester.getTopLeft(back).dx, 5);
+    expect(
+      tester.getSize(find.byIcon(Icons.arrow_back)),
+      const Size.square(24),
+    );
+    expect(tester.getSize(back), const Size.square(48));
+    expect(tester.getCenter(back).dx, 27);
     expect(tester.getTopLeft(find.text('圈子')).dx, closeTo(52, 1));
 
     final search = find.byType(FlareIconButton);
-    expect(tester.getSize(_box(search)), const Size.square(44));
+    expect(tester.getSize(_box(search)), const Size.square(48));
     final glyph = tester.widget<Icon>(
       find.descendant(of: search, matching: find.byType(Icon)),
     );
-    expect(glyph.size, FlareSizes.iconSizeMd);
+    expect(glyph.size, FlareSizes.iconSizeLg);
     expect(glyph.color, FlareColors.light.textPrimary);
 
     final link = find.byType(FlareButton);
-    expect(tester.getSize(_box(link)).height, FlareSizes.touchTargetMin);
+    expect(tester.getSize(_box(link)).height, FlareSizes.touchTarget);
     final label = tester.widget<DefaultTextStyle>(
       find
           .ancestor(
@@ -71,7 +138,7 @@ void main() {
       tester
           .widget<Icon>(find.descendant(of: link, matching: find.byType(Icon)))
           .size,
-      FlareSizes.iconSizeMd,
+      FlareSizes.iconSizeLg,
     );
   });
 
@@ -81,6 +148,14 @@ void main() {
     _size(tester, const Size(1440, 900));
     await tester.pumpWidget(_host(_page(onBack: () {})));
 
+    expect(
+      tester.getSize(find.byIcon(Icons.arrow_back)),
+      const Size.square(20),
+    );
+    expect(
+      tester.getSize(find.byIcon(flareIconMap['search']!)),
+      const Size.square(20),
+    );
     expect(tester.getSize(find.byType(IconButton).first), const Size(38, 36));
     expect(
       tester.getSize(_box(find.byType(FlareIconButton))),

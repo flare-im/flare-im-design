@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'action_icon.dart';
 import 'flare_icon_button.dart';
 import 'flare_section_title.dart';
 import 'flare_shell_scope.dart';
@@ -116,10 +117,8 @@ class FlareScreen extends StatelessWidget {
             ),
           );
 
-    // A sub-page header (G8): 56 high on a phone, 60 wider; the back key's 20
-    // ink glyph in a 44 square on a phone, 38 × 36 wider (R4); the title
-    // 17/600 on a phone, 19/600 wider; a hairline under it when the page has a
-    // way back.
+    // Keep the phone back glyph centred at 27 and the title at 52.
+    final touch = flarePhoneControls(context);
     final header = Container(
       constraints: BoxConstraints(
         minHeight: phone
@@ -131,6 +130,8 @@ class FlareScreen extends StatelessWidget {
             ? 19
             : onBack == null
             ? flarePageInset
+            : touch
+            ? 3
             : phone
             ? 5
             : FlareSizes.spacingXs,
@@ -147,15 +148,13 @@ class FlareScreen extends StatelessWidget {
             IconButton(
               icon: Icon(
                 Icons.arrow_back,
-                size: FlareSizes.iconSizeMd,
+                size: touch ? FlareSizes.iconSizeLg : FlareSizes.iconSizeMd,
                 color: colors.textPrimary,
               ),
               onPressed: onBack,
               // The kit's own word: a host without Material zh localizations would say "Back".
               tooltip: FlareStrings.of(context).back,
               padding: EdgeInsets.zero,
-              // The key is its own target (44, or 38 × 36 wider), not padded
-              // to 48 around it.
               style: IconButton.styleFrom(
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 shape: RoundedRectangleBorder(
@@ -163,16 +162,19 @@ class FlareScreen extends StatelessWidget {
                 ),
               ),
               constraints: phone
-                  ? const BoxConstraints.tightFor(
-                      width: FlareSizes.touchTargetMin,
-                      height: FlareSizes.touchTargetMin,
+                  ? BoxConstraints.tight(
+                      Size.square(
+                        touch
+                            ? FlareSizes.touchTarget
+                            : FlareSizes.touchTargetMin,
+                      ),
                     )
                   : const BoxConstraints.tightFor(
                       width: FlareSizes.componentIconButtonSideMd,
                       height: FlareSizes.controlHeightMd,
                     ),
             ),
-            const SizedBox(width: 3),
+            SizedBox(width: touch ? 1 : 3),
           ],
           if (title != null)
             Expanded(

@@ -115,7 +115,12 @@ class FlareComposerIconButton extends StatelessWidget {
     return IconButton(
       tooltip: label,
       onPressed: disabled ? null : onTap,
-      icon: Icon(flareIconGlyph(icon), size: size),
+      icon: Icon(
+        flareIconGlyph(icon),
+        size: size == FlareSizes.iconSizeMd
+            ? flareControlIconSize(context)
+            : size,
+      ),
       color: active ? colors.primary : colors.textSecondary,
       constraints: const BoxConstraints(
         minWidth: FlareSizes.touchTarget,
@@ -167,7 +172,7 @@ class FlareComposerSendButton extends StatelessWidget {
     // Web uses a 34px desktop column inside a 36px-high control. Keeping the
     // non-square footprint matters when seven actions sit at the right edge.
     final size = compact ? const Size(34, 36) : const Size(44, 44);
-    const glyph = FlareSizes.iconSizeMd;
+    final glyph = flareControlIconSize(context, compact: compact);
     return IconButton(
       tooltip: busy ? strings.messageSending : label ?? strings.send,
       onPressed: active && !busy ? onTap : null,

@@ -70,8 +70,7 @@ extension _FlareComposerLayout on FlareComposerState {
       focusNode: focusNode,
       tooltip: label,
       onPressed: disabled ? null : action,
-      // A 20 glyph everywhere (C5); desktop only packs the keys denser.
-      iconSize: FlareSizes.iconSizeMd,
+      iconSize: flareControlIconSize(context, compact: compact),
       padding: EdgeInsets.zero,
       constraints: BoxConstraints.tightFor(
         width: compact ? 34 : FlareSizes.componentComposerActionWidth,
@@ -231,7 +230,7 @@ extension _FlareComposerLayout on FlareComposerState {
       disabledColor: colors.textDisabled,
       icon: FlareComposerResizeIcon(
         expanded: _expanded,
-        size: FlareSizes.iconSizeMd,
+        size: flareControlIconSize(context, compact: m.wide),
       ),
     );
   }

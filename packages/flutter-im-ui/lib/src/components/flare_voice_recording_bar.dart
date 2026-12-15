@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'action_icon.dart';
 import 'flare_icon.dart';
 import 'icon_control.dart';
 import 'voice_waveform.dart';
@@ -121,7 +122,7 @@ class _FlareVoiceRecordingBarState extends State<FlareVoiceRecordingBar>
                   ),
                   child: FlareIcon(
                     'delete',
-                    size: 19,
+                    size: flareControlIconSize(context, desktop: _cancelGlyph),
                     color: cancelling ? Colors.white : colors.textSecondary,
                   ),
                 ),
@@ -207,9 +208,9 @@ class _FlareVoiceRecordingBarState extends State<FlareVoiceRecordingBar>
                         end: Alignment.bottomRight,
                       ),
                     ),
-                    child: const FlareIcon(
+                    child: FlareIcon(
                       'send',
-                      size: 17,
+                      size: flareControlIconSize(context, desktop: _sendGlyph),
                       color: Colors.white,
                     ),
                   ),
@@ -222,6 +223,9 @@ class _FlareVoiceRecordingBarState extends State<FlareVoiceRecordingBar>
   }
 
   static const double _disc = 36;
+  // The desktop recording discs have distinct optical sizes.
+  static const double _cancelGlyph = 19;
+  static const double _sendGlyph = 17;
 
   /// How far a control's touch target reaches past its disc on each side.
   static const double _targetInset = (FlareSizes.touchTarget - _disc) / 2;

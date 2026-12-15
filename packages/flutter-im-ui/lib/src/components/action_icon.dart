@@ -1,6 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../platform/flare_platform.dart';
+import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
+
+/// A narrow window on a fine pointer keeps the desktop controls.
+bool flarePhoneControls(BuildContext context) =>
+    (MediaQuery.maybeSizeOf(context)?.width ?? double.infinity) <
+        FlareSizes.navigationRailMinWidth &&
+    flareCapabilitiesOf(context).pointer != FlarePointerKind.fine;
+
+double flareControlIconSize(
+  BuildContext context, {
+  double desktop = FlareSizes.iconSizeMd,
+  bool compact = false,
+}) => !compact && flarePhoneControls(context) ? FlareSizes.iconSizeLg : desktop;
 
 /// The registry glyph for a semantic icon [name] — how a kit component that
 /// builds or hands on an [IconData] (an icon table, an `IconButton`, a menu

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
+import 'action_icon.dart';
 import 'auth_scope.dart';
 import 'flare_brand_logo.dart';
 import 'flare_screen.dart';
@@ -238,9 +239,12 @@ class _FormPanel extends StatelessWidget {
                     alignment: AlignmentDirectional.centerStart,
                     child: TextButton.icon(
                       onPressed: shell.onBack,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back,
-                        size: FlareSizes.iconSizeSm,
+                        size: flareControlIconSize(
+                          context,
+                          desktop: FlareSizes.iconSizeSm,
+                        ),
                       ),
                       label: Text(shell.backLabel!),
                       style: TextButton.styleFrom(

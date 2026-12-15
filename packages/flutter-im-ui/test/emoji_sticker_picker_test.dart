@@ -115,39 +115,15 @@ void main() {
     expect(cell('alien'), findsOneWidget);
   });
 
-  testWidgets(
-    'search by English key or Chinese name hides the recent row; no match '
-    'says so and clearing brings everything back',
-    (tester) async {
-      await pumpPicker(tester, recentEmoji: const ['alien']);
-      final search = find.byType(TextField);
-      expect(
-        find.text(const FlareStrings().searchEmoji),
-        findsOneWidget,
-        reason: 'the search field leads the emoji tab',
-      );
-
-      await tester.enterText(search, 'BROKEN');
-      await tester.pump();
-      expect(cell('broken_heart'), findsOneWidget);
-      expect(cell('alien'), findsNothing);
-      expect(recent('alien'), findsNothing);
-
-      await tester.enterText(search, '外星');
-      await tester.pump();
-      expect(cell('alien'), findsOneWidget);
-      expect(cell('broken_heart'), findsNothing);
-
-      await tester.enterText(search, 'zzzz');
-      await tester.pump();
-      expect(find.text(const FlareStrings().noMatchingEmoji), findsOneWidget);
-
-      await tester.enterText(search, '');
-      await tester.pump();
-      expect(recent('alien'), findsOneWidget);
-      expect(cell('alien'), findsOneWidget);
-    },
-  );
+  testWidgets('the emoji tab has no search until the set is complete', (
+    tester,
+  ) async {
+    await pumpPicker(tester, recentEmoji: const ['alien']);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text(const FlareStrings().searchEmoji), findsNothing);
+    expect(recent('alien'), findsOneWidget);
+    expect(find.text(const FlareStrings().emojiAll), findsOneWidget);
+  });
 
   testWidgets(
     'an open picker blocks only sticker sends until reconnect',

@@ -141,6 +141,9 @@ void main() {
   });
 
   testWidgets('emits the action, busy blocks a second tap', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 800);
+    addTearDown(tester.view.reset);
     final received = <String>[];
     Widget build({bool busy = false}) => MaterialApp(
       home: Scaffold(
@@ -154,6 +157,7 @@ void main() {
     );
 
     await tester.pumpWidget(build());
+    expect(tester.getSize(find.byType(Icon).first), const Size.square(24));
     expect(find.text('发消息'), findsOneWidget);
     expect(find.text('删除好友'), findsOneWidget);
     expect(find.text('加入黑名单'), findsOneWidget);

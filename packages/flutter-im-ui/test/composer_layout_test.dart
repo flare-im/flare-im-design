@@ -47,6 +47,19 @@ void main() {
           ),
         );
         final editor = find.byType(ExtendedTextField);
+        final glyph = mobile && pane < FlareSizes.navigationRailMinWidth
+            ? 24.0
+            : 20.0;
+        for (final key in ['emoji', 'send']) {
+          expect(
+            tester.getSize(find.byIcon(flareIconMap[key]!)),
+            Size.square(glyph),
+          );
+        }
+        expect(
+          tester.getSize(find.byKey(const ValueKey('composer-resize-glyph'))),
+          Size.square(glyph),
+        );
         final panels = <String, Type>{
           'emoji': FlareEmojiStickerPicker,
           'mention': FlareMentionPicker,
@@ -111,6 +124,52 @@ void main() {
     );
   }
 
+  testWidgets('320 phone spreads six tools and keeps both send colours', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 700);
+    addTearDown(tester.view.reset);
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlareComposer(
+            controller: controller,
+            enableMentions: false,
+            enableVoice: true,
+            onVoiceSend: (_, _) async => true,
+            onImage: () {},
+            actions: FlareComposerActionPanel.defaultActions,
+            onSend: (_) => true,
+          ),
+        ),
+      ),
+    );
+    double right = 0;
+    for (final tool in ['emoji', 'mic', 'image', 'rich-text', 'add', 'send']) {
+      final icon = find.byIcon(flareIconMap[tool]!);
+      final rect = tester.getRect(
+        find.ancestor(of: icon, matching: find.byType(IconButton)),
+      );
+      expect(rect.size, const Size.square(44));
+      expect(tester.getSize(icon), const Size.square(24));
+      expect(rect.left, greaterThanOrEqualTo(right));
+      right = rect.right;
+    }
+    expect(right, lessThanOrEqualTo(320));
+    final send = find.byIcon(flareIconMap['send']!);
+    final primary = FlareColors.of(tester.element(send)).primaryText;
+    expect(
+      tester.widget<Icon>(send).color,
+      primary.withValues(alpha: FlareOpacity.sendDisabled),
+    );
+    controller.text = 'Hello';
+    await tester.pump();
+    expect(tester.widget<Icon>(send).color, primary.withValues(alpha: 1));
+  });
+
   for (final width in [320.0, 390.0, 599.0, 600.0, 1024.0]) {
     for (final brightness in Brightness.values) {
       testWidgets(
@@ -171,9 +230,9 @@ void main() {
               wide ? const Size(34, 36) : const Size(44, 44),
             );
             final iconButton = tester.widget<IconButton>(control);
-            // The prototype's 20px glyph on every width, in 44px phone
-            // targets (C5).
-            expect(iconButton.iconSize, FlareSizes.iconSizeMd);
+            final glyph = wide ? 20.0 : 24.0;
+            expect(iconButton.iconSize, glyph);
+            expect(tester.getSize(find.byIcon(icon)), Size.square(glyph));
           }
           await tester.tap(find.byIcon(flareIconMap['add']!));
           await tester.pump();
@@ -204,6 +263,10 @@ void main() {
           for (final id in formatIds) {
             expect(find.byKey(ValueKey('composer-format-$id')), findsOneWidget);
           }
+          expect(
+            tester.getSize(find.byIcon(Icons.format_list_bulleted)),
+            Size.square(wide ? 16 : 24),
+          );
           final centers = formatIds
               .map(
                 (id) => tester
@@ -514,6 +577,14 @@ void main() {
       await tester.tap(find.text('语音'));
       await tester.pump();
       expect(find.byType(FlareInlineVoice), findsOneWidget);
+      final controls = find.descendant(
+        of: find.byType(FlareInlineVoice),
+        matching: find.byType(IconButton),
+      );
+      expect(controls, findsWidgets);
+      for (final button in tester.widgetList<IconButton>(controls)) {
+        expect(button.iconSize, 24);
+      }
       expect(find.byType(FlareComposerActionPanel), findsNothing);
     },
   );

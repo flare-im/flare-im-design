@@ -149,7 +149,6 @@ void main() {
 
     for (final (panel, platform) in const [
       ('mention', TargetPlatform.android),
-      ('emoji', TargetPlatform.android),
       ('mention', TargetPlatform.iOS),
     ]) {
       final ios = platform == TargetPlatform.iOS;

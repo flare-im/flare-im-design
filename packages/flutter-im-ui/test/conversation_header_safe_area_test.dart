@@ -33,6 +33,15 @@ void main() {
     );
 
     final back = tester.getRect(find.byType(IconButton).first);
+    expect(
+      tester.getSize(find.byIcon(Icons.arrow_back_rounded)),
+      const Size.square(24),
+    );
+    expect(back.size, const Size.square(48));
+    for (final button in find.byType(IconButton).evaluate()) {
+      expect((button.widget as IconButton).iconSize, 24);
+      expect(button.size, const Size.square(48));
+    }
     expect(back.top, greaterThanOrEqualTo(topInset));
     final title = tester.getRect(find.text('验证甲'));
     expect(title.top, greaterThanOrEqualTo(topInset));
@@ -50,12 +59,17 @@ void main() {
           home: Scaffold(
             appBar: const FlareConversationHeader(
               identity: FlareConversationIdentity(id: 'g1', title: '手工测试群'),
+              showBack: true,
             ),
             body: const SizedBox.expand(),
           ),
         ),
       );
       final bar = tester.getRect(find.byType(FlareConversationHeader));
+      expect(
+        tester.getSize(find.byIcon(Icons.arrow_back_rounded)),
+        const Size.square(20),
+      );
       expect(bar.height, FlareSizes.headerHeight);
     },
   );

@@ -10,14 +10,14 @@ class FlareComposerPickerPanel extends StatelessWidget {
   const FlareComposerPickerPanel({
     super.key,
     required this.heading,
-    required this.filter,
+    this.filter,
     required this.body,
     required this.onClose,
     this.height = FlareSizes.componentEmojiPanelHeight,
   });
 
   final Widget heading;
-  final Widget filter;
+  final Widget? filter;
   final Widget body;
   final VoidCallback? onClose;
   final double height;
@@ -55,7 +55,7 @@ class FlareComposerPickerPanel extends StatelessWidget {
                   ),
               ],
             ),
-            filter,
+            ?filter,
             Expanded(child: body),
           ],
         ),

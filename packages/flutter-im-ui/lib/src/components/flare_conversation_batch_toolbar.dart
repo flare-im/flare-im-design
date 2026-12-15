@@ -531,6 +531,9 @@ class _FlareConversationBatchToolbarState
     FlareConversationBatchAction.delete => widget.deleteText,
   };
 
+  double get _glyphSize =>
+      flareControlIconSize(context, desktop: FlareSizes.iconSizeSm);
+
   Widget _button(
     FlareColors colors, {
     required IconData icon,
@@ -577,7 +580,7 @@ class _FlareConversationBatchToolbarState
                 if (pending)
                   _Spinner(color: fg)
                 else
-                  Icon(icon, size: 16, color: fg),
+                  Icon(icon, size: _glyphSize, color: fg),
                 const SizedBox(width: FlareSizes.spacingXs),
                 Text(
                   label,
@@ -616,7 +619,7 @@ class _FlareConversationBatchToolbarState
               color: colors.bgSecondary,
               borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
             ),
-            child: Icon(icon, size: 16, color: colors.textSecondary),
+            child: Icon(icon, size: _glyphSize, color: colors.textSecondary),
           ),
         ),
       ),

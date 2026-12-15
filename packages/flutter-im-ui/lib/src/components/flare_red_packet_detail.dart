@@ -100,7 +100,10 @@ class FlareRedPacketDetail extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (onBack != null) _bar(colors, strings),
+            if (onBack != null)
+              flarePhoneControls(context)
+                  ? FlareHeaderIconScope(child: _bar(colors, strings))
+                  : _bar(colors, strings),
             // A PC pane keeps the arch and the list in one centred column.
             Center(
               child: ConstrainedBox(

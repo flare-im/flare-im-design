@@ -1,4 +1,5 @@
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,6 +41,30 @@ double _dotWidth(WidgetTester tester, int index) => tester
     .maxWidth;
 
 void main() {
+  testWidgets('a phone panel shows no 聊天工具 row; readers and wide screens keep it', (
+    tester,
+  ) async {
+    const strings = FlareStrings();
+    addTearDown(tester.view.reset);
+    Future<void> pump(Size size) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(
+        _host(FlareComposerActionPanel(actions: _actions(4))),
+      );
+      await tester.pump();
+    }
+
+    await pump(const Size(390, 800));
+    expect(find.text(strings.composerToolsTitle), findsNothing);
+    expect(find.bySemanticsLabel(strings.composerToolsTitle), findsOneWidget);
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    await pump(const Size(1280, 800));
+    debugDefaultTargetPlatformOverride = null;
+    expect(find.text(strings.composerToolsTitle), findsOneWidget);
+  });
+
   testWidgets('X037 All restores page one and ungrouped tools on mobile', (
     tester,
   ) async {

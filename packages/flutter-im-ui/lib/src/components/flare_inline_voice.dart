@@ -364,7 +364,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
   }) => IconButton(
     tooltip: label,
     onPressed: action,
-    iconSize: 20,
+    iconSize: flareControlIconSize(context),
     constraints: const BoxConstraints.tightFor(
       width: _buttonSize,
       height: _buttonSize,

@@ -144,6 +144,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
     final count = selectedIds.length;
+    final glyph = flareControlIconSize(context, desktop: FlareSizes.iconSizeSm);
     final available = messageBatchActionsAvailable(
       selectedIds,
       capabilities,
@@ -235,6 +236,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
                 children: [
                   _button(
                     colors,
+                    glyph,
                     icon: Icons.done_all,
                     label: strings.selectAll,
                     disabled: total == 0 || busy,
@@ -242,6 +244,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
                   ),
                   _button(
                     colors,
+                    glyph,
                     icon: flareIconGlyph('close'),
                     label: strings.messageBatchClear,
                     disabled: count == 0 || busy,
@@ -250,6 +253,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
                   for (final action in visible)
                     _button(
                       colors,
+                      glyph,
                       icon: _icon(action),
                       label: _label(action, strings),
                       color: action == FlareMessageBatchAction.delete
@@ -265,7 +269,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
                         ),
                       ),
                     ),
-                  _exitButton(colors, strings.messageBatchExit),
+                  _exitButton(colors, strings.messageBatchExit, glyph),
                 ],
               ),
             ),
@@ -298,7 +302,8 @@ class FlareMessageBatchToolbar extends StatelessWidget {
   static const double _targetInset = (FlareSizes.touchTarget - _key) / 2;
 
   Widget _button(
-    FlareColors colors, {
+    FlareColors colors,
+    double glyph, {
     required IconData icon,
     required String label,
     required bool disabled,
@@ -329,7 +334,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 16, color: fg),
+                  Icon(icon, size: glyph, color: fg),
                   const SizedBox(width: FlareSizes.spacingXs),
                   Text(
                     label,
@@ -349,7 +354,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
 
   /// The key starts where the gap after the last action ends; its touch target
   /// reaches past it toward the toolbar's edge.
-  Widget _exitButton(FlareColors colors, String label) {
+  Widget _exitButton(FlareColors colors, String label, double glyph) {
     return FlareIconControl(
       label: label,
       onTap: onExit,
@@ -362,11 +367,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
           color: colors.bgSecondary,
           borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
         ),
-        child: FlareIcon(
-          'close',
-          size: FlareSizes.iconSizeSm,
-          color: colors.textSecondary,
-        ),
+        child: FlareIcon('close', size: glyph, color: colors.textSecondary),
       ),
     );
   }

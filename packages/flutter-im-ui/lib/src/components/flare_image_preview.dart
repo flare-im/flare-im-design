@@ -319,7 +319,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
       child: SafeArea(
         child: Column(
           children: [
-            _header(strings),
+            FlareHeaderIconScope(child: _header(strings)),
             Expanded(
               child: ClipRect(
                 child: Stack(

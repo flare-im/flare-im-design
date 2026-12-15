@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'action_icon.dart';
 
 /// Relation between the viewer and the contact, as decided by the host.
 /// Names match the cross-platform contract (Vue / SwiftUI / Compose enums).
@@ -355,7 +356,7 @@ class _FlareRelationActionBarState extends State<FlareRelationActionBar> {
                     height: FlareSizes.touchTarget,
                     child: Icon(
                       Icons.close,
-                      size: 16,
+                      size: _glyphSize,
                       color: colors.textSecondary,
                     ),
                   ),
@@ -366,6 +367,9 @@ class _FlareRelationActionBarState extends State<FlareRelationActionBar> {
       ),
     );
   }
+
+  double get _glyphSize =>
+      flareControlIconSize(context, desktop: FlareSizes.iconSizeSm);
 
   Widget _button(FlareColors colors, FlareRelationActionEntry entry) {
     final enabled = !widget.busy && widget.onAction != null;
@@ -417,7 +421,7 @@ class _FlareRelationActionBarState extends State<FlareRelationActionBar> {
                     child: CircularProgressIndicator(strokeWidth: 2, color: fg),
                   )
                 else
-                  Icon(_icon(entry.action), size: 16, color: fg),
+                  Icon(_icon(entry.action), size: _glyphSize, color: fg),
                 const SizedBox(width: 6),
                 Text(
                   label,

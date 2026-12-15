@@ -24,7 +24,7 @@ class FlareScreenHeader extends StatelessWidget {
   final String title;
 
   /// Drawn before the title — an avatar that opens the profile, a back control on a
-  /// pushed surface. The header leaves it exactly as given.
+  /// pushed surface.
   final Widget? leading;
   final List<Widget> actions;
 
@@ -50,12 +50,12 @@ class FlareScreenHeader extends StatelessWidget {
             : FlareSizes.headerHeight,
       ),
       padding: phone
-          ? const EdgeInsetsDirectional.fromSTEB(19, 5, 12, 6)
+          ? const EdgeInsetsDirectional.fromSTEB(19, 4, 12, 4)
           : const EdgeInsetsDirectional.fromSTEB(18, 6, 10, 6),
       child: Row(
         children: [
           if (leading != null) ...[
-            leading!,
+            if (phone) FlareHeaderIconScope(child: leading!) else leading!,
             const SizedBox(width: FlareSizes.spacingMd),
           ],
           Expanded(

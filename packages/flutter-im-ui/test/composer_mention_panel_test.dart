@@ -95,7 +95,6 @@ void main() {
     await tester.tap(emoji);
     await tester.pumpAndSettle();
     final slot = tester.getRect(find.byType(FlareEmojiStickerPicker));
-    final search = tester.getRect(_search);
     final tint = tester.widget<Icon>(emoji).color;
     await tester.tap(_button);
     await tester.pumpAndSettle();
@@ -104,7 +103,6 @@ void main() {
     expect(slot.width, 390);
     expect(slot.height, FlareSizes.componentEmojiPanelHeight);
     expect(slot.top, greaterThan(tester.getBottomLeft(_button).dy));
-    expect(tester.getRect(_search), search);
     expect(tester.widget<Icon>(_button).color, tint);
     expect(tester.getSemantics(_button), isSemantics(isExpanded: true));
     expect(

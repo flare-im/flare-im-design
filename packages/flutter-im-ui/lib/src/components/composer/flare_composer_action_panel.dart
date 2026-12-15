@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../tokens/flare_strings.dart';
 import '../../tokens/flare_tokens.dart';
+import '../action_icon.dart' show flarePhoneControls;
 import '../flare_filter_tabs.dart';
 import '../flare_icon.dart' show flareIconMap;
 import '../flare_icon_tile.dart';
@@ -434,6 +435,7 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
     bool filters,
     Widget body,
   ) {
+    final phone = flarePhoneControls(context);
     return Container(
       width: double.infinity,
       color: colors.bgPrimary,
@@ -455,25 +457,33 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  FlareSizes.spacing2xs,
-                  FlareSizes.spacingXs,
-                  FlareSizes.spacing2xs,
-                  FlareSizes.spacingSm,
-                ),
-                child: Semantics(
+              // A phone spends no row on the 聊天工具 title; readers still get it.
+              if (phone)
+                Semantics(
                   header: true,
-                  child: Text(
-                    strings.composerToolsTitle,
-                    style: TextStyle(
-                      color: colors.textSecondary,
-                      fontSize: FlareTextRoles.section.fontSize,
-                      fontWeight: FontWeight.w500,
+                  label: strings.composerToolsTitle,
+                  child: const SizedBox(width: double.infinity, height: 1),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    FlareSizes.spacing2xs,
+                    FlareSizes.spacingXs,
+                    FlareSizes.spacing2xs,
+                    FlareSizes.spacingSm,
+                  ),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      strings.composerToolsTitle,
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: FlareTextRoles.section.fontSize,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
-              ),
               if (filters)
                 FlareFilterTabs(
                   selected: _group,

@@ -88,8 +88,8 @@ class _FlareButtonState extends State<FlareButton> {
   bool get _textAction => widget.appearance == FlareButtonAppearance.text;
 
   /// A text key in a page header (`FlareHeaderIconScope`) is the prototype's
-  /// `.link` (R5): 15/500 brand words, 10 side padding, radius md, 44 high on
-  /// a phone with its 20 glyph, 36 high and words only wider.
+  /// `.link` (R5): 15/500 brand words, 10 side padding, radius md, 48 high on
+  /// a phone with its 24 glyph, 36 high and words only wider.
   bool _headerLink = false;
   bool _phone = false;
 
@@ -293,7 +293,7 @@ class _FlareButtonState extends State<FlareButton> {
         else if (icon != null)
           Icon(
             flareIconGlyph(icon),
-            size: _headerLink ? FlareSizes.iconSizeMd : _fontSize + 4,
+            size: _headerLink ? flareControlIconSize(context) : _fontSize + 4,
             color: foreground,
           ),
         if ((widget.loading || icon != null) &&
@@ -332,7 +332,9 @@ class _FlareButtonState extends State<FlareButton> {
                 ? FlareAuthScope.controlHeight
                 : _headerLink
                 ? (_phone
-                      ? FlareSizes.touchTargetMin
+                      ? (flarePhoneControls(context)
+                            ? FlareSizes.touchTarget
+                            : FlareSizes.touchTargetMin)
                       : FlareSizes.controlHeightMd)
                 : widget.appearance == FlareButtonAppearance.text
                 ? FlareSizes.touchTarget

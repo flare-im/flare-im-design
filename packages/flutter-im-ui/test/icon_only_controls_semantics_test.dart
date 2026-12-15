@@ -79,6 +79,9 @@ void main() {
     testWidgets('the icon-button part requires and announces its label', (
       tester,
     ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
       final handle = tester.ensureSemantics();
       var taps = 0;
       await tester.pumpWidget(
@@ -91,6 +94,10 @@ void main() {
         ),
       );
       _expectNamedButton(tester, _strings.composerVoice);
+      expect(
+        tester.getSize(find.byIcon(flareIconMap['mic']!)),
+        const Size.square(24),
+      );
       await tester.tap(find.byTooltip(_strings.composerVoice));
       expect(taps, 1);
       handle.dispose();
@@ -118,6 +125,9 @@ void main() {
   testWidgets('image preview close and download are named buttons', (
     tester,
   ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
     final handle = tester.ensureSemantics();
     var closed = 0, downloads = 0;
     await tester.pumpWidget(
@@ -132,6 +142,12 @@ void main() {
       ),
     );
     _expectNamedButton(tester, _strings.closePreview);
+    for (final key in ['close', 'download']) {
+      expect(
+        tester.getSize(find.byIcon(flareIconMap[key]!)),
+        const Size.square(24),
+      );
+    }
     _expectNamedButton(tester, _strings.download);
     await tester.tap(find.bySemanticsLabel(_strings.closePreview));
     await tester.tap(find.bySemanticsLabel(_strings.download));
@@ -142,6 +158,9 @@ void main() {
   testWidgets('voice recording bar cancel and send are named buttons', (
     tester,
   ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
     final handle = tester.ensureSemantics();
     var cancelled = 0, sent = 0;
     await tester.pumpWidget(
@@ -158,6 +177,12 @@ void main() {
     );
     _expectNamedButton(tester, _strings.voiceRecordingCancel);
     _expectNamedButton(tester, _strings.voiceRecordingSend);
+    for (final key in ['delete', 'send']) {
+      expect(
+        tester.getSize(find.byIcon(flareIconMap[key]!)),
+        const Size.square(24),
+      );
+    }
     await tester.tap(find.bySemanticsLabel(_strings.voiceRecordingCancel));
     await tester.tap(find.bySemanticsLabel(_strings.voiceRecordingSend));
     expect((cancelled, sent), (1, 1));
@@ -608,6 +633,9 @@ void main() {
     });
 
     testWidgets('video and voice play controls', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
       final handle = tester.ensureSemantics();
       var plays = 0;
       await tester.pumpWidget(
@@ -622,6 +650,10 @@ void main() {
       );
       _expectNamedButton(tester, _strings.play);
       _expectNamedButton(tester, _strings.close);
+      expect(
+        tester.getSize(find.byIcon(flareIconMap['close']!)),
+        const Size.square(24),
+      );
       await tester.tap(find.bySemanticsLabel(_strings.play));
       expect(plays, 1);
 

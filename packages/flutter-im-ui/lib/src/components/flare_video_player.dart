@@ -286,20 +286,22 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
           Positioned(
             top: top + FlareSizes.spacingSm,
             left: FlareSizes.spacingSm,
-            child: FlareIconButton(
-              icon: 'close',
-              semanticLabel: strings.close,
-              onPressed: widget.onClose,
-              tintColor: Colors.white,
-              backgroundColor: Colors.white24,
-              customSize: FlareSizes.touchTarget,
+            child: FlareHeaderIconScope(
+              child: FlareIconButton(
+                icon: 'close',
+                semanticLabel: strings.close,
+                onPressed: widget.onClose,
+                tintColor: Colors.white,
+                backgroundColor: Colors.white24,
+                customSize: FlareSizes.touchTarget,
+              ),
             ),
           ),
           if (mediaKey != null)
             Positioned(
               top: top + FlareSizes.spacingSm,
               right: FlareSizes.spacingSm,
-              child: mediaKey,
+              child: FlareHeaderIconScope(child: mediaKey),
             ),
           if (widget.title != null && widget.title!.isNotEmpty)
             Positioned(

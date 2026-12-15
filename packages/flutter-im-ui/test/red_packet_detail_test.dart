@@ -391,6 +391,9 @@ void main() {
       tester,
     ) async {
       var backs = 0;
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(brightness: brightness),
@@ -413,6 +416,14 @@ void main() {
           ? FlareColors.dark
           : FlareColors.light;
       expect(bar.color, colors.bgPrimary);
+      expect(
+        tester.getSize(find.byIcon(Icons.arrow_back)),
+        const Size.square(24),
+      );
+      expect(
+        tester.getSize(find.byType(FlareIconButton)),
+        const Size.square(48),
+      );
       await tester.tap(find.byType(FlareIconButton));
       expect(backs, 1);
     });

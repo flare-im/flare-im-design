@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../components/composer/flare_composer_picker_panel.dart';
-import '../components/flare_search_bar.dart';
-import '../models/directory_data.dart' show FlareControlSize;
 import '../models/emoji_recent.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
@@ -10,14 +8,13 @@ import 'flare_emoji_sticker_catalog.dart';
 import 'flare_static_asset_image.dart';
 
 /// Composer emoji-pack + sticker picker, the prototype's lab panel: a 表情 /
-/// 贴纸 switch and a close key at the top; the emoji mode searches (a filled
-/// 34-high field) above 最近使用 and 全部表情 in 8 columns of 46 × 44, the
+/// 贴纸 switch and a close key at the top; the emoji mode shows 最近使用 and
+/// 全部表情 in 8 columns of 46 × 44 (no search until the set is complete), the
 /// sticker mode names its packs and says a tap sends (P6-3). Taps emit
 /// [onInsertEmoji] (a `key` to insert as `[key]`) or [onSendSticker]
 /// (`packageId`, `stickerId`).
 ///
-/// The search matches the Chinese name or the English key; the grid starts
-/// with the [recentEmoji] the resource set still has.
+/// The grid starts with the [recentEmoji] the resource set still has.
 class FlareEmojiStickerPicker extends StatefulWidget {
   const FlareEmojiStickerPicker({
     super.key,
@@ -61,7 +58,6 @@ class FlareEmojiStickerPicker extends StatefulWidget {
 class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
   final FlareEmojiStickerCatalog _catalog = FlareEmojiStickerCatalog.instance;
   late final List<String> _recent = widget.recentEmoji;
-  final TextEditingController _query = TextEditingController();
   bool _stickers = false;
   int _pack = 0;
 
@@ -90,7 +86,6 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
   @override
   void dispose() {
     _catalog.removeListener(_catalogChanged);
-    _query.dispose();
     super.dispose();
   }
 
@@ -117,7 +112,7 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
       height: widget.height,
       onClose: widget.onClose,
       heading: _tabs(colors, hasStickers: packs.isNotEmpty, stickers: stickers),
-      filter: stickers ? _packNames(colors, packs, pack) : _search(),
+      filter: stickers ? _packNames(colors, packs, pack) : null,
       body: stickers ? _stickerGrid(packs[pack]) : _emojiBody(colors),
     );
   }
@@ -181,14 +176,6 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
     ),
   );
 
-  /// The lab's filled search: the kit's 34-high field.
-  Widget _search() => FlareSearchBar(
-    controller: _query,
-    size: FlareControlSize.sm,
-    placeholder: FlareStrings.of(context).searchEmoji,
-    onChanged: (_) => setState(() {}),
-  );
-
   /// The sticker packs as tabs, and the hint that a tap sends.
   Widget _packNames(
     FlareColors colors,
@@ -223,35 +210,16 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
 
   Widget _emojiBody(FlareColors colors) {
     final strings = FlareStrings.of(context);
-    final query = _query.text.trim();
     final keys = _catalog.emojiKeys;
-    final recent = query.isEmpty
-        ? flareVisibleRecentEmoji(_recent, keys)
-        : const <String>[];
-    final shown = query.isEmpty ? keys : _matching(keys, query);
-    if (shown.isEmpty) {
-      return Center(
-        child: Text(
-          strings.noMatchingEmoji,
-          style: TextStyle(
-            color: colors.textTertiary,
-            fontSize: FlareSizes.fontSizeSm,
-          ),
-        ),
-      );
-    }
+    final recent = flareVisibleRecentEmoji(_recent, keys);
     return CustomScrollView(
       slivers: [
         if (recent.isNotEmpty) ...[
           _heading(colors, strings.emojiRecent),
           _emojiGrid(recent, section: 'recent'),
         ],
-        _heading(
-          colors,
-          query.isEmpty ? strings.emojiAll : strings.emojiSearchResults,
-          top: recent.isNotEmpty,
-        ),
-        _emojiGrid(shown, section: 'all'),
+        _heading(colors, strings.emojiAll, top: recent.isNotEmpty),
+        _emojiGrid(keys, section: 'all'),
       ],
     );
   }
@@ -267,18 +235,6 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
           child: Semantics(header: true, child: _caption(colors, text)),
         ),
       );
-
-  /// Keys whose Chinese name or English key holds [query] (the key without
-  /// regard to case).
-  List<String> _matching(List<String> keys, String query) {
-    final lower = query.toLowerCase();
-    return [
-      for (final key in keys)
-        if (key.toLowerCase().contains(lower) ||
-            _catalog.emojiLabel(key, locale: 'zh-Hans').contains(query))
-          key,
-    ];
-  }
 
   Widget _emojiGrid(List<String> keys, {required String section}) {
     return SliverGrid.builder(

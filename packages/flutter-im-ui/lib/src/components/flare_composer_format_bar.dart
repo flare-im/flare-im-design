@@ -52,7 +52,13 @@ extension _FlareComposerFormatBar on FlareComposerState {
                     borderRadius: radius,
                   ),
                   child: IconTheme(
-                    data: IconThemeData(color: foreground, size: 16),
+                    data: IconThemeData(
+                      color: foreground,
+                      size: flareControlIconSize(
+                        context,
+                        desktop: FlareSizes.iconSizeSm,
+                      ),
+                    ),
                     child: DefaultTextStyle.merge(
                       style: TextStyle(color: foreground),
                       child: Center(child: glyph),

@@ -187,8 +187,8 @@ List<FlareConversationHeaderAction> resolveConversationHeaderActions({
 /// Opinionated conversation identity plus capability-aware host actions, as
 /// the prototype draws it: no avatar and no presence, the title (17/600 on a
 /// phone, 19/600 wider) with the typing text, host subtitle or member count
-/// inline after it in 13px mute, and ink keys (a 20 glyph in a 44 square on a
-/// phone, a 38 × 36 pointer key wider). 56 high on a phone, 60 wider.
+/// inline after it in 13px mute, and ink keys (24 in a 48 square on a
+/// phone, 20 in a 38 × 36 pointer key wider). 56 high on a phone, 60 wider.
 class FlareConversationHeader extends StatelessWidget
     implements PreferredSizeWidget {
   const FlareConversationHeader({
@@ -277,6 +277,7 @@ class FlareConversationHeader extends StatelessWidget
         ];
 
         final phone = FlareHeaderIconScope.phoneWidth(context);
+        final touch = flarePhoneControls(context);
         return Semantics(
           container: true,
           label: identity.accessibilityLabel ?? identity.title,
@@ -293,15 +294,21 @@ class FlareConversationHeader extends StatelessWidget
               bottom: false,
               child: Container(
                 height: _height(MediaQuery.maybeSizeOf(context)?.width ?? 0),
-                padding: phone
+                padding: touch
+                    ? const EdgeInsetsDirectional.fromSTEB(3, 3, 12, 3)
+                    : phone
                     ? const EdgeInsetsDirectional.fromSTEB(5, 5, 12, 5)
                     : const EdgeInsetsDirectional.fromSTEB(18, 6, 10, 6),
                 child: Row(
-                  spacing: phone ? 3 : 0,
+                  spacing: touch
+                      ? 1
+                      : phone
+                      ? 3
+                      : 0,
                   children: [
                     if (showBack)
                       _key(
-                        phone,
+                        context,
                         colors,
                         tooltip: strings.back,
                         onPressed: onBack,
@@ -313,10 +320,9 @@ class FlareConversationHeader extends StatelessWidget
                           _identity(colors, strings, phone, identityAction),
                     ),
                     for (final action in primary)
-                      _actionButton(context, phone, action, colors),
+                      _actionButton(context, action, colors),
                     if (add.isNotEmpty)
                       _menu(
-                        phone,
                         add,
                         Icons.add_rounded,
                         strings.conversationHeaderAddActions,
@@ -327,20 +333,21 @@ class FlareConversationHeader extends StatelessWidget
                     if (overflow.length == 1)
                       _actionButton(
                         context,
-                        phone,
                         overflow.single,
                         colors,
                         icon: const Icon(Icons.more_horiz_rounded),
                       )
                     else if (overflow.isNotEmpty)
                       _menu(
-                        phone,
                         overflow,
                         Icons.more_horiz_rounded,
                         strings.conversationHeaderMoreActions,
                         colors,
                       ),
-                    if (trailing != null) trailing!,
+                    if (trailing != null)
+                      touch
+                          ? FlareHeaderIconScope(child: trailing!)
+                          : trailing!,
                   ],
                 ),
               ),
@@ -451,37 +458,38 @@ class FlareConversationHeader extends StatelessWidget
     );
   }
 
-  /// A header key: a 20 glyph in a 44 square on a phone, a 38 × 36 pointer
-  /// key wider, ink unless [color] says otherwise.
   Widget _key(
-    bool phone,
+    BuildContext context,
     FlareColors colors, {
     required String tooltip,
     required VoidCallback? onPressed,
     required Widget icon,
     Color? color,
     ButtonStyle? style,
-  }) => IconButton(
-    tooltip: tooltip,
-    onPressed: onPressed,
-    icon: icon,
-    iconSize: FlareSizes.iconSizeMd,
-    color: color ?? colors.textPrimary,
-    style: style,
-    padding: EdgeInsets.zero,
-    constraints: phone
-        ? const BoxConstraints.tightFor(
-            width: FlareSizes.touchTargetMin,
-            height: FlareSizes.touchTargetMin,
-          )
-        : const BoxConstraints.tightFor(width: 38, height: 36),
-  );
+  }) {
+    final touch = flarePhoneControls(context);
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: icon,
+      iconSize: touch ? FlareSizes.iconSizeLg : FlareSizes.iconSizeMd,
+      color: color ?? colors.textPrimary,
+      style: style,
+      padding: EdgeInsets.zero,
+      constraints: FlareHeaderIconScope.phoneWidth(context)
+          ? BoxConstraints.tight(
+              Size.square(
+                touch ? FlareSizes.touchTarget : FlareSizes.touchTargetMin,
+              ),
+            )
+          : const BoxConstraints.tightFor(width: 38, height: 36),
+    );
+  }
 
   /// A primary action as its own button. [icon] replaces the action's glyph,
   /// as for the sole overflow action, which keeps the More glyph.
   Widget _actionButton(
     BuildContext context,
-    bool phone,
     FlareConversationHeaderAction action,
     FlareColors colors, {
     Widget? icon,
@@ -490,7 +498,7 @@ class FlareConversationHeader extends StatelessWidget
     final glyph =
         icon ?? actionIconBuilder?.call(context, action) ?? Icon(_icon(action));
     return _key(
-      phone,
+      context,
       colors,
       tooltip:
           action.disabledReason ?? action.accessibilityLabel ?? action.label,
@@ -509,7 +517,6 @@ class FlareConversationHeader extends StatelessWidget
   /// so a pressed action is a checked item, a disabled one keeps its reason and
   /// a group change draws a separator.
   Widget _menu(
-    bool phone,
     List<FlareConversationHeaderAction> actions,
     IconData trigger,
     String label,
@@ -529,7 +536,7 @@ class FlareConversationHeader extends StatelessWidget
         }
       },
       builder: (context, open) => _key(
-        phone,
+        context,
         colors,
         tooltip: label,
         onPressed: onAction == null ? null : open,

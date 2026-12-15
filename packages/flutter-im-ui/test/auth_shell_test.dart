@@ -143,6 +143,10 @@ void main() {
           form: FlareInput(controller: account),
         ),
       );
+      expect(
+        tester.getSize(find.byIcon(Icons.arrow_back)),
+        const Size.square(24),
+      );
       await tester.tap(find.text('Back to sign in'));
       expect(backs, 1);
       expect(account.text, 'alice');
