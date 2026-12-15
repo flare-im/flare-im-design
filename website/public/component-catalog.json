@@ -2200,6 +2200,13 @@
       "docExamples": {
         "variants": [
           {
+            "name": "entry",
+            "values": [
+              "{ rowId: string, occurrence: object }",
+              "null"
+            ]
+          },
+          {
             "name": "newerError",
             "values": [
               "string",
