@@ -1362,6 +1362,10 @@ class FlareStrings {
     this.accessDiagnosticsRefresh = '立即刷新',
     // en: Copy diagnostics
     this.accessDiagnosticsExport = '复制诊断',
+    // en: Could not load lines
+    this.accessDiagnosticsReadFailed = '无法读取线路',
+    // en: Could not unpin this line
+    this.accessDiagnosticsUnpinFailed = '取消固定失败',
     // en: Import
     this.accessDiagnosticsImport = '导入',
     // en: Import a recovery link
@@ -3065,6 +3069,10 @@ class FlareStrings {
   final String accessDiagnosticsRefresh;
   // en: Copy diagnostics
   final String accessDiagnosticsExport;
+  // en: Could not load lines
+  final String accessDiagnosticsReadFailed;
+  // en: Could not unpin this line
+  final String accessDiagnosticsUnpinFailed;
   // en: Import
   final String accessDiagnosticsImport;
   // en: Import a recovery link
@@ -4457,6 +4465,8 @@ class FlareStrings {
     String? accessDiagnosticsNoLines,
     String? accessDiagnosticsRefresh,
     String? accessDiagnosticsExport,
+    String? accessDiagnosticsReadFailed,
+    String? accessDiagnosticsUnpinFailed,
     String? accessDiagnosticsImport,
     String? accessDiagnosticsImportLabel,
     String? accessDiagnosticsImportPlaceholder,
@@ -5701,6 +5711,8 @@ class FlareStrings {
       accessDiagnosticsNoLines: accessDiagnosticsNoLines ?? this.accessDiagnosticsNoLines,
       accessDiagnosticsRefresh: accessDiagnosticsRefresh ?? this.accessDiagnosticsRefresh,
       accessDiagnosticsExport: accessDiagnosticsExport ?? this.accessDiagnosticsExport,
+      accessDiagnosticsReadFailed: accessDiagnosticsReadFailed ?? this.accessDiagnosticsReadFailed,
+      accessDiagnosticsUnpinFailed: accessDiagnosticsUnpinFailed ?? this.accessDiagnosticsUnpinFailed,
       accessDiagnosticsImport: accessDiagnosticsImport ?? this.accessDiagnosticsImport,
       accessDiagnosticsImportLabel: accessDiagnosticsImportLabel ?? this.accessDiagnosticsImportLabel,
       accessDiagnosticsImportPlaceholder: accessDiagnosticsImportPlaceholder ?? this.accessDiagnosticsImportPlaceholder,

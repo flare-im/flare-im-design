@@ -759,6 +759,8 @@ extension FlareStrings {
         case "accessDiagnosticsNoLines": return self.accessDiagnosticsNoLines
         case "accessDiagnosticsRefresh": return self.accessDiagnosticsRefresh
         case "accessDiagnosticsExport": return self.accessDiagnosticsExport
+        case "accessDiagnosticsReadFailed": return self.accessDiagnosticsReadFailed
+        case "accessDiagnosticsUnpinFailed": return self.accessDiagnosticsUnpinFailed
         case "accessDiagnosticsImport": return self.accessDiagnosticsImport
         case "accessDiagnosticsImportLabel": return self.accessDiagnosticsImportLabel
         case "accessDiagnosticsImportPlaceholder": return self.accessDiagnosticsImportPlaceholder
@@ -1953,6 +1955,8 @@ extension FlareStrings {
         case "accessDiagnosticsNoLines": self.accessDiagnosticsNoLines = value
         case "accessDiagnosticsRefresh": self.accessDiagnosticsRefresh = value
         case "accessDiagnosticsExport": self.accessDiagnosticsExport = value
+        case "accessDiagnosticsReadFailed": self.accessDiagnosticsReadFailed = value
+        case "accessDiagnosticsUnpinFailed": self.accessDiagnosticsUnpinFailed = value
         case "accessDiagnosticsImport": self.accessDiagnosticsImport = value
         case "accessDiagnosticsImportLabel": self.accessDiagnosticsImportLabel = value
         case "accessDiagnosticsImportPlaceholder": self.accessDiagnosticsImportPlaceholder = value

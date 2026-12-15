@@ -8,6 +8,22 @@ import 'server_clock.dart';
 /// reads a 24-hour clock and day/month/year. Labels use the local time zone.
 /// `locale` is a language tag such as `zh-CN`, `en_US` or `zh-Hant-TW`.
 abstract final class FlareTimeFormat {
+  /// Local record time. An absent, unset or invalid timestamp has no label.
+  static String? fullDateTimeFromMs(
+    int? milliseconds, {
+    required String locale,
+  }) {
+    if (milliseconds == null || milliseconds <= 0) return null;
+    try {
+      return fullDateTime(
+        DateTime.fromMillisecondsSinceEpoch(milliseconds),
+        locale: locale,
+      );
+    } on ArgumentError {
+      return null;
+    }
+  }
+
   /// A stable full local date and clock for records and review history.
   /// Always includes the year, even when the record is from today. The app's
   /// explicit locale wins over the operating system's widget locale.

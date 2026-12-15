@@ -1897,14 +1897,32 @@ class FlareAppStrings {
   /// 暂时无法加载，请重试 · Couldn't load this. Try again.
   String get pluginDetailLoadFailed => _text('plugin.detailLoadFailed');
 
+  /// 仅语音通话 · Audio calls only
+  String get pluginCapabilityCallAudio => _text('pluginCapability.callAudio');
+
+  /// 语音、视频和屏幕共享 · Audio, video and screen sharing
+  String get pluginCapabilityCallScreen => _text('pluginCapability.callScreen');
+
+  /// 通话（范围未知） · Calls (scope unknown)
+  String get pluginCapabilityCallUnknown => _text('pluginCapability.callUnknown');
+
   /// 你没有允许插件使用这项能力 · You didn't allow the plugin to use this
   String get pluginCapabilityDenied => _text('pluginCapability.denied');
 
   /// 授权于 {time} · Allowed {time}
   String pluginCapabilityGrantedAt({required Object time}) => _format('pluginCapability.grantedAt', {'time': time});
 
+  /// 大致位置 · Approximate location
+  String get pluginCapabilityLocationCoarse => _text('pluginCapability.locationCoarse');
+
   /// 无法获取位置 · Couldn't get your location
   String get pluginCapabilityLocationFailed => _text('pluginCapability.locationFailed');
+
+  /// 精确位置 · Precise location
+  String get pluginCapabilityLocationFine => _text('pluginCapability.locationFine');
+
+  /// 位置（范围未知） · Location (scope unknown)
+  String get pluginCapabilityLocationUnknown => _text('pluginCapability.locationUnknown');
 
   /// 无法打开，请重试 · Couldn't open it. Try again.
   String get pluginCapabilityMediaFailed => _text('pluginCapability.mediaFailed');
@@ -2028,6 +2046,18 @@ class FlareAppStrings {
 
   /// 消息接收 · Incoming messages
   String get privacyMessagesTitle => _text('privacy.messagesTitle');
+
+  /// 仅好友 · Friends only
+  String get privacyProfileFriends => _text('privacy.profileFriends');
+
+  /// 头像和昵称始终可见。 · Your avatar and nickname are always visible.
+  String get privacyProfileHint => _text('privacy.profileHint');
+
+  /// 当前的资料可见性暂不支持在此修改。 · The current profile visibility setting can’t be changed here.
+  String get privacyProfileUnavailable => _text('privacy.profileUnavailable');
+
+  /// 资料可见性 · Profile visibility
+  String get privacyProfileVisibility => _text('privacy.profileVisibility');
 
   /// 他人扫描你的个人二维码后添加你。 · People can add you by scanning your personal QR code.
   String get privacyQrHint => _text('privacy.qrHint');
@@ -2191,11 +2221,17 @@ class FlareAppStrings {
   /// 插件当前不可用，请联系应用管理员。 · Plugin unavailable. Contact your administrator.
   String get redPacketUnavailable => _text('redPacket.unavailable');
 
+  /// 举报时间 · Reported on
+  String get reportCreatedAt => _text('report.createdAt');
+
   /// 补充说明（选填） · Details (optional)
   String get reportDescription => _text('report.description');
 
   /// 发生了什么？ · What happened?
   String get reportDescriptionPlaceholder => _text('report.descriptionPlaceholder');
+
+  /// 举报详情 · Report details
+  String get reportDetail => _text('report.detail');
 
   /// 举报记录加载失败 · Couldn't load your reports
   String get reportLoadFailed => _text('report.loadFailed');
@@ -2229,6 +2265,9 @@ class FlareAppStrings {
 
   /// 垃圾广告 · Spam
   String get reportReasonSpam => _text('report.reasonSpam');
+
+  /// 处理说明 · Resolution note
+  String get reportResolutionNote => _text('report.resolutionNote');
 
   /// 未成立 · Dismissed
   String get reportStatusDismissed => _text('report.statusDismissed');
@@ -2368,6 +2407,9 @@ class FlareAppStrings {
   /// 这条线路已不可用，列表已刷新 · This line is no longer available. The list has been refreshed.
   String get settingsAccessPinFailed => _text('settings.accessPinFailed');
 
+  /// 暂时无法读取账号信息，请重试。 · Could not load your account. Try again.
+  String get settingsAccountReadFailed => _text('settings.accountReadFailed');
+
   /// 账号与安全 · Account and security
   String get settingsAccountSecurity => _text('settings.accountSecurity');
 
@@ -2377,11 +2419,20 @@ class FlareAppStrings {
   /// 允许陌生人发消息 · Allow messages from strangers
   String get settingsAllowStrangerMessage => _text('settings.allowStrangerMessage');
 
+  /// 绑定邮箱 · Link email
+  String get settingsBindEmail => _text('settings.bindEmail');
+
   /// 浏览器已拦截本站的通知，可以在浏览器的网站设置里重新允许。 · Your browser blocks notifications from this site. You can allow them again in the browser's site settings.
   String get settingsBrowserNotificationsBlocked => _text('settings.browserNotificationsBlocked');
 
+  /// 修改密码 · Change password
+  String get settingsChangePassword => _text('settings.changePassword');
+
   /// 请检查网络后重试。 · Check your network and try again.
   String get settingsCheckNetwork => _text('settings.checkNetwork');
+
+  /// 确认新密码 · Confirm new password
+  String get settingsConfirmNewPassword => _text('settings.confirmNewPassword');
 
   /// 已连接 · Connected
   String get settingsConnectionConnected => _text('settings.connectionConnected');
@@ -2400,6 +2451,9 @@ class FlareAppStrings {
 
   /// 当前保存位置 · Current save location
   String get settingsCurrentDownloadLocation => _text('settings.currentDownloadLocation');
+
+  /// 当前密码 · Current password
+  String get settingsCurrentPassword => _text('settings.currentPassword');
 
   /// 多设备登录 · Devices
   String get settingsDevices => _text('settings.devices');
@@ -2421,6 +2475,18 @@ class FlareAppStrings {
 
   /// 这个浏览器不支持选择文件夹，文件会存到浏览器的下载位置。 · This browser cannot choose a folder; files go to the browser's download location.
   String get settingsDownloadLocationUnsupported => _text('settings.downloadLocationUnsupported');
+
+  /// 新邮箱 · New email address
+  String get settingsEmailAddress => _text('settings.emailAddress');
+
+  /// 未能绑定邮箱，请检查密码和验证码后重试。 · Could not link your email. Check your password and code and try again.
+  String get settingsEmailBindFailed => _text('settings.emailBindFailed');
+
+  /// 已绑定邮箱。 · Email linked.
+  String get settingsEmailBound => _text('settings.emailBound');
+
+  /// 请输入有效的邮箱地址。 · Enter a valid email address.
+  String get settingsEmailInvalid => _text('settings.emailInvalid');
 
   /// 账户 · Account
   String get settingsGroupAccount => _text('settings.group.account');
@@ -2446,14 +2512,23 @@ class FlareAppStrings {
   /// 正在加载好友 · Loading friends
   String get settingsLoadingContacts => _text('settings.loadingContacts');
 
+  /// 登录账号 · Sign-in accounts
+  String get settingsLoginKeys => _text('settings.loginKeys');
+
   /// 圈子权限 · Moments privacy
   String get settingsMomentsPrivacy => _text('settings.momentsPrivacy');
 
   /// 圈子范围没有更新，请重试 · The moments range was not updated. Try again.
   String get settingsMomentsRangeSaveFailed => _text('settings.momentsRangeSaveFailed');
 
+  /// 新密码 · New password
+  String get settingsNewPassword => _text('settings.newPassword');
+
   /// 没有可添加的好友 · No friends left to add
   String get settingsNoContactsToAdd => _text('settings.noContactsToAdd');
+
+  /// 暂无绑定的登录账号 · No sign-in accounts linked
+  String get settingsNoLoginKeys => _text('settings.noLoginKeys');
 
   /// 未读取 · Not loaded
   String get settingsNotLoaded => _text('settings.notLoaded');
@@ -2467,17 +2542,38 @@ class FlareAppStrings {
   /// 通知设置没有保存，请重试 · Couldn't save notification settings. Try again.
   String get settingsNotificationSettingsSaveFailed => _text('settings.notificationSettingsSaveFailed');
 
+  /// 未能修改密码，请检查当前密码后重试。 · Could not change your password. Check your current password and try again.
+  String get settingsPasswordChangeFailed => _text('settings.passwordChangeFailed');
+
+  /// 密码已更新。再次登录时请使用新密码。 · Password updated. Use your new password the next time you sign in.
+  String get settingsPasswordChanged => _text('settings.passwordChanged');
+
+  /// 忘记密码？请联系管理员重置。 · Forgot your password? Ask your administrator to reset it.
+  String get settingsPasswordHelp => _text('settings.passwordHelp');
+
+  /// 新密码不能与当前密码相同。 · Choose a password different from the current one.
+  String get settingsPasswordUnchanged => _text('settings.passwordUnchanged');
+
   /// 选择不让他看我的好友 · Pick friends to hide your moments from
   String get settingsPickHideFrom => _text('settings.pickHideFrom');
 
   /// 选择不看他的好友 · Pick friends whose moments to hide
   String get settingsPickMute => _text('settings.pickMute');
 
+  /// 高级 · 连接模式 · Advanced · Connection mode
+  String get settingsProtocolAdvanced => _text('settings.protocolAdvanced');
+
+  /// 自动 · Automatic
+  String get settingsProtocolAuto => _text('settings.protocolAuto');
+
   /// 连接模式 · Connection mode
   String get settingsProtocolMode => _text('settings.protocolMode');
 
   /// 连接模式设置失败，请重试。 · Could not set the connection mode. Try again.
   String get settingsProtocolModeFailed => _text('settings.protocolModeFailed');
+
+  /// QUIC · QUIC
+  String get settingsProtocolQuic => _text('settings.protocolQuic');
 
   /// 使用 UDP 上的 QUIC 建立连接 · Connect using QUIC over UDP
   String get settingsProtocolQuicHint => _text('settings.protocolQuicHint');
@@ -2488,6 +2584,9 @@ class FlareAppStrings {
   /// 并行尝试 WebSocket 和 QUIC，使用先连通的协议 · Try WebSocket and QUIC and use the first to connect
   String get settingsProtocolRaceHint => _text('settings.protocolRaceHint');
 
+  /// WebSocket · WebSocket
+  String get settingsProtocolWebSocket => _text('settings.protocolWebSocket');
+
   /// 使用 WebSocket 建立连接 · Connect using WebSocket
   String get settingsProtocolWsHint => _text('settings.protocolWsHint');
 
@@ -2496,6 +2595,18 @@ class FlareAppStrings {
 
   /// 没能把 {name} 移出名单，请重试 · Could not remove {name} from the list. Try again.
   String settingsRemoveFromListFailed({required Object name}) => _format('settings.removeFromListFailed', {'name': name});
+
+  /// 注销账号 · Delete account
+  String get settingsResignAccount => _text('settings.resignAccount');
+
+  /// 永久注销 · Permanently delete
+  String get settingsResignConfirm => _text('settings.resignConfirm');
+
+  /// 注销立即生效，无法撤销。你将无法再访问此账号的资料、联系人和消息。对方保留的聊天记录不会被删除。 · Deletion is immediate and permanent. You will lose access to your profile, contacts and messages. Other people will keep their copies of your chats.
+  String get settingsResignDescription => _text('settings.resignDescription');
+
+  /// 无法确认账号已注销。请取消并检查账号状态。 · Account deletion could not be confirmed. Cancel and check your account status.
+  String get settingsResignFailed => _text('settings.resignFailed');
 
   /// 下线 · Sign out
   String get settingsRevokeDevice => _text('settings.revokeDevice');
@@ -2620,6 +2731,9 @@ class FlareAppStrings {
   /// 退出登录 · Sign out
   String get shellLogout => _text('shell.logout');
 
+  /// 当前账号 · {account} · Current account · {account}
+  String shellLogoutAccount({required Object account}) => _format('shell.logoutAccount', {'account': account});
+
   /// 将断开 IM 连接并清除本地会话状态 · This disconnects IM and clears the local session.
   String get shellLogoutConfirmDescription => _text('shell.logoutConfirmDescription');
 
@@ -2628,6 +2742,15 @@ class FlareAppStrings {
 
   /// 未能退出登录，请重试 · Could not sign out. Try again.
   String get shellLogoutFailed => _text('shell.logoutFailed');
+
+  /// {count} 条入群申请 · Group join requests ({count})
+  String shellLogoutJoinRequests({required Object count}) => _format('shell.logoutJoinRequests', {'count': count});
+
+  /// 待处理事项 · Pending items
+  String get shellLogoutPending => _text('shell.logoutPending');
+
+  /// 服务请求仍在处理中，退出可能中断操作。 · Signing out may interrupt a service request in progress.
+  String get shellLogoutService => _text('shell.logoutService');
 
   /// 退出 · Sign out
   String get shellLogoutShort => _text('shell.logoutShort');
@@ -3368,9 +3491,15 @@ const Map<String, String> _zhCN = {
   'nav.contacts': '通讯录',
   'nav.me': '我',
   'plugin.detailLoadFailed': '暂时无法加载，请重试',
+  'pluginCapability.callAudio': '仅语音通话',
+  'pluginCapability.callScreen': '语音、视频和屏幕共享',
+  'pluginCapability.callUnknown': '通话（范围未知）',
   'pluginCapability.denied': '你没有允许插件使用这项能力',
   'pluginCapability.grantedAt': '授权于 {time}',
+  'pluginCapability.locationCoarse': '大致位置',
   'pluginCapability.locationFailed': '无法获取位置',
+  'pluginCapability.locationFine': '精确位置',
+  'pluginCapability.locationUnknown': '位置（范围未知）',
   'pluginCapability.mediaFailed': '无法打开，请重试',
   'pluginCapability.nativeUnavailable': '此应用不支持插件请求的这项能力',
   'pluginCapability.permissionsEmpty': '还没有插件获得长期权限',
@@ -3412,6 +3541,10 @@ const Map<String, String> _zhCN = {
   'privacy.allowAddByCard': '允许通过名片添加我',
   'privacy.cardHint': '他人通过会话中分享的个人名片添加你。',
   'privacy.messagesTitle': '消息接收',
+  'privacy.profileFriends': '仅好友',
+  'privacy.profileHint': '头像和昵称始终可见。',
+  'privacy.profileUnavailable': '当前的资料可见性暂不支持在此修改。',
+  'privacy.profileVisibility': '资料可见性',
   'privacy.qrHint': '他人扫描你的个人二维码后添加你。',
   'privacy.save': '保存设置',
   'privacy.strangerHint': '接收尚未成为好友的用户发来的消息。',
@@ -3466,8 +3599,10 @@ const Map<String, String> _zhCN = {
   'redPacket.refundedNote': '红包已过期，未领取的金额已退回发红包的人',
   'redPacket.title': '红包',
   'redPacket.unavailable': '插件当前不可用，请联系应用管理员。',
+  'report.createdAt': '举报时间',
   'report.description': '补充说明（选填）',
   'report.descriptionPlaceholder': '发生了什么？',
+  'report.detail': '举报详情',
   'report.loadFailed': '举报记录加载失败',
   'report.optionalDescriptionHint': '选填，{count} / {max}',
   'report.rateLimited': '今天举报次数已达上限，请明天再试。',
@@ -3479,6 +3614,7 @@ const Map<String, String> _zhCN = {
   'report.reasonOther': '其他',
   'report.reasonPorn': '色情低俗',
   'report.reasonSpam': '垃圾广告',
+  'report.resolutionNote': '处理说明',
   'report.statusDismissed': '未成立',
   'report.statusOpen': '处理中',
   'report.statusResolved': '已处理',
@@ -3525,17 +3661,22 @@ const Map<String, String> _zhCN = {
   'session.restoredImFailed': '本地会话已恢复，IM 连接失败：{error}',
   'session.restoredImPending': '本地会话已恢复，等待重新建立 IM 连接',
   'settings.accessPinFailed': '这条线路已不可用，列表已刷新',
+  'settings.accountReadFailed': '暂时无法读取账号信息，请重试。',
   'settings.accountSecurity': '账号与安全',
   'settings.addToListFailed': '没能把 {name} 加入名单，请重试',
   'settings.allowStrangerMessage': '允许陌生人发消息',
+  'settings.bindEmail': '绑定邮箱',
   'settings.browserNotificationsBlocked': '浏览器已拦截本站的通知，可以在浏览器的网站设置里重新允许。',
+  'settings.changePassword': '修改密码',
   'settings.checkNetwork': '请检查网络后重试。',
+  'settings.confirmNewPassword': '确认新密码',
   'settings.connectionConnected': '已连接',
   'settings.connectionConnecting': '连接中…',
   'settings.connectionDisconnectedShort': '未连接',
   'settings.connectionLoading': '正在获取连接状态',
   'settings.currentDeviceUnknown': '暂时无法识别当前设备，请刷新后再管理登录设备。',
   'settings.currentDownloadLocation': '当前保存位置',
+  'settings.currentPassword': '当前密码',
   'settings.devices': '多设备登录',
   'settings.downloadLocation': '下载位置',
   'settings.downloadLocationBrowser': '浏览器默认',
@@ -3543,6 +3684,10 @@ const Map<String, String> _zhCN = {
   'settings.downloadLocationPickFailed': '没能使用这个文件夹，请重试',
   'settings.downloadLocationReset': '改回浏览器下载',
   'settings.downloadLocationUnsupported': '这个浏览器不支持选择文件夹，文件会存到浏览器的下载位置。',
+  'settings.emailAddress': '新邮箱',
+  'settings.emailBindFailed': '未能绑定邮箱，请检查密码和验证码后重试。',
+  'settings.emailBound': '已绑定邮箱。',
+  'settings.emailInvalid': '请输入有效的邮箱地址。',
   'settings.group.account': '账户',
   'settings.group.preferences': '偏好',
   'settings.group.support': '支持',
@@ -3551,23 +3696,38 @@ const Map<String, String> _zhCN = {
   'settings.languageEnglish': 'English',
   'settings.languageSaveFailed': '语言设置保存失败，请重试。',
   'settings.loadingContacts': '正在加载好友',
+  'settings.loginKeys': '登录账号',
   'settings.momentsPrivacy': '圈子权限',
   'settings.momentsRangeSaveFailed': '圈子范围没有更新，请重试',
+  'settings.newPassword': '新密码',
   'settings.noContactsToAdd': '没有可添加的好友',
+  'settings.noLoginKeys': '暂无绑定的登录账号',
   'settings.notLoaded': '未读取',
   'settings.notMeasured': '未测量',
   'settings.notificationSettingsLoadFailed': '通知设置没有读取到',
   'settings.notificationSettingsSaveFailed': '通知设置没有保存，请重试',
+  'settings.passwordChangeFailed': '未能修改密码，请检查当前密码后重试。',
+  'settings.passwordChanged': '密码已更新。再次登录时请使用新密码。',
+  'settings.passwordHelp': '忘记密码？请联系管理员重置。',
+  'settings.passwordUnchanged': '新密码不能与当前密码相同。',
   'settings.pickHideFrom': '选择不让他看我的好友',
   'settings.pickMute': '选择不看他的好友',
+  'settings.protocolAdvanced': '高级 · 连接模式',
+  'settings.protocolAuto': '自动',
   'settings.protocolMode': '连接模式',
   'settings.protocolModeFailed': '连接模式设置失败，请重试。',
+  'settings.protocolQuic': 'QUIC',
   'settings.protocolQuicHint': '使用 UDP 上的 QUIC 建立连接',
   'settings.protocolRace': '协议竞速',
   'settings.protocolRaceHint': '并行尝试 WebSocket 和 QUIC，使用先连通的协议',
+  'settings.protocolWebSocket': 'WebSocket',
   'settings.protocolWsHint': '使用 WebSocket 建立连接',
   'settings.refresh': '刷新',
   'settings.removeFromListFailed': '没能把 {name} 移出名单，请重试',
+  'settings.resignAccount': '注销账号',
+  'settings.resignConfirm': '永久注销',
+  'settings.resignDescription': '注销立即生效，无法撤销。你将无法再访问此账号的资料、联系人和消息。对方保留的聊天记录不会被删除。',
+  'settings.resignFailed': '无法确认账号已注销。请取消并检查账号状态。',
   'settings.revokeDevice': '下线',
   'settings.revokeDeviceConfirm': '确认下线',
   'settings.revokeDeviceDescription': '该设备需要重新登录才能继续使用。',
@@ -3609,9 +3769,13 @@ const Map<String, String> _zhCN = {
   'shell.globalSearchShortcut': '全局搜索 {shortcut}',
   'shell.identityLabel': '{name}，我的资料',
   'shell.logout': '退出登录',
+  'shell.logoutAccount': '当前账号 · {account}',
   'shell.logoutConfirmDescription': '将断开 IM 连接并清除本地会话状态',
   'shell.logoutDescription': '退出后需要重新输入账号密码才能收发消息。',
   'shell.logoutFailed': '未能退出登录，请重试',
+  'shell.logoutJoinRequests': '{count} 条入群申请',
+  'shell.logoutPending': '待处理事项',
+  'shell.logoutService': '服务请求仍在处理中，退出可能中断操作。',
   'shell.logoutShort': '退出',
   'shell.memberCount': '{count} 人',
   'shell.mentionedMe': '@我',
@@ -4268,9 +4432,15 @@ const Map<String, String> _enUS = {
   'nav.contacts': 'Contacts',
   'nav.me': 'Me',
   'plugin.detailLoadFailed': 'Couldn\'t load this. Try again.',
+  'pluginCapability.callAudio': 'Audio calls only',
+  'pluginCapability.callScreen': 'Audio, video and screen sharing',
+  'pluginCapability.callUnknown': 'Calls (scope unknown)',
   'pluginCapability.denied': 'You didn\'t allow the plugin to use this',
   'pluginCapability.grantedAt': 'Allowed {time}',
+  'pluginCapability.locationCoarse': 'Approximate location',
   'pluginCapability.locationFailed': 'Couldn\'t get your location',
+  'pluginCapability.locationFine': 'Precise location',
+  'pluginCapability.locationUnknown': 'Location (scope unknown)',
   'pluginCapability.mediaFailed': 'Couldn\'t open it. Try again.',
   'pluginCapability.nativeUnavailable': 'This app doesn\'t offer what the plugin asked for',
   'pluginCapability.permissionsEmpty': 'No plugin has a lasting permission',
@@ -4312,6 +4482,10 @@ const Map<String, String> _enUS = {
   'privacy.allowAddByCard': 'Allow adding me from a contact card',
   'privacy.cardHint': 'People can add you from a contact card shared in a conversation.',
   'privacy.messagesTitle': 'Incoming messages',
+  'privacy.profileFriends': 'Friends only',
+  'privacy.profileHint': 'Your avatar and nickname are always visible.',
+  'privacy.profileUnavailable': 'The current profile visibility setting can’t be changed here.',
+  'privacy.profileVisibility': 'Profile visibility',
   'privacy.qrHint': 'People can add you by scanning your personal QR code.',
   'privacy.save': 'Save settings',
   'privacy.strangerHint': 'Receive messages from people who are not your friends yet.',
@@ -4366,8 +4540,10 @@ const Map<String, String> _enUS = {
   'redPacket.refundedNote': 'This packet expired. What was not opened went back to the sender.',
   'redPacket.title': 'Red packet',
   'redPacket.unavailable': 'Plugin unavailable. Contact your administrator.',
+  'report.createdAt': 'Reported on',
   'report.description': 'Details (optional)',
   'report.descriptionPlaceholder': 'What happened?',
+  'report.detail': 'Report details',
   'report.loadFailed': 'Couldn\'t load your reports',
   'report.optionalDescriptionHint': 'Optional, {count} / {max}',
   'report.rateLimited': 'You\'ve reached today\'s report limit. Try again tomorrow.',
@@ -4379,6 +4555,7 @@ const Map<String, String> _enUS = {
   'report.reasonOther': 'Other',
   'report.reasonPorn': 'Adult content',
   'report.reasonSpam': 'Spam',
+  'report.resolutionNote': 'Resolution note',
   'report.statusDismissed': 'Dismissed',
   'report.statusOpen': 'In review',
   'report.statusResolved': 'Resolved',
@@ -4425,17 +4602,22 @@ const Map<String, String> _enUS = {
   'session.restoredImFailed': 'Your local session was restored, but IM could not connect: {error}',
   'session.restoredImPending': 'Your local session was restored. Waiting to reconnect to IM.',
   'settings.accessPinFailed': 'This line is no longer available. The list has been refreshed.',
+  'settings.accountReadFailed': 'Could not load your account. Try again.',
   'settings.accountSecurity': 'Account and security',
   'settings.addToListFailed': 'Could not add {name} to the list. Try again.',
   'settings.allowStrangerMessage': 'Allow messages from strangers',
+  'settings.bindEmail': 'Link email',
   'settings.browserNotificationsBlocked': 'Your browser blocks notifications from this site. You can allow them again in the browser\'s site settings.',
+  'settings.changePassword': 'Change password',
   'settings.checkNetwork': 'Check your network and try again.',
+  'settings.confirmNewPassword': 'Confirm new password',
   'settings.connectionConnected': 'Connected',
   'settings.connectionConnecting': 'Connecting…',
   'settings.connectionDisconnectedShort': 'Disconnected',
   'settings.connectionLoading': 'Checking connection status',
   'settings.currentDeviceUnknown': 'This device cannot be identified right now. Refresh before managing signed-in devices.',
   'settings.currentDownloadLocation': 'Current save location',
+  'settings.currentPassword': 'Current password',
   'settings.devices': 'Devices',
   'settings.downloadLocation': 'Download location',
   'settings.downloadLocationBrowser': 'Browser default',
@@ -4443,6 +4625,10 @@ const Map<String, String> _enUS = {
   'settings.downloadLocationPickFailed': 'Could not use that folder. Try again.',
   'settings.downloadLocationReset': 'Use the browser\'s downloads',
   'settings.downloadLocationUnsupported': 'This browser cannot choose a folder; files go to the browser\'s download location.',
+  'settings.emailAddress': 'New email address',
+  'settings.emailBindFailed': 'Could not link your email. Check your password and code and try again.',
+  'settings.emailBound': 'Email linked.',
+  'settings.emailInvalid': 'Enter a valid email address.',
   'settings.group.account': 'Account',
   'settings.group.preferences': 'Preferences',
   'settings.group.support': 'Support',
@@ -4451,23 +4637,38 @@ const Map<String, String> _enUS = {
   'settings.languageEnglish': 'English',
   'settings.languageSaveFailed': 'Couldn\'t save the language setting. Try again.',
   'settings.loadingContacts': 'Loading friends',
+  'settings.loginKeys': 'Sign-in accounts',
   'settings.momentsPrivacy': 'Moments privacy',
   'settings.momentsRangeSaveFailed': 'The moments range was not updated. Try again.',
+  'settings.newPassword': 'New password',
   'settings.noContactsToAdd': 'No friends left to add',
+  'settings.noLoginKeys': 'No sign-in accounts linked',
   'settings.notLoaded': 'Not loaded',
   'settings.notMeasured': 'Not measured',
   'settings.notificationSettingsLoadFailed': 'Couldn\'t load notification settings.',
   'settings.notificationSettingsSaveFailed': 'Couldn\'t save notification settings. Try again.',
+  'settings.passwordChangeFailed': 'Could not change your password. Check your current password and try again.',
+  'settings.passwordChanged': 'Password updated. Use your new password the next time you sign in.',
+  'settings.passwordHelp': 'Forgot your password? Ask your administrator to reset it.',
+  'settings.passwordUnchanged': 'Choose a password different from the current one.',
   'settings.pickHideFrom': 'Pick friends to hide your moments from',
   'settings.pickMute': 'Pick friends whose moments to hide',
+  'settings.protocolAdvanced': 'Advanced · Connection mode',
+  'settings.protocolAuto': 'Automatic',
   'settings.protocolMode': 'Connection mode',
   'settings.protocolModeFailed': 'Could not set the connection mode. Try again.',
+  'settings.protocolQuic': 'QUIC',
   'settings.protocolQuicHint': 'Connect using QUIC over UDP',
   'settings.protocolRace': 'Protocol racing',
   'settings.protocolRaceHint': 'Try WebSocket and QUIC and use the first to connect',
+  'settings.protocolWebSocket': 'WebSocket',
   'settings.protocolWsHint': 'Connect using WebSocket',
   'settings.refresh': 'Refresh',
   'settings.removeFromListFailed': 'Could not remove {name} from the list. Try again.',
+  'settings.resignAccount': 'Delete account',
+  'settings.resignConfirm': 'Permanently delete',
+  'settings.resignDescription': 'Deletion is immediate and permanent. You will lose access to your profile, contacts and messages. Other people will keep their copies of your chats.',
+  'settings.resignFailed': 'Account deletion could not be confirmed. Cancel and check your account status.',
   'settings.revokeDevice': 'Sign out',
   'settings.revokeDeviceConfirm': 'Sign out',
   'settings.revokeDeviceDescription': 'This device will have to sign in again to keep using the app.',
@@ -4509,9 +4710,13 @@ const Map<String, String> _enUS = {
   'shell.globalSearchShortcut': 'Global search {shortcut}',
   'shell.identityLabel': '{name}, my profile',
   'shell.logout': 'Sign out',
+  'shell.logoutAccount': 'Current account · {account}',
   'shell.logoutConfirmDescription': 'This disconnects IM and clears the local session.',
   'shell.logoutDescription': 'You\'ll need to sign in again to send and receive messages.',
   'shell.logoutFailed': 'Could not sign out. Try again.',
+  'shell.logoutJoinRequests': 'Group join requests ({count})',
+  'shell.logoutPending': 'Pending items',
+  'shell.logoutService': 'Signing out may interrupt a service request in progress.',
   'shell.logoutShort': 'Sign out',
   'shell.memberCount': '{count} members',
   'shell.mentionedMe': '@Me',

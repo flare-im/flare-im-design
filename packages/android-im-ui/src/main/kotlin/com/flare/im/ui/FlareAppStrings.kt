@@ -1880,14 +1880,32 @@ class FlareAppStrings private constructor(
     /** 暂时无法加载，请重试 · Couldn't load this. Try again. */
     val pluginDetailLoadFailed: String get() = text("plugin.detailLoadFailed")
 
+    /** 仅语音通话 · Audio calls only */
+    val pluginCapabilityCallAudio: String get() = text("pluginCapability.callAudio")
+
+    /** 语音、视频和屏幕共享 · Audio, video and screen sharing */
+    val pluginCapabilityCallScreen: String get() = text("pluginCapability.callScreen")
+
+    /** 通话（范围未知） · Calls (scope unknown) */
+    val pluginCapabilityCallUnknown: String get() = text("pluginCapability.callUnknown")
+
     /** 你没有允许插件使用这项能力 · You didn't allow the plugin to use this */
     val pluginCapabilityDenied: String get() = text("pluginCapability.denied")
 
     /** 授权于 {time} · Allowed {time} */
     fun pluginCapabilityGrantedAt(time: Any): String = format("pluginCapability.grantedAt", "time" to time)
 
+    /** 大致位置 · Approximate location */
+    val pluginCapabilityLocationCoarse: String get() = text("pluginCapability.locationCoarse")
+
     /** 无法获取位置 · Couldn't get your location */
     val pluginCapabilityLocationFailed: String get() = text("pluginCapability.locationFailed")
+
+    /** 精确位置 · Precise location */
+    val pluginCapabilityLocationFine: String get() = text("pluginCapability.locationFine")
+
+    /** 位置（范围未知） · Location (scope unknown) */
+    val pluginCapabilityLocationUnknown: String get() = text("pluginCapability.locationUnknown")
 
     /** 无法打开，请重试 · Couldn't open it. Try again. */
     val pluginCapabilityMediaFailed: String get() = text("pluginCapability.mediaFailed")
@@ -2011,6 +2029,18 @@ class FlareAppStrings private constructor(
 
     /** 消息接收 · Incoming messages */
     val privacyMessagesTitle: String get() = text("privacy.messagesTitle")
+
+    /** 仅好友 · Friends only */
+    val privacyProfileFriends: String get() = text("privacy.profileFriends")
+
+    /** 头像和昵称始终可见。 · Your avatar and nickname are always visible. */
+    val privacyProfileHint: String get() = text("privacy.profileHint")
+
+    /** 当前的资料可见性暂不支持在此修改。 · The current profile visibility setting can’t be changed here. */
+    val privacyProfileUnavailable: String get() = text("privacy.profileUnavailable")
+
+    /** 资料可见性 · Profile visibility */
+    val privacyProfileVisibility: String get() = text("privacy.profileVisibility")
 
     /** 他人扫描你的个人二维码后添加你。 · People can add you by scanning your personal QR code. */
     val privacyQrHint: String get() = text("privacy.qrHint")
@@ -2174,11 +2204,17 @@ class FlareAppStrings private constructor(
     /** 插件当前不可用，请联系应用管理员。 · Plugin unavailable. Contact your administrator. */
     val redPacketUnavailable: String get() = text("redPacket.unavailable")
 
+    /** 举报时间 · Reported on */
+    val reportCreatedAt: String get() = text("report.createdAt")
+
     /** 补充说明（选填） · Details (optional) */
     val reportDescription: String get() = text("report.description")
 
     /** 发生了什么？ · What happened? */
     val reportDescriptionPlaceholder: String get() = text("report.descriptionPlaceholder")
+
+    /** 举报详情 · Report details */
+    val reportDetail: String get() = text("report.detail")
 
     /** 举报记录加载失败 · Couldn't load your reports */
     val reportLoadFailed: String get() = text("report.loadFailed")
@@ -2212,6 +2248,9 @@ class FlareAppStrings private constructor(
 
     /** 垃圾广告 · Spam */
     val reportReasonSpam: String get() = text("report.reasonSpam")
+
+    /** 处理说明 · Resolution note */
+    val reportResolutionNote: String get() = text("report.resolutionNote")
 
     /** 未成立 · Dismissed */
     val reportStatusDismissed: String get() = text("report.statusDismissed")
@@ -2351,6 +2390,9 @@ class FlareAppStrings private constructor(
     /** 这条线路已不可用，列表已刷新 · This line is no longer available. The list has been refreshed. */
     val settingsAccessPinFailed: String get() = text("settings.accessPinFailed")
 
+    /** 暂时无法读取账号信息，请重试。 · Could not load your account. Try again. */
+    val settingsAccountReadFailed: String get() = text("settings.accountReadFailed")
+
     /** 账号与安全 · Account and security */
     val settingsAccountSecurity: String get() = text("settings.accountSecurity")
 
@@ -2360,11 +2402,20 @@ class FlareAppStrings private constructor(
     /** 允许陌生人发消息 · Allow messages from strangers */
     val settingsAllowStrangerMessage: String get() = text("settings.allowStrangerMessage")
 
+    /** 绑定邮箱 · Link email */
+    val settingsBindEmail: String get() = text("settings.bindEmail")
+
     /** 浏览器已拦截本站的通知，可以在浏览器的网站设置里重新允许。 · Your browser blocks notifications from this site. You can allow them again in the browser's site settings. */
     val settingsBrowserNotificationsBlocked: String get() = text("settings.browserNotificationsBlocked")
 
+    /** 修改密码 · Change password */
+    val settingsChangePassword: String get() = text("settings.changePassword")
+
     /** 请检查网络后重试。 · Check your network and try again. */
     val settingsCheckNetwork: String get() = text("settings.checkNetwork")
+
+    /** 确认新密码 · Confirm new password */
+    val settingsConfirmNewPassword: String get() = text("settings.confirmNewPassword")
 
     /** 已连接 · Connected */
     val settingsConnectionConnected: String get() = text("settings.connectionConnected")
@@ -2383,6 +2434,9 @@ class FlareAppStrings private constructor(
 
     /** 当前保存位置 · Current save location */
     val settingsCurrentDownloadLocation: String get() = text("settings.currentDownloadLocation")
+
+    /** 当前密码 · Current password */
+    val settingsCurrentPassword: String get() = text("settings.currentPassword")
 
     /** 多设备登录 · Devices */
     val settingsDevices: String get() = text("settings.devices")
@@ -2404,6 +2458,18 @@ class FlareAppStrings private constructor(
 
     /** 这个浏览器不支持选择文件夹，文件会存到浏览器的下载位置。 · This browser cannot choose a folder; files go to the browser's download location. */
     val settingsDownloadLocationUnsupported: String get() = text("settings.downloadLocationUnsupported")
+
+    /** 新邮箱 · New email address */
+    val settingsEmailAddress: String get() = text("settings.emailAddress")
+
+    /** 未能绑定邮箱，请检查密码和验证码后重试。 · Could not link your email. Check your password and code and try again. */
+    val settingsEmailBindFailed: String get() = text("settings.emailBindFailed")
+
+    /** 已绑定邮箱。 · Email linked. */
+    val settingsEmailBound: String get() = text("settings.emailBound")
+
+    /** 请输入有效的邮箱地址。 · Enter a valid email address. */
+    val settingsEmailInvalid: String get() = text("settings.emailInvalid")
 
     /** 账户 · Account */
     val settingsGroupAccount: String get() = text("settings.group.account")
@@ -2429,14 +2495,23 @@ class FlareAppStrings private constructor(
     /** 正在加载好友 · Loading friends */
     val settingsLoadingContacts: String get() = text("settings.loadingContacts")
 
+    /** 登录账号 · Sign-in accounts */
+    val settingsLoginKeys: String get() = text("settings.loginKeys")
+
     /** 圈子权限 · Moments privacy */
     val settingsMomentsPrivacy: String get() = text("settings.momentsPrivacy")
 
     /** 圈子范围没有更新，请重试 · The moments range was not updated. Try again. */
     val settingsMomentsRangeSaveFailed: String get() = text("settings.momentsRangeSaveFailed")
 
+    /** 新密码 · New password */
+    val settingsNewPassword: String get() = text("settings.newPassword")
+
     /** 没有可添加的好友 · No friends left to add */
     val settingsNoContactsToAdd: String get() = text("settings.noContactsToAdd")
+
+    /** 暂无绑定的登录账号 · No sign-in accounts linked */
+    val settingsNoLoginKeys: String get() = text("settings.noLoginKeys")
 
     /** 未读取 · Not loaded */
     val settingsNotLoaded: String get() = text("settings.notLoaded")
@@ -2450,17 +2525,38 @@ class FlareAppStrings private constructor(
     /** 通知设置没有保存，请重试 · Couldn't save notification settings. Try again. */
     val settingsNotificationSettingsSaveFailed: String get() = text("settings.notificationSettingsSaveFailed")
 
+    /** 未能修改密码，请检查当前密码后重试。 · Could not change your password. Check your current password and try again. */
+    val settingsPasswordChangeFailed: String get() = text("settings.passwordChangeFailed")
+
+    /** 密码已更新。再次登录时请使用新密码。 · Password updated. Use your new password the next time you sign in. */
+    val settingsPasswordChanged: String get() = text("settings.passwordChanged")
+
+    /** 忘记密码？请联系管理员重置。 · Forgot your password? Ask your administrator to reset it. */
+    val settingsPasswordHelp: String get() = text("settings.passwordHelp")
+
+    /** 新密码不能与当前密码相同。 · Choose a password different from the current one. */
+    val settingsPasswordUnchanged: String get() = text("settings.passwordUnchanged")
+
     /** 选择不让他看我的好友 · Pick friends to hide your moments from */
     val settingsPickHideFrom: String get() = text("settings.pickHideFrom")
 
     /** 选择不看他的好友 · Pick friends whose moments to hide */
     val settingsPickMute: String get() = text("settings.pickMute")
 
+    /** 高级 · 连接模式 · Advanced · Connection mode */
+    val settingsProtocolAdvanced: String get() = text("settings.protocolAdvanced")
+
+    /** 自动 · Automatic */
+    val settingsProtocolAuto: String get() = text("settings.protocolAuto")
+
     /** 连接模式 · Connection mode */
     val settingsProtocolMode: String get() = text("settings.protocolMode")
 
     /** 连接模式设置失败，请重试。 · Could not set the connection mode. Try again. */
     val settingsProtocolModeFailed: String get() = text("settings.protocolModeFailed")
+
+    /** QUIC · QUIC */
+    val settingsProtocolQuic: String get() = text("settings.protocolQuic")
 
     /** 使用 UDP 上的 QUIC 建立连接 · Connect using QUIC over UDP */
     val settingsProtocolQuicHint: String get() = text("settings.protocolQuicHint")
@@ -2471,6 +2567,9 @@ class FlareAppStrings private constructor(
     /** 并行尝试 WebSocket 和 QUIC，使用先连通的协议 · Try WebSocket and QUIC and use the first to connect */
     val settingsProtocolRaceHint: String get() = text("settings.protocolRaceHint")
 
+    /** WebSocket · WebSocket */
+    val settingsProtocolWebSocket: String get() = text("settings.protocolWebSocket")
+
     /** 使用 WebSocket 建立连接 · Connect using WebSocket */
     val settingsProtocolWsHint: String get() = text("settings.protocolWsHint")
 
@@ -2479,6 +2578,18 @@ class FlareAppStrings private constructor(
 
     /** 没能把 {name} 移出名单，请重试 · Could not remove {name} from the list. Try again. */
     fun settingsRemoveFromListFailed(name: Any): String = format("settings.removeFromListFailed", "name" to name)
+
+    /** 注销账号 · Delete account */
+    val settingsResignAccount: String get() = text("settings.resignAccount")
+
+    /** 永久注销 · Permanently delete */
+    val settingsResignConfirm: String get() = text("settings.resignConfirm")
+
+    /** 注销立即生效，无法撤销。你将无法再访问此账号的资料、联系人和消息。对方保留的聊天记录不会被删除。 · Deletion is immediate and permanent. You will lose access to your profile, contacts and messages. Other people will keep their copies of your chats. */
+    val settingsResignDescription: String get() = text("settings.resignDescription")
+
+    /** 无法确认账号已注销。请取消并检查账号状态。 · Account deletion could not be confirmed. Cancel and check your account status. */
+    val settingsResignFailed: String get() = text("settings.resignFailed")
 
     /** 下线 · Sign out */
     val settingsRevokeDevice: String get() = text("settings.revokeDevice")
@@ -2603,6 +2714,9 @@ class FlareAppStrings private constructor(
     /** 退出登录 · Sign out */
     val shellLogout: String get() = text("shell.logout")
 
+    /** 当前账号 · {account} · Current account · {account} */
+    fun shellLogoutAccount(account: Any): String = format("shell.logoutAccount", "account" to account)
+
     /** 将断开 IM 连接并清除本地会话状态 · This disconnects IM and clears the local session. */
     val shellLogoutConfirmDescription: String get() = text("shell.logoutConfirmDescription")
 
@@ -2611,6 +2725,15 @@ class FlareAppStrings private constructor(
 
     /** 未能退出登录，请重试 · Could not sign out. Try again. */
     val shellLogoutFailed: String get() = text("shell.logoutFailed")
+
+    /** {count} 条入群申请 · Group join requests ({count}) */
+    fun shellLogoutJoinRequests(count: Any): String = format("shell.logoutJoinRequests", "count" to count)
+
+    /** 待处理事项 · Pending items */
+    val shellLogoutPending: String get() = text("shell.logoutPending")
+
+    /** 服务请求仍在处理中，退出可能中断操作。 · Signing out may interrupt a service request in progress. */
+    val shellLogoutService: String get() = text("shell.logoutService")
 
     /** 退出 · Sign out */
     val shellLogoutShort: String get() = text("shell.logoutShort")
@@ -3364,9 +3487,15 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["nav.contacts"] = "通讯录"
     table["nav.me"] = "我"
     table["plugin.detailLoadFailed"] = "暂时无法加载，请重试"
+    table["pluginCapability.callAudio"] = "仅语音通话"
+    table["pluginCapability.callScreen"] = "语音、视频和屏幕共享"
+    table["pluginCapability.callUnknown"] = "通话（范围未知）"
     table["pluginCapability.denied"] = "你没有允许插件使用这项能力"
     table["pluginCapability.grantedAt"] = "授权于 {time}"
+    table["pluginCapability.locationCoarse"] = "大致位置"
     table["pluginCapability.locationFailed"] = "无法获取位置"
+    table["pluginCapability.locationFine"] = "精确位置"
+    table["pluginCapability.locationUnknown"] = "位置（范围未知）"
     table["pluginCapability.mediaFailed"] = "无法打开，请重试"
     table["pluginCapability.nativeUnavailable"] = "此应用不支持插件请求的这项能力"
     table["pluginCapability.permissionsEmpty"] = "还没有插件获得长期权限"
@@ -3408,6 +3537,10 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["privacy.allowAddByCard"] = "允许通过名片添加我"
     table["privacy.cardHint"] = "他人通过会话中分享的个人名片添加你。"
     table["privacy.messagesTitle"] = "消息接收"
+    table["privacy.profileFriends"] = "仅好友"
+    table["privacy.profileHint"] = "头像和昵称始终可见。"
+    table["privacy.profileUnavailable"] = "当前的资料可见性暂不支持在此修改。"
+    table["privacy.profileVisibility"] = "资料可见性"
     table["privacy.qrHint"] = "他人扫描你的个人二维码后添加你。"
     table["privacy.save"] = "保存设置"
     table["privacy.strangerHint"] = "接收尚未成为好友的用户发来的消息。"
@@ -3462,8 +3595,10 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["redPacket.refundedNote"] = "红包已过期，未领取的金额已退回发红包的人"
     table["redPacket.title"] = "红包"
     table["redPacket.unavailable"] = "插件当前不可用，请联系应用管理员。"
+    table["report.createdAt"] = "举报时间"
     table["report.description"] = "补充说明（选填）"
     table["report.descriptionPlaceholder"] = "发生了什么？"
+    table["report.detail"] = "举报详情"
     table["report.loadFailed"] = "举报记录加载失败"
     table["report.optionalDescriptionHint"] = "选填，{count} / {max}"
     table["report.rateLimited"] = "今天举报次数已达上限，请明天再试。"
@@ -3475,6 +3610,7 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["report.reasonOther"] = "其他"
     table["report.reasonPorn"] = "色情低俗"
     table["report.reasonSpam"] = "垃圾广告"
+    table["report.resolutionNote"] = "处理说明"
     table["report.statusDismissed"] = "未成立"
     table["report.statusOpen"] = "处理中"
     table["report.statusResolved"] = "已处理"
@@ -3485,6 +3621,9 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["report.targetGeneric"] = "对象"
     table["report.targetGroup"] = "群聊"
     table["report.targetMessage"] = "消息"
+}
+
+private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["report.targetMoment"] = "动态"
     table["report.targetTitle"] = "举报{target}"
     table["report.targetUser"] = "用户"
@@ -3498,9 +3637,6 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["sdk.friendStatus"] = "好友"
     table["sdk.notInitialized"] = "SDK 尚未初始化"
     table["search.all"] = "综合"
-}
-
-private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["search.ariaLabel"] = "全局搜索"
     table["search.contacts"] = "联系人"
     table["search.failed"] = "搜索失败"
@@ -3524,17 +3660,22 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["session.restoredImFailed"] = "本地会话已恢复，IM 连接失败：{error}"
     table["session.restoredImPending"] = "本地会话已恢复，等待重新建立 IM 连接"
     table["settings.accessPinFailed"] = "这条线路已不可用，列表已刷新"
+    table["settings.accountReadFailed"] = "暂时无法读取账号信息，请重试。"
     table["settings.accountSecurity"] = "账号与安全"
     table["settings.addToListFailed"] = "没能把 {name} 加入名单，请重试"
     table["settings.allowStrangerMessage"] = "允许陌生人发消息"
+    table["settings.bindEmail"] = "绑定邮箱"
     table["settings.browserNotificationsBlocked"] = "浏览器已拦截本站的通知，可以在浏览器的网站设置里重新允许。"
+    table["settings.changePassword"] = "修改密码"
     table["settings.checkNetwork"] = "请检查网络后重试。"
+    table["settings.confirmNewPassword"] = "确认新密码"
     table["settings.connectionConnected"] = "已连接"
     table["settings.connectionConnecting"] = "连接中…"
     table["settings.connectionDisconnectedShort"] = "未连接"
     table["settings.connectionLoading"] = "正在获取连接状态"
     table["settings.currentDeviceUnknown"] = "暂时无法识别当前设备，请刷新后再管理登录设备。"
     table["settings.currentDownloadLocation"] = "当前保存位置"
+    table["settings.currentPassword"] = "当前密码"
     table["settings.devices"] = "多设备登录"
     table["settings.downloadLocation"] = "下载位置"
     table["settings.downloadLocationBrowser"] = "浏览器默认"
@@ -3542,6 +3683,10 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["settings.downloadLocationPickFailed"] = "没能使用这个文件夹，请重试"
     table["settings.downloadLocationReset"] = "改回浏览器下载"
     table["settings.downloadLocationUnsupported"] = "这个浏览器不支持选择文件夹，文件会存到浏览器的下载位置。"
+    table["settings.emailAddress"] = "新邮箱"
+    table["settings.emailBindFailed"] = "未能绑定邮箱，请检查密码和验证码后重试。"
+    table["settings.emailBound"] = "已绑定邮箱。"
+    table["settings.emailInvalid"] = "请输入有效的邮箱地址。"
     table["settings.group.account"] = "账户"
     table["settings.group.preferences"] = "偏好"
     table["settings.group.support"] = "支持"
@@ -3550,23 +3695,38 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["settings.languageEnglish"] = "English"
     table["settings.languageSaveFailed"] = "语言设置保存失败，请重试。"
     table["settings.loadingContacts"] = "正在加载好友"
+    table["settings.loginKeys"] = "登录账号"
     table["settings.momentsPrivacy"] = "圈子权限"
     table["settings.momentsRangeSaveFailed"] = "圈子范围没有更新，请重试"
+    table["settings.newPassword"] = "新密码"
     table["settings.noContactsToAdd"] = "没有可添加的好友"
+    table["settings.noLoginKeys"] = "暂无绑定的登录账号"
     table["settings.notLoaded"] = "未读取"
     table["settings.notMeasured"] = "未测量"
     table["settings.notificationSettingsLoadFailed"] = "通知设置没有读取到"
     table["settings.notificationSettingsSaveFailed"] = "通知设置没有保存，请重试"
+    table["settings.passwordChangeFailed"] = "未能修改密码，请检查当前密码后重试。"
+    table["settings.passwordChanged"] = "密码已更新。再次登录时请使用新密码。"
+    table["settings.passwordHelp"] = "忘记密码？请联系管理员重置。"
+    table["settings.passwordUnchanged"] = "新密码不能与当前密码相同。"
     table["settings.pickHideFrom"] = "选择不让他看我的好友"
     table["settings.pickMute"] = "选择不看他的好友"
+    table["settings.protocolAdvanced"] = "高级 · 连接模式"
+    table["settings.protocolAuto"] = "自动"
     table["settings.protocolMode"] = "连接模式"
     table["settings.protocolModeFailed"] = "连接模式设置失败，请重试。"
+    table["settings.protocolQuic"] = "QUIC"
     table["settings.protocolQuicHint"] = "使用 UDP 上的 QUIC 建立连接"
     table["settings.protocolRace"] = "协议竞速"
     table["settings.protocolRaceHint"] = "并行尝试 WebSocket 和 QUIC，使用先连通的协议"
+    table["settings.protocolWebSocket"] = "WebSocket"
     table["settings.protocolWsHint"] = "使用 WebSocket 建立连接"
     table["settings.refresh"] = "刷新"
     table["settings.removeFromListFailed"] = "没能把 {name} 移出名单，请重试"
+    table["settings.resignAccount"] = "注销账号"
+    table["settings.resignConfirm"] = "永久注销"
+    table["settings.resignDescription"] = "注销立即生效，无法撤销。你将无法再访问此账号的资料、联系人和消息。对方保留的聊天记录不会被删除。"
+    table["settings.resignFailed"] = "无法确认账号已注销。请取消并检查账号状态。"
     table["settings.revokeDevice"] = "下线"
     table["settings.revokeDeviceConfirm"] = "确认下线"
     table["settings.revokeDeviceDescription"] = "该设备需要重新登录才能继续使用。"
@@ -3608,9 +3768,16 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["shell.globalSearchShortcut"] = "全局搜索 {shortcut}"
     table["shell.identityLabel"] = "{name}，我的资料"
     table["shell.logout"] = "退出登录"
+    table["shell.logoutAccount"] = "当前账号 · {account}"
     table["shell.logoutConfirmDescription"] = "将断开 IM 连接并清除本地会话状态"
     table["shell.logoutDescription"] = "退出后需要重新输入账号密码才能收发消息。"
     table["shell.logoutFailed"] = "未能退出登录，请重试"
+    table["shell.logoutJoinRequests"] = "{count} 条入群申请"
+    table["shell.logoutPending"] = "待处理事项"
+}
+
+private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
+    table["shell.logoutService"] = "服务请求仍在处理中，退出可能中断操作。"
     table["shell.logoutShort"] = "退出"
     table["shell.memberCount"] = "{count} 人"
     table["shell.mentionedMe"] = "@我"
@@ -3651,13 +3818,14 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(1794)
+    val table = HashMap<String, String>(1876)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
     flareAppStringsZhCNPart3(table)
     flareAppStringsZhCNPart4(table)
     flareAppStringsZhCNPart5(table)
+    flareAppStringsZhCNPart6(table)
     return table
 }
 
@@ -4290,9 +4458,15 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["nav.contacts"] = "Contacts"
     table["nav.me"] = "Me"
     table["plugin.detailLoadFailed"] = "Couldn't load this. Try again."
+    table["pluginCapability.callAudio"] = "Audio calls only"
+    table["pluginCapability.callScreen"] = "Audio, video and screen sharing"
+    table["pluginCapability.callUnknown"] = "Calls (scope unknown)"
     table["pluginCapability.denied"] = "You didn't allow the plugin to use this"
     table["pluginCapability.grantedAt"] = "Allowed {time}"
+    table["pluginCapability.locationCoarse"] = "Approximate location"
     table["pluginCapability.locationFailed"] = "Couldn't get your location"
+    table["pluginCapability.locationFine"] = "Precise location"
+    table["pluginCapability.locationUnknown"] = "Location (scope unknown)"
     table["pluginCapability.mediaFailed"] = "Couldn't open it. Try again."
     table["pluginCapability.nativeUnavailable"] = "This app doesn't offer what the plugin asked for"
     table["pluginCapability.permissionsEmpty"] = "No plugin has a lasting permission"
@@ -4334,6 +4508,10 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["privacy.allowAddByCard"] = "Allow adding me from a contact card"
     table["privacy.cardHint"] = "People can add you from a contact card shared in a conversation."
     table["privacy.messagesTitle"] = "Incoming messages"
+    table["privacy.profileFriends"] = "Friends only"
+    table["privacy.profileHint"] = "Your avatar and nickname are always visible."
+    table["privacy.profileUnavailable"] = "The current profile visibility setting can’t be changed here."
+    table["privacy.profileVisibility"] = "Profile visibility"
     table["privacy.qrHint"] = "People can add you by scanning your personal QR code."
     table["privacy.save"] = "Save settings"
     table["privacy.strangerHint"] = "Receive messages from people who are not your friends yet."
@@ -4388,8 +4566,10 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["redPacket.refundedNote"] = "This packet expired. What was not opened went back to the sender."
     table["redPacket.title"] = "Red packet"
     table["redPacket.unavailable"] = "Plugin unavailable. Contact your administrator."
+    table["report.createdAt"] = "Reported on"
     table["report.description"] = "Details (optional)"
     table["report.descriptionPlaceholder"] = "What happened?"
+    table["report.detail"] = "Report details"
     table["report.loadFailed"] = "Couldn't load your reports"
     table["report.optionalDescriptionHint"] = "Optional, {count} / {max}"
     table["report.rateLimited"] = "You've reached today's report limit. Try again tomorrow."
@@ -4401,6 +4581,7 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["report.reasonOther"] = "Other"
     table["report.reasonPorn"] = "Adult content"
     table["report.reasonSpam"] = "Spam"
+    table["report.resolutionNote"] = "Resolution note"
     table["report.statusDismissed"] = "Dismissed"
     table["report.statusOpen"] = "In review"
     table["report.statusResolved"] = "Resolved"
@@ -4411,6 +4592,9 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["report.targetGeneric"] = "Item"
     table["report.targetGroup"] = "Group"
     table["report.targetMessage"] = "Message"
+}
+
+private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["report.targetMoment"] = "Moment"
     table["report.targetTitle"] = "Report {target}"
     table["report.targetUser"] = "User"
@@ -4424,9 +4608,6 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["sdk.friendStatus"] = "Friend"
     table["sdk.notInitialized"] = "The SDK is not initialized"
     table["search.all"] = "Top"
-}
-
-private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["search.ariaLabel"] = "Global search"
     table["search.contacts"] = "Contacts"
     table["search.failed"] = "Search failed"
@@ -4450,17 +4631,22 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["session.restoredImFailed"] = "Your local session was restored, but IM could not connect: {error}"
     table["session.restoredImPending"] = "Your local session was restored. Waiting to reconnect to IM."
     table["settings.accessPinFailed"] = "This line is no longer available. The list has been refreshed."
+    table["settings.accountReadFailed"] = "Could not load your account. Try again."
     table["settings.accountSecurity"] = "Account and security"
     table["settings.addToListFailed"] = "Could not add {name} to the list. Try again."
     table["settings.allowStrangerMessage"] = "Allow messages from strangers"
+    table["settings.bindEmail"] = "Link email"
     table["settings.browserNotificationsBlocked"] = "Your browser blocks notifications from this site. You can allow them again in the browser's site settings."
+    table["settings.changePassword"] = "Change password"
     table["settings.checkNetwork"] = "Check your network and try again."
+    table["settings.confirmNewPassword"] = "Confirm new password"
     table["settings.connectionConnected"] = "Connected"
     table["settings.connectionConnecting"] = "Connecting…"
     table["settings.connectionDisconnectedShort"] = "Disconnected"
     table["settings.connectionLoading"] = "Checking connection status"
     table["settings.currentDeviceUnknown"] = "This device cannot be identified right now. Refresh before managing signed-in devices."
     table["settings.currentDownloadLocation"] = "Current save location"
+    table["settings.currentPassword"] = "Current password"
     table["settings.devices"] = "Devices"
     table["settings.downloadLocation"] = "Download location"
     table["settings.downloadLocationBrowser"] = "Browser default"
@@ -4468,6 +4654,10 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["settings.downloadLocationPickFailed"] = "Could not use that folder. Try again."
     table["settings.downloadLocationReset"] = "Use the browser's downloads"
     table["settings.downloadLocationUnsupported"] = "This browser cannot choose a folder; files go to the browser's download location."
+    table["settings.emailAddress"] = "New email address"
+    table["settings.emailBindFailed"] = "Could not link your email. Check your password and code and try again."
+    table["settings.emailBound"] = "Email linked."
+    table["settings.emailInvalid"] = "Enter a valid email address."
     table["settings.group.account"] = "Account"
     table["settings.group.preferences"] = "Preferences"
     table["settings.group.support"] = "Support"
@@ -4476,23 +4666,38 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["settings.languageEnglish"] = "English"
     table["settings.languageSaveFailed"] = "Couldn't save the language setting. Try again."
     table["settings.loadingContacts"] = "Loading friends"
+    table["settings.loginKeys"] = "Sign-in accounts"
     table["settings.momentsPrivacy"] = "Moments privacy"
     table["settings.momentsRangeSaveFailed"] = "The moments range was not updated. Try again."
+    table["settings.newPassword"] = "New password"
     table["settings.noContactsToAdd"] = "No friends left to add"
+    table["settings.noLoginKeys"] = "No sign-in accounts linked"
     table["settings.notLoaded"] = "Not loaded"
     table["settings.notMeasured"] = "Not measured"
     table["settings.notificationSettingsLoadFailed"] = "Couldn't load notification settings."
     table["settings.notificationSettingsSaveFailed"] = "Couldn't save notification settings. Try again."
+    table["settings.passwordChangeFailed"] = "Could not change your password. Check your current password and try again."
+    table["settings.passwordChanged"] = "Password updated. Use your new password the next time you sign in."
+    table["settings.passwordHelp"] = "Forgot your password? Ask your administrator to reset it."
+    table["settings.passwordUnchanged"] = "Choose a password different from the current one."
     table["settings.pickHideFrom"] = "Pick friends to hide your moments from"
     table["settings.pickMute"] = "Pick friends whose moments to hide"
+    table["settings.protocolAdvanced"] = "Advanced · Connection mode"
+    table["settings.protocolAuto"] = "Automatic"
     table["settings.protocolMode"] = "Connection mode"
     table["settings.protocolModeFailed"] = "Could not set the connection mode. Try again."
+    table["settings.protocolQuic"] = "QUIC"
     table["settings.protocolQuicHint"] = "Connect using QUIC over UDP"
     table["settings.protocolRace"] = "Protocol racing"
     table["settings.protocolRaceHint"] = "Try WebSocket and QUIC and use the first to connect"
+    table["settings.protocolWebSocket"] = "WebSocket"
     table["settings.protocolWsHint"] = "Connect using WebSocket"
     table["settings.refresh"] = "Refresh"
     table["settings.removeFromListFailed"] = "Could not remove {name} from the list. Try again."
+    table["settings.resignAccount"] = "Delete account"
+    table["settings.resignConfirm"] = "Permanently delete"
+    table["settings.resignDescription"] = "Deletion is immediate and permanent. You will lose access to your profile, contacts and messages. Other people will keep their copies of your chats."
+    table["settings.resignFailed"] = "Account deletion could not be confirmed. Cancel and check your account status."
     table["settings.revokeDevice"] = "Sign out"
     table["settings.revokeDeviceConfirm"] = "Sign out"
     table["settings.revokeDeviceDescription"] = "This device will have to sign in again to keep using the app."
@@ -4534,9 +4739,16 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["shell.globalSearchShortcut"] = "Global search {shortcut}"
     table["shell.identityLabel"] = "{name}, my profile"
     table["shell.logout"] = "Sign out"
+    table["shell.logoutAccount"] = "Current account · {account}"
     table["shell.logoutConfirmDescription"] = "This disconnects IM and clears the local session."
     table["shell.logoutDescription"] = "You'll need to sign in again to send and receive messages."
     table["shell.logoutFailed"] = "Could not sign out. Try again."
+    table["shell.logoutJoinRequests"] = "Group join requests ({count})"
+    table["shell.logoutPending"] = "Pending items"
+}
+
+private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
+    table["shell.logoutService"] = "Signing out may interrupt a service request in progress."
     table["shell.logoutShort"] = "Sign out"
     table["shell.memberCount"] = "{count} members"
     table["shell.mentionedMe"] = "@Me"
@@ -4577,12 +4789,13 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(1794)
+    val table = HashMap<String, String>(1876)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)
     flareAppStringsEnUSPart3(table)
     flareAppStringsEnUSPart4(table)
     flareAppStringsEnUSPart5(table)
+    flareAppStringsEnUSPart6(table)
     return table
 }

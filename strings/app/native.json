@@ -191,7 +191,6 @@
   "pluginCapability.permissionsHint": { "zh-CN": "你选择“始终允许”的插件权限列在这里。撤销后，插件下次使用时会再次询问。", "en-US": "Permissions you always allow are listed here. After you revoke one, the plugin asks again next time." },
   "pluginCapability.permissionsEmpty": { "zh-CN": "还没有插件获得长期权限", "en-US": "No plugin has a lasting permission" },
   "pluginCapability.permissionsLoadFailed": { "zh-CN": "读取失败，点按重试", "en-US": "Couldn't load. Tap to retry." },
-  "pluginCapability.grantedAt": { "zh-CN": "授权于 {time}", "en-US": "Allowed {time}" },
   "pluginCapability.revoke": { "zh-CN": "撤销", "en-US": "Revoke" },
   "pluginCapability.revokeConfirm": { "zh-CN": "撤销后，{plugin} 下次使用时会再次询问。", "en-US": "{plugin} will ask again the next time it needs this." },
   "pluginCapability.revokeFailed": { "zh-CN": "撤销失败，请重试", "en-US": "Couldn't revoke. Try again." },

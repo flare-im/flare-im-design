@@ -2950,6 +2950,10 @@
       "accessDiagnosticsRefresh",
       "// en: Copy diagnostics",
       "accessDiagnosticsExport",
+      "// en: Could not load lines",
+      "accessDiagnosticsReadFailed",
+      "// en: Could not unpin this line",
+      "accessDiagnosticsUnpinFailed",
       "// en: Import",
       "accessDiagnosticsImport",
       "// en: Import a recovery link",
@@ -4266,6 +4270,10 @@
       "accessDiagnosticsRefresh",
       "/// en: \"Copy diagnostics\"",
       "accessDiagnosticsExport",
+      "/// en: \"Could not load lines\"",
+      "accessDiagnosticsReadFailed",
+      "/// en: \"Could not unpin this line\"",
+      "accessDiagnosticsUnpinFailed",
       "/// en: \"Import\"",
       "accessDiagnosticsImport",
       "/// en: \"Import a recovery link\"",
@@ -5392,14 +5400,18 @@
       "zh": "无法读取线路",
       "en": "Could not load lines",
       "kits": [
-        "android"
+        "android",
+        "flutter",
+        "ios"
       ]
     },
     "accessDiagnosticsUnpinFailed": {
       "zh": "取消固定失败",
       "en": "Could not unpin this line",
       "kits": [
-        "android"
+        "android",
+        "flutter",
+        "ios"
       ]
     },
     "accessDiagnosticsTitle": {

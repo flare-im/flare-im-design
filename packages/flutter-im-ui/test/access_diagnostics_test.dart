@@ -394,6 +394,59 @@ void main() {
       expect(find.text('诊断信息已复制'), findsOneWidget);
     });
 
+    testWidgets('L010 retries the failed operation in the lines section', (
+      tester,
+    ) async {
+      var retries = 0;
+      const strings = FlareStrings();
+      for (final failure in FlareAccessLineFailure.values) {
+        await tester.pumpWidget(
+          page(
+            FlareAccessDiagnostics(
+              status: healthy,
+              accessPoints: lines,
+              failure: failure,
+              onRetry: () => retries++,
+            ),
+          ),
+        );
+        final message = failure == FlareAccessLineFailure.read
+            ? strings.accessDiagnosticsReadFailed
+            : strings.accessDiagnosticsUnpinFailed;
+        expect(find.text(message), findsOneWidget);
+        final retry = find.text(strings.retry);
+        await tester.ensureVisible(retry);
+        await tester.tap(retry);
+        expect(retries, failure.index + 1);
+      }
+    });
+
+    testWidgets('L010 brings an off-screen unpin error into view', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(390, 240));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      Widget build(FlareAccessLineFailure? failure) => page(
+        FlareAccessDiagnostics(
+          status: healthy,
+          accessPoints: lines,
+          failure: failure,
+          onRetry: () {},
+        ),
+        controller: scroll,
+      );
+      await tester.pumpWidget(build(null));
+      scroll.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pumpWidget(build(FlareAccessLineFailure.unpin));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(const FlareStrings().retry).hitTestable(),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('brings the answer to a link into view', (tester) async {
       await tester.binding.setSurfaceSize(const Size(390, 500));
       addTearDown(() => tester.binding.setSurfaceSize(null));

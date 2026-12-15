@@ -9,6 +9,19 @@ void main() {
 
   group('fullDateTime', () {
     test(
+      'record timestamps skip missing, sentinel or unrepresentable dates',
+      () {
+        String? format(int? ms) =>
+            FlareTimeFormat.fullDateTimeFromMs(ms, locale: 'en-US');
+        expect(format(evening.millisecondsSinceEpoch), '9/14/2026 9:40 PM');
+        expect(format(null), isNull);
+        expect(format(0), isNull);
+        expect(format(-1), isNull);
+        expect(format(9223372036854775807), isNull);
+      },
+    );
+
+    test(
       'records retain their date and follow the explicit application locale',
       () {
         expect(

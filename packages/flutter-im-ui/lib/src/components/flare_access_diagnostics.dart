@@ -7,9 +7,15 @@ import '../models/access_diagnostics.dart';
 import '../models/directory_data.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_access_section.dart';
 import 'flare_button.dart';
 import 'flare_input.dart';
 import 'flare_status_banner.dart';
+
+export 'flare_access_section.dart';
+
+/// The action a user can retry without leaving the lines section.
+enum FlareAccessLineFailure { read, unpin }
 
 /// The network and line diagnostics page's body. Spec:
 /// Feedback/AccessDiagnostics (`FlareAccessDiagnostics`).
@@ -35,6 +41,8 @@ class FlareAccessDiagnostics extends StatefulWidget {
     this.exportOutcome,
     this.onPin,
     this.onUnpin,
+    this.failure,
+    this.onRetry,
     this.onRefresh,
     this.onImportRecovery,
     this.onExportDiagnostics,
@@ -74,6 +82,8 @@ class FlareAccessDiagnostics extends StatefulWidget {
 
   /// Let go of the pin (`access.unpin`).
   final VoidCallback? onUnpin;
+  final FlareAccessLineFailure? failure;
+  final VoidCallback? onRetry;
 
   /// Refresh the manifest now (`access.refresh`).
   final VoidCallback? onRefresh;
@@ -97,13 +107,14 @@ class FlareAccessDiagnostics extends StatefulWidget {
 class _FlareAccessDiagnosticsState extends State<FlareAccessDiagnostics> {
   final _link = TextEditingController();
   final _importAnswer = GlobalKey();
+  final _lineAnswer = GlobalKey();
   String? _announced;
 
   @override
   void initState() {
     super.initState();
     _link.addListener(_linkChanged);
-    if (widget.importOutcome != null) _showImportAnswer();
+    if (widget.importOutcome != null) _showAnswer(_importAnswer);
   }
 
   @override
@@ -125,21 +136,26 @@ class _FlareAccessDiagnosticsState extends State<FlareAccessDiagnostics> {
         (answered ||
             loaded ||
             widget.importOutcome != oldWidget.importOutcome)) {
-      _showImportAnswer();
+      _showAnswer(_importAnswer);
+    }
+    if (widget.failure != null && widget.failure != oldWidget.failure) {
+      _showAnswer(_lineAnswer);
     }
   }
 
   /// A link opens this page from outside, at its top, and the answer stands
   /// lower than a phone shows: unseen, a refused link would look like nothing
   /// happened.
-  void _showImportAnswer() {
+  void _showAnswer(GlobalKey key) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final answer = _importAnswer.currentContext;
+      final answer = key.currentContext;
       if (!mounted || answer == null || !answer.mounted) return;
       unawaited(
         Scrollable.ensureVisible(
           answer,
-          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          alignmentPolicy: key == _importAnswer
+              ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
+              : ScrollPositionAlignmentPolicy.explicit,
           duration: FlareMotion.normal,
         ),
       );
@@ -212,8 +228,11 @@ class _FlareAccessDiagnosticsState extends State<FlareAccessDiagnostics> {
     );
     final lines = _Lines(
       model: model,
+      answerKey: _lineAnswer,
       onPin: widget.onPin,
       onUnpin: widget.onUnpin,
+      failure: widget.failure,
+      onRetry: widget.onRetry,
       compact: widget.compact,
     );
     final recovery = _Recovery(
@@ -280,78 +299,6 @@ class _FlareAccessDiagnosticsState extends State<FlareAccessDiagnostics> {
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({
-    required this.title,
-    required this.children,
-    this.collapsible = false,
-  });
-
-  final String title;
-  final List<Widget> children;
-  final bool collapsible;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
-    if (collapsible) {
-      final shape = RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-        side: BorderSide(color: colors.borderSecondary),
-      );
-      return ExpansionTile(
-        title: Text(
-          title,
-          style: TextStyle(
-            color: colors.textPrimary,
-            fontSize: FlareTextRoles.body.fontSize,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        shape: shape,
-        collapsedShape: shape,
-        backgroundColor: colors.bgElevated,
-        collapsedBackgroundColor: colors.bgElevated,
-        childrenPadding: const EdgeInsets.fromLTRB(
-          FlareSizes.spacingMd,
-          0,
-          FlareSizes.spacingMd,
-          FlareSizes.spacingMd,
-        ),
-        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: FlareSizes.spacingMd,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
-        ],
-      );
-    }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: FlareSizes.spacingMd,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: TextStyle(
-              color: colors.textPrimary,
-              fontSize: FlareTextRoles.body.fontSize,
-              fontWeight: FontWeight.w600,
-              height: FlareTextRoles.body.lineHeight,
-            ),
-          ),
-        ),
-        ...children,
-      ],
-    );
-  }
-}
-
 class _CurrentLine extends StatelessWidget {
   const _CurrentLine({
     required this.status,
@@ -368,7 +315,7 @@ class _CurrentLine extends StatelessWidget {
     final strings = FlareStrings.of(context);
     final status = this.status;
     final grade = model.rtt.grade;
-    return _Section(
+    return FlareAccessSection(
       title: strings.accessDiagnosticsCurrent,
       collapsible: compact,
       children: [
@@ -469,25 +416,42 @@ class _Fact extends StatelessWidget {
 class _Lines extends StatelessWidget {
   const _Lines({
     required this.model,
+    required this.answerKey,
     this.onPin,
     this.onUnpin,
+    this.failure,
+    this.onRetry,
     required this.compact,
   });
 
   final FlareAccessDiagnosticsModel model;
+  final GlobalKey answerKey;
   final ValueChanged<String>? onPin;
   final VoidCallback? onUnpin;
+  final FlareAccessLineFailure? failure;
+  final VoidCallback? onRetry;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final strings = FlareStrings.of(context);
     final colors = FlareColors.of(context);
-    return _Section(
+    return FlareAccessSection(
       title: strings.accessDiagnosticsLines,
       collapsible: compact,
       children: [
-        if (model.regions.isEmpty)
+        if (failure case final reason?)
+          FlareStatusBanner(
+            key: answerKey,
+            text: reason == FlareAccessLineFailure.read
+                ? strings.accessDiagnosticsReadFailed
+                : strings.accessDiagnosticsUnpinFailed,
+            tone: FlareStatusTone.danger,
+            actionText: strings.retry,
+            onAction: onRetry,
+            actionDisabled: onRetry == null,
+          )
+        else if (model.regions.isEmpty)
           Text(
             strings.accessDiagnosticsNoLines,
             style: TextStyle(
@@ -683,7 +647,7 @@ class _Recovery extends StatelessWidget {
     final strings = FlareStrings.of(context);
     final colors = FlareColors.of(context);
     final onImport = this.onImport;
-    return _Section(
+    return FlareAccessSection(
       title: strings.accessDiagnosticsRecovery,
       children: [
         if (onRefresh != null || onExportDiagnostics != null)
