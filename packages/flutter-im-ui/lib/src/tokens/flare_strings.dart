@@ -702,6 +702,12 @@ class FlareStrings {
     this.inAppNotificationOpenHint = '打开会话',
     this.inAppNotificationMention = '[有人@我]',
     this.inAppNotificationUrgent = '[加急]',
+    this.notificationAlertsTitle = '提醒方式',
+    this.notificationForegroundAlerts = '前台提醒',
+    this.notificationSound = '声音',
+    this.notificationVibration = '振动',
+    this.notificationAlertsFooter = '正在查看的会话保持静默。声音使用系统默认提示音。',
+    this.notificationSettingsOpenFailed = '无法打开通知设置，请在系统设置中查看',
     this.quietHoursTitle = '勿扰',
     this.quietHoursLabel = '勿扰时段',
     this.quietHoursStart = '开始时间',
@@ -2415,6 +2421,12 @@ class FlareStrings {
   final String inAppNotificationOpenHint;
   final String inAppNotificationMention;
   final String inAppNotificationUrgent;
+  final String notificationAlertsTitle;
+  final String notificationForegroundAlerts;
+  final String notificationSound;
+  final String notificationVibration;
+  final String notificationAlertsFooter;
+  final String notificationSettingsOpenFailed;
   final String quietHoursTitle;
   final String quietHoursLabel;
   final String quietHoursStart;
@@ -4050,6 +4062,12 @@ class FlareStrings {
     String? inAppNotificationOpenHint,
     String? inAppNotificationMention,
     String? inAppNotificationUrgent,
+    String? notificationAlertsTitle,
+    String? notificationForegroundAlerts,
+    String? notificationSound,
+    String? notificationVibration,
+    String? notificationAlertsFooter,
+    String? notificationSettingsOpenFailed,
     String? quietHoursTitle,
     String? quietHoursLabel,
     String? quietHoursStart,
@@ -5338,6 +5356,12 @@ class FlareStrings {
       inAppNotificationOpenHint: inAppNotificationOpenHint ?? this.inAppNotificationOpenHint,
       inAppNotificationMention: inAppNotificationMention ?? this.inAppNotificationMention,
       inAppNotificationUrgent: inAppNotificationUrgent ?? this.inAppNotificationUrgent,
+      notificationAlertsTitle: notificationAlertsTitle ?? this.notificationAlertsTitle,
+      notificationForegroundAlerts: notificationForegroundAlerts ?? this.notificationForegroundAlerts,
+      notificationSound: notificationSound ?? this.notificationSound,
+      notificationVibration: notificationVibration ?? this.notificationVibration,
+      notificationAlertsFooter: notificationAlertsFooter ?? this.notificationAlertsFooter,
+      notificationSettingsOpenFailed: notificationSettingsOpenFailed ?? this.notificationSettingsOpenFailed,
       quietHoursTitle: quietHoursTitle ?? this.quietHoursTitle,
       quietHoursLabel: quietHoursLabel ?? this.quietHoursLabel,
       quietHoursStart: quietHoursStart ?? this.quietHoursStart,

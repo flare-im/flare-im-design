@@ -11,6 +11,9 @@ import 'flare_radio_group.dart';
 import 'flare_settings_list.dart';
 import 'flare_time_picker.dart';
 
+const _foregroundRow = 'foregroundAlerts';
+const _soundRow = 'sound';
+const _vibrationRow = 'vibration';
 const _quietHoursRow = 'quietHours';
 const _startRow = 'quietHoursStart';
 const _endRow = 'quietHoursEnd';
@@ -23,6 +26,7 @@ const _weekdayPrefix = 'weekday:';
 /// A person's notification preferences as settings sections. Spec:
 /// Profile/NotificationAlertSettings (`FlareNotificationAlertSettings`).
 ///
+/// Alerts controls foreground alerts, system sound and optional vibration.
 /// Do not disturb: the Quiet hours switch and, while it is on, Starts, Ends
 /// (read as the next day when it is not after the start), Repeat and Alert me
 /// when mentioned. Notification content: Preview. Multiple devices: While
@@ -33,7 +37,7 @@ const _weekdayPrefix = 'weekday:';
 /// whole next value through [onChange]; the host saves it. The value is the
 /// protocol's shape (spec/notification-alert-vectors.json).
 ///
-/// On its own it draws a list of the three sections. A settings page that is
+/// On its own it draws a list of the four sections. A settings page that is
 /// already one [FlareSettingsList] passes [sectionsBuilder] and places them
 /// among its own:
 ///
@@ -56,6 +60,7 @@ class FlareNotificationAlertSettings extends StatefulWidget {
   const FlareNotificationAlertSettings({
     super.key,
     required this.value,
+    this.vibrationSupported = false,
     this.disabled = false,
     this.onChange,
     this.sectionsBuilder,
@@ -63,6 +68,9 @@ class FlareNotificationAlertSettings extends StatefulWidget {
 
   /// The preferences shown.
   final FlareNotificationAlertPreferences value;
+
+  /// Only show vibration on hosts that can vibrate independently of sound.
+  final bool vibrationSupported;
 
   /// The rows show the value but take no input (while the host saves or
   /// cannot write). A picker already open stays open and its pick still goes
@@ -72,9 +80,10 @@ class FlareNotificationAlertSettings extends StatefulWidget {
   /// The whole next value, after any row changed it.
   final ValueChanged<FlareNotificationAlertPreferences>? onChange;
 
-  /// The section form: the host draws the list and gets the three sections
+  /// The section form: the host draws the list and gets the four sections
   /// with `select` and `toggle`, which run a row of the group and return
-  /// whether it was one. Rows are keyed quietHours, quietHoursStart,
+  /// whether it was one. Rows are keyed foregroundAlerts, sound, vibration,
+  /// quietHours, quietHoursStart,
   /// quietHoursEnd, quietHoursRepeat, quietHoursAllowMentions,
   /// notificationPreview and multiDevice.
   final Widget Function(
@@ -123,12 +132,45 @@ class _FlareNotificationAlertSettingsState
   void _emitQuietHours(FlareQuietHours next) =>
       _emit(_value.copyWith(quietHours: next));
 
+  FlareSettingsSection _alerts(FlareStrings strings) {
+    FlareSettingsItem row(String key, String label, String icon, bool on) =>
+        FlareSettingsItem(
+          key: key,
+          label: label,
+          icon: icon,
+          kind: FlareSettingKind.toggle,
+          value: on,
+          disabled: widget.disabled,
+        );
+    return FlareSettingsSection(
+      title: strings.notificationAlertsTitle,
+      footer: strings.notificationAlertsFooter,
+      items: [
+        row(
+          _foregroundRow,
+          strings.notificationForegroundAlerts,
+          'notification',
+          _value.foregroundAlerts,
+        ),
+        row(_soundRow, strings.notificationSound, 'speaker', _value.sound),
+        if (widget.vibrationSupported)
+          row(
+            _vibrationRow,
+            strings.notificationVibration,
+            'devices',
+            _value.vibration,
+          ),
+      ],
+    );
+  }
+
   List<FlareSettingsSection> _sections(FlareStrings strings) {
     final value = widget.value;
     final quiet = value.quietHours;
     final disabled = widget.disabled;
     // Row icons as the Vue kit's (`FlareNotificationAlertSettings.vue`).
     return [
+      _alerts(strings),
       FlareSettingsSection(
         title: strings.quietHoursTitle,
         footer: strings.quietHoursFooter,
@@ -228,6 +270,16 @@ class _FlareNotificationAlertSettingsState
   /// Runs a switch row of the group and says whether [item] was one.
   bool _toggle(FlareSettingsItem item, bool on) {
     switch (item.key) {
+      case _foregroundRow:
+        if (!widget.disabled) _emit(_value.copyWith(foregroundAlerts: on));
+        return true;
+      case _soundRow:
+        if (!widget.disabled) _emit(_value.copyWith(sound: on));
+        return true;
+      case _vibrationRow:
+        if (!widget.vibrationSupported) return false;
+        if (!widget.disabled) _emit(_value.copyWith(vibration: on));
+        return true;
       case _quietHoursRow:
         if (!widget.disabled) {
           _emitQuietHours(_value.quietHours.copyWith(enabled: on));

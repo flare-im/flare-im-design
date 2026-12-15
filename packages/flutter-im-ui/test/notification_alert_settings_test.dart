@@ -66,12 +66,14 @@ void main() {
     FlareNotificationAlertPreferences value, {
     ValueChanged<FlareNotificationAlertPreferences>? onChange,
     bool disabled = false,
+    bool vibrationSupported = false,
   }) => MaterialApp(
     home: Scaffold(
       body: SingleChildScrollView(
         child: FlareNotificationAlertSettings(
           value: value,
           disabled: disabled,
+          vibrationSupported: vibrationSupported,
           onChange: onChange,
         ),
       ),
@@ -79,34 +81,79 @@ void main() {
   );
 
   for (final c in rows('rows')) {
-    testWidgets('lists the rows with quiet hours ${c['quietHoursEnabled']}', (
-      tester,
-    ) async {
-      List<List<String>>? seen;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: FlareNotificationAlertSettings(
-            value: FlareNotificationAlertPreferences(
-              quietHours: FlareQuietHours(
-                enabled: c['quietHoursEnabled'] as bool,
+    for (final alerts in rows('alertRows')) {
+      testWidgets(
+        'lists rows with quiet hours ${c['quietHoursEnabled']} and vibration ${alerts['vibrationSupported']}',
+        (tester) async {
+          List<List<String>>? seen;
+          await tester.pumpWidget(
+            MaterialApp(
+              home: FlareNotificationAlertSettings(
+                vibrationSupported: alerts['vibrationSupported'] as bool,
+                value: FlareNotificationAlertPreferences(
+                  quietHours: FlareQuietHours(
+                    enabled: c['quietHoursEnabled'] as bool,
+                  ),
+                ),
+                sectionsBuilder: (context, sections, select, toggle) {
+                  seen = [
+                    for (final section in sections)
+                      [for (final item in section.items) item.key],
+                  ];
+                  return const SizedBox();
+                },
               ),
             ),
-            sectionsBuilder: (context, sections, select, toggle) {
-              seen = [
-                for (final section in sections)
-                  [for (final item in section.items) item.key],
-              ];
-              return const SizedBox();
-            },
-          ),
-        ),
+          );
+          expect(seen, [
+            alerts['keys'],
+            for (final keys in (c['sections'] as List))
+              (keys as List).cast<String>(),
+          ]);
+        },
       );
-      expect(seen, [
-        for (final keys in (c['sections'] as List))
-          (keys as List).cast<String>(),
-      ]);
-    });
+    }
   }
+
+  testWidgets('N010–N012 switches emit one independent change per tap', (
+    tester,
+  ) async {
+    const initial = FlareNotificationAlertPreferences(
+      sound: false,
+      preview: FlareNotificationPreview.hidden,
+    );
+    final changes = <FlareNotificationAlertPreferences>[];
+    await tester.pumpWidget(
+      host(initial, vibrationSupported: true, onChange: changes.add),
+    );
+    await tester.tap(find.text('前台提醒'));
+    await tester.tap(find.text('声音'));
+    await tester.tap(find.text('振动'));
+    expect(changes, [
+      initial.copyWith(foregroundAlerts: false),
+      initial.copyWith(sound: true),
+      initial.copyWith(vibration: false),
+    ]);
+    expect(changes.toSet(), hasLength(3));
+    expect(find.byType(FlareRadioGroup), findsNothing);
+  });
+
+  testWidgets('N012 hides unsupported vibration without losing its value', (
+    tester,
+  ) async {
+    final changes = <FlareNotificationAlertPreferences>[];
+    await tester.pumpWidget(
+      host(
+        const FlareNotificationAlertPreferences(vibration: false),
+        onChange: changes.add,
+      ),
+    );
+    expect(find.text('振动'), findsNothing);
+    await tester.tap(find.text('声音'));
+    expect(changes.single.vibration, isFalse);
+    expect(changes.single.sound, isFalse);
+    expect(changes.single.foregroundAlerts, isTrue);
+  });
 
   testWidgets('reads each row and writes the whole value on a switch', (
     tester,
@@ -166,9 +213,14 @@ void main() {
         const FlareNotificationAlertPreferences(),
         onChange: changes.add,
         disabled: true,
+        vibrationSupported: true,
       ),
     );
+    await tester.tap(find.text('前台提醒'));
+    await tester.tap(find.text('声音'));
+    await tester.tap(find.text('振动'));
     await tester.tap(find.text('勿扰时段'));
+    await tester.ensureVisible(find.text('通知预览'));
     await tester.tap(find.text('通知预览'));
     await tester.pumpAndSettle();
     expect(changes, isEmpty);

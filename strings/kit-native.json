@@ -2288,6 +2288,12 @@
       "inAppNotificationOpenHint",
       "inAppNotificationMention",
       "inAppNotificationUrgent",
+      "notificationAlertsTitle",
+      "notificationForegroundAlerts",
+      "notificationSound",
+      "notificationVibration",
+      "notificationAlertsFooter",
+      "notificationSettingsOpenFailed",
       "quietHoursTitle",
       "quietHoursLabel",
       "quietHoursStart",
@@ -12429,6 +12435,48 @@
         "flutter",
         "ios"
       ]
+    },
+    "notificationAlertsTitle": {
+      "zh": "提醒方式",
+      "en": "Alerts",
+      "kits": [
+        "android",
+        "ios","flutter"]
+    },
+    "notificationForegroundAlerts": {
+      "zh": "前台提醒",
+      "en": "Foreground alerts",
+      "kits": [
+        "android",
+        "ios","flutter"]
+    },
+    "notificationSound": {
+      "zh": "声音",
+      "en": "Sound",
+      "kits": [
+        "android",
+        "ios","flutter"]
+    },
+    "notificationVibration": {
+      "zh": "振动",
+      "en": "Vibration",
+      "kits": [
+        "android",
+        "ios","flutter"]
+    },
+    "notificationAlertsFooter": {
+      "zh": "正在查看的会话保持静默。声音使用系统默认提示音。",
+      "en": "The conversation you’re viewing stays silent. Alerts use the default system sound.",
+      "kits": [
+        "android",
+        "ios","flutter"]
+    },
+    "notificationSettingsOpenFailed": {
+      "zh": "无法打开通知设置，请在系统设置中查看",
+      "en": "Couldn’t open notification settings. Check your system settings.",
+      "kits": [
+        "android",
+        "ios","flutter"]
     },
     "notificationDeliveryNewMessages": {
       "zh": "新消息通知",

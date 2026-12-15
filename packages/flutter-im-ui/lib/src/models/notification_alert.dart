@@ -67,25 +67,37 @@ class FlareQuietHours {
 }
 
 /// A person's notification preferences as [FlareNotificationAlertSettings]
-/// edits them. The default is what a person who never chose has: quiet hours
-/// off (22:00 to 08:00 every day, mentions allowed), full preview, delay.
+/// edits them. Defaults enable foreground alerts, system sound and vibration,
+/// with quiet hours off, full preview and delayed alerts on other devices.
 @immutable
 class FlareNotificationAlertPreferences {
   const FlareNotificationAlertPreferences({
+    this.foregroundAlerts = true,
+    this.sound = true,
+    this.vibration = true,
     this.quietHours = const FlareQuietHours(),
     this.preview = FlareNotificationPreview.full,
     this.multiDevice = FlareMultiDeviceAlert.delay,
   });
 
+  final bool foregroundAlerts;
+  final bool sound;
+  final bool vibration;
   final FlareQuietHours quietHours;
   final FlareNotificationPreview preview;
   final FlareMultiDeviceAlert multiDevice;
 
   FlareNotificationAlertPreferences copyWith({
+    bool? foregroundAlerts,
+    bool? sound,
+    bool? vibration,
     FlareQuietHours? quietHours,
     FlareNotificationPreview? preview,
     FlareMultiDeviceAlert? multiDevice,
   }) => FlareNotificationAlertPreferences(
+    foregroundAlerts: foregroundAlerts ?? this.foregroundAlerts,
+    sound: sound ?? this.sound,
+    vibration: vibration ?? this.vibration,
     quietHours: quietHours ?? this.quietHours,
     preview: preview ?? this.preview,
     multiDevice: multiDevice ?? this.multiDevice,
@@ -94,12 +106,22 @@ class FlareNotificationAlertPreferences {
   @override
   bool operator ==(Object other) =>
       other is FlareNotificationAlertPreferences &&
+      other.foregroundAlerts == foregroundAlerts &&
+      other.sound == sound &&
+      other.vibration == vibration &&
       other.quietHours == quietHours &&
       other.preview == preview &&
       other.multiDevice == multiDevice;
 
   @override
-  int get hashCode => Object.hash(quietHours, preview, multiDevice);
+  int get hashCode => Object.hash(
+    foregroundAlerts,
+    sound,
+    vibration,
+    quietHours,
+    preview,
+    multiDevice,
+  );
 }
 
 /// Every day, as bits. 0 means the same.
