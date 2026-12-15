@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_action_menu.dart';
 import 'flare_icon_button.dart' show FlareHeaderIconScope;
 
@@ -312,7 +313,7 @@ class FlareConversationHeader extends StatelessWidget
                         colors,
                         tooltip: strings.back,
                         onPressed: onBack,
-                        icon: const Icon(Icons.arrow_back_rounded),
+                        icon: const FlareIcon.themed('back'),
                       ),
                     Expanded(
                       child:
@@ -324,7 +325,7 @@ class FlareConversationHeader extends StatelessWidget
                     if (add.isNotEmpty)
                       _menu(
                         add,
-                        Icons.add_rounded,
+                        'add',
                         strings.conversationHeaderAddActions,
                         colors,
                       ),
@@ -335,12 +336,12 @@ class FlareConversationHeader extends StatelessWidget
                         context,
                         overflow.single,
                         colors,
-                        icon: const Icon(Icons.more_horiz_rounded),
+                        icon: const FlareIcon.themed('more'),
                       )
                     else if (overflow.isNotEmpty)
                       _menu(
                         overflow,
-                        Icons.more_horiz_rounded,
+                        'more',
                         strings.conversationHeaderMoreActions,
                         colors,
                       ),
@@ -496,7 +497,9 @@ class FlareConversationHeader extends StatelessWidget
   }) {
     final pressed = action.pressed;
     final glyph =
-        icon ?? actionIconBuilder?.call(context, action) ?? Icon(_icon(action));
+        icon ??
+        actionIconBuilder?.call(context, action) ??
+        FlareIcon.themed(flareActionIcon(action.icon ?? action.id) ?? 'more');
     return _key(
       context,
       colors,
@@ -518,7 +521,7 @@ class FlareConversationHeader extends StatelessWidget
   /// a group change draws a separator.
   Widget _menu(
     List<FlareConversationHeaderAction> actions,
-    IconData trigger,
+    String trigger,
     String label,
     FlareColors colors,
   ) {
@@ -540,7 +543,7 @@ class FlareConversationHeader extends StatelessWidget
         colors,
         tooltip: label,
         onPressed: onAction == null ? null : open,
-        icon: Icon(trigger),
+        icon: FlareIcon.themed(trigger),
       ),
     );
   }
@@ -559,7 +562,4 @@ class FlareConversationHeader extends StatelessWidget
         disabledReason: action.disabledReason,
         pressed: action.pressed,
       );
-
-  IconData _icon(FlareConversationHeaderAction action) =>
-      flareActionIcon(action.icon ?? action.id) ?? Icons.more_horiz_rounded;
 }

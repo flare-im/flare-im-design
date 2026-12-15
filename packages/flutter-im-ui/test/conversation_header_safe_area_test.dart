@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 /// On a phone the header is the chat page's Scaffold app bar, and nothing else
 /// pads the top: it must keep its controls below the status bar / notch itself.
 void main() {
@@ -33,10 +35,7 @@ void main() {
     );
 
     final back = tester.getRect(find.byType(IconButton).first);
-    expect(
-      tester.getSize(find.byIcon(Icons.arrow_back_rounded)),
-      const Size.square(24),
-    );
+    expect(tester.getSize(strokeGlyph('back')), const Size.square(24));
     expect(back.size, const Size.square(48));
     for (final button in find.byType(IconButton).evaluate()) {
       expect((button.widget as IconButton).iconSize, 24);
@@ -66,10 +65,7 @@ void main() {
         ),
       );
       final bar = tester.getRect(find.byType(FlareConversationHeader));
-      expect(
-        tester.getSize(find.byIcon(Icons.arrow_back_rounded)),
-        const Size.square(20),
-      );
+      expect(tester.getSize(strokeGlyph('back')), const Size.square(20));
       expect(bar.height, FlareSizes.headerHeight);
     },
   );

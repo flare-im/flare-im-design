@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 Finder _byTypeName(String name) =>
     find.byWidgetPredicate((widget) => widget.runtimeType.toString() == name);
 
@@ -592,7 +594,7 @@ void main() {
     );
     await _open(tester);
     // The header's own glyph for `search`, from the shared map.
-    expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+    expect(strokeGlyph('search'), findsOneWidget);
     final left = tester.getTopLeft(find.text('Search')).dx;
     expect(tester.getTopLeft(find.text('Odd')).dx, left);
     expect(tester.getTopLeft(find.text('Plain')).dx, left);
@@ -927,7 +929,7 @@ void main() {
       final picked = <String>[];
       await tester.pumpWidget(header(picked));
 
-      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+      await tester.tap(strokeGlyph('more'));
       await tester.pumpAndSettle();
       expect(
         tester
@@ -954,7 +956,7 @@ void main() {
       expect(picked, ['details']);
       expect(_menu, findsNothing);
 
-      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.tap(strokeGlyph('add'));
       await tester.pumpAndSettle();
       expect(find.text(strings.conversationHeaderShare), findsOneWidget);
       await tester.tap(find.text(strings.conversationHeaderAddMember));
@@ -974,7 +976,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+      await tester.tap(strokeGlyph('more'));
       await tester.pumpAndSettle();
       expect(_menu, findsNothing);
     });

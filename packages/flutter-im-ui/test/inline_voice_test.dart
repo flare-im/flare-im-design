@@ -10,6 +10,8 @@ import 'package:flare_im_design/src/components/voice_waveform.dart';
 import 'voice_test_support.dart';
 import 'package:video_player/video_player.dart';
 
+import 'glyph_finder.dart';
+
 class _PreviewPlayer extends ValueNotifier<VideoPlayerValue>
     implements VideoPlayerController {
   _PreviewPlayer()
@@ -518,9 +520,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(host(false));
-      Focus.of(
-        tester.element(find.byIcon(flareIconMap['mic']!)),
-      ).requestFocus();
+      Focus.of(tester.element(strokeGlyph('mic'))).requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await waitFor(tester, () => capture.starts == 1);
@@ -576,9 +576,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(host(true));
-      Focus.of(
-        tester.element(find.byIcon(flareIconMap['mic']!)),
-      ).requestFocus();
+      Focus.of(tester.element(strokeGlyph('mic'))).requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();

@@ -3,6 +3,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 Widget _host(Widget child) => MaterialApp(
   home: Scaffold(
     body: Align(alignment: Alignment.bottomCenter, child: child),
@@ -36,7 +38,7 @@ void main() {
     await tester.pump();
     expect(edits, ['hello']);
 
-    await tester.tap(find.byIcon(Icons.send_outlined));
+    await tester.tap(strokeGlyph('send'));
     await tester.pumpAndSettle();
     expect(controller.text, '', reason: 'the send clears the composer');
     expect(edits, ['hello'], reason: 'and says nothing about it');

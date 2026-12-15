@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
 import '../models/directory_data.dart';
-import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_button.dart';
 
 /// Visual tone for [FlareEmptyState].
@@ -89,8 +89,8 @@ class FlareEmptyState extends StatelessWidget {
     } else if (iconWidget != null) {
       leading = iconWidget!;
     } else {
-      leading = Icon(
-        flareIconGlyph(icon),
+      leading = FlareIcon.themed(
+        icon,
         size: compact ? 32 : FlareSizes.componentEmptyStateIconSize,
         color: isError ? colors.error : colors.primary,
       );

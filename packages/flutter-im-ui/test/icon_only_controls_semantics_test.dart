@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // Every icon-only control is announced by what it does, exposes the state its
 // glyph shows, and is at least the kit's touch target — a screen reader must
 // never land on an unnamed glyph, and a finger must not have to hunt for one.
@@ -94,10 +96,7 @@ void main() {
         ),
       );
       _expectNamedButton(tester, _strings.composerVoice);
-      expect(
-        tester.getSize(find.byIcon(flareIconMap['mic']!)),
-        const Size.square(24),
-      );
+      expect(tester.getSize(strokeGlyph('mic')), const Size.square(24));
       await tester.tap(find.byTooltip(_strings.composerVoice));
       expect(taps, 1);
       handle.dispose();
@@ -143,10 +142,7 @@ void main() {
     );
     _expectNamedButton(tester, _strings.closePreview);
     for (final key in ['close', 'download']) {
-      expect(
-        tester.getSize(find.byIcon(flareIconMap[key]!)),
-        const Size.square(24),
-      );
+      expect(tester.getSize(findGlyph(key)), const Size.square(24));
     }
     _expectNamedButton(tester, _strings.download);
     await tester.tap(find.bySemanticsLabel(_strings.closePreview));
@@ -178,10 +174,7 @@ void main() {
     _expectNamedButton(tester, _strings.voiceRecordingCancel);
     _expectNamedButton(tester, _strings.voiceRecordingSend);
     for (final key in ['delete', 'send']) {
-      expect(
-        tester.getSize(find.byIcon(flareIconMap[key]!)),
-        const Size.square(24),
-      );
+      expect(tester.getSize(findGlyph(key)), const Size.square(24));
     }
     await tester.tap(find.bySemanticsLabel(_strings.voiceRecordingCancel));
     await tester.tap(find.bySemanticsLabel(_strings.voiceRecordingSend));
@@ -650,10 +643,7 @@ void main() {
       );
       _expectNamedButton(tester, _strings.play);
       _expectNamedButton(tester, _strings.close);
-      expect(
-        tester.getSize(find.byIcon(flareIconMap['close']!)),
-        const Size.square(24),
-      );
+      expect(tester.getSize(strokeGlyph('close')), const Size.square(24));
       await tester.tap(find.bySemanticsLabel(_strings.play));
       expect(plays, 1);
 

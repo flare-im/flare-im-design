@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
 FlareMessageData _msg(
@@ -291,7 +293,7 @@ void main() {
     );
     expect(find.text('Team Flare'), findsOneWidget);
     expect(find.text('在线'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.search_rounded));
+    await tester.tap(strokeGlyph('search'));
     expect(actioned, 'search');
   });
 

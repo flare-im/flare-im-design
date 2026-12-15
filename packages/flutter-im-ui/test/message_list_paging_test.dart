@@ -6,6 +6,8 @@ import 'package:flare_im_design/src/models/message_list_paging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 /// The shared paging table (`spec/message-list-paging-vectors.json`): what the
 /// two ends of the list draw, when the list asks for a page by itself, and what
 /// the floating key at the bottom does. The four kits read the same table.
@@ -204,7 +206,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(older.hitTestable(), findsOneWidget);
         final initial = tester.getTopLeft(find.text('第 1 条'));
-        await tester.tap(find.byIcon(flareIconMap[panel]!));
+        await tester.tap(findGlyph(panel));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(FlareSearchBar));
         tester.view.viewInsets = FakeViewPadding(bottom: ios ? 335 : 349);

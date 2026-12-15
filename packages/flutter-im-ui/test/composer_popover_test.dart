@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 /// P6-4 (desktop popovers at their keys) and P6-5 (the "+" grid by keyboard).
 void main() {
   setUpAll(() => FlareEmojiStickerCatalog.instance.ensureLoaded());
@@ -19,7 +21,7 @@ void main() {
   }
 
   FocusNode focusOf(WidgetTester tester, String icon) =>
-      Focus.of(tester.element(find.byIcon(flareIconMap[icon]!)));
+      Focus.of(tester.element(findGlyph(icon)));
 
   Widget chat({
     required TextEditingController controller,
@@ -66,7 +68,7 @@ void main() {
       addTearDown(scroll.dispose);
       await tester.pumpWidget(chat(controller: controller, scroll: scroll));
       final composerRect = tester.getRect(find.byType(FlareComposer));
-      final key = find.byIcon(flareIconMap['emoji']!);
+      final key = strokeGlyph('emoji');
       final keyRect = tester.getRect(
         find.ancestor(of: key, matching: find.byType(IconButton)),
       );
@@ -115,7 +117,7 @@ void main() {
       ('emoji', FlareEmojiStickerPicker),
       ('add', FlareComposerActionPanel),
     ]) {
-      await tester.tap(find.byIcon(flareIconMap[icon]!));
+      await tester.tap(findGlyph(icon));
       await settle(tester);
       final rect = tester.getRect(find.byType(type));
       expect(rect.width, lessThan(FlareSizes.componentEmojiPanelWidth));
@@ -148,7 +150,7 @@ void main() {
           onAction: (a) => ran.add(a.id),
         ),
       );
-      final plus = find.byIcon(flareIconMap['add']!);
+      final plus = strokeGlyph('add');
       final plusTop = tester.getTopLeft(plus).dy;
       await tester.tap(plus);
       await settle(tester);
@@ -193,7 +195,7 @@ void main() {
       expect(ran, ['voice']);
       expect(panel, findsNothing);
 
-      await tester.tap(find.byIcon(flareIconMap['add']!));
+      await tester.tap(strokeGlyph('add'));
       await settle(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
@@ -235,7 +237,7 @@ void main() {
           loading: true,
         ),
       );
-      await tester.tap(find.byIcon(flareIconMap['add']!));
+      await tester.tap(strokeGlyph('add'));
       await settle(tester);
       expect(find.byKey(FlareComposerActionPanel.skeletonKey), findsWidgets);
       await tester.pumpWidget(
@@ -270,7 +272,7 @@ void main() {
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     await tester.pumpWidget(chat(controller: controller, scroll: scroll));
-    await tester.tap(find.byIcon(flareIconMap['emoji']!));
+    await tester.tap(strokeGlyph('emoji'));
     await settle(tester);
     expect(find.byType(FlareEmojiStickerPicker), findsOneWidget);
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
@@ -294,18 +296,17 @@ void main() {
       ButtonStyle styleOf(String icon) => tester
           .widget<IconButton>(
             find.ancestor(
-              of: find.byIcon(flareIconMap[icon]!),
+              of: findGlyph(icon),
               matching: find.byType(IconButton),
             ),
           )
           .style!;
       Color? fill(String icon) =>
           styleOf(icon).backgroundColor!.resolve(const {});
-      Color? glyph(String icon) =>
-          tester.widget<Icon>(find.byIcon(flareIconMap[icon]!)).color;
+      Color? glyph(String icon) => strokeColor(tester, icon);
 
       expect(fill('emoji'), Colors.transparent);
-      await tester.tap(find.byIcon(flareIconMap['emoji']!));
+      await tester.tap(strokeGlyph('emoji'));
       await settle(tester);
       expect(fill('emoji'), colors.bgHover);
       expect(glyph('emoji'), colors.textSecondary);
@@ -318,13 +319,10 @@ void main() {
       expect(fill('add'), Colors.transparent);
 
       // A tap outside the open popover only closes it.
-      await tester.tap(
-        find.byIcon(flareIconMap['emoji']!),
-        warnIfMissed: false,
-      );
+      await tester.tap(strokeGlyph('emoji'), warnIfMissed: false);
       await settle(tester);
       expect(fill('emoji'), Colors.transparent);
-      await tester.tap(find.byIcon(flareIconMap['add']!));
+      await tester.tap(strokeGlyph('add'));
       await settle(tester);
       expect(fill('close'), colors.bgHover, reason: '× of the open + panel');
       expect(fill('emoji'), Colors.transparent);

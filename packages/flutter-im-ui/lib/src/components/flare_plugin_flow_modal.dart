@@ -89,9 +89,7 @@ class FlarePluginFlowModal extends StatelessWidget {
             spacing: FlareSizes.spacingSm,
             children: [
               FlareIcon(
-                icon != null && flareIconMap.containsKey(icon)
-                    ? icon
-                    : 'plugin',
+                icon != null && flareIconNames.contains(icon) ? icon : 'plugin',
               ),
               Expanded(
                 child: Text(

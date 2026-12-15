@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import "../../../tooling/generate-icon-glyphs.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = join(here, "..", "fonts", "FlareKitIcons.ttf");
@@ -107,19 +108,6 @@ const RED_PACKET = [
   { points: circle(12, flap, 2.6), hole: false },
 ];
 
-// The rich-text key's "T", Lucide `Type` as the other kits draw it: a top bar from 4 to 20 whose ends
-// turn down to 7 over corners of radius 1, a stem from 4 to 20 and a foot from 9 to 15, with Lucide's
-// round caps and joins. Material's `title` is a different letterform.
-const RICH_TEXT = [
-  capsule([12, 4], [12, 20], h),
-  capsule([9, 20], [15, 20], h),
-  capsule([4, 7], [4, 5], h),
-  strokedArc(5, 5, 1, Math.PI, 1.5 * Math.PI, h),
-  capsule([5, 4], [19, 4], h),
-  strokedArc(19, 5, 1, 1.5 * Math.PI, 2 * Math.PI, h),
-  capsule([20, 5], [20, 7], h),
-].map((points) => ({ points, hole: false }));
-
 // Launcher variants use the navigation prototype's 1.85-wide round strokes.
 // Keep the base registry glyphs for the same actions on other surfaces.
 const half = 1.85 / 2;
@@ -156,7 +144,6 @@ const SCAN_LINE = lines(
 
 const GLYPHS = [
   { name: "redPacket", code: 0xe000, contours: RED_PACKET },
-  { name: "richText", code: 0xe001, contours: RICH_TEXT },
   { name: "messageCircle", code: 0xe002, contours: MESSAGE_CIRCLE },
   { name: "userPlus", code: 0xe003, contours: USER_PLUS },
   { name: "users", code: 0xe004, contours: USERS },

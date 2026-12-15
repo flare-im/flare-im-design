@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/directory_data.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_action_menu.dart';
 import 'flare_button.dart';
 
@@ -243,7 +244,7 @@ class _FlareIconButtonState extends State<FlareIconButton> {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Icon(flareIconGlyph(widget.icon), size: glyph, color: foreground),
+        FlareIcon.themed(widget.icon, size: glyph, color: foreground),
         if (widget.dot)
           PositionedDirectional(
             top: -1,

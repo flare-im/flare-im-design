@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // docs/plugin-experience.md §3: the dark call stage, the PC incoming banner,
 // the ended and failed call states, disabled keys, the phone hang-up row, the
 // group grid's centred last row and selection, and the dock's states.
@@ -664,7 +666,7 @@ void main() {
     expect(find.text('Weak network'), findsOneWidget);
     expect(find.text('02:14'), findsNothing);
     // The mode glyph comes from the registry.
-    expect(find.byIcon(flareIconGlyph('phone')), findsOneWidget);
+    expect(strokeGlyph('phone'), findsOneWidget);
   });
 
   testWidgets('screen share copy comes from the strings table', (tester) async {

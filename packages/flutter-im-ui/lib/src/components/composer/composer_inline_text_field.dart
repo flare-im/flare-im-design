@@ -2,7 +2,7 @@ import 'package:extended_text_field/extended_text_field.dart';
 
 import '../../tokens/flare_strings.dart';
 import '../../tokens/flare_tokens.dart';
-import '../action_icon.dart';
+import '../flare_icon.dart';
 import 'package:flutter/material.dart';
 
 /// 会话内统一输入外观：白底、无描边、小圆角；聚焦无主题描边。
@@ -98,7 +98,7 @@ class ComposerInlineTextField extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(8, 4, 4, 8),
                 ),
                 onPressed: onExpandPressed,
-                icon: Icon(flareIconGlyph('expand'), size: 18),
+                icon: FlareIcon.themed('expand', size: 18),
               ),
             ),
       suffixIconConstraints: suffixIconConstraints,

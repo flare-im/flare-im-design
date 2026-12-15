@@ -6,6 +6,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 /// RedPacketDetail against spec/red-packet-vectors.json → detail: what each
 /// viewer role sees per status, from the fields the server returned.
 final Map<String, dynamic> table =
@@ -416,10 +418,7 @@ void main() {
           ? FlareColors.dark
           : FlareColors.light;
       expect(bar.color, colors.bgPrimary);
-      expect(
-        tester.getSize(find.byIcon(Icons.arrow_back)),
-        const Size.square(24),
-      );
+      expect(tester.getSize(strokeGlyph('back')), const Size.square(24));
       expect(
         tester.getSize(find.byType(FlareIconButton)),
         const Size.square(48),

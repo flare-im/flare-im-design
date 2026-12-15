@@ -127,7 +127,7 @@ extension _VoiceFeedback on FlareComposerState {
     final meter = Row(
       children: [
         if (_cancelVoice) ...[
-          Icon(flareIconGlyph('close'), color: Colors.white, size: 22),
+          FlareIcon.themed('close', color: Colors.white, size: 22),
           const SizedBox(width: 8),
         ],
         Expanded(

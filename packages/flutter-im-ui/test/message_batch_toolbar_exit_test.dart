@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flare_im_design/src/components/flare_message_batch_toolbar.dart';
 
+import 'glyph_finder.dart';
+
 /// The toolbar owns leaving the selection: Escape and the system back exit it, an editable
 /// control keeps its own Escape, and a running batch consumes both without exiting.
 void main() {
@@ -37,8 +39,10 @@ void main() {
         of: find.byType(FlareMessageBatchToolbar),
         matching: find.byType(Icon),
       );
-      expect(icons, findsNWidgets(4));
-      for (final icon in icons.evaluate()) {
+      final close = strokeGlyph('close');
+      expect(icons, findsNWidgets(2));
+      expect(close, findsNWidgets(2));
+      for (final icon in [...icons.evaluate(), ...close.evaluate()]) {
         expect(icon.size, Size.square(width == 320 ? 24 : 16));
       }
     }

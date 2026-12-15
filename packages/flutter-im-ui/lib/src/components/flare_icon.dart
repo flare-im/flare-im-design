@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../generated/icon_glyphs.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_stroke_glyph.dart';
 
 /// The 128 semantic icon names exposed by [FlareIcon], in canonical order.
 ///
@@ -147,20 +149,10 @@ const List<String> flareIconNames = <String>[
   'pencil-line',
 ];
 
-/// Maps each semantic name in [flareIconNames] to the closest Material glyph.
-///
-/// Outlined variants are preferred where a good one exists, matching the
-/// kit's light, considered visual language; otherwise a filled glyph is used.
-/// `unpin` is the one deliberate filled glyph: Material has no slashed pin, so
-/// the filled pin stands apart from the outlined `pin`.
+/// Font glyphs for names not yet covered by the generated Lucide paths.
+/// Use [FlareIcon] for the complete semantic registry.
 const Map<String, IconData> flareIconMap = <String, IconData>{
-  'search': Icons.search,
-  'send': Icons.send_outlined,
-  'more': Icons.more_horiz,
-  'back': Icons.arrow_back,
-  'close': Icons.close,
   'check': Icons.check,
-  'add': Icons.add,
   'remove': Icons.remove,
   'edit': Icons.edit_outlined,
   'delete': Icons.delete_outline,
@@ -170,11 +162,7 @@ const Map<String, IconData> flareIconMap = <String, IconData>{
   'moments': Icons.explore_outlined,
   'share': Icons.share_outlined,
   'camera': Icons.photo_camera_outlined,
-  'image': Icons.image_outlined,
   'location': Icons.location_on_outlined,
-  'mic': Icons.mic_none_outlined,
-  'phone': Icons.phone_outlined,
-  'video': Icons.videocam_outlined,
   'settings': Icons.settings_outlined,
   'person': Icons.person_outline,
   'people': Icons.people_outline,
@@ -182,7 +170,6 @@ const Map<String, IconData> flareIconMap = <String, IconData>{
   'star': Icons.star_border,
   'download': Icons.download_outlined,
   'link': Icons.link,
-  'emoji': Icons.emoji_emotions_outlined,
   'file': Icons.insert_drive_file_outlined,
   'folder': Icons.folder_outlined,
   'notification': Icons.notifications_outlined,
@@ -220,13 +207,8 @@ const Map<String, IconData> flareIconMap = <String, IconData>{
   'quote': Icons.format_quote_outlined,
   'reaction': Icons.sentiment_satisfied_outlined,
   'translate': Icons.translate_outlined,
-  'mention': Icons.alternate_email_outlined,
   'read': Icons.done_all_outlined,
   'mark': Icons.bookmark_add_outlined,
-  // Web uses a single T glyph for the rich-composer toggle. `text_format`
-  // renders as an underlined A, which made the Flutter footer look like a
-  // font-color action instead of the same rich-text entry point.
-  'rich-text': flareKitRichText,
   'attachment': Icons.attach_file_outlined,
   'mark-unread': Icons.mark_chat_unread_outlined,
   'archive': Icons.archive_outlined,
@@ -241,8 +223,6 @@ const Map<String, IconData> flareIconMap = <String, IconData>{
   'screen-share': Icons.screen_share_outlined,
   'play': Icons.play_arrow_outlined,
   'pause': Icons.pause_outlined,
-  'expand': Icons.open_in_full_outlined,
-  'collapse': Icons.close_fullscreen_outlined,
   'zoom-in': Icons.zoom_in_outlined,
   'zoom-out': Icons.zoom_out_outlined,
   'rotate': Icons.rotate_right_outlined,
@@ -298,16 +278,6 @@ const IconData flareKitRedPacket = IconData(
   fontPackage: 'flare_im_design',
 );
 
-/// The rich-text key's "T" — Lucide `Type`, the same geometry the Vue,
-/// SwiftUI and Compose kits draw (top bar 4 to 20 turning down to 7, stem
-/// 4 to 20, foot 9 to 15) — from the kit's icon font. Material's `title` is a
-/// different letterform, so the format key would look unlike the other kits.
-const IconData flareKitRichText = IconData(
-  0xE001,
-  fontFamily: 'FlareKitIcons',
-  fontPackage: 'flare_im_design',
-);
-
 /// The registry name an icon [name] from data (a plugin, the SDK, host
 /// configuration) draws: the name trimmed when it is in [flareIconNames]; null
 /// for an empty name (no icon); any other name → `plugin`, the neutral
@@ -316,7 +286,7 @@ const IconData flareKitRichText = IconData(
 String? flareIconNameOrFallback(String? name) {
   final trimmed = name?.trim() ?? '';
   if (trimmed.isEmpty) return null;
-  if (flareIconMap.containsKey(trimmed)) return trimmed;
+  if (flareIconNames.contains(trimmed)) return trimmed;
   assert(() {
     if (_flareIconWarned.add(trimmed)) {
       debugPrint(
@@ -345,13 +315,24 @@ class FlareIcon extends StatelessWidget {
     this.size = 20,
     this.color,
     this.semanticLabel,
-  });
+  }) : _themed = false;
+
+  /// Inherit the enclosing control's icon size and tint, including disabled states.
+  const FlareIcon.themed(
+    this.name, {
+    super.key,
+    this.size,
+    this.color,
+    this.semanticLabel,
+  }) : _themed = true;
+
+  final bool _themed;
 
   /// One of the semantic names in [flareIconNames].
   final String name;
 
   /// Rendered glyph size in logical pixels.
-  final double size;
+  final double? size;
 
   /// Optional override colour; defaults to the token secondary text colour.
   final Color? color;
@@ -365,10 +346,29 @@ class FlareIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved = flareIconNameOrFallback(name);
     if (resolved == null) return const SizedBox.shrink();
+    final tint =
+        color ?? (_themed ? null : FlareColors.of(context).textSecondary);
+    if (flareGlyphPaths.containsKey(resolved)) {
+      final theme = IconTheme.of(context);
+      final ink = tint ?? theme.color!;
+      final opacity = theme.opacity ?? 1;
+      final glyph = SizedBox.square(
+        dimension: size ?? theme.size!,
+        child: CustomPaint(
+          painter: FlareStrokeGlyph(
+            resolved,
+            opacity == 1 ? ink : ink.withValues(alpha: ink.a * opacity),
+          ),
+        ),
+      );
+      return semanticLabel == null
+          ? glyph
+          : Semantics(label: semanticLabel, child: glyph);
+    }
     final icon = Icon(
       flareIconMap[resolved],
       size: size,
-      color: color ?? FlareColors.of(context).textSecondary,
+      color: tint,
       semanticLabel: semanticLabel,
     );
     // Material's pin stands upright; the prototype's pin leans to the trailing edge.

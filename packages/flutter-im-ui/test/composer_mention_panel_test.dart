@@ -3,13 +3,15 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 const _strings = FlareStrings();
 const _members = [
   FlareMentionCandidate(id: 'a', name: 'Ann'),
   FlareMentionCandidate(id: 'b', name: 'Bob'),
 ];
 final _editor = find.byType(ExtendedTextField);
-final _button = find.byIcon(flareIconMap['mention']!);
+final _button = strokeGlyph('mention');
 final _picker = find.byType(FlareMentionPicker);
 final _search = find.byType(FlareSearchBar);
 
@@ -91,11 +93,11 @@ void main() {
       tester.getSemantics(_button),
       isSemantics(isButton: true, hasExpandedState: true, isExpanded: false),
     );
-    final emoji = find.byIcon(flareIconMap['emoji']!);
+    final emoji = strokeGlyph('emoji');
     await tester.tap(emoji);
     await tester.pumpAndSettle();
     final slot = tester.getRect(find.byType(FlareEmojiStickerPicker));
-    final tint = tester.widget<Icon>(emoji).color;
+    final tint = strokeColor(tester, 'emoji');
     await tester.tap(_button);
     await tester.pumpAndSettle();
     expect(find.byType(FlareEmojiStickerPicker), findsNothing);
@@ -103,7 +105,7 @@ void main() {
     expect(slot.width, 390);
     expect(slot.height, FlareSizes.componentEmojiPanelHeight);
     expect(slot.top, greaterThan(tester.getBottomLeft(_button).dy));
-    expect(tester.widget<Icon>(_button).color, tint);
+    expect(strokeColor(tester, 'mention'), tint);
     expect(tester.getSemantics(_button), isSemantics(isExpanded: true));
     expect(
       tester.getSemantics(find.text(_strings.composerMention)),
@@ -253,7 +255,7 @@ void main() {
       expect(dock.bottom, 568);
       expect(dock.height, lessThan(FlareSizes.componentEmojiPanelHeight));
       expect(find.text('Ann').hitTestable(), findsOneWidget);
-      await tester.tap(find.byIcon(flareIconMap['emoji']!));
+      await tester.tap(strokeGlyph('emoji'));
       await tester.pumpAndSettle();
       expect(tester.getRect(find.byType(FlareEmojiStickerPicker)), dock);
       await tester.tap(_button);

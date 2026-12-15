@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'wallet_composition_test.dart' as review;
 
+import 'glyph_finder.dart';
+
 final _vectors =
     jsonDecode(
           File('../../spec/account-layout-vectors.json').readAsStringSync(),
@@ -72,7 +74,7 @@ void main() {
         if (phone) {
           final back = find.descendant(
             of: header,
-            matching: find.byIcon(Icons.arrow_back),
+            matching: strokeGlyph('back'),
           );
           expect(tester.getCenter(back).dx, 27);
           expect(tester.getSize(back), const Size.square(24));

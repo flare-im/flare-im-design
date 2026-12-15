@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 /// P6-3: the emoji grid, the recent row and the sticker hint.
 void main() {
   setUpAll(() => FlareEmojiStickerCatalog.instance.ensureLoaded());
@@ -210,7 +212,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(host(true));
-      await tester.tap(find.byIcon(flareIconMap['emoji']!));
+      await tester.tap(strokeGlyph('emoji'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(cell('red_heart'));
@@ -417,7 +419,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(host());
-      await tester.tap(find.byIcon(flareIconMap['emoji']!));
+      await tester.tap(strokeGlyph('emoji'));
       await tester.pump();
       expect(
         tester.getSize(find.byType(FlareEmojiStickerPicker)).height,
@@ -437,10 +439,10 @@ void main() {
       expect(recent('red_heart'), findsNothing);
       expect(recent('alien'), findsOneWidget);
 
-      await tester.tap(find.byIcon(flareIconMap['emoji']!));
+      await tester.tap(strokeGlyph('emoji'));
       await tester.pump();
       expect(find.byType(FlareEmojiStickerPicker), findsNothing);
-      await tester.tap(find.byIcon(flareIconMap['emoji']!));
+      await tester.tap(strokeGlyph('emoji'));
       await tester.pump();
       expect(
         tester.getTopLeft(recent('winking_face')).dx,

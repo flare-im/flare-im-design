@@ -40,8 +40,8 @@ class FlareAdaptiveNavigation extends StatelessWidget {
 
   Widget _icon(FlareNavigationItem item) {
     final badge = item.badge;
-    final icon = Icon(
-      flareIconGlyph(item.icon),
+    final icon = FlareIcon.themed(
+      item.icon,
       semanticLabel: item.accessibilityLabel ?? item.label,
     );
     if (badge == null) return icon;

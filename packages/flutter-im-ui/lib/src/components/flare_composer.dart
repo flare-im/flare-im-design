@@ -21,6 +21,7 @@ import '../strings/flare_composer_strings.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_action_menu.dart';
 import 'flare_overlay.dart'
     show flareOverlayDefaultMaxHeight, flareOverlayScopes;

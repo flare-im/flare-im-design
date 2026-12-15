@@ -284,7 +284,7 @@ extension _FlareComposerFormatBar on FlareComposerState {
               _formatControl(
                 id: 'image',
                 label: s.actionImage,
-                glyph: const Icon(Icons.image_outlined),
+                glyph: const FlareIcon.themed('image'),
                 disabledReason: widget.onImage == null
                     ? null
                     : _sendDisabledReason,

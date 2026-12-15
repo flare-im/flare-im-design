@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/directory_data.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'auth_scope.dart';
 import 'flare_hit_slop.dart';
 import 'flare_icon_button.dart' show FlareHeaderIconScope;
@@ -291,8 +292,8 @@ class _FlareButtonState extends State<FlareButton> {
             ),
           )
         else if (icon != null)
-          Icon(
-            flareIconGlyph(icon),
+          FlareIcon.themed(
+            icon,
             size: _headerLink ? flareControlIconSize(context) : _fontSize + 4,
             color: foreground,
           ),

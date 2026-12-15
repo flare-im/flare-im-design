@@ -61,7 +61,7 @@ extension _FlareComposerVoice on FlareComposerState {
     final label = widget.voiceLabel ?? strings.composerVoice;
     void handsFree() => _beginVoice(null);
     final icon = _tool(
-      flareIconGlyph(_cancelVoice ? 'close' : 'mic'),
+      _cancelVoice ? 'close' : 'mic',
       label,
       enabled ? handsFree : null,
       compact: metrics.wide,

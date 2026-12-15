@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // The wide 我 pane's 个人资料 (M18): a 112 avatar beside the name, the Flare
 // ID and 编辑资料, then 个人信息 with the signature row. Each key acts only
 // when the host handles it.
@@ -82,8 +84,8 @@ void main() {
           ),
         );
         expect(
-          tester.widget<Icon>(find.byType(Icon)).size,
-          glyph,
+          tester.getSize(strokeGlyph('image')),
+          Size.square(glyph),
           reason: '$size',
         );
       }

@@ -89,9 +89,8 @@ class _ActionMenuRowState extends State<_ActionMenuRow> {
         : launcher
         ? FlareSizes.spacingMd
         : FlareSizes.spacingSm;
-    final glyph = _launcher
-        ? flareLauncherIcon(item.icon)
-        : flareActionIcon(item.icon);
+    final launcherGlyph = _launcher ? flareLauncherIcon(item.icon) : null;
+    final name = flareActionIcon(item.icon);
     final reason = _reason;
     final badge = _badge;
     return Row(
@@ -99,9 +98,11 @@ class _ActionMenuRowState extends State<_ActionMenuRow> {
         if (widget.iconColumn) ...[
           SizedBox(
             width: glyphSize,
-            child: glyph == null
+            child: launcherGlyph != null
+                ? Icon(launcherGlyph, size: glyphSize, color: iconColor)
+                : name == null
                 ? null
-                : Icon(glyph, size: glyphSize, color: iconColor),
+                : FlareIcon(name, size: glyphSize, color: iconColor),
           ),
           SizedBox(width: gap),
         ],

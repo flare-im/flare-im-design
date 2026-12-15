@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/workspace_layout.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_shell_scope.dart';
 import 'workspace_presentation_report.dart';
 
@@ -116,8 +117,8 @@ class FlareResponsiveLayout extends StatelessWidget {
                     ? FlarePane.chat
                     : FlarePane.list,
               ),
-              icon: Icon(
-                Icons.arrow_back,
+              icon: FlareIcon.themed(
+                'back',
                 size: flarePhoneControls(context)
                     ? FlareSizes.iconSizeLg
                     : null,

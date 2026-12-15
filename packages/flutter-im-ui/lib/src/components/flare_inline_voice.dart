@@ -11,6 +11,7 @@ import '../strings/flare_composer_strings.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_button.dart';
 import 'flare_hit_slop.dart';
 import 'flare_media_controller.dart';
@@ -183,7 +184,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice> {
   }
 
   Widget _button(
-    IconData icon,
+    String icon,
     String label,
     VoidCallback? action, {
     bool accent = false,
@@ -204,7 +205,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice> {
       backgroundColor: Colors.transparent,
       foregroundColor: accent ? FlareColors.of(context).primary : null,
     ),
-    icon: Semantics(hint: disabledReason, child: Icon(icon)),
+    icon: Semantics(hint: disabledReason, child: FlareIcon.themed(icon)),
   );
 
   List<Widget> _notes(
@@ -318,7 +319,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         _button(
-          flareIconGlyph('keyboard'),
+          'keyboard',
           strings.inlineVoiceKeyboard,
           _voice.sending || (_voice.busy && _voice.duration > 0)
               ? null
@@ -331,7 +332,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice> {
         ),
         if (!_voice.paused)
           _button(
-            flareIconGlyph(_voice.recording ? 'pause' : 'mic'),
+            _voice.recording ? 'pause' : 'mic',
             _voice.recording
                 ? strings.inlineVoicePause
                 : strings.inlineVoiceStart,
@@ -342,21 +343,21 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice> {
           )
         else
           _button(
-            flareIconGlyph(_voice._player.previewPlaying ? 'pause' : 'play'),
+            _voice._player.previewPlaying ? 'pause' : 'play',
             strings.inlineVoicePreview,
             _voice.busy || _voice._player.previewLoading ? null : _preview,
           ),
         ..._meter(colors, strings, preview, stacked),
         if (canResume)
           _button(
-            flareIconGlyph('mic'),
+            'mic',
             strings.inlineVoiceResume,
             _voice.busy ? null : _start,
             accent: true,
           ),
         if (started)
           _button(
-            flareIconGlyph('delete'),
+            'delete',
             strings.inlineVoiceDiscard,
             _voice.busy || _voice.sending
                 ? null
@@ -364,7 +365,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice> {
           ),
         if (_voice.paused)
           _button(
-            flareIconGlyph('send'),
+            'send',
             strings.send,
             _voice.busy || _sendBlocked || (_voice.paused && _voice.tooShort)
                 ? null

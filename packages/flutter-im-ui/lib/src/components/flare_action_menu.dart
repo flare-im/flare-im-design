@@ -11,6 +11,7 @@ import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_bottom_sheet.dart';
 import 'flare_route_scope.dart';
 

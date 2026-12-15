@@ -3,6 +3,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
 void main() {
@@ -23,14 +25,14 @@ void main() {
       );
 
       // empty → tapping send does nothing
-      await tester.tap(find.byIcon(Icons.send_outlined));
+      await tester.tap(strokeGlyph('send'));
       expect(sent, isNull);
 
       await tester.tap(find.byType(ExtendedTextField));
       await tester.pump();
       tester.testTextInput.enterText('hello world');
       await tester.pump();
-      await tester.tap(find.byIcon(Icons.send_outlined));
+      await tester.tap(strokeGlyph('send'));
       expect(sent, 'hello world');
 
       // cleared after send
@@ -42,7 +44,7 @@ void main() {
       await tester.pumpWidget(
         _host(FlareComposer(onAttach: () => attached = true)),
       );
-      await tester.tap(find.byIcon(Icons.add));
+      await tester.tap(strokeGlyph('add'));
       expect(attached, isTrue);
     });
 
@@ -71,7 +73,7 @@ void main() {
         ),
       );
       expect(find.byType(ExtendedTextField), findsOneWidget);
-      await tester.tap(find.byIcon(flareIconMap['mic']!));
+      await tester.tap(strokeGlyph('mic'));
       await tester.pump();
       expect(find.byType(FlareInlineVoice), findsNothing);
       expect(find.text('按住说话，松开发送'), findsOneWidget);
@@ -90,7 +92,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byIcon(Icons.add));
+      await tester.tap(strokeGlyph('add'));
       await tester.pumpAndSettle();
       const strings = FlareStrings();
       expect(find.text(strings.actionImage), findsWidgets);
@@ -257,7 +259,7 @@ void main() {
       await tester.pumpWidget(
         _host(const FlareImagePreview(show: false, imageSrc: 'x')),
       );
-      expect(find.byIcon(flareIconMap['close']!), findsNothing);
+      expect(strokeGlyph('close'), findsNothing);
     });
 
     testWidgets('ImagePreview shows close and fires onClose', (tester) async {
@@ -271,7 +273,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byIcon(flareIconMap['close']!));
+      await tester.tap(strokeGlyph('close'));
       expect(closed, isTrue);
     });
 

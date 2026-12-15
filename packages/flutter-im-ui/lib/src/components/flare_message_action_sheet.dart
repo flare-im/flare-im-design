@@ -5,7 +5,7 @@ import '../models/message_menu_layout.dart';
 import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_bottom_sheet.dart';
 import 'flare_message_reaction_picker.dart';
 import 'flare_overlay.dart';
@@ -489,8 +489,8 @@ class FlareMessageActionSheet extends StatelessWidget {
                   color: colors.bgSelected,
                   borderRadius: BorderRadius.circular(FlareSizes.radiusXl),
                 ),
-                child: Icon(
-                  flareIconGlyph(entry.icon),
+                child: FlareIcon.themed(
+                  entry.icon,
                   color: enabled ? colors.primaryText : colors.textDisabled,
                   size: FlareSizes.componentMessageQuickIconSize,
                 ),
@@ -552,8 +552,8 @@ class FlareMessageActionSheet extends StatelessWidget {
                   children: [
                     SizedBox.square(
                       dimension: FlareSizes.iconSizeLg,
-                      child: Icon(
-                        flareIconGlyph(entry.icon),
+                      child: FlareIcon.themed(
+                        entry.icon,
                         color: !enabled || danger
                             ? foreground
                             : colors.textSecondary,

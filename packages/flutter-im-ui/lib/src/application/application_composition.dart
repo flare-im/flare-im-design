@@ -11,7 +11,7 @@ import '../components/flare_empty_state.dart';
 import '../components/flare_status_banner.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import '../components/action_icon.dart';
+import '../components/flare_icon.dart';
 import '../components/flare_shell_scope.dart';
 import '../components/workspace_presentation_report.dart';
 import '../models/count_badge.dart';

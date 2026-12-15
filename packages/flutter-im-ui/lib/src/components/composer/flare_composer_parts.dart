@@ -6,82 +6,6 @@ import '../action_icon.dart';
 import '../flare_icon.dart';
 import '../icon_control.dart';
 
-/// The diagonal input resize glyph used by the Web composer.
-///
-/// Material's `open_in_full` and `close_fullscreen` use different corner
-/// geometry, which made the same composer action look unrelated on desktop.
-/// This painter follows the shared Web path exactly and inherits IconTheme.
-class FlareComposerResizeIcon extends StatelessWidget {
-  const FlareComposerResizeIcon({
-    super.key,
-    this.expanded = false,
-    this.size = 18,
-  });
-
-  final bool expanded;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    key: const ValueKey('composer-resize-glyph'),
-    size: Size.square(size),
-    painter: _ComposerResizePainter(
-      expanded: expanded,
-      color:
-          IconTheme.of(context).color ?? FlareColors.of(context).textSecondary,
-    ),
-  );
-}
-
-class _ComposerResizePainter extends CustomPainter {
-  const _ComposerResizePainter({required this.expanded, required this.color});
-
-  final bool expanded;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = size.width / 24;
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.7 * scale
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final path = Path();
-    if (expanded) {
-      path
-        ..moveTo(20 * scale, 9 * scale)
-        ..lineTo(15 * scale, 9 * scale)
-        ..lineTo(15 * scale, 4 * scale)
-        ..moveTo(15 * scale, 9 * scale)
-        ..lineTo(21 * scale, 3 * scale)
-        ..moveTo(4 * scale, 15 * scale)
-        ..lineTo(9 * scale, 15 * scale)
-        ..lineTo(9 * scale, 20 * scale)
-        ..moveTo(9 * scale, 15 * scale)
-        ..lineTo(3 * scale, 21 * scale);
-    } else {
-      path
-        ..moveTo(14 * scale, 4 * scale)
-        ..lineTo(20 * scale, 4 * scale)
-        ..lineTo(20 * scale, 10 * scale)
-        ..moveTo(20 * scale, 4 * scale)
-        ..lineTo(13 * scale, 11 * scale)
-        ..moveTo(4 * scale, 14 * scale)
-        ..lineTo(4 * scale, 20 * scale)
-        ..lineTo(10 * scale, 20 * scale)
-        ..moveTo(4 * scale, 20 * scale)
-        ..lineTo(11 * scale, 13 * scale);
-    }
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(_ComposerResizePainter oldDelegate) =>
-      oldDelegate.expanded != expanded || oldDelegate.color != color;
-}
-
 /// A round icon button used across the composer toolbar (attach, emoji, voice,
 /// keyboard). A composable part so hosts can assemble their own toolbar.
 ///
@@ -115,8 +39,8 @@ class FlareComposerIconButton extends StatelessWidget {
     return IconButton(
       tooltip: label,
       onPressed: disabled ? null : onTap,
-      icon: Icon(
-        flareIconGlyph(icon),
+      icon: FlareIcon.themed(
+        icon,
         size: size == FlareSizes.iconSizeMd
             ? flareControlIconSize(context)
             : size,
@@ -189,8 +113,8 @@ class FlareComposerSendButton extends StatelessWidget {
       icon: Semantics(
         hint: active && !busy ? null : disabledReason,
         child: !busy
-            ? Icon(
-                flareIconGlyph('send'),
+            ? FlareIcon.themed(
+                'send',
                 color: colors.primaryText.withValues(
                   alpha: active ? 1 : FlareOpacity.sendDisabled,
                 ),

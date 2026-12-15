@@ -7,7 +7,7 @@ import '../primitives/flare_unread_badge.dart';
 import '../tokens/flare_tokens.dart';
 import '../tokens/flare_strings.dart';
 import '../models/workspace_layout.dart';
-import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_avatar.dart';
 import 'flare_conversation_action_sheet.dart';
 import 'flare_message_bubble.dart' show FlareConversationKind;
@@ -431,8 +431,8 @@ class _RowMenuKey extends StatelessWidget {
           color: background,
           borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
         ),
-        child: Icon(
-          flareIconGlyph('more'),
+        child: FlareIcon.themed(
+          'more',
           size: FlareSizes.iconSizeMd,
           color: FlareColors.of(context).textPrimary,
         ),

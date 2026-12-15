@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) {
   return MaterialApp(
     theme: ThemeData(brightness: brightness),
@@ -160,7 +162,7 @@ void main() {
           const FlareMessageStatus(status: FlareMessageDeliveryStatus.pending),
         ),
       );
-      expect(find.byIcon(flareIconMap['more']!), findsOneWidget);
+      expect(strokeGlyph('more'), findsOneWidget);
     });
 
     testWidgets('sending shows a static clock', (tester) async {
@@ -190,7 +192,7 @@ void main() {
         ),
       );
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byIcon(flareIconMap['more']!), findsOneWidget);
+      expect(strokeGlyph('more'), findsOneWidget);
     });
 
     testWidgets('failed + onResend is a tappable retry control', (
@@ -612,8 +614,7 @@ void main() {
           ),
         ),
       );
-      final icon = tester.widget<Icon>(find.byIcon(Icons.search));
-      expect(icon.color, const Color(0xFF123456));
+      expect(strokeColor(tester, 'search'), const Color(0xFF123456));
     });
 
     testWidgets('backgroundColor overrides the container color', (
@@ -653,9 +654,8 @@ void main() {
         find.byType(AnimatedContainer),
       );
       expect(container.constraints?.maxWidth, 48);
-      final icon = tester.widget<Icon>(find.byIcon(Icons.close));
       // round(48 * 0.46) = round(22.08) = 22
-      expect(icon.size, 22);
+      expect(tester.getSize(strokeGlyph('close')), const Size.square(22));
     });
   });
 

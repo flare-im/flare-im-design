@@ -5,6 +5,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 /// FlarePluginPage (spec Message/PluginPage) against the shared
 /// spec/plugin-view-vectors.json — pageViews, pageActions, pagePaging and
 /// pageFilters (the Vue, SwiftUI and Compose kits read the same file) — and
@@ -914,7 +916,7 @@ void main() {
         expect(view.embedded, isTrue);
         // No card shell: the page is the surface.
         expect(find.byKey(const ValueKey('flare-plugin-card')), findsNothing);
-        await tester.tap(find.byIcon(Icons.arrow_back));
+        await tester.tap(strokeGlyph('back'));
         expect(backs, 1);
         // Nothing the view does not declare: no load more on the last page,
         // and no filters without a rows block.

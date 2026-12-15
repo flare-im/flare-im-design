@@ -88,7 +88,8 @@ final _addCircle = find.byWidgetPredicate(
       w is Container &&
       w.decoration is BoxDecoration &&
       (w.decoration! as BoxDecoration).shape == BoxShape.circle &&
-      w.child is Icon,
+      w.child is FlareIcon &&
+      (w.child! as FlareIcon).name == 'add',
 );
 
 Finder _railPart(Finder finder) =>

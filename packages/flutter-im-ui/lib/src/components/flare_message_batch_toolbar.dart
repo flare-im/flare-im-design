@@ -237,7 +237,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
                   _button(
                     colors,
                     glyph,
-                    icon: Icons.done_all,
+                    icon: const Icon(Icons.done_all),
                     label: strings.selectAll,
                     disabled: total == 0 || busy,
                     onTap: onSelectAll,
@@ -245,7 +245,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
                   _button(
                     colors,
                     glyph,
-                    icon: flareIconGlyph('close'),
+                    icon: const FlareIcon.themed('close'),
                     label: strings.messageBatchClear,
                     disabled: count == 0 || busy,
                     onTap: onClearSelection,
@@ -254,7 +254,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
                     _button(
                       colors,
                       glyph,
-                      icon: _icon(action),
+                      icon: Icon(_icon(action)),
                       label: _label(action, strings),
                       color: action == FlareMessageBatchAction.delete
                           ? colors.error
@@ -304,7 +304,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
   Widget _button(
     FlareColors colors,
     double glyph, {
-    required IconData icon,
+    required Widget icon,
     required String label,
     required bool disabled,
     Color? color,
@@ -334,7 +334,10 @@ class FlareMessageBatchToolbar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: glyph, color: fg),
+                  IconTheme.merge(
+                    data: IconThemeData(size: glyph, color: fg),
+                    child: icon,
+                  ),
                   const SizedBox(width: FlareSizes.spacingXs),
                   Text(
                     label,

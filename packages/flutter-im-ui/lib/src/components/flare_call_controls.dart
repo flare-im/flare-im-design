@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'call_stage.dart';
 import 'flare_call_device_picker.dart';
 
@@ -371,7 +371,7 @@ class FlareCallControls extends StatelessWidget {
                 : background,
           ),
         ),
-        icon: Icon(flareIconGlyph(icon)),
+        icon: FlareIcon.themed(icon),
       ),
     );
     return Semantics(

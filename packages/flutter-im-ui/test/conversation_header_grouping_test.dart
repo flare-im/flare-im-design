@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 void main() {
   const group = FlareConversationIdentity(
     id: 'g1',
@@ -72,8 +74,8 @@ void main() {
       ),
     );
     expect(find.text('Product room'), findsOneWidget);
-    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
+    expect(strokeGlyph('add'), findsOneWidget);
+    expect(strokeGlyph('more'), findsOneWidget);
   });
 }
 

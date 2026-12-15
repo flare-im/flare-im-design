@@ -35,7 +35,7 @@ class _NavigationRail extends StatelessWidget {
     required Color ring,
   }) {
     final colors = FlareColors.of(context);
-    final icon = Icon(flareIconGlyph(item.icon), size: size);
+    final icon = FlareIcon.themed(item.icon, size: size);
     final badge = item.badge;
     if (badge == null) return icon;
     final fill = badge.kind == FlareNavigationBadgeKind.mention
@@ -189,8 +189,8 @@ class _NavigationRail extends StatelessWidget {
           color: colors.primary,
           shape: BoxShape.circle,
         ),
-        child: Icon(
-          flareIconGlyph(item.icon),
+        child: FlareIcon.themed(
+          item.icon,
           size: FlareSizes.iconSizeMd,
           color: Colors.white,
         ),
@@ -256,8 +256,8 @@ class _NavigationRail extends StatelessWidget {
                     _key(
                       context,
                       searchAction,
-                      glyph: Icon(
-                        flareIconGlyph(searchAction.icon),
+                      glyph: FlareIcon.themed(
+                        searchAction.icon,
                         size: FlareSizes.iconSizeLg,
                         color: colors.textSecondary,
                       ),

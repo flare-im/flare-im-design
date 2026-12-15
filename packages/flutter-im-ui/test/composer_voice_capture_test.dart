@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'voice_test_support.dart';
 
+import 'glyph_finder.dart';
+
 const _strings = FlareStrings();
 
 void main() {
@@ -261,7 +263,7 @@ void main() {
         final node = tester.getSemantics(mic);
         node.owner!.performAction(node.id, SemanticsAction.tap);
       } else {
-        final icon = find.byIcon(flareIconMap['mic']!);
+        final icon = strokeGlyph('mic');
         Focus.of(tester.element(icon)).requestFocus();
         await tester.pump();
         await tester.sendKeyEvent(key);
@@ -321,7 +323,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(host());
-    Focus.of(tester.element(find.byIcon(flareIconMap['mic']!))).requestFocus();
+    Focus.of(tester.element(strokeGlyph('mic'))).requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();

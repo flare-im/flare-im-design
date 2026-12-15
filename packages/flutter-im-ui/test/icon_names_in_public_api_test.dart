@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // B5.1 (FR-079): every public model or parameter that carries an icon for a
 // concept takes a semantic name from the registry, never a Material glyph.
 // A name draws the registry glyph; an unknown name draws the fallback and
@@ -87,7 +89,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byIcon(_glyph('image')), findsOneWidget);
+    expect(strokeGlyph('image'), findsOneWidget);
   });
 
   testWidgets('a message action renders the registry glyph for its name', (
@@ -122,8 +124,8 @@ void main() {
       ),
     );
     expect(find.byIcon(_glyph('chats')), findsOneWidget);
-    expect(find.byIcon(_glyph('send')), findsOneWidget);
-    expect(find.byIcon(_glyph('search')), findsOneWidget);
+    expect(strokeGlyph('send'), findsOneWidget);
+    expect(strokeGlyph('search'), findsOneWidget);
   });
 
   testWidgets('unknown names draw the plugin glyph, not the name as text', (

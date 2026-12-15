@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: SizedBox(width: 720, child: child)),
 );
@@ -52,7 +54,7 @@ void main() {
     // The header draws no avatar (H3).
     expect(find.byType(FlareAvatar), findsNothing);
     // The back button stays its own control: an arrow, not a chevron.
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.tap(strokeGlyph('back'));
     expect(back, 1);
     expect(actions, hasLength(2));
     // Keyboard: back, then the identity block.
@@ -166,7 +168,7 @@ void main() {
     );
     IconButton button() => tester.widget<IconButton>(
       find.ancestor(
-        of: find.byIcon(Icons.search_rounded),
+        of: strokeGlyph('search'),
         matching: find.byType(IconButton),
       ),
     );

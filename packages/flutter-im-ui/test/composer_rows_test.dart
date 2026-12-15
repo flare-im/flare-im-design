@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 /// P6-1 (measured switch to two rows) and P6-2 (the focus edge).
 void main() {
   group('flareComposerNeedsTwoRows', () {
@@ -82,7 +84,7 @@ void main() {
   RenderComposerFieldRow row(WidgetTester tester) => tester
       .renderObject<RenderComposerFieldRow>(find.byType(ComposerFieldRow));
 
-  Finder send() => find.byIcon(flareIconMap['send']!);
+  Finder send() => strokeGlyph('send');
 
   testWidgets(
     'a wide composer moves its keys below by measured width and back, keeping '

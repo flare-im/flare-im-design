@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // Round 5 Batch 2b: the header's default action labels and its subtitle come
 // from the strings table (K8), and a More menu that would hold one action is
 // that action's own button (K3).
@@ -119,7 +121,7 @@ void main() {
         ),
       );
       // The More glyph stays; its name is the action's label.
-      final more = find.byIcon(Icons.more_horiz_rounded);
+      final more = strokeGlyph('more');
       expect(more, findsOneWidget);
       expect(
         find.byTooltip(_strings.conversationHeaderDetails),
@@ -159,7 +161,7 @@ void main() {
         find.byTooltip(_strings.conversationHeaderMoreActions),
         findsOneWidget,
       );
-      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+      await tester.tap(strokeGlyph('more'));
       await tester.pumpAndSettle();
       expect(picked, isEmpty);
       await tester.tap(find.text('Export'));
@@ -184,7 +186,7 @@ void main() {
       );
       // One primary fits; the other is the only overflow action.
       expect(find.byTooltip(_strings.conversationHeaderSearch), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+      await tester.tap(strokeGlyph('more'));
       await tester.pumpAndSettle();
       expect(picked, ['audioCall']);
     });

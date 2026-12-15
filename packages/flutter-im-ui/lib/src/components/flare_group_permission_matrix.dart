@@ -4,7 +4,7 @@ import '../models/directory_data.dart';
 import '../models/group_management.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_switch.dart';
 
 /// The five settings the matrix edits — one key per real backend field
@@ -289,14 +289,13 @@ class _FlareGroupPermissionMatrixState
       _shareCardPermissionDescription,
   };
 
-  static IconData _iconFor(FlareGroupPermissionKey key) =>
-      flareIconGlyph(switch (key) {
-        FlareGroupPermissionKey.joinPolicy => 'lock',
-        FlareGroupPermissionKey.muteAll => 'silence',
-        FlareGroupPermissionKey.onlyAdminCanAtAll => 'mention',
-        FlareGroupPermissionKey.onlyAdminCanPin => 'pin',
-        FlareGroupPermissionKey.shareCardPermission => 'share',
-      });
+  static String _iconFor(FlareGroupPermissionKey key) => switch (key) {
+    FlareGroupPermissionKey.joinPolicy => 'lock',
+    FlareGroupPermissionKey.muteAll => 'silence',
+    FlareGroupPermissionKey.onlyAdminCanAtAll => 'mention',
+    FlareGroupPermissionKey.onlyAdminCanPin => 'pin',
+    FlareGroupPermissionKey.shareCardPermission => 'share',
+  };
 
   /// A choice's label; the choices show in [FlareGroupJoinPolicy.values] order
   /// (open, approval, invite).
@@ -419,7 +418,7 @@ class _FlareGroupPermissionMatrixState
                     color: colors.primary.withValues(alpha: 0.10),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
+                  child: FlareIcon.themed(
                     _iconFor(row.key),
                     size: 18,
                     color: colors.primaryText,

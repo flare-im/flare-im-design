@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 void main() {
   testWidgets('canonical swipe emits only enabled host-approved actions', (
     tester,
@@ -74,7 +76,7 @@ void main() {
         ),
       ),
     );
-    final key = find.byIcon(Icons.more_horiz);
+    final key = strokeGlyph('more');
     expect(key, findsNothing);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);

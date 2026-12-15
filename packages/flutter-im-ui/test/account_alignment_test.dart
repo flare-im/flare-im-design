@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 FlarePluginPageViewModel aligned(String layout) =>
     FlarePluginPageViewModel.fromJson({
       'available': true,
@@ -221,12 +223,10 @@ void main() {
       expect(tester.getSize(back), const Size(38, 36));
       expect(tester.getTopLeft(title).dx - tester.getTopRight(back).dx, 3);
       expect(
-        tester
-            .widget<Icon>(
-              find.descendant(of: back, matching: find.byType(Icon)),
-            )
-            .size,
-        20,
+        tester.getSize(
+          find.descendant(of: back, matching: strokeGlyph('back')),
+        ),
+        const Size.square(20),
       );
       final scroll = tester.widget<SingleChildScrollView>(
         find.byType(SingleChildScrollView).first,

@@ -2,11 +2,12 @@ import 'dart:io';
 import 'dart:typed_data' show ByteData;
 
 import 'package:flare_im_design/flare_im_ui.dart';
-import 'package:flare_im_design/src/components/action_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
+
+import 'glyph_finder.dart';
 
 // An audio call can be switched to video: the call keys draw a "switch to
 // video" key after the speaker when the host supplies onStartVideo, never in a
@@ -57,10 +58,7 @@ void main() {
       // The video glyph, captioned by the strings table.
       final key = find.byTooltip(_strings.callSwitchToVideo);
       expect(
-        find.descendant(
-          of: key,
-          matching: find.byIcon(flareIconGlyph('video')),
-        ),
+        find.descendant(of: key, matching: strokeGlyph('video')),
         findsOneWidget,
       );
       expect(find.text(_strings.callSwitchToVideo), findsOneWidget);

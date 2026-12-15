@@ -5,6 +5,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 Widget _host(Widget child) => MaterialApp(
   home: Scaffold(
     body: Align(alignment: Alignment.bottomCenter, child: child),
@@ -44,7 +46,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byIcon(Icons.send_outlined));
+      await tester.tap(strokeGlyph('send'));
       await tester.pump();
       expect(sent, ['hello']);
       expect(
@@ -67,7 +69,7 @@ void main() {
       await tester.pump();
       expect(controller.text, isEmpty);
       expect(replyCleared, 1);
-      expect(find.byIcon(Icons.send_outlined), findsOneWidget);
+      expect(strokeGlyph('send'), findsOneWidget);
     });
 
     testWidgets('false, or an error, keeps the text and the reply', (
@@ -97,11 +99,11 @@ void main() {
         outcome = failure;
         controller.text = 'keep me';
         await tester.pump();
-        await tester.tap(find.byIcon(Icons.send_outlined));
+        await tester.tap(strokeGlyph('send'));
         await tester.pump();
         await tester.pump();
         expect(controller.text, 'keep me');
-        expect(find.byIcon(Icons.send_outlined), findsOneWidget);
+        expect(strokeGlyph('send'), findsOneWidget);
       }
       expect(replyCleared, 0);
       expect(tester.takeException(), isNull);
@@ -118,7 +120,7 @@ void main() {
           FlareComposer(controller: controller, onSend: (_) => pending.future),
         ),
       );
-      await tester.tap(find.byIcon(Icons.send_outlined));
+      await tester.tap(strokeGlyph('send'));
       await tester.pump();
       controller.text = 'first and more';
       pending.complete(true);
@@ -145,7 +147,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byIcon(Icons.send_outlined));
+      await tester.tap(strokeGlyph('send'));
       await tester.pump();
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.byIcon(Icons.schedule_outlined), findsOneWidget);
@@ -222,7 +224,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final controller = await pumpComposer(tester);
-        await tester.tap(find.byIcon(Icons.alternate_email_outlined));
+        await tester.tap(strokeGlyph('mention'));
         await tester.pumpAndSettle();
         final editor = tester.widget<ExtendedTextField>(
           find.byType(ExtendedTextField),
@@ -350,14 +352,14 @@ void main() {
     ) async {
       final controller = await pumpComposer(tester);
       await _type(tester, 'ping ');
-      await tester.tap(find.byIcon(flareIconMap['mention']!));
+      await tester.tap(strokeGlyph('mention'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Bob'));
       await tester.pumpAndSettle();
       expect(controller.text, 'ping @Bob ');
 
       final plain = await pumpComposer(tester, candidates: const []);
-      await tester.tap(find.byIcon(flareIconMap['mention']!));
+      await tester.tap(strokeGlyph('mention'));
       await tester.pumpAndSettle();
       expect(find.byType(FlareMentionPicker), findsNothing);
       expect(plain.text, '@');

@@ -4,7 +4,7 @@ import '../models/message_lifecycle.dart';
 import '../models/message_surface.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_hit_slop.dart';
 
 /// The receipt status a bubble draws (the core SDK's MessageReceiptView
@@ -192,9 +192,9 @@ class FlareMessageStatus extends StatelessWidget {
     final pendingColor = tint ?? colors.messageStatusPending;
     switch (mark) {
       case FlareMessageReceiptMark.dots:
-        return Icon(flareIconGlyph('more'), size: dim, color: pendingColor);
+        return FlareIcon.themed('more', size: dim, color: pendingColor);
       case FlareMessageReceiptMark.clock:
-        return Icon(flareIconGlyph('clock'), size: dim, color: pendingColor);
+        return FlareIcon.themed('clock', size: dim, color: pendingColor);
       case FlareMessageReceiptMark.check:
       case FlareMessageReceiptMark.ring:
         return CustomPaint(

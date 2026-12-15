@@ -73,9 +73,7 @@ class _FlareSealedInputPanelState extends State<FlareSealedInputPanel> {
             spacing: FlareSizes.spacingSm,
             children: [
               FlareIcon(
-                icon != null && flareIconMap.containsKey(icon)
-                    ? icon
-                    : 'plugin',
+                icon != null && flareIconNames.contains(icon) ? icon : 'plugin',
               ),
               Flexible(child: Text(widget.pluginName)),
             ],

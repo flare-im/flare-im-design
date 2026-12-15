@@ -16,39 +16,22 @@ double flareControlIconSize(
   bool compact = false,
 }) => !compact && flarePhoneControls(context) ? FlareSizes.iconSizeLg : desktop;
 
-/// The registry glyph for a semantic icon [name] — how a kit component that
-/// builds or hands on an [IconData] (an icon table, an `IconButton`, a menu
-/// entry) draws a name from [flareIconNames] instead of naming a Material glyph.
-/// The name goes through [flareIconNameOrFallback]: an unknown (or empty) name
-/// draws the `plugin` glyph, as [FlareIcon] does, and a debug build says so
-/// once on the console. Callers that may hold an empty name and must then draw
-/// nothing resolve it with [flareIconNameOrFallback] first. Internal: not
-/// exported from the package.
+/// Font-only lookup for fixed icons outside the stroke set. Controls that
+/// accept semantic names use [FlareIcon.themed] so both sets resolve.
 IconData flareIconGlyph(String name) =>
     flareIconMap[flareIconNameOrFallback(name) ?? 'plugin']!;
 
-/// Default action glyphs used by the conversation header and menu rows.
-/// Anchored launchers use [flareLauncherIcon]. The header's own names
-/// (including the call and details ids it resolves when an action has no
-/// icon: `audioCall` → phone, `videoCall` → video, `addMember` → person-add,
-/// `details` → info) come first, then the kit vocabulary in [flareIconMap].
-/// Null when the name is unknown. Internal: not exported from the package.
-IconData? flareActionIcon(String? name) => switch (name) {
-  null => null,
-  'search' => Icons.search_rounded,
-  'phone' || 'audioCall' => Icons.call_outlined,
-  'video' || 'videoCall' => Icons.videocam_outlined,
-  'person-add' || 'addMember' => Icons.person_add_alt_1_outlined,
-  'share' => Icons.share_outlined,
-  'info' || 'details' => Icons.info_outline_rounded,
-  'devices' => Icons.devices_outlined,
-  _ => flareIconMap[name],
+/// Resolve the header's action ids before looking up a semantic icon.
+String? flareActionIcon(String? name) => switch (name) {
+  'audioCall' => 'phone',
+  'videoCall' => 'video',
+  'addMember' => 'person-add',
+  'details' => 'info',
+  _ => flareIconNames.contains(name) ? name : null,
 };
 
-/// Outline variants from the kit's icon font for anchored launcher rows.
-/// All other action surfaces retain their registry glyphs.
-IconData? flareLauncherIcon(String? name) =>
-    _launcherGlyphs[name] ?? flareActionIcon(name);
+/// Launcher-specific font variants. Other names use the ordinary registry.
+IconData? flareLauncherIcon(String? name) => _launcherGlyphs[name];
 
 const _launcherGlyphs = {
   'comment': IconData(

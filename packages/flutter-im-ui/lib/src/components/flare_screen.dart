@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_icon_button.dart';
 import 'flare_section_title.dart';
 import 'flare_shell_scope.dart';
@@ -146,8 +147,8 @@ class FlareScreen extends StatelessWidget {
         children: [
           if (onBack != null) ...[
             IconButton(
-              icon: Icon(
-                Icons.arrow_back,
+              icon: FlareIcon.themed(
+                'back',
                 size: touch ? FlareSizes.iconSizeLg : FlareSizes.iconSizeMd,
                 color: colors.textPrimary,
               ),

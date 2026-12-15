@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // The prototype's page header keys (R4, R5), root title and notice strip (R9).
 
 Widget _host(Widget child) => MaterialApp(
@@ -50,10 +52,7 @@ void main() {
         ),
       ),
     );
-    expect(
-      tester.getSize(find.byIcon(Icons.arrow_back)),
-      const Size.square(24),
-    );
+    expect(tester.getSize(strokeGlyph('back')), const Size.square(24));
     expect(
       tester.getSize(find.byType(TextButton)).height,
       greaterThanOrEqualTo(48),
@@ -82,7 +81,7 @@ void main() {
       );
       expect(tester.getSize(find.byType(FlareScreenHeader)).height, 56);
       for (final action in ['back', 'add']) {
-        final icon = find.byIcon(flareIconMap[action]!);
+        final icon = findGlyph(action);
         expect(tester.getSize(icon), const Size.square(24));
         expect(
           tester.getSize(
@@ -105,21 +104,16 @@ void main() {
     await tester.pumpWidget(_host(_page(onBack: () {})));
 
     final back = find.byType(IconButton).first;
-    expect(
-      tester.getSize(find.byIcon(Icons.arrow_back)),
-      const Size.square(24),
-    );
+    expect(tester.getSize(strokeGlyph('back')), const Size.square(24));
     expect(tester.getSize(back), const Size.square(48));
     expect(tester.getCenter(back).dx, 27);
     expect(tester.getTopLeft(find.text('圈子')).dx, closeTo(52, 1));
 
     final search = find.byType(FlareIconButton);
     expect(tester.getSize(_box(search)), const Size.square(48));
-    final glyph = tester.widget<Icon>(
-      find.descendant(of: search, matching: find.byType(Icon)),
-    );
-    expect(glyph.size, FlareSizes.iconSizeLg);
-    expect(glyph.color, FlareColors.light.textPrimary);
+    final glyph = find.descendant(of: search, matching: strokeGlyph('search'));
+    expect(tester.getSize(glyph), const Size.square(FlareSizes.iconSizeLg));
+    expect(strokeColor(tester, 'search'), FlareColors.light.textPrimary);
 
     final link = find.byType(FlareButton);
     expect(tester.getSize(_box(link)).height, FlareSizes.touchTarget);
@@ -148,14 +142,8 @@ void main() {
     _size(tester, const Size(1440, 900));
     await tester.pumpWidget(_host(_page(onBack: () {})));
 
-    expect(
-      tester.getSize(find.byIcon(Icons.arrow_back)),
-      const Size.square(20),
-    );
-    expect(
-      tester.getSize(find.byIcon(flareIconMap['search']!)),
-      const Size.square(20),
-    );
+    expect(tester.getSize(strokeGlyph('back')), const Size.square(20));
+    expect(tester.getSize(strokeGlyph('search')), const Size.square(20));
     expect(tester.getSize(find.byType(IconButton).first), const Size(38, 36));
     expect(
       tester.getSize(_box(find.byType(FlareIconButton))),

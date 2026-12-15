@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flare_im_design/flare_im_ui.dart';
 
+import 'glyph_finder.dart';
+
 // DoD 20 —— 发送路径上的输入法证明：组字中按 Enter 绝不能把半个词发出去。
 // 这条是真渲染 + 真按键，不是只验纯函数。
 void main() {
@@ -52,7 +54,7 @@ void main() {
     expect(focus.hasFocus, isTrue);
     expect(tester.getBottomLeft(find.byType(FlareComposer)).dy, 530);
 
-    await tester.tap(find.byIcon(flareIconMap['emoji']!));
+    await tester.tap(strokeGlyph('emoji'));
     await tester.pump();
     tester.view.resetViewInsets();
     await tester.pump();
@@ -70,7 +72,7 @@ void main() {
     expect(picker, findsNothing);
     expect(tester.testTextInput.isVisible, isTrue);
 
-    await tester.tap(find.byIcon(flareIconMap['add']!));
+    await tester.tap(strokeGlyph('add'));
     await tester.pump();
     expect(focus.hasFocus, isFalse);
     expect(find.byType(FlareComposerActionPanel), findsOneWidget);

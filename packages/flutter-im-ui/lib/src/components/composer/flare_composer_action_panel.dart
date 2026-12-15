@@ -6,7 +6,7 @@ import '../../tokens/flare_strings.dart';
 import '../../tokens/flare_tokens.dart';
 import '../action_icon.dart' show flarePhoneControls;
 import '../flare_filter_tabs.dart';
-import '../flare_icon.dart' show flareIconMap;
+import '../flare_icon.dart' show flareIconNames;
 import '../flare_icon_tile.dart';
 import '../flare_skeleton.dart';
 
@@ -102,7 +102,7 @@ class FlareComposerAction {
   /// draws the generic [flareComposerPluginIcon] rather than a "missing glyph"
   /// mark.
   String get resolvedIcon =>
-      flareIconMap.containsKey(icon) ? icon : flareComposerPluginIcon;
+      flareIconNames.contains(icon) ? icon : flareComposerPluginIcon;
 }
 
 /// Controls that remain available before the optional message menu arrives.

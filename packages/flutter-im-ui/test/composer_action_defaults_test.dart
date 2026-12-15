@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // The "+" panel's built-in features and the plugin glyph fallback: the same
 // ids, order, glyphs and labels on every platform (contract `composerActions`).
 Widget _host(Widget child, {FlareStrings strings = const FlareStrings()}) =>
@@ -12,15 +14,20 @@ Widget _host(Widget child, {FlareStrings strings = const FlareStrings()}) =>
       ),
     );
 
-List<IconData?> _glyphs(WidgetTester tester) => tester
-    .widgetList<Icon>(
-      find.descendant(
-        of: find.byType(FlareComposerActionPanel),
-        matching: find.byType(Icon),
-      ),
-    )
-    .map((icon) => icon.icon)
-    .toList();
+void _expectGlyphs(WidgetTester tester, List<String> names) {
+  final panel = find.byType(FlareComposerActionPanel);
+  final icons = tester.widgetList<FlareIcon>(
+    find.descendant(of: panel, matching: find.byType(FlareIcon)),
+  );
+  expect(icons.map((icon) => icon.name), names);
+  for (final name in names) {
+    expect(
+      find.descendant(of: panel, matching: findGlyph(name)),
+      findsOneWidget,
+      reason: name,
+    );
+  }
+}
 
 void main() {
   test('a host ranked panel keeps its order, plugins interleaved', () {
@@ -146,14 +153,14 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_host(const FlareComposerActionPanel()));
-    expect(_glyphs(tester), [
-      flareIconMap['image'],
-      flareIconMap['camera'],
-      flareIconMap['video'],
-      flareIconMap['file'],
-      flareIconMap['mic'],
-      flareIconMap['location'],
-      flareIconMap['card'],
+    _expectGlyphs(tester, [
+      'image',
+      'camera',
+      'video',
+      'file',
+      'mic',
+      'location',
+      'card',
     ]);
     expect(find.text('投票'), findsNothing);
     for (final label in ['图片', '拍摄', '视频', '文件', '语音', '位置', '名片']) {
@@ -190,12 +197,7 @@ void main() {
         ),
       ),
     );
-    expect(_glyphs(tester), [
-      flareIconMap['image'],
-      flareIconMap['poll'],
-      flareKitRedPacket,
-      Icons.extension_outlined,
-    ]);
+    _expectGlyphs(tester, ['image', 'poll', 'red-packet', 'plugin']);
     expect(find.text('图片'), findsOneWidget);
     expect(find.text('投票'), findsOneWidget);
     await tester.tap(find.text('表单'));

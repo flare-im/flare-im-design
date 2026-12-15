@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 void main() {
   for (final (form, platform, viewport, pane, mobile) in [
     ('Android phone', TargetPlatform.android, 390.0, 390.0, true),
@@ -51,10 +53,7 @@ void main() {
             ? 24.0
             : 20.0;
         for (final key in ['emoji', 'send']) {
-          expect(
-            tester.getSize(find.byIcon(flareIconMap[key]!)),
-            Size.square(glyph),
-          );
+          expect(tester.getSize(findGlyph(key)), Size.square(glyph));
         }
         expect(
           tester.getSize(find.byKey(const ValueKey('composer-resize-glyph'))),
@@ -75,7 +74,7 @@ void main() {
             await tester.tap(editor);
             await tester.pump();
           }
-          final trigger = find.byIcon(flareIconMap[entry.key]!);
+          final trigger = findGlyph(entry.key);
           final triggerTop = tester.getTopLeft(trigger).dy;
           await tester.tap(trigger);
           await tester.pump();
@@ -100,7 +99,7 @@ void main() {
             await tester.pump(const Duration(milliseconds: 300));
             expect(panel, findsNothing);
             expect(
-              Focus.of(tester.element(find.byIcon(flareIconMap[entry.key]!))),
+              Focus.of(tester.element(findGlyph(entry.key))),
               isA<FocusNode>().having((n) => n.hasFocus, 'hasFocus', isTrue),
             );
           } else if (!mobile) {
@@ -113,7 +112,7 @@ void main() {
             expect(
               tester.getTopLeft(panel).dy,
               greaterThanOrEqualTo(
-                tester.getBottomLeft(find.byIcon(flareIconMap['mention']!)).dy,
+                tester.getBottomLeft(strokeGlyph('mention')).dy,
               ),
             );
             expect(focus.hasFocus, isFalse);
@@ -149,7 +148,7 @@ void main() {
     );
     double right = 0;
     for (final tool in ['emoji', 'mic', 'image', 'rich-text', 'add', 'send']) {
-      final icon = find.byIcon(flareIconMap[tool]!);
+      final icon = findGlyph(tool);
       final rect = tester.getRect(
         find.ancestor(of: icon, matching: find.byType(IconButton)),
       );
@@ -159,15 +158,15 @@ void main() {
       right = rect.right;
     }
     expect(right, lessThanOrEqualTo(320));
-    final send = find.byIcon(flareIconMap['send']!);
+    final send = strokeGlyph('send');
     final primary = FlareColors.of(tester.element(send)).primaryText;
     expect(
-      tester.widget<Icon>(send).color,
+      strokeColor(tester, 'send'),
       primary.withValues(alpha: FlareOpacity.sendDisabled),
     );
     controller.text = 'Hello';
     await tester.pump();
-    expect(tester.widget<Icon>(send).color, primary.withValues(alpha: 1));
+    expect(strokeColor(tester, 'send'), primary.withValues(alpha: 1));
   });
 
   for (final width in [320.0, 390.0, 599.0, 600.0, 1024.0]) {
@@ -205,24 +204,22 @@ void main() {
               .height;
           expect(initialHeight, wide ? lessThanOrEqualTo(64) : greaterThan(80));
           final fieldCenter = tester.getCenter(find.byType(ExtendedTextField));
-          final emojiCenter = tester.getCenter(
-            find.byIcon(flareIconMap['emoji']!),
-          );
+          final emojiCenter = tester.getCenter(strokeGlyph('emoji'));
           expect(
             (fieldCenter.dy - emojiCenter.dy).abs(),
             wide ? lessThan(8) : greaterThan(20),
           );
           for (final icon in [
-            flareIconMap['emoji']!,
-            flareIconMap['mention']!,
-            flareIconMap['mic']!,
-            flareIconMap['image']!,
-            flareIconMap['rich-text']!,
-            flareIconMap['add']!,
-            flareIconMap['send']!,
+            'emoji',
+            'mention',
+            'mic',
+            'image',
+            'rich-text',
+            'add',
+            'send',
           ]) {
             final control = find.ancestor(
-              of: find.byIcon(icon),
+              of: strokeGlyph(icon),
               matching: find.byType(IconButton),
             );
             expect(
@@ -232,18 +229,18 @@ void main() {
             final iconButton = tester.widget<IconButton>(control);
             final glyph = wide ? 20.0 : 24.0;
             expect(iconButton.iconSize, glyph);
-            expect(tester.getSize(find.byIcon(icon)), Size.square(glyph));
+            expect(tester.getSize(strokeGlyph(icon)), Size.square(glyph));
           }
-          await tester.tap(find.byIcon(flareIconMap['add']!));
+          await tester.tap(strokeGlyph('add'));
           await tester.pump();
           // Web keeps the editor mounted while the attach surface is open, so
           // selection, focus and the draft survive the round trip.
           expect(find.byType(ExtendedTextField), findsOneWidget);
           expect(find.byType(FlareComposerActionPanel), findsOneWidget);
-          await tester.tap(find.byIcon(flareIconMap['close']!));
+          await tester.tap(strokeGlyph('close'));
           await tester.pump();
           expect(controller.text, 'Draft stays here');
-          await tester.tap(find.byIcon(flareIconMap['rich-text']!));
+          await tester.tap(strokeGlyph('rich-text'));
           await tester.pump();
           const formatIds = [
             'heading',
@@ -295,7 +292,7 @@ void main() {
           await tester.pump();
           expect(controller.text, 'Draft stays here');
           expect(tester.takeException(), isNull);
-          await tester.tap(find.byIcon(flareIconMap['mic']!));
+          await tester.tap(strokeGlyph('mic'));
           await tester.pump();
           expect(find.byType(FlareInlineVoice), findsNothing);
           expect(find.byType(ExtendedTextField), findsOneWidget);
@@ -324,7 +321,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byIcon(flareIconMap['rich-text']!));
+    await tester.tap(strokeGlyph('rich-text'));
     await tester.pump();
     final heading = tester.getRect(
       find.byKey(const ValueKey('composer-format-heading')),
@@ -438,13 +435,13 @@ void main() {
         ),
       );
 
-      expect(flareIconMap['rich-text'], flareKitRichText);
+      expect(strokeGlyph('rich-text'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('composer-resize-action')),
         findsOneWidget,
       );
-      expect(find.byType(FlareComposerResizeIcon), findsOneWidget);
-      await tester.tap(find.byIcon(flareKitRichText));
+      expect(strokeGlyph('expand'), findsOneWidget);
+      await tester.tap(strokeGlyph('rich-text'));
       await tester.pump();
 
       final composerLeft = tester.getTopLeft(find.byType(FlareComposer)).dx;
@@ -503,7 +500,7 @@ void main() {
       6,
     );
 
-    await tester.tap(find.byIcon(flareIconMap['send']!));
+    await tester.tap(strokeGlyph('send'));
     await tester.pump();
     expect(controller.text, isEmpty);
     expect(
@@ -528,7 +525,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byIcon(flareIconMap['emoji']!));
+      await tester.tap(strokeGlyph('emoji'));
       // Animated image decoding/progress indicators deliberately keep frames
       // scheduled, so settling is the wrong completion signal for this panel.
       await tester.pump();
@@ -569,7 +566,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(flareIconMap['add']!));
+      await tester.tap(strokeGlyph('add'));
       await tester.pump();
       for (final label in ['图片', '视频', '文件', '语音']) {
         expect(find.text(label), findsOneWidget);
@@ -578,9 +575,7 @@ void main() {
       await tester.pump();
       expect(find.text('按住说话，松开发送'), findsOneWidget);
       expect(find.byType(FlareInlineVoice), findsNothing);
-      Focus.of(
-        tester.element(find.byIcon(flareIconMap['mic']!)),
-      ).requestFocus();
+      Focus.of(tester.element(strokeGlyph('mic'))).requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
@@ -628,7 +623,7 @@ void main() {
             .controller,
         second,
       );
-      await tester.tap(find.byIcon(Icons.send_outlined));
+      await tester.tap(strokeGlyph('send'));
       expect(sent, 0);
       expect(second.text, 'second');
       expect(tester.takeException(), isNull);

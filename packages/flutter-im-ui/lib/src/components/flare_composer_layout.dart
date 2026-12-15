@@ -139,7 +139,7 @@ extension _FlareComposerLayout on FlareComposerState {
   }
 
   Widget _tool(
-    IconData icon,
+    String icon,
     String label,
     VoidCallback? action, {
     bool active = false,
@@ -179,7 +179,7 @@ extension _FlareComposerLayout on FlareComposerState {
       icon: Semantics(
         hint: disabledReason,
         expanded: expandable ? active : null,
-        child: Icon(
+        child: FlareIcon.themed(
           icon,
           color: disabled
               ? colors.textDisabled
@@ -200,7 +200,7 @@ extension _FlareComposerLayout on FlareComposerState {
       if (m.wide) _resizeTool(m),
       if (_allowsTool('emoji'))
         _tool(
-          flareIconGlyph('emoji'),
+          'emoji',
           s.composerEmoji,
           () => _onEmoji(m),
           active: _panel == _ComposerPanel.emoji,
@@ -209,7 +209,7 @@ extension _FlareComposerLayout on FlareComposerState {
         ),
       if (widget.enableMentions && _allowsTool('mention'))
         _tool(
-          flareIconGlyph('mention'),
+          'mention',
           s.composerMention,
           () => _onMention(m),
           expandable: true,
@@ -219,7 +219,7 @@ extension _FlareComposerLayout on FlareComposerState {
       if (_voiceTool) _micKey(m, s),
       if (_allowsTool('image'))
         _tool(
-          flareIconGlyph('image'),
+          'image',
           s.actionImage,
           _openImage,
           disabledReason: _sendDisabledReason,
@@ -227,7 +227,7 @@ extension _FlareComposerLayout on FlareComposerState {
         ),
       if (_richTool)
         _tool(
-          flareIconGlyph('rich-text'),
+          'rich-text',
           s.composerRichText,
           _toggleRichMode,
           active: _effectiveRich,
@@ -236,7 +236,7 @@ extension _FlareComposerLayout on FlareComposerState {
       // Open, the key turns into ×, still mute (C8); a desktop fills it (D3).
       if (_plusShown)
         _tool(
-          flareIconGlyph(_panel == _ComposerPanel.more ? 'close' : 'add'),
+          _panel == _ComposerPanel.more ? 'close' : 'add',
           s.composerMore,
           () => _onPlus(m),
           disabledReason: _hasActionPanel ? null : _sendDisabledReason,
@@ -302,8 +302,9 @@ extension _FlareComposerLayout on FlareComposerState {
       ),
       color: _expanded ? colors.primary : colors.textSecondary,
       disabledColor: colors.textDisabled,
-      icon: FlareComposerResizeIcon(
-        expanded: _expanded,
+      icon: FlareIcon.themed(
+        _expanded ? 'collapse' : 'expand',
+        key: const ValueKey('composer-resize-glyph'),
         size: flareControlIconSize(context, compact: m.wide),
       ),
     );
