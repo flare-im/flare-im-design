@@ -59,6 +59,36 @@ void main() {
     },
   );
 
+  testWidgets('a failed refresh keeps the pull handler and one retry notice', (
+    tester,
+  ) async {
+    var retries = 0;
+    Widget list({bool stale = false}) => _host(
+      FlareConversationListContainer(
+        state: FlareViewState<List<Object?>>(
+          status: stale ? FlareViewStatus.error : FlareViewStatus.ready,
+          stale: stale,
+          error: 'Refresh failed',
+        ),
+        onRefresh: () async {},
+        onRetry: () => retries++,
+        child: ListView(children: const [Text('row')]),
+      ),
+    );
+    await tester.pumpWidget(list());
+    final refresh = tester.state(find.byType(RefreshIndicator));
+    final row = tester.element(find.text('row'));
+    await tester.pumpWidget(list(stale: true));
+    expect(find.byType(FlareStatusBanner), findsOneWidget);
+    expect(tester.state(find.byType(RefreshIndicator)), same(refresh));
+    expect(tester.element(find.text('row')), same(row));
+    await tester.tap(find.text(_strings.retry));
+    expect(retries, 1);
+    await tester.pumpWidget(list());
+    expect(find.byType(FlareStatusBanner), findsNothing);
+    expect(tester.element(find.text('row')), same(row));
+  });
+
   testWidgets('a loading or failed container does not offer to refresh', (
     tester,
   ) async {

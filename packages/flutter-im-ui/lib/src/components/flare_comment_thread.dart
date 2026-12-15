@@ -4,6 +4,7 @@ import '../models/directory_data.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'content_control.dart';
+import 'flare_overlay.dart';
 
 /// The comment list under a moment. Each line reads `<author>` (+
 /// ` 回复 <name>` when a reply) `：<text>`. Spec: Moments/CommentThread
@@ -114,20 +115,18 @@ class _CommentRowState extends State<_CommentRow> {
     Scrollable.ensureVisible(context, alignment: 0.5);
   });
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
-    final strings = FlareStrings.of(context);
+  List<InlineSpan> _relation(
+    FlareColors colors,
+    FlareStrings strings,
+    bool reply,
+  ) {
     final c = widget.comment;
     final nameStyle = TextStyle(
       color: colors.primaryText,
       fontWeight: FontWeight.w500,
     );
     final quietStyle = TextStyle(color: colors.textTertiary);
-    final textStyle = TextStyle(color: colors.textPrimary);
-    final select = widget.onSelect;
     final selectAuthor = widget.onSelectAuthor;
-    final reply = c.replyToName != null && c.replyToName!.isNotEmpty;
     final InlineSpan author = selectAuthor == null
         ? TextSpan(text: c.author.name, style: nameStyle)
         : WidgetSpan(
@@ -147,13 +146,55 @@ class _CommentRowState extends State<_CommentRow> {
               ),
             ),
           );
-    final relation = <InlineSpan>[
+    return <InlineSpan>[
       author,
       if (reply) ...[
         TextSpan(text: ' ${strings.momentReplyTo} ', style: quietStyle),
         TextSpan(text: c.replyToName, style: nameStyle),
       ],
     ];
+  }
+
+  Widget _text(FlareColors colors, List<InlineSpan> relation, bool clamp) {
+    final c = widget.comment;
+    final textStyle = TextStyle(color: colors.textPrimary);
+    final quietStyle = TextStyle(color: colors.textTertiary);
+    return widget.detail
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text.rich(TextSpan(style: _lineStyle, children: relation)),
+              Text(
+                c.text,
+                maxLines: clamp ? widget.maxLines : null,
+                overflow: clamp ? TextOverflow.ellipsis : null,
+                style: _lineStyle.merge(textStyle),
+              ),
+            ],
+          )
+        : Text.rich(
+            TextSpan(
+              style: _lineStyle,
+              children: [
+                ...relation,
+                TextSpan(text: '：', style: quietStyle),
+                TextSpan(text: c.text, style: textStyle),
+              ],
+            ),
+            maxLines: clamp ? widget.maxLines : null,
+            overflow: clamp ? TextOverflow.ellipsis : null,
+          );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    final strings = FlareStrings.of(context);
+    final c = widget.comment;
+    final select = widget.onSelect;
+    final reply = c.replyToName != null && c.replyToName!.isNotEmpty;
+    final relation = _relation(colors, strings, reply);
     // Measured as plain text: a WidgetSpan has no size until laid out.
     final plain = TextSpan(
       style: _lineStyle,
@@ -172,36 +213,29 @@ class _CommentRowState extends State<_CommentRow> {
         final overflows = painter.didExceedMaxLines;
         painter.dispose();
         final clamp = overflows && !_expanded;
-        final Widget text = widget.detail
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text.rich(TextSpan(style: _lineStyle, children: relation)),
-                  Text(
-                    c.text,
-                    maxLines: clamp ? widget.maxLines : null,
-                    overflow: clamp ? TextOverflow.ellipsis : null,
-                    style: _lineStyle.merge(textStyle),
-                  ),
-                ],
-              )
-            : Text.rich(
-                TextSpan(
-                  style: _lineStyle,
-                  children: [
-                    ...relation,
-                    TextSpan(text: '：', style: quietStyle),
-                    TextSpan(text: c.text, style: textStyle),
-                  ],
-                ),
-                maxLines: clamp ? widget.maxLines : null,
-                overflow: clamp ? TextOverflow.ellipsis : null,
-              );
-        final row = Padding(
+        Widget row = Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
-          child: text,
+          child: _text(colors, relation, clamp),
         );
+        if (overflows && !flareReduceMotion(context)) {
+          // A new projection, location or line layout is not a disclosure.
+          row = AnimatedSize(
+            key: ValueKey((
+              plain.text,
+              constraints.maxWidth,
+              widget.maxLines,
+              widget.focused,
+              MediaQuery.textScalerOf(context),
+              Directionality.of(context),
+            )),
+            alignment: AlignmentDirectional.topStart,
+            duration: _expanded ? FlareMotion.normal : FlareMotion.fast,
+            curve: _expanded
+                ? FlareMotion.normalCurve
+                : FlareMotion.fastCurve.flipped,
+            child: row,
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

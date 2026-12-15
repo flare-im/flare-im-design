@@ -291,6 +291,63 @@ void main() {
     expect(opacity(), 1);
   });
 
+  testWidgets(
+    'a closing surface cannot pass taps through to an obscured list',
+    (tester) async {
+      var taps = 0;
+      Widget host(bool open) => MaterialApp(
+        home: FlareAppLayout.drillDown(
+          list: GestureDetector(
+            onTap: () => taps++,
+            child: const ColoredBox(color: Colors.white),
+          ),
+          detail: open ? const Text('Detail') : null,
+        ),
+      );
+      await tester.pumpWidget(host(true));
+      await tester.pumpWidget(host(false));
+      await tester.tapAt(const Offset(200, 200));
+      expect(taps, 0);
+      await tester.pump(FlareMotion.fast);
+      await tester.tapAt(const Offset(200, 200));
+      expect(taps, 1);
+    },
+  );
+
+  testWidgets('drill down reverses on close and keeps only the list alive', (
+    tester,
+  ) async {
+    Widget host(String? id, {bool reduced = false}) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: FlareAppLayout.drillDown(
+          list: const Text('directory'),
+          detail: id == null ? null : Text(id, key: ValueKey(id)),
+        ),
+      ),
+    );
+    await tester.pumpWidget(host(null));
+    final list = tester.element(find.text('directory'));
+    await tester.pumpWidget(host('A'));
+    expect(tester.getTopLeft(find.text('A')).dx, -22);
+    await tester.pump(FlareMotion.normal ~/ 2);
+    final mid = tester.getTopLeft(find.text('A')).dx;
+    expect(mid, inExclusiveRange(-22, 0));
+    await tester.pumpWidget(host(null));
+    expect(find.text('A', skipOffstage: false), findsNothing);
+    expect(tester.element(find.text('directory')), same(list));
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pump(FlareMotion.fast);
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.pumpWidget(host('B'));
+    await tester.pumpWidget(host('B', reduced: true));
+    expect(tester.getTopLeft(find.text('B')).dx, 0);
+    await tester.pumpWidget(host(null, reduced: true));
+    await tester.pumpWidget(host(null));
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
   testWidgets('a tablet below 752 shows one pane and keeps the rail', (
     tester,
   ) async {

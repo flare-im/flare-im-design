@@ -10,6 +10,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_contact_item.dart';
 import 'flare_empty_state.dart';
+import 'flare_overlay.dart';
 import 'flare_section_title.dart';
 
 /// Directory — contacts grouped A-Z with group headers and a side index bar for
@@ -88,6 +89,18 @@ class _FlareContactListState extends State<FlareContactList> {
   final _scroll = ScrollController();
   late var _sections = _groups;
   int _revision = 0;
+  VoidCallback? _finishJump;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final finish = _finishJump;
+    if (flareReduceMotion(context) && finish != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _finishJump == finish) finish();
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -190,15 +203,30 @@ class _FlareContactListState extends State<FlareContactList> {
     return [for (final (_, contact) in indexed) contact];
   }
 
-  void _jump(String letter) {
-    final ctx = _keys[letter]?.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(
-        ctx,
-        duration: const Duration(milliseconds: 250),
-        alignment: 0,
-      );
+  void _jump(String letter, {bool dragging = false}) {
+    final header = _keys[letter]?.currentContext?.findRenderObject();
+    if (header == null || !_scroll.hasClients) return;
+    ++_revision;
+    // ensureVisible skips an already aligned target, even mid-flight.
+    if (_finishJump != null) {
+      _finishJump = null;
+      _scroll.jumpTo(_scroll.offset);
     }
+    if (dragging || flareReduceMotion(context)) {
+      _scroll.position.ensureVisible(header);
+      return;
+    }
+    void finish() => _jump(letter, dragging: true);
+    _finishJump = finish;
+    _scroll.position
+        .ensureVisible(
+          header,
+          duration: FlareMotion.normal,
+          curve: FlareMotion.normalCurve,
+        )
+        .whenComplete(() {
+          if (_finishJump == finish) _finishJump = null;
+        });
   }
 
   @override
@@ -319,7 +347,7 @@ class _ContactIndexBar extends StatefulWidget {
   const _ContactIndexBar({required this.letters, required this.onJump});
 
   final List<String> letters;
-  final ValueChanged<String> onJump;
+  final void Function(String letter, {bool dragging}) onJump;
 
   @override
   State<_ContactIndexBar> createState() => _ContactIndexBarState();
@@ -362,7 +390,7 @@ class _ContactIndexBarState extends State<_ContactIndexBar> {
         )];
     if (letter == _dragged) return;
     _dragged = letter;
-    widget.onJump(letter);
+    widget.onJump(letter, dragging: true);
   }
 
   @override

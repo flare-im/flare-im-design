@@ -6,7 +6,9 @@ import '../models/me_menu.dart';
 import '../tokens/flare_app_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_button.dart';
+import 'flare_content_transition.dart';
 import 'flare_icon.dart';
+import 'flare_overlay.dart';
 import 'flare_section_title.dart';
 import 'icon_control.dart';
 
@@ -35,11 +37,44 @@ class FlareServiceManagement extends StatefulWidget {
 class _FlareServiceManagementState extends State<FlareServiceManagement> {
   String? _limitId;
   final _limitNotice = GlobalKey();
+  // A pin moves between different parents. Keep its controls and star alive.
+  final _rows = <String, GlobalKey>{};
+  bool _swap = false;
 
   @override
   void didUpdateWidget(FlareServiceManagement oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.services != widget.services) _limitId = null;
+    if (oldWidget.services == widget.services) return;
+    _limitId = null;
+    final before = oldWidget.services.items;
+    final after = widget.services.items;
+    final visible = {
+      for (final item in widget.services.catalog) item.key,
+      for (final item in widget.services.hidden) item.key,
+    };
+    _rows.removeWhere((id, _) => !visible.contains(id));
+    if (before.length != after.length) {
+      _swap = false;
+      return;
+    }
+    final changed = [
+      for (var i = 0; i < before.length; i++)
+        if (before[i].key != after[i].key) i,
+    ];
+    if (changed.isEmpty) return;
+    _swap = false;
+    if (changed.length != 2 || changed.last != changed.first + 1) return;
+    final a = before[changed.first].key;
+    final b = before[changed.last].key;
+    if (after[changed.first].key != b || after[changed.last].key != a) return;
+    final first = _rows[a]?.currentContext?.findRenderObject();
+    final second = _rows[b]?.currentContext?.findRenderObject();
+    _swap =
+        first is RenderBox &&
+        second is RenderBox &&
+        first.hasSize &&
+        second.hasSize &&
+        first.size.height == second.size.height;
   }
 
   void _send(FlareServiceAction action, String id) {
@@ -53,7 +88,7 @@ class _FlareServiceManagementState extends State<FlareServiceManagement> {
           Scrollable.ensureVisible(
             notice,
             alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-            duration: MediaQuery.disableAnimationsOf(notice)
+            duration: flareReduceMotion(notice)
                 ? Duration.zero
                 : FlareMotion.fast,
           );
@@ -72,15 +107,18 @@ class _FlareServiceManagementState extends State<FlareServiceManagement> {
     final pins = services.items;
     final pinned = pins.map((item) => item.key).toSet();
     Widget row(FlareSettingsItem item, {int? index, bool hidden = false}) =>
-        _ServiceRow(
-          key: ValueKey(item.key),
-          item: item,
-          category: services.groupFor(item).label(copy),
-          index: index,
-          count: pins.length,
-          hidden: hidden,
-          busy: widget.busy,
-          onAction: (action) => _send(action, item.key),
+        KeyedSubtree(
+          key: _rows.putIfAbsent(item.key, () => GlobalKey()),
+          child: _ServiceRow(
+            key: ValueKey(item.key),
+            item: item,
+            category: services.groupFor(item).label(copy),
+            index: index,
+            count: pins.length,
+            hidden: hidden,
+            busy: widget.busy,
+            onAction: (action) => _send(action, item.key),
+          ),
         );
 
     return FocusTraversalGroup(
@@ -128,17 +166,22 @@ class _FlareServiceManagementState extends State<FlareServiceManagement> {
   // A stable key keeps the same row and its keyboard focus during a swap.
   Widget _movingRow(String id, int index, Widget child) {
     final position = index.toDouble();
-    final still = MediaQuery.disableAnimationsOf(context);
-    return TweenAnimationBuilder<double>(
+    final reduced =
+        flareReduceMotion(context) || !TickerMode.valuesOf(context).enabled;
+    final still = !_swap || reduced;
+    return KeyedSubtree(
       key: ValueKey(id),
-      duration: still ? Duration.zero : FlareMotion.fast,
-      curve: FlareMotion.fastCurve,
-      tween: Tween(begin: position, end: position),
-      builder: (_, value, row) => FractionalTranslation(
-        translation: Offset(0, still ? 0 : value - position),
-        child: row,
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(reduced),
+        duration: still ? Duration.zero : FlareMotion.fast,
+        curve: FlareMotion.fastCurve,
+        tween: Tween(begin: position, end: position),
+        builder: (_, value, row) => FractionalTranslation(
+          translation: Offset(0, still ? 0 : value - position),
+          child: row,
+        ),
+        child: child,
       ),
-      child: child,
     );
   }
 }
@@ -228,11 +271,15 @@ class _ServiceRowState extends State<_ServiceRow> {
               onTap: () => widget.onAction(
                 pinned ? FlareServiceAction.unpin : FlareServiceAction.pin,
               ),
-              child: FlareIcon.themed(
-                'star',
-                filled: pinned,
-                size: FlareSizes.iconSizeMd,
-                color: pinned ? colors.primaryText : colors.textSecondary,
+              child: FlareContentTransition(
+                changeKey: pinned,
+                motion: FlareContentMotion.peer,
+                child: FlareIcon.themed(
+                  'star',
+                  filled: pinned,
+                  size: FlareSizes.iconSizeMd,
+                  color: pinned ? colors.primaryText : colors.textSecondary,
+                ),
               ),
             ),
           Expanded(child: _name(copy, colors)),

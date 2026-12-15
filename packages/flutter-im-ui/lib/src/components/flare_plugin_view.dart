@@ -30,6 +30,7 @@ import 'flare_scene_panels.dart';
 import 'flare_screen.dart';
 import 'flare_status_banner.dart';
 import 'flare_tag.dart';
+import 'plugin_action_scope.dart';
 
 part 'flare_plugin_view_placements.dart';
 part 'flare_plugin_view_form_sheet.dart';

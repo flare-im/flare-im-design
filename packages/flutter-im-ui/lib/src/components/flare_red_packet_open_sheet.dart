@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../models/red_packet.dart';
@@ -17,9 +15,8 @@ import 'flare_overlay.dart';
 ///
 /// It only draws. Whether the viewer can claim, and what they get, is the
 /// plugin's answer; the host turns it into [state]. [onOpen] is the 開 press —
-/// the host claims and sets [FlareRedPacketOpenState.opening], which flips the
-/// coin (a spinner instead when the platform asks for reduced motion) and
-/// blocks a second press. Finished, expired, refunded and not-eligible
+/// the host claims and sets [FlareRedPacketOpenState.opening], which shows
+/// the busy label and blocks a second press. Finished, expired, refunded and not-eligible
 /// packets say why (the host's [message] replaces the default copy). The
 /// details key ([onViewDetails]) shows only for a finished, expired or
 /// refunded packet whose
@@ -100,13 +97,7 @@ class FlareRedPacketOpenSheet extends StatefulWidget {
       _FlareRedPacketOpenSheetState();
 }
 
-class _FlareRedPacketOpenSheetState extends State<FlareRedPacketOpenSheet>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _flip = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 800),
-  );
-
+class _FlareRedPacketOpenSheetState extends State<FlareRedPacketOpenSheet> {
   bool get _opening => widget.state == FlareRedPacketOpenState.opening;
 
   bool get _review =>
@@ -121,35 +112,6 @@ class _FlareRedPacketOpenSheetState extends State<FlareRedPacketOpenSheet>
         widget.state,
         canViewDetails: widget.canViewDetails,
       ).details;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncFlip();
-  }
-
-  @override
-  void didUpdateWidget(FlareRedPacketOpenSheet oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _syncFlip();
-  }
-
-  void _syncFlip() {
-    final spin = _opening && !flareReduceMotion(context);
-    if (spin && !_flip.isAnimating) {
-      _flip.repeat();
-    } else if (!spin && (_flip.isAnimating || _flip.value != 0)) {
-      _flip
-        ..stop()
-        ..value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _flip.dispose();
-    super.dispose();
-  }
 
   void _close() {
     // §4.5: nothing closes the envelope while the claim runs.
@@ -436,15 +398,39 @@ class _FlareRedPacketOpenSheetState extends State<FlareRedPacketOpenSheet>
   Widget _coin(FlareColors colors, FlareStrings strings) {
     const size = FlareSizes.componentRedPacketOpenButtonSize;
     final label = strings.packetOpenAction;
-    final reduce = flareReduceMotion(context);
     // One ideograph fills the coin; a word ("Open") is set smaller.
     final word = label.characters.length > 2;
-    final Widget face = _opening && reduce
-        ? SizedBox.square(
-            dimension: FlareSizes.iconSizeLg,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: colors.redPacketEnd,
+    final Widget face = _opening
+        ? Padding(
+            padding: const EdgeInsets.all(FlareSizes.spacingSm),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox.square(
+                    dimension: FlareSizes.iconSizeMd,
+                    child: flareReduceMotion(context)
+                        ? FlareIcon.themed(
+                            'clock',
+                            size: FlareSizes.iconSizeMd,
+                            color: colors.redPacketEnd,
+                          )
+                        : CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: colors.redPacketEnd,
+                          ),
+                  ),
+                  const SizedBox(height: FlareSizes.spacing2xs),
+                  Text(
+                    strings.packetBusy,
+                    style: TextStyle(
+                      color: colors.redPacketEnd,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
             ),
           )
         : Text(
@@ -482,25 +468,15 @@ class _FlareRedPacketOpenSheetState extends State<FlareRedPacketOpenSheet>
       liveRegion: _opening,
       onTap: _opening ? null : _press,
       child: ExcludeSemantics(
-        child: AnimatedBuilder(
-          animation: _flip,
-          builder: (context, child) => Transform(
-            alignment: Alignment.center,
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, 0.0016)
-              ..rotateY(_flip.value * 2 * math.pi),
-            child: child,
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            shape: const CircleBorder(),
-            child: InkWell(
-              key: FlareRedPacketOpenSheet.coinKey,
-              customBorder: const CircleBorder(),
-              autofocus: widget.state == FlareRedPacketOpenState.ready,
-              onTap: _opening ? null : _press,
-              child: disc,
-            ),
+        child: Material(
+          type: MaterialType.transparency,
+          shape: const CircleBorder(),
+          child: InkWell(
+            key: FlareRedPacketOpenSheet.coinKey,
+            customBorder: const CircleBorder(),
+            autofocus: widget.state == FlareRedPacketOpenState.ready,
+            onTap: _opening ? null : _press,
+            child: disc,
           ),
         ),
       ),

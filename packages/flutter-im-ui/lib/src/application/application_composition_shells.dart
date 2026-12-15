@@ -138,6 +138,107 @@ class FlareAdaptiveNavigation extends StatefulWidget {
   }
 }
 
+/// A new selection replaces the old subtree in the same region immediately.
+class FlarePeerTransition extends FlareContentTransition {
+  const FlarePeerTransition({
+    super.key,
+    required super.changeKey,
+    required super.child,
+  }) : super(motion: FlareContentMotion.peer);
+}
+
+class _DrillDown extends StatefulWidget {
+  const _DrillDown({required this.list, this.detail});
+
+  final Widget list;
+  final Widget? detail;
+
+  @override
+  State<_DrillDown> createState() => _DrillDownState();
+}
+
+class _DrillDownState extends State<_DrillDown>
+    with SingleTickerProviderStateMixin {
+  double get _target => widget.detail == null ? 0 : 1;
+  late final _progress = AnimationController(vsync: this, value: _target);
+  bool get _enabled =>
+      !flareReduceMotion(context) && TickerMode.valuesOf(context).enabled;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_enabled) _progress.value = _target;
+  }
+
+  @override
+  void didUpdateWidget(_DrillDown oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final detail = widget.detail;
+    if (!_enabled ||
+        (detail != null &&
+            oldWidget.detail != null &&
+            !Widget.canUpdate(oldWidget.detail!, detail))) {
+      _progress.value = _target;
+    } else if ((oldWidget.detail == null) != (detail == null)) {
+      final closing = detail == null;
+      final duration = closing ? FlareMotion.fast : FlareMotion.normal;
+      _progress.animateTo(
+        _target,
+        curve: closing
+            ? FlareMotion.fastCurve.flipped
+            : FlareMotion.normalCurve,
+        duration: duration * (_progress.value - _target).abs(),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = widget.detail;
+    final sign = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _Destination(active: detail == null, child: widget.list),
+        AnimatedBuilder(
+          animation: _progress,
+          child: detail == null
+              ? null
+              : FlarePeerTransition(
+                  changeKey: detail.key ?? detail.runtimeType,
+                  child: detail,
+                ),
+          builder: (context, child) {
+            final t = _progress.value;
+            if (child == null && t == 0) return const SizedBox.shrink();
+            // Only the empty surface exits. The old route, focus and actions
+            // must be gone even when a new selection interrupts closing.
+            final from = child == null ? 0.0 : FlareOpacity.inspector;
+            return Transform.translate(
+              offset: Offset(
+                sign * FlareSizes.componentInspectorOffset * (1 - t),
+                0,
+              ),
+              child: Opacity(
+                opacity: from + (1 - from) * t,
+                child:
+                    child ??
+                    ColoredBox(color: FlareColors.of(context).bgPrimary),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
 /// The application frame: navigation beside (or under) the panes the host supplies.
 ///
 /// Inside a shell it takes the shell's responsive mode ([FlareShellScope]); on its own it resolves the
@@ -196,13 +297,8 @@ class FlareAppLayout extends StatelessWidget {
   final String? label;
 
   /// Keep a list's state while a detail replaces it within the same pane.
-  static Widget drillDown({required Widget list, Widget? detail}) => Stack(
-    fit: StackFit.expand,
-    children: [
-      _Destination(active: detail == null, child: list),
-      if (detail != null) detail,
-    ],
-  );
+  static Widget drillDown({required Widget list, Widget? detail}) =>
+      _DrillDown(list: list, detail: detail);
 
   @override
   Widget build(BuildContext context) {

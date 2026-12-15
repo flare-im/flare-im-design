@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderSliverList, SliverGeometry;
 import 'package:flutter/services.dart';
 
 import '../components/flare_conversation_workspace.dart';

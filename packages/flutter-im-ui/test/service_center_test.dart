@@ -1,6 +1,7 @@
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/rendering.dart'
+    show RenderConstrainedBox, RenderParagraph;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,6 +78,214 @@ Widget _manage(
 Finder _button(String label) => find.bySemanticsLabel(label);
 
 void main() {
+  testWidgets('reducing motion mid-swap settles without replay', (tester) async {
+    final swapped = _manage(_services(pins: ['任务', '钱包', '签到', '认证']));
+    await tester.pumpWidget(_host(_manage(_services())));
+    final target = tester.getCenter(find.text('钱包'));
+    await tester.pumpWidget(_host(swapped));
+    await tester.pump(FlareMotion.fast ~/ 2);
+    expect(tester.getCenter(find.text('任务')), isNot(target));
+    await tester.pumpWidget(_host(swapped, still: true));
+    expect(tester.getCenter(find.text('任务')), target);
+    await tester.pumpWidget(_host(swapped));
+    expect(tester.getCenter(find.text('任务')), target);
+    await tester.pump(FlareMotion.fast);
+    expect(tester.getCenter(find.text('任务')), target);
+  });
+
+  testWidgets(
+    'filled filter changes only color and obeys live reduced motion',
+    (tester) async {
+      Future<void> pump(String selected, {bool reduced = false}) =>
+          tester.pumpWidget(
+            _host(
+              FlareFilterTabs(
+                selected: selected,
+                onSelect: (_) {},
+                options: const [
+                  FlareFilterTabOption(value: 'a', label: 'All'),
+                  FlareFilterTabOption(value: 'b', label: 'Tasks'),
+                ],
+              ),
+              still: reduced,
+            ),
+          );
+      final label = find.text('Tasks');
+      Color fill() =>
+          (tester
+                      .widget<Container>(
+                        find
+                            .ancestor(
+                              of: label,
+                              matching: find.byType(Container),
+                            )
+                            .first,
+                      )
+                      .decoration!
+                  as BoxDecoration)
+              .color!;
+
+      await pump('a');
+      final before = fill();
+      await pump('b');
+      expect(fill(), before);
+      expect(
+        find.byKey(const ValueKey('flare-filter-indicator')),
+        findsNothing,
+      );
+      await tester.pump(FlareMotion.fast ~/ 2);
+      final middle = fill();
+      expect(middle, isNot(before));
+      await pump('a');
+      expect(fill(), middle);
+      await pump('a', reduced: true);
+      expect(fill(), before);
+      await pump('b', reduced: true);
+    final ink = tester.widget<InkWell>(find.byType(InkWell).last);
+    expect(ink.splashFactory, NoSplash.splashFactory);
+      final after = fill();
+      expect(after, isNot(anyOf(before, middle)));
+      await pump('b');
+      expect(fill(), after);
+    },
+  );
+
+  testWidgets('only a new category fades the filtered directory', (
+    tester,
+  ) async {
+    final open = <String>[];
+    await tester.pumpWidget(
+      _host(
+        FlareServiceCenter(
+          services: _services(pins: []),
+          onOpen: (item) => open.add(item.key),
+        ),
+        width: 760,
+      ),
+    );
+    final tab = find.descendant(
+      of: find.byType(FlareFilterTabs),
+      matching: find.text('资产与记录'),
+    );
+    double opacity() => tester
+        .widgetList<FadeTransition>(
+          find.ancestor(
+            of: find.byType(FlareSettingsList),
+            matching: find.byType(FadeTransition),
+          ),
+        )
+        .first
+        .opacity
+        .value;
+    await tester.tap(tab);
+    await tester.pump();
+    expect(find.text('任务'), findsNothing);
+    expect(opacity(), FlareOpacity.peer);
+    await tester.pump(FlareMotion.fast ~/ 2);
+    expect(opacity(), inExclusiveRange(FlareOpacity.peer, 1));
+    await tester.tap(tab);
+    await tester.pump(FlareMotion.fast ~/ 2);
+    expect(opacity(), 1);
+    await tester.tap(find.text('钱包'));
+    expect(open, ['钱包']);
+    await tester.enterText(find.byType(EditableText), '任务');
+    await tester.pump();
+    expect(opacity(), 1);
+  });
+
+  testWidgets(
+    'only a confirmed pin fades its star and leaves other rows still',
+    (tester) async {
+      final calls = <FlareServiceAction>[];
+      Future<void> show(
+        List<String> pins, {
+        String? error,
+        bool still = false,
+      }) => tester.pumpWidget(
+        _host(
+          _manage(
+            _services(pins: pins),
+            error: error,
+            onAction: (action, _) => calls.add(action),
+          ),
+          still: still,
+        ),
+      );
+      double star(String label) => tester
+          .widget<FadeTransition>(
+            find.descendant(
+              of: _button(label),
+              matching: find.byType(FadeTransition),
+            ),
+          )
+          .opacity
+          .value;
+
+      const initial = ['钱包', '任务', '签到'];
+      await show(initial);
+      await tester.tap(_button('固定认证'));
+      await show(initial, error: 'Failed');
+      expect(_button('固定认证'), findsOneWidget);
+      await tester.tap(_button('固定认证'));
+      await show(_pins);
+      expect(_button('固定认证'), findsNothing);
+      expect(star('取消固定认证'), FlareOpacity.peer);
+      expect(star('取消固定任务'), 1);
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(star('取消固定认证'), inExclusiveRange(FlareOpacity.peer, 1));
+      await show(_pins, still: true);
+      expect(star('取消固定认证'), 1);
+      await show(_pins);
+      expect(star('取消固定认证'), 1);
+      expect(calls, [FlareServiceAction.pin, FlareServiceAction.pin]);
+    },
+  );
+
+  testWidgets('removing a pin never slides remaining rows through a group', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(_manage(_services())));
+    final top = tester.getCenter(find.text('钱包')).dy;
+    await tester.tap(_button('取消固定钱包'));
+    await tester.pumpWidget(
+      _host(_manage(_services(pins: _pins.skip(1).toList()))),
+    );
+    expect(tester.getCenter(find.text('任务')).dy, top);
+    await tester.pump(FlareMotion.fast ~/ 2);
+    expect(tester.getCenter(find.text('任务')).dy, top);
+  });
+
+  testWidgets('unequal rows settle at once and keep the moved arrow focused', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(_manage(_services())));
+    // Model a taller localized row without relying on platform fallback fonts.
+    final box = tester.renderObject<RenderConstrainedBox>(
+      find
+          .ancestor(
+            of: find.text('钱包'),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is ConstrainedBox &&
+                  w.constraints.minHeight ==
+                      FlareSizes.componentListRowMinHeight,
+            ),
+          )
+          .first,
+    );
+    box.additionalConstraints = const BoxConstraints(minHeight: 110);
+    await tester.pump();
+    expect(box.size.height, 110);
+    await tester.tap(_button('上移任务'));
+    await tester.pumpWidget(
+      _host(_manage(_services(pins: ['任务', '钱包', '签到', '认证']))),
+    );
+    final firstFrame = tester.getCenter(find.text('任务'));
+    await tester.pump(FlareMotion.fast);
+    expect(tester.getCenter(find.text('任务')), firstFrame);
+    expect(tester.getSemantics(_button('下移任务')), isSemantics(isFocused: true));
+  });
+
   testWidgets(
     'recent services use visible rows, reopen and clear independently of pins',
     (tester) async {

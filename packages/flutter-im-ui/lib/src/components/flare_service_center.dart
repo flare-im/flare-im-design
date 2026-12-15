@@ -7,6 +7,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_bottom_sheet.dart';
 import 'flare_button.dart';
+import 'flare_content_transition.dart';
 import 'flare_empty_state.dart';
 import 'flare_filter_tabs.dart';
 import 'flare_icon.dart';
@@ -143,21 +144,7 @@ class _FlareServiceCenterState extends State<FlareServiceCenter> {
             ),
           if (groups.length > 1) _tabs(copy, groups.keys, selected),
         ],
-        if (groups.isEmpty)
-          FlareEmptyState(
-            icon: 'search',
-            title: _query.isEmpty
-                ? copy.meServicesEmpty
-                : copy.meServicesNoMatch,
-            description: copy.meServicesNoMatchHint,
-          )
-        else
-          FlareSettingsList(
-            shrinkWrap: true,
-            subtitles: services.summaries,
-            onSelect: widget.onOpen,
-            sections: sections,
-          ),
+        _directory(copy, sections),
         if (remaining < 0)
           FlareButton(
             label: FlareStrings.of(context).loadMore,
@@ -181,6 +168,28 @@ class _FlareServiceCenterState extends State<FlareServiceCenter> {
       ],
     );
   }
+
+  Widget _directory(
+    FlareAppStrings copy,
+    List<FlareSettingsSection> sections,
+  ) => FlareContentTransition(
+    changeKey: _category,
+    motion: FlareContentMotion.peer,
+    child: sections.isEmpty
+        ? FlareEmptyState(
+            icon: 'search',
+            title: _query.isEmpty
+                ? copy.meServicesEmpty
+                : copy.meServicesNoMatch,
+            description: copy.meServicesNoMatchHint,
+          )
+        : FlareSettingsList(
+            shrinkWrap: true,
+            subtitles: widget.services.summaries,
+            onSelect: widget.onOpen,
+            sections: sections,
+          ),
+  );
 
   Widget _tabs(
     FlareAppStrings copy,

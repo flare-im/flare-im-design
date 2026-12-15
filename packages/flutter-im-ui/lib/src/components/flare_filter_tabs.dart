@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
 
-import 'flare_overlay.dart' show flareReduceMotion;
-
 import '../models/count_badge.dart';
 import '../models/directory_data.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon_button.dart' show FlareHeaderIconScope;
+import 'flare_overlay.dart' show flareReduceMotion;
 
 /// Visual treatment for a filter row. [quiet] is the persistent inbox style:
 /// text plus an underline, without a row of competing filled pills.
@@ -95,16 +94,15 @@ class FlareFilterTabs extends StatelessWidget {
     final labels = Row(
       spacing: gap,
       children: [
-        for (var i = 0; i < options.length; i++) ...[
+        for (final option in options)
           _FilterTab(
-            option: options[i],
-            active: options[i].value == selected,
+            option: option,
+            active: option.value == selected,
             appearance: appearance,
             enabled: enabled,
             size: size,
-            onTap: () => onSelect(options[i].value),
+            onTap: () => onSelect(option.value),
           ),
-        ],
       ],
     );
     final tabs = SingleChildScrollView(
@@ -180,14 +178,17 @@ class _FilterTab extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: enabled ? onTap : null,
-          child: quiet ? _quiet(context, colors) : _pill(colors),
+          splashFactory: quiet ? null : NoSplash.splashFactory,
+          borderRadius: quiet
+              ? null
+              : BorderRadius.circular(FlareSizes.radiusFull),
+          child: quiet ? _quiet(context, colors) : _pill(context, colors),
         ),
       ),
     );
   }
 
-  /// A quiet tab: the label and its count, a short bar under the selected
-  /// one (a search scope's runs the label's width).
+  /// A quiet tab: the label and its count.
   Widget _quiet(BuildContext context, FlareColors colors) {
     final header = size == FlareControlSize.lg;
     final scope = size == FlareControlSize.sm;
@@ -239,10 +240,19 @@ class _FilterTab extends StatelessWidget {
     );
   }
 
-  Widget _pill(FlareColors colors) {
+  Widget _pill(BuildContext context, FlareColors colors) {
     final compact = size == FlareControlSize.sm;
     final drawn = flareCountBadgeDrawn(option.badge, more: option.badgeMore);
-    final pill = Container(
+    final reduced =
+        flareReduceMotion(context) || !TickerMode.valuesOf(context).enabled;
+    final pill = AnimatedContainer(
+      key: ValueKey((
+        option.value,
+        colors.bgSecondary,
+        reduced ? active : null,
+      )),
+      duration: reduced ? Duration.zero : FlareMotion.fast,
+      curve: FlareMotion.fastCurve,
       constraints: compact ? const BoxConstraints(minHeight: 30) : null,
       alignment: compact ? Alignment.center : null,
       padding: EdgeInsets.symmetric(
@@ -360,6 +370,7 @@ class _QuietStripState extends State<_QuietStrip>
                 delegate: _Underline(this, index, scope),
                 children: [
                   Container(
+                    key: const ValueKey('flare-filter-indicator'),
                     width: scope
                         ? 1
                         : (tabs.size == FlareControlSize.lg ? 24 : 22),

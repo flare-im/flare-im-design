@@ -177,7 +177,18 @@ void main() {
           offline: change == 'offline',
         ),
       );
-      await _tap(tester, find.widgetWithText(FlareButton, 'Vote'));
+      final confirm = find.widgetWithText(FlareButton, 'Vote');
+      if (change == 'viewer') {
+        // Even an offstage confirmation belongs only to the previous viewer.
+        expect(
+          find.text('This vote is final', skipOffstage: false),
+          findsNothing,
+        );
+        expect(confirm, findsNothing);
+        await tester.pumpAndSettle();
+      } else {
+        await _tap(tester, confirm);
+      }
       expect(calls, isEmpty);
       if (change != 'offline') {
         expect(_submit, findsNothing);

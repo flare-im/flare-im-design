@@ -6,6 +6,7 @@ import '../tokens/flare_tokens.dart';
 import 'content_control.dart';
 import 'flare_avatar.dart';
 import 'flare_comment_thread.dart';
+import 'flare_content_transition.dart';
 import 'flare_icon.dart';
 import 'flare_image_grid.dart';
 import 'flare_moment_action_popover.dart';
@@ -48,6 +49,7 @@ class FlareMomentCard extends StatefulWidget {
     this.onOpen,
     this.onShare,
     this.onLike,
+    this.likeRevision,
     this.onComment,
     this.onDelete,
     this.onReport,
@@ -77,6 +79,10 @@ class FlareMomentCard extends StatefulWidget {
   final VoidCallback? onOpen;
   final VoidCallback? onShare;
   final VoidCallback? onLike;
+
+  /// Advance only for a confirmed local like/unlike matching [moment].
+  final int? likeRevision;
+
   final VoidCallback? onComment;
   final VoidCallback? onDelete;
   final VoidCallback? onReport;
@@ -91,6 +97,17 @@ class FlareMomentCard extends StatefulWidget {
 
 class _FlareMomentCardState extends State<FlareMomentCard> {
   bool _expanded = false;
+  int _remoteLikeRevision = 0;
+
+  @override
+  void didUpdateWidget(FlareMomentCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.likeRevision == oldWidget.likeRevision &&
+        widget.moment.likedBySelf != oldWidget.moment.likedBySelf) {
+      // A remote update also ends any remaining local feedback.
+      _remoteLikeRevision++;
+    }
+  }
 
   bool get _longText {
     final text = widget.moment.text ?? '';
@@ -332,8 +349,33 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
     final onLike = widget.onLike, onComment = widget.onComment;
     if (onLike == null && onComment == null) return null;
     final s = FlareStrings.of(context);
-    Color ink(bool? liked) =>
-        liked == true ? colors.primaryText : colors.textSecondary;
+    Widget content(String icon, String label, bool? liked) {
+      final ink = liked == true ? colors.primaryText : colors.textSecondary;
+      final row = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FlareIcon.themed(icon, size: 18, color: ink),
+          const SizedBox(width: 7),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: FlareSizes.fontSize2xl,
+              fontWeight: FontWeight.w500,
+              color: ink,
+            ),
+          ),
+        ],
+      );
+      final revision = widget.likeRevision;
+      if (liked == null || revision == null) return row;
+      return FlareContentTransition(
+        key: ValueKey((moment.id, _remoteLikeRevision)),
+        changeKey: revision,
+        motion: FlareContentMotion.peer,
+        child: row,
+      );
+    }
+
     Widget key(String icon, String label, VoidCallback onTap, {bool? liked}) =>
         Semantics(
           button: true,
@@ -350,21 +392,7 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
                 padding: const EdgeInsets.symmetric(
                   horizontal: FlareSizes.spacing2sm,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FlareIcon.themed(icon, size: 18, color: ink(liked)),
-                    const SizedBox(width: 7),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: FlareSizes.fontSize2xl,
-                        fontWeight: FontWeight.w500,
-                        color: ink(liked),
-                      ),
-                    ),
-                  ],
-                ),
+                child: content(icon, label, liked),
               ),
             ),
           ),

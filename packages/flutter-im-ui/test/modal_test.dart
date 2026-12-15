@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,80 @@ Finder get _close => find.byWidgetPredicate(
 );
 
 void main() {
+  testWidgets('a revoked confirmation never closes a newer dialog', (
+    tester,
+  ) async {
+    await _pump(tester, const Size(900, 700), const Text('Host'));
+    final context = tester.element(find.text('Host'));
+    final owner = FlareRouteScope();
+    final gate = Completer<void>();
+    final prompt = FlareDangerConfirm.show(
+      context,
+      title: 'Sign out',
+      description: 'Test account',
+      confirmText: 'Continue',
+      scope: owner,
+      action: () async {
+        await gate.future;
+        owner.revoke();
+      },
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    final next = FlareModal.show<int>(
+      context,
+      builder: (_) => const Text('Next'),
+    );
+    await tester.pump();
+    gate.complete();
+    await tester.idle();
+    await tester.pump();
+    expect(await prompt, isFalse);
+    expect(find.text('Test account', skipOffstage: false), findsNothing);
+    expect(find.text('Next'), findsOneWidget);
+    Navigator.pop(context, 2);
+    await tester.pumpAndSettle();
+    expect(await next, 2);
+  });
+
+  testWidgets('a settings switch reverses on the latest tap inside the modal', (
+    tester,
+  ) async {
+    final values = <bool>[];
+    await _pump(
+      tester,
+      const Size(900, 700),
+      FlareModal(
+        title: 'Preferences',
+        child: StatefulBuilder(
+          builder: (_, update) => FlareSwitch(
+            value: values.lastOrNull ?? false,
+            onChanged: (value) => update(() => values.add(value)),
+          ),
+        ),
+      ),
+    );
+    final toggle = find.byType(FlareSwitch);
+    final knob = find.descendant(
+      of: find.descendant(of: toggle, matching: find.byType(AnimatedAlign)),
+      matching: find.byType(Container),
+    );
+    final start = tester.getCenter(knob).dx;
+    await tester.tap(toggle);
+    await tester.pump();
+    await tester.pump(FlareMotion.normal ~/ 2);
+    final middle = tester.getCenter(knob).dx;
+    expect(middle, greaterThan(start));
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(tester.getCenter(knob).dx, closeTo(middle, .01));
+    expect(tester.widget<FlareSwitch>(toggle).value, isFalse);
+    await tester.pump(FlareMotion.normal);
+    expect(tester.getCenter(knob).dx, start);
+    expect(values, [true, false]);
+  });
+
   testWidgets('Back consumed by a local entry does not start a panel exit', (
     tester,
   ) async {

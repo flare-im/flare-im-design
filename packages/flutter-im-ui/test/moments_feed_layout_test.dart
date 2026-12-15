@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +53,100 @@ BoxDecoration _surface(WidgetTester tester) =>
         as BoxDecoration;
 
 void main() {
+  testWidgets('feed height changes above the viewport keep the reading line', (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    Widget feed(double height) => MaterialApp(
+      home: Scaffold(
+        body: CustomScrollView(
+          controller: scroll,
+          slivers: [
+            FlareFeedSliver(
+              itemCount: 30,
+              findChildIndexCallback: (key) => (key as ValueKey<int>).value,
+              itemBuilder: (_, index) => SizedBox(
+                key: ValueKey(index),
+                height: index == 1 ? height : 100,
+                child: Text('Row $index'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(feed(80));
+    scroll.jumpTo(210);
+    await tester.pumpAndSettle();
+    final anchor = find.text('Row 2');
+    final line = tester.getTopLeft(anchor);
+    // A late image can push the post beyond the viewport and its cache.
+    final post = tester.element(anchor);
+    await tester.pumpWidget(feed(1400));
+    expect(anchor, findsOneWidget);
+    expect(tester.element(anchor), same(post));
+    expect(tester.getTopLeft(anchor), line);
+    await tester.pumpWidget(feed(180));
+    expect(tester.getTopLeft(anchor), line);
+    await tester.pumpWidget(feed(40));
+    expect(tester.getTopLeft(anchor), line);
+    scroll.jumpTo(0);
+    await tester.pumpWidget(feed(140));
+    expect(scroll.offset, 0);
+  });
+
+  testWidgets('a pending feed refresh survives reduction without a spinner', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    var refreshes = 0;
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlareConversationListContainer(
+            onRefresh: () {
+              refreshes++;
+              return gate.future;
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: const [FlareMomentCard(moment: _moment)],
+            ),
+          ),
+        ),
+      ),
+    );
+    final list = find.byType(ListView);
+    final state = tester.state(
+      find.descendant(of: list, matching: find.byType(Scrollable)).first,
+    );
+    await tester.fling(list, const Offset(0, 350), 1200);
+    await tester.pump();
+    await tester.pump(FlareMotion.slow);
+    expect(refreshes, 1);
+    expect(find.byType(RefreshProgressIndicator), findsOneWidget);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pump();
+    expect(find.byType(RefreshProgressIndicator), findsNothing);
+    expect(find.text(const FlareStrings().loading), findsOneWidget);
+    expect(
+      tester.state(
+        find.descendant(of: list, matching: find.byType(Scrollable)).first,
+      ),
+      same(state),
+    );
+    await tester.fling(list, const Offset(0, 350), 1200);
+    await tester.pump(FlareMotion.slow);
+    expect(refreshes, 1);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(const FlareStrings().loading), findsNothing);
+    expect(refreshes, 1);
+  });
+
   for (final width in [320.0, 390.0, 768.0, 1360.0]) {
     for (final dark in [false, true]) {
       testWidgets('continuous feed fits $width, dark=$dark, large text', (

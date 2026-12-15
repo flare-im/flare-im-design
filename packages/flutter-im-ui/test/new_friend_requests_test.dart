@@ -6,6 +6,88 @@ import 'package:flutter_test/flutter_test.dart';
 // under the message, never sharing the message's line.
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets('one quiet line tracks measured request tabs in $direction', (
+      tester,
+    ) async {
+      Future<void> tabs(
+        String selected, {
+        int count = 2,
+        bool reduced = false,
+      }) => tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduced),
+            child: Directionality(
+              textDirection: direction,
+              child: Scaffold(
+                body: FlareFilterTabs(
+                  appearance: FlareFilterTabsAppearance.quiet,
+                  options: [
+                    FlareFilterTabOption(
+                      value: 'in',
+                      label: 'In',
+                      badge: count,
+                    ),
+                    const FlareFilterTabOption(value: 'out', label: 'Outgoing'),
+                  ],
+                  selected: selected,
+                  onSelect: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final line = find.byKey(const ValueKey('flare-filter-indicator'));
+      double center(String label) => tester
+          .getCenter(
+            find
+                .ancestor(of: find.text(label), matching: find.byType(InkWell))
+                .first,
+          )
+          .dx;
+      double x() {
+        expect(line, findsOneWidget);
+        double? result;
+        expect(
+          line,
+          paints..something((method, args) {
+            if (method != #drawRRect) return false;
+            result = (args.first as RRect).center.dx;
+            return true;
+          }),
+        );
+        return tester.getTopLeft(line).dx + result!;
+      }
+
+      await tabs('in');
+      final start = center('In');
+      expect(x(), start);
+      await tabs('out');
+      expect(x(), start);
+      await tester.pump(const Duration(milliseconds: 100));
+      final mid = x();
+      final end = center('Outgoing');
+      expect(
+        (mid - start) / (end - start),
+        closeTo(FlareMotion.normalCurve.transform(.5), .001),
+      );
+      await tabs('in');
+      expect(x(), closeTo(mid, .001));
+      await tester.pump(FlareMotion.normal);
+      expect(x(), start);
+      await tabs('in', count: 84);
+      expect(x(), center('In'));
+      await tabs('out');
+      await tester.pump(const Duration(milliseconds: 30));
+      await tabs('out', reduced: true);
+      expect(x(), center('Outgoing'));
+      await tabs('out');
+      expect(x(), center('Outgoing'));
+    });
+  }
+
   testWidgets('draws the source on its own line under the message', (
     tester,
   ) async {

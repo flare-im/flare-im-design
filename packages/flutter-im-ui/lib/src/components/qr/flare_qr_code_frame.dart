@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../tokens/flare_strings.dart';
 import '../../tokens/flare_tokens.dart';
+import '../flare_content_transition.dart';
+import '../flare_overlay.dart' show flareReduceMotion;
 import 'flare_qr_encoder.dart';
 
 /// The square frame (code or unavailable notice) and the scan hint. Keeps the
@@ -18,8 +20,7 @@ class FlareQrCodeFrame extends StatefulWidget {
 
   final String? payload;
 
-  /// The payload is on its way: the empty frame spins instead of saying the
-  /// code is unavailable.
+  /// The payload is on its way. Show a static loading label in reduced motion.
   final bool loading;
   final String name;
   final String? hint;
@@ -50,36 +51,34 @@ class _FlareQrCodeFrameState extends State<FlareQrCodeFrame> {
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
-    final radius = BorderRadius.circular(FlareSizes.radiusLg);
-    final border = Border.all(color: colors.borderPrimary);
     final symbol = _symbol;
-    if (symbol == null) {
-      return AspectRatio(
-        aspectRatio: 1,
-        child: Container(
-          padding: const EdgeInsets.all(FlareSizes.spacing2md),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: colors.bgSecondary,
-            borderRadius: radius,
-            border: border,
-          ),
-          child: widget.loading
-              ? const SizedBox.square(
-                  dimension: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(
-                  strings.qrCardUnavailable,
+    final spinning =
+        symbol == null && widget.loading && !flareReduceMotion(context);
+    final notice = symbol != null || spinning
+        ? null
+        : widget.loading
+        ? strings.loading
+        : strings.qrCardUnavailable;
+    Widget copy(String? text, EdgeInsets padding) => TickerMode(
+      enabled: text != null,
+      child: FlareContentTransition(
+        changeKey: text ?? '',
+        motion: FlareContentMotion.peer,
+        child: text == null
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: padding,
+                child: Text(
+                  text,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: colors.textTertiary,
                     fontSize: FlareSizes.fontSizeSm,
                   ),
                 ),
-        ),
-      );
-    }
+              ),
+      ),
+    );
     // Scanners expect dark modules on a light ground, so the code keeps the
     // light palette whatever the current theme is. The painted quiet zone is
     // the code's margin, so the frame adds no padding of its own.
@@ -89,43 +88,51 @@ class _FlareQrCodeFrameState extends State<FlareQrCodeFrame> {
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AspectRatio(
           aspectRatio: 1,
           child: Container(
             decoration: BoxDecoration(
-              color: light.bgPrimary,
-              borderRadius: radius,
-              border: border,
+              color: symbol == null ? colors.bgSecondary : light.bgPrimary,
+              borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+              border: Border.all(color: colors.borderPrimary),
             ),
-            child: Semantics(
-              container: true,
-              image: true,
-              label: '${strings.qrCode}, ${widget.name}',
-              child: CustomPaint(
-                size: Size.infinite,
-                painter: _QrCodePainter(
-                  symbol: symbol,
-                  color: light.textPrimary,
-                  devicePixelRatio:
-                      MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
-                  cornerRadius: FlareSizes.radiusLg,
-                ),
-              ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                copy(notice, const EdgeInsets.all(FlareSizes.spacing2md)),
+                if (spinning)
+                  SizedBox.square(
+                    dimension: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      semanticsLabel: strings.loading,
+                    ),
+                  ),
+                if (symbol != null)
+                  Semantics(
+                    container: true,
+                    image: true,
+                    label: '${strings.qrCode}, ${widget.name}',
+                    child: CustomPaint(
+                      size: Size.infinite,
+                      painter: _QrCodePainter(
+                        symbol: symbol,
+                        color: light.textPrimary,
+                        devicePixelRatio:
+                            MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+                        cornerRadius: FlareSizes.radiusLg,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
-        const SizedBox(height: FlareSizes.spacingMd),
-        SizedBox(
-          width: double.infinity,
-          child: Text(
-            widget.hint ?? strings.qrCardHint,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colors.textTertiary,
-              fontSize: FlareSizes.fontSizeSm,
-            ),
-          ),
+        copy(
+          symbol == null ? null : widget.hint ?? strings.qrCardHint,
+          const EdgeInsets.only(top: FlareSizes.spacingMd),
         ),
       ],
     );

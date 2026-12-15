@@ -13,6 +13,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_account_view.dart';
 import 'flare_button.dart';
+import 'flare_content_transition.dart';
 import 'flare_empty_state.dart';
 import 'flare_filter_tabs.dart';
 import 'flare_icon_button.dart';
@@ -21,10 +22,12 @@ import 'flare_plugin_upgrade_notice.dart';
 import 'flare_plugin_view.dart';
 import 'flare_red_packet_page.dart';
 import 'flare_result_view.dart';
+import 'flare_route_scope.dart';
 import 'flare_screen.dart';
 import 'flare_segmented_control.dart';
 import 'flare_skeleton.dart';
 import 'flare_status_banner.dart';
+import 'plugin_action_scope.dart';
 import 'plugin_paging.dart';
 import 'flare_plugin_qr.dart';
 
@@ -378,6 +381,7 @@ class _FlarePluginPageState extends State<FlarePluginPage>
     }
   }
 
+  FlareRouteScope _actionRoutes = FlareRouteScope();
   final _viewKey = GlobalKey<FlarePluginViewState>();
 
   // R8: the first 300 ms of a first load draw nothing.
@@ -445,8 +449,9 @@ class _FlarePluginPageState extends State<FlarePluginPage>
   /// page has a view (rules.pageTabs).
   List<FlarePluginPageTab> _lastTabs = const [];
   void _keepTabs() {
-    final tabs = flarePluginPageTabs(widget.view, widget.page.page, const []);
-    if (tabs.isNotEmpty) _lastTabs = tabs;
+    if (widget.view != null) {
+      _lastTabs = flarePluginPageTabs(widget.view, widget.page.page, const []);
+    }
   }
 
   // §5.8: the records' day heading scrolled past stays pinned on top.
@@ -498,8 +503,16 @@ class _FlarePluginPageState extends State<FlarePluginPage>
   @override
   void didUpdateWidget(FlarePluginPage old) {
     super.didUpdateWidget(old);
+    if (old.page != widget.page ||
+        old.viewerId != widget.viewerId ||
+        (old.view?.available == true && widget.view?.available != true)) {
+      _actionRoutes.revoke();
+      _actionRoutes = FlareRouteScope();
+      _interacting = false;
+    }
     if (old.page.pluginId != widget.page.pluginId ||
         old.page.page != widget.page.page) {
+      if (old.page.pluginId != widget.page.pluginId) _lastTabs = const [];
       _scanRefresh?.cancel();
       _lastRefreshMs = null;
       _automaticRefresh = false;
@@ -554,6 +567,7 @@ class _FlarePluginPageState extends State<FlarePluginPage>
 
   @override
   void dispose() {
+    _actionRoutes.revoke();
     _scrollController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _scanRefresh?.cancel();
@@ -571,6 +585,24 @@ class _FlarePluginPageState extends State<FlarePluginPage>
     _pull = null;
     if (pull != null && !pull.isCompleted) pull.complete();
   }
+
+  bool _requested = false;
+
+  // The header and failure banner share one request until the host rebuilds.
+  VoidCallback? _request(VoidCallback? action) {
+    if (action == null || _filtersBusy) return null;
+    final owner = widget;
+    return () {
+      if (!mounted || owner != widget || _requested) return;
+      _requested = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _requested = false);
+      action();
+    };
+  }
+
+  VoidCallback? get _refreshKey => widget.onRefresh == null
+      ? null
+      : _request(() => widget.onRefresh!(FlarePluginRefreshReason.key));
 
   Future<void> _refresh() {
     final refresh = widget.onRefresh;
@@ -646,330 +678,9 @@ class _FlarePluginPageState extends State<FlarePluginPage>
       widget.offline || widget.onAction == null || widget.busyActionId != null;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
-    final strings = FlareStrings.of(context);
-    final view = widget.view;
-    final pointer = flareCapabilitiesOf(context).hover;
-    final width = MediaQuery.maybeSizeOf(context)?.width ?? 0;
-    // The kit's one PC breakpoint (breakpoints.md), as the view, the task
-    // bar, the result and the radio cards read it.
-    final phone = width < FlareSizes.appShellCompactMinWidth;
-    final title = (view?.title.isNotEmpty ?? false)
-        ? view!.title
-        : (widget.title ?? '');
-    final state = flarePluginPageState(
-      view,
-      loading: widget.loading,
-      error: widget.error,
-    );
-    final loaded = state == FlarePluginPageState.loaded ? view! : null;
-    if (widget.offline && loaded == null) {
-      return FlareScreen(
-        title: title,
-        onBack: widget.onBack,
-        scroll: false,
-        surface: FlareScreenSurface.surface,
-        child: FlarePluginPage.offlineState(context, onReconnect: widget.onReconnect),
-      );
-    }
-    // §11: a red packet renderer draws the kit's red packet page.
-    final redPacket = loaded != null && flareRedPacketPageDraws(loaded);
-    final account =
-        loaded != null &&
-        !redPacket &&
-        _appearance(loaded) == FlarePluginPageAppearance.account;
-    // Keep local form state, but do not expose balances or stale codes.
-    final hideContent = widget.offline &&
-        (account || redPacket || loaded?.presentation?['renderer'] == 'flare.qr');
-    final inline = loaded == null || account || redPacket
-        ? null
-        : _inlineFormId(loaded);
-    // R1: the refresh key and the pull belong to data pages only.
-    final canRefresh =
-        widget.onRefresh != null &&
-        loaded != null &&
-        (account ||
-            flarePluginShowsRefreshKey(loaded, inlineFormActionId: inline));
-    // A result view and a status card draw their own keys (R7, §6.1).
-    final places =
-        loaded == null ||
-            account ||
-            redPacket ||
-            !loaded.available ||
-            flarePluginResultOf(loaded) != null ||
-            flarePluginShowsStatusCard(loaded)
-        ? null
-        : flarePluginActionPlaces(
-            loaded,
-            embedded: true,
-            inlineFormActionId: inline,
-          );
-    final header = places?.header.firstOrNull;
-    final result = loaded == null ? null : flarePluginResultOf(loaded);
-    final done = widget.onDone ?? widget.onBack;
-    // R7: a phone pins the result's done key to the bottom.
-    final pinDone = phone && result != null && done != null;
-    final phoneTask =
-        phone && places?.archetype == FlarePluginPageArchetype.task;
-    // R2.2 / R6: a phone pins a task's primary; the page's own form pins
-    // its submit through the form itself.
-    final pinInline = phoneTask && inline != null;
-    final pinBar =
-        phoneTask &&
-        inline == null &&
-        (places!.bar.isNotEmpty || places.barSecondary.isNotEmpty);
-
-    final Widget body = switch (state) {
-      FlarePluginPageState.loading => Semantics(
-        key: FlarePluginPage.loadingKey,
-        label: strings.pluginViewLoading,
-        liveRegion: true,
-        // R8: nothing for 300 ms, then the records skeleton (no view yet).
-        child: _skeleton
-            ? FlareSkeleton(
-                key: FlarePluginPage.skeletonKey,
-                variant: FlareSkeletonVariant.list,
-                rows: 6,
-              )
-            : const SizedBox(height: FlareSizes.touchTarget),
-      ),
-      FlarePluginPageState.error => FlareEmptyState(
-        key: FlarePluginPage.errorKey,
-        icon: 'error',
-        title: strings.pluginViewLoadFailedTitle,
-        description: widget.error,
-        actions: [_retry(strings)],
-      ),
-      FlarePluginPageState.unavailable
-          when view?.unavailableReason ==
-              FlarePluginUnavailableReason.upgradeRequired =>
-        FlarePluginUpgradeNotice(
-          key: FlarePluginPage.unavailableKey,
-          variant: FlarePluginUpgradeVariant.page,
-          title: view!.title.isEmpty ? null : view.title,
-          status: widget.upgradeStatus,
-          onUpdate: widget.onUpdate,
-          busy: widget.upgradeBusy,
-        ),
-      FlarePluginPageState.unavailable => Semantics(
-        liveRegion: true,
-        child: FlareEmptyState(
-          key: FlarePluginPage.unavailableKey,
-          title: flarePluginPageUnavailableText(view!, strings),
-          icon: 'info',
-          actions: [
-            // Only an unreachable catalog is worth asking again.
-            if (view.unavailableReason ==
-                FlarePluginUnavailableReason.catalogUnreachable)
-              _retry(strings),
-          ],
-        ),
-      ),
-      FlarePluginPageState.loaded => _loaded(
-        colors,
-        strings,
-        view!,
-        account: account,
-        redPacket: redPacket,
-        inline: inline,
-        pinBar: pinBar || pinDone || pinInline,
-      ),
-    };
-
-    final scroll = SingleChildScrollView(
-      key: _scrollKey,
-      controller: _scrollController,
-      // A short page still pulls.
-      physics: const AlwaysScrollableScrollPhysics(),
-      // R1: 24 at the sides on PC, 16 on a phone.
-      padding: EdgeInsets.fromLTRB(
-        phone ? FlareSizes.spacingLg : FlareSizes.spacing2xl,
-        FlareSizes.spacingMd,
-        phone ? FlareSizes.spacingLg : FlareSizes.spacing2xl,
-        FlareSizes.spacingXl,
-      ),
-      child: FlarePluginDayHeadings(
-        keys: _dayKeys,
-        child: switch (flarePluginPageTabs(view, widget.page.page, _lastTabs)) {
-          final tabs when tabs.isNotEmpty => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // §4.7: sibling pages as a tablist above everything else.
-              Semantics(
-                container: true,
-                label: title,
-                child: FlareSegmentedControl(
-                  key: FlarePluginPage.tabsKey,
-                  options: [for (final tab in tabs) tab.label],
-                  selectedIndex: tabs.indexWhere((tab) => tab.selected),
-                  onSelect: widget.offline ? null : (index) {
-                    final page = flarePluginPageTabChoice(tabs, index);
-                    if (page != null) widget.onTab?.call(page);
-                  },
-                ),
-              ),
-              const SizedBox(height: FlareSizes.spacingLg),
-              body,
-            ],
-          ),
-          _ => body,
-        },
-      ),
-    );
-    final still = MediaQuery.disableAnimationsOf(context);
-    final pinnedDay = loaded == null ? null : _pinnedDay;
-    return Semantics(
-      container: true,
-      label: title,
-      explicitChildNodes: true,
-      child: FlareScreen(
-        title: title,
-        onBack: widget.onBack,
-        scroll: false,
-        surface: FlareScreenSurface.surface,
-        contentMaxWidth: widget.contentMaxWidth,
-        actions: [
-          // R2.3: a records page's primary sits in the header.
-          if (header != null)
-            FlareButton(
-              key: FlarePluginPage.headerActionKey,
-              label: header.label,
-              variant: phone
-                  ? FlareButtonVariant.primary
-                  : FlareButtonVariant.secondary,
-              appearance: phone
-                  ? FlareButtonAppearance.text
-                  : FlareButtonAppearance.standard,
-              size: FlareControlSize.sm,
-              maintainTouchTarget: true,
-              loading: widget.busyActionId == header.id,
-              disabled: _keysOff,
-              onPressed: () => _viewKey.currentState?.runAction(header.id),
-            ),
-          if (pointer && canRefresh)
-            FlareIconButton(
-              key: FlarePluginPage.refreshKey,
-              icon: 'refresh',
-              semanticLabel: strings.pluginPageRefresh,
-              disabled: widget.offline || widget.refreshing,
-              onPressed: widget.offline || widget.refreshing
-                  ? null
-                  : () => widget.onRefresh!(FlarePluginRefreshReason.key),
-            ),
-        ],
-        footer: pinDone
-            ? FlarePluginPinnedBar(
-                child: FlareButton(
-                  key: FlareResultView.doneKey,
-                  label: strings.pluginViewDone,
-                  size: FlareControlSize.lg,
-                  block: true,
-                  loading: widget.busyActionId != null,
-                  disabled: widget.busyActionId != null,
-                  onPressed: done,
-                ),
-              )
-            : pinBar
-            ? FlarePluginTaskBar(
-                key: FlarePluginPage.barKey,
-                primary: places.bar.firstOrNull,
-                secondary: places.barSecondary,
-                pinned: true,
-                busyActionId: widget.busyActionId,
-                disabled:
-                    widget.onAction == null || widget.busyActionId != null,
-                offline: widget.offline,
-                onRun: (action) => _viewKey.currentState?.runAction(action.id),
-              )
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (widget.offline && !hideContent)
-              FlareStatusBanner(
-                key: FlarePluginPage.offlineKey,
-                text: strings.pluginViewOffline,
-                tone: FlareStatusTone.warning,
-                actionText: strings.connectionRetry,
-                onAction: widget.onReconnect,
-              ),
-            // R1: a 2-high bar under the header while a refresh runs; the
-            // body stays. A pull shows its own spinner instead.
-            if (widget.refreshing &&
-                !_automaticRefresh &&
-                _pull == null &&
-                loaded != null)
-              _RefreshBar(
-                key: FlarePluginPage.refreshBarKey,
-                color: colors.primary,
-                still: still,
-              ),
-            Expanded(
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    // R1: a touch page pulls; a pointer has the header key.
-                    child: Visibility(
-                      visible: !hideContent,
-                      maintainState: true,
-                      child: canRefresh && !pointer
-                          ? RefreshIndicator.adaptive(
-                              notificationPredicate: (notification) =>
-                                  !widget.offline && defaultScrollNotificationPredicate(notification),
-                              onRefresh: _refresh,
-                              child: scroll,
-                            )
-                          : scroll,
-                    ),
-                  ),
-                  if (hideContent)
-                    Positioned.fill(
-                      child: FlarePluginPage.offlineState(context, onReconnect: widget.onReconnect),
-                    ),
-                  if (!hideContent && pinnedDay != null)
-                    Positioned(
-                      key: const ValueKey('flare-plugin-page-pinned-day'),
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: ExcludeSemantics(
-                        child: ColoredBox(
-                          color: colors.bgPrimary,
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: phone
-                                  ? FlareSizes.spacingLg
-                                  : FlareSizes.spacing2xl,
-                              vertical: FlareSizes.spacingXs,
-                            ),
-                            child: Text(
-                              pinnedDay,
-                              style: TextStyle(
-                                fontSize: FlareSizes.fontSizeSm,
-                                fontWeight: FontWeight.w600,
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _retry(FlareStrings strings) => FlareButton(
-    key: FlarePluginPage.retryKey,
-    label: strings.retry,
-    variant: FlareButtonVariant.secondary,
-    onPressed: widget.onRetry,
+  Widget build(BuildContext context) => FlarePluginActionScope(
+    routes: _actionRoutes,
+    child: _page(context),
   );
 
   void _dismiss(String error) => setState(() => _dismissedError = error);

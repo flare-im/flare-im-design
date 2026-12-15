@@ -5380,7 +5380,7 @@
           "unit": "logicalPx",
           "appliesTo": "interactiveTargets"
         },
-        "reducedMotionBehavior": "Pane mode changes are immediate: the layout swaps panes without motion.",
+        "reducedMotionBehavior": "Pane mode changes are immediate. Flutter drillDown keeps the list and removes the previous detail immediately. A keyed detail enters from the trailing edge, a peer replaces it in place, and only the empty surface exits. FlarePeerTransition(changeKey, child) animates one incoming selection. Reduced motion settles both immediately.",
         "screenReaderSemantics": "Expose navigation, primary, content and detail as separate regions; in one-pane mode only the visible pane is exposed."
       },
       "slotPlatforms": {
@@ -5847,8 +5847,8 @@
         ]
       },
       "notes": {
-        "en": "refresh: pulling the rows down at the top of the list asks the host for fresh data — only while the host takes it, and only over rows (a loading, empty or failed list has its own states). Vue also gives pointer devices a refresh key, at the end of the filters row or in a slim row of its own above the rows, and holds the indicator while `refreshing`; Flutter wraps the rows in a RefreshIndicator and its `onRefresh` returns the Future that ends it. SwiftUI and Compose leave refreshing to the host surface (`.refreshable`, a pull-refresh box). Flutter uses a still placeholder, fades the first ready body once and keeps stale rows mounted when a retry notice appears.",
-        "zh": "refresh：在列表顶部下拉行，向宿主要新数据——只有宿主接这个意图时才有，而且只在有行时（加载中、空、失败各有自己的状态）。Vue 还给指针设备一个刷新键，放在筛选行末尾，没有筛选行时单独一行放在行上方，并在 `refreshing` 期间保持指示；Flutter 用 RefreshIndicator 包住行，`onRefresh` 返回的 Future 结束指示。SwiftUI 与 Compose 由宿主页面自己处理刷新（`.refreshable`、下拉刷新容器）。 Flutter 静态骨架只填可见区域。首份就绪内容淡入一次，旧数据上的重试提示保留列表实例。"
+        "en": "Pulling down at the top of the list asks the host for fresh data only when the host accepts refresh over rows. Loading, empty and failed lists have their own states. Vue also gives pointer devices a refresh key at the end of the filters row or in a slim row above the rows and holds the indicator while `refreshing`. Flutter lists and the Moments feed share `FlareRefreshIndicator(child, onRefresh)`. The platform gesture waits for the same Future even when reduced motion replaces the spinner with a static loading label. SwiftUI and Compose leave refreshing to the host surface (`.refreshable`, a pull-refresh box). Flutter uses a still placeholder, fades the first ready body once and keeps stale rows mounted when a retry notice appears.",
+        "zh": "在列表顶部下拉行，仅当宿主允许时请求刷新。加载中、空、失败各有自己的状态。Vue 还给指针设备一个刷新键，放在筛选行末尾，没有筛选行时单独一行放在行上方，并在 `refreshing` 期间保持指示。Flutter 列表与圈子动态流共用 `FlareRefreshIndicator(child, onRefresh)`，保留系统下拉手势，减弱动态效果时只把转圈换成静态加载文字，等待同一个 Future。SwiftUI 与 Compose 由宿主页面自己处理刷新（`.refreshable`、下拉刷新容器）。Flutter 静态骨架只填可见区域。首份就绪内容淡入一次，旧数据上的重试提示保留列表实例。"
       }
     },
     {
@@ -15931,8 +15931,19 @@
           "name": "busy",
           "type": "boolean",
           "description": {
-            "en": "Disables save and shows a spinner while submitting.",
-            "zh": "提交中禁用保存并转圈。"
+            "en": "Disables save while submitting. Flutter shows static loading text instead of a spinner under reduced motion.",
+            "zh": "提交中禁用保存，Flutter 在减少动态效果时以静态加载文案代替转圈。"
+          }
+        },
+        {
+          "name": "saveError",
+          "type": "string",
+          "platforms": [
+            "flutter"
+          ],
+          "description": {
+            "en": "Announce the save error immediately below the fields, keeping draft and focus in place. Expand in 200 ms and collapse in 150 ms, instantly with reduced motion or enlarged text.",
+            "zh": "保存失败时立即在输入区下方播报错误，保留草稿和焦点。展开 200 ms、收起 150 ms，减少动态效果或放大文字时即时显示或收起。"
           }
         },
         {
@@ -19308,8 +19319,8 @@
           "type": "FlareRedPacketOpenState",
           "required": false,
           "description": {
-            "zh": "ready 显示「開」；opening 翻转且不可重复点；finished / expired / notEligible 说明原因并给出「查看领取详情」；error 保留「開」供重试",
-            "en": "ready offers 開; opening flips it and blocks a repeat; finished / expired / notEligible say why and offer the details; error keeps 開 for a retry"
+            "zh": "ready 显示「開」；opening 显示忙态且不可重复点；finished / expired / notEligible 说明原因并给出「查看领取详情」；error 保留「開」供重试",
+            "en": "ready offers 開; opening shows busy feedback and blocks a repeat; finished / expired / notEligible say why and offer the details; error keeps 開 for a retry"
           },
           "default": "\"ready\""
         },
@@ -19581,8 +19592,8 @@
           "name": "busyActionId",
           "type": "string",
           "description": {
-            "en": "The action in flight: the composer and the review lock and spin, the open sheet flips.",
-            "zh": "进行中的动作：发红包与确认页锁定并转圈，拆红包面板翻转。"
+            "en": "The composer and review lock while busy. The open sheet shows a busy label with a static reduced-motion state.",
+            "zh": "进行中，发红包与确认页锁定并转圈，拆红包面板显示忙态文字，禁动时保持静止。"
           }
         },
         {
@@ -24736,6 +24747,17 @@
           }
         },
         {
+          "name": "likeRevision",
+          "type": "number",
+          "platforms": [
+            "flutter"
+          ],
+          "description": {
+            "zh": "仅在本次赞或取消赞成功且投影吻合时递增。只淡入当前图标和文字 150 ms，首帧、远端变化和减少动态效果时即时更新。",
+            "en": "Advance only after a local like or unlike succeeds and its projected value matches. Fade only the current icon and label for 150 ms. Initial, remote and reduced-motion updates are immediate."
+          }
+        },
+        {
           "name": "appearance",
           "type": "\"card\" | \"feed\" | \"detail\"",
           "required": false,
@@ -24831,8 +24853,8 @@
         "screenReaderSemantics": "Expose a named group and meaningful descendant roles, values, states, availability, and progress. Decorative imagery is hidden."
       },
       "notes": {
-        "en": "The body opens the detail. On an image-only post the timestamp opens it. Photos raise openImage separately. Like and comment are direct actions. The options menu offers share when handled, followed by delete or report when allowed. Hide an empty menu. Vue folds long text to six lines with explicit expand and collapse controls. Vue focusCommentId only matches identities, never text. Unknown IDs do not jump. The location marker remains within this detail.",
-        "zh": "点击正文进入详情，纯图片动态可点击时间进入详情。点击图片单独触发 openImage。点赞和评论可直接操作。动态选项在宿主接收时先提供分享，再按权限提供删除或举报。没有可用项时隐藏菜单。Vue 的长正文默认折叠为六行，可展开和收起。Vue focusCommentId 只认 ID，不按原文猜测；未知 ID 不跳转。定位标记在详情内保留。"
+        "en": "The body opens the detail. On an image-only post the timestamp opens it. Photos raise openImage separately. Like and comment are direct actions. The options menu offers share when handled, followed by delete or report when allowed. Hide an empty menu. Vue folds long text to six lines with explicit expand and collapse controls. Vue focusCommentId only matches identities, never text. Unknown IDs do not jump. The location marker remains within this detail. Flutter uses FlareFeedSliver(itemBuilder, itemCount, findChildIndexCallback) to preserve the first visible keyed row on updates. The feed fades once on initial content or recovery, with no replay on append or in reduced motion.",
+        "zh": "点击正文进入详情，纯图片动态可点击时间进入详情。点击图片单独触发 openImage。点赞和评论可直接操作。动态选项在宿主接收时先提供分享，再按权限提供删除或举报。没有可用项时隐藏菜单。Vue 的长正文默认折叠为六行，可展开和收起。Vue focusCommentId 只认 ID，不按原文猜测；未知 ID 不跳转。定位标记在详情内保留。Flutter 动态流用 FlareFeedSliver(itemBuilder, itemCount, findChildIndexCallback) 按稳定标识保留首条可见行的位置。仅在首批内容到达或失败恢复时淡入，追加和减弱动态效果时不播放。"
       }
     },
     {

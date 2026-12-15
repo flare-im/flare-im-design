@@ -7,6 +7,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_bottom_sheet.dart';
 import 'flare_button.dart';
+import 'flare_content_transition.dart';
 import 'flare_overlay.dart';
 import 'flare_route_scope.dart';
 import 'flare_status_banner.dart';
@@ -435,6 +436,7 @@ class FlareDangerConfirm extends StatelessWidget {
         busy: busy,
         builder: (_) => _FlareDangerConfirmPresenter(
           busy: busy,
+          scope: scope,
           title: title,
           description: description,
           target: target,
@@ -521,19 +523,25 @@ class FlareDangerConfirm extends StatelessWidget {
                 ),
               ),
             ],
-            if (error != null) ...[
-              const SizedBox(height: FlareSizes.spacingSm),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  error,
-                  style: TextStyle(
-                    color: colors.errorText,
-                    fontSize: FlareSizes.fontSizeMd,
-                  ),
-                ),
-              ),
-            ],
+            FlareContentTransition(
+              changeKey: error ?? '',
+              motion: FlareContentMotion.peer,
+              child: error == null
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: FlareSizes.spacingSm),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          error,
+                          style: TextStyle(
+                            color: colors.errorText,
+                            fontSize: FlareSizes.fontSizeMd,
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
             const SizedBox(height: FlareSizes.spacingLg),
             if (stacked) ...[
               cancel,
@@ -557,6 +565,7 @@ class FlareDangerConfirm extends StatelessWidget {
 class _FlareDangerConfirmPresenter extends StatefulWidget {
   const _FlareDangerConfirmPresenter({
     required this.busy,
+    required this.scope,
     required this.title,
     required this.description,
     required this.target,
@@ -566,6 +575,7 @@ class _FlareDangerConfirmPresenter extends StatefulWidget {
     this.action,
   });
   final ValueNotifier<bool> busy;
+  final FlareRouteScope? scope;
   final String title, description, target;
   final String? confirmText, cancelText;
   final ValueListenable<String?>? blockedReason;
@@ -587,7 +597,9 @@ class _FlareDangerConfirmPresenterState
   }
 
   Future<void> _confirm() async {
-    if (widget.blockedReason?.value != null) return;
+    if (_busy || widget.blockedReason?.value != null) return;
+    final route = ModalRoute.of(context)!;
+    if (!route.isCurrent) return;
     final action = widget.action;
     if (action == null) {
       Navigator.of(context).pop(true);
@@ -599,11 +611,17 @@ class _FlareDangerConfirmPresenterState
     });
     try {
       await action();
-      if (!mounted) return;
+      // Revocation already owns the route. Starting an exit would retain the
+      // covered settings page until the sheet finishes reversing.
+      if (!mounted || widget.scope?.revoked == true || !route.isActive) return;
       _setBusy(false);
-      Navigator.of(context).pop(true);
+      if (route.isCurrent) {
+        Navigator.of(context).pop(true);
+      } else {
+        route.navigator?.removeRoute(route, true);
+      }
     } catch (error) {
-      if (mounted) {
+      if (mounted && route.isActive) {
         setState(() {
           _setBusy(false);
           _error = '$error';
@@ -631,6 +649,9 @@ class _FlareDangerConfirmPresenterState
     busy: _busy,
     error: blockedReason ?? _error,
     onConfirm: blockedReason == null ? _confirm : null,
-    onCancel: () => Navigator.of(context).pop(false),
+    onCancel: () {
+      if (!_busy && ModalRoute.of(context)!.isCurrent)
+        Navigator.of(context).pop(false);
+    },
   );
 }

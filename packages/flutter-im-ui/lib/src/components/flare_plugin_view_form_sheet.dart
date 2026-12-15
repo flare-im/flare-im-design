@@ -3,15 +3,18 @@ part of 'flare_plugin_view.dart';
 /// A form opened above the view follows its host across route rebuilds.
 extension _FlarePluginViewFormSheet on FlarePluginViewState {
   Future<bool> _confirmAction(FlarePluginAction action, String confirm) async {
+    final scope = FlarePluginActionScope.of(context);
     final reason = _confirmBlock = ValueNotifier<String?>(null);
     try {
-      return await FlareDangerConfirm.show(
+      final confirmed = await FlareDangerConfirm.show(
         context,
+        scope: scope,
         title: action.label,
         description: confirm,
         confirmText: action.label,
         blockedReason: reason,
       );
+      return confirmed && scope?.revoked != true;
     } finally {
       _confirmBlock = null;
       reason.dispose();
@@ -36,6 +39,7 @@ extension _FlarePluginViewFormSheet on FlarePluginViewState {
     VoidCallback? before,
   ) {
     widget.onInteractionChanged?.call(true);
+    final scope = FlarePluginActionScope.of(context);
     _formAction = action;
     _formCarry = carry;
     _formBefore = before;
@@ -69,7 +73,7 @@ extension _FlarePluginViewFormSheet on FlarePluginViewState {
           onMemberSearch: widget.onMemberSearch,
           onMembersRetry: widget.onMembersRetry,
           onSubmit: (values) {
-            if (!mounted || _keysOff) return;
+            if (!mounted || scope?.revoked == true || _keysOff) return;
             _formSubmitted = true;
             _syncForm();
             // Every platform sends the carried selection with the values.
@@ -95,37 +99,42 @@ extension _FlarePluginViewFormSheet on FlarePluginViewState {
         ? Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
               fullscreenDialog: true,
-              builder: (routeContext) => ValueListenableBuilder<bool>(
-                valueListenable: _formBusy,
-                builder: (context, busy, child) =>
-                    PopScope(canPop: !busy, child: child!),
-                child: FlareScreen(
-                  key: const ValueKey('flare-plugin-form-page'),
-                  title: action.label,
-                  onBack: () => Navigator.of(routeContext).maybePop(),
-                  scroll: false,
-                  surface: FlareScreenSurface.surface,
-                  child: Align(
-                    alignment: AlignmentDirectional.topStart,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: FlareSizes.componentFormColumnWidth,
+              builder: (routeContext) {
+                final page = ValueListenableBuilder<bool>(
+                  valueListenable: _formBusy,
+                  builder: (context, busy, child) =>
+                      PopScope(canPop: !busy, child: child!),
+                  child: FlareScreen(
+                    key: const ValueKey('flare-plugin-form-page'),
+                    title: action.label,
+                    onBack: () => Navigator.of(routeContext).maybePop(),
+                    scroll: false,
+                    surface: FlareScreenSurface.surface,
+                    child: Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: FlareSizes.componentFormColumnWidth,
+                        ),
+                        child: Builder(builder: form),
                       ),
-                      child: Builder(builder: form),
                     ),
                   ),
-                ),
-              ),
+                );
+                return scope?.guard(routeContext, page) ?? page;
+              },
             ),
           )
         : FlareBottomSheet.show<void>(
             context,
+            scope: scope,
             title: action.label,
             busy: _formBusy,
             builder: form,
           );
     shown.whenComplete(() {
-      widget.onInteractionChanged?.call(false);
+      if (!mounted) return;
+      if (scope?.revoked != true) widget.onInteractionChanged?.call(false);
       _sheetContext = null;
       if (_formAction == action) {
         _formAction = null;

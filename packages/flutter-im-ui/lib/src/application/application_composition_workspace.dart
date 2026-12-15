@@ -251,7 +251,7 @@ class FlareConversationListContainer extends StatelessWidget {
     final presentation = flareViewPresentation(state.status, state.stale);
     final content = onRefresh == null
         ? child
-        : RefreshIndicator(onRefresh: onRefresh!, child: child);
+        : FlareRefreshIndicator(onRefresh: onRefresh!, child: child);
     final stale = presentation == FlareViewPresentation.contentWithNotice;
     final body = switch (presentation) {
       FlareViewPresentation.content ||
@@ -348,6 +348,128 @@ class FlareConversationListContainer extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Keeps the platform pull gesture and its pending future across a live
+/// preference change. Only the visual feedback differs in reduced motion.
+class FlareRefreshIndicator extends StatefulWidget {
+  const FlareRefreshIndicator({
+    super.key,
+    required this.onRefresh,
+    required this.child,
+  });
+
+  final RefreshCallback onRefresh;
+  final Widget child;
+
+  @override
+  State<FlareRefreshIndicator> createState() => _FlareRefreshIndicatorState();
+}
+
+class _FlareRefreshIndicatorState extends State<FlareRefreshIndicator> {
+  bool _refreshing = false;
+
+  Future<void> _refresh() async {
+    setState(() => _refreshing = true);
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = flareReduceMotion(context);
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        if (reduced)
+          RefreshIndicator.noSpinner(onRefresh: _refresh, child: widget.child)
+        else
+          RefreshIndicator(onRefresh: _refresh, child: widget.child),
+        if (reduced && _refreshing)
+          PositionedDirectional(
+            top: 0,
+            start: 0,
+            end: 0,
+            child: IgnorePointer(
+              child: FlareStatusBanner(
+                text: FlareStrings.of(context).loading,
+                tone: FlareStatusTone.neutral,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Keeps a keyed post at its reading position when rows above it change.
+class FlareFeedSliver extends SliverList {
+  FlareFeedSliver({
+    super.key,
+    required super.itemBuilder,
+    required super.itemCount,
+    required super.findChildIndexCallback,
+  }) : super.builder();
+
+  @override
+  RenderSliverList createRenderObject(BuildContext context) =>
+      _FeedRows(childManager: context as SliverMultiBoxAdaptorElement);
+}
+
+class _FeedRows extends RenderSliverList {
+  _FeedRows({required super.childManager});
+
+  ({RenderBox row, double offset, double scroll})? _anchor;
+
+  // A large image can evict the anchor during super.performLayout. Measure
+  // only the mounted prefix first. Clean children reuse their existing layout.
+  double? _mountedOffset(RenderBox anchor) {
+    final first = firstChild;
+    if (first == null) return null;
+    final start = childScrollOffset(first);
+    if (start == null) return null;
+    final boxes = constraints.asBoxConstraints();
+    var offset = start;
+    var index = indexOf(first);
+    for (var row = firstChild; row != null; row = childAfter(row)) {
+      if (indexOf(row) != index++) return null;
+      if (row == anchor) return offset;
+      row.layout(boxes, parentUsesSize: true);
+      offset += paintExtentOf(row);
+    }
+    return null;
+  }
+
+  @override
+  void performLayout() {
+    final anchor = _anchor;
+    _anchor = null;
+    final scroll = constraints.scrollOffset;
+    if (anchor != null &&
+        anchor.scroll == scroll &&
+        anchor.row.parent == this) {
+      final offset = _mountedOffset(anchor.row);
+      if (offset != null && offset != anchor.offset) {
+        // Let the viewport correct before painting, without a synthetic scroll
+        // that would trigger pagination or compete with a user gesture.
+        geometry = SliverGeometry(
+          scrollOffsetCorrection: offset - anchor.offset,
+        );
+        return;
+      }
+    }
+    super.performLayout();
+    if (geometry?.scrollOffsetCorrection != null || scroll <= 0) return;
+    for (var row = firstChild; row != null; row = childAfter(row)) {
+      if (childMainAxisPosition(row) + row.size.height > 0) {
+        _anchor = (row: row, offset: childScrollOffset(row)!, scroll: scroll);
+        break;
+      }
+    }
   }
 }
 

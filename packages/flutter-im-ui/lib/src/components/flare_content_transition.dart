@@ -48,6 +48,8 @@ class FlareContentTransition extends StatefulWidget {
 
   /// Only for a persistent stack or list that keys and hides its own items.
   final bool retainChild;
+
+  /// A null destination clears the previous selection without an entrance.
   final Object? changeKey;
   final FlareContentMotion motion;
   final Widget child;
@@ -74,7 +76,9 @@ class _FlareContentTransitionState extends State<FlareContentTransition>
     if ((!_enabled || size != _size) && _progress.isAnimating) {
       _progress.value = 1;
     }
-    if (_first && widget.enter && _enabled) _start();
+    if (_first && widget.enter && widget.changeKey != null && _enabled) {
+      _start();
+    }
     _first = false;
     _size = size;
   }

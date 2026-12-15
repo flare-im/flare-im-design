@@ -22,6 +22,7 @@ Future<void> _pump(
   List<FlareContact> items, {
   double height = 800,
   double textScale = 1,
+  bool reduced = false,
 }) async {
   tester.view.physicalSize = Size(400, height);
   tester.view.devicePixelRatio = 1;
@@ -32,6 +33,7 @@ Future<void> _pump(
         data: MediaQueryData(
           size: Size(400, height),
           textScaler: TextScaler.linear(textScale),
+          disableAnimations: reduced,
         ),
         child: Scaffold(body: FlareContactList(items: items)),
       ),
@@ -56,6 +58,69 @@ Set<String> _actions(WidgetTester tester, String label) {
 }
 
 void main() {
+  testWidgets('index tap reverses from current position and latest wins', (
+    tester,
+  ) async {
+    await _pump(tester, _contacts(_letters), height: 300);
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    final position = scroll.position;
+    final last = _target(_jumpTo('Z'));
+    final first = _target(_jumpTo('A'));
+    await tester.tap(last);
+    await tester.pump();
+    expect(position.pixels, 0);
+    await tester.pump(const Duration(milliseconds: 100));
+    final halfway = position.pixels;
+    expect(halfway, inExclusiveRange(0, position.maxScrollExtent));
+    await tester.tap(first);
+    await tester.pump();
+    expect(position.pixels, halfway);
+    await tester.pump(FlareMotion.normal);
+    expect(position.pixels, 0);
+    // Rapid reversal before the first clock tick must cancel the old jump.
+    await tester.tap(last);
+    await tester.tap(first);
+    await tester.pumpAndSettle();
+    expect(position.pixels, 0);
+  });
+
+  testWidgets('index drag jumps directly under the active finger', (
+    tester,
+  ) async {
+    await _pump(tester, _contacts(_letters), height: 300);
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    final first = tester.getTopLeft(_target(_jumpTo('A'))) + const Offset(2, 1);
+    final finger = await tester.startGesture(first);
+    await finger.moveTo(
+      tester.getBottomRight(_target(_jumpTo('Z'))) - const Offset(2, 1),
+    );
+    await tester.pump();
+    expect(scroll.position.pixels, scroll.position.maxScrollExtent);
+    await finger.moveTo(first);
+    await tester.pump();
+    expect(scroll.position.pixels, 0);
+    await finger.up();
+  });
+
+  testWidgets('reduced motion finishes the index jump and stays immediate', (
+    tester,
+  ) async {
+    final items = _contacts(_letters);
+    await _pump(tester, items, height: 300);
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    await tester.tap(_target(_jumpTo('Z')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 30));
+    await _pump(tester, items, height: 300, reduced: true);
+    expect(scroll.position.pixels, scroll.position.maxScrollExtent);
+    await tester.tap(_target(_jumpTo('A')));
+    await tester.pump();
+    expect(scroll.position.pixels, 0);
+    await _pump(tester, items, height: 300);
+    await tester.pump(FlareMotion.normal);
+    expect(scroll.position.pixels, 0);
+  });
+
   testWidgets('each letter has a 44 target named 跳到 {letter}', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester, _contacts(['A', 'B', 'Z']));

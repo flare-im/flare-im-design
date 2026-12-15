@@ -63,30 +63,41 @@ void main() {
     expect(coinRect.width, FlareSizes.componentRedPacketOpenButtonSize);
   });
 
-  testWidgets('opening flips the coin and refuses a second press', (
+  testWidgets(
+    'waiting is face-on and refuses a second press until the result',
+    (tester) async {
+      await tester.pumpWidget(
+        host(sheet(state: FlareRedPacketOpenState.opening)),
+      );
+      await tester.pump(const Duration(milliseconds: 225));
+      expect(find.text(const FlareStrings().packetBusy), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(
+        tester.getSize(coin).width,
+        FlareSizes.componentRedPacketOpenButtonSize,
+      );
+      expect(find.text('開'), findsNothing);
+      await tester.tap(coin, warnIfMissed: false);
+      expect(events, isEmpty);
+      await tester.pump(const Duration(seconds: 2));
+      expect(events, isEmpty);
+      expect(find.text(const FlareStrings().packetBusy), findsOneWidget);
+      await tester.pumpWidget(host(sheet()));
+      expect(find.text('開'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    },
+  );
+
+  testWidgets('reduced motion stops waiting loops and keeps the busy label', (
     tester,
   ) async {
     await tester.pumpWidget(
       host(sheet(state: FlareRedPacketOpenState.opening)),
     );
-    await tester.pump(const Duration(milliseconds: 225));
-    final transform = tester.widget<Transform>(
-      find.ancestor(of: coin, matching: find.byType(Transform)).first,
-    );
-    expect(transform.transform.storage[0], isNot(closeTo(1, 0.01)));
-    await tester.tap(coin, warnIfMissed: false);
-    expect(events, isEmpty);
-    // Back to ready: the coin stops face-on.
-    await tester.pumpWidget(host(sheet()));
-    final settled = tester.widget<Transform>(
-      find.ancestor(of: coin, matching: find.byType(Transform)).first,
-    );
-    expect(settled.transform.storage[0], closeTo(1, 0.0001));
-  });
-
-  testWidgets('reduced motion spins on the coin instead of flipping it', (
-    tester,
-  ) async {
+    await tester.pump(FlareMotion.fast);
+    final rect = tester.getRect(coin);
+    final label = find.text(const FlareStrings().packetBusy);
+    final labelRect = tester.getRect(label);
     await tester.pumpWidget(
       host(sheet(state: FlareRedPacketOpenState.opening), reduceMotion: true),
     );
@@ -96,13 +107,15 @@ void main() {
         of: coin,
         matching: find.byType(CircularProgressIndicator),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     expect(find.text('開'), findsNothing);
-    final transform = tester.widget<Transform>(
-      find.ancestor(of: coin, matching: find.byType(Transform)).first,
-    );
-    expect(transform.transform.storage[0], closeTo(1, 0.0001));
+    expect(find.text(const FlareStrings().packetBusy), findsOneWidget);
+    expect(tester.getRect(coin), rect);
+    expect(tester.getRect(label), labelRect);
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.tap(coin, warnIfMissed: false);
+    expect(events, isEmpty);
   });
 
   for (final entry in [

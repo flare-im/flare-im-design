@@ -48,7 +48,150 @@ Widget _host(Widget child, {FlareStrings strings = _strings}) =>
 Color? _colorOf(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style?.color;
 
+Widget _comments({String text = 'a\nb\nc\nd\ne\nf\ng', bool reduced = false}) =>
+    _host(
+      MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: Column(
+          children: [
+            const SizedBox(height: 450),
+            FlareCommentThread(
+              comments: [
+                FlareMomentComment(
+                  id: 'thread',
+                  author: _moment.author,
+                  text: text,
+                ),
+              ],
+            ),
+            const SizedBox(height: 750),
+          ],
+        ),
+      ),
+    );
+
+void _likeFeedback() {
+  testWidgets('remote and reduced updates cancel only the local like fade', (
+    tester,
+  ) async {
+    Future<void> show(bool liked, int revision, {bool reduced = false}) =>
+        tester.pumpWidget(
+          _host(
+            MediaQuery(
+              data: MediaQueryData(disableAnimations: reduced),
+              child: FlareMomentCard(
+                moment: FlareMoment(
+                  id: _moment.id,
+                  author: _moment.author,
+                  text: _moment.text,
+                  likedBySelf: liked,
+                ),
+                onLike: () {},
+                likeRevision: revision,
+              ),
+            ),
+          ),
+        );
+    double opacity() => tester
+        .widget<FadeTransition>(
+          find.descendant(
+            of: find.byType(FlareMomentCard),
+            matching: find.byType(FadeTransition),
+          ),
+        )
+        .opacity
+        .value;
+    await show(false, 0);
+    expect(opacity(), 1);
+    await show(true, 1);
+    final start = opacity();
+    expect(start, lessThan(1));
+    await tester.pump(const Duration(milliseconds: 75));
+    expect(opacity(), allOf(greaterThan(start), lessThan(1)));
+    await show(false, 1);
+    expect(opacity(), 1);
+    await show(true, 2);
+    expect(opacity(), start);
+    await tester.pump(const Duration(milliseconds: 30));
+    await show(true, 2, reduced: true);
+    expect(opacity(), 1);
+    await show(false, 3, reduced: true);
+    expect(opacity(), 1);
+    await show(false, 3);
+    expect(opacity(), 1);
+    expect(find.text(_strings.like), findsOneWidget);
+    expect(find.text(_strings.momentLiked), findsNothing);
+  });
+}
+
+void _commentMotion() {
+  testWidgets(
+    'comment opens and closes in place without shifting the reading anchor',
+    (tester) async {
+      await tester.pumpWidget(_comments());
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -210),
+      );
+      await tester.pumpAndSettle();
+      final thread = find.byType(FlareCommentThread);
+      final top = tester.getTopLeft(thread);
+      double height() => tester.getSize(thread).height;
+      final start = height();
+      await tester.tap(find.text(_strings.expand));
+      await tester.pump();
+      expect(height(), start);
+      expect(find.text(_strings.collapse), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 100));
+      final middle = height();
+      expect(tester.getTopLeft(thread), top);
+      await tester.pump(const Duration(milliseconds: 100));
+      final end = height();
+      expect(middle, allOf(greaterThan(start), lessThan(end)));
+      await tester.tap(find.text(_strings.collapse));
+      await tester.pump();
+      expect(height(), end);
+      await tester.pump(const Duration(milliseconds: 75));
+      expect(height(), allOf(greaterThan(start), lessThan(end)));
+      await tester.pump(const Duration(milliseconds: 75));
+      expect(height(), start);
+      expect(tester.getTopLeft(thread), top);
+    },
+  );
+
+  testWidgets('a second tap reverses in place and remote edits snap the row', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_comments());
+    final thread = find.byType(FlareCommentThread);
+    await tester.ensureVisible(thread);
+    await tester.pumpAndSettle();
+    final start = tester.getSize(thread).height;
+    await tester.tap(find.text(_strings.expand));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 25));
+    final partial = tester.getSize(thread).height;
+    await tester.tap(find.text(_strings.collapse));
+    await tester.pump();
+    expect(tester.getSize(thread).height, partial);
+    await tester.pumpWidget(_comments(reduced: true));
+    expect(tester.getSize(thread).height, start);
+    await tester.tap(find.text(_strings.expand));
+    await tester.pump();
+    final end = tester.getSize(thread).height;
+    expect(end, greaterThan(partial));
+    await tester.pumpWidget(_comments());
+    await tester.pump(const Duration(milliseconds: 30));
+    expect(tester.getSize(thread).height, end);
+    await tester.pumpWidget(_comments(text: 'one line'));
+    expect(tester.getSize(thread).height, lessThan(start));
+    expect(find.text(_strings.collapse), findsNothing);
+  });
+}
+
 void main() {
+  _likeFeedback();
+  _commentMotion();
   testWidgets('people and comments are plain text when nothing handles them', (
     tester,
   ) async {

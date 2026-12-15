@@ -94,6 +94,92 @@ Future<void> _expectPaintedCode(
 }
 
 void main() {
+  testWidgets('refresh swaps one code immediately and fades only status copy', (
+    tester,
+  ) async {
+    var refreshes = 0;
+    var saves = 0;
+    final boundary = GlobalKey();
+    Future<void> show(String phase, {String payload = _payload}) =>
+        tester.pumpWidget(
+          _host(
+            FlareQRCard(
+              name: 'Test',
+              qrPayload: payload,
+              phase: phase,
+              onRefresh: () => refreshes++,
+              onSave: () => saves++,
+              onShare: () {},
+            ),
+            boundary: boundary,
+          ),
+        );
+    final fades = find.descendant(
+      of: find.byType(FlareQRCard),
+      matching: find.byType(FadeTransition),
+    );
+    double opacity(String text) {
+      final fade = find.ancestor(of: find.text(text), matching: fades);
+      expect(fade, findsOneWidget, reason: 'only the incoming copy fades');
+      return tester.widget<FadeTransition>(fade).opacity.value;
+    }
+
+    await show('ready');
+    await tester.tap(find.text(_strings.pluginPageRefresh));
+    await show('refreshing');
+    expect(refreshes, 1);
+    expect(_codePaint(), findsNothing);
+    expect(find.text(_strings.qrCardHint), findsNothing);
+    expect(find.byType(FlareButton), findsNothing);
+    await show('failed');
+    expect(_codePaint(), findsNothing);
+    expect(opacity(_strings.qrCardUnavailable), FlareOpacity.peer);
+    await tester.pump(FlareMotion.fast ~/ 2);
+    expect(
+      opacity(_strings.qrCardUnavailable),
+      inExclusiveRange(FlareOpacity.peer, 1),
+    );
+    await tester.tap(find.text(_strings.retry));
+    await show('refreshing');
+    expect(refreshes, 2);
+    expect(find.text(_strings.qrCardUnavailable), findsNothing);
+    const replacement = 'flare://add/test-new';
+    await show('ready', payload: replacement);
+    expect(_codePaint(), findsOneWidget);
+    expect(find.ancestor(of: _codePaint(), matching: fades), findsNothing);
+    expect(opacity(_strings.qrCardHint), FlareOpacity.peer);
+    await _expectPaintedCode(tester, boundary, replacement);
+    await tester.tap(find.text(_strings.messageActionSave));
+    expect(saves, 1);
+    await tester.pump(FlareMotion.fast);
+    expect(opacity(_strings.qrCardHint), 1);
+  });
+
+  testWidgets('reduced motion stops QR loading and settles the next notice', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      _host(
+        const FlareQRCard(
+          name: 'Test',
+          qrPayload: _payload,
+          phase: 'refreshing',
+        ),
+      ),
+    );
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text(_strings.loading), findsOneWidget);
+    expect(_codePaint(), findsNothing);
+    await tester.pumpWidget(_host(const FlareQRCard(name: 'Test')));
+    expect(find.text(_strings.qrCardUnavailable), findsOneWidget);
+    expect(tester.binding.transientCallbackCount, 0);
+  });
+
   testWidgets('QR actions use short labels on one row', (tester) async {
     final actions = <String>[];
     await tester.pumpWidget(

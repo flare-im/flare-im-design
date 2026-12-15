@@ -177,6 +177,28 @@ void main() {
   _interruptionTests();
   _inputTest();
 
+  testWidgets('a null destination skips entry and cancels an active fade', (
+    tester,
+  ) async {
+    Widget host(String? id) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: FlareContentTransition(
+        enter: true,
+        changeKey: id,
+        child: Text(id ?? 'empty'),
+      ),
+    );
+    await tester.pumpWidget(host(null));
+    expect(_opacity(tester), 1);
+    await tester.pumpWidget(host('ready'));
+    expect(_opacity(tester), FlareOpacity.peer);
+    await tester.pump(FlareMotion.fast ~/ 2);
+    await tester.pumpWidget(host(null));
+    expect(find.text('ready', skipOffstage: false), findsNothing);
+    expect(_opacity(tester), 1);
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
   testWidgets('rapid changes leave only the latest focus and semantics', (
     tester,
   ) async {
