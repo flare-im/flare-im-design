@@ -311,6 +311,7 @@
       "showInFolder",
       "mediaFileMoved",
       "mediaResave",
+      "mediaCancelSave",
       "mediaDownloadFailed",
       "downloading",
       "downloaded",
@@ -318,6 +319,7 @@
       "/** A gallery preview's paging keys and where it is (en: \"Previous image\", \"Next image\", \"{index} of {count}\"). */",
       "imagePreviewPrevious",
       "imagePreviewNext",
+      "imagePreviewRotate",
       "imagePreviewPosition",
       "// 媒体默认呈现（预览、播放器、气泡内语音）；en: \"View image\" / \"Voice message\" / \"{n} seconds\" /",
       "// \"Playback failed\" / \"This video can't be played\" / \"Image failed to load\"",
@@ -665,6 +667,8 @@
       "messageActionUnpin",
       "messageActionCopy",
       "messageActionCopyTitle",
+      "messageActionSelectText",
+      "messageTextUnavailable",
       "messageActionPreview",
       "messageActionSave",
       "messageActionEdit",
@@ -826,8 +830,12 @@
       "groupDetailManageSection",
       "groupDetailPermsSection",
       "groupDetailName",
+      "groupDetailMemberNickname",
       "groupDetailMyNickname",
       "groupDetailMuteNotif",
+      "groupDetailMemberLoadFailed",
+      "groupDetailUnreadPartial",
+      "groupDetailUnreadUnavailable",
       "groupDetailPinGroup",
       "groupDetailDiscoverable",
       "groupDetailJoinMode",
@@ -1047,6 +1055,8 @@
       "composerCancelEdit",
       "composerSaveEdit",
       "composerAttachmentPreview",
+      "composerDropFailed",
+      "composerImagePasteFailed",
       "composerImageCaption",
       "composerImagePreview",
       "composerVideoCaption",
@@ -1167,6 +1177,8 @@
       "pluginViewDetail",
       "pluginViewVotes",
       "pluginViewRemaining",
+      "pluginViewStartsIn",
+      "pluginViewSeeAllSelected",
       "pluginViewDateTimeFormat",
       "pluginViewDateTimeYearFormat",
       "pluginFormRequired",
@@ -1438,6 +1450,7 @@
       "forwardRecordViewDetails",
       "forwardRecordUnknownSender",
       "forwardRecordEmpty",
+      "forwardRecordSearch",
       "forwardRecordCountSuffix",
       "forwardRecordCardLabel",
       "// 计数文案的单数形态（flarePlural，spec/plural-vectors.json）：count 落在 one 类别时用它，中文与复数形态相同",
@@ -1600,6 +1613,7 @@
       "imagePreviewPrevious",
       "// en: Next image",
       "imagePreviewNext",
+      "imagePreviewRotate",
       "// en: {index} of {count}",
       "imagePreviewPosition",
       "delete",
@@ -1806,6 +1820,7 @@
       "forwardRecordViewDetails",
       "forwardRecordUnknownSender",
       "forwardRecordEmpty",
+      "forwardRecordSearch",
       "forwardRecordCountSuffix",
       "forwardRecordCardLabel",
       "pluginViewVotesOne",
@@ -2010,6 +2025,8 @@
       "pluginLocationAccuracy",
       "pluginViewVotes",
       "pluginViewRemaining",
+      "pluginViewStartsIn",
+      "pluginViewSeeAllSelected",
       "",
       "/// Date-time pattern of plugin time blocks: y year, M month, MMM Jan..Dec, d day, HH hour, mm minute; other characters are literal.",
       "pluginViewDateTimeFormat",
@@ -2177,6 +2194,7 @@
       "showInFolder",
       "mediaFileMoved",
       "mediaResave",
+      "mediaCancelSave",
       "mediaDownloadFailed",
       "",
       "// en: Downloading",
@@ -2320,6 +2338,8 @@
       "// en: Send attachments",
       "/// The sheet that shows picked pictures or a file before they are sent.",
       "composerAttachmentPreview",
+      "composerDropFailed",
+      "composerImagePasteFailed",
       "composerImageCaption",
       "composerImagePreview",
       "composerVideoCaption",
@@ -2621,9 +2641,13 @@
       "// \"Unavailable right now\": a setting the host could not read.",
       "groupDetailSettingUnavailable",
       "groupDetailMyInGroup",
+      "groupDetailMemberNickname",
       "groupDetailMyNickname",
       "groupDetailNicknamePlaceholder",
       "groupDetailMuteNotif",
+      "groupDetailMemberLoadFailed",
+      "groupDetailUnreadPartial",
+      "groupDetailUnreadUnavailable",
       "groupDetailPinGroup",
       "groupDetailManage",
       "groupDetailDiscoverable",
@@ -2716,6 +2740,8 @@
       "messageActionUnpin",
       "messageActionCopy",
       "messageActionCopyTitle",
+      "messageActionSelectText",
+      "messageTextUnavailable",
       "messageActionPreview",
       "messageActionSave",
       "messageActionEdit",
@@ -3839,6 +3865,8 @@
       "messageActionUnpin",
       "messageActionCopy",
       "messageActionCopyTitle",
+      "messageActionSelectText",
+      "messageTextUnavailable",
       "messageActionPreview",
       "messageActionSave",
       "messageActionEdit",
@@ -3933,10 +3961,14 @@
       "groupDetailSectionPerms",
       "groupDetailName",
       "groupDetailAnnouncementEmpty",
+      "groupDetailMemberNickname",
       "groupDetailMyNickname",
       "groupDetailMyRemarkName",
       "groupDetailRemarkPlaceholder",
       "groupDetailMuteNotif",
+      "groupDetailMemberLoadFailed",
+      "groupDetailUnreadPartial",
+      "groupDetailUnreadUnavailable",
       "groupDetailPinGroup",
       "groupDetailDiscoverable",
       "groupDetailJoinMode",
@@ -4111,6 +4143,7 @@
       "showInFolder",
       "mediaFileMoved",
       "mediaResave",
+      "mediaCancelSave",
       "mediaDownloadFailed",
       "/// A media download in progress, and one that finished (en: \"Downloading\", \"Downloaded\").",
       "downloading",
@@ -4120,6 +4153,7 @@
       "/// A gallery preview's paging keys and where it is (en: \"Previous image\", \"Next image\", \"{index} of {count}\").",
       "imagePreviewPrevious",
       "imagePreviewNext",
+      "imagePreviewRotate",
       "imagePreviewPosition",
       "/// en: \"Exit multi-select\"",
       "exitMultiSelect",
@@ -4394,6 +4428,8 @@
       "composerEditingPlaceholder",
       "/// The title of the sheet that confirms picked attachments before they are sent.",
       "composerAttachmentPreview",
+      "composerDropFailed",
+      "composerImagePasteFailed",
       "composerImageCaption",
       "composerImagePreview",
       "composerVideoCaption",
@@ -4581,6 +4617,8 @@
       "pluginViewDetail",
       "pluginViewVotes",
       "pluginViewRemaining",
+      "pluginViewStartsIn",
+      "pluginViewSeeAllSelected",
       "/// Date-time patterns of the time blocks: y year, M month, MMM Jan..Dec, d day, HH hour, mm minute; the rest is",
       "/// literal. The Year form is for an instant outside the current year.",
       "pluginViewDateTimeFormat",
@@ -4845,6 +4883,7 @@
       "forwardRecordViewDetails",
       "forwardRecordUnknownSender",
       "forwardRecordEmpty",
+      "forwardRecordSearch",
       "forwardRecordCountSuffix",
       "forwardRecordCardLabel",
       "// Plural one forms of count copy (flarePlural picks them by the locale's CLDR rule).",
@@ -6670,6 +6709,16 @@
         "flutter",
         "ios"
       ]
+    },
+    "composerDropFailed": {
+      "zh": "无法添加拖入的附件。请选择最多 9 张图片（每张不超过 20 MB），或一个不超过 100 MB 的视频或文件。",
+      "en": "Couldn’t add the dropped files. Choose up to 9 images (20 MB each) or one video or file up to 100 MB.",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "composerImagePasteFailed": {
+      "zh": "无法粘贴图片。请重新复制不超过 20 MB 的 PNG、JPEG、GIF 或 WebP 图片。",
+      "en": "Couldn’t paste the image. Copy a PNG, JPEG, GIF or WebP up to 20 MB and try again.",
+      "kits": ["android", "flutter", "ios", "vue"]
     },
     "composerAttachmentPreview": {
       "zh": "发送附件",
@@ -8705,6 +8754,15 @@
         "ios"
       ]
     },
+    "forwardRecordSearch": {
+      "zh": "搜索发言人或正文",
+      "en": "Search sender or message text",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
     "forwardRecordEmpty": {
       "zh": "暂无转发内容",
       "en": "No forwarded content",
@@ -9228,6 +9286,21 @@
         "ios"
       ]
     },
+    "groupDetailMemberLoadFailed": {
+      "zh": "群成员加载失败",
+      "en": "Couldn't load group members",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "groupDetailUnreadPartial": {
+      "zh": "仅显示部分未读成员",
+      "en": "Only some unread members are shown",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "groupDetailUnreadUnavailable": {
+      "zh": "暂时无法查看未读名单",
+      "en": "The unread list is unavailable",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
     "groupDetailMuteNotif": {
       "zh": "消息免打扰",
       "en": "Mute notifications",
@@ -9250,6 +9323,11 @@
       "kits": [
         "android"
       ]
+    },
+    "groupDetailMemberNickname": {
+      "zh": "群昵称",
+      "en": "Group nickname",
+      "kits": ["android", "flutter", "ios", "vue"]
     },
     "groupDetailMyNickname": {
       "zh": "我的群昵称",
@@ -9807,6 +9885,11 @@
         "flutter",
         "ios"
       ]
+    },
+    "imagePreviewRotate": {
+      "zh": "旋转 90°",
+      "en": "Rotate 90°",
+      "kits": ["android", "flutter", "ios"]
     },
     "imagePreviewOpen": {
       "zh": "查看图片",
@@ -10612,6 +10695,24 @@
     "messageActionCopy": {
       "zh": "复制",
       "en": "Copy",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "messageTextUnavailable": {
+      "zh": "这条消息已无法选择文字",
+      "en": "Text selection is no longer available for this message.",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "messageActionSelectText": {
+      "zh": "选择文字",
+      "en": "Select text",
       "kits": [
         "android",
         "flutter",
@@ -14320,6 +14421,16 @@
         "ios"
       ]
     },
+    "pluginViewStartsIn": {
+      "zh": "距开始 {time}",
+      "en": "Starts in {time}",
+      "kits": ["android", "flutter", "ios"]
+    },
+    "pluginViewSeeAllSelected": {
+      "zh": "查看全部（{count}）· 已选 {selected} 项",
+      "en": "See all ({count}) · {selected} selected",
+      "kits": ["android", "flutter", "ios"]
+    },
     "pluginViewRemaining": {
       "zh": "剩余 {time}",
       "en": "{time} left",
@@ -16464,6 +16575,15 @@
     "mediaFileMoved": {
       "zh": "文件已移走",
       "en": "File moved",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "mediaCancelSave": {
+      "zh": "取消保存",
+      "en": "Cancel save",
       "kits": [
         "android",
         "flutter",

@@ -226,12 +226,14 @@ internal val flareStringKeys: Set<String> = setOf(
     "showInFolder",
     "mediaFileMoved",
     "mediaResave",
+    "mediaCancelSave",
     "mediaDownloadFailed",
     "downloading",
     "downloaded",
     "imagePreviewClose",
     "imagePreviewPrevious",
     "imagePreviewNext",
+    "imagePreviewRotate",
     "imagePreviewOpen",
     "voiceMessage",
     "voicePlaybackFailed",
@@ -528,6 +530,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "messageActionUnpin",
     "messageActionCopy",
     "messageActionCopyTitle",
+    "messageActionSelectText",
+    "messageTextUnavailable",
     "messageActionPreview",
     "messageActionSave",
     "messageActionEdit",
@@ -645,8 +649,12 @@ internal val flareStringKeys: Set<String> = setOf(
     "groupDetailManageSection",
     "groupDetailPermsSection",
     "groupDetailName",
+    "groupDetailMemberNickname",
     "groupDetailMyNickname",
     "groupDetailMuteNotif",
+    "groupDetailMemberLoadFailed",
+    "groupDetailUnreadPartial",
+    "groupDetailUnreadUnavailable",
     "groupDetailPinGroup",
     "groupDetailDiscoverable",
     "groupDetailJoinMode",
@@ -847,6 +855,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "composerCancelEdit",
     "composerSaveEdit",
     "composerAttachmentPreview",
+    "composerDropFailed",
+    "composerImagePasteFailed",
     "composerImageCaption",
     "composerImagePreview",
     "composerVideoCaption",
@@ -940,6 +950,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "pluginViewDetail",
     "pluginViewVotes",
     "pluginViewRemaining",
+    "pluginViewStartsIn",
+    "pluginViewSeeAllSelected",
     "pluginViewDateTimeFormat",
     "pluginViewDateTimeYearFormat",
     "pluginFormRequired",
@@ -1187,6 +1199,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "forwardRecordViewDetails",
     "forwardRecordUnknownSender",
     "forwardRecordEmpty",
+    "forwardRecordSearch",
     "forwardRecordCountSuffix",
     "forwardRecordCardLabel",
     "pluginViewVotesOne",
@@ -1460,12 +1473,14 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "showInFolder" -> this.showInFolder
     "mediaFileMoved" -> this.mediaFileMoved
     "mediaResave" -> this.mediaResave
+    "mediaCancelSave" -> this.mediaCancelSave
     "mediaDownloadFailed" -> this.mediaDownloadFailed
     "downloading" -> this.downloading
     "downloaded" -> this.downloaded
     "imagePreviewClose" -> this.imagePreviewClose
     "imagePreviewPrevious" -> this.imagePreviewPrevious
     "imagePreviewNext" -> this.imagePreviewNext
+    "imagePreviewRotate" -> this.imagePreviewRotate
     "imagePreviewOpen" -> this.imagePreviewOpen
     "voiceMessage" -> this.voiceMessage
     "voicePlaybackFailed" -> this.voicePlaybackFailed
@@ -1762,6 +1777,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "messageActionUnpin" -> this.messageActionUnpin
     "messageActionCopy" -> this.messageActionCopy
     "messageActionCopyTitle" -> this.messageActionCopyTitle
+    "messageActionSelectText" -> this.messageActionSelectText
+    "messageTextUnavailable" -> this.messageTextUnavailable
     "messageActionPreview" -> this.messageActionPreview
     "messageActionSave" -> this.messageActionSave
     "messageActionEdit" -> this.messageActionEdit
@@ -1879,8 +1896,12 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "groupDetailManageSection" -> this.groupDetailManageSection
     "groupDetailPermsSection" -> this.groupDetailPermsSection
     "groupDetailName" -> this.groupDetailName
+    "groupDetailMemberNickname" -> this.groupDetailMemberNickname
     "groupDetailMyNickname" -> this.groupDetailMyNickname
     "groupDetailMuteNotif" -> this.groupDetailMuteNotif
+    "groupDetailMemberLoadFailed" -> this.groupDetailMemberLoadFailed
+    "groupDetailUnreadPartial" -> this.groupDetailUnreadPartial
+    "groupDetailUnreadUnavailable" -> this.groupDetailUnreadUnavailable
     "groupDetailPinGroup" -> this.groupDetailPinGroup
     "groupDetailDiscoverable" -> this.groupDetailDiscoverable
     "groupDetailJoinMode" -> this.groupDetailJoinMode
@@ -2081,6 +2102,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "composerCancelEdit" -> this.composerCancelEdit
     "composerSaveEdit" -> this.composerSaveEdit
     "composerAttachmentPreview" -> this.composerAttachmentPreview
+    "composerDropFailed" -> this.composerDropFailed
+    "composerImagePasteFailed" -> this.composerImagePasteFailed
     "composerImageCaption" -> this.composerImageCaption
     "composerImagePreview" -> this.composerImagePreview
     "composerVideoCaption" -> this.composerVideoCaption
@@ -2174,6 +2197,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "pluginViewDetail" -> this.pluginViewDetail
     "pluginViewVotes" -> this.pluginViewVotes
     "pluginViewRemaining" -> this.pluginViewRemaining
+    "pluginViewStartsIn" -> this.pluginViewStartsIn
+    "pluginViewSeeAllSelected" -> this.pluginViewSeeAllSelected
     "pluginViewDateTimeFormat" -> this.pluginViewDateTimeFormat
     "pluginViewDateTimeYearFormat" -> this.pluginViewDateTimeYearFormat
     "pluginFormRequired" -> this.pluginFormRequired
@@ -2421,6 +2446,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "forwardRecordViewDetails" -> this.forwardRecordViewDetails
     "forwardRecordUnknownSender" -> this.forwardRecordUnknownSender
     "forwardRecordEmpty" -> this.forwardRecordEmpty
+    "forwardRecordSearch" -> this.forwardRecordSearch
     "forwardRecordCountSuffix" -> this.forwardRecordCountSuffix
     "forwardRecordCardLabel" -> this.forwardRecordCardLabel
     "pluginViewVotesOne" -> this.pluginViewVotesOne

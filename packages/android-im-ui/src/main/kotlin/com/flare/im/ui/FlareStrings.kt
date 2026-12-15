@@ -584,6 +584,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["mediaFileMoved"] as? String) ?: "文件已移走"
     val mediaResave: String
         get() = (overrides["mediaResave"] as? String) ?: "重新保存"
+    val mediaCancelSave: String
+        get() = (overrides["mediaCancelSave"] as? String) ?: "取消保存"
     val mediaDownloadFailed: String
         get() = (overrides["mediaDownloadFailed"] as? String) ?: "下载失败"
     val downloading: String
@@ -597,6 +599,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["imagePreviewPrevious"] as? String) ?: "上一张"
     val imagePreviewNext: String
         get() = (overrides["imagePreviewNext"] as? String) ?: "下一张"
+    val imagePreviewRotate: String
+        get() = (overrides["imagePreviewRotate"] as? String) ?: "旋转 90°"
     val imagePreviewPosition: (Int, Int) -> String
         get() = (overrides["imagePreviewPosition"] as? ((Int, Int) -> String)) ?: { index, count -> "第 $index 张，共 $count 张" }
     // 媒体默认呈现（预览、播放器、气泡内语音）；en: "View image" / "Voice message" / "{n} seconds" /
@@ -1285,6 +1289,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["messageActionCopy"] as? String) ?: "复制"
     val messageActionCopyTitle: String
         get() = (overrides["messageActionCopyTitle"] as? String) ?: "复制标题"
+    val messageActionSelectText: String
+        get() = (overrides["messageActionSelectText"] as? String) ?: "选择文字"
+    val messageTextUnavailable: String
+        get() = (overrides["messageTextUnavailable"] as? String) ?: "这条消息已无法选择文字"
     val messageActionPreview: String
         get() = (overrides["messageActionPreview"] as? String) ?: "预览"
     val messageActionSave: String
@@ -1576,10 +1584,18 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["groupDetailPermsSection"] as? String) ?: "群权限"
     val groupDetailName: String
         get() = (overrides["groupDetailName"] as? String) ?: "群名称"
+    val groupDetailMemberNickname: String
+        get() = (overrides["groupDetailMemberNickname"] as? String) ?: "群昵称"
     val groupDetailMyNickname: String
         get() = (overrides["groupDetailMyNickname"] as? String) ?: "我的群昵称"
     val groupDetailMuteNotif: String
         get() = (overrides["groupDetailMuteNotif"] as? String) ?: "消息免打扰"
+    val groupDetailMemberLoadFailed: String
+        get() = (overrides["groupDetailMemberLoadFailed"] as? String) ?: "群成员加载失败"
+    val groupDetailUnreadPartial: String
+        get() = (overrides["groupDetailUnreadPartial"] as? String) ?: "仅显示部分未读成员"
+    val groupDetailUnreadUnavailable: String
+        get() = (overrides["groupDetailUnreadUnavailable"] as? String) ?: "暂时无法查看未读名单"
     val groupDetailPinGroup: String
         get() = (overrides["groupDetailPinGroup"] as? String) ?: "置顶该群"
     val groupDetailDiscoverable: String
@@ -2003,6 +2019,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["composerSaveEdit"] as? String) ?: "保存编辑"
     val composerAttachmentPreview: String
         get() = (overrides["composerAttachmentPreview"] as? String) ?: "发送附件"
+    val composerDropFailed: String
+        get() = (overrides["composerDropFailed"] as? String) ?: "无法添加拖入的附件。请选择最多 9 张图片（每张不超过 20 MB），或一个不超过 100 MB 的视频或文件。"
+    val composerImagePasteFailed: String
+        get() = (overrides["composerImagePasteFailed"] as? String) ?: "无法粘贴图片。请重新复制不超过 20 MB 的 PNG、JPEG、GIF 或 WebP 图片。"
     val composerImageCaption: String
         get() = (overrides["composerImageCaption"] as? String) ?: "添加图片说明"
     val composerImagePreview: String
@@ -2220,6 +2240,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["pluginViewVotes"] as? String) ?: "{count} 票"
     val pluginViewRemaining: String
         get() = (overrides["pluginViewRemaining"] as? String) ?: "剩余 {time}"
+    val pluginViewStartsIn: String
+        get() = (overrides["pluginViewStartsIn"] as? String) ?: "距开始 {time}"
+    val pluginViewSeeAllSelected: String
+        get() = (overrides["pluginViewSeeAllSelected"] as? String) ?: "查看全部（{count}）· 已选 {selected} 项"
     val pluginViewDateTimeFormat: String
         get() = (overrides["pluginViewDateTimeFormat"] as? String) ?: "M月d日 HH:mm"
     val pluginViewDateTimeYearFormat: String
@@ -2738,6 +2762,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["forwardRecordUnknownSender"] as? String) ?: "未知发送者"
     val forwardRecordEmpty: String
         get() = (overrides["forwardRecordEmpty"] as? String) ?: "暂无转发内容"
+    val forwardRecordSearch: String
+        get() = (overrides["forwardRecordSearch"] as? String) ?: "搜索发言人或正文"
     val forwardRecordCountSuffix: String
         get() = (overrides["forwardRecordCountSuffix"] as? String) ?: "（{count} 条）"
     val forwardRecordCardLabel: String
@@ -3654,6 +3680,9 @@ class FlareStringsBuilder internal constructor() {
     var mediaResave: String
         get() = (values["mediaResave"] as? String) ?: "重新保存"
         set(value) { values["mediaResave"] = value }
+    var mediaCancelSave: String
+        get() = (values["mediaCancelSave"] as? String) ?: "取消保存"
+        set(value) { values["mediaCancelSave"] = value }
     var mediaDownloadFailed: String
         get() = (values["mediaDownloadFailed"] as? String) ?: "下载失败"
         set(value) { values["mediaDownloadFailed"] = value }
@@ -3673,6 +3702,9 @@ class FlareStringsBuilder internal constructor() {
     var imagePreviewNext: String
         get() = (values["imagePreviewNext"] as? String) ?: "下一张"
         set(value) { values["imagePreviewNext"] = value }
+    var imagePreviewRotate: String
+        get() = (values["imagePreviewRotate"] as? String) ?: "旋转 90°"
+        set(value) { values["imagePreviewRotate"] = value }
     var imagePreviewPosition: (Int, Int) -> String
         get() = (values["imagePreviewPosition"] as? ((Int, Int) -> String)) ?: { index, count -> "第 $index 张，共 $count 张" }
         set(value) { values["imagePreviewPosition"] = value }
@@ -4672,6 +4704,12 @@ class FlareStringsBuilder internal constructor() {
     var messageActionCopyTitle: String
         get() = (values["messageActionCopyTitle"] as? String) ?: "复制标题"
         set(value) { values["messageActionCopyTitle"] = value }
+    var messageActionSelectText: String
+        get() = (values["messageActionSelectText"] as? String) ?: "选择文字"
+        set(value) { values["messageActionSelectText"] = value }
+    var messageTextUnavailable: String
+        get() = (values["messageTextUnavailable"] as? String) ?: "这条消息已无法选择文字"
+        set(value) { values["messageTextUnavailable"] = value }
     var messageActionPreview: String
         get() = (values["messageActionPreview"] as? String) ?: "预览"
         set(value) { values["messageActionPreview"] = value }
@@ -5093,12 +5131,24 @@ class FlareStringsBuilder internal constructor() {
     var groupDetailName: String
         get() = (values["groupDetailName"] as? String) ?: "群名称"
         set(value) { values["groupDetailName"] = value }
+    var groupDetailMemberNickname: String
+        get() = (values["groupDetailMemberNickname"] as? String) ?: "群昵称"
+        set(value) { values["groupDetailMemberNickname"] = value }
     var groupDetailMyNickname: String
         get() = (values["groupDetailMyNickname"] as? String) ?: "我的群昵称"
         set(value) { values["groupDetailMyNickname"] = value }
     var groupDetailMuteNotif: String
         get() = (values["groupDetailMuteNotif"] as? String) ?: "消息免打扰"
         set(value) { values["groupDetailMuteNotif"] = value }
+    var groupDetailMemberLoadFailed: String
+        get() = (values["groupDetailMemberLoadFailed"] as? String) ?: "群成员加载失败"
+        set(value) { values["groupDetailMemberLoadFailed"] = value }
+    var groupDetailUnreadPartial: String
+        get() = (values["groupDetailUnreadPartial"] as? String) ?: "仅显示部分未读成员"
+        set(value) { values["groupDetailUnreadPartial"] = value }
+    var groupDetailUnreadUnavailable: String
+        get() = (values["groupDetailUnreadUnavailable"] as? String) ?: "暂时无法查看未读名单"
+        set(value) { values["groupDetailUnreadUnavailable"] = value }
     var groupDetailPinGroup: String
         get() = (values["groupDetailPinGroup"] as? String) ?: "置顶该群"
         set(value) { values["groupDetailPinGroup"] = value }
@@ -5726,6 +5776,12 @@ class FlareStringsBuilder internal constructor() {
     var composerAttachmentPreview: String
         get() = (values["composerAttachmentPreview"] as? String) ?: "发送附件"
         set(value) { values["composerAttachmentPreview"] = value }
+    var composerDropFailed: String
+        get() = (values["composerDropFailed"] as? String) ?: "无法添加拖入的附件。请选择最多 9 张图片（每张不超过 20 MB），或一个不超过 100 MB 的视频或文件。"
+        set(value) { values["composerDropFailed"] = value }
+    var composerImagePasteFailed: String
+        get() = (values["composerImagePasteFailed"] as? String) ?: "无法粘贴图片。请重新复制不超过 20 MB 的 PNG、JPEG、GIF 或 WebP 图片。"
+        set(value) { values["composerImagePasteFailed"] = value }
     var composerImageCaption: String
         get() = (values["composerImageCaption"] as? String) ?: "添加图片说明"
         set(value) { values["composerImageCaption"] = value }
@@ -6040,6 +6096,12 @@ class FlareStringsBuilder internal constructor() {
     var pluginViewRemaining: String
         get() = (values["pluginViewRemaining"] as? String) ?: "剩余 {time}"
         set(value) { values["pluginViewRemaining"] = value }
+    var pluginViewStartsIn: String
+        get() = (values["pluginViewStartsIn"] as? String) ?: "距开始 {time}"
+        set(value) { values["pluginViewStartsIn"] = value }
+    var pluginViewSeeAllSelected: String
+        get() = (values["pluginViewSeeAllSelected"] as? String) ?: "查看全部（{count}）· 已选 {selected} 项"
+        set(value) { values["pluginViewSeeAllSelected"] = value }
     var pluginViewDateTimeFormat: String
         get() = (values["pluginViewDateTimeFormat"] as? String) ?: "M月d日 HH:mm"
         set(value) { values["pluginViewDateTimeFormat"] = value }
@@ -6805,6 +6867,9 @@ class FlareStringsBuilder internal constructor() {
     var forwardRecordEmpty: String
         get() = (values["forwardRecordEmpty"] as? String) ?: "暂无转发内容"
         set(value) { values["forwardRecordEmpty"] = value }
+    var forwardRecordSearch: String
+        get() = (values["forwardRecordSearch"] as? String) ?: "搜索发言人或正文"
+        set(value) { values["forwardRecordSearch"] = value }
     var forwardRecordCountSuffix: String
         get() = (values["forwardRecordCountSuffix"] as? String) ?: "（{count} 条）"
         set(value) { values["forwardRecordCountSuffix"] = value }

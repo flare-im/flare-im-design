@@ -456,6 +456,8 @@ extension FlareStrings {
         case "messageActionUnpin": return self.messageActionUnpin
         case "messageActionCopy": return self.messageActionCopy
         case "messageActionCopyTitle": return self.messageActionCopyTitle
+        case "messageActionSelectText": return self.messageActionSelectText
+        case "messageTextUnavailable": return self.messageTextUnavailable
         case "messageActionPreview": return self.messageActionPreview
         case "messageActionSave": return self.messageActionSave
         case "messageActionEdit": return self.messageActionEdit
@@ -521,10 +523,14 @@ extension FlareStrings {
         case "groupDetailSectionPerms": return self.groupDetailSectionPerms
         case "groupDetailName": return self.groupDetailName
         case "groupDetailAnnouncementEmpty": return self.groupDetailAnnouncementEmpty
+        case "groupDetailMemberNickname": return self.groupDetailMemberNickname
         case "groupDetailMyNickname": return self.groupDetailMyNickname
         case "groupDetailMyRemarkName": return self.groupDetailMyRemarkName
         case "groupDetailRemarkPlaceholder": return self.groupDetailRemarkPlaceholder
         case "groupDetailMuteNotif": return self.groupDetailMuteNotif
+        case "groupDetailMemberLoadFailed": return self.groupDetailMemberLoadFailed
+        case "groupDetailUnreadPartial": return self.groupDetailUnreadPartial
+        case "groupDetailUnreadUnavailable": return self.groupDetailUnreadUnavailable
         case "groupDetailPinGroup": return self.groupDetailPinGroup
         case "groupDetailDiscoverable": return self.groupDetailDiscoverable
         case "groupDetailJoinMode": return self.groupDetailJoinMode
@@ -657,12 +663,14 @@ extension FlareStrings {
         case "showInFolder": return self.showInFolder
         case "mediaFileMoved": return self.mediaFileMoved
         case "mediaResave": return self.mediaResave
+        case "mediaCancelSave": return self.mediaCancelSave
         case "mediaDownloadFailed": return self.mediaDownloadFailed
         case "downloading": return self.downloading
         case "downloaded": return self.downloaded
         case "imagePreviewClose": return self.imagePreviewClose
         case "imagePreviewPrevious": return self.imagePreviewPrevious
         case "imagePreviewNext": return self.imagePreviewNext
+        case "imagePreviewRotate": return self.imagePreviewRotate
         case "exitMultiSelect": return self.exitMultiSelect
         case "scrollToLatest": return self.scrollToLatest
         case "callMinimize": return self.callMinimize
@@ -814,6 +822,8 @@ extension FlareStrings {
         case "composerSaveEdit": return self.composerSaveEdit
         case "composerEditingPlaceholder": return self.composerEditingPlaceholder
         case "composerAttachmentPreview": return self.composerAttachmentPreview
+        case "composerDropFailed": return self.composerDropFailed
+        case "composerImagePasteFailed": return self.composerImagePasteFailed
         case "composerImageCaption": return self.composerImageCaption
         case "composerImagePreview": return self.composerImagePreview
         case "composerVideoCaption": return self.composerVideoCaption
@@ -925,6 +935,8 @@ extension FlareStrings {
         case "pluginViewDetail": return self.pluginViewDetail
         case "pluginViewVotes": return self.pluginViewVotes
         case "pluginViewRemaining": return self.pluginViewRemaining
+        case "pluginViewStartsIn": return self.pluginViewStartsIn
+        case "pluginViewSeeAllSelected": return self.pluginViewSeeAllSelected
         case "pluginViewDateTimeFormat": return self.pluginViewDateTimeFormat
         case "pluginViewDateTimeYearFormat": return self.pluginViewDateTimeYearFormat
         case "pluginFormRequired": return self.pluginFormRequired
@@ -1166,6 +1178,7 @@ extension FlareStrings {
         case "forwardRecordViewDetails": return self.forwardRecordViewDetails
         case "forwardRecordUnknownSender": return self.forwardRecordUnknownSender
         case "forwardRecordEmpty": return self.forwardRecordEmpty
+        case "forwardRecordSearch": return self.forwardRecordSearch
         case "forwardRecordCountSuffix": return self.forwardRecordCountSuffix
         case "forwardRecordCardLabel": return self.forwardRecordCardLabel
         case "pluginViewVotesOne": return self.pluginViewVotesOne
@@ -1673,6 +1686,8 @@ extension FlareStrings {
         case "messageActionUnpin": self.messageActionUnpin = value
         case "messageActionCopy": self.messageActionCopy = value
         case "messageActionCopyTitle": self.messageActionCopyTitle = value
+        case "messageActionSelectText": self.messageActionSelectText = value
+        case "messageTextUnavailable": self.messageTextUnavailable = value
         case "messageActionPreview": self.messageActionPreview = value
         case "messageActionSave": self.messageActionSave = value
         case "messageActionEdit": self.messageActionEdit = value
@@ -1738,10 +1753,14 @@ extension FlareStrings {
         case "groupDetailSectionPerms": self.groupDetailSectionPerms = value
         case "groupDetailName": self.groupDetailName = value
         case "groupDetailAnnouncementEmpty": self.groupDetailAnnouncementEmpty = value
+        case "groupDetailMemberNickname": self.groupDetailMemberNickname = value
         case "groupDetailMyNickname": self.groupDetailMyNickname = value
         case "groupDetailMyRemarkName": self.groupDetailMyRemarkName = value
         case "groupDetailRemarkPlaceholder": self.groupDetailRemarkPlaceholder = value
         case "groupDetailMuteNotif": self.groupDetailMuteNotif = value
+        case "groupDetailMemberLoadFailed": self.groupDetailMemberLoadFailed = value
+        case "groupDetailUnreadPartial": self.groupDetailUnreadPartial = value
+        case "groupDetailUnreadUnavailable": self.groupDetailUnreadUnavailable = value
         case "groupDetailPinGroup": self.groupDetailPinGroup = value
         case "groupDetailDiscoverable": self.groupDetailDiscoverable = value
         case "groupDetailJoinMode": self.groupDetailJoinMode = value
@@ -1874,12 +1893,14 @@ extension FlareStrings {
         case "showInFolder": self.showInFolder = value
         case "mediaFileMoved": self.mediaFileMoved = value
         case "mediaResave": self.mediaResave = value
+        case "mediaCancelSave": self.mediaCancelSave = value
         case "mediaDownloadFailed": self.mediaDownloadFailed = value
         case "downloading": self.downloading = value
         case "downloaded": self.downloaded = value
         case "imagePreviewClose": self.imagePreviewClose = value
         case "imagePreviewPrevious": self.imagePreviewPrevious = value
         case "imagePreviewNext": self.imagePreviewNext = value
+        case "imagePreviewRotate": self.imagePreviewRotate = value
         case "exitMultiSelect": self.exitMultiSelect = value
         case "scrollToLatest": self.scrollToLatest = value
         case "callMinimize": self.callMinimize = value
@@ -2031,6 +2052,8 @@ extension FlareStrings {
         case "composerSaveEdit": self.composerSaveEdit = value
         case "composerEditingPlaceholder": self.composerEditingPlaceholder = value
         case "composerAttachmentPreview": self.composerAttachmentPreview = value
+        case "composerDropFailed": self.composerDropFailed = value
+        case "composerImagePasteFailed": self.composerImagePasteFailed = value
         case "composerImageCaption": self.composerImageCaption = value
         case "composerImagePreview": self.composerImagePreview = value
         case "composerVideoCaption": self.composerVideoCaption = value
@@ -2142,6 +2165,8 @@ extension FlareStrings {
         case "pluginViewDetail": self.pluginViewDetail = value
         case "pluginViewVotes": self.pluginViewVotes = value
         case "pluginViewRemaining": self.pluginViewRemaining = value
+        case "pluginViewStartsIn": self.pluginViewStartsIn = value
+        case "pluginViewSeeAllSelected": self.pluginViewSeeAllSelected = value
         case "pluginViewDateTimeFormat": self.pluginViewDateTimeFormat = value
         case "pluginViewDateTimeYearFormat": self.pluginViewDateTimeYearFormat = value
         case "pluginFormRequired": self.pluginFormRequired = value
@@ -2383,6 +2408,7 @@ extension FlareStrings {
         case "forwardRecordViewDetails": self.forwardRecordViewDetails = value
         case "forwardRecordUnknownSender": self.forwardRecordUnknownSender = value
         case "forwardRecordEmpty": self.forwardRecordEmpty = value
+        case "forwardRecordSearch": self.forwardRecordSearch = value
         case "forwardRecordCountSuffix": self.forwardRecordCountSuffix = value
         case "forwardRecordCardLabel": self.forwardRecordCardLabel = value
         case "pluginViewVotesOne": self.pluginViewVotesOne = value

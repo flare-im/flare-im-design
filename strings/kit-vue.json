@@ -1204,6 +1204,10 @@
       "zh-CN": "下载视频",
       "en-US": "Download video"
     },
+    "media.cancelSave": {
+      "zh-CN": "取消保存",
+      "en-US": "Cancel save"
+    },
     "reaction.add": {
       "zh-CN": "添加表情回应",
       "en-US": "Add reaction"
@@ -1937,6 +1941,14 @@
     },
     "pluginView.votes": {
       "zh-CN": "{count} 票"
+    },
+    "pluginView.startsIn": {
+      "zh-CN": "距开始 {time}",
+      "en-US": "Starts in {time}"
+    },
+    "pluginView.seeAllSelected": {
+      "zh-CN": "查看全部（{count}）· 已选 {selected} 项",
+      "en-US": "See all ({count}) · {selected} selected"
     },
     "pluginView.remaining": {
       "zh-CN": "剩余 {time}",
@@ -3354,6 +3366,10 @@
       "zh-CN": "附言",
       "en-US": "Note"
     },
+    "forward.search": {
+      "zh-CN": "搜索发言人或正文",
+      "en-US": "Search sender or message text"
+    },
     "forward.empty": {
       "zh-CN": "暂无转发内容",
       "en-US": "No forwarded content"
@@ -4682,6 +4698,14 @@
     "message.forward": {
       "zh-CN": "转发",
       "en-US": "Forward"
+    },
+    "message.textUnavailable": {
+      "zh-CN": "这条消息已无法选择文字",
+      "en-US": "Text selection is no longer available for this message."
+    },
+    "message.selectText": {
+      "zh-CN": "选择文字",
+      "en-US": "Select text"
     },
     "message.copy": {
       "zh-CN": "复制",

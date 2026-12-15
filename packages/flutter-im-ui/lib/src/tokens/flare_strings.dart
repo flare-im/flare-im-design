@@ -82,6 +82,7 @@ class FlareStrings {
     this.imagePreviewPrevious = '上一张',
     // en: Next image
     this.imagePreviewNext = '下一张',
+    this.imagePreviewRotate = '旋转 90°',
     // en: {index} of {count}
     this.imagePreviewPosition = _imagePreviewPosition,
     this.delete = '删除',
@@ -277,6 +278,7 @@ class FlareStrings {
     this.forwardRecordViewDetails = '点击查看详情',
     this.forwardRecordUnknownSender = '未知发送者',
     this.forwardRecordEmpty = '暂无转发内容',
+    this.forwardRecordSearch = '搜索发言人或正文',
     this.forwardRecordCountSuffix = '（{count} 条）',
     this.forwardRecordCardLabel = '{title}，{subtitle}',
     this.pluginViewVotesOne = '{count} 票',
@@ -466,6 +468,8 @@ class FlareStrings {
     this.pluginLocationAccuracy = '精度约 {m} 米',
     this.pluginViewVotes = '{count} 票',
     this.pluginViewRemaining = '剩余 {time}',
+    this.pluginViewStartsIn = '距开始 {time}',
+    this.pluginViewSeeAllSelected = '查看全部（{count}）· 已选 {selected} 项',
     this.pluginViewDateTimeFormat = 'M月d日 HH:mm',
     this.pluginViewDateTimeYearFormat = 'y年M月d日 HH:mm',
     this.pluginFormRequired = '必填',
@@ -610,6 +614,7 @@ class FlareStrings {
     this.showInFolder = '在文件夹中显示',
     this.mediaFileMoved = '文件已移走',
     this.mediaResave = '重新保存',
+    this.mediaCancelSave = '取消保存',
     this.mediaDownloadFailed = '下载失败',
     // en: Downloading
     this.downloading = '下载中',
@@ -743,6 +748,8 @@ class FlareStrings {
     this.composerPlaceholder = '发送消息',
     // en: Send attachments
     this.composerAttachmentPreview = '发送附件',
+    this.composerDropFailed = '无法添加拖入的附件。请选择最多 9 张图片（每张不超过 20 MB），或一个不超过 100 MB 的视频或文件。',
+    this.composerImagePasteFailed = '无法粘贴图片。请重新复制不超过 20 MB 的 PNG、JPEG、GIF 或 WebP 图片。',
     this.composerImageCaption = '添加图片说明',
     this.composerImagePreview = '发送图片',
     this.composerVideoCaption = '添加视频说明',
@@ -1021,9 +1028,13 @@ class FlareStrings {
     // "Unavailable right now": a setting the host could not read.
     this.groupDetailSettingUnavailable = '暂时无法读取',
     this.groupDetailMyInGroup = '我在本群',
+    this.groupDetailMemberNickname = '群昵称',
     this.groupDetailMyNickname = '我的群昵称',
     this.groupDetailNicknamePlaceholder = '群内显示名',
     this.groupDetailMuteNotif = '消息免打扰',
+    this.groupDetailMemberLoadFailed = '群成员加载失败',
+    this.groupDetailUnreadPartial = '仅显示部分未读成员',
+    this.groupDetailUnreadUnavailable = '暂时无法查看未读名单',
     this.groupDetailPinGroup = '置顶该群',
     this.groupDetailManage = '群管理',
     this.groupDetailDiscoverable = groupDetailDiscoverableDefault,
@@ -1109,6 +1120,8 @@ class FlareStrings {
     this.messageActionUnpin = '取消置顶',
     this.messageActionCopy = '复制',
     this.messageActionCopyTitle = '复制标题',
+    this.messageActionSelectText = '选择文字',
+    this.messageTextUnavailable = '这条消息已无法选择文字',
     this.messageActionPreview = '预览',
     this.messageActionSave = '保存',
     this.messageActionEdit = '编辑',
@@ -1719,6 +1732,7 @@ class FlareStrings {
   final String imagePreviewPrevious;
   // en: Next image
   final String imagePreviewNext;
+  final String imagePreviewRotate;
   // en: {index} of {count}
   final String Function(int index, int count) imagePreviewPosition;
   final String delete;
@@ -1925,6 +1939,7 @@ class FlareStrings {
   final String forwardRecordViewDetails;
   final String forwardRecordUnknownSender;
   final String forwardRecordEmpty;
+  final String forwardRecordSearch;
   final String forwardRecordCountSuffix;
   final String forwardRecordCardLabel;
   final String pluginViewVotesOne;
@@ -2129,6 +2144,8 @@ class FlareStrings {
   final String pluginLocationAccuracy;
   final String pluginViewVotes;
   final String pluginViewRemaining;
+  final String pluginViewStartsIn;
+  final String pluginViewSeeAllSelected;
 
   /// Date-time pattern of plugin time blocks: y year, M month, MMM Jan..Dec, d day, HH hour, mm minute; other characters are literal.
   final String pluginViewDateTimeFormat;
@@ -2296,6 +2313,7 @@ class FlareStrings {
   final String showInFolder;
   final String mediaFileMoved;
   final String mediaResave;
+  final String mediaCancelSave;
   final String mediaDownloadFailed;
 
   // en: Downloading
@@ -2439,6 +2457,8 @@ class FlareStrings {
   // en: Send attachments
   /// The sheet that shows picked pictures or a file before they are sent.
   final String composerAttachmentPreview;
+  final String composerDropFailed;
+  final String composerImagePasteFailed;
   final String composerImageCaption;
   final String composerImagePreview;
   final String composerVideoCaption;
@@ -2740,9 +2760,13 @@ class FlareStrings {
   // "Unavailable right now": a setting the host could not read.
   final String groupDetailSettingUnavailable;
   final String groupDetailMyInGroup;
+  final String groupDetailMemberNickname;
   final String groupDetailMyNickname;
   final String groupDetailNicknamePlaceholder;
   final String groupDetailMuteNotif;
+  final String groupDetailMemberLoadFailed;
+  final String groupDetailUnreadPartial;
+  final String groupDetailUnreadUnavailable;
   final String groupDetailPinGroup;
   final String groupDetailManage;
   final String groupDetailDiscoverable;
@@ -2835,6 +2859,8 @@ class FlareStrings {
   final String messageActionUnpin;
   final String messageActionCopy;
   final String messageActionCopyTitle;
+  final String messageActionSelectText;
+  final String messageTextUnavailable;
   final String messageActionPreview;
   final String messageActionSave;
   final String messageActionEdit;
@@ -3453,6 +3479,7 @@ class FlareStrings {
     String? closePreview,
     String? imagePreviewPrevious,
     String? imagePreviewNext,
+    String? imagePreviewRotate,
     String Function(int index, int count)? imagePreviewPosition,
     String? delete,
     String? report,
@@ -3619,6 +3646,7 @@ class FlareStrings {
     String? forwardRecordViewDetails,
     String? forwardRecordUnknownSender,
     String? forwardRecordEmpty,
+    String? forwardRecordSearch,
     String? forwardRecordCountSuffix,
     String? forwardRecordCardLabel,
     String? pluginViewVotesOne,
@@ -3803,6 +3831,8 @@ class FlareStrings {
     String? pluginLocationAccuracy,
     String? pluginViewVotes,
     String? pluginViewRemaining,
+    String? pluginViewStartsIn,
+    String? pluginViewSeeAllSelected,
     String? pluginViewDateTimeFormat,
     String? pluginViewDateTimeYearFormat,
     String? pluginFormRequired,
@@ -3928,6 +3958,7 @@ class FlareStrings {
     String? showInFolder,
     String? mediaFileMoved,
     String? mediaResave,
+    String? mediaCancelSave,
     String? mediaDownloadFailed,
     String? downloading,
     String? downloaded,
@@ -4044,6 +4075,8 @@ class FlareStrings {
     String? permissionSoftAskNotificationsAction,
     String? composerPlaceholder,
     String? composerAttachmentPreview,
+    String? composerDropFailed,
+    String? composerImagePasteFailed,
     String? composerImageCaption,
     String? composerImagePreview,
     String? composerVideoCaption,
@@ -4246,9 +4279,13 @@ class FlareStrings {
     String? groupDetailNotSet,
     String? groupDetailSettingUnavailable,
     String? groupDetailMyInGroup,
+    String? groupDetailMemberNickname,
     String? groupDetailMyNickname,
     String? groupDetailNicknamePlaceholder,
     String? groupDetailMuteNotif,
+    String? groupDetailMemberLoadFailed,
+    String? groupDetailUnreadPartial,
+    String? groupDetailUnreadUnavailable,
     String? groupDetailPinGroup,
     String? groupDetailManage,
     String? groupDetailDiscoverable,
@@ -4325,6 +4362,8 @@ class FlareStrings {
     String? messageActionUnpin,
     String? messageActionCopy,
     String? messageActionCopyTitle,
+    String? messageActionSelectText,
+    String? messageTextUnavailable,
     String? messageActionPreview,
     String? messageActionSave,
     String? messageActionEdit,
@@ -4720,6 +4759,7 @@ class FlareStrings {
       closePreview: closePreview ?? this.closePreview,
       imagePreviewPrevious: imagePreviewPrevious ?? this.imagePreviewPrevious,
       imagePreviewNext: imagePreviewNext ?? this.imagePreviewNext,
+      imagePreviewRotate: imagePreviewRotate ?? this.imagePreviewRotate,
       imagePreviewPosition: imagePreviewPosition ?? this.imagePreviewPosition,
       delete: delete ?? this.delete,
       report: report ?? this.report,
@@ -4886,6 +4926,7 @@ class FlareStrings {
       forwardRecordViewDetails: forwardRecordViewDetails ?? this.forwardRecordViewDetails,
       forwardRecordUnknownSender: forwardRecordUnknownSender ?? this.forwardRecordUnknownSender,
       forwardRecordEmpty: forwardRecordEmpty ?? this.forwardRecordEmpty,
+      forwardRecordSearch: forwardRecordSearch ?? this.forwardRecordSearch,
       forwardRecordCountSuffix: forwardRecordCountSuffix ?? this.forwardRecordCountSuffix,
       forwardRecordCardLabel: forwardRecordCardLabel ?? this.forwardRecordCardLabel,
       pluginViewVotesOne: pluginViewVotesOne ?? this.pluginViewVotesOne,
@@ -5070,6 +5111,8 @@ class FlareStrings {
       pluginLocationAccuracy: pluginLocationAccuracy ?? this.pluginLocationAccuracy,
       pluginViewVotes: pluginViewVotes ?? this.pluginViewVotes,
       pluginViewRemaining: pluginViewRemaining ?? this.pluginViewRemaining,
+      pluginViewStartsIn: pluginViewStartsIn ?? this.pluginViewStartsIn,
+      pluginViewSeeAllSelected: pluginViewSeeAllSelected ?? this.pluginViewSeeAllSelected,
       pluginViewDateTimeFormat: pluginViewDateTimeFormat ?? this.pluginViewDateTimeFormat,
       pluginViewDateTimeYearFormat: pluginViewDateTimeYearFormat ?? this.pluginViewDateTimeYearFormat,
       pluginFormRequired: pluginFormRequired ?? this.pluginFormRequired,
@@ -5195,6 +5238,7 @@ class FlareStrings {
       showInFolder: showInFolder ?? this.showInFolder,
       mediaFileMoved: mediaFileMoved ?? this.mediaFileMoved,
       mediaResave: mediaResave ?? this.mediaResave,
+      mediaCancelSave: mediaCancelSave ?? this.mediaCancelSave,
       mediaDownloadFailed: mediaDownloadFailed ?? this.mediaDownloadFailed,
       downloading: downloading ?? this.downloading,
       downloaded: downloaded ?? this.downloaded,
@@ -5311,6 +5355,8 @@ class FlareStrings {
       permissionSoftAskNotificationsAction: permissionSoftAskNotificationsAction ?? this.permissionSoftAskNotificationsAction,
       composerPlaceholder: composerPlaceholder ?? this.composerPlaceholder,
       composerAttachmentPreview: composerAttachmentPreview ?? this.composerAttachmentPreview,
+      composerDropFailed: composerDropFailed ?? this.composerDropFailed,
+      composerImagePasteFailed: composerImagePasteFailed ?? this.composerImagePasteFailed,
       composerImageCaption: composerImageCaption ?? this.composerImageCaption,
       composerImagePreview: composerImagePreview ?? this.composerImagePreview,
       composerVideoCaption: composerVideoCaption ?? this.composerVideoCaption,
@@ -5513,9 +5559,13 @@ class FlareStrings {
       groupDetailNotSet: groupDetailNotSet ?? this.groupDetailNotSet,
       groupDetailSettingUnavailable: groupDetailSettingUnavailable ?? this.groupDetailSettingUnavailable,
       groupDetailMyInGroup: groupDetailMyInGroup ?? this.groupDetailMyInGroup,
+      groupDetailMemberNickname: groupDetailMemberNickname ?? this.groupDetailMemberNickname,
       groupDetailMyNickname: groupDetailMyNickname ?? this.groupDetailMyNickname,
       groupDetailNicknamePlaceholder: groupDetailNicknamePlaceholder ?? this.groupDetailNicknamePlaceholder,
       groupDetailMuteNotif: groupDetailMuteNotif ?? this.groupDetailMuteNotif,
+      groupDetailMemberLoadFailed: groupDetailMemberLoadFailed ?? this.groupDetailMemberLoadFailed,
+      groupDetailUnreadPartial: groupDetailUnreadPartial ?? this.groupDetailUnreadPartial,
+      groupDetailUnreadUnavailable: groupDetailUnreadUnavailable ?? this.groupDetailUnreadUnavailable,
       groupDetailPinGroup: groupDetailPinGroup ?? this.groupDetailPinGroup,
       groupDetailManage: groupDetailManage ?? this.groupDetailManage,
       groupDetailDiscoverable: groupDetailDiscoverable ?? this.groupDetailDiscoverable,
@@ -5592,6 +5642,8 @@ class FlareStrings {
       messageActionUnpin: messageActionUnpin ?? this.messageActionUnpin,
       messageActionCopy: messageActionCopy ?? this.messageActionCopy,
       messageActionCopyTitle: messageActionCopyTitle ?? this.messageActionCopyTitle,
+      messageActionSelectText: messageActionSelectText ?? this.messageActionSelectText,
+      messageTextUnavailable: messageTextUnavailable ?? this.messageTextUnavailable,
       messageActionPreview: messageActionPreview ?? this.messageActionPreview,
       messageActionSave: messageActionSave ?? this.messageActionSave,
       messageActionEdit: messageActionEdit ?? this.messageActionEdit,

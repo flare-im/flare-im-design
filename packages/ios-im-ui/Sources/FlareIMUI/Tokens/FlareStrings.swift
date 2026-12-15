@@ -632,6 +632,8 @@ public struct FlareStringsTable: Sendable {
     public var messageActionUnpin: String = "取消置顶"
     public var messageActionCopy: String = "复制"
     public var messageActionCopyTitle: String = "复制标题"
+    public var messageActionSelectText: String = "选择文字"
+    public var messageTextUnavailable: String = "这条消息已无法选择文字"
     public var messageActionPreview: String = "预览"
     public var messageActionSave: String = "保存"
     public var messageActionEdit: String = "编辑"
@@ -726,10 +728,14 @@ public struct FlareStringsTable: Sendable {
     public var groupDetailSectionPerms: String = "群权限"
     public var groupDetailName: String = "群名称"
     public var groupDetailAnnouncementEmpty: String = "暂无群公告"
+    public var groupDetailMemberNickname: String = "群昵称"
     public var groupDetailMyNickname: String = "我的群昵称"
     public var groupDetailMyRemarkName: String = "群备注"
     public var groupDetailRemarkPlaceholder: String = "仅自己可见，留空清除"
     public var groupDetailMuteNotif: String = "消息免打扰"
+    public var groupDetailMemberLoadFailed: String = "群成员加载失败"
+    public var groupDetailUnreadPartial: String = "仅显示部分未读成员"
+    public var groupDetailUnreadUnavailable: String = "暂时无法查看未读名单"
     public var groupDetailPinGroup: String = "置顶该群"
     public var groupDetailDiscoverable: String = "允许搜索到本群"
     public var groupDetailJoinMode: String = "进群方式"
@@ -904,6 +910,7 @@ public struct FlareStringsTable: Sendable {
     public var showInFolder: String = "在文件夹中显示"
     public var mediaFileMoved: String = "文件已移走"
     public var mediaResave: String = "重新保存"
+    public var mediaCancelSave: String = "取消保存"
     public var mediaDownloadFailed: String = "下载失败"
     /// A media download in progress, and one that finished (en: "Downloading", "Downloaded").
     public var downloading: String = "下载中"
@@ -913,6 +920,7 @@ public struct FlareStringsTable: Sendable {
     /// A gallery preview's paging keys and where it is (en: "Previous image", "Next image", "{index} of {count}").
     public var imagePreviewPrevious: String = "上一张"
     public var imagePreviewNext: String = "下一张"
+    public var imagePreviewRotate: String = "旋转 90°"
     public var imagePreviewPosition: @Sendable (_ index: Int, _ count: Int) -> String = { index, count in "第 \(index) 张，共 \(count) 张" }
     /// en: "Exit multi-select"
     public var exitMultiSelect: String = "退出多选"
@@ -1187,6 +1195,8 @@ public struct FlareStringsTable: Sendable {
     public var composerEditingPlaceholder: String = "编辑这条消息"
     /// The title of the sheet that confirms picked attachments before they are sent.
     public var composerAttachmentPreview: String = "发送附件"
+    public var composerDropFailed: String = "无法添加拖入的附件。请选择最多 9 张图片（每张不超过 20 MB），或一个不超过 100 MB 的视频或文件。"
+    public var composerImagePasteFailed: String = "无法粘贴图片。请重新复制不超过 20 MB 的 PNG、JPEG、GIF 或 WebP 图片。"
     public var composerImageCaption: String = "添加图片说明"
     public var composerImagePreview: String = "发送图片"
     public var composerVideoCaption: String = "添加视频说明"
@@ -1374,6 +1384,8 @@ public struct FlareStringsTable: Sendable {
     public var pluginViewDetail: String = "查看详情"
     public var pluginViewVotes: String = "{count} 票"
     public var pluginViewRemaining: String = "剩余 {time}"
+    public var pluginViewStartsIn: String = "距开始 {time}"
+    public var pluginViewSeeAllSelected: String = "查看全部（{count}）· 已选 {selected} 项"
     /// Date-time patterns of the time blocks: y year, M month, MMM Jan..Dec, d day, HH hour, mm minute; the rest is
     /// literal. The Year form is for an instant outside the current year.
     public var pluginViewDateTimeFormat: String = "M月d日 HH:mm"
@@ -1638,6 +1650,7 @@ public struct FlareStringsTable: Sendable {
     public var forwardRecordViewDetails: String = "点击查看详情"
     public var forwardRecordUnknownSender: String = "未知发送者"
     public var forwardRecordEmpty: String = "暂无转发内容"
+    public var forwardRecordSearch: String = "搜索发言人或正文"
     public var forwardRecordCountSuffix: String = "（{count} 条）"
     public var forwardRecordCardLabel: String = "{title}，{subtitle}"
     // Plural one forms of count copy (flarePlural picks them by the locale's CLDR rule).

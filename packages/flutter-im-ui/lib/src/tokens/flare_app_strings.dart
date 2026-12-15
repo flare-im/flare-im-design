@@ -331,14 +331,26 @@ class FlareAppStrings {
   /// 这是我 · This is you
   String get cardIsMe => _text('card.isMe');
 
+  /// 暂时无法读取名片，仅可查看 · Couldn’t read this card. It’s view-only for now.
+  String get cardReadFailed => _text('card.readFailed');
+
   /// 通过名片添加，由 {name} 推荐 · Added from a contact card shared by {name}
   String cardReferredBy({required Object name}) => _format('card.referredBy', {'name': name});
 
   /// 已申请添加 · Request sent
   String get cardRequested => _text('card.requested');
 
+  /// 请好友重新分享名片后再添加 · Ask a friend to share a new card before adding this person.
+  String get cardReshare => _text('card.reshare');
+
   /// 只能分享好友的名片 · You can only share your friends' contact cards
   String get cardScopeFriends => _text('card.scopeFriends');
+
+  /// 名片已发送 · Contact card sent
+  String get cardSent => _text('card.sent');
+
+  /// 分享名片 · Share contact card
+  String get cardShare => _text('card.share');
 
   /// 由 {name} 推荐 · Shared by {name}
   String cardSharedBy({required Object name}) => _format('card.sharedBy', {'name': name});
@@ -360,6 +372,9 @@ class FlareAppStrings {
 
   /// 发送给 {name} · Message {name}
   String chatComposerPlaceholder({required Object name}) => _format('chat.composerPlaceholder', {'name': name});
+
+  /// 此会话已不可用 · This conversation is no longer available.
+  String get chatConversationUnavailable => _text('chat.conversationUnavailable');
 
   /// 已复制 · Copied
   String get chatCopied => _text('chat.copied');
@@ -463,6 +478,9 @@ class FlareAppStrings {
   /// 聊天详情 · Chat details
   String get chatGroupDetails => _text('chat.groupDetails');
 
+  /// 群邀请 · Group invitation
+  String get chatGroupInvite => _text('chat.groupInvite');
+
   /// 群成员 · A member
   String get chatGroupMemberFallback => _text('chat.groupMemberFallback');
 
@@ -507,6 +525,27 @@ class FlareAppStrings {
 
   /// 还没有会话 · No conversations yet
   String get chatInboxEmptyTitle => _text('chat.inboxEmptyTitle');
+
+  /// 需管理员审批后才能加入 · An admin must approve your request to join
+  String get chatInviteApproval => _text('chat.inviteApproval');
+
+  /// 该群暂不接受加入。 · This group is not accepting new members.
+  String get chatInviteClosed => _text('chat.inviteClosed');
+
+  /// 邀请已失效，请联系群成员获取新邀请。 · This invitation is no longer valid. Ask a member for a new invitation.
+  String get chatInviteExpired => _text('chat.inviteExpired');
+
+  /// 群人数已满，暂时无法加入。 · This group is full.
+  String get chatInviteFull => _text('chat.inviteFull');
+
+  /// 申请已提交，等待管理员审批 · Request sent. Waiting for admin approval.
+  String get chatInvitePending => _text('chat.invitePending');
+
+  /// 查看群聊与加入方式 · See group details and how to join
+  String get chatInvitePreview => _text('chat.invitePreview');
+
+  /// 暂时无法使用此邀请。 · This invitation is currently unavailable.
+  String get chatInviteUnavailable => _text('chat.inviteUnavailable');
 
   /// 链接已复制 · Link copied
   String get chatLinkCopied => _text('chat.linkCopied');
@@ -567,6 +606,15 @@ class FlareAppStrings {
 
   /// 消息未能取消置顶，请重试 · Could not unpin the message. Try again.
   String get chatMessageUnpinFailed => _text('chat.messageUnpinFailed');
+
+  /// 小程序预览 · Mini program preview
+  String get chatMiniProgramPreview => _text('chat.miniProgramPreview');
+
+  /// 天气预报 · Weather forecast
+  String get chatMiniProgramWeather => _text('chat.miniProgramWeather');
+
+  /// 欢迎页 · Welcome page
+  String get chatMiniProgramWelcome => _text('chat.miniProgramWelcome');
 
   /// 选中的文件里有不是图片的，只发送了图片 · Some of the selected files are not pictures — only the pictures were sent
   String get chatNonImagesSkipped => _text('chat.nonImagesSkipped');
@@ -1117,6 +1165,18 @@ class FlareAppStrings {
   /// 正在同步好友 · Syncing friends
   String get contactsSyncing => _text('contacts.syncing');
 
+  /// 该标签下暂无好友 · No friends with this tag
+  String get contactsTagMembersEmpty => _text('contacts.tagMembersEmpty');
+
+  /// 标签 · Tags
+  String get contactsTags => _text('contacts.tags');
+
+  /// 暂无标签 · No tags yet
+  String get contactsTagsEmpty => _text('contacts.tagsEmpty');
+
+  /// 标签加载失败 · Couldn't load tags
+  String get contactsTagsLoadFailed => _text('contacts.tagsLoadFailed');
+
   /// 移出 · Unblock
   String get contactsUnblock => _text('contacts.unblock');
 
@@ -1297,6 +1357,9 @@ class FlareAppStrings {
   /// 通过入群申请失败，请重试 · Could not approve the request. Try again.
   String get groupDetailApproveRequestFailed => _text('groupDetail.approveRequestFailed');
 
+  /// 群签到计划 · Group check-in plans
+  String get groupDetailCheckinPlans => _text('groupDetail.checkinPlans');
+
   /// 此操作会清空所有成员在此群中的历史消息。 · This clears the group’s chat history for all members.
   String get groupDetailClearHistoryForEveryoneDescription => _text('groupDetail.clearHistoryForEveryoneDescription');
 
@@ -1365,6 +1428,9 @@ class FlareAppStrings {
 
   /// 禁言成员失败，请重试 · Could not mute this member. Try again.
   String get groupDetailMuteMemberFailed => _text('groupDetail.muteMemberFailed');
+
+  /// 我的群任务 · My group tasks
+  String get groupDetailMyGroupTasks => _text('groupDetail.myGroupTasks');
 
   /// 免打扰没有关闭，请重试 · Mute notifications was not turned off. Try again.
   String get groupDetailMyMuteOffFailed => _text('groupDetail.myMuteOffFailed');
@@ -1705,6 +1771,9 @@ class FlareAppStrings {
   /// 恢复{name} · Restore {name}
   String meServiceRestoreLabel({required Object name}) => _format('me.serviceRestoreLabel', {'name': name});
 
+  /// 服务授权已失效，已关闭相关页面。 · Service access has expired. The affected pages were closed.
+  String get meServiceRevoked => _text('me.serviceRevoked');
+
   /// 服务设置未保存，请重试。 · Couldn’t save your changes. Try again.
   String get meServiceSaveFailed => _text('me.serviceSaveFailed');
 
@@ -1911,6 +1980,9 @@ class FlareAppStrings {
 
   /// 暂时无法加载，请重试 · Couldn't load this. Try again.
   String get pluginDetailLoadFailed => _text('plugin.detailLoadFailed');
+
+  /// 仅限至少 3 人的群聊开启匿名投票 · Anonymous polls require a group with at least 3 members.
+  String get pluginPollAnonymousLimit => _text('plugin.pollAnonymousLimit');
 
   /// 修改我的接龙 · Edit my entry
   String get pluginSolitaireEditMine => _text('plugin.solitaireEditMine');
@@ -2361,6 +2433,9 @@ class FlareAppStrings {
 
   /// 联系人 · Contacts
   String get searchContacts => _text('search.contacts');
+
+  /// 输入用户账号或群号 · Enter an account or group ID
+  String get searchDirectoryPlaceholder => _text('search.directoryPlaceholder');
 
   /// 搜索失败 · Search failed
   String get searchFailed => _text('search.failed');
@@ -2987,9 +3062,13 @@ const Map<String, String> _zhCN = {
   'card.addToContacts': '添加到通讯录',
   'card.expired': '名片已失效',
   'card.isMe': '这是我',
+  'card.readFailed': '暂时无法读取名片，仅可查看',
   'card.referredBy': '通过名片添加，由 {name} 推荐',
   'card.requested': '已申请添加',
+  'card.reshare': '请好友重新分享名片后再添加',
   'card.scopeFriends': '只能分享好友的名片',
+  'card.sent': '名片已发送',
+  'card.share': '分享名片',
   'card.sharedBy': '由 {name} 推荐',
   'chat.attachmentSendFailed': '附件未能发送，请重试',
   'chat.backToChat': '返回聊天',
@@ -2997,6 +3076,7 @@ const Map<String, String> _zhCN = {
   'chat.cameraUnavailable': '相机不可用',
   'chat.cardSendFailed': '名片没有发出，请重试',
   'chat.composerPlaceholder': '发送给 {name}',
+  'chat.conversationUnavailable': '此会话已不可用',
   'chat.copied': '已复制',
   'chat.copyFailed': '复制失败，请手动选择文字',
   'chat.copyLink': '复制链接',
@@ -3031,6 +3111,7 @@ const Map<String, String> _zhCN = {
   'chat.galleryOpenFailed': '打不开相册，请重试',
   'chat.galleryPermissionDenied': '没有相册权限，请在系统设置里允许访问照片后重试',
   'chat.groupDetails': '聊天详情',
+  'chat.groupInvite': '群邀请',
   'chat.groupMemberFallback': '群成员',
   'chat.groupProfileForbidden': '此群禁止通过消息头像打开成员资料。',
   'chat.groupReadOnly': '你已无权访问此群，聊天记录仅供查看。',
@@ -3046,6 +3127,13 @@ const Map<String, String> _zhCN = {
   'chat.imageUploadFailedAlbum': '有图片上传失败，这组图片没有发送',
   'chat.inboxEmptyDescription': '添加第一位好友，开始一段对话。',
   'chat.inboxEmptyTitle': '还没有会话',
+  'chat.inviteApproval': '需管理员审批后才能加入',
+  'chat.inviteClosed': '该群暂不接受加入。',
+  'chat.inviteExpired': '邀请已失效，请联系群成员获取新邀请。',
+  'chat.inviteFull': '群人数已满，暂时无法加入。',
+  'chat.invitePending': '申请已提交，等待管理员审批',
+  'chat.invitePreview': '查看群聊与加入方式',
+  'chat.inviteUnavailable': '暂时无法使用此邀请。',
   'chat.linkCopied': '链接已复制',
   'chat.linkDestination': '实际目标',
   'chat.linkMismatch': '显示的来源与实际目标不一致，已停止跳转。',
@@ -3066,6 +3154,9 @@ const Map<String, String> _zhCN = {
   'chat.messageBuildFailed': '消息构建失败',
   'chat.messagePinFailed': '消息未能置顶，请重试',
   'chat.messageUnpinFailed': '消息未能取消置顶，请重试',
+  'chat.miniProgramPreview': '小程序预览',
+  'chat.miniProgramWeather': '天气预报',
+  'chat.miniProgramWelcome': '欢迎页',
   'chat.nonImagesSkipped': '选中的文件里有不是图片的，只发送了图片',
   'chat.olderLoadFailed': '更早的消息加载失败，请重试',
   'chat.openFailed': '会话未能打开，请检查网络后重试',
@@ -3249,6 +3340,10 @@ const Map<String, String> _zhCN = {
   'contacts.sentRequestsLoadFailed': '已发出的申请加载失败',
   'contacts.sentRequestsStale': '已发出的申请没有刷新',
   'contacts.syncing': '正在同步好友',
+  'contacts.tagMembersEmpty': '该标签下暂无好友',
+  'contacts.tags': '标签',
+  'contacts.tagsEmpty': '暂无标签',
+  'contacts.tagsLoadFailed': '标签加载失败',
   'contacts.unblock': '移出',
   'contacts.unblockAria': '移出 {name}',
   'contacts.unblockDescription': '移出后对方可以再次向你发送消息和好友申请。',
@@ -3309,6 +3404,7 @@ const Map<String, String> _zhCN = {
   'errors.plugin.rejected': '插件没有接受这次操作',
   'errors.plugin.unsupportedPlatform': '当前设备暂不支持该插件',
   'groupDetail.approveRequestFailed': '通过入群申请失败，请重试',
+  'groupDetail.checkinPlans': '群签到计划',
   'groupDetail.clearHistoryForEveryoneDescription': '此操作会清空所有成员在此群中的历史消息。',
   'groupDetail.clearHistoryForEveryoneTitle': '清除全员消息',
   'groupDetail.confirmAnnouncementFailed': '确认公告失败，请重试',
@@ -3332,6 +3428,7 @@ const Map<String, String> _zhCN = {
   'groupDetail.muteAllOffFailed': '全员禁言没有关闭，请重试',
   'groupDetail.muteAllOnFailed': '全员禁言没有开启，请重试',
   'groupDetail.muteMemberFailed': '禁言成员失败，请重试',
+  'groupDetail.myGroupTasks': '我的群任务',
   'groupDetail.myMuteOffFailed': '免打扰没有关闭，请重试',
   'groupDetail.myMuteOnFailed': '免打扰没有开启，请重试',
   'groupDetail.mySettingsLoadFailed': '我在本群的设置加载失败。',
@@ -3445,6 +3542,7 @@ const Map<String, String> _zhCN = {
   'me.servicePinnedCountLabel': '已固定 {count} 项，最多 4 项',
   'me.serviceRestore': '恢复',
   'me.serviceRestoreLabel': '恢复{name}',
+  'me.serviceRevoked': '服务授权已失效，已关闭相关页面。',
   'me.serviceSaveFailed': '服务设置未保存，请重试。',
   'me.serviceUnpin': '取消固定{name}',
   'me.servicesEmpty': '暂无服务',
@@ -3514,6 +3612,7 @@ const Map<String, String> _zhCN = {
   'nav.me': '我',
   'plugin.composerTitle': '{action} · 发送到 {name}',
   'plugin.detailLoadFailed': '暂时无法加载，请重试',
+  'plugin.pollAnonymousLimit': '仅限至少 3 人的群聊开启匿名投票',
   'plugin.solitaireEditMine': '修改我的接龙',
   'pluginCapability.callAudio': '仅语音通话',
   'pluginCapability.callScreen': '语音、视频和屏幕共享',
@@ -3664,6 +3763,7 @@ const Map<String, String> _zhCN = {
   'search.all': '综合',
   'search.ariaLabel': '全局搜索',
   'search.contacts': '联系人',
+  'search.directoryPlaceholder': '输入用户账号或群号',
   'search.failed': '搜索失败',
   'search.groups': '群聊',
   'search.idlePrompt': '输入关键词，搜索消息、联系人和群聊',
@@ -3934,9 +4034,13 @@ const Map<String, String> _enUS = {
   'card.addToContacts': 'Add to contacts',
   'card.expired': 'This contact card is no longer valid',
   'card.isMe': 'This is you',
+  'card.readFailed': 'Couldn’t read this card. It’s view-only for now.',
   'card.referredBy': 'Added from a contact card shared by {name}',
   'card.requested': 'Request sent',
+  'card.reshare': 'Ask a friend to share a new card before adding this person.',
   'card.scopeFriends': 'You can only share your friends\' contact cards',
+  'card.sent': 'Contact card sent',
+  'card.share': 'Share contact card',
   'card.sharedBy': 'Shared by {name}',
   'chat.attachmentSendFailed': 'Could not send the attachment. Try again.',
   'chat.backToChat': 'Back to chat',
@@ -3944,6 +4048,7 @@ const Map<String, String> _enUS = {
   'chat.cameraUnavailable': 'Camera unavailable',
   'chat.cardSendFailed': 'The contact card wasn\'t sent. Try again.',
   'chat.composerPlaceholder': 'Message {name}',
+  'chat.conversationUnavailable': 'This conversation is no longer available.',
   'chat.copied': 'Copied',
   'chat.copyFailed': 'Could not copy. Select the text manually.',
   'chat.copyLink': 'Copy link',
@@ -3978,6 +4083,7 @@ const Map<String, String> _enUS = {
   'chat.galleryOpenFailed': 'Could not open photos. Try again.',
   'chat.galleryPermissionDenied': 'Photos access is denied. Allow access in system settings and try again.',
   'chat.groupDetails': 'Chat details',
+  'chat.groupInvite': 'Group invitation',
   'chat.groupMemberFallback': 'A member',
   'chat.groupProfileForbidden': 'This group restricts opening member profiles from message avatars.',
   'chat.groupReadOnly': 'You no longer have access to this group. Chat history is read-only.',
@@ -3993,6 +4099,13 @@ const Map<String, String> _enUS = {
   'chat.imageUploadFailedAlbum': 'A picture failed to upload, so none of them were sent',
   'chat.inboxEmptyDescription': 'Add your first friend to start a conversation.',
   'chat.inboxEmptyTitle': 'No conversations yet',
+  'chat.inviteApproval': 'An admin must approve your request to join',
+  'chat.inviteClosed': 'This group is not accepting new members.',
+  'chat.inviteExpired': 'This invitation is no longer valid. Ask a member for a new invitation.',
+  'chat.inviteFull': 'This group is full.',
+  'chat.invitePending': 'Request sent. Waiting for admin approval.',
+  'chat.invitePreview': 'See group details and how to join',
+  'chat.inviteUnavailable': 'This invitation is currently unavailable.',
   'chat.linkCopied': 'Link copied',
   'chat.linkDestination': 'Actual destination',
   'chat.linkMismatch': 'This link was blocked because its destination differs from the displayed source.',
@@ -4013,6 +4126,9 @@ const Map<String, String> _enUS = {
   'chat.messageBuildFailed': 'Could not prepare the message',
   'chat.messagePinFailed': 'Could not pin the message. Try again.',
   'chat.messageUnpinFailed': 'Could not unpin the message. Try again.',
+  'chat.miniProgramPreview': 'Mini program preview',
+  'chat.miniProgramWeather': 'Weather forecast',
+  'chat.miniProgramWelcome': 'Welcome page',
   'chat.nonImagesSkipped': 'Some of the selected files are not pictures — only the pictures were sent',
   'chat.olderLoadFailed': 'Could not load earlier messages. Try again.',
   'chat.openFailed': 'Could not open the conversation. Check your connection and try again.',
@@ -4196,6 +4312,10 @@ const Map<String, String> _enUS = {
   'contacts.sentRequestsLoadFailed': 'Couldn\'t load sent requests',
   'contacts.sentRequestsStale': 'Sent requests didn\'t refresh',
   'contacts.syncing': 'Syncing friends',
+  'contacts.tagMembersEmpty': 'No friends with this tag',
+  'contacts.tags': 'Tags',
+  'contacts.tagsEmpty': 'No tags yet',
+  'contacts.tagsLoadFailed': 'Couldn\'t load tags',
   'contacts.unblock': 'Unblock',
   'contacts.unblockAria': 'Unblock {name}',
   'contacts.unblockDescription': 'They\'ll be able to message you and send friend requests again.',
@@ -4256,6 +4376,7 @@ const Map<String, String> _enUS = {
   'errors.plugin.rejected': 'The plugin didn\'t accept this',
   'errors.plugin.unsupportedPlatform': 'This plugin isn\'t supported on this device',
   'groupDetail.approveRequestFailed': 'Could not approve the request. Try again.',
+  'groupDetail.checkinPlans': 'Group check-in plans',
   'groupDetail.clearHistoryForEveryoneDescription': 'This clears the group’s chat history for all members.',
   'groupDetail.clearHistoryForEveryoneTitle': 'Clear history for everyone',
   'groupDetail.confirmAnnouncementFailed': 'Could not confirm the announcement. Try again.',
@@ -4279,6 +4400,7 @@ const Map<String, String> _enUS = {
   'groupDetail.muteAllOffFailed': 'Mute all was not turned off. Try again.',
   'groupDetail.muteAllOnFailed': 'Mute all was not turned on. Try again.',
   'groupDetail.muteMemberFailed': 'Could not mute this member. Try again.',
+  'groupDetail.myGroupTasks': 'My group tasks',
   'groupDetail.myMuteOffFailed': 'Mute notifications was not turned off. Try again.',
   'groupDetail.myMuteOnFailed': 'Mute notifications was not turned on. Try again.',
   'groupDetail.mySettingsLoadFailed': 'Couldn\'t load your group settings.',
@@ -4392,6 +4514,7 @@ const Map<String, String> _enUS = {
   'me.servicePinnedCountLabel': '{count} of 4 services pinned',
   'me.serviceRestore': 'Restore',
   'me.serviceRestoreLabel': 'Restore {name}',
+  'me.serviceRevoked': 'Service access has expired. The affected pages were closed.',
   'me.serviceSaveFailed': 'Couldn’t save your changes. Try again.',
   'me.serviceUnpin': 'Unpin {name}',
   'me.servicesEmpty': 'No services available',
@@ -4461,6 +4584,7 @@ const Map<String, String> _enUS = {
   'nav.me': 'Me',
   'plugin.composerTitle': '{action} · Send to {name}',
   'plugin.detailLoadFailed': 'Couldn\'t load this. Try again.',
+  'plugin.pollAnonymousLimit': 'Anonymous polls require a group with at least 3 members.',
   'plugin.solitaireEditMine': 'Edit my entry',
   'pluginCapability.callAudio': 'Audio calls only',
   'pluginCapability.callScreen': 'Audio, video and screen sharing',
@@ -4611,6 +4735,7 @@ const Map<String, String> _enUS = {
   'search.all': 'Top',
   'search.ariaLabel': 'Global search',
   'search.contacts': 'Contacts',
+  'search.directoryPlaceholder': 'Enter an account or group ID',
   'search.failed': 'Search failed',
   'search.groups': 'Groups',
   'search.idlePrompt': 'Search messages, contacts and group chats',
