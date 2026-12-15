@@ -127,15 +127,16 @@ class FlareModal extends StatelessWidget {
   }) {
     final scopes = flareOverlayScopes(context);
     final colors = FlareColors.of(context);
-    return showDialog<T>(
+    return showRawDialog<T>(
       context: context,
-      useRootNavigator: true,
-      useSafeArea: !fullscreen,
-      barrierDismissible: dismissible,
-      barrierColor: colors.scrim,
-      animationStyle: flareReduceMotion(context)
-          ? AnimationStyle.noAnimation
-          : null,
+      routeBuilder: (context, builder) => _ModalRoute<T>(
+        context: context,
+        builder: builder,
+        useSafeArea: !fullscreen,
+        barrierDismissible: dismissible,
+        barrierColor: colors.scrim,
+        reduceMotion: flareReduceMotion(context),
+      ),
       builder: (routeContext) {
         final content = builder(routeContext);
         final Widget body = !framed || content is FlareModal
@@ -271,6 +272,20 @@ class FlareModal extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ModalRoute<T> extends DialogRoute<T> with FlareOverlayMotion<T> {
+  _ModalRoute({
+    required super.context,
+    required super.builder,
+    required super.useSafeArea,
+    required super.barrierDismissible,
+    required super.barrierColor,
+    required this.reduceMotion,
+  }) : super(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
+
+  @override
+  final bool reduceMotion;
 }
 
 /// The footer's button row: trailing on wide layouts, stacked full width with

@@ -139,8 +139,8 @@ class FlareBottomSheet extends StatelessWidget {
   ///
   /// The route sits on the root navigator, so a sheet opened from a page
   /// inside a FlareDrawer covers the window. The sheet rises in
-  /// [FlareMotion.slow] (§7); under reduced motion it fades in instead of
-  /// sliding, and so does the modal form.
+  /// [FlareMotion.slow] (§7). With reduced motion both forms appear in place,
+  /// fully opaque, including when the preference changes mid-transition.
   ///
   /// [fill] makes the surface take its whole cap and hands what [builder]
   /// returns the rest of the height; when that widget is a
@@ -198,12 +198,11 @@ class FlareBottomSheet extends StatelessWidget {
       // The sheet inspects the content itself for an owned header in fill mode.
       child: fill ? builder(inner) : Builder(builder: builder),
     );
-    final still = flareReduceMotion(context);
     Widget frame(BuildContext routeContext) {
       final currentModal = responsive
           ? !flareCapabilitiesOf(routeContext).bottomSheet
           : asModal;
-      Widget resolution = FlareSheetResolution(
+      final resolution = FlareSheetResolution(
         asModal: currentModal,
         dismissible: dismissible,
         busy: busy,
@@ -214,70 +213,35 @@ class FlareBottomSheet extends StatelessWidget {
                 builder: (inner, _) => content(inner),
               ),
       );
-      if (responsive && !currentModal) {
-        if (dismissible && busy == null) {
-          resolution = Dismissible(
-            key: const ValueKey(FlareSheetPresentation.responsive),
-            direction: DismissDirection.down,
-            resizeDuration: null,
-            onDismissed: (_) => Navigator.of(routeContext).pop(),
-            child: resolution,
-          );
-        }
-        resolution = Align(
-          alignment: Alignment.bottomCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: FlareSizes.bubbleMaxWidth,
-            ),
-            child: resolution,
-          ),
-        );
-      }
-      resolution = scope?.guard(routeContext, resolution) ?? resolution;
-      // §12.10: reduced motion drops the route's slide, not the arrival.
-      return still ? _FadeIn(child: resolution) : resolution;
+      return scope?.guard(routeContext, resolution) ?? resolution;
     }
 
     // Keep one route across resize so the choice resolves once, on dismissal.
-    if (asModal || responsive) {
+    if (asModal && !responsive) {
       return FlareModal.show<T>(
         context,
         dismissible: dismissible,
         framed: false,
         width: dialogWidth,
-        builder: responsive
-            ? (routeContext) => _PopGuard(
-                dismissible: dismissible,
-                busy: busy,
-                child: Builder(builder: frame),
-              )
-            : frame,
+        builder: frame,
       );
     }
-    final scopes = flareOverlayScopes(context);
-    return showModalBottomSheet<T>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      isDismissible: dismissible,
-      enableDrag: dismissible && busy == null,
-      backgroundColor: Colors.transparent,
-      barrierColor: message
-          ? FlareColors.of(context).messageSheetScrim
-          : FlareColors.of(context).scrim,
-      elevation: 0,
-      constraints: BoxConstraints(
-        maxWidth: message
-            ? FlareSizes.componentMessageSheetMaxWidth
-            : FlareSizes.bubbleMaxWidth,
-      ),
-      sheetAnimationStyle: still
-          ? AnimationStyle.noAnimation
-          : const AnimationStyle(duration: FlareMotion.slow),
-      builder: (routeContext) => scopes(
-        _PopGuard(
+    return Navigator.of(context, rootNavigator: true).push(
+      _SheetRoute<T>(
+        context: context,
+        responsive: responsive,
+        asModal: asModal,
+        isDismissible: dismissible,
+        enableDrag: dismissible && busy == null,
+        modalBarrierColor: message
+            ? FlareColors.of(context).messageSheetScrim
+            : FlareColors.of(context).scrim,
+        constraints: BoxConstraints(
+          maxWidth: message
+              ? FlareSizes.componentMessageSheetMaxWidth
+              : FlareSizes.bubbleMaxWidth,
+        ),
+        builder: (routeContext) => _PopGuard(
           dismissible: dismissible,
           busy: busy,
           child: frame(routeContext),
@@ -543,19 +507,72 @@ class FlareBottomSheet extends StatelessWidget {
   }
 }
 
-/// Fades its child in over [FlareMotion.slow] once, when it first builds.
-class _FadeIn extends StatelessWidget {
-  const _FadeIn({required this.child});
-
-  final Widget child;
+class _SheetRoute<T> extends ModalBottomSheetRoute<T>
+    with FlareOverlayMotion<T> {
+  _SheetRoute({
+    required BuildContext context,
+    required this.responsive,
+    required bool asModal,
+    required super.builder,
+    required super.isDismissible,
+    required super.enableDrag,
+    required super.modalBarrierColor,
+    required super.constraints,
+  }) : reduceMotion = flareReduceMotion(context),
+       _scopes = flareOverlayScopes(context),
+       super(
+         isScrollControlled: true,
+         useSafeArea: true,
+         backgroundColor: Colors.transparent,
+         elevation: 0,
+         barrierLabel: MaterialLocalizations.of(context).scrimLabel,
+         barrierOnTapHint: MaterialLocalizations.of(
+           context,
+         ).scrimOnTapHint(MaterialLocalizations.of(context).bottomSheetLabel),
+         sheetAnimationStyle: AnimationStyle(
+           duration: asModal ? FlareMotion.fast : FlareMotion.slow,
+           reverseDuration: FlareMotion.fast,
+           curve: FlareMotion.slowCurve,
+           reverseCurve: FlareMotion.fastCurve.flipped,
+         ),
+       );
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: FlareMotion.slow,
-    curve: FlareMotion.slowCurve,
-    builder: (_, opacity, child) => Opacity(opacity: opacity, child: child),
-    child: child,
+  final bool reduceMotion;
+  final bool responsive;
+  final Widget Function(Widget) _scopes;
+
+  // Keep one route across resize. On phones Material owns the drag and
+  // settles the very same clock as the scrim, even for responsive prompts.
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => _scopes(
+    Builder(
+      builder: (inner) {
+        if (!responsive || flareCapabilitiesOf(inner).bottomSheet) {
+          return super.buildPage(inner, animation, secondaryAnimation);
+        }
+        return SafeArea(
+          child: FadeTransition(
+            opacity: animation.drive(CurveTween(curve: FlareMotion.fastCurve)),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Builder(builder: builder),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+
+  @override
+  Curve get barrierCurve => Interval(
+    0,
+    FlareMotion.fast.inMilliseconds / transitionDuration.inMilliseconds,
+    curve: FlareMotion.fastCurve,
   );
 }
 

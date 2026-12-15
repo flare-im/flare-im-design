@@ -2079,6 +2079,17 @@ object FlareSizes {
     val componentCaptureFrameStroke: Dp = 3.dp
     const val componentCapturePreviewRatio: Float = 1.6f
     const val componentPressScale: Float = 0.98f
+    const val componentLauncherScale: Float = 0.965f
+    const val componentMenuScale: Float = 0.977f
+    const val componentToolPanelScale: Float = 0.976f
+    val componentToolPanelOffset: Dp = 5.dp
+    val componentPushOffset: Dp = 30.dp
+    val componentBackOffset: Dp = 16.dp
+    val componentThreadOffset: Dp = 4.dp
+    val componentInspectorOffset: Dp = 22.dp
+    val componentRegisterOffset: Dp = 7.dp
+    val componentLoginOffset: Dp = 5.dp
+    val componentSearchOffset: Dp = 6.dp
     val componentResultActionWidth: Dp = 240.dp
     val componentEmptyStateIconSize: Dp = 34.dp
     val componentConversationAvatarMobileSize: Dp = 48.dp
@@ -2098,6 +2109,15 @@ object FlareOpacity {
     const val tintStrong: Float = 0.24f
     const val dim: Float = 0.4f
     const val sendDisabled: Float = 0.38f
+    const val menu: Float = 0.25f
+    const val toolPanel: Float = 0.3f
+    const val peer: Float = 0.58f
+    const val push: Float = 0.38f
+    const val back: Float = 0.52f
+    const val thread: Float = 0.48f
+    const val inspector: Float = 0.34f
+    const val form: Float = 0.48f
+    const val search: Float = 0.48f
 }
 
 data class FlareShadowLayer(val color: Color, val offset: Offset, val blur: Dp)
@@ -2146,4 +2166,6 @@ object FlareMotion {
     val springEasing: Easing = CubicBezierEasing(0.34f, 1.4f, 0.5f, 1f)
     const val refreshLoop: Int = 1200
     val refreshLoopEasing: Easing = CubicBezierEasing(0f, 0f, 1f, 1f)
+    const val launcher: Int = 140
+    val launcherEasing: Easing = CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f)
 }

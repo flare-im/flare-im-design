@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
 import 'flare_conversation_row.dart' show FlareConversationRow;
+import 'flare_overlay.dart' show flareReduceMotion;
 
 /// [card]: one 160-high card (then [FlareSkeleton.rows] list rows), [list]:
 /// rows of list height, [form]: labelled field placeholders — the plugin page
@@ -41,13 +42,22 @@ class _FlareSkeletonState extends State<FlareSkeleton>
   // Made on first use: a still skeleton never builds one, and dispose must
   // not create it (no ancestor lookups once deactivated).
   AnimationController? _controller;
-  AnimationController get _c => _controller ??= AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  )..repeat();
+  AppLifecycleListener? _lifecycle;
+  bool _animate = false;
+
+  void _syncAnimation(AppLifecycleState? state) {
+    final loop = _controller;
+    if (loop == null) return;
+    if (!_animate || (state != null && state != AppLifecycleState.resumed)) {
+      loop.stop();
+    } else if (!loop.isAnimating) {
+      loop.repeat();
+    }
+  }
 
   @override
   void dispose() {
+    _lifecycle?.dispose();
     _controller?.dispose();
     super.dispose();
   }
@@ -55,7 +65,18 @@ class _FlareSkeletonState extends State<FlareSkeleton>
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
-    final animate = !widget.still && !MediaQuery.of(context).disableAnimations;
+    _animate =
+        !widget.still &&
+        !flareReduceMotion(context) &&
+        TickerMode.valuesOf(context).enabled;
+    if (_animate) {
+      _controller ??= AnimationController(
+        vsync: this,
+        duration: FlareMotion.refreshLoop,
+      );
+      _lifecycle ??= AppLifecycleListener(onStateChange: _syncAnimation);
+    }
+    _syncAnimation(WidgetsBinding.instance.lifecycleState);
     final content = switch (widget.variant) {
       FlareSkeletonVariant.conversation => _conversation(context, colors),
       FlareSkeletonVariant.message => _message(colors),
@@ -83,9 +104,10 @@ class _FlareSkeletonState extends State<FlareSkeleton>
         radius: FlareSizes.radiusLg,
       ),
     };
-    if (!animate) return content;
+    if (!_animate) return content;
+    final loop = _controller!;
     return AnimatedBuilder(
-      animation: _c,
+      animation: loop,
       builder: (context, child) => ShaderMask(
         blendMode: BlendMode.srcATop,
         shaderCallback: (rect) => LinearGradient(
@@ -97,7 +119,7 @@ class _FlareSkeletonState extends State<FlareSkeleton>
             Colors.transparent,
           ],
           stops: const [0.0, 0.5, 1.0],
-          transform: _SweepTransform(_c.value),
+          transform: _SweepTransform(loop.value),
         ).createShader(rect),
         child: child,
       ),

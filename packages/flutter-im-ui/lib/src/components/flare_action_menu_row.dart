@@ -107,41 +107,47 @@ class _ActionMenuRowState extends State<_ActionMenuRow> {
           SizedBox(width: gap),
         ],
         Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.label,
-                style: TextStyle(
-                  color: foreground,
-                  fontSize: sheet
-                      ? FlareSizes.fontSize2xl
-                      : _launcher && widget.touch
-                      ? 17
-                      : FlareSizes.fontSizeLg,
-                  fontWeight: _launcher ? FontWeight.w400 : null,
-                  height: _launcher ? 1.4 : null,
-                ),
-              ),
-              if (reason != null)
+          child: _menuLabel(
+            context,
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  reason,
+                  item.label,
                   style: TextStyle(
-                    color: colors.textTertiary,
-                    fontSize: FlareSizes.fontSizeSm,
+                    color: foreground,
+                    fontSize: sheet
+                        ? FlareSizes.fontSize2xl
+                        : _launcher && widget.touch
+                        ? 17
+                        : FlareSizes.fontSizeLg,
+                    fontWeight: _launcher ? FontWeight.w400 : null,
+                    height: _launcher ? 1.4 : null,
                   ),
                 ),
-            ],
+                if (reason != null)
+                  Text(
+                    reason,
+                    style: TextStyle(
+                      color: colors.textTertiary,
+                      fontSize: FlareSizes.fontSizeSm,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
         if (badge != null) ...[
           const SizedBox(width: FlareSizes.spacingSm),
-          Text(
-            badge,
-            style: TextStyle(
-              color: enabled ? colors.textTertiary : colors.textDisabled,
-              fontSize: FlareSizes.fontSizeSm,
+          _menuLabel(
+            context,
+            Text(
+              badge,
+              style: TextStyle(
+                color: enabled ? colors.textTertiary : colors.textDisabled,
+                fontSize: FlareSizes.fontSizeSm,
+              ),
             ),
           ),
         ],

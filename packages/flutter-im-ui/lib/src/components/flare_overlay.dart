@@ -102,6 +102,89 @@ Widget Function(Widget child) flareOverlayScopes(BuildContext context) {
 bool flareReduceMotion(BuildContext context) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
+/// Keep Material's route (including its focus, gestures and pop guards) in
+/// charge. A duration chosen at push time cannot stop an in-flight transition.
+mixin FlareOverlayMotion<T> on PopupRoute<T> {
+  bool get reduceMotion;
+
+  @override
+  void install() {
+    super.install();
+    // Register the navigator's dependency so changedExternalState also runs
+    // when the preference changes while this route covers its trigger.
+    _setMotion(flareReduceMotion(navigator!.context) || reduceMotion);
+  }
+
+  @override
+  void changedExternalState() {
+    super.changedExternalState();
+    _setMotion(flareReduceMotion(navigator!.context));
+  }
+
+  void _setMotion(bool still) {
+    final clock = controller!;
+    clock.duration = still ? Duration.zero : transitionDuration;
+    clock.reverseDuration = still ? Duration.zero : reverseTransitionDuration;
+    // A finger controlling the sheet has already stopped the ticker.
+    if (!still || !clock.isAnimating) return;
+    if (clock.status == AnimationStatus.forward) {
+      clock.value = 1;
+      return;
+    }
+    // Finishing a pop removes this route. The navigator is still iterating
+    // its history in changedExternalState, so hide now and finalize after it.
+    clock.stop();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (navigator != null) clock.value = 0;
+    });
+  }
+
+  // removeRoute can leave a covered route mounted until the route above it
+  // finishes entering. Revoke the old surface and its semantics immediately.
+  bool _removed = false;
+
+  @override
+  void didComplete(T? result) {
+    super.didComplete(result);
+    if (controller?.isForwardOrCompleted == true) {
+      _removed = true;
+      controller!.stop();
+      changedInternalState();
+    }
+  }
+
+  bool get _hidden =>
+      _removed ||
+      (controller!.reverseDuration == Duration.zero &&
+          controller!.status == AnimationStatus.reverse);
+
+  @override
+  Widget buildModalBarrier() => _hidden
+      ? const SizedBox.shrink()
+      : ExcludeSemantics(
+          excluding: !isActive,
+          child: super.buildModalBarrier(),
+        );
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => _hidden
+      ? const SizedBox.shrink()
+      : ExcludeSemantics(
+          excluding: !isActive,
+          child: super.buildTransitions(
+            context,
+            animation,
+            secondaryAnimation,
+            child,
+          ),
+        );
+}
+
 /// The share of the available height an overlay may take unless the host
 /// caps it (spec BottomSheet / Modal `maxHeight`, Vue 72vh).
 const double flareOverlayHeightRatio = 0.72;

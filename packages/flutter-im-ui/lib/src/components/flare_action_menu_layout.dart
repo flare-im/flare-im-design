@@ -2,15 +2,18 @@ part of 'flare_action_menu.dart';
 
 /// The anchored presentation: no scrim, closed by a tap outside, Escape or
 /// system back; focus stays inside while it is open.
-class _ActionMenuRoute<T> extends PopupRoute<T> {
+class _ActionMenuRoute<T> extends PopupRoute<T> with FlareOverlayMotion<T> {
   _ActionMenuRoute({
     required this.anchor,
+    required this.menu,
     required this.barrierLabel,
     required this.reduceMotion,
     required this.builder,
   }) : super(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
 
   final Rect? anchor;
+  final bool menu;
+  @override
   final bool reduceMotion;
   final WidgetBuilder builder;
 
@@ -24,8 +27,52 @@ class _ActionMenuRoute<T> extends PopupRoute<T> {
   bool get barrierDismissible => true;
 
   @override
-  Duration get transitionDuration =>
-      reduceMotion ? Duration.zero : FlareMotion.fast;
+  Duration get transitionDuration => FlareMotion.fast;
+
+  double? _exitFrom;
+  late final _labelOpacity = animation!.drive(
+    Animatable<double>.fromCallback(
+      (_) => _exitFrom == null ? 1 : _exitOpacity,
+    ),
+  );
+
+  @override
+  bool didPop(T? result) {
+    if (!willHandlePopInternally) _exitFrom = animation!.value;
+    return super.didPop(result);
+  }
+
+  Widget _transition(BuildContext context, Widget? child) {
+    final t = FlareMotion.fastCurve.transform(_exitFrom ?? animation!.value);
+    final scale = menu
+        ? FlareSizes.componentMenuScale
+        : FlareSizes.componentToolPanelScale;
+    final alpha = menu ? FlareOpacity.menu : FlareOpacity.toolPanel;
+    final opacity = _exitFrom == null
+        ? alpha + (1 - alpha) * t
+        : menu
+        ? 1.0
+        : _exitOpacity;
+    return Transform.translate(
+      offset: Offset(
+        0,
+        menu ? 0 : FlareSizes.componentToolPanelOffset * (1 - t),
+      ),
+      child: Transform.scale(
+        scale: scale + (1 - scale) * t,
+        child: Opacity(opacity: opacity, child: child),
+      ),
+    );
+  }
+
+  double get _exitOpacity {
+    final from = _exitFrom!;
+    if (from == 0) return 0;
+    final start = menu ? FlareOpacity.menu : FlareOpacity.toolPanel;
+    final alpha = start + (1 - start) * FlareMotion.fastCurve.transform(from);
+    return alpha *
+        FlareMotion.fastCurve.flipped.transform(animation!.value / from);
+  }
 
   @override
   Widget buildPage(
@@ -46,20 +93,20 @@ class _ActionMenuRoute<T> extends PopupRoute<T> {
         ),
         textDirection: Directionality.of(context),
       ),
-      child: Builder(builder: builder),
+      child: AnimatedBuilder(
+        animation: animation,
+        builder: _transition,
+        child: Builder(builder: builder),
+      ),
     );
   }
+}
 
-  @override
-  Widget buildTransitions(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) => FadeTransition(
-    opacity: animation.drive(CurveTween(curve: FlareMotion.fastCurve)),
-    child: child,
-  );
+// Keep the backing opaque until the route is gone. Only labels leave.
+Widget _menuLabel(BuildContext context, Widget child) {
+  final route = ModalRoute.of(context);
+  if (route is! _ActionMenuRoute || !route.menu) return child;
+  return FadeTransition(opacity: route._labelOpacity, child: child);
 }
 
 /// Places the menu at its trigger: aligned to the trigger's end edge, below it,

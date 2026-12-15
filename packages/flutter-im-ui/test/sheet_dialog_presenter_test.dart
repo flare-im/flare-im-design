@@ -29,7 +29,190 @@ Future<BuildContext> _pumpHost(WidgetTester tester, {Size? size}) async {
 
 Finder get _materialSheet => find.byType(BottomSheet);
 
+void _reduce(WidgetTester tester, bool value) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      FakeAccessibilityFeatures(disableAnimations: value);
+}
+
+double _alpha(WidgetTester tester, Finder child) {
+  final ancestors = tester.widgetList(
+    find.ancestor(
+      of: child,
+      matching: find.byWidgetPredicate(
+        (w) => w is Opacity || w is FadeTransition,
+      ),
+    ),
+  );
+  return ancestors.fold<double>(
+    1,
+    (value, w) =>
+        value *
+        (w is Opacity ? w.opacity : (w as FadeTransition).opacity.value),
+  );
+}
+
+Animation<double> _progress(WidgetTester tester, Finder child) =>
+    ModalRoute.of(tester.element(child))!.animation!;
+
 void main() {
+  testWidgets(
+    'a held drag stays under the finger and settles without motion on release',
+    (tester) async {
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final context = await _pumpHost(tester, size: _phone);
+      final result = FlareBottomSheet.show<void>(
+        context,
+        presentation: FlareSheetPresentation.message,
+        builder: (_) => const SizedBox(height: 240, child: Text('Hold')),
+      );
+      await tester.pumpAndSettle();
+      final rest = tester.getRect(_materialSheet);
+      final finger = await tester.startGesture(rest.center);
+      await finger.moveBy(const Offset(0, 25));
+      await finger.moveBy(const Offset(0, 32));
+      await tester.pump();
+      final held = tester.getRect(_materialSheet);
+      expect(held.top, greaterThan(rest.top));
+      _reduce(tester, true);
+      await tester.pump();
+      expect(tester.getRect(_materialSheet), held);
+      await finger.up();
+      await tester.pump();
+      expect(tester.getRect(_materialSheet), rest);
+      expect(tester.hasRunningAnimations, isFalse);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(_materialSheet, findsNothing);
+      await result;
+    },
+  );
+
+  const items = [
+    FlareActionItem(id: 'pick', label: 'Pick'),
+    FlareActionItem(id: 'more', label: 'More', badge: '42'),
+  ];
+  Future<String?> menu(BuildContext context) => FlareActionMenu.show(
+    context,
+    items: items,
+    label: 'Options',
+    presentation: FlareActionMenuPresentation.anchored,
+    anchor: const Rect.fromLTWH(120, 120, 0, 0),
+  );
+
+  testWidgets(
+    'anchored menu settles without replay and keeps focus and selection',
+    (tester) async {
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final context = await _pumpHost(tester, size: _desktop);
+      final result = menu(context);
+      await tester.pump();
+      final pick = find.text('Pick');
+      expect(_alpha(tester, pick), .25);
+      final first = tester.getRect(pick);
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(_alpha(tester, pick), inExclusiveRange(.25, 1));
+      _reduce(tester, true);
+      await tester.pump();
+      expect(_progress(tester, pick).value, 1);
+      final rest = tester.getRect(pick);
+      expect(first.width / rest.width, closeTo(.977, .001));
+      expect(_alpha(tester, pick), 1);
+      _reduce(tester, false);
+      await tester.pump();
+      expect(tester.getRect(pick), rest);
+      expect(Focus.of(tester.element(pick)).hasFocus, isTrue);
+      await tester.tap(pick);
+      await tester.pump();
+      expect(await result, 'pick');
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(pick.hitTestable(), findsNothing);
+      expect(
+        tester.semantics.simulatedAccessibilityTraversal().map(
+          (node) => node.label,
+        ),
+        isNot(contains('Pick')),
+      );
+      expect(_alpha(tester, pick), inExclusiveRange(0, 1));
+      for (final label in ['More', '42']) {
+        expect(_alpha(tester, find.text(label)), _alpha(tester, pick));
+      }
+      final backing = find
+          .ancestor(
+            of: pick,
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is DecoratedBox &&
+                  w.decoration is BoxDecoration &&
+                  (w.decoration as BoxDecoration).color ==
+                      FlareColors.of(context).bgElevated,
+            ),
+          )
+          .first;
+      expect(_alpha(tester, backing), 1);
+      await tester.pumpAndSettle();
+      expect(pick, findsNothing);
+    },
+  );
+
+  testWidgets('an anchored menu can stop in either direction and closes once', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final context = await _pumpHost(tester, size: _desktop);
+    final pick = find.text('Pick');
+    for (final closing in [false, true]) {
+      _reduce(tester, false);
+      await tester.pump();
+      final result = menu(context);
+      await tester.pump();
+      if (closing) {
+        await tester.pumpAndSettle();
+        Navigator.pop(context);
+        await tester.pump();
+      }
+      final progress = _progress(tester, pick);
+      await tester.pump(const Duration(milliseconds: 42));
+      expect(progress.value, inExclusiveRange(0, 1));
+      _reduce(tester, true);
+      await tester.pump();
+      expect(progress.value, closing ? 0 : 1);
+      if (!closing) await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(pick, findsNothing);
+      expect(await result, isNull);
+    }
+  });
+
+  testWidgets(
+    'custom anchored panels enter locally and keep their requested geometry',
+    (tester) async {
+      final context = await _pumpHost(tester, size: _desktop);
+      final result = FlareActionMenu.showPanel<void>(
+        context,
+        anchor: const Rect.fromLTWH(500, 60, 30, 30),
+        size: const Size(320, 200),
+        builder: (_) => const Center(child: Text('Tools')),
+      );
+      final tools = find.text('Tools');
+      await tester.pump();
+      final first = tester.getRect(tools);
+      expect(_alpha(tester, tools), .30);
+      await tester.pump(FlareMotion.fast);
+      final rest = tester.getRect(tools);
+      expect(first.width / rest.width, closeTo(.976, .001));
+      expect(first.center - rest.center, const Offset(0, 5));
+      expect(_alpha(tester, tools), 1);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(tools, findsNothing);
+      await result;
+    },
+  );
+
   group('FlareBottomSheet.show', () {
     testWidgets('frames the content under a title and returns the pop value', (
       tester,
@@ -364,36 +547,156 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('fades in without sliding when motion is reduced', (
+    testWidgets(
+      'reduced sheet and dialog are solid and idle on the first frame',
+      (tester) async {
+        _reduce(tester, true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        for (final size in [_phone, _desktop]) {
+          final context = await _pumpHost(tester, size: size);
+          final result = FlareBottomSheet.show<int>(
+            context,
+            builder: (inner) => GestureDetector(
+              onTap: () => Navigator.pop(inner, 7),
+              child: const Text('Now'),
+            ),
+          );
+          await tester.pump();
+          final body = find.text('Now');
+          final rest = tester.getRect(body);
+          expect(_alpha(tester, body), 1, reason: '$size');
+          expect(_progress(tester, body).isCompleted, isTrue);
+          expect(tester.hasRunningAnimations, isFalse);
+          await tester.pump(FlareMotion.slow);
+          expect(tester.getRect(body), rest);
+          await tester.tap(body);
+          await tester.pump();
+          expect(body, findsNothing);
+          expect(await result, 7);
+        }
+      },
+    );
+
+    testWidgets('message sheet slides solid over a faster independent scrim', (
       tester,
     ) async {
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(
-        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      final context = await _pumpHost(tester, size: _phone);
+      final result = FlareBottomSheet.show<void>(
+        context,
+        presentation: FlareSheetPresentation.message,
+        builder: (_) => const SizedBox(height: 200, child: Text('Menu')),
       );
-      double faded() => [
-        for (final o in tester.widgetList<Opacity>(
-          find.ancestor(of: find.text('Now'), matching: find.byType(Opacity)),
-        ))
-          o.opacity,
-      ].reduce((a, b) => a * b);
-      for (final size in [_phone, _desktop]) {
-        final context = await _pumpHost(tester, size: size);
-        FlareBottomSheet.show<void>(context, builder: (_) => const Text('Now'));
-        await tester.pump();
-        await tester.pump();
-        // §12.10: in place from the first frame, only its opacity moving.
-        final rest = tester.getRect(find.text('Now'));
-        expect(faded(), lessThan(1), reason: '$size');
-        await tester.pump(FlareMotion.slow);
-        expect(tester.getRect(find.text('Now')), rest, reason: '$size');
-        expect(faded(), 1, reason: '$size');
-        expect(tester.hasRunningAnimations, isFalse, reason: '$size');
-        Navigator.of(tester.element(find.text('Now'))).pop();
-        await tester.pumpAndSettle();
-      }
+      await tester.pump();
+      final start = tester.getRect(_materialSheet);
+      expect(start.top, _phone.height);
+      expect(_alpha(tester, find.text('Menu')), 1);
+      Color? scrim() => tester
+          .widget<AnimatedModalBarrier>(find.byType(AnimatedModalBarrier).last)
+          .color
+          .value;
+      expect(scrim()!.a, 0);
+      await tester.pump(FlareMotion.slow ~/ 2);
+      expect(
+        tester.getTopLeft(_materialSheet).dy,
+        closeTo(
+          start.top - start.height * FlareMotion.slowCurve.transform(.5),
+          .1,
+        ),
+      );
+      expect(_alpha(tester, find.text('Menu')), 1);
+      await tester.pump(FlareMotion.fast - FlareMotion.slow ~/ 2);
+      expect(scrim(), FlareColors.of(context).messageSheetScrim);
+      await tester.pump(FlareMotion.slow - FlareMotion.fast);
+      expect(tester.getBottomLeft(_materialSheet).dy, _phone.height);
+      Navigator.of(context).pop();
+      await tester.pump();
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(_alpha(tester, find.text('Menu')), 1);
+      expect(
+        tester.getBottomLeft(_materialSheet).dy,
+        greaterThan(_phone.height),
+      );
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(tester.getTopLeft(_materialSheet).dy, _phone.height);
+      // Flutter disposes the route on the tick after the endpoint.
+      await tester.pump(const Duration(microseconds: 1));
+      await tester.pump();
+      expect(_materialSheet, findsNothing);
+      await result;
     });
+
+    for (final closing in [false, true]) {
+      testWidgets(
+        'motion disabled mid-sheet settles immediately, closing=$closing',
+        (tester) async {
+          addTearDown(
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+          );
+          final context = await _pumpHost(tester, size: _phone);
+          final result = FlareBottomSheet.show<int>(
+            context,
+            builder: (_) => const Text('Live'),
+          );
+          await tester.pump();
+          if (closing) {
+            await tester.pumpAndSettle();
+            Navigator.of(context).pop(2);
+            await tester.pump();
+          }
+          await tester.pump(const Duration(milliseconds: 45));
+          final body = find.text('Live');
+          final progress = _progress(tester, body);
+          expect(progress.value, inExclusiveRange(0, 1));
+          _reduce(tester, true);
+          await tester.pump();
+          expect(progress.value, closing ? 0 : 1);
+          if (!closing) {
+            final rest = tester.getRect(body);
+            expect(_alpha(tester, body), 1);
+            _reduce(tester, false);
+            await tester.pump();
+            expect(tester.getRect(body), rest);
+            expect(tester.hasRunningAnimations, isFalse);
+            Navigator.of(context).pop(2);
+            await tester.pumpAndSettle();
+          }
+          await tester.pump();
+          expect(body, findsNothing);
+          expect(await result, 2);
+        },
+      );
+    }
+
+    testWidgets(
+      'cancelled drag never selects or strands a partially open sheet',
+      (tester) async {
+        final context = await _pumpHost(tester, size: _phone);
+        var taps = 0;
+        FlareBottomSheet.show<void>(
+          context,
+          builder: (_) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => taps++,
+            child: const SizedBox(height: 240, child: Text('Drag')),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final rest = tester.getRect(_materialSheet);
+        final gesture = await tester.startGesture(rest.center);
+        await gesture.moveBy(const Offset(0, 25));
+        await gesture.moveBy(const Offset(0, 40));
+        await tester.pump();
+        expect(tester.getRect(_materialSheet).top, greaterThan(rest.top));
+        await gesture.cancel();
+        await tester.pumpAndSettle();
+        expect(tester.getRect(_materialSheet), rest);
+        expect(taps, 0);
+        Navigator.pop(context);
+        await tester.pumpAndSettle();
+      },
+    );
   });
 
   group('FlareModal.show', () {

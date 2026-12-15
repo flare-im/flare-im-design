@@ -2439,6 +2439,17 @@ abstract final class FlareSizes {
   static const double componentCaptureFrameStroke = 3.0;
   static const double componentCapturePreviewRatio = 1.6;
   static const double componentPressScale = 0.98;
+  static const double componentLauncherScale = 0.965;
+  static const double componentMenuScale = 0.977;
+  static const double componentToolPanelScale = 0.976;
+  static const double componentToolPanelOffset = 5.0;
+  static const double componentPushOffset = 30.0;
+  static const double componentBackOffset = 16.0;
+  static const double componentThreadOffset = 4.0;
+  static const double componentInspectorOffset = 22.0;
+  static const double componentRegisterOffset = 7.0;
+  static const double componentLoginOffset = 5.0;
+  static const double componentSearchOffset = 6.0;
   static const double componentResultActionWidth = 240.0;
   static const double componentEmptyStateIconSize = 34.0;
   static const double componentConversationAvatarMobileSize = 48.0;
@@ -2722,6 +2733,15 @@ abstract final class FlareOpacity {
   static const double tintStrong = 0.24;
   static const double dim = 0.4;
   static const double sendDisabled = 0.38;
+  static const double menu = 0.25;
+  static const double toolPanel = 0.3;
+  static const double peer = 0.58;
+  static const double push = 0.38;
+  static const double back = 0.52;
+  static const double thread = 0.48;
+  static const double inspector = 0.34;
+  static const double form = 0.48;
+  static const double search = 0.48;
 }
 
 /// Elevation tokens as [BoxShadow] lists; pick by [Brightness] with [FlareShadows.of].
@@ -2764,4 +2784,6 @@ abstract final class FlareMotion {
   static const Curve springCurve = Cubic(0.34, 1.4, 0.5, 1);
   static const Duration refreshLoop = Duration(milliseconds: 1200);
   static const Curve refreshLoopCurve = Cubic(0, 0, 1, 1);
+  static const Duration launcher = Duration(milliseconds: 140);
+  static const Curve launcherCurve = Cubic(0.2, 0.7, 0.2, 1);
 }

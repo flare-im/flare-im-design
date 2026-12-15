@@ -93,6 +93,89 @@ TextStyle _label(WidgetTester tester, String label) =>
     tester.widget<Text>(find.text(label)).style!;
 
 void main() {
+  test('motion clocks keep their duration and easing', () {
+    expect(
+      [
+        FlareMotion.fast,
+        FlareMotion.normal,
+        FlareMotion.slow,
+        FlareMotion.spring,
+        FlareMotion.refreshLoop,
+      ].map((d) => d.inMilliseconds),
+      [150, 200, 260, 360, 1200],
+    );
+    for (final curve in [
+      FlareMotion.fastCurve,
+      FlareMotion.normalCurve,
+      FlareMotion.slowCurve,
+    ]) {
+      expect(curve, const Cubic(.22, 1, .36, 1));
+    }
+    expect(FlareMotion.springCurve, const Cubic(.34, 1.4, .5, 1));
+    expect(FlareMotion.refreshLoopCurve, const Cubic(0, 0, 1, 1));
+    expect(FlareMotion.launcher, const Duration(milliseconds: 140));
+    expect(FlareMotion.launcherCurve, const Cubic(.2, .7, .2, 1));
+    expect(FlareSizes.componentLauncherScale, .965);
+    expect(FlareSizes.componentMenuScale, .977);
+    expect(FlareOpacity.menu, .25);
+  });
+
+  for (final rail in [false, true]) {
+    testWidgets('launcher uses the anchored entrance for rail=$rail', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host([], rail: rail));
+      await tester.tap(_button);
+      await tester.pump();
+      final ms = rail ? 150 : 140;
+      final curve = rail ? FlareMotion.fastCurve : const Cubic(.2, .7, .2, 1);
+      final size = rail ? 206.0 : 168.0;
+      final scale = rail ? .977 : .965;
+      final alpha = rail ? .25 : 0.0;
+      final fade = find
+          .ancestor(of: _panel, matching: find.byType(Opacity))
+          .first;
+      void check(double progress) {
+        final t = curve.transform(progress);
+        expect(
+          tester.getRect(_panel).width,
+          closeTo(size * (scale + (1 - scale) * t), .01),
+        );
+        expect(
+          tester.widget<Opacity>(fade).opacity,
+          closeTo(alpha + (1 - alpha) * t, .001),
+        );
+      }
+
+      check(0);
+      await tester.pump(Duration(milliseconds: ms ~/ 2));
+      check(.5);
+      await tester.pump(Duration(milliseconds: ms ~/ 2));
+      check(1);
+    });
+
+    testWidgets('reducing motion settles once without reopening rail=$rail', (
+      tester,
+    ) async {
+      final selected = <String>[];
+      await tester.pumpWidget(_host(selected, rail: rail));
+      await tester.tap(_button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 32));
+      final width = rail ? 206.0 : 168.0;
+      expect(tester.getRect(_panel).width, lessThan(width));
+      for (final reduce in [true, false]) {
+        await tester.pumpWidget(_host(selected, rail: rail, reduce: reduce));
+        expect(tester.getRect(_panel).width, width);
+        expect(_row('add'), findsOneWidget);
+      }
+      await tester.tap(_row('add'));
+      await tester.pump();
+      expect(selected, ['add']);
+      expect(_panel, findsNothing);
+    });
+  }
+
   testWidgets('launcher exposes each action once in screen reader traversal', (
     tester,
   ) async {

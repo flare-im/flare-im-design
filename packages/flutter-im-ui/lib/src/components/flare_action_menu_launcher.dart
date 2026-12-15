@@ -22,6 +22,7 @@ class _MenuLauncherState extends State<_MenuLauncher>
   LocalHistoryEntry? _history;
   OverlayEntry? _menuSemantics;
   bool _sliding = false;
+  bool _animate = false;
   bool _byKeyboard = false;
   bool _focusVisible = false;
   bool get _rail => widget.menu._rail;
@@ -30,6 +31,8 @@ class _MenuLauncherState extends State<_MenuLauncher>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Once settled, only a new opening can start another entrance.
+    if (flareReduceMotion(context)) _animate = false;
     // A shell can retain the trigger in an inactive destination.
     if (!_sourceVisible && _portal.isShowing) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -59,6 +62,7 @@ class _MenuLauncherState extends State<_MenuLauncher>
       return;
     }
     _sliding = sliding;
+    _animate = !sliding && !flareReduceMotion(context);
     _byKeyboard =
         !sliding && HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty;
     _history = LocalHistoryEntry(
@@ -152,15 +156,19 @@ class _MenuLauncherState extends State<_MenuLauncher>
       width: _rail ? 206 : 168,
       onClose: _close,
     );
-    if (!_sliding && !MediaQuery.disableAnimationsOf(context)) {
+    if (_animate) {
+      final scale = _rail
+          ? FlareSizes.componentMenuScale
+          : FlareSizes.componentLauncherScale;
+      final opacity = _rail ? FlareOpacity.menu : 0.0;
       panel = TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 140),
-        curve: const Cubic(.2, .7, .2, 1),
+        duration: _rail ? FlareMotion.fast : FlareMotion.launcher,
+        curve: _rail ? FlareMotion.fastCurve : FlareMotion.launcherCurve,
         builder: (_, t, child) => Transform.scale(
-          scale: .965 + .035 * t,
+          scale: scale + (1 - scale) * t,
           alignment: _rail == rtl ? Alignment.topRight : Alignment.topLeft,
-          child: Opacity(opacity: t, child: child),
+          child: Opacity(opacity: opacity + (1 - opacity) * t, child: child),
         ),
         child: panel,
       );

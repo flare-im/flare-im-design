@@ -2592,6 +2592,17 @@ public enum FlareSizes {
     public static let componentCaptureFrameStroke: CGFloat = 3.0
     public static let componentCapturePreviewRatio: CGFloat = 1.6
     public static let componentPressScale: CGFloat = 0.98
+    public static let componentLauncherScale: CGFloat = 0.965
+    public static let componentMenuScale: CGFloat = 0.977
+    public static let componentToolPanelScale: CGFloat = 0.976
+    public static let componentToolPanelOffset: CGFloat = 5.0
+    public static let componentPushOffset: CGFloat = 30.0
+    public static let componentBackOffset: CGFloat = 16.0
+    public static let componentThreadOffset: CGFloat = 4.0
+    public static let componentInspectorOffset: CGFloat = 22.0
+    public static let componentRegisterOffset: CGFloat = 7.0
+    public static let componentLoginOffset: CGFloat = 5.0
+    public static let componentSearchOffset: CGFloat = 6.0
     public static let componentResultActionWidth: CGFloat = 240.0
     public static let componentEmptyStateIconSize: CGFloat = 34.0
     public static let componentConversationAvatarMobileSize: CGFloat = 48.0
@@ -2611,6 +2622,15 @@ public enum FlareOpacity {
     public static let tintStrong: Double = 0.24
     public static let dim: Double = 0.4
     public static let sendDisabled: Double = 0.38
+    public static let menu: Double = 0.25
+    public static let toolPanel: Double = 0.3
+    public static let peer: Double = 0.58
+    public static let push: Double = 0.38
+    public static let back: Double = 0.52
+    public static let thread: Double = 0.48
+    public static let inspector: Double = 0.34
+    public static let form: Double = 0.48
+    public static let search: Double = 0.48
 }
 
 public struct FlareShadowLayer: Sendable {
@@ -2659,4 +2679,6 @@ public enum FlareMotion {
     public static var springAnimation: Animation { .timingCurve(0.34, 1.4, 0.5, 1, duration: 0.360) }
     public static let refreshLoop: Double = 1.200
     public static var refreshLoopAnimation: Animation { .timingCurve(0, 0, 1, 1, duration: 1.200) }
+    public static let launcher: Double = 0.140
+    public static var launcherAnimation: Animation { .timingCurve(0.2, 0.7, 0.2, 1, duration: 0.140) }
 }

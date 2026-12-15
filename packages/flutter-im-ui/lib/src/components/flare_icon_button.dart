@@ -8,6 +8,7 @@ import 'action_icon.dart';
 import 'flare_icon.dart';
 import 'flare_action_menu.dart';
 import 'flare_button.dart';
+import 'flare_overlay.dart' show flareReduceMotion;
 
 /// Visual weight of a [FlareIconButton]. [solid] is the brand circle with a
 /// white glyph (the phone header's ＋ at [FlareSizes.componentHeaderNewSize]).
@@ -162,12 +163,14 @@ class _FlareIconButtonState extends State<FlareIconButton> {
             FlareSizes.controlHeightMd,
           );
     final hit = header ? box : const Size.square(FlareSizes.touchTarget);
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = flareReduceMotion(context);
     final off = widget.disabled;
     final hover = _hovering && !off;
     // §12.10: pressed shrinks to FlareButton.pressScale (not under reduced
     // motion) and takes the pressed colour: primaryActive, else bgHover.
     final pressed = _pressed && !_off;
+    final still = reduceMotion || _off;
+    final duration = still || pressed ? Duration.zero : FlareMotion.fast;
 
     Color background = Colors.transparent;
     Color foreground = header && !scope.muted
@@ -212,11 +215,13 @@ class _FlareIconButtonState extends State<FlareIconButton> {
     return _target(
       hit,
       AnimatedScale(
+        key: ValueKey(still),
         scale: pressed && !reduceMotion ? FlareButton.pressScale : 1,
-        duration: FlareMotion.fast,
+        duration: duration,
         curve: FlareMotion.fastCurve,
         child: AnimatedContainer(
-          duration: reduceMotion ? Duration.zero : FlareMotion.fast,
+          duration: duration,
+          curve: FlareMotion.fastCurve,
           width: box.width,
           height: box.height,
           alignment: Alignment.center,

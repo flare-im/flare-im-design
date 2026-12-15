@@ -13,6 +13,7 @@ import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 import 'flare_icon.dart';
 import 'flare_bottom_sheet.dart';
+import 'flare_overlay.dart';
 import 'flare_route_scope.dart';
 
 part 'flare_action_menu_launcher.dart';
@@ -282,8 +283,9 @@ class FlareActionMenu extends StatefulWidget {
         ),
       );
     }
-    return showPanel<String>(
+    return _presentPanel<String>(
       context,
+      menu: true,
       anchor: anchor,
       builder: (route) {
         final panel = live(
@@ -314,15 +316,30 @@ class FlareActionMenu extends StatefulWidget {
     required WidgetBuilder builder,
     Rect? anchor,
     Size? size,
+  }) => _presentPanel<T>(
+    context,
+    menu: false,
+    builder: builder,
+    anchor: anchor,
+    size: size,
+  );
+
+  static Future<T?> _presentPanel<T>(
+    BuildContext context, {
+    required WidgetBuilder builder,
+    required bool menu,
+    Rect? anchor,
+    Size? size,
   }) {
     final navigator = Navigator.of(context);
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
     final themed = _themeOf(context);
     return navigator.push<T>(
       _ActionMenuRoute<T>(
+        menu: menu,
         anchor: _overlayRect(navigator, anchor ?? _globalRect(context)),
         barrierLabel: FlareStrings.of(context).close,
-        reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+        reduceMotion: flareReduceMotion(context),
         builder: (routeContext) => themes.wrap(
           themed(
             size == null

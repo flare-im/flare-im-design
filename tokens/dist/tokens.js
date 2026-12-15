@@ -614,6 +614,17 @@ export const flareDesignTokens = {
       "captureFrameStroke": "3px",
       "capturePreviewRatio": "1.6",
       "pressScale": "0.98",
+      "launcherScale": "0.965",
+      "menuScale": "0.977",
+      "toolPanelScale": "0.976",
+      "toolPanelOffset": "5px",
+      "pushOffset": "30px",
+      "backOffset": "16px",
+      "threadOffset": "4px",
+      "inspectorOffset": "22px",
+      "registerOffset": "7px",
+      "loginOffset": "5px",
+      "searchOffset": "6px",
       "resultActionWidth": "240px",
       "emptyStateIconSize": "34px",
       "conversationAvatarMobileSize": "48px",
@@ -699,7 +710,16 @@ export const flareDesignTokens = {
     "tintWeak": "0.10",
     "tintStrong": "0.24",
     "dim": "0.4",
-    "sendDisabled": "0.38"
+    "sendDisabled": "0.38",
+    "menu": "0.25",
+    "toolPanel": "0.30",
+    "peer": "0.58",
+    "push": "0.38",
+    "back": "0.52",
+    "thread": "0.48",
+    "inspector": "0.34",
+    "form": "0.48",
+    "search": "0.48"
   },
   "zIndex": {
     "base": "0",
@@ -723,7 +743,8 @@ export const flareDesignTokens = {
     "normal": "200ms cubic-bezier(0.22, 1, 0.36, 1)",
     "slow": "260ms cubic-bezier(0.22, 1, 0.36, 1)",
     "spring": "360ms cubic-bezier(0.34, 1.4, 0.5, 1)",
-    "refreshLoop": "1200ms cubic-bezier(0, 0, 1, 1)"
+    "refreshLoop": "1200ms cubic-bezier(0, 0, 1, 1)",
+    "launcher": "140ms cubic-bezier(0.2, 0.7, 0.2, 1)"
   },
   "themeNames": [
     "violet",

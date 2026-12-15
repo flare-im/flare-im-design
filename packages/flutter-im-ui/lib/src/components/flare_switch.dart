@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/directory_data.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_overlay.dart' show flareReduceMotion;
 
 /// A pill toggle with a sliding knob. Spec: Form/Switch.
 class FlareSwitch extends StatelessWidget {
@@ -39,12 +40,12 @@ class FlareSwitch extends StatelessWidget {
       ),
     };
     final enabled = !disabled && onChanged != null;
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : FlareMotion.normal;
+    final reduced = flareReduceMotion(context);
+    final duration = reduced ? Duration.zero : FlareMotion.normal;
     final track = AnimatedContainer(
+      key: ValueKey(reduced),
       duration: duration,
-      curve: Curves.easeOutCubic,
+      curve: FlareMotion.normalCurve,
       width: width,
       height: height,
       padding: EdgeInsets.all((height - thumb) / 2),
@@ -54,7 +55,7 @@ class FlareSwitch extends StatelessWidget {
       ),
       child: AnimatedAlign(
         duration: duration,
-        curve: Curves.easeOutCubic,
+        curve: FlareMotion.normalCurve,
         alignment: value
             ? AlignmentDirectional.centerEnd
             : AlignmentDirectional.centerStart,

@@ -8,6 +8,7 @@ import 'flare_icon.dart';
 import 'auth_scope.dart';
 import 'flare_hit_slop.dart';
 import 'flare_icon_button.dart' show FlareHeaderIconScope;
+import 'flare_overlay.dart' show flareReduceMotion;
 
 enum FlareButtonAppearance { standard, text }
 
@@ -154,7 +155,7 @@ class _FlareButtonState extends State<FlareButton> {
         FlareHeaderIconScope.maybeOf(context) != null;
     _auth = FlareAuthScope.maybeOf(context) != null;
     _codeAction = _auth && FlareAuthInputAction.active(context);
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = flareReduceMotion(context);
     final focusTint =
         _textAction &&
         (widget.label != null || widget.child != null) &&
@@ -268,6 +269,8 @@ class _FlareButtonState extends State<FlareButton> {
     final label = widget.child == null
         ? Text(widget.label ?? '', style: style)
         : DefaultTextStyle.merge(
+            // Keep custom content mounted when the motion surface resets.
+            key: GlobalObjectKey(this),
             style: style,
             child: IconTheme.merge(
               data: IconThemeData(color: foreground),
@@ -315,7 +318,10 @@ class _FlareButtonState extends State<FlareButton> {
   }) {
     final off = _off;
     final pressed = _pressed && !off;
+    final still = reduceMotion || off;
+    final duration = still || pressed ? Duration.zero : FlareMotion.fast;
     final target = GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: off ? null : widget.onPressed,
       onTapDown: off ? null : (_) => _press(true),
       onTapUp: off ? null : (_) => _press(false),
@@ -323,11 +329,14 @@ class _FlareButtonState extends State<FlareButton> {
       // The width is not animated: a block key and a sized one cannot tween
       // (finite and unbounded constraints), and a layout change may flip it.
       child: AnimatedScale(
+        // A duration change alone does not stop an in-flight release.
+        key: ValueKey(still),
         scale: pressed && !reduceMotion ? FlareButton.pressScale : 1,
-        duration: FlareMotion.fast,
+        duration: duration,
         curve: FlareMotion.fastCurve,
         child: AnimatedContainer(
-          duration: reduceMotion ? Duration.zero : FlareMotion.fast,
+          duration: duration,
+          curve: FlareMotion.fastCurve,
           constraints: BoxConstraints(
             minHeight: _authSubmit
                 ? FlareAuthScope.controlHeight
