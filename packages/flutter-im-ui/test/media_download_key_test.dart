@@ -124,7 +124,39 @@ Finder _cardGlyph(String icon) => find.descendant(
 );
 
 void main() {
+  test('C251 audio save state belongs to the message', () {
+    const audio = FlareAudioContent(url: 'https://media.test/song');
+    expect(
+      flareMediaDownloadStateKey(_incoming('sound', audio), audio),
+      'sound',
+    );
+  });
+
   group('file card key', () {
+    testWidgets(
+      'C158 a cancellable save keeps progress and does not open the document',
+      (tester) async {
+        final taps = <String>[];
+        await tester.pumpWidget(
+          _host(
+            FlareFileMessage(
+              name: 'sheet.xlsx',
+              size: '1 KB',
+              onOpen: () => taps.add('open'),
+              onDownload: () => taps.add('download'),
+              downloadState: FlareMediaDownloadState(
+                status: FlareMediaDownloadStatus.downloading,
+                onCancel: () => taps.add('cancel'),
+              ),
+            ),
+          ),
+        );
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel(_strings.mediaCancelSave));
+        expect(taps, ['cancel']);
+      },
+    );
+
     testWidgets('idle, failed and moved offer the download on the right; '
         'failed and moved say so in the line under the name', (tester) async {
       final handle = tester.ensureSemantics();

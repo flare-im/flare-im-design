@@ -69,6 +69,22 @@ void main() {
   });
 
   group('inline emoji tokens (K5)', () {
+    testWidgets('C081 selection copies emoji tokens as message text', (
+      tester,
+    ) async {
+      for (final text in ['早上好[alien]出发', '[alien]']) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: FlareTextMessage(text: text, selectable: true),
+            ),
+          ),
+        );
+        final field = tester.widget<EditableText>(find.byType(EditableText));
+        expect(field.controller.text, text);
+      }
+    });
+
     test('the catalog knows the keys the bodies render', () {
       expect(FlareEmojiStickerCatalog.instance.hasEmojiKey('alien'), isTrue);
       expect(

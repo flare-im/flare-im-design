@@ -270,13 +270,25 @@ extension _FlareMessageListRows on _FlareMessageListState {
     FlareMessageActionAvailability availability, {
     int? picture,
   }) async {
+    final state = _mediaDownload(message, picture);
     final selection = await FlareMessageActionSheet.show(
       context,
       availability: availability,
       content: message.content,
-      saved: _mediaSaved(message, picture),
-      hiddenActions: {...menu.hiddenActions, ..._albumHidden(message, picture)},
-      actions: menu.extraActionsFor(message),
+      saved: state?.isSaved ?? false,
+      hiddenActions: {
+        ...menu.hiddenActions,
+        ..._albumHidden(message, picture),
+        if (state?.isDownloading == true) 'save',
+      },
+      actions: [
+        if (availability.canSave &&
+            !menu.hiddenActions.contains('save') &&
+            state?.isDownloading == true &&
+            state?.onCancel != null)
+          _cancelSaveEntry(FlareStrings.of(context)),
+        ...menu.extraActionsFor(message),
+      ],
       selectedReactions: _ownReactions(message),
     );
     if (selection == null || !mounted) return;
@@ -314,6 +326,10 @@ extension _FlareMessageListRows on _FlareMessageListState {
     String actionId,
     int? picture,
   ) {
+    if (actionId == 'cancelSave') {
+      _mediaDownload(message, picture)?.onCancel?.call();
+      return;
+    }
     if (message.content case FlareImageGroupContent(
       :final images,
     ) when picture != null && picture < images.length) {
@@ -330,19 +346,25 @@ extension _FlareMessageListRows on _FlareMessageListState {
     widget.menu?.perform(message, actionId);
   }
 
-  /// Whether [message]'s media — for an album, its [picture] — has a saved
-  /// copy on this device (its download state is done): its menus offer
-  /// locate in place of save.
-  bool _mediaSaved(FlareMessageData message, [int? picture]) {
+  FlareMessageMenuEntry _cancelSaveEntry(FlareStrings strings) =>
+      FlareMessageMenuEntry(
+        id: 'cancelSave',
+        label: strings.mediaCancelSave,
+        icon: 'close',
+      );
+
+  /// Menus follow just the item a press started on, including album pages.
+  FlareMediaDownloadState? _mediaDownload(
+    FlareMessageData message,
+    int? picture,
+  ) {
     final key = switch (message.content) {
       FlareImageGroupContent(:final images)
           when picture != null && picture < images.length =>
         flareMediaDownloadStateKey(message, images[picture]),
       final content => flareMediaDownloadStateKey(message, content),
     };
-    return key != null &&
-        widget.mediaDownloadStates[key]?.status ==
-            FlareMediaDownloadStatus.done;
+    return widget.mediaDownloadStates[key];
   }
 
   /// The reactions the viewer put on [message], outlined in the pickers.
@@ -360,13 +382,20 @@ extension _FlareMessageListRows on _FlareMessageListState {
     FlareStrings strings,
   ) {
     final picture = _pointerPicture;
+    final state = _mediaDownload(message, picture);
     final entries = menu.entriesFor(
       message,
       strings,
-      saved: _mediaSaved(message, picture),
+      saved: state?.isSaved ?? false,
       compact: flareCapabilitiesOf(context).bottomSheet,
       hidden: _albumHidden(message, picture),
     );
+    if (entries != null &&
+        state?.isDownloading == true &&
+        entries.any((entry) => entry.id == 'save')) {
+      entries.removeWhere((entry) => entry.id == 'save');
+      if (state?.onCancel != null) entries.add(_cancelSaveEntry(strings));
+    }
     return (
       entries: entries,
       items: flareMessagePointerMenuItems(

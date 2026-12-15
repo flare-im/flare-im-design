@@ -263,6 +263,60 @@ void main() {
     }
   }
 
+  testWidgets(
+    'C102 search this record by sender or body, then clear an empty result',
+    (tester) async {
+      const record = FlareForwardContent(
+        mode: FlareForwardMode.merged,
+        items: [
+          FlareForwardItem(senderName: 'Lin', plainText: 'North'),
+          FlareForwardItem(senderName: 'Sam', content: FlareTextContent('东门')),
+          FlareForwardItem(
+            senderName: 'Yan',
+            content: FlareFileContent(name: 'agenda.pdf', url: 'hidden-token'),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        _host(const FlareMessageContentView(content: record)),
+      );
+      await tester.tap(find.byKey(FlareForwardMessage.cardKey));
+      await tester.pumpAndSettle();
+      final search = find.byType(FlareSearchBar);
+      Finder item(int i) => find.byKey(FlareForwardMessage.itemKey(i));
+      Future<void> query(String text) async {
+        await tester.enterText(search, text);
+        await tester.pumpAndSettle();
+      }
+
+      await query(' lIN ');
+      expect(item(0), findsOneWidget);
+      expect(item(1), findsNothing);
+      await query('东门');
+      expect(item(0), findsNothing);
+      expect(item(1), findsOneWidget);
+      await query('hidden-token');
+      expect(find.text(const FlareStrings().noResults), findsOneWidget);
+      expect(item(2), findsNothing);
+      await tester.tap(find.byTooltip(const FlareStrings().clear));
+      await tester.pumpAndSettle();
+      expect(item(0), findsOneWidget);
+      expect(item(1), findsOneWidget);
+      expect(item(2), findsOneWidget);
+      expect(
+        tester
+            .widget<FlareMessageContentView>(
+              find.descendant(
+                of: item(2),
+                matching: find.byType(FlareMessageContentView),
+              ),
+            )
+            .previewMode,
+        isTrue,
+      );
+    },
+  );
+
   testWidgets('in selection mode the card does not open', (tester) async {
     final record = _record(
       (cases.firstWhere((c) => c['id'] == 'two-items-titled')['input'] as Map)

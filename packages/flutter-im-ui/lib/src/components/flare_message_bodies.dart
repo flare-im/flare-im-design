@@ -179,6 +179,11 @@ class _FlareTextMessageState extends State<FlareTextMessage> {
     Color linkColor,
     double fontSize,
   ) {
+    // A WidgetSpan copies as U+FFFC. Keep the original emoji token selectable.
+    if (widget.selectable) {
+      _addLinked(spans, text, linkColor);
+      return;
+    }
     for (final segment in splitPlainTextForEmojiDisplay(text)) {
       switch (segment) {
         case FlarePlainTextRun(text: final run):
@@ -317,7 +322,9 @@ class _FlareTextMessageState extends State<FlareTextMessage> {
 
   @override
   Widget build(BuildContext context) {
-    final loneEmoji = resolveLoneEmojiPackInText(widget.text);
+    final loneEmoji = widget.selectable
+        ? null
+        : resolveLoneEmojiPackInText(widget.text);
     if (loneEmoji != null) {
       return FlareEmojiPackMessage(emoji: loneEmoji, isSelf: widget.self);
     }

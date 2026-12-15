@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import 'action_icon.dart';
 import 'flare_link_mismatch.dart';
 import 'flare_media_controller.dart';
 import 'flare_message_bodies.dart';
@@ -585,14 +584,7 @@ class FlareMessageContentView extends StatelessWidget {
         onOpen: action(c),
         icon: const Icon(Icons.calendar_month_outlined),
       ),
-      FlareMiniAppContent c => FlareLinkCardMessage(
-        title: c.title,
-        description: c.description,
-        thumb: c.thumbnailUrl,
-        domain: c.appId,
-        onOpen: action(c),
-        icon: c.thumbnailUrl == null ? Icon(flareIconGlyph('mini-app')) : null,
-      ),
+      FlareMiniAppContent c => FlareLinkCardMessage.miniProgram(c),
       FlareAnnouncementContent c => FlareLinkCardMessage(
         title: c.title,
         description: c.body,

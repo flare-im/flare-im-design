@@ -8,8 +8,10 @@ import '../models/time_format.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_drawer.dart';
+import 'flare_empty_state.dart';
 import 'flare_message_card_shell.dart';
 import 'flare_message_content_view.dart';
+import 'flare_search_bar.dart';
 
 /// A merged-forward record in the timeline (content type `forward`, card
 /// surface), drawn the way every kit draws it
@@ -218,11 +220,7 @@ class FlareForwardMessage extends StatelessWidget {
     final owner = context
         .getElementForInheritedWidgetOfExactType<FlareContentScope>();
     final scope = owner?.widget as FlareContentScope?;
-    final list = _FlareForwardRecordList(
-      key: drawerListKey,
-      record: record,
-      locale: locale,
-    );
+    final list = _FlareForwardRecordList(record: record, locale: locale);
     FlareDrawer.show<void>(
       context,
       title: title,
@@ -249,32 +247,83 @@ class FlareForwardMessage extends StatelessWidget {
       text.replaceAll(RegExp(r'\s+'), ' ').trim();
 }
 
-/// The full list of a merged-forward record, in the kit drawer.
-class _FlareForwardRecordList extends StatelessWidget {
-  const _FlareForwardRecordList({
-    super.key,
-    required this.record,
-    required this.locale,
-  });
+/// Searches only the visible sender and summary of this read-only record.
+class _FlareForwardRecordList extends StatefulWidget {
+  const _FlareForwardRecordList({required this.record, required this.locale});
 
   final FlareForwardContent record;
   final String locale;
 
   @override
+  State<_FlareForwardRecordList> createState() =>
+      _FlareForwardRecordListState();
+}
+
+class _FlareForwardRecordListState extends State<_FlareForwardRecordList> {
+  String _query = '';
+
+  @override
   Widget build(BuildContext context) {
+    final strings = FlareStrings.of(context);
+    final items = widget.record.items;
+    bool matches(FlareForwardItem item) =>
+        flareForwardSender(item, strings).toLowerCase().contains(_query) ||
+        flareForwardPreviewLine(
+          item,
+          strings,
+          locale: widget.locale,
+        ).toLowerCase().contains(_query);
+    final indices = _query.isEmpty
+        ? null
+        : [
+            for (final (i, item) in items.indexed)
+              if (matches(item)) i,
+          ];
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: FlareSizes.spacingLg,
+            vertical: FlareSizes.spacingSm,
+          ),
+          child: FlareSearchBar(
+            placeholder: strings.forwardRecordSearch,
+            onChanged: (text) =>
+                setState(() => _query = text.trim().toLowerCase()),
+          ),
+        ),
+        Expanded(
+          key: ValueKey(_query),
+          child: indices?.isEmpty == true
+              ? FlareEmptyState(
+                  title: strings.noResults,
+                  icon: 'search',
+                  compact: true,
+                )
+              : _records(context, indices),
+        ),
+      ],
+    );
+  }
+
+  Widget _records(BuildContext context, List<int>? indices) {
+    final record = widget.record;
+    final locale = widget.locale;
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
     return ListView.separated(
+      key: FlareForwardMessage.drawerListKey,
       padding: const EdgeInsets.fromLTRB(
         FlareSizes.spacingLg,
         0,
         FlareSizes.spacingLg,
         FlareSizes.spacingLg,
       ),
-      itemCount: record.items.length,
+      itemCount: indices?.length ?? record.items.length,
       separatorBuilder: (_, _) =>
           Divider(height: 1, color: colors.borderPrimary),
-      itemBuilder: (context, index) {
+      itemBuilder: (context, position) {
+        final index = indices?[position] ?? position;
         final item = record.items[index];
         final sender = flareForwardSender(item, strings);
         final initial = flareForwardSenderInitial(item);

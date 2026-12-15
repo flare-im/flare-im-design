@@ -275,6 +275,22 @@ class FlareContactMessage extends StatelessWidget {
 
 /// link card — thumbnail + title + optional description + domain; emits `onOpen`.
 class FlareLinkCardMessage extends StatelessWidget {
+  /// The host supplies a preview only for app/page pairs it recognizes.
+  /// A mini program never delegates its path to the external link handler.
+  factory FlareLinkCardMessage.miniProgram(
+    FlareMiniAppContent card, {
+    VoidCallback? onPreview,
+  }) => FlareLinkCardMessage(
+    title: card.title,
+    description: card.description,
+    thumb: card.thumbnailUrl,
+    domain: card.appId,
+    onOpen: onPreview,
+    icon: card.thumbnailUrl?.isNotEmpty == true
+        ? null
+        : Icon(flareIconGlyph('mini-app')),
+  );
+
   const FlareLinkCardMessage({
     super.key,
     required this.title,

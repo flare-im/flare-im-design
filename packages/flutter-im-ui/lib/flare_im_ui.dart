@@ -144,6 +144,7 @@ export 'src/components/flare_image_upload_slot.dart';
 export 'src/components/flare_file_upload.dart';
 export 'src/components/flare_private_memory_image.dart';
 export 'src/components/flare_message_content_view.dart';
+export 'src/components/flare_link_mismatch.dart';
 export 'src/components/flare_forward_message.dart';
 export 'src/components/flare_media_controller.dart' show FlareMediaController;
 export 'src/components/flare_message_list.dart';

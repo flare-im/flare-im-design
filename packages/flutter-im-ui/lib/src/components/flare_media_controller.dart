@@ -281,6 +281,8 @@ bool flarePresentImage(
     FlareImagePreview.present(
       context,
       imageSrc: picture.src,
+      thumbnailOnly: !picture.local && image.url.trim().isEmpty,
+      thumbnailUrl: image.thumbnailUrl,
       allowLocalFile: picture.local,
       alt: image.alt,
       onDownload: onDownload,
@@ -325,11 +327,13 @@ bool flareOpenImage(
   final download = gallery!.download;
   final reveal = gallery.reveal;
   final stateOf = gallery.downloadStateOf;
+  final retryImage = gallery.retryImage;
   unawaited(
     FlareImagePreview.presentGallery(
       context,
       images: [for (final item in items) item.image],
       initialIndex: start,
+      retryImageAt: retryImage == null ? null : (i) => retryImage(items[i]),
       onDownload: download == null ? null : (i) => download(items[i]),
       onReveal: reveal == null ? null : (i) => reveal(items[i]),
       downloadStateAt: stateOf == null ? null : (i) => stateOf(items[i]),
@@ -350,10 +354,12 @@ class FlareImageGalleryScope extends InheritedWidget {
     this.download,
     this.reveal,
     this.downloadStateOf,
+    this.retryImage,
     required super.child,
   });
 
   final List<FlareImageGalleryItem> items;
+  final Future<FlareImageContent?> Function(FlareImageGalleryItem)? retryImage;
 
   /// Saves a picture of the gallery through the timeline's download handler;
   /// null when the host offers none.
@@ -377,6 +383,7 @@ class FlareImageGalleryScope extends InheritedWidget {
   @override
   bool updateShouldNotify(FlareImageGalleryScope oldWidget) =>
       !identical(items, oldWidget.items) ||
+      retryImage != oldWidget.retryImage ||
       (download == null) != (oldWidget.download == null) ||
       (reveal == null) != (oldWidget.reveal == null) ||
       (downloadStateOf == null) != (oldWidget.downloadStateOf == null);

@@ -620,6 +620,30 @@ class FlareFileMessage extends StatelessWidget {
   }) {
     if (downloadState?.isUnavailable == true) return null;
     if (downloading) {
+      final cancel = downloadState?.onCancel;
+      if (cancel != null) {
+        return FlareIconControl(
+          label: strings.mediaCancelSave,
+          onTap: cancel,
+          tooltip: false,
+          minWidth: FlareSizes.touchTargetMin,
+          minHeight: FlareSizes.touchTargetMin,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox.square(
+                dimension: FlareSizes.iconSizeLg,
+                child: CircularProgressIndicator(
+                  value: pct > 0 ? pct / 100 : null,
+                  strokeWidth: 2,
+                  color: c.primary,
+                ),
+              ),
+              FlareIcon('close', size: FlareSizes.iconSizeSm, color: c.primary),
+            ],
+          ),
+        );
+      }
       if (onDownload == null && onReveal == null) return null;
       // Not a control, but it keeps its place: a tap on the progress does not
       // fall through to the card and open the file.

@@ -36,6 +36,7 @@ class FlareVideoPlayer extends StatefulWidget {
     this.onPlay,
     this.onClose,
     this.onDownload,
+    this.onCancel,
     this.onReveal,
     this.downloading = false,
     this.progressPct = 0,
@@ -64,6 +65,7 @@ class FlareVideoPlayer extends StatefulWidget {
   /// the video is [saved] it is a folder key that calls [onReveal] (hidden
   /// without it).
   final VoidCallback? onDownload;
+  final VoidCallback? onCancel;
 
   /// Shows the saved video in its folder (the key while [saved]).
   final VoidCallback? onReveal;
@@ -101,6 +103,7 @@ class FlareVideoPlayer extends StatefulWidget {
           playerBuilder: playerBuilder,
           onClose: () => Navigator.of(ctx).maybePop(),
           onDownload: state?.isUnavailable == true ? null : onDownload,
+          onCancel: state?.onCancel,
           onReveal: state?.isUnavailable == true ? null : onReveal,
           downloading: state?.isDownloading ?? false,
           progressPct: state?.progressPct ?? 0,
@@ -220,10 +223,20 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
     final download = widget.onDownload;
     final reveal = widget.onReveal;
     if (widget.downloading) {
+      if (widget.onCancel != null) {
+        return FlareIconButton(
+          icon: 'close',
+          semanticLabel: strings.mediaCancelSave,
+          onPressed: widget.onCancel,
+          tintColor: Colors.white,
+          backgroundColor: Colors.white24,
+          customSize: FlareSizes.touchTarget,
+        );
+      }
       if (download == null && reveal == null) return null;
       final pct = widget.progressPct.clamp(0, 100);
       return Semantics(
-        label: '${strings.downloading} $pct%',
+        label: pct > 0 ? '${strings.downloading} $pct%' : strings.downloading,
         excludeSemantics: true,
         child: SizedBox.square(
           dimension: FlareSizes.touchTarget,

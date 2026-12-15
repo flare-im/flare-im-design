@@ -117,6 +117,7 @@ class FlareMessageList extends StatefulWidget {
     this.onOpenFile,
     this.onOpenLink,
     this.onMediaDownload,
+    this.onRetryImage,
     this.onMediaReveal,
     this.onVote,
     this.onTaskToggle,
@@ -246,6 +247,9 @@ class FlareMessageList extends StatefulWidget {
   /// card's that file. The host reports the download in [mediaDownloadStates].
   final void Function(FlareMessageData message, FlareMessageContent content)?
   onMediaDownload;
+
+  /// Refresh a failed original using the host's current message access.
+  final Future<FlareImageContent?> Function(FlareImageGalleryItem)? onRetryImage;
 
   /// The folder key that replaces the download key once [mediaDownloadStates]
   /// says a message's media is saved on this device (`done`): the host shows
@@ -820,6 +824,7 @@ class _FlareMessageListState extends State<FlareMessageList>
             _pressedPicture = index == null ? null : (id: id, index: index),
         child: FlareImageGalleryScope(
           items: _gallery(),
+          retryImage: widget.onRetryImage,
           download: widget.onMediaDownload == null
               ? null
               : _downloadGalleryPicture,

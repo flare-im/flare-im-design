@@ -21,11 +21,26 @@ class FlareMessageMenuLayout {
 }
 
 const _quickPriority = [
-  'resend', 'reply', 'forward', 'save', 'locate', 'copy', 'multiSelect', //
+  'resend',
+  'reply',
+  'forward',
+  'save',
+  'cancelSave',
+  'locate',
+  'copy',
+  'multiSelect', //
   'pin', 'unpin',
 ];
 const _listOrder = [
-  'edit', 'save', 'locate', 'copy', 'multiSelect', 'preview', 'mark', 'pin', //
+  'edit',
+  'save',
+  'cancelSave',
+  'locate',
+  'copy',
+  'multiSelect',
+  'preview',
+  'mark',
+  'pin', //
   'pinSelf', 'unpin', 'scan', 'report',
 ];
 const _dangerIds = ['recall', 'deleteSelf', 'deleteForMembers'];

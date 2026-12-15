@@ -20,6 +20,7 @@ String? flareMediaDownloadStateKey(
   return switch (content) {
     FlareImageContent() ||
     FlareVideoContent() ||
+    FlareAudioContent() ||
     FlareFileContent() => message.id,
     _ => null,
   };
@@ -28,6 +29,17 @@ String? flareMediaDownloadStateKey(
 /// The download state key of picture [index] of album message [messageId].
 String flareAlbumPictureKey(String messageId, int index) =>
     '$messageId#image:$index';
+
+/// Only show the final component of a host-resolved local path.
+String? flareLocalFileName(String? path) {
+  if (path == null || path.isEmpty) return null;
+  final local = path.replaceAll('\\', '/');
+  if (!local.startsWith('/') && !RegExp(r'^[A-Za-z]:/').hasMatch(local)) {
+    return null;
+  }
+  final name = local.split('/').last;
+  return name.isEmpty || name == '.' || name == '..' ? null : name;
+}
 
 /// One picture of the gallery: the message it belongs to, its place in that
 /// message (an album's image index; 0 for an image message), and the picture.

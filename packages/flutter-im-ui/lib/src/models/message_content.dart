@@ -613,8 +613,16 @@ class FlareMediaDownloadState {
   const FlareMediaDownloadState({
     this.status = FlareMediaDownloadStatus.idle,
     this.progressPct = 0,
+    this.fileName,
+    this.onCancel,
   });
   final FlareMediaDownloadStatus status;
+
+  /// Name of a verified local copy, never a remote address.
+  final String? fileName;
+
+  /// Only while a transfer can be cancelled, null awaiting acknowledgement.
+  final void Function()? onCancel;
 
   /// 0–100.
   final int progressPct;
@@ -630,8 +638,10 @@ class FlareMediaDownloadState {
   bool operator ==(Object other) =>
       other is FlareMediaDownloadState &&
       other.status == status &&
+      other.fileName == fileName &&
+      other.onCancel == onCancel &&
       other.progressPct == progressPct;
 
   @override
-  int get hashCode => Object.hash(status, progressPct);
+  int get hashCode => Object.hash(status, progressPct, fileName, onCancel);
 }

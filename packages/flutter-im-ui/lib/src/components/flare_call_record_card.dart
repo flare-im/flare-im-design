@@ -10,6 +10,24 @@ import 'flare_icon.dart';
 import 'flare_message_card_shell.dart';
 import 'flare_modal.dart';
 
+/// Trusted conversation and timeline labels around a plugin-rendered record.
+/// The call payload supplies neither the peer's display name nor the timestamp.
+class FlareCallRecordDetails extends InheritedWidget {
+  const FlareCallRecordDetails({
+    super.key,
+    required this.peer,
+    required this.timeLabel,
+    required super.child,
+  });
+
+  final String peer;
+  final String? timeLabel;
+
+  @override
+  bool updateShouldNotify(FlareCallRecordDetails oldWidget) =>
+      peer != oldWidget.peer || timeLabel != oldWidget.timeLabel;
+}
+
 /// The call record in the chat timeline — the media icon, one
 /// viewer-relative status line, the media name and at most one action.
 /// Completed direct calls include direction. Joining and calling back both
@@ -200,7 +218,7 @@ class FlareCallRecordCard extends StatefulWidget {
                     ),
                   ),
                 ),
-                if (action == FlareCallRecordAction.join) ...[
+                if (action == FlareCallRecordAction.join && onJoin != null) ...[
                   const SizedBox(width: FlareSizes.spacingSm),
                   FlareButton(
                     key: actionKey,
@@ -230,6 +248,62 @@ class FlareCallRecordCard extends StatefulWidget {
 
 class _FlareCallRecordCardState extends State<FlareCallRecordCard> {
   bool _confirming = false;
+  ModalRoute<dynamic>? _dialog;
+
+  @override
+  void dispose() {
+    _closeDialog();
+    super.dispose();
+  }
+
+  // A revoked record can disappear underneath its root navigator dialog.
+  void _closeDialog() {
+    final route = _dialog;
+    if (route != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (route.isActive) route.navigator?.removeRoute(route);
+      });
+    }
+  }
+
+  Future<bool?> _ask(WidgetBuilder builder) => FlareModal.show<bool>(
+    context,
+    builder: (ctx) {
+      _dialog = ModalRoute.of(ctx);
+      if (!mounted) {
+        _closeDialog();
+        return const SizedBox.shrink();
+      }
+      return builder(ctx);
+    },
+  );
+
+  Future<bool?> _details(FlareCallRecordDetails info, FlareStrings strings) =>
+      _ask(
+        (ctx) => FlareModal(
+          title: '${strings.callRecordDetails} · ${widget._mediaName(strings)}',
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(info.peer),
+              if (info.timeLabel case final time?) Text(time),
+              Text(widget.statusFor(strings)),
+            ],
+          ),
+          footer: [
+            FlareButton(
+              label: strings.cancel,
+              variant: FlareButtonVariant.secondary,
+              onPressed: () => Navigator.of(ctx).pop(false),
+            ),
+            FlareButton(
+              label: strings.callRecordCallBack,
+              onPressed: () => Navigator.of(ctx).pop(true),
+            ),
+          ],
+        ),
+      );
 
   VoidCallback? get _handler => widget.busy
       ? null
@@ -251,9 +325,18 @@ class _FlareCallRecordCardState extends State<FlareCallRecordCard> {
         ? widget.statusFor(strings)
         : strings.callRecordConfirmCallBack;
     try {
-      final confirmed = await FlareModal.show<bool>(
-        context,
-        builder: (routeContext) => FlareModal(
+      final info = context
+          .getInheritedWidgetOfExactType<FlareCallRecordDetails>();
+      if (!join && info != null) {
+        final proceed = await _details(info, strings);
+        if (!mounted ||
+            proceed != true ||
+            widget.action != action ||
+            _handler == null)
+          return;
+      }
+      final confirmed = await _ask(
+        (routeContext) => FlareModal(
           title: '$title · $media',
           child: Text(detail),
           footer: [
@@ -274,6 +357,7 @@ class _FlareCallRecordCardState extends State<FlareCallRecordCard> {
       }
     } finally {
       _confirming = false;
+      _dialog = null;
     }
   }
 
