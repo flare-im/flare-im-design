@@ -128,6 +128,7 @@ extension _FlarePluginPageContent on _FlarePluginPageState {
         else if (account)
           FlareAccountView(
             visible: widget.visible,
+            onRevealBalance: widget.onRevealBalance,
             fileStates: widget.fileStates,
             onFileAction: widget.onFileAction,
             view: view,

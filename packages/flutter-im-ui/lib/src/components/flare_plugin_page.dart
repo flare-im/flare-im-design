@@ -70,6 +70,7 @@ class FlarePluginPage extends StatefulWidget {
     this.title,
     this.providerName,
     this.visible = true,
+    this.onRevealBalance,
     this.encodePluginCode,
     this.onSurfaceHints,
     this.appearance,
@@ -265,6 +266,7 @@ class FlarePluginPage extends StatefulWidget {
   /// with them and passes back the view and the filters.
   final ValueChanged<Map<String, Object?>>? onFilter;
   final FlarePluginPageActionCallback? onAction;
+  final FlareAccountReveal? onRevealBalance;
 
   static const Key loadingKey = ValueKey('flare-plugin-page-loading');
   static const Key errorKey = ValueKey('flare-plugin-page-error');

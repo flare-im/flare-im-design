@@ -5346,7 +5346,8 @@
         "wideDesktop"
       ],
       "events": [
-        "layoutChange"
+        "layoutChange",
+        "paneBack"
       ],
       "platforms": {
         "vue": {
@@ -5394,6 +5395,11 @@
       "notes": {
         "zh": "Vue 的当前详情页在单栏、浮层和内联三栏之间保留同一个实例，避免页面栈和表单草稿因尺寸变化丢失。 Vue 在手机显示详情时保留主名单实例及其搜索和滚动位置；隐藏名单不进入键盘顺序或无障碍树。",
         "en": "Vue retains one active detail instance across routed, overlay and inline layouts, preserving its page stack and draft on resize. Vue keeps the primary list mounted while a phone detail is visible, retaining its search and scroll position. Hidden primary content is excluded from keyboard navigation and accessibility."
+      },
+      "eventPlatforms": {
+        "paneBack": [
+          "flutter"
+        ]
       }
     },
     {
@@ -6115,6 +6121,18 @@
             "en": "Selected application destination.",
             "zh": "当前选中的应用目的地。"
           }
+        },
+        {
+          "name": "isDestinationNested",
+          "type": "(id: string) => boolean",
+          "required": false,
+          "description": {
+            "en": "Whether this destination is showing a child page. The shell tracks depth independently for each tab.",
+            "zh": "当前目的地是否显示子页。外壳按标签页分别记录深度。"
+          },
+          "platforms": [
+            "flutter"
+          ]
         }
       ],
       "states": [
@@ -6552,6 +6570,18 @@
             "en": "Selected conversation ids in batch selection.",
             "zh": "批量选择中已选的会话 id。"
           }
+        },
+        {
+          "name": "scrollOffset",
+          "type": "number",
+          "required": false,
+          "description": {
+            "en": "Vertical scroll offset restored when the list is ready.",
+            "zh": "列表就绪后恢复的垂直滚动位置。"
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "states": [
@@ -6567,7 +6597,8 @@
         "loadMore",
         "action",
         "toggleSelect",
-        "contextMenu"
+        "contextMenu",
+        "update:scrollOffset"
       ],
       "notes": {
         "en": "Default rows use ConversationRow. Pinned rows precede normal rows, preserving order within each group. Vue emits select/action/toggleSelect; rows present their own menu from `capabilities` (dropdown at the pointer, action sheet on phones). Its item slot receives item, active and selected. The Vue instance exposes `focusItem(id)`, which scrolls a virtual list as needed and returns whether the default row received focus. Native platforms expose onSelect/onLongPress and the host presents ConversationActionSheet; Flutter also exposes onLoadMore. The iOS pointer menu uses capabilities and emits action. Vue virtualization shares the row density tokens (64px desktop / 68px mobile); custom item slots should provide their matching estimatedRowHeight.",
@@ -6615,6 +6646,9 @@
           "ios"
         ],
         "toggleSelect": [
+          "vue"
+        ],
+        "update:scrollOffset": [
           "vue"
         ]
       },
@@ -7106,6 +7140,18 @@
             "en": "Where this message's picture, video or file stands on the device: idle / failed show a download key, downloading shows progress, saved (Vue `openFolder`, or `downloaded` right after the save; native `done`) turns the key into a folder that emits `mediaReveal` (Vue `mediaAction(…, \"openFolder\")`). A host that finds the saved file gone passes idle again. Received or sent, the time row sits on the bubble's trailing edge.",
             "zh": "这条消息的图片 / 视频 / 文件在本机的状态：idle / failed 显示下载键，downloading 显示进度，已保存（Vue `openFolder`，或刚下完的 `downloaded`；原生 `done`）时键变成文件夹，点击发 `mediaReveal`（Vue 为 `mediaAction(…, \"openFolder\")`）。宿主发现保存的文件已不在就传回 idle。收发两侧的时间行都贴在气泡尾边（右侧）。"
           }
+        },
+        {
+          "name": "openEphemeral",
+          "type": "(message: MessageLike) => void",
+          "required": false,
+          "description": {
+            "en": "Request one authorized opening of a transient message. An expired item cannot be opened.",
+            "zh": "请求一次授权查看。过期后不能再打开。"
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "states": [
@@ -7145,11 +7191,12 @@
         "cardOpen",
         "locationOpen",
         "readReceiptOpen",
-        "contextMenu"
+        "contextMenu",
+        "openEphemeral"
       ],
       "notes": {
-        "en": "Optimistic: semantic status comes from host-owned lifecycle state, never a network wait. A recalled message (lifecycle mutation recalled) renders a notice in place of its content on every platform, with no status, avatar, actions or selection. Reactions render under the bubble; a pill toggles the viewer's reaction through react only when the host handles it, and never in multi-select mode. A reply renders its quote (sender and one-line summary) at the top of the bubble on every platform; the quote is a button that raises locateMessage only when the host handles it and multi-select is off, and a quoting message keeps its bubble chrome. toggle-select exists only on Vue and Flutter (onToggleSelect); iOS and Compose do not offer it yet. forward / multiSelect / recall are Vue-only on the bubble: native bubbles raise onLongPress and the host opens MessageActionSheet, whose onAction dispatches those. Vue host actions (`actions`) join the menu and raise action; copy reports whether the clipboard took the text. Surface and meta (docs/message-surface-and-meta.md): the surface comes from spec/message-surface-vectors.json and the time / receipt placement from spec/message-meta-placement-vectors.json — inline after a text's last line, bubbleFooter inside other bubbles, below (spacing.xs, trailing edge, default palette) for bareMedia and card, none for centered rows; nothing is drawn over media or cards. A failed outgoing card or picture shows the text key \"Failed to send. Retry\" below it, a failed bubble is the failure surface (spec/message-surface-vectors.json palette: message.failed.background, its text in message.failed.foreground, a 1px message.failed.border edge, the only edge a bubble has) and its glyph is the retry key; both hit areas are at least layout.touchTarget. The receipt is the SDK's MessageReceiptView (spec/message-receipt-vectors.json): five states with no delivered glyph, and in groups the viewer's own messages show \"N unread\" / \"Read by all\" from message.readSummary, a key that emits readReceiptOpen(messageId) when the host listens. In multi-select the content is inert and a tap anywhere on the row toggles its selection. The row's accessible name is sender, content summary, time and status / read summary in that order. Desktop context menu (C5): one menu model on every kit, opened where the pointer is. Vue draws it itself — on pointer devices (`useMessageMenuInteraction` profile `enableContextMenu`) a right click on a message opens MessageMenu's dropdown at the pointer and each entry raises its own event (reply, forward, recall, …), so Vue has no contextMenu event. Flutter (macOS, Windows, Linux, web) and SwiftUI (macOS, an iPad with a pointer) take MessageList's `menu` (FlareMessageMenuSource) and draw the pointer menu where the pointer is from the entries the long-press sheet draws; Flutter's MessageBubble still raises contextMenu(message, position) for a host that draws a bubble on its own. Compose has none yet. Vue places the pinned indicator beside the time, including the reaction footer; it does not protrude above compact adjacent messages.",
-        "zh": "乐观：语义状态来自宿主持有的生命周期，绝不等待网络。已撤回消息（生命周期 mutation 为 recalled）在各端都以提示行替代原内容，不显示状态、头像、操作与选择。表情回应显示在气泡下方；只有宿主处理 react 时，点击回应才切换当前用户的回应，多选模式下不切换。回复消息在各端气泡顶部显示引用（发送者与一行摘要）；只有宿主处理 locateMessage 且不在多选模式时引用才是按钮，带引用的消息保留气泡外框。toggle-select 目前只有 Vue 与 Flutter(onToggleSelect),iOS/Compose 尚未提供。forward / multiSelect / recall 在气泡上是 Vue 专有:原生端气泡只抛 onLongPress,由宿主打开 MessageActionSheet 后经其 onAction 分发。Vue 宿主操作(`actions`)进入菜单并抛出 action;copy 回报剪贴板是否写入成功。表面与元信息（docs/message-surface-and-meta.md）：表面取自 spec/message-surface-vectors.json，时间与回执的位置取自 spec/message-meta-placement-vectors.json —— 文本跟在最后一行行尾（inline），其他气泡在气泡内右下（bubbleFooter），bareMedia 与 card 在表面下方（spacing.xs、尾侧、默认色板），centered 不显示；不在媒体或卡片上叠任何东西。发送失败的卡片或图片在下方显示「发送失败，重试」文字键，失败的气泡是失败面（spec/message-surface-vectors.json palette：message.failed.background 底、正文 message.failed.foreground、1px message.failed.border 红边，气泡唯一的描边），图标即重试键；两者命中区都不小于 layout.touchTarget。回执是 SDK 给出的 MessageReceiptView（spec/message-receipt-vectors.json）：五态，没有「已送达」图形；群聊里本人消息按 message.readSummary 显示「N 人未读 / 全部已读」，宿主监听时它是按钮，点按发出 readReceiptOpen(messageId)。多选态下内容不响应，点整行任意处切换选中。行的读屏名依次是发送者、内容摘要、时间、状态或已读摘要。桌面右键菜单（C5）：各端同一份菜单模型，在指针处打开。Vue 自己画——指针设备上（`useMessageMenuInteraction` 的 `enableContextMenu`）右键消息在指针处打开 MessageMenu 下拉，每一项各自发出事件（reply、forward、recall…），所以 Vue 没有 contextMenu 事件。Flutter（macOS、Windows、Linux、Web）与 SwiftUI（macOS、带指针的 iPad）由 MessageList 的 `menu`（FlareMessageMenuSource）在指针处画右键菜单，条目与长按面板同一份；Flutter 的 MessageBubble 仍发出 contextMenu(message, position)，给单独画气泡的宿主用。Compose 暂无。 Vue 将置顶标记放在时间旁（含表情回应尾部），不突出到紧凑排列的相邻消息上。"
+        "en": "Optimistic: semantic status comes from host-owned lifecycle state, never a network wait. A recalled message (lifecycle mutation recalled) renders a notice in place of its content on every platform, with no status, avatar, actions or selection. Reactions render under the bubble; a pill toggles the viewer's reaction through react only when the host handles it, and never in multi-select mode. A reply renders its quote (sender and one-line summary) at the top of the bubble on every platform; the quote is a button that raises locateMessage only when the host handles it and multi-select is off, and a quoting message keeps its bubble chrome. toggle-select exists only on Vue and Flutter (onToggleSelect); iOS and Compose do not offer it yet. forward / multiSelect / recall are Vue-only on the bubble: native bubbles raise onLongPress and the host opens MessageActionSheet, whose onAction dispatches those. Vue host actions (`actions`) join the menu and raise action; copy reports whether the clipboard took the text. Surface and meta (docs/message-surface-and-meta.md): the surface comes from spec/message-surface-vectors.json and the time / receipt placement from spec/message-meta-placement-vectors.json — inline after a text's last line, bubbleFooter inside other bubbles, below (spacing.xs, trailing edge, default palette) for bareMedia and card, none for centered rows; nothing is drawn over media or cards. A failed outgoing card or picture shows the text key \"Failed to send. Retry\" below it, a failed bubble is the failure surface (spec/message-surface-vectors.json palette: message.failed.background, its text in message.failed.foreground, a 1px message.failed.border edge, the only edge a bubble has) and its glyph is the retry key; both hit areas are at least layout.touchTarget. The receipt is the SDK's MessageReceiptView (spec/message-receipt-vectors.json): five states with no delivered glyph, and in groups the viewer's own messages show \"N unread\" / \"Read by all\" from message.readSummary, a key that emits readReceiptOpen(messageId) when the host listens. In multi-select the content is inert and a tap anywhere on the row toggles its selection. The row's accessible name is sender, content summary, time and status / read summary in that order. Desktop context menu (C5): one menu model on every kit, opened where the pointer is. Vue draws it itself — on pointer devices (`useMessageMenuInteraction` profile `enableContextMenu`) a right click on a message opens MessageMenu's dropdown at the pointer and each entry raises its own event (reply, forward, recall, …), so Vue has no contextMenu event. Flutter (macOS, Windows, Linux, web) and SwiftUI (macOS, an iPad with a pointer) take MessageList's `menu` (FlareMessageMenuSource) and draw the pointer menu where the pointer is from the entries the long-press sheet draws; Flutter's MessageBubble still raises contextMenu(message, position) for a host that draws a bubble on its own. Compose has none yet. Vue places the pinned indicator beside the time, including the reaction footer; it does not protrude above compact adjacent messages. Vue receives openEphemeral as a host callback. Flutter uses FlareContentScope, SwiftUI the flareEphemeralMessages modifier, and Compose onOpenEphemeral. The timeline retains only the placeholder.",
+        "zh": "乐观：语义状态来自宿主持有的生命周期，绝不等待网络。已撤回消息（生命周期 mutation 为 recalled）在各端都以提示行替代原内容，不显示状态、头像、操作与选择。表情回应显示在气泡下方；只有宿主处理 react 时，点击回应才切换当前用户的回应，多选模式下不切换。回复消息在各端气泡顶部显示引用（发送者与一行摘要）；只有宿主处理 locateMessage 且不在多选模式时引用才是按钮，带引用的消息保留气泡外框。toggle-select 目前只有 Vue 与 Flutter(onToggleSelect),iOS/Compose 尚未提供。forward / multiSelect / recall 在气泡上是 Vue 专有:原生端气泡只抛 onLongPress,由宿主打开 MessageActionSheet 后经其 onAction 分发。Vue 宿主操作(`actions`)进入菜单并抛出 action;copy 回报剪贴板是否写入成功。表面与元信息（docs/message-surface-and-meta.md）：表面取自 spec/message-surface-vectors.json，时间与回执的位置取自 spec/message-meta-placement-vectors.json —— 文本跟在最后一行行尾（inline），其他气泡在气泡内右下（bubbleFooter），bareMedia 与 card 在表面下方（spacing.xs、尾侧、默认色板），centered 不显示；不在媒体或卡片上叠任何东西。发送失败的卡片或图片在下方显示「发送失败，重试」文字键，失败的气泡是失败面（spec/message-surface-vectors.json palette：message.failed.background 底、正文 message.failed.foreground、1px message.failed.border 红边，气泡唯一的描边），图标即重试键；两者命中区都不小于 layout.touchTarget。回执是 SDK 给出的 MessageReceiptView（spec/message-receipt-vectors.json）：五态，没有「已送达」图形；群聊里本人消息按 message.readSummary 显示「N 人未读 / 全部已读」，宿主监听时它是按钮，点按发出 readReceiptOpen(messageId)。多选态下内容不响应，点整行任意处切换选中。行的读屏名依次是发送者、内容摘要、时间、状态或已读摘要。桌面右键菜单（C5）：各端同一份菜单模型，在指针处打开。Vue 自己画——指针设备上（`useMessageMenuInteraction` 的 `enableContextMenu`）右键消息在指针处打开 MessageMenu 下拉，每一项各自发出事件（reply、forward、recall…），所以 Vue 没有 contextMenu 事件。Flutter（macOS、Windows、Linux、Web）与 SwiftUI（macOS、带指针的 iPad）由 MessageList 的 `menu`（FlareMessageMenuSource）在指针处画右键菜单，条目与长按面板同一份；Flutter 的 MessageBubble 仍发出 contextMenu(message, position)，给单独画气泡的宿主用。Compose 暂无。 Vue 将置顶标记放在时间旁（含表情回应尾部），不突出到紧凑排列的相邻消息上。 Vue 通过 openEphemeral 接收宿主回调，Flutter 使用 FlareContentScope，SwiftUI 使用 flareEphemeralMessages 修饰符，Compose 使用 onOpenEphemeral。时间线仅保留占位。"
       },
       "platforms": {
         "vue": {
@@ -7248,6 +7295,9 @@
         ],
         "contextMenu": [
           "flutter"
+        ],
+        "openEphemeral": [
+          "compose"
         ]
       },
       "accessibility": {
@@ -7551,6 +7601,18 @@
             "flutter",
             "ios"
           ]
+        },
+        {
+          "name": "openEphemeral",
+          "type": "(message: MessageLike) => void",
+          "required": false,
+          "description": {
+            "en": "Request one authorized opening of a transient message. An expired item cannot be opened.",
+            "zh": "请求一次授权查看。过期后不能再打开。"
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "slots": [
@@ -7603,11 +7665,13 @@
         "taskToggle",
         "cardOpen",
         "locationOpen",
-        "readReceiptOpen"
+        "readReceiptOpen",
+        "openEphemeral",
+        "retryImage"
       ],
       "notes": {
-        "en": "60fps virtualised; O(visible); scroll anchoring on append/prepend. toggle-select exists only on Vue and Flutter (onToggleSelect); iOS and Compose do not offer it yet. locateMessage: every list scrolls to a loaded quoted message itself and raises onLocateMessage only for one that is not loaded; the host pages it in and then asks the list to show it — `scrollToMessage(id)`, which answers whether the list had that message. Vue exposes that method on the component instance; the three native kits take a host-held handle (`controller`, Compose `state`). Two rules the handle carries: a row answers to two ids — the one it is drawn with and the core's id for it (`serverId`) — so the host hands `scrollToMessage` exactly what `onLocateMessage` gave it and translates nothing; and the handle answers for the pass the list last drew, so the host yields one of its own builds before asking. A quote always names the quoted message by the core's id for it, which is the id every other client knows it by. The trip itself is the kit's too: `flareLocateMessage` / `FlareLocate.run` asks the list, reads a page of older history through the host's callback, lets the list draw and asks again — 24 pages at most, then six more asks — and ends as shown, notInHistory or cancelled (`spec/locate-orchestration-vectors.json`). A host supplies how a page is read and the words for a miss, not the loop. The row a jump lands on is then marked for one window so the reader can see which row it was: `spec/locate-highlight-vectors.json` holds the window (1600 ms) and the three stops of the ring the four kits draw behind the bubble, one row marked at a time, and a second jump moves the mark rather than adding one. Reduce Motion holds the ring still instead of removing it — a reader who asked for less motion still has to be told where the jump landed. The mark is the sighted half of the answer; the other half is spoken. When a jump lands, the list announces which row it reached — the sender and the same one line a reply strip would show (`flareLocatedAnnouncement`) — through each platform's own announcement channel. Where a platform can move the reading cursor without changing how everyone else navigates, the jump takes the reader there too — Vue through the timeline's roving tabindex, SwiftUI through `@AccessibilityFocusState`; Flutter and Compose announce only, because moving the cursor there would mean making every row focusable. The return is each platform's idiom for the same answer: sync on Flutter and SwiftUI, `Promise<boolean>` on Vue, `suspend` on Compose. swipeReply: dragging a row towards the trailing edge starts a reply to it (leading edge under RTL). One rule on the four kits, shared as `spec/swipe-reply-vectors.json`: only that direction counts, the list's own vertical scrolling wins any drag whose horizontal travel is under 1.25 times its vertical travel, the row follows the finger to 56 and then resists at 0.35 and stops at 72, and 56 is where the gesture arms — the reply affordance reaches full strength exactly there, so the reader knows before letting go, and dragging back below it cancels. A notice, a recalled message and multi-select mode carry no swipe. The gesture is never the only way to reply: the message menu raises the same intent, and the host builds the same quote for both. Vue swipes on touch only (`flareSwipeReplyGesture`): the rows take `touch-action: pan-y` so the browser keeps vertical panning, and a touch that moves 10 CSS px up or down before it moves sideways belongs to the scroll; with `swipeReply` bound and `reply` not, the menu's Reply raises `swipeReply` too, as Flutter's `onReply` defaults to `onSwipeReply`. openFile (Vue `openFile(messageId)`, native `onOpenFile(message, file)`): the body of a file card opens the file only while the host takes it; the card's download and folder keys keep raising their own intents (Vue `mediaAction`). Vue: `unreadFromId` draws UnreadDivider (which also starts a new sender run), and the header, footer, empty and unread-divider slots keep typing rows and states inside the timeline. Grouping, row presentation and date pills follow spec/message-grouping-vectors.json: a run is one sender within 5 minutes, broken by centered rows (system, recall, delete), a switch between card and the other surfaces, date pills and the unread divider; only bubbles draw a tail; date pills mark local days only (today / yesterday / date). Desktop context menu (C5): one menu model on every kit, opened where the pointer is. Vue draws it itself — on pointer devices (`useMessageMenuInteraction` profile `enableContextMenu`) a right click on a message opens MessageMenu's dropdown at the pointer and each entry raises its own event (reply, forward, recall, …), so Vue has no contextMenu event. Flutter (macOS, Windows, Linux, web) and SwiftUI (macOS, an iPad with a pointer) take MessageList's `menu` (FlareMessageMenuSource) and draw the pointer menu where the pointer is from the entries the long-press sheet draws; Flutter's MessageBubble still raises contextMenu(message, position) for a host that draws a bubble on its own. Compose has none yet. Paging (`spec/message-list-paging-vectors.json`, read by all four kits): the window has two ends drawn by one rule — the older end above the timeline, and for a window detached from the latest (`hasNewer`) the newer end below it. While a page loads an end shows a spinner and nothing else; otherwise the error when there is one, and the load or retry button while there is more and the host takes the intent (an end with no listener draws no button and never asks). The list asks for a page by itself when the reader moves within 160 logical pixels of that edge (CSS px, dp, pt) — never after a failure, where only the retry asks, and at most once per end until that end's loading settles. Vue asks on every scroll, Flutter during a drag, Compose and SwiftUI whenever the reader moves (never on a window's first layout). A window that fits the viewport or overflows it by no more than that distance cannot be scrolled far enough to ask, so every kit asks by itself after a layout of it until it overflows or there is nothing more (`fill`), once per window: a page that brings no rows does not ask again. A detached window shows ScrollToLatest without a count — rows below a detached reader are history read in, not news — which raises jumpToLatest; the latest window the host replaces it with opens at its newest message. A newer page read into a detached window keeps the reader on the rows they are reading, even when it ends in their own messages, and new messages are counted from its last row; the bottom of a detached window is not followed, because nothing arrives there. Every kit tells the host whether the reader is at the bottom of the window (Vue atBottomChange, the native kits onAtBottomChange, default none; `atBottom`): the end of the timeline at most 80 logical pixels below the viewport, told when the answer changes and once after the first layout of each conversation. It is the bottom of the window shown, attached to the latest or not, so a host that marks messages read checks that the window is attached itself. A window replaced without the reader asking for it and a locate answer false at once and hold it until the reader moves the list, the list goes to its newest row for the reader (the new-messages key, a message of their own), the latest window the reader asked for arrives or the window empties: the list placing a window at its newest row and a locate landing near the end are not the reader arriving there. The locate trip has a second form for a host that can open a window around a message: `flareLocateMessageAround` / `FlareLocate.runAround` asks the list, calls the host's `openAround(anchor)` once — it answers the anchor key, the row key the list draws the message with, or nothing — then settles and asks the list for that key up to six times (`spec/locate-orchestration-vectors.json` `around`); the list scrolls to the row and marks it. Both forms are offered while the apps move to the timeline view. A window the host replaces as a whole (`windows`: the `windowId` it names changed, the latest window the reader asked for, or no row left in common) opens at its newest row and keeps nothing of the reader's place in the old one, and the list asks for no page by itself until the reader moves it — the scroll the swap itself causes, the list placing the window and a locate landing near an end are not the reader moving. A locate takes the reading position: a restore anchored before it is cancelled, and until the reader moves, a page that lands keeps the located row in the middle and nothing the list does by itself moves the reader off it (`locateAfterReplace`). Vue uses 12px timeline edge padding and compact row/group spacing tokens; grouping, date boundaries, receipts and scroll anchoring are unchanged. On iOS, visibleTail supplies the measured last row ID at the bottom of the window. The host checks that ID against the latest attached window before marking it read.",
-        "zh": "60fps 虚拟化；O(visible)；追加 / 前插时锚定滚动位。toggle-select 目前只有 Vue 与 Flutter(onToggleSelect),iOS/Compose 尚未提供。locateMessage:四端列表都自己滚到已加载的被引用消息,只有未加载时才抛 onLocateMessage;宿主翻到那条之后请列表把它显示出来——`scrollToMessage(id)`,按列表画出来的行 id 回答有没有这条。Vue 把这个方法暴露在组件实例上,三个原生 kit 用宿主持有的句柄(`controller`,Compose 为 `state`)。两条规则:一行认两个 id——它被画出来时用的那个,和核心给它的那个(`serverId`),所以宿主把 `onLocateMessage` 给的 id 原样传回 `scrollToMessage`,不做任何换算;句柄按列表最近画的那一遍回答,所以宿主要先让自己的一次构建过去再问。引用永远用核心 id 指向被引用消息——那是别的客户端唯一认得的 id。这趟路本身也归 kit:`flareLocateMessage` / `FlareLocate.run` 先问列表,再经宿主回调翻一页历史,让列表画一遍再问——最多 24 页,之后再问六次——结局是 shown / notInHistory / cancelled(`spec/locate-orchestration-vectors.json`)。宿主提供「怎么翻一页」和「找不到时说什么」,不提供循环。落点那一行随后会被标记一个窗口,让读者看见跳到的是哪一条:`spec/locate-highlight-vectors.json` 规定窗口(1600 ms)与四端在气泡后面画的那一圈的三个停靠点;同一时刻只标记一行,再跳一次是把标记挪过去,不是多亮一行。Reduce Motion 下这一圈静止而不是消失——要求减少动效的读者同样需要知道跳到了哪里。标记是这个答案看得见的那一半,另一半是说出来的:落地时列表会播报跳到了哪一行——发送者,加上回复条会显示的那一句摘要(`flareLocatedAnnouncement`),各端走自己的播报通道。在能够「移动读屏光标又不改变其他人导航方式」的平台上,跳转还会把读者带过去——Vue 借时间线已有的 roving tabindex,SwiftUI 用 `@AccessibilityFocusState`;Flutter 与 Compose 只播报,因为在那两端移动光标意味着把每一行都变成可聚焦的。返回值按各端习惯:Flutter 与 SwiftUI 同步,Vue 是 Promise,Compose 是挂起函数。swipeReply:把一行往尾边方向拖动开始回复它(RTL 下是前边)。四端同一条规则,共享表是 `spec/swipe-reply-vectors.json`:只认这一个方向;横向位移不足竖向 1.25 倍时让位给列表自己的滚动;行跟手到 56,之后按 0.35 阻尼、最多 72;56 是上膛点——回复图标正好在这里到达满强度,所以松手前读者就知道会触发,拖回去则取消。系统提示行、已撤回消息、多选模式都没有侧滑。侧滑永远不是唯一的回复入口:消息菜单抛的是同一个意图,宿主为两者构造同一条引用。Vue 只在触摸时侧滑（`flareSwipeReplyGesture`）：行带 `touch-action: pan-y`，浏览器保留竖向平移；一次触摸在横向移动前先上下移动超过 10 CSS px 就归滚动。绑定了 `swipeReply` 而没有绑定 `reply` 时，消息菜单的「回复」也发出 `swipeReply`，与 Flutter 的 `onReply` 默认取 `onSwipeReply` 一致。openFile（Vue `openFile(messageId)`，原生 `onOpenFile(message, file)`）：只有宿主接这个意图时，文件卡片的主体才会打开文件；卡片的下载键与文件夹键仍发出各自的意图（Vue 为 `mediaAction`）。Vue:`unreadFromId` 画出 UnreadDivider(同时开启新的发送者分组),header、footer、empty、unread-divider 插槽让输入中行与各状态留在时间线里。分组、行呈现和日期胶囊按 spec/message-grouping-vectors.json：同一发送者 5 分钟内为一组，居中行（系统、撤回、删除）、卡片与其他表面之间的切换、日期胶囊和未读分隔线都会断开；只有气泡画尾角；日期胶囊只标本地自然日（今天 / 昨天 / 日期）。桌面右键菜单（C5）：各端同一份菜单模型，在指针处打开。Vue 自己画——指针设备上（`useMessageMenuInteraction` 的 `enableContextMenu`）右键消息在指针处打开 MessageMenu 下拉，每一项各自发出事件（reply、forward、recall…），所以 Vue 没有 contextMenu 事件。Flutter（macOS、Windows、Linux、Web）与 SwiftUI（macOS、带指针的 iPad）由 MessageList 的 `menu`（FlareMessageMenuSource）在指针处画右键菜单，条目与长按面板同一份；Flutter 的 MessageBubble 仍发出 contextMenu(message, position)，给单独画气泡的宿主用。Compose 暂无。分页（`spec/message-list-paging-vectors.json`，四端读同一份）：窗口有两端，按同一条规则画——时间线上方是往旧的一端；窗口脱离最新（`hasNewer`）时，时间线下方还有往新的一端。正在加载时这一端只显示转圈；否则有错误就显示错误，还有更多且宿主接这个意图时显示加载或重试按钮（没有监听的一端不画按钮、也不自动请求）。读者移动到距该边 160 个逻辑像素以内（CSS px、dp、pt）时，列表自己请求这一端的下一页——失败后不再自动请求，只有重试按钮会请求；每一端在加载状态结束前最多请求一次。Vue 在每次滚动时判断，Flutter 在拖动时，Compose 与 SwiftUI 在读者每次移动时（窗口第一次布局不算）。放得下一屏、或只比一屏多出不到这段距离的窗口滚不到能请求的位置，所以四端在它布局之后自己请求，直到超出这段距离或没有更多（`fill`），每个窗口一次：带不回新行的一页不会再请求。脱离最新的窗口显示不带计数的 ScrollToLatest——读者下方的行是读进来的历史，不是新消息——点它发出 jumpToLatest；宿主换上的最新窗口打开在最新一条。往脱离最新的窗口里读进更新的一页时，读者留在正在读的行上，即使这一页以自己的消息结尾；之后的新消息从这一页的最后一行起算。脱离最新的窗口底部不跟随，因为那里不会来新消息。四端都告诉宿主读者是否在窗口底部（Vue `atBottomChange`，原生 `onAtBottomChange`，缺省不传；`atBottom`）：时间线末尾在视口底部以下不超过 80 个逻辑像素，状态变化时回调，每个会话第一次布局后回调一次。它说的是当前显示的这个窗口的底部，不管窗口是否接在最新，所以按它标已读的宿主自己核对窗口接在最新。宿主没经读者要求就整体换掉的窗口、定位，都立即回答 false 并保持，直到读者自己移动列表、列表替读者回到最新一行（新消息键、读者自己发的消息）、读者要的最新窗口到了或者窗口被清空：列表把窗口摆在最新一行、定位落在末尾附近，都不算读者到了底部。定位编排多了一种形式，给能「围绕某条消息打开窗口」的宿主：`flareLocateMessageAround` / `FlareLocate.runAround` 先问列表，再调一次宿主的 `openAround(anchor)`——它回答锚点键（列表画这条消息用的行键）或什么都不回答——然后让列表画一遍，再用这个键问列表，最多六次（`spec/locate-orchestration-vectors.json` 的 `around`）；列表自己滚到这一行并标记。五个 app 切到时间线视图之前，两种形式并存。宿主整体换掉的窗口（`windows`：宿主给的 `windowId` 换了、读者要的最新窗口到了、或者没有共同的行）在最新一行打开，不沿用读者在旧窗口里的位置；读者自己移动之前，列表不自动请求——替换本身引起的滚动、列表自己摆放窗口、定位落在边缘附近，都不算读者移动。定位接管阅读位置：定位之前记下的前插锚点作废；读者移动之前，落下来的一页让定位到的那一行留在中间，列表自己的任何动作都不把读者从那一行带走（`locateAfterReplace`）。 Vue 时间线两端采用 12px 内距及紧凑的消息／分组间距 token，分组、日期边界、回执与滚动锚点规则不变。 iOS 的 visibleTail 在窗口底部给出实测的末行 ID。宿主核对该行仍是最新窗口的末行后才标记已读。"
+        "en": "60fps virtualised; O(visible); scroll anchoring on append/prepend. toggle-select exists only on Vue and Flutter (onToggleSelect); iOS and Compose do not offer it yet. locateMessage: every list scrolls to a loaded quoted message itself and raises onLocateMessage only for one that is not loaded; the host pages it in and then asks the list to show it — `scrollToMessage(id)`, which answers whether the list had that message. Vue exposes that method on the component instance; the three native kits take a host-held handle (`controller`, Compose `state`). Two rules the handle carries: a row answers to two ids — the one it is drawn with and the core's id for it (`serverId`) — so the host hands `scrollToMessage` exactly what `onLocateMessage` gave it and translates nothing; and the handle answers for the pass the list last drew, so the host yields one of its own builds before asking. A quote always names the quoted message by the core's id for it, which is the id every other client knows it by. The trip itself is the kit's too: `flareLocateMessage` / `FlareLocate.run` asks the list, reads a page of older history through the host's callback, lets the list draw and asks again — 24 pages at most, then six more asks — and ends as shown, notInHistory or cancelled (`spec/locate-orchestration-vectors.json`). A host supplies how a page is read and the words for a miss, not the loop. The row a jump lands on is then marked for one window so the reader can see which row it was: `spec/locate-highlight-vectors.json` holds the window (1600 ms) and the three stops of the ring the four kits draw behind the bubble, one row marked at a time, and a second jump moves the mark rather than adding one. Reduce Motion holds the ring still instead of removing it — a reader who asked for less motion still has to be told where the jump landed. The mark is the sighted half of the answer; the other half is spoken. When a jump lands, the list announces which row it reached — the sender and the same one line a reply strip would show (`flareLocatedAnnouncement`) — through each platform's own announcement channel. Where a platform can move the reading cursor without changing how everyone else navigates, the jump takes the reader there too — Vue through the timeline's roving tabindex, SwiftUI through `@AccessibilityFocusState`; Flutter and Compose announce only, because moving the cursor there would mean making every row focusable. The return is each platform's idiom for the same answer: sync on Flutter and SwiftUI, `Promise<boolean>` on Vue, `suspend` on Compose. swipeReply: dragging a row towards the trailing edge starts a reply to it (leading edge under RTL). One rule on the four kits, shared as `spec/swipe-reply-vectors.json`: only that direction counts, the list's own vertical scrolling wins any drag whose horizontal travel is under 1.25 times its vertical travel, the row follows the finger to 56 and then resists at 0.35 and stops at 72, and 56 is where the gesture arms — the reply affordance reaches full strength exactly there, so the reader knows before letting go, and dragging back below it cancels. A notice, a recalled message and multi-select mode carry no swipe. The gesture is never the only way to reply: the message menu raises the same intent, and the host builds the same quote for both. Vue swipes on touch only (`flareSwipeReplyGesture`): the rows take `touch-action: pan-y` so the browser keeps vertical panning, and a touch that moves 10 CSS px up or down before it moves sideways belongs to the scroll; with `swipeReply` bound and `reply` not, the menu's Reply raises `swipeReply` too, as Flutter's `onReply` defaults to `onSwipeReply`. openFile (Vue `openFile(messageId)`, native `onOpenFile(message, file)`): the body of a file card opens the file only while the host takes it; the card's download and folder keys keep raising their own intents (Vue `mediaAction`). Vue: `unreadFromId` draws UnreadDivider (which also starts a new sender run), and the header, footer, empty and unread-divider slots keep typing rows and states inside the timeline. Grouping, row presentation and date pills follow spec/message-grouping-vectors.json: a run is one sender within 5 minutes, broken by centered rows (system, recall, delete), a switch between card and the other surfaces, date pills and the unread divider; only bubbles draw a tail; date pills mark local days only (today / yesterday / date). Desktop context menu (C5): one menu model on every kit, opened where the pointer is. Vue draws it itself — on pointer devices (`useMessageMenuInteraction` profile `enableContextMenu`) a right click on a message opens MessageMenu's dropdown at the pointer and each entry raises its own event (reply, forward, recall, …), so Vue has no contextMenu event. Flutter (macOS, Windows, Linux, web) and SwiftUI (macOS, an iPad with a pointer) take MessageList's `menu` (FlareMessageMenuSource) and draw the pointer menu where the pointer is from the entries the long-press sheet draws; Flutter's MessageBubble still raises contextMenu(message, position) for a host that draws a bubble on its own. Compose has none yet. Paging (`spec/message-list-paging-vectors.json`, read by all four kits): the window has two ends drawn by one rule — the older end above the timeline, and for a window detached from the latest (`hasNewer`) the newer end below it. While a page loads an end shows a spinner and nothing else; otherwise the error when there is one, and the load or retry button while there is more and the host takes the intent (an end with no listener draws no button and never asks). The list asks for a page by itself when the reader moves within 160 logical pixels of that edge (CSS px, dp, pt) — never after a failure, where only the retry asks, and at most once per end until that end's loading settles. Vue asks on every scroll, Flutter during a drag, Compose and SwiftUI whenever the reader moves (never on a window's first layout). A window that fits the viewport or overflows it by no more than that distance cannot be scrolled far enough to ask, so every kit asks by itself after a layout of it until it overflows or there is nothing more (`fill`), once per window: a page that brings no rows does not ask again. A detached window shows ScrollToLatest without a count — rows below a detached reader are history read in, not news — which raises jumpToLatest; the latest window the host replaces it with opens at its newest message. A newer page read into a detached window keeps the reader on the rows they are reading, even when it ends in their own messages, and new messages are counted from its last row; the bottom of a detached window is not followed, because nothing arrives there. Every kit tells the host whether the reader is at the bottom of the window (Vue atBottomChange, the native kits onAtBottomChange, default none; `atBottom`): the end of the timeline at most 80 logical pixels below the viewport, told when the answer changes and once after the first layout of each conversation. It is the bottom of the window shown, attached to the latest or not, so a host that marks messages read checks that the window is attached itself. A window replaced without the reader asking for it and a locate answer false at once and hold it until the reader moves the list, the list goes to its newest row for the reader (the new-messages key, a message of their own), the latest window the reader asked for arrives or the window empties: the list placing a window at its newest row and a locate landing near the end are not the reader arriving there. The locate trip has a second form for a host that can open a window around a message: `flareLocateMessageAround` / `FlareLocate.runAround` asks the list, calls the host's `openAround(anchor)` once — it answers the anchor key, the row key the list draws the message with, or nothing — then settles and asks the list for that key up to six times (`spec/locate-orchestration-vectors.json` `around`); the list scrolls to the row and marks it. Both forms are offered while the apps move to the timeline view. A window the host replaces as a whole (`windows`: the `windowId` it names changed, the latest window the reader asked for, or no row left in common) opens at its newest row and keeps nothing of the reader's place in the old one, and the list asks for no page by itself until the reader moves it — the scroll the swap itself causes, the list placing the window and a locate landing near an end are not the reader moving. A locate takes the reading position: a restore anchored before it is cancelled, and until the reader moves, a page that lands keeps the located row in the middle and nothing the list does by itself moves the reader off it (`locateAfterReplace`). Vue uses 12px timeline edge padding and compact row/group spacing tokens; grouping, date boundaries, receipts and scroll anchoring are unchanged. On iOS, visibleTail supplies the measured last row ID at the bottom of the window. The host checks that ID against the latest attached window before marking it read. Vue receives openEphemeral as a host callback. Flutter uses FlareContentScope, SwiftUI the flareEphemeralMessages modifier, and Compose onOpenEphemeral. The timeline retains only the placeholder.",
+        "zh": "60fps 虚拟化；O(visible)；追加 / 前插时锚定滚动位。toggle-select 目前只有 Vue 与 Flutter(onToggleSelect),iOS/Compose 尚未提供。locateMessage:四端列表都自己滚到已加载的被引用消息,只有未加载时才抛 onLocateMessage;宿主翻到那条之后请列表把它显示出来——`scrollToMessage(id)`,按列表画出来的行 id 回答有没有这条。Vue 把这个方法暴露在组件实例上,三个原生 kit 用宿主持有的句柄(`controller`,Compose 为 `state`)。两条规则:一行认两个 id——它被画出来时用的那个,和核心给它的那个(`serverId`),所以宿主把 `onLocateMessage` 给的 id 原样传回 `scrollToMessage`,不做任何换算;句柄按列表最近画的那一遍回答,所以宿主要先让自己的一次构建过去再问。引用永远用核心 id 指向被引用消息——那是别的客户端唯一认得的 id。这趟路本身也归 kit:`flareLocateMessage` / `FlareLocate.run` 先问列表,再经宿主回调翻一页历史,让列表画一遍再问——最多 24 页,之后再问六次——结局是 shown / notInHistory / cancelled(`spec/locate-orchestration-vectors.json`)。宿主提供「怎么翻一页」和「找不到时说什么」,不提供循环。落点那一行随后会被标记一个窗口,让读者看见跳到的是哪一条:`spec/locate-highlight-vectors.json` 规定窗口(1600 ms)与四端在气泡后面画的那一圈的三个停靠点;同一时刻只标记一行,再跳一次是把标记挪过去,不是多亮一行。Reduce Motion 下这一圈静止而不是消失——要求减少动效的读者同样需要知道跳到了哪里。标记是这个答案看得见的那一半,另一半是说出来的:落地时列表会播报跳到了哪一行——发送者,加上回复条会显示的那一句摘要(`flareLocatedAnnouncement`),各端走自己的播报通道。在能够「移动读屏光标又不改变其他人导航方式」的平台上,跳转还会把读者带过去——Vue 借时间线已有的 roving tabindex,SwiftUI 用 `@AccessibilityFocusState`;Flutter 与 Compose 只播报,因为在那两端移动光标意味着把每一行都变成可聚焦的。返回值按各端习惯:Flutter 与 SwiftUI 同步,Vue 是 Promise,Compose 是挂起函数。swipeReply:把一行往尾边方向拖动开始回复它(RTL 下是前边)。四端同一条规则,共享表是 `spec/swipe-reply-vectors.json`:只认这一个方向;横向位移不足竖向 1.25 倍时让位给列表自己的滚动;行跟手到 56,之后按 0.35 阻尼、最多 72;56 是上膛点——回复图标正好在这里到达满强度,所以松手前读者就知道会触发,拖回去则取消。系统提示行、已撤回消息、多选模式都没有侧滑。侧滑永远不是唯一的回复入口:消息菜单抛的是同一个意图,宿主为两者构造同一条引用。Vue 只在触摸时侧滑（`flareSwipeReplyGesture`）：行带 `touch-action: pan-y`，浏览器保留竖向平移；一次触摸在横向移动前先上下移动超过 10 CSS px 就归滚动。绑定了 `swipeReply` 而没有绑定 `reply` 时，消息菜单的「回复」也发出 `swipeReply`，与 Flutter 的 `onReply` 默认取 `onSwipeReply` 一致。openFile（Vue `openFile(messageId)`，原生 `onOpenFile(message, file)`）：只有宿主接这个意图时，文件卡片的主体才会打开文件；卡片的下载键与文件夹键仍发出各自的意图（Vue 为 `mediaAction`）。Vue:`unreadFromId` 画出 UnreadDivider(同时开启新的发送者分组),header、footer、empty、unread-divider 插槽让输入中行与各状态留在时间线里。分组、行呈现和日期胶囊按 spec/message-grouping-vectors.json：同一发送者 5 分钟内为一组，居中行（系统、撤回、删除）、卡片与其他表面之间的切换、日期胶囊和未读分隔线都会断开；只有气泡画尾角；日期胶囊只标本地自然日（今天 / 昨天 / 日期）。桌面右键菜单（C5）：各端同一份菜单模型，在指针处打开。Vue 自己画——指针设备上（`useMessageMenuInteraction` 的 `enableContextMenu`）右键消息在指针处打开 MessageMenu 下拉，每一项各自发出事件（reply、forward、recall…），所以 Vue 没有 contextMenu 事件。Flutter（macOS、Windows、Linux、Web）与 SwiftUI（macOS、带指针的 iPad）由 MessageList 的 `menu`（FlareMessageMenuSource）在指针处画右键菜单，条目与长按面板同一份；Flutter 的 MessageBubble 仍发出 contextMenu(message, position)，给单独画气泡的宿主用。Compose 暂无。分页（`spec/message-list-paging-vectors.json`，四端读同一份）：窗口有两端，按同一条规则画——时间线上方是往旧的一端；窗口脱离最新（`hasNewer`）时，时间线下方还有往新的一端。正在加载时这一端只显示转圈；否则有错误就显示错误，还有更多且宿主接这个意图时显示加载或重试按钮（没有监听的一端不画按钮、也不自动请求）。读者移动到距该边 160 个逻辑像素以内（CSS px、dp、pt）时，列表自己请求这一端的下一页——失败后不再自动请求，只有重试按钮会请求；每一端在加载状态结束前最多请求一次。Vue 在每次滚动时判断，Flutter 在拖动时，Compose 与 SwiftUI 在读者每次移动时（窗口第一次布局不算）。放得下一屏、或只比一屏多出不到这段距离的窗口滚不到能请求的位置，所以四端在它布局之后自己请求，直到超出这段距离或没有更多（`fill`），每个窗口一次：带不回新行的一页不会再请求。脱离最新的窗口显示不带计数的 ScrollToLatest——读者下方的行是读进来的历史，不是新消息——点它发出 jumpToLatest；宿主换上的最新窗口打开在最新一条。往脱离最新的窗口里读进更新的一页时，读者留在正在读的行上，即使这一页以自己的消息结尾；之后的新消息从这一页的最后一行起算。脱离最新的窗口底部不跟随，因为那里不会来新消息。四端都告诉宿主读者是否在窗口底部（Vue `atBottomChange`，原生 `onAtBottomChange`，缺省不传；`atBottom`）：时间线末尾在视口底部以下不超过 80 个逻辑像素，状态变化时回调，每个会话第一次布局后回调一次。它说的是当前显示的这个窗口的底部，不管窗口是否接在最新，所以按它标已读的宿主自己核对窗口接在最新。宿主没经读者要求就整体换掉的窗口、定位，都立即回答 false 并保持，直到读者自己移动列表、列表替读者回到最新一行（新消息键、读者自己发的消息）、读者要的最新窗口到了或者窗口被清空：列表把窗口摆在最新一行、定位落在末尾附近，都不算读者到了底部。定位编排多了一种形式，给能「围绕某条消息打开窗口」的宿主：`flareLocateMessageAround` / `FlareLocate.runAround` 先问列表，再调一次宿主的 `openAround(anchor)`——它回答锚点键（列表画这条消息用的行键）或什么都不回答——然后让列表画一遍，再用这个键问列表，最多六次（`spec/locate-orchestration-vectors.json` 的 `around`）；列表自己滚到这一行并标记。五个 app 切到时间线视图之前，两种形式并存。宿主整体换掉的窗口（`windows`：宿主给的 `windowId` 换了、读者要的最新窗口到了、或者没有共同的行）在最新一行打开，不沿用读者在旧窗口里的位置；读者自己移动之前，列表不自动请求——替换本身引起的滚动、列表自己摆放窗口、定位落在边缘附近，都不算读者移动。定位接管阅读位置：定位之前记下的前插锚点作废；读者移动之前，落下来的一页让定位到的那一行留在中间，列表自己的任何动作都不把读者从那一行带走（`locateAfterReplace`）。 Vue 时间线两端采用 12px 内距及紧凑的消息／分组间距 token，分组、日期边界、回执与滚动锚点规则不变。 iOS 的 visibleTail 在窗口底部给出实测的末行 ID。宿主核对该行仍是最新窗口的末行后才标记已读。 Vue 通过 openEphemeral 接收宿主回调，Flutter 使用 FlareContentScope，SwiftUI 使用 flareEphemeralMessages 修饰符，Compose 使用 onOpenEphemeral。时间线仅保留占位。"
       },
       "platforms": {
         "vue": {
@@ -7717,6 +7781,13 @@
         "mediaReveal": [
           "flutter",
           "ios",
+          "compose"
+        ],
+        "openEphemeral": [
+          "compose"
+        ],
+        "retryImage": [
+          "flutter",
           "compose"
         ]
       },
@@ -9142,6 +9213,18 @@
             "en": "Accessible label of the download action (defaults to the localized \"Download\").",
             "zh": "下载操作的无障碍标签（默认本地化的“下载”）。"
           }
+        },
+        {
+          "name": "cancelSave",
+          "type": "() => void",
+          "required": false,
+          "description": {
+            "en": "Cancel only the active save operation.",
+            "zh": "仅取消正在进行的保存操作。"
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "platforms": {
@@ -9419,7 +9502,8 @@
       },
       "states": [],
       "events": [
-        "open"
+        "open",
+        "preview"
       ],
       "props": [
         {
@@ -9520,6 +9604,11 @@
         },
         "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
         "screenReaderSemantics": "Expose a named group and meaningful descendant roles, values, states, availability, and progress. Decorative imagery is hidden."
+      },
+      "eventPlatforms": {
+        "preview": [
+          "flutter"
+        ]
       }
     },
     {
@@ -10369,6 +10458,30 @@
           "platforms": [
             "vue"
           ]
+        },
+        {
+          "name": "imagePasteEnabled",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "Permit the host to handle pasted images.",
+            "zh": "允许宿主处理粘贴的图片。"
+          },
+          "platforms": [
+            "vue"
+          ]
+        },
+        {
+          "name": "draftSelections",
+          "type": "FlareDraftSelections",
+          "required": false,
+          "description": {
+            "en": "Host-owned cursor and selection positions for each draft.",
+            "zh": "宿主为各草稿保存的光标和选区。"
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "states": [
@@ -10404,7 +10517,10 @@
         "update:richTitle",
         "update:sendAsRichDoc",
         "actionsOpen",
-        "recentEmojiChange"
+        "recentEmojiChange",
+        "imagePaste",
+        "burnAfterRead",
+        "pickEveryone"
       ],
       "platforms": {
         "vue": {
@@ -10517,7 +10633,9 @@
         "filesDrop": [
           "vue"
         ],
-        "cameraError": ["vue"],
+        "cameraError": [
+          "vue"
+        ],
         "removeUpload": [
           "vue"
         ],
@@ -10526,6 +10644,14 @@
         ],
         "update:sendAsRichDoc": [
           "vue"
+        ],
+        "burnAfterRead": [
+          "flutter",
+          "ios",
+          "compose"
+        ],
+        "pickEveryone": [
+          "ios"
         ]
       },
       "platformAliases": {
@@ -10544,12 +10670,19 @@
         },
         "ios": {
           "events": {
-            "typing": "onUserInput"
+            "typing": "onUserInput",
+            "imagePaste": "onPasteImage"
           }
         },
         "compose": {
           "events": {
-            "typing": "onUserInput"
+            "typing": "onUserInput",
+            "imagePaste": "onPasteImage"
+          }
+        },
+        "flutter": {
+          "events": {
+            "imagePaste": "onPasteImage"
           }
         }
       },
@@ -10953,13 +11086,18 @@
       },
       "states": [
         "default",
-        "loading"
+        "loading",
+        "readOnce",
+        "error"
       ],
       "events": [
         "update:show",
         "cancel",
         "submit",
-        "remove"
+        "remove",
+        "preview",
+        "captionChange",
+        "readOnceChange"
       ],
       "props": [
         {
@@ -10969,7 +11107,10 @@
           "description": {
             "en": "Whether the preview is open (v-model).",
             "zh": "是否打开（v-model）。"
-          }
+          },
+          "platforms": [
+            "vue"
+          ]
         },
         {
           "name": "kind",
@@ -10978,7 +11119,12 @@
           "description": {
             "en": "Attachment kind being previewed (image / imageGroup / video / file).",
             "zh": "预览的附件类型（image / imageGroup / video / file）。"
-          }
+          },
+          "platforms": [
+            "vue",
+            "ios",
+            "compose"
+          ]
         },
         {
           "name": "items",
@@ -10996,7 +11142,10 @@
           "description": {
             "en": "Submit in flight: dismissal and duplicate submits are blocked.",
             "zh": "提交进行中：不可关闭、不可重复提交。"
-          }
+          },
+          "platforms": [
+            "vue"
+          ]
         },
         {
           "name": "initialDescription",
@@ -11004,7 +11153,10 @@
           "description": {
             "en": "Caption to restore when the preview opens again after an unsuccessful send.",
             "zh": "发送失败后重新打开时恢复的说明内容。"
-          }
+          },
+          "platforms": [
+            "vue"
+          ]
         },
         {
           "name": "showDescription",
@@ -11013,7 +11165,10 @@
           "description": {
             "en": "Shows the optional caption field below the attachment preview.",
             "zh": "在附件预览下方显示可选的说明输入框。"
-          }
+          },
+          "platforms": [
+            "vue"
+          ]
         },
         {
           "name": "notice",
@@ -11030,16 +11185,106 @@
             "en": "Send failure shown above the dialog actions.",
             "zh": "在弹窗操作区上方显示发送失败原因。"
           }
+        },
+        {
+          "name": "allowReadOnce",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "Allow one viewing for a single still image.",
+            "zh": "单张静态图片允许选择仅看一次。"
+          },
+          "platforms": [
+            "vue"
+          ]
+        },
+        {
+          "name": "readOnce",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "Selection for a single-use still image.",
+            "zh": "单张静态图片的仅看一次选项。"
+          },
+          "platforms": [
+            "flutter",
+            "ios",
+            "compose"
+          ]
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "Current attachment caption.",
+            "zh": "当前附件说明。"
+          },
+          "platforms": [
+            "flutter",
+            "ios",
+            "compose"
+          ]
+        },
+        {
+          "name": "captionPlaceholder",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "Hint for the caption field.",
+            "zh": "附件说明输入提示。"
+          },
+          "platforms": [
+            "flutter"
+          ]
+        },
+        {
+          "name": "sendBlocked",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "Prevent submission until the host allows it.",
+            "zh": "宿主允许后才能提交。"
+          },
+          "platforms": [
+            "vue",
+            "ios",
+            "compose"
+          ]
+        },
+        {
+          "name": "selectionLocked",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "Keep the selection unchanged while sending.",
+            "zh": "发送期间锁定选择。"
+          },
+          "platforms": [
+            "compose"
+          ]
         }
       ],
       "notes": {
-        "en": "A part of [Composer](/en/components/composer). Available in Vue. The mobile surface is a bottom sheet and the desktop surface is a dialog. Multiple images use MediaUpload. A remove(id) listener enables removal of a selected attachment.",
-        "zh": "属于 [Composer](/components/composer) 的部件。适用于 Vue。手机上显示底部面板，桌面上显示居中弹窗。多图复用 MediaUpload。宿主监听 remove(id) 可移除已选附件。"
+        "en": "The host owns the selected attachments and decides whether a single still image can be sent for one viewing. That choice excludes a caption. Vue returns it on submit. SwiftUI binds the selection, while Flutter and Compose report its changes to the host.",
+        "zh": "宿主管理附件选择，决定单张静态图片是否可设为仅看一次。选择仅看一次时不能附带说明。Vue 提交时返回该选择，SwiftUI 使用绑定，Flutter 与 Compose 通过回调通知宿主。"
       },
       "platforms": {
         "vue": {
           "package": "@flareim/design-vue",
           "symbol": "FlareComposerMediaPreview"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareComposerMediaPreview"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ComposerMediaPreviewView"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ComposerMediaPreview"
         }
       },
       "accessibility": {
@@ -11061,9 +11306,41 @@
         "screenReaderSemantics": "A named dialog; each preview item is named by its file name; the caption field is labelled; the confirm action reports busy state."
       },
       "eventPlatforms": {
-        "remove": [
+        "update:show": [
           "vue"
+        ],
+        "preview": [
+          "flutter",
+          "ios",
+          "compose"
+        ],
+        "captionChange": [
+          "flutter",
+          "compose"
+        ],
+        "readOnceChange": [
+          "flutter",
+          "compose"
         ]
+      },
+      "platformAliases": {
+        "flutter": {
+          "events": {
+            "submit": "onSend",
+            "captionChange": "onCaptionChanged",
+            "readOnceChange": "onReadOnceChanged"
+          }
+        },
+        "ios": {
+          "events": {
+            "submit": "onSend"
+          }
+        },
+        "compose": {
+          "events": {
+            "submit": "onSend"
+          }
+        }
       }
     },
     {
@@ -11712,7 +11989,8 @@
         "loaded",
         "failed",
         "reveal",
-        "select"
+        "select",
+        "cancelSave"
       ],
       "eventPlatforms": {
         "retry": [
@@ -11731,6 +12009,10 @@
         ],
         "select": [
           "vue"
+        ],
+        "cancelSave": [
+          "flutter",
+          "compose"
         ]
       },
       "platforms": {
@@ -11759,7 +12041,8 @@
         "flutter": {
           "events": {
             "update:show": "onClose",
-            "primaryAction": "onDownload"
+            "primaryAction": "onDownload",
+            "cancelSave": "onCancel"
           }
         },
         "ios": {
@@ -11869,6 +12152,18 @@
             "en": "Download progress, 0–100.",
             "zh": "下载进度，0–100。"
           }
+        },
+        {
+          "name": "cancelSave",
+          "type": "() => void",
+          "required": false,
+          "description": {
+            "en": "Cancel only the active save operation.",
+            "zh": "仅取消正在进行的保存操作。"
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "states": [
@@ -11882,7 +12177,8 @@
         "download",
         "reveal",
         "loadError",
-        "retry"
+        "retry",
+        "cancelSave"
       ],
       "platforms": {
         "vue": {
@@ -11910,13 +12206,15 @@
         "flutter": {
           "events": {
             "update:show": "onClose",
-            "download": "onDownload"
+            "download": "onDownload",
+            "cancelSave": "onCancel"
           }
         },
         "ios": {
           "events": {
             "update:show": "onClose",
-            "download": "onDownload"
+            "download": "onDownload",
+            "cancelSave": "onCancel"
           }
         },
         "compose": {
@@ -11935,7 +12233,14 @@
         "loadError": [
           "vue"
         ],
-        "retry": ["vue"]
+        "retry": [
+          "vue"
+        ],
+        "cancelSave": [
+          "flutter",
+          "ios",
+          "compose"
+        ]
       },
       "accessibility": {
         "role": "dialog",
@@ -12105,7 +12410,8 @@
         "clear",
         "activate",
         "search",
-        "cancel"
+        "cancel",
+        "composing"
       ],
       "platforms": {
         "vue": {
@@ -12144,6 +12450,9 @@
           "vue",
           "flutter",
           "compose"
+        ],
+        "composing": [
+          "vue"
         ]
       },
       "accessibility": {
@@ -13631,7 +13940,8 @@
         "unpin",
         "refresh",
         "importRecovery",
-        "exportDiagnostics"
+        "exportDiagnostics",
+        "retry"
       ],
       "platforms": {
         "vue": {
@@ -13672,6 +13982,11 @@
       "notes": {
         "en": "Rules: spec/access-diagnostics-vectors.json, run by all four kits (flareAccessDiagnostics and its helpers). Three states: normal (\"Connection is healthy\", or \"Not connected\" off a line), recovering (every line failed, or no usable manifest: the kit's \"Service temporarily unavailable. Recovering…\", or \"No network. Reconnects when it is back.\" while the device is offline; the recovery tools move to the top and the rounds so far show), and warning (accessPointMismatch, which also shows the access point the server reports, and manifestStale). Recovering keeps its warnings. The line list groups by region in the order regions first appear and keeps the host's order inside. Latency reads good below 150 ms, poor above 400 ms and fair in between, on the whole milliseconds shown, in the success, warning and danger tones. A pin is offered on an active line whose breaker is not open; a pinned line always offers Unpin. An action is drawn only while the host handles it. Copy lives in the strings table (Vue `accessDiagnostics.*`, native `accessDiagnostics*`).",
         "zh": "规则：spec/access-diagnostics-vectors.json，四端共跑（flareAccessDiagnostics 及其辅助函数）。三种状态：normal（「线路正常」，没有连接时「当前没有连接」）、recovering（全部线路失败或没有可用清单：kit 的「服务暂时不可用，正在自动恢复…」，设备无网时「网络不可用，恢复后会自动重连」；恢复工具移到最上面并显示已尝试轮数）、warning（accessPointMismatch，同时显示服务端报告的接入点；manifestStale）。recovering 保留告警。线路列表按区域首次出现的顺序分组，组内保持宿主顺序。延迟按显示的整数毫秒分级：低于 150 ms 良好，高于 400 ms 较差，其余一般，语气分别为 success、warning、danger。只有状态为 active 且未熔断 open 的线路提供「固定」；已固定的线路始终提供「取消固定」。宿主处理对应动作时才画出按钮。文案在词条表里（Vue `accessDiagnostics.*`，原生 `accessDiagnostics*`）。"
+      },
+      "eventPlatforms": {
+        "retry": [
+          "flutter"
+        ]
       }
     },
     {
@@ -14430,6 +14745,18 @@
             "en": "Known selected identities across filtered pages. Render removable chips for ids present in selectedIds and emit the existing toggleSelect intent.",
             "zh": "跨筛选页面保留的已选身份。仅为 selectedIds 中的成员显示可移除条目，复用 toggleSelect 意图。"
           }
+        },
+        {
+          "name": "scrollOffset",
+          "type": "number",
+          "required": false,
+          "description": {
+            "en": "Vertical scroll offset restored when the list is ready.",
+            "zh": "列表就绪后恢复的垂直滚动位置。"
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "states": [
@@ -14441,7 +14768,8 @@
         "select",
         "toggleSelect",
         "focusSearch",
-        "selectGroup"
+        "selectGroup",
+        "update:scrollOffset"
       ],
       "notes": {
         "en": "Virtualised + sticky group headers; A–Z side index jumps. longPress is implemented on no platform and has been removed from the contract. Rows are buttons only when the host handles select; in selection mode the row is a checkbox and select is not fired. toggleSelect carries the contact id on Vue and the contact on native platforms. Vue reserves space for the alphabet rail so long names and row actions stay clear of the index. Search empty states use the host empty slot, separate from failed loading and Retry. Vue selectable lists can show compact removable selectedItems chips above their own scroller. Filtering and empty results keep the selected identities visible; selectedIds and the host remain authoritative. Vue exposes focusFirst/focusLast/focusContact(id) for a host search field and return navigation. Row focus does not open a profile or toggle a checkbox; trailing actions and Tab keep their native behavior. IME and modified arrow keys are not intercepted. Native touch clients keep platform focus/navigation; hardware keyboard parity is not claimed. Empty first-load shows a named loading status; background loading keeps existing rows and marks the list busy. Decorative row avatars do not repeat contact names.",
@@ -14511,6 +14839,9 @@
       },
       "eventPlatforms": {
         "focusSearch": [
+          "vue"
+        ],
+        "update:scrollOffset": [
           "vue"
         ]
       }
@@ -14719,7 +15050,8 @@
         "remarkAndTags",
         "moments",
         "permissions",
-        "back"
+        "back",
+        "searchHistory"
       ],
       "eventPlatforms": {
         "back": [
@@ -14738,6 +15070,9 @@
         ],
         "permissions": [
           "vue",
+          "flutter"
+        ],
+        "searchHistory": [
           "flutter"
         ]
       },
@@ -14828,7 +15163,11 @@
           "name": "inviteCode",
           "type": "string",
           "required": false,
-          "platforms": ["vue", "flutter", "ios"],
+          "platforms": [
+            "vue",
+            "flutter",
+            "ios"
+          ],
           "description": {
             "en": "Short group invite code to display and copy, even when no QR code is available.",
             "zh": "供展示和复制的群邀请码。没有二维码时仍可复制。"
@@ -14838,7 +15177,10 @@
           "name": "inviteUrl",
           "type": "string",
           "required": false,
-          "platforms": ["vue", "ios"],
+          "platforms": [
+            "vue",
+            "ios"
+          ],
           "description": {
             "en": "Group invite link encoded in the QR code.",
             "zh": "用于生成二维码的群邀请链接。"
@@ -14848,7 +15190,9 @@
           "name": "inviteQrPayload",
           "type": "string",
           "required": false,
-          "platforms": ["flutter"],
+          "platforms": [
+            "flutter"
+          ],
           "description": {
             "en": "Payload for the group invite QR code.",
             "zh": "用于生成群邀请二维码的内容。"
@@ -14858,7 +15202,9 @@
           "name": "invite",
           "type": "FlareGroupInvite",
           "required": false,
-          "platforms": ["compose"],
+          "platforms": [
+            "compose"
+          ],
           "description": {
             "en": "The group invite contains the short `code` to display and copy and an optional `qrPayload` for the QR code.",
             "zh": "群邀请信息包含供展示和复制的短码 `code`，以及用于生成二维码的可选内容 `qrPayload`。"
@@ -14905,6 +15251,18 @@
             "en": "Host actions the kit cannot know about (report, share, an admin tool), drawn with the ones the kit owns.",
             "zh": "套件不可能知道的宿主操作（举报、分享名片、后台工具），与套件自带的按钮画在一起。"
           }
+        },
+        {
+          "name": "moreMembers",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "The current member search has another page.",
+            "zh": "当前群成员搜索还有下一页。"
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "states": [
@@ -14921,7 +15279,7 @@
         "toggleDiscoverable",
         "toggleMuteAll",
         "setFlag",
-        "toggleMyMuted",
+        "setNotifyMode",
         "toggleMyPinned",
         "loadJoinRequests",
         "respondRequest",
@@ -14936,11 +15294,13 @@
         "searchMembers",
         "searchHistory",
         "extraAction",
-        "requestFriend"
+        "requestFriend",
+        "loadMoreMembers",
+        "loadMembers"
       ],
       "notes": {
-        "en": "Member intents carry the state the host should write: promoteMember(userId, admin) and muteMember(userId, muted), computed from the model when tapped, so the host never recomputes a toggle. One confirmation rule on every platform: transferring ownership is confirmed inside the component; removing a member and leaving (or dissolving) are emitted as tapped and the host confirms them with its presenter (Vue useFlareConfirm, Flutter FlareDangerConfirm.show, iOS FlareFeedback.confirm, Compose DangerConfirm), which also owns busy, error and retry for the write. Compose takes headerActions for host actions at the end of its header. The join policy is `FlareGroupJoinPolicy` (open, approval, invite); an unknown policy reads as not set and the picker opens with nothing selected, and `setJoinPolicy` carries the picked policy. The message button exists only when the host handles `openChat`. Every management entry follows the model's answers and nothing else: each row, the rename and announcement editors, the add tile and dissolving (instead of leaving) through `groupManagementEntries(capabilities)`, and a member's sheet through `groupDetailMemberActions` — a member without an entry in `memberActions` opens no sheet. The kit reads no role, owner or permission-bit rule; the shared cases are `spec/group-management-vectors.json`. requestFriend(userId) opens the host-owned friend request flow only when that member has canRequestFriend and the host supplies a handler. This can be the only action in the member sheet. The kit closes the member sheet before emitting; the host reuses its existing verification-message prompt and retains the group source. No role, self or friendship rule is inferred by the kit. Vue places Message below the identity, before the member grid. Under Screen layout=detail, the grid, settings and small actions share one inset; destructive actions remain below the settings. Default mobile pages retain single-page back navigation. Vue member-search failures offer Retry with the existing query, no matches offer Clear search, and closing search restores its unfiltered presentation through the existing search intent. Empty/error panels use content height; management buttons use the small kit size.",
-        "zh": "成员意图携带宿主应写入的目标状态：promoteMember(userId, admin) 与 muteMember(userId, muted)，在点击时由模型算出，宿主不再自行推算开关方向。各端同一条确认规则：转让群主在组件内确认；移除成员与退出（或解散）按点击直接发出，由宿主用自己的呈现器确认（Vue useFlareConfirm、Flutter FlareDangerConfirm.show、iOS FlareFeedback.confirm、Compose DangerConfirm），写操作的忙碌、错误与重试也由它负责。Compose 通过 headerActions 在头部末端放置宿主操作。 进群方式为 `FlareGroupJoinPolicy`（open、approval、invite）；未知时显示「未设置」，选择器打开时不选中任何项，`setJoinPolicy` 携带所选方式。只有宿主处理 `openChat` 时才有发消息按钮。 每个管理入口只跟模型里的答案走：各设置行、改名与公告编辑、添加成员格、解散（代替退出）走 `groupManagementEntries(capabilities)`，成员操作面板走 `groupDetailMemberActions`；`memberActions` 里没有条目的成员不打开面板。套件不含任何角色、群主或权限位规则；共用用例在 `spec/group-management-vectors.json`。 requestFriend(userId) 仅在该成员 canRequestFriend 为 true 且宿主提供回调时打开宿主的好友申请流程，也可作为成员面板中唯一的操作。组件先关闭成员面板再发出意图；宿主复用已有验证消息表单并保留群来源。组件不自行推导角色、本人或好友规则。 Vue 发消息按钮放在身份区后、成员网格前；在 Screen layout=detail 中，成员、设置和小号按钮使用同一边界，破坏性操作留在设置下方。默认手机页保持单页返回。 Vue 群成员搜索失败可保留关键词直接重试，无结果可清空搜索；关闭搜索通过既有搜索意图恢复未筛选视图。空态和错误区按内容收紧，管理按钮统一使用组件库小号。"
+        "en": "Member intents carry the state the host should write: promoteMember(userId, admin) and muteMember(userId, muted), computed from the model when tapped, so the host never recomputes a toggle. One confirmation rule on every platform: transferring ownership is confirmed inside the component; removing a member and leaving (or dissolving) are emitted as tapped and the host confirms them with its presenter (Vue useFlareConfirm, Flutter FlareDangerConfirm.show, iOS FlareFeedback.confirm, Compose DangerConfirm), which also owns busy, error and retry for the write. Compose takes headerActions for host actions at the end of its header. The join policy is `FlareGroupJoinPolicy` (open, approval, invite); an unknown policy reads as not set and the picker opens with nothing selected, and `setJoinPolicy` carries the picked policy. The message button exists only when the host handles `openChat`. Every management entry follows the model's answers and nothing else: each row, the rename and announcement editors, the add tile and dissolving (instead of leaving) through `groupManagementEntries(capabilities)`, and a member's sheet through `groupDetailMemberActions` — a member without an entry in `memberActions` opens no sheet. The kit reads no role, owner or permission-bit rule; the shared cases are `spec/group-management-vectors.json`. requestFriend(userId) opens the host-owned friend request flow only when that member has canRequestFriend and the host supplies a handler. This can be the only action in the member sheet. The kit closes the member sheet before emitting; the host reuses its existing verification-message prompt and retains the group source. No role, self or friendship rule is inferred by the kit. Vue places Message below the identity, before the member grid. Under Screen layout=detail, the grid, settings and small actions share one inset; destructive actions remain below the settings. Default mobile pages retain single-page back navigation. Vue member-search failures offer Retry with the existing query, no matches offer Clear search, and closing search restores its unfiltered presentation through the existing search intent. Empty/error panels use content height; management buttons use the small kit size. setNotifyMode requests all messages, mentions only, or mute. Vue separates searchMembers(query) from loadMoreMembers(). Native hosts return a page from loadMembers(query, cursor).",
+        "zh": "成员意图携带宿主应写入的目标状态：promoteMember(userId, admin) 与 muteMember(userId, muted)，在点击时由模型算出，宿主不再自行推算开关方向。各端同一条确认规则：转让群主在组件内确认；移除成员与退出（或解散）按点击直接发出，由宿主用自己的呈现器确认（Vue useFlareConfirm、Flutter FlareDangerConfirm.show、iOS FlareFeedback.confirm、Compose DangerConfirm），写操作的忙碌、错误与重试也由它负责。Compose 通过 headerActions 在头部末端放置宿主操作。 进群方式为 `FlareGroupJoinPolicy`（open、approval、invite）；未知时显示「未设置」，选择器打开时不选中任何项，`setJoinPolicy` 携带所选方式。只有宿主处理 `openChat` 时才有发消息按钮。 每个管理入口只跟模型里的答案走：各设置行、改名与公告编辑、添加成员格、解散（代替退出）走 `groupManagementEntries(capabilities)`，成员操作面板走 `groupDetailMemberActions`；`memberActions` 里没有条目的成员不打开面板。套件不含任何角色、群主或权限位规则；共用用例在 `spec/group-management-vectors.json`。 requestFriend(userId) 仅在该成员 canRequestFriend 为 true 且宿主提供回调时打开宿主的好友申请流程，也可作为成员面板中唯一的操作。组件先关闭成员面板再发出意图；宿主复用已有验证消息表单并保留群来源。组件不自行推导角色、本人或好友规则。 Vue 发消息按钮放在身份区后、成员网格前；在 Screen layout=detail 中，成员、设置和小号按钮使用同一边界，破坏性操作留在设置下方。默认手机页保持单页返回。 Vue 群成员搜索失败可保留关键词直接重试，无结果可清空搜索；关闭搜索通过既有搜索意图恢复未筛选视图。空态和错误区按内容收紧，管理按钮统一使用组件库小号。 setNotifyMode 请求接收全部消息、仅接收提及或静音。Vue 分别触发 searchMembers(query) 和 loadMoreMembers()。原生宿主通过 loadMembers(query, cursor) 返回一页成员。"
       },
       "platforms": {
         "vue": {
@@ -14983,13 +15343,18 @@
       ],
       "eventPlatforms": {
         "searchMembers": [
+          "vue"
+        ],
+        "requestFriend": [
           "vue",
           "flutter",
           "ios",
           "compose"
         ],
-        "requestFriend": [
-          "vue",
+        "loadMoreMembers": [
+          "vue"
+        ],
+        "loadMembers": [
           "flutter",
           "ios",
           "compose"
@@ -20575,6 +20940,30 @@
             "en": "Draws only the overview card's quick keys or only the list cards (the account appearance composes them).",
             "zh": "只画总览卡快捷键或只画列表卡（账户外观拼装时用）。"
           }
+        },
+        {
+          "name": "editText",
+          "type": "{ actionId: string, inputId: string, value: string }",
+          "required": false,
+          "description": {
+            "en": "Original text for the selected action and field.",
+            "zh": "指定动作和输入框的原文。"
+          },
+          "platforms": [
+            "flutter"
+          ]
+        },
+        {
+          "name": "editText",
+          "type": "Record<string, Record<string, string>>",
+          "required": false,
+          "description": {
+            "en": "Original text indexed by action and input ID.",
+            "zh": "按动作与输入框 ID 索引的原文。"
+          },
+          "platforms": [
+            "ios"
+          ]
         }
       ],
       "states": [
@@ -20903,6 +21292,31 @@
             "zh": "挂载后聚焦第一个可编辑字段。",
             "en": "Focus the first editable field after mounting."
           }
+        },
+        {
+          "name": "editText",
+          "type": "{ inputId: string, value: string }",
+          "required": false,
+          "description": {
+            "en": "The original text of the input being edited. Unchanged text cannot be submitted.",
+            "zh": "待编辑输入框的原文。未改动时不能提交。"
+          },
+          "platforms": [
+            "flutter",
+            "compose"
+          ]
+        },
+        {
+          "name": "editText",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": {
+            "en": "Original text by input ID. Submission requires an edit.",
+            "zh": "按输入框 ID 保存的原文。修改后才能提交。"
+          },
+          "platforms": [
+            "ios"
+          ]
         }
       ],
       "states": [
@@ -20922,7 +21336,8 @@
         "membersRetry",
         "fileAction",
         "locationAction",
-        "submitState"
+        "submitState",
+        "draftChange"
       ],
       "eventPlatforms": {
         "selectionSearch": [
@@ -20989,6 +21404,23 @@
       "notes": {
         "en": "Client check and submitted values follow spec/plugin-view-vectors.json → form: required and length only (Unicode code points, trimmed), shown for an input once edited and for all after a submit attempt; the core SDK's errors are final. Controls: text and textarea with a counter, number, toggle (Switch), select as a single-choice list (RadioGroup), datetime (Vue: the kit DatePicker and TimePicker; natives: the platform picker), options as rows with add (addOption) and remove (removeOption) inside [max(min, 1), max], members through ContactPicker. Issue texts: pluginFormRequired, pluginFormTooLong, pluginFormOutOfRange, pluginFormTooFewItems / pluginFormTooManyItems ({n} from min / max), pluginFormDuplicateItem, otherwise pluginFormInvalid. Vue administrative referenceLoad(request: FlarePluginReferenceRequest) requests choices for an input reference, including its parent values and current selection. The host answers through selections; the control stays disabled until that answer is available. Native forms receive resolved choices from the host. Member search: memberSearch(query) / membersRetry map to onMemberSearch / onMembersRetry in Flutter, SwiftUI and Compose. Opening a picker requests the empty query once; the host searches its authorized member directory, debounces and rejects stale route/account/query responses. With server search, members is only the current result page: do not locally filter again or remove an already picked member merely because another query omits them. Keep the picked name until explicit clear or membersRevision invalidation. The server rechecks membership on submit. See docs/design/plugin-member-search.md. Vue focuses and scrolls to the first invalid field after client validation or a host field rejection, preserving the rest of the draft.",
         "zh": "客户端校验和提交值以 spec/plugin-view-vectors.json → form 为准：只查必填和长度（按 Unicode 码点、去首尾空白），输入改过后即时提示、点提交后全部提示；最终以核心 SDK 的错误为准。控件：text、textarea 带计数；number；toggle（Switch）；select 为单选列表（RadioGroup）；datetime（Vue 用 Kit 的 DatePicker 和 TimePicker，原生用平台选择器）；options 为可增删的行（addOption、removeOption），条数在 [max(min, 1), max] 内；members 用 ContactPicker。错误文案：pluginFormRequired、pluginFormTooLong、pluginFormOutOfRange、pluginFormTooFewItems / pluginFormTooManyItems（{n} 取 min / max）、pluginFormDuplicateItem，其余为 pluginFormInvalid。 Vue 管理页面的 referenceLoad(request: FlarePluginReferenceRequest) 请求引用输入的目录选项，包含依赖字段值和当前选中项。宿主通过 selections 返回状态，返回之前控件保持禁用。原生表单由宿主传入已解析选项。 成员搜索：memberSearch(query)／membersRetry 在 Flutter、SwiftUI、Compose 对应 onMemberSearch／onMembersRetry。打开选择器只请求一次空查询；宿主查询已授权成员目录、去抖并丢弃旧路由／账号／查询结果。服务端搜索时 members 只是当前结果页：不二次本地筛选，也不因换查询未包含已选成员就删除选择。姓名保留到显式清除或 membersRevision 失效，服务端提交时再校验成员。见 docs/design/plugin-member-search.md。 Vue 在客户端校验失败或服务端返回字段错误时聚焦并滚动到第一个错误字段，保留其他草稿。"
+      },
+      "platformAliases": {
+        "flutter": {
+          "events": {
+            "draftChange": "onDraftChanged"
+          }
+        },
+        "ios": {
+          "events": {
+            "draftChange": "onDraftChanged"
+          }
+        },
+        "compose": {
+          "events": {
+            "draftChange": "onDraftChanged"
+          }
+        }
       }
     },
     {
@@ -21068,6 +21500,18 @@
           "description": {
             "en": "The viewer's user id, passed to the embedded PluginView (the me tag in grouped entries).",
             "zh": "当前用户 id，交给内嵌 PluginView（分组名单里的「我」）。"
+          }
+        },
+        {
+          "name": "editText",
+          "type": "{ actionId: string, inputId: string, value: string }",
+          "required": false,
+          "platforms": [
+            "flutter"
+          ],
+          "description": {
+            "en": "The viewer's original text for one action and input. The form requires a change before submission.",
+            "zh": "指定动作和输入框内本人的原文。修改后才能提交。"
           }
         },
         {
@@ -21163,6 +21607,18 @@
             "zh": "Vue 读侧完成信号。每次分页结束或作废后递增，使相同游标、相同文案的快速失败也能再次重试。"
           },
           "default": "0"
+        },
+        {
+          "name": "editText",
+          "type": "Record<string, Record<string, string>>",
+          "required": false,
+          "description": {
+            "en": "Original text indexed by action and input ID.",
+            "zh": "按动作与输入框 ID 索引的原文。"
+          },
+          "platforms": [
+            "ios"
+          ]
         }
       ],
       "states": [
@@ -21597,6 +22053,18 @@
             "zh": "宿主离线：页头下方 warning 横幅（pluginView.offline），视图保持上次读取的内容，所有动作禁用，主按钮下方写 pluginView.availableOnline（rules.pageStates）。"
           },
           "default": "false"
+        },
+        {
+          "name": "onRevealBalance",
+          "type": "FlareAccountReveal",
+          "required": false,
+          "description": {
+            "en": "Request the authorized balance for the current view. Keep it masked if the request fails.",
+            "zh": "请求当前页面获准查看的余额。请求失败时继续遮挡。"
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "states": [
@@ -21625,7 +22093,8 @@
         "locationAction",
         "protectedMediaRead",
         "done",
-        "tab"
+        "tab",
+        "revealBalance"
       ],
       "notes": {
         "en": "The page host for any plugin `page` contribution — the red packet wallet and its history (flare-im-plugins-commercial/plugins/redpacket/docs/design.md). The kit Screen with the heading (view.title, else the host's title: an unavailable page keeps the host's) and back key, then the filter tabs, the view drawn by PluginView embedded (the detail sheet's document renderer: blocks, menu actions as keys, forms and settling behave the same; rows draw as a list with their badges, at most once per key, and only the row that ran an action spins) and a full-width load-more key while view.nextCursor is non-blank (asked once per cursor, as in PluginDetailSheet; the end of a refresh also forgets the asked cursor). Pull to refresh on touch and a refresh key in the header on pointer devices. Data and actions: view.data is what the page was resolved against; every action run on the page — a view action, a menu action, a choices submit, a row action, after its confirm and form — emits action(id, {page, data?, row?, selection?, formValues?}), the request invokePageAction takes, so the host passes it through and routes the outcome (a page target opens the next page with its payload as the arguments). Paging: loadMore(cursor) asks for the next page; the host passes back the merged view from the core SDK (new rows and entries after the shown ones, shown row keys dropped, data kept). Filters: the select inputs the rows block lists (every input when it lists none) are FilterTabs rows, all first; choosing a tab emits filter(values) with the host's filters updated, and the host re-reads the first page. Unavailable (view.available false): the kit empty state with the reason's copy, a retry key only for catalog_unreachable, nothing else. The host fetches: refresh, retry, loadMore and filter are requests; the kit calls nothing and draws nothing the view does not declare. A page has no openDetail (a page view has no detail). Facts in spec/plugin-view-vectors.json (rules.page, pageRows, pagePaging, pageFilters; pageViews, pageActions, pagePaging, pageFilters). Member search: memberSearch(query) / membersRetry map to onMemberSearch / onMembersRetry in Flutter, SwiftUI and Compose. Opening a picker requests the empty query once; the host searches its authorized member directory, debounces and rejects stale route/account/query responses. With server search, members is only the current result page: do not locally filter again or remove an already picked member merely because another query omits them. Keep the picked name until explicit clear or membersRevision invalidation. The server rechecks membership on submit. See docs/design/plugin-member-search.md. Vue opens action forms as full editors. A page with only instructions/progress blocks and one eligible non-password form shows it inline, alongside any auxiliary actions; confirmation flows retain their guards. Empty documents display an explicit empty state. Pages with at least four navigation/form actions use service rows, followed by a separate compact command group. Narrow list containers stack row actions below record text. Vue content slot: trusted host composition receives the resolved view, action state, authorized members and directory callbacks. onAction accepts visible root actions without native/password/confirmation guards; Core retains validation, authorization and execution. Loading/errors/unavailable states stay with the page host. On Web, a host-selected account appearance composes one section with a maskable amount and wallet rows through the Kit account grid, preserving original row bindings and action guards. Other documents retain their hierarchy. On Flutter, reconnect asks the host to restore the connection while offline. Retry requests another page load.",
@@ -21668,6 +22137,11 @@
         "screenReaderSemantics": "Region named by the heading; each filter row is a tab list named by its input's label; the refresh indicator is a status that announces refreshing; an unavailable page reads its reason; load more is a button named by its label."
       },
       "eventPlatforms": {
+        "revealBalance": [
+          "flutter",
+          "ios",
+          "compose"
+        ],
         "memberSearch": [
           "flutter",
           "ios",
@@ -21854,11 +22328,19 @@
         "busy",
         "error"
       ],
+      "eventPlatforms": {
+        "revealBalance": [
+          "flutter",
+          "ios",
+          "compose"
+        ]
+      },
       "events": [
         "action",
         "memberSearch",
         "membersRetry",
-        "fileAction"
+        "fileAction",
+        "revealBalance"
       ],
       "props": [
         {
@@ -21977,6 +22459,18 @@
             "zh": "宿主控制的上传及私有文件状态，原样传给账户页内的表单和文件块。",
             "en": "Host-controlled upload and private-file states, forwarded unchanged to account forms and file blocks."
           }
+        },
+        {
+          "name": "onRevealBalance",
+          "type": "FlareAccountReveal",
+          "required": false,
+          "description": {
+            "en": "Request the authorized balance for the current view. Keep it masked if the request fails.",
+            "zh": "请求当前页面获准查看的余额。请求失败时继续遮挡。"
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "notes": {
@@ -22462,6 +22956,42 @@
             "en": "Loads one page of the selected user’s permitted children. The page carries invitees and an optional nextCursor. The panel keeps branch expansion, retry and pagination state.",
             "zh": "加载选中用户有权查看的一页下级，返回 invitees 和可选 nextCursor。面板管理各分支的展开、重试和分页状态。"
           }
+        },
+        {
+          "name": "inviter",
+          "type": "FlareContact | null",
+          "required": false,
+          "description": {
+            "en": "The inviter visible to this account.",
+            "zh": "当前账号可见的邀请人。"
+          },
+          "platforms": [
+            "vue"
+          ]
+        },
+        {
+          "name": "inviterLoading",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "The inviter is loading.",
+            "zh": "正在加载邀请人。"
+          },
+          "platforms": [
+            "vue"
+          ]
+        },
+        {
+          "name": "inviterFailed",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "Show a retry action after a failed lookup.",
+            "zh": "查找失败后显示重试操作。"
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "states": [
@@ -22478,7 +23008,9 @@
       "events": [
         "copy",
         "loadMore",
-        "select"
+        "select",
+        "retryInviter",
+        "loadInviter"
       ],
       "platforms": {
         "vue": {
@@ -22518,6 +23050,16 @@
       "notes": {
         "en": "Copy emits the invite code and select emits the invitee user ID. The first level lists the viewer’s direct invitees; deeper levels are only available within the configured depth. Joined dates use YYYY-MM-DD in the device calendar.",
         "zh": "复制事件携带邀请码，选择事件携带下级用户 ID。一级显示当前用户直接邀请的人，后续层级受配置限制。加入日期按设备日历显示为 YYYY-MM-DD。"
+      },
+      "eventPlatforms": {
+        "retryInviter": [
+          "vue"
+        ],
+        "loadInviter": [
+          "flutter",
+          "ios",
+          "compose"
+        ]
       }
     },
     {
@@ -35075,9 +35617,14 @@
           "type": "number",
           "required": false,
           "description": {
-            "en": "Upload progress 0–100 while uploading.",
-            "zh": "上传进度 0–100（uploading 时）。"
-          }
+            "en": "Upload progress from 0 to 100. SwiftUI carries the same value in state.uploading(Double).",
+            "zh": "上传进度为 0 到 100。SwiftUI 在 state.uploading(Double) 中携带同一数值。"
+          },
+          "platforms": [
+            "vue",
+            "flutter",
+            "compose"
+          ]
         },
         {
           "name": "disabled",
@@ -35367,6 +35914,16 @@
             "content": [
               "default"
             ]
+          }
+        },
+        "ios": {
+          "events": {
+            "update:expanded": "onExpandedChange"
+          }
+        },
+        "compose": {
+          "events": {
+            "update:expanded": "onExpandedChange"
           }
         }
       }
@@ -36306,6 +36863,847 @@
         "reducedMotionBehavior": "No motion.",
         "screenReaderSemantics": "A group named by label; each control keeps its own name."
       }
+    },
+    {
+      "name": "EphemeralViewer",
+      "category": "Message",
+      "summary": {
+        "en": "Open a single-view image or timed text and release it when viewing ends.",
+        "zh": "查看仅看一次的图片或限时文字，结束查看时释放内容。"
+      },
+      "dataSource": {
+        "en": "The host grants one opening and supplies the remaining viewing time. The timeline keeps a placeholder.",
+        "zh": "宿主授权一次查看并提供剩余显示时间。时间线保留占位。"
+      },
+      "states": [
+        "loading",
+        "photo",
+        "text",
+        "expired",
+        "failed"
+      ],
+      "events": [
+        "close"
+      ],
+      "props": [
+        {
+          "name": "photo",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "Expect an image instead of timed text.",
+            "zh": "本次查看的是图片。"
+          },
+          "platforms": [
+            "vue",
+            "flutter",
+            "compose"
+          ]
+        },
+        {
+          "name": "consume",
+          "type": "() => Promise<FlareEphemeralContent | null>",
+          "required": true,
+          "description": {
+            "en": "Request content once. An empty result means it has expired.",
+            "zh": "只请求一次内容。空结果表示已过期。"
+          },
+          "platforms": [
+            "vue",
+            "flutter"
+          ]
+        },
+        {
+          "name": "viewer",
+          "type": "EphemeralMessageViewModel",
+          "required": true,
+          "description": {
+            "en": "Owns the current opening and its countdown.",
+            "zh": "管理本次查看和倒计时。"
+          },
+          "platforms": [
+            "ios"
+          ]
+        },
+        {
+          "name": "state",
+          "type": "FlareEphemeralView",
+          "required": true,
+          "description": {
+            "en": "Current presentation for this opening.",
+            "zh": "本次查看的显示状态。"
+          },
+          "platforms": [
+            "compose"
+          ]
+        }
+      ],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareEphemeralViewer"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareEphemeralViewer"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "EphemeralMessageView"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "EphemeralViewer"
+        }
+      },
+      "accessibility": {
+        "role": "dialog",
+        "labelRequired": true,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Focus the viewer on open",
+          "Tab to the close action",
+          "Dismiss with Escape or the platform back action"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "Name the content type and close action. Announce expiry without repeating the text."
+      },
+      "platformAliases": {
+        "flutter": {
+          "props": {
+            "consume": "open"
+          }
+        }
+      },
+      "eventPlatforms": {
+        "close": [
+          "vue",
+          "compose"
+        ]
+      },
+      "notes": {
+        "en": "Flutter opens the guarded route through FlareEphemeralViewer.show. SwiftUI dismisses through its viewer. Never persist, forward or automatically reopen this content.",
+        "zh": "Flutter 通过 FlareEphemeralViewer.show 进入受保护的路由，SwiftUI 由查看模型关闭。不能保存、转发或自动重开这类内容。"
+      }
+    },
+    {
+      "name": "EphemeralComposer",
+      "category": "Composer",
+      "summary": {
+        "en": "Write timed text in a separate editor.",
+        "zh": "在独立编辑器中撰写阅后销毁文字。"
+      },
+      "dataSource": {
+        "en": "The host handles sending and reports errors. This editor never updates the ordinary draft.",
+        "zh": "宿主发送并返回错误。编辑器不改写普通草稿。"
+      },
+      "states": [
+        "empty",
+        "editing",
+        "sending",
+        "error",
+        "disabled"
+      ],
+      "events": [
+        "close",
+        "submit"
+      ],
+      "props": [
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "A send is in progress.",
+            "zh": "正在发送。"
+          }
+        },
+        {
+          "name": "blocked",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "Prevent submission when sending is unavailable.",
+            "zh": "发送不可用时禁止提交。"
+          },
+          "platforms": [
+            "vue",
+            "compose"
+          ]
+        },
+        {
+          "name": "text",
+          "type": "Binding<string>",
+          "required": true,
+          "description": {
+            "en": "Private, temporary text for this editor.",
+            "zh": "当前编辑器的临时私密文字。"
+          },
+          "platforms": [
+            "ios"
+          ]
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "Send failure shown in the editor.",
+            "zh": "编辑器中的发送失败提示。"
+          }
+        }
+      ],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareEphemeralComposer"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "EphemeralComposerView"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "BurnAfterReadPrompt"
+        }
+      },
+      "accessibility": {
+        "role": "dialog",
+        "labelRequired": true,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Focus the editor on open",
+          "Tab to send or close",
+          "Activate the focused button with Enter or Space"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "Label the private input, announce busy and error states and identify both actions."
+      },
+      "platformAliases": {
+        "ios": {
+          "props": {
+            "busy": "sending"
+          },
+          "events": {
+            "close": "onCancel",
+            "submit": "onSend"
+          }
+        },
+        "compose": {
+          "events": {
+            "submit": "onSend"
+          }
+        }
+      },
+      "notes": {
+        "en": "Flutter composes this editor with FlareBottomSheet.prompt. SwiftUI reads the bound private text on submission.",
+        "zh": "Flutter 复用 FlareBottomSheet.prompt。SwiftUI 提交时读取绑定的私密文字。"
+      }
+    },
+    {
+      "name": "DocumentPreview",
+      "category": "Media",
+      "summary": {
+        "en": "Preview a permitted document, page or worksheet.",
+        "zh": "预览获准查看的文档、页面或工作表。"
+      },
+      "dataSource": {
+        "en": "The host supplies a rendered page or a checked local file. It owns access checks and temporary file cleanup.",
+        "zh": "宿主传入渲染后的页面或已核验的本地文件，并负责核权和清理临时文件。"
+      },
+      "states": [
+        "loading",
+        "page",
+        "table",
+        "error"
+      ],
+      "events": [
+        "close",
+        "navigate",
+        "failed"
+      ],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Document title.",
+            "zh": "文档标题。"
+          },
+          "platforms": [
+            "vue"
+          ]
+        },
+        {
+          "name": "content",
+          "type": "FlareDocumentPage",
+          "required": false,
+          "description": {
+            "en": "Rendered page or text cells for this worksheet.",
+            "zh": "已渲染的页面或当前工作表的文本单元格。"
+          },
+          "platforms": [
+            "vue"
+          ]
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "A page is being prepared.",
+            "zh": "正在准备页面。"
+          },
+          "platforms": [
+            "vue"
+          ]
+        },
+        {
+          "name": "file",
+          "type": "URL",
+          "required": true,
+          "description": {
+            "en": "Private file URL for Quick Look.",
+            "zh": "交给快速查看的私有文件地址。"
+          },
+          "platforms": [
+            "ios"
+          ]
+        },
+        {
+          "name": "finish",
+          "type": "(opened: boolean) => void",
+          "required": true,
+          "description": {
+            "en": "Report the preview result to the host.",
+            "zh": "向宿主报告预览结果。"
+          },
+          "platforms": [
+            "ios"
+          ]
+        }
+      ],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareDocumentPreview"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "DocumentPreviewView"
+        }
+      },
+      "accessibility": {
+        "role": "dialog",
+        "labelRequired": true,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Tab through page, worksheet and close controls",
+          "Activate the focused control with Enter",
+          "Escape dismisses the preview"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "Name the document and current page. Label worksheet selection and navigation buttons."
+      },
+      "eventPlatforms": {
+        "close": [
+          "vue"
+        ],
+        "navigate": [
+          "vue"
+        ],
+        "failed": [
+          "vue"
+        ]
+      },
+      "notes": {
+        "en": "Android and Flutter open a platform reader through their file hosts. Web hosts render PDF pages or worksheet cells before passing them to the view.",
+        "zh": "Android 和 Flutter 由文件宿主打开系统阅读器。Web 宿主先渲染 PDF 页面或工作表单元格，再交给视图。"
+      }
+    },
+    {
+      "name": "ServiceCenter",
+      "category": "Profile",
+      "summary": {
+        "en": "Search the visible service directory and revisit recent entries.",
+        "zh": "搜索可见服务目录，重开最近访问的服务。"
+      },
+      "dataSource": {
+        "en": "The host supplies the visible catalog and recent IDs in visit order. Resolve each ID against the current catalog before display.",
+        "zh": "宿主提供可见目录和按访问顺序排列的最近服务 ID。展示前按当前目录逐一核对。"
+      },
+      "states": [
+        "default",
+        "filtered",
+        "empty",
+        "clearing",
+        "error"
+      ],
+      "events": [
+        "open",
+        "permissions",
+        "clearRecent",
+        "retryRecent",
+        "display",
+        "query",
+        "category"
+      ],
+      "props": [
+        {
+          "name": "services",
+          "type": "FlareMeServices",
+          "required": true,
+          "description": {
+            "en": "Visible services and groups.",
+            "zh": "可见的服务与分组。"
+          }
+        },
+        {
+          "name": "recentIds",
+          "type": "string[]",
+          "required": false,
+          "description": {
+            "en": "Most recently visited service IDs first.",
+            "zh": "最近访问的服务 ID 排在前面。"
+          }
+        },
+        {
+          "name": "clearingRecent",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "A clear request is in flight.",
+            "zh": "正在清除最近记录。"
+          },
+          "platforms": [
+            "vue",
+            "ios"
+          ]
+        },
+        {
+          "name": "recentError",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "Failure message for recent services.",
+            "zh": "最近服务的错误提示。"
+          },
+          "platforms": [
+            "vue",
+            "flutter",
+            "compose"
+          ]
+        },
+        {
+          "name": "recentFailed",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "Offer retry after a failed recent-services request.",
+            "zh": "最近服务请求失败后提供重试。"
+          },
+          "platforms": [
+            "ios"
+          ]
+        },
+        {
+          "name": "revision",
+          "type": "number",
+          "required": false,
+          "description": {
+            "en": "Catalog revision for refreshing summaries.",
+            "zh": "刷新摘要所用的目录版本。"
+          },
+          "platforms": [
+            "ios"
+          ]
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Current service search text.",
+            "zh": "当前服务搜索词。"
+          },
+          "platforms": [
+            "compose"
+          ]
+        },
+        {
+          "name": "category",
+          "type": "FlareServiceGroup | null",
+          "required": true,
+          "description": {
+            "en": "Selected category, or all groups.",
+            "zh": "已选分组，空值表示全部。"
+          },
+          "platforms": [
+            "compose"
+          ]
+        },
+        {
+          "name": "summaries",
+          "type": "Record<string, () => Promise<string | null>>",
+          "required": false,
+          "description": {
+            "en": "Optional summary providers by service ID.",
+            "zh": "按服务 ID 提供的可选摘要加载方法。"
+          },
+          "platforms": [
+            "compose"
+          ]
+        }
+      ],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareServiceCenter"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareServiceCenter"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ServiceCenterView"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ServiceCenter"
+        }
+      },
+      "accessibility": {
+        "role": "region",
+        "labelRequired": true,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Tab from search to categories and services",
+          "Activate the focused entry with Enter or Space"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "Label search and each service. Expose the current category, clearing state and retry action."
+      },
+      "platformAliases": {
+        "ios": {
+          "props": {
+            "recentIds": "recentIDs"
+          }
+        }
+      },
+      "eventPlatforms": {
+        "display": [
+          "ios"
+        ],
+        "query": [
+          "compose"
+        ],
+        "category": [
+          "compose"
+        ]
+      }
+    },
+    {
+      "name": "MessageSelectionSheet",
+      "category": "Message",
+      "summary": {
+        "en": "Select text from a message that allows copying.",
+        "zh": "从允许复制的消息中选择文字。"
+      },
+      "dataSource": {
+        "en": "The host provides the message and its available actions. The current copy permission controls selection.",
+        "zh": "宿主传入消息和可用操作。是否允许选择取决于当前复制权限。"
+      },
+      "states": [
+        "available",
+        "unavailable"
+      ],
+      "events": [
+        "close"
+      ],
+      "props": [
+        {
+          "name": "content",
+          "type": "FlareMessageContent | null",
+          "required": true,
+          "description": {
+            "en": "Message content for selection.",
+            "zh": "用于选择的消息内容。"
+          },
+          "platforms": [
+            "compose"
+          ]
+        },
+        {
+          "name": "menu",
+          "type": "FlareMessageMenu | null",
+          "required": true,
+          "description": {
+            "en": "Currently permitted message actions.",
+            "zh": "当前允许的消息操作。"
+          },
+          "platforms": [
+            "compose"
+          ]
+        }
+      ],
+      "platforms": {
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "MessageSelectionSheet"
+        }
+      },
+      "accessibility": {
+        "role": "dialog",
+        "labelRequired": true,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Focus the text area",
+          "Use the system selection commands",
+          "Back dismisses the sheet"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "Label the selection area and the close action. Withhold text when copying is unavailable."
+      },
+      "notes": {
+        "en": "Compose opens this sheet for text selection. The other kits expose selection directly in the message.",
+        "zh": "Compose 打开此面板选择文字。其他端在消息内直接选择。"
+      }
+    },
+    {
+      "name": "EphemeralMessageCard",
+      "category": "MessageContent",
+      "summary": {
+        "en": "Show a single-view placeholder without loading the private content.",
+        "zh": "以占位卡片表示仅看一次或阅后销毁消息，不加载私密正文。"
+      },
+      "dataSource": {
+        "en": "The message carries its lifecycle. The enclosing scope authorizes opening only for an eligible recipient.",
+        "zh": "消息携带生命周期。外层作用域仅对有资格的收件人提供打开操作。"
+      },
+      "states": [
+        "readOnce",
+        "burnAfterRead",
+        "unavailable",
+        "selecting"
+      ],
+      "events": [],
+      "props": [
+        {
+          "name": "message",
+          "type": "FlareMessageData",
+          "required": true,
+          "description": {
+            "en": "The placeholder and its lifecycle.",
+            "zh": "消息占位及其生命周期。"
+          }
+        },
+        {
+          "name": "self",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "This account sent the message.",
+            "zh": "由当前账号发送。"
+          }
+        },
+        {
+          "name": "selecting",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "Suppress opening while multiple messages are being selected.",
+            "zh": "多选消息时禁止打开。"
+          }
+        }
+      ],
+      "platforms": {
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareEphemeralMessageCard"
+        }
+      },
+      "accessibility": {
+        "role": "group",
+        "labelRequired": true,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Tab to the available open action",
+          "Enter or Space opens the viewer"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "Name the message type and whether viewing is available. Never expose a body in the placeholder."
+      },
+      "notes": {
+        "en": "Flutter exports this card and obtains the action from FlareContentScope. The other kits render it inside MessageBubble.",
+        "zh": "Flutter 导出此卡片并从 FlareContentScope 取得操作。其他端在 MessageBubble 内绘制。"
+      }
+    },
+    {
+      "name": "TextMessageView",
+      "category": "MessageContent",
+      "summary": {
+        "en": "Render a timeline text payload through TextMessage with its mention spans.",
+        "zh": "由 TextMessage 渲染时间线文字与提及范围。"
+      },
+      "dataSource": {
+        "en": "Vue hosts pass the original timeline content and sender side. Native kits map this inside the message renderer.",
+        "zh": "Vue 宿主传入时间线内容与发送方身份。原生端在消息渲染器中完成映射。"
+      },
+      "states": [
+        "text",
+        "mention"
+      ],
+      "events": [],
+      "props": [
+        {
+          "name": "content",
+          "type": "ContentElem",
+          "required": true,
+          "description": {
+            "en": "Timeline content for this renderer.",
+            "zh": "用于渲染的时间线内容。"
+          }
+        },
+        {
+          "name": "isSelf",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "This account sent the message.",
+            "zh": "由当前账号发送。"
+          }
+        },
+        {
+          "name": "messageExtra",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": {
+            "en": "Presentation context for highlighting mentions of the current user.",
+            "zh": "突出显示提及当前用户所需的展示上下文。"
+          }
+        }
+      ],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareTextMessageView"
+        }
+      },
+      "accessibility": {
+        "role": "group",
+        "labelRequired": true,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Use the system selection commands"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "Read the message and mentioned names in text order."
+      }
+    },
+    {
+      "name": "LinkCardMessageView",
+      "category": "MessageContent",
+      "summary": {
+        "en": "Render a timeline link through LinkCardMessage with source and URL checks.",
+        "zh": "核对来源和网址后由 LinkCardMessage 渲染时间线链接。"
+      },
+      "dataSource": {
+        "en": "Vue hosts pass the original timeline content and sender side. Native kits map this inside the message renderer.",
+        "zh": "Vue 宿主传入时间线内容与发送方身份。原生端在消息渲染器中完成映射。"
+      },
+      "states": [
+        "link",
+        "unavailable",
+        "mismatch"
+      ],
+      "events": [],
+      "props": [
+        {
+          "name": "content",
+          "type": "ContentElem",
+          "required": true,
+          "description": {
+            "en": "Timeline content for this renderer.",
+            "zh": "用于渲染的时间线内容。"
+          }
+        },
+        {
+          "name": "isSelf",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "This account sent the message.",
+            "zh": "由当前账号发送。"
+          }
+        }
+      ],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareLinkCardMessageView"
+        }
+      },
+      "accessibility": {
+        "role": "group",
+        "labelRequired": true,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Tab to a permitted link",
+          "Enter opens the focused link"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "Announce the title and destination, including any source conflict."
+      }
     }
   ],
   "categoryLabels": {
@@ -37079,7 +38477,8 @@
       "events": [
         "update:modelValue",
         "submit",
-        "clear"
+        "clear",
+        "composing"
       ],
       "content": [
         "labelOrContent"
@@ -38365,7 +39764,8 @@
         "forward",
         "multiSelect",
         "recall",
-        "locateMessage"
+        "locateMessage",
+        "openEphemeral"
       ],
       "content": [
         "labelOrContent"
@@ -38467,7 +39867,9 @@
         "toggleSelect",
         "messageLongPress",
         "avatarTap",
-        "locateMessage"
+        "locateMessage",
+        "openEphemeral",
+        "retryImage"
       ],
       "content": [
         "labelOrContent"
@@ -38560,7 +39962,9 @@
         "moreCloseVisible",
         "moreTitleVisible",
         "sendVoiceHandler",
-        "desktopSubmitMode"
+        "desktopSubmitMode",
+        "imagePasteEnabled",
+        "draftSelections"
       ],
       "events": [
         "send",
@@ -38580,7 +39984,10 @@
         "toggleRichMode",
         "clearEdit",
         "update:richTitle",
-        "update:sendAsRichDoc"
+        "update:sendAsRichDoc",
+        "imagePaste",
+        "burnAfterRead",
+        "pickEveryone"
       ],
       "content": [
         "labelOrContent"

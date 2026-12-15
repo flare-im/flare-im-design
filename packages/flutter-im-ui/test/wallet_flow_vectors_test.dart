@@ -31,6 +31,27 @@ void main() {
       final view = (sample['view'] as Map).cast<String, Object?>();
       final page = FlarePluginPageViewModel.fromJson(view);
       final id = '${sample['id']}/${sample['variant']}/${sample['locale']}';
+      if (sample['id'] == 'wallet' || sample['id'] == 'home') {
+        expect(flarePluginDerivesAccount(page), isTrue, reason: id);
+        final account = flareAccountDocument(page);
+        expect(account.fields.first.value, '••••', reason: id);
+        expect(
+          account.actions.map((a) => a.id),
+          contains(FlareAccountView.revealBalanceAction),
+          reason: id,
+        );
+        final records = account.blocks.whereType<FlarePluginRowsBlock>().single;
+        for (final row in records.rows) {
+          expect(row.cells.first.text, '••••', reason: id);
+          if (sample['id'] == 'wallet') {
+            expect(
+              row.cells.skip(2).map((c) => c.text),
+              everyElement('••••'),
+              reason: id,
+            );
+          }
+        }
+      }
       expect(
         page.blocks.length,
         (view['blocks'] as List? ?? const []).length,

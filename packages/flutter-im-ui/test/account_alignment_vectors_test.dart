@@ -41,6 +41,7 @@ void main() {
                     ? flareStringsEnglish
                     : const FlareStrings(),
                 child: FlarePluginPage(
+                  onRevealBalance: (view) async => view,
                   appearance: FlarePluginPageAppearance.account,
                   page: ref,
                   view: view,

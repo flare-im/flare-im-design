@@ -40,6 +40,7 @@ class FlarePluginDetailSheet extends StatefulWidget {
     this.error,
     this.resolveUser,
     this.viewerId,
+    this.editText,
     this.busyActionId,
     this.actionError,
     this.formErrors = const [],
@@ -65,6 +66,9 @@ class FlarePluginDetailSheet extends StatefulWidget {
 
   /// The viewer's user id, for the "我" tag in grouped entries.
   final String? viewerId;
+
+  /// A resolved edit baseline for a detail form, as on the original card.
+  final ({String actionId, String inputId, String value})? editText;
   final String? busyActionId;
 
   /// Failure of an action run from the detail, shown inside the sheet under
@@ -194,6 +198,7 @@ class _FlarePluginDetailSheetState extends State<FlarePluginDetailSheet> {
         offline: widget.offline,
         resolveUser: widget.resolveUser,
         viewerId: widget.viewerId,
+        editText: widget.editText,
         busyActionId: widget.busyActionId,
         error: widget.actionError,
         formErrors: widget.formErrors,

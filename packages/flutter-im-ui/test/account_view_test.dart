@@ -32,6 +32,7 @@ void surface(WidgetTester tester, {double width = 390}) {
 }
 
 Widget page({
+  FlareAccountReveal? onRevealBalance = _approved,
   String? viewerId,
   bool visible = true,
   FlarePluginPageViewModel? view,
@@ -42,10 +43,14 @@ Widget page({
   appearance: FlarePluginPageAppearance.account,
   viewerId: viewerId,
   visible: visible,
+  onRevealBalance: onRevealBalance,
   view: view ?? ledger(),
   error: error,
   onAction: onAction,
 );
+Future<FlarePluginViewModel?> _approved(FlarePluginViewModel view) async =>
+    view;
+
 void main() {
   if (Platform.environment['FLARE_WALLET_SCREENSHOTS'] case final output?) {
     for (final dark in [false, true]) {

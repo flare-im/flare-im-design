@@ -102,6 +102,7 @@ Widget page(
   ValueChanged<Map<String, Object?>>? onFilter,
   FlarePluginPageActionCallback? onAction,
 }) => FlarePluginPage(
+  onRevealBalance: (view) async => view,
   appearance: FlarePluginPageAppearance.account,
   page: const FlarePluginPageRef(pluginId: 'fixture', page: 'records'),
   view: view,

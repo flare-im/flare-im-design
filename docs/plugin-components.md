@@ -141,6 +141,7 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
   - 校验：客户端只查必填和长度（按 Unicode 码点）；最终以核心 SDK `validate_form` 返回的 `errors` 为准，显示在对应输入下方，直到该输入被修改。
   - 卡片动作的表单在结算（`settleToken` 变化，或兜底的 `busyActionId` 清空）且没有 `formErrors` 和 `error` 时关闭。
 - **详情 PluginDetailSheet**：
+  - Flutter 把宿主传入的 `editText` 交给内嵌视图。它只约束指定动作和输入框，原文未变时按钮与键盘提交均无效。宿主从当前用户的已解析输入默认值取原文，不从分页名单推断。
   - Vue 支持可选的 `footer` 插槽，用于宿主已有授权动作的审核区；仅详情成功加载后显示。组件不请求权限、不声明审核操作，也不执行资金业务。控制台在宿主中核对原行参数、当前版本与角色权限，再复用已有命令和理由确认。
   - Kit 底部面板，分 loading（转圈）、error（宿主文案加重试）和 embedded PluginView 三种状态；标题取视图标题，没有视图时取卡片标题。
   - 详情里的动作：`busyActionId`、`actionError`（作为视图的 error）、`formErrors`、`members`、`settleToken` 原样交给内嵌视图，转圈、出错、收表单和结算都在面板内。
@@ -364,6 +365,8 @@ Flutter 的宿主是联邦插件 `flare_plugin_bundle_host`，放在 `packages/f
 - **取数由宿主负责**：`refresh`、`retry`、`loadMore`、`filter` 都是请求，Kit 不调用接口；视图没声明的东西不画，不放占位按钮。页面视图没有详情，所以 PluginPage 没有 `openDetail`。
 
 ### 钱包与资金流程的 account 布局
+
+Flutter 的 `FlarePluginPage` 与 `FlareAccountView` 通过 `onRevealBalance` 请求一次余额展示。页面和行数据只含掩码。宿主调用已授权的密封支付密码操作，检查回执身份和钱包范围后返回临时视图。验证失败、取消、离线或没有回调时保持遮挡。切换用户或页面、退到后台时清除明文并丢弃迟到回执。可及标签和行详情遵循相同规则。
 
 钱包沿用插件页面宿主，由宿主显式传 `appearance="account"`（第 2 版词汇起视图的 `presentation.renderer = "account"` 不再自动选择这一布局，合同改用 hero、stats、section、rows 块）。四端 Kit 根据解析后的 `presentation.props.layout` 组合共享组件，不在示例 App 写钱包样式或资金动作分支：
 

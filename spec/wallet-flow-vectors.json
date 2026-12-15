@@ -98,33 +98,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -151,6 +151,15 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.wallets.open"
             }
+          },
+          {
+            "id": "revealBalance",
+            "input": {},
+            "label": "查看余额",
+            "target": {
+              "kind": "operation",
+              "operation": "plugin.wallet.balances.reveal"
+            }
           }
         ],
         "available": true,
@@ -159,17 +168,11 @@
             "blocks": [
               {
                 "amount": true,
-                "format": {
-                  "currency": "CNY",
-                  "kind": "money",
-                  "minor": "100000",
-                  "scale": 2
-                },
                 "kind": "hero",
                 "label": "可用余额",
                 "maskable": true,
                 "tone": "brand",
-                "value": "1000.00"
+                "value": "••••"
               },
               {
                 "items": [
@@ -248,13 +251,7 @@
                 ],
                 "cells": [
                   {
-                    "format": {
-                      "currency": "CNY",
-                      "kind": "money",
-                      "minor": "100000",
-                      "scale": 2
-                    },
-                    "text": "1000.00"
+                    "text": "••••"
                   },
                   {
                     "text": "余额钱包"
@@ -398,33 +395,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -451,6 +448,15 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.wallets.open"
             }
+          },
+          {
+            "id": "revealBalance",
+            "input": {},
+            "label": "Show balance",
+            "target": {
+              "kind": "operation",
+              "operation": "plugin.wallet.balances.reveal"
+            }
           }
         ],
         "available": true,
@@ -459,17 +465,11 @@
             "blocks": [
               {
                 "amount": true,
-                "format": {
-                  "currency": "CNY",
-                  "kind": "money",
-                  "minor": "100000",
-                  "scale": 2
-                },
                 "kind": "hero",
                 "label": "Available balance",
                 "maskable": true,
                 "tone": "brand",
-                "value": "1000.00"
+                "value": "••••"
               },
               {
                 "items": [
@@ -548,13 +548,7 @@
                 ],
                 "cells": [
                   {
-                    "format": {
-                      "currency": "CNY",
-                      "kind": "money",
-                      "minor": "100000",
-                      "scale": 2
-                    },
-                    "text": "1000.00"
+                    "text": "••••"
                   },
                   {
                     "text": "Wallet balance"
@@ -881,118 +875,26 @@
             }
           },
           {
-            "command": {
-              "mode": "submit",
-              "slot": "plugin.wallet.workflow",
-              "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
-              ]
-            },
-            "continuation": {
-              "input": {
-                "authorizationId": "/arguments/authorizationId",
-                "commandId": "/arguments/commandId",
-                "holdId": "/arguments/holdId",
-                "intentId": "/arguments/intentId",
-                "walletId": "/arguments/walletId"
-              },
-              "page": "plugin.wallet.page.result"
-            },
             "group": "records",
-            "id": "default",
+            "id": "settings",
             "input": {
-              "action": "/actions/setDefault",
-              "expectedRevision": "/wallet/version",
               "walletId": "/walletId"
             },
-            "label": "设为默认",
+            "label": "钱包设置",
             "target": {
-              "kind": "operation",
-              "operation": "plugin.wallet.ui.manage"
+              "kind": "page",
+              "page": "plugin.wallet.page.settings"
             }
           },
           {
-            "command": {
-              "mode": "submit",
-              "slot": "plugin.wallet.workflow",
-              "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
-              ]
-            },
-            "confirm": "确认关闭空钱包？",
-            "continuation": {
-              "input": {
-                "authorizationId": "/arguments/authorizationId",
-                "commandId": "/arguments/commandId",
-                "holdId": "/arguments/holdId",
-                "intentId": "/arguments/intentId",
-                "walletId": "/arguments/walletId"
-              },
-              "page": "plugin.wallet.page.result"
-            },
-            "id": "close",
+            "id": "revealBalance",
             "input": {
-              "action": "/actions/close",
-              "expectedRevision": "/wallet/version",
               "walletId": "/walletId"
             },
-            "label": "关闭钱包",
-            "style": "danger",
+            "label": "查看余额",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.ui.manage"
+              "operation": "plugin.wallet.balances.reveal"
             }
           }
         ],
@@ -1002,17 +904,11 @@
             "blocks": [
               {
                 "amount": true,
-                "format": {
-                  "currency": "CNY",
-                  "kind": "money",
-                  "minor": "100000",
-                  "scale": 2
-                },
                 "kind": "hero",
                 "label": "可用余额",
                 "maskable": true,
                 "tone": "brand",
-                "value": "1000.00"
+                "value": "••••"
               },
               {
                 "items": [
@@ -1022,11 +918,11 @@
                   },
                   {
                     "label": "冻结中",
-                    "value": "0.00"
+                    "value": "••••"
                   },
                   {
                     "label": "可提现金额",
-                    "value": "1000.00"
+                    "value": "••••"
                   }
                 ],
                 "kind": "stats"
@@ -1068,19 +964,19 @@
                 "actions": [],
                 "cells": [
                   {
-                    "text": "1000.00"
+                    "text": "••••"
                   },
                   {
                     "text": "CNY · cash"
                   },
                   {
-                    "text": "0.00"
+                    "text": "••••"
                   },
                   {
-                    "text": "1000.00"
+                    "text": "••••"
                   },
                   {
-                    "text": "1000.00"
+                    "text": "••••"
                   }
                 ],
                 "key": "account-fixture"
@@ -1267,118 +1163,26 @@
             }
           },
           {
-            "command": {
-              "mode": "submit",
-              "slot": "plugin.wallet.workflow",
-              "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
-              ]
-            },
-            "continuation": {
-              "input": {
-                "authorizationId": "/arguments/authorizationId",
-                "commandId": "/arguments/commandId",
-                "holdId": "/arguments/holdId",
-                "intentId": "/arguments/intentId",
-                "walletId": "/arguments/walletId"
-              },
-              "page": "plugin.wallet.page.result"
-            },
             "group": "records",
-            "id": "default",
+            "id": "settings",
             "input": {
-              "action": "/actions/setDefault",
-              "expectedRevision": "/wallet/version",
               "walletId": "/walletId"
             },
-            "label": "Set default",
+            "label": "Wallet settings",
             "target": {
-              "kind": "operation",
-              "operation": "plugin.wallet.ui.manage"
+              "kind": "page",
+              "page": "plugin.wallet.page.settings"
             }
           },
           {
-            "command": {
-              "mode": "submit",
-              "slot": "plugin.wallet.workflow",
-              "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
-              ]
-            },
-            "confirm": "Close this empty wallet?",
-            "continuation": {
-              "input": {
-                "authorizationId": "/arguments/authorizationId",
-                "commandId": "/arguments/commandId",
-                "holdId": "/arguments/holdId",
-                "intentId": "/arguments/intentId",
-                "walletId": "/arguments/walletId"
-              },
-              "page": "plugin.wallet.page.result"
-            },
-            "id": "close",
+            "id": "revealBalance",
             "input": {
-              "action": "/actions/close",
-              "expectedRevision": "/wallet/version",
               "walletId": "/walletId"
             },
-            "label": "Close wallet",
-            "style": "danger",
+            "label": "Show balance",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.ui.manage"
+              "operation": "plugin.wallet.balances.reveal"
             }
           }
         ],
@@ -1388,17 +1192,11 @@
             "blocks": [
               {
                 "amount": true,
-                "format": {
-                  "currency": "CNY",
-                  "kind": "money",
-                  "minor": "100000",
-                  "scale": 2
-                },
                 "kind": "hero",
                 "label": "Available balance",
                 "maskable": true,
                 "tone": "brand",
-                "value": "1000.00"
+                "value": "••••"
               },
               {
                 "items": [
@@ -1408,11 +1206,11 @@
                   },
                   {
                     "label": "Frozen",
-                    "value": "0.00"
+                    "value": "••••"
                   },
                   {
                     "label": "Withdrawable amount",
-                    "value": "1000.00"
+                    "value": "••••"
                   }
                 ],
                 "kind": "stats"
@@ -1454,19 +1252,19 @@
                 "actions": [],
                 "cells": [
                   {
-                    "text": "1000.00"
+                    "text": "••••"
                   },
                   {
                     "text": "CNY · cash"
                   },
                   {
-                    "text": "0.00"
+                    "text": "••••"
                   },
                   {
-                    "text": "1000.00"
+                    "text": "••••"
                   },
                   {
-                    "text": "1000.00"
+                    "text": "••••"
                   }
                 ],
                 "key": "account-fixture"
@@ -1504,33 +1302,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -1635,33 +1433,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -1766,33 +1564,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -1897,33 +1695,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -2028,33 +1826,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -2170,33 +1968,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -2312,33 +2110,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -2431,33 +2229,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -2569,33 +2367,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -2724,33 +2522,33 @@
               "mode": "submit",
               "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID",
-                "COLLECT_CODE_CONSUMED",
-                "COLLECT_CODE_EXPIRED",
-                "COLLECT_ATTEMPTS_EXHAUSTED",
-                "RISK_DENIED"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.identity_unavailable",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.not_found",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.rule_violation",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.authorization_required",
+                "plugin.wallet.quote_expired",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.inventory_insufficient",
+                "plugin.wallet.hold_closed",
+                "plugin.wallet.business_conflict",
+                "plugin.wallet.wallet_not_active",
+                "plugin.wallet.wallet_limit",
+                "plugin.wallet.mode_denied",
+                "plugin.wallet.already_decided",
+                "plugin.wallet.account_unavailable",
+                "plugin.wallet.balance_limit_exceeded",
+                "plugin.wallet.binding_denied",
+                "plugin.wallet.escrow_closed",
+                "plugin.wallet.already_paid",
+                "plugin.wallet.collect_code_consumed",
+                "plugin.wallet.collect_code_expired",
+                "plugin.wallet.collect_attempts_exhausted",
+                "plugin.wallet.risk_denied"
               ]
             },
             "continuation": {
@@ -2971,7 +2769,7 @@
                 "actions": [],
                 "cells": [
                   {
-                    "text": "200.00"
+                    "text": "••••"
                   },
                   {
                     "text": "CNY"
@@ -3050,7 +2848,7 @@
                 "actions": [],
                 "cells": [
                   {
-                    "text": "200.00"
+                    "text": "••••"
                   },
                   {
                     "text": "CNY"
@@ -3454,21 +3252,21 @@
               "mode": "submit",
               "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "ACCESS_DENIED",
-                "COMMAND_CONFLICT",
-                "VERSION_CONFLICT",
-                "FEATURE_DISABLED",
-                "CHANNEL_UNAVAILABLE",
-                "PAYOUT_PROFILE_REQUIRED",
-                "PAYOUT_PROFILE_UNAVAILABLE",
-                "CASHFLOW_LIMIT",
-                "KYC_REQUIRED",
-                "PAYOUT_PAUSED",
-                "INSUFFICIENT_FUNDS",
-                "AUTHORIZATION_EXPIRED",
-                "INVALID_TRANSITION",
-                "RULE_VIOLATION"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.feature_disabled",
+                "plugin.wallet.channel_unavailable",
+                "plugin.wallet.payout_profile_required",
+                "plugin.wallet.payout_profile_unavailable",
+                "plugin.wallet.cashflow_limit",
+                "plugin.wallet.kyc_required",
+                "plugin.wallet.payout_paused",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.invalid_transition",
+                "plugin.wallet.rule_violation"
               ]
             },
             "continuation": {
@@ -3591,7 +3389,7 @@
           },
           {
             "label": "可用金额",
-            "value": "1000.00"
+            "value": "••••"
           }
         ],
         "inputs": [
@@ -3680,21 +3478,21 @@
               "mode": "submit",
               "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "ACCESS_DENIED",
-                "COMMAND_CONFLICT",
-                "VERSION_CONFLICT",
-                "FEATURE_DISABLED",
-                "CHANNEL_UNAVAILABLE",
-                "PAYOUT_PROFILE_REQUIRED",
-                "PAYOUT_PROFILE_UNAVAILABLE",
-                "CASHFLOW_LIMIT",
-                "KYC_REQUIRED",
-                "PAYOUT_PAUSED",
-                "INSUFFICIENT_FUNDS",
-                "AUTHORIZATION_EXPIRED",
-                "INVALID_TRANSITION",
-                "RULE_VIOLATION"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.feature_disabled",
+                "plugin.wallet.channel_unavailable",
+                "plugin.wallet.payout_profile_required",
+                "plugin.wallet.payout_profile_unavailable",
+                "plugin.wallet.cashflow_limit",
+                "plugin.wallet.kyc_required",
+                "plugin.wallet.payout_paused",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.invalid_transition",
+                "plugin.wallet.rule_violation"
               ]
             },
             "continuation": {
@@ -3817,7 +3615,7 @@
           },
           {
             "label": "Available amount",
-            "value": "1000.00"
+            "value": "••••"
           }
         ],
         "inputs": [
@@ -3906,21 +3704,21 @@
               "mode": "submit",
               "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "ACCESS_DENIED",
-                "COMMAND_CONFLICT",
-                "VERSION_CONFLICT",
-                "FEATURE_DISABLED",
-                "CHANNEL_UNAVAILABLE",
-                "PAYOUT_PROFILE_REQUIRED",
-                "PAYOUT_PROFILE_UNAVAILABLE",
-                "CASHFLOW_LIMIT",
-                "KYC_REQUIRED",
-                "PAYOUT_PAUSED",
-                "INSUFFICIENT_FUNDS",
-                "AUTHORIZATION_EXPIRED",
-                "INVALID_TRANSITION",
-                "RULE_VIOLATION"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.feature_disabled",
+                "plugin.wallet.channel_unavailable",
+                "plugin.wallet.payout_profile_required",
+                "plugin.wallet.payout_profile_unavailable",
+                "plugin.wallet.cashflow_limit",
+                "plugin.wallet.kyc_required",
+                "plugin.wallet.payout_paused",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.invalid_transition",
+                "plugin.wallet.rule_violation"
               ]
             },
             "continuation": {
@@ -4041,7 +3839,7 @@
           },
           {
             "label": "可用金额",
-            "value": "1000.00"
+            "value": "••••"
           }
         ],
         "inputs": [
@@ -4116,21 +3914,21 @@
               "mode": "submit",
               "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "ACCESS_DENIED",
-                "COMMAND_CONFLICT",
-                "VERSION_CONFLICT",
-                "FEATURE_DISABLED",
-                "CHANNEL_UNAVAILABLE",
-                "PAYOUT_PROFILE_REQUIRED",
-                "PAYOUT_PROFILE_UNAVAILABLE",
-                "CASHFLOW_LIMIT",
-                "KYC_REQUIRED",
-                "PAYOUT_PAUSED",
-                "INSUFFICIENT_FUNDS",
-                "AUTHORIZATION_EXPIRED",
-                "INVALID_TRANSITION",
-                "RULE_VIOLATION"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.feature_disabled",
+                "plugin.wallet.channel_unavailable",
+                "plugin.wallet.payout_profile_required",
+                "plugin.wallet.payout_profile_unavailable",
+                "plugin.wallet.cashflow_limit",
+                "plugin.wallet.kyc_required",
+                "plugin.wallet.payout_paused",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.invalid_transition",
+                "plugin.wallet.rule_violation"
               ]
             },
             "continuation": {
@@ -4251,7 +4049,7 @@
           },
           {
             "label": "Available amount",
-            "value": "1000.00"
+            "value": "••••"
           }
         ],
         "inputs": [
@@ -4445,21 +4243,21 @@
               "mode": "submit",
               "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "ACCESS_DENIED",
-                "COMMAND_CONFLICT",
-                "VERSION_CONFLICT",
-                "FEATURE_DISABLED",
-                "CHANNEL_UNAVAILABLE",
-                "PAYOUT_PROFILE_REQUIRED",
-                "PAYOUT_PROFILE_UNAVAILABLE",
-                "CASHFLOW_LIMIT",
-                "KYC_REQUIRED",
-                "PAYOUT_PAUSED",
-                "INSUFFICIENT_FUNDS",
-                "AUTHORIZATION_EXPIRED",
-                "INVALID_TRANSITION",
-                "RULE_VIOLATION"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.feature_disabled",
+                "plugin.wallet.channel_unavailable",
+                "plugin.wallet.payout_profile_required",
+                "plugin.wallet.payout_profile_unavailable",
+                "plugin.wallet.cashflow_limit",
+                "plugin.wallet.kyc_required",
+                "plugin.wallet.payout_paused",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.invalid_transition",
+                "plugin.wallet.rule_violation"
               ]
             },
             "confirm": "请核对固定收款账户、金额与费用。审核通过后由工作人员处理付款。",
@@ -4703,21 +4501,21 @@
               "mode": "submit",
               "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "ACCESS_DENIED",
-                "COMMAND_CONFLICT",
-                "VERSION_CONFLICT",
-                "FEATURE_DISABLED",
-                "CHANNEL_UNAVAILABLE",
-                "PAYOUT_PROFILE_REQUIRED",
-                "PAYOUT_PROFILE_UNAVAILABLE",
-                "CASHFLOW_LIMIT",
-                "KYC_REQUIRED",
-                "PAYOUT_PAUSED",
-                "INSUFFICIENT_FUNDS",
-                "AUTHORIZATION_EXPIRED",
-                "INVALID_TRANSITION",
-                "RULE_VIOLATION"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.feature_disabled",
+                "plugin.wallet.channel_unavailable",
+                "plugin.wallet.payout_profile_required",
+                "plugin.wallet.payout_profile_unavailable",
+                "plugin.wallet.cashflow_limit",
+                "plugin.wallet.kyc_required",
+                "plugin.wallet.payout_paused",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.invalid_transition",
+                "plugin.wallet.rule_violation"
               ]
             },
             "confirm": "Check the fixed payout account, amount and fee. Staff process payment after review.",
@@ -4842,21 +4640,21 @@
               "mode": "submit",
               "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "ACCESS_DENIED",
-                "COMMAND_CONFLICT",
-                "VERSION_CONFLICT",
-                "FEATURE_DISABLED",
-                "CHANNEL_UNAVAILABLE",
-                "PAYOUT_PROFILE_REQUIRED",
-                "PAYOUT_PROFILE_UNAVAILABLE",
-                "CASHFLOW_LIMIT",
-                "KYC_REQUIRED",
-                "PAYOUT_PAUSED",
-                "INSUFFICIENT_FUNDS",
-                "AUTHORIZATION_EXPIRED",
-                "INVALID_TRANSITION",
-                "RULE_VIOLATION"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.feature_disabled",
+                "plugin.wallet.channel_unavailable",
+                "plugin.wallet.payout_profile_required",
+                "plugin.wallet.payout_profile_unavailable",
+                "plugin.wallet.cashflow_limit",
+                "plugin.wallet.kyc_required",
+                "plugin.wallet.payout_paused",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.invalid_transition",
+                "plugin.wallet.rule_violation"
               ]
             },
             "continuation": {
@@ -4914,21 +4712,21 @@
                   "mode": "submit",
                   "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
-                    "INVALID_REQUEST",
-                    "ACCESS_DENIED",
-                    "COMMAND_CONFLICT",
-                    "VERSION_CONFLICT",
-                    "FEATURE_DISABLED",
-                    "CHANNEL_UNAVAILABLE",
-                    "PAYOUT_PROFILE_REQUIRED",
-                    "PAYOUT_PROFILE_UNAVAILABLE",
-                    "CASHFLOW_LIMIT",
-                    "KYC_REQUIRED",
-                    "PAYOUT_PAUSED",
-                    "INSUFFICIENT_FUNDS",
-                    "AUTHORIZATION_EXPIRED",
-                    "INVALID_TRANSITION",
-                    "RULE_VIOLATION"
+                    "plugin.wallet.invalid_request",
+                    "plugin.wallet.access_denied",
+                    "plugin.wallet.command_conflict",
+                    "plugin.wallet.version_conflict",
+                    "plugin.wallet.feature_disabled",
+                    "plugin.wallet.channel_unavailable",
+                    "plugin.wallet.payout_profile_required",
+                    "plugin.wallet.payout_profile_unavailable",
+                    "plugin.wallet.cashflow_limit",
+                    "plugin.wallet.kyc_required",
+                    "plugin.wallet.payout_paused",
+                    "plugin.wallet.insufficient_funds",
+                    "plugin.wallet.authorization_expired",
+                    "plugin.wallet.invalid_transition",
+                    "plugin.wallet.rule_violation"
                   ]
                 },
                 "id": "default",
@@ -4947,21 +4745,21 @@
                   "mode": "submit",
                   "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
-                    "INVALID_REQUEST",
-                    "ACCESS_DENIED",
-                    "COMMAND_CONFLICT",
-                    "VERSION_CONFLICT",
-                    "FEATURE_DISABLED",
-                    "CHANNEL_UNAVAILABLE",
-                    "PAYOUT_PROFILE_REQUIRED",
-                    "PAYOUT_PROFILE_UNAVAILABLE",
-                    "CASHFLOW_LIMIT",
-                    "KYC_REQUIRED",
-                    "PAYOUT_PAUSED",
-                    "INSUFFICIENT_FUNDS",
-                    "AUTHORIZATION_EXPIRED",
-                    "INVALID_TRANSITION",
-                    "RULE_VIOLATION"
+                    "plugin.wallet.invalid_request",
+                    "plugin.wallet.access_denied",
+                    "plugin.wallet.command_conflict",
+                    "plugin.wallet.version_conflict",
+                    "plugin.wallet.feature_disabled",
+                    "plugin.wallet.channel_unavailable",
+                    "plugin.wallet.payout_profile_required",
+                    "plugin.wallet.payout_profile_unavailable",
+                    "plugin.wallet.cashflow_limit",
+                    "plugin.wallet.kyc_required",
+                    "plugin.wallet.payout_paused",
+                    "plugin.wallet.insufficient_funds",
+                    "plugin.wallet.authorization_expired",
+                    "plugin.wallet.invalid_transition",
+                    "plugin.wallet.rule_violation"
                   ]
                 },
                 "confirm": "确认删除此收款方式？",
@@ -5134,21 +4932,21 @@
               "mode": "submit",
               "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "ACCESS_DENIED",
-                "COMMAND_CONFLICT",
-                "VERSION_CONFLICT",
-                "FEATURE_DISABLED",
-                "CHANNEL_UNAVAILABLE",
-                "PAYOUT_PROFILE_REQUIRED",
-                "PAYOUT_PROFILE_UNAVAILABLE",
-                "CASHFLOW_LIMIT",
-                "KYC_REQUIRED",
-                "PAYOUT_PAUSED",
-                "INSUFFICIENT_FUNDS",
-                "AUTHORIZATION_EXPIRED",
-                "INVALID_TRANSITION",
-                "RULE_VIOLATION"
+                "plugin.wallet.invalid_request",
+                "plugin.wallet.access_denied",
+                "plugin.wallet.command_conflict",
+                "plugin.wallet.version_conflict",
+                "plugin.wallet.feature_disabled",
+                "plugin.wallet.channel_unavailable",
+                "plugin.wallet.payout_profile_required",
+                "plugin.wallet.payout_profile_unavailable",
+                "plugin.wallet.cashflow_limit",
+                "plugin.wallet.kyc_required",
+                "plugin.wallet.payout_paused",
+                "plugin.wallet.insufficient_funds",
+                "plugin.wallet.authorization_expired",
+                "plugin.wallet.invalid_transition",
+                "plugin.wallet.rule_violation"
               ]
             },
             "continuation": {
@@ -5206,21 +5004,21 @@
                   "mode": "submit",
                   "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
-                    "INVALID_REQUEST",
-                    "ACCESS_DENIED",
-                    "COMMAND_CONFLICT",
-                    "VERSION_CONFLICT",
-                    "FEATURE_DISABLED",
-                    "CHANNEL_UNAVAILABLE",
-                    "PAYOUT_PROFILE_REQUIRED",
-                    "PAYOUT_PROFILE_UNAVAILABLE",
-                    "CASHFLOW_LIMIT",
-                    "KYC_REQUIRED",
-                    "PAYOUT_PAUSED",
-                    "INSUFFICIENT_FUNDS",
-                    "AUTHORIZATION_EXPIRED",
-                    "INVALID_TRANSITION",
-                    "RULE_VIOLATION"
+                    "plugin.wallet.invalid_request",
+                    "plugin.wallet.access_denied",
+                    "plugin.wallet.command_conflict",
+                    "plugin.wallet.version_conflict",
+                    "plugin.wallet.feature_disabled",
+                    "plugin.wallet.channel_unavailable",
+                    "plugin.wallet.payout_profile_required",
+                    "plugin.wallet.payout_profile_unavailable",
+                    "plugin.wallet.cashflow_limit",
+                    "plugin.wallet.kyc_required",
+                    "plugin.wallet.payout_paused",
+                    "plugin.wallet.insufficient_funds",
+                    "plugin.wallet.authorization_expired",
+                    "plugin.wallet.invalid_transition",
+                    "plugin.wallet.rule_violation"
                   ]
                 },
                 "id": "default",
@@ -5239,21 +5037,21 @@
                   "mode": "submit",
                   "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
-                    "INVALID_REQUEST",
-                    "ACCESS_DENIED",
-                    "COMMAND_CONFLICT",
-                    "VERSION_CONFLICT",
-                    "FEATURE_DISABLED",
-                    "CHANNEL_UNAVAILABLE",
-                    "PAYOUT_PROFILE_REQUIRED",
-                    "PAYOUT_PROFILE_UNAVAILABLE",
-                    "CASHFLOW_LIMIT",
-                    "KYC_REQUIRED",
-                    "PAYOUT_PAUSED",
-                    "INSUFFICIENT_FUNDS",
-                    "AUTHORIZATION_EXPIRED",
-                    "INVALID_TRANSITION",
-                    "RULE_VIOLATION"
+                    "plugin.wallet.invalid_request",
+                    "plugin.wallet.access_denied",
+                    "plugin.wallet.command_conflict",
+                    "plugin.wallet.version_conflict",
+                    "plugin.wallet.feature_disabled",
+                    "plugin.wallet.channel_unavailable",
+                    "plugin.wallet.payout_profile_required",
+                    "plugin.wallet.payout_profile_unavailable",
+                    "plugin.wallet.cashflow_limit",
+                    "plugin.wallet.kyc_required",
+                    "plugin.wallet.payout_paused",
+                    "plugin.wallet.insufficient_funds",
+                    "plugin.wallet.authorization_expired",
+                    "plugin.wallet.invalid_transition",
+                    "plugin.wallet.rule_violation"
                   ]
                 },
                 "confirm": "Delete this payout method?",

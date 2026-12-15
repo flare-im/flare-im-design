@@ -210,6 +210,12 @@ FlarePluginViewModel flareAccountDocument(FlarePluginViewModel view) {
   );
 }
 
+/// Returns the authorized display for this page, or null on refusal/cancel.
+/// The host owns verification and error wording. Results stay off page data
+/// and are discarded when the page loses visibility.
+typedef FlareAccountReveal =
+    Future<FlarePluginViewModel?> Function(FlarePluginViewModel masked);
+
 /// The first field is the headline. All amounts remain server-formatted text.
 /// Existing PluginView owns confirmations/forms and emits the bound row unchanged.
 class FlareAccountView extends StatefulWidget {
@@ -230,6 +236,7 @@ class FlareAccountView extends StatefulWidget {
     this.settleToken = 0,
     this.offline = false,
     this.visible = true,
+    this.onRevealBalance,
     this.resolveUser,
     this.viewerId,
     this.onAction,
@@ -247,6 +254,10 @@ class FlareAccountView extends StatefulWidget {
 
   /// A kept-alive account must mask its balances when its pane is hidden.
   final bool visible;
+  final FlareAccountReveal? onRevealBalance;
+
+  /// Reserved for the eye. Never offer a second ordinary action for it.
+  static const revealBalanceAction = 'revealBalance';
   final String? busyActionId;
   final String? error;
   final List<FlarePluginFormError> formErrors;
@@ -272,6 +283,17 @@ class _FlareAccountViewState extends State<FlareAccountView>
   /// presentation (R12, §12.23).
   late FlarePluginViewModel _view = flareAccountDocument(widget.view);
   bool _hidden = true;
+  int _generation = 0;
+  bool _verifying = false;
+  bool _foreground = true;
+
+  void _mask() {
+    _generation++;
+    _hidden = true;
+    _verifying = false;
+    _view = flareAccountDocument(widget.view);
+  }
+
   final _names = <String, String>{};
 
   /// The action failure the reader closed (R8).
@@ -295,8 +317,10 @@ class _FlareAccountViewState extends State<FlareAccountView>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed || _hidden) return;
-    setState(() => _hidden = true);
+    setState(() {
+      _foreground = state == AppLifecycleState.resumed;
+      if (!_foreground) _mask();
+    });
     // Rebuild the account information panel even if it covers this route.
     _revision.value++;
   }
@@ -306,15 +330,19 @@ class _FlareAccountViewState extends State<FlareAccountView>
     super.didChangeDependencies();
     // An opaque route or a hidden tab deactivates the subtree. The wallet's
     // own transient information sheet stays part of the same page.
-    if (!TickerMode.valuesOf(context).enabled) _hidden = true;
+    if (!TickerMode.valuesOf(context).enabled) _mask();
   }
 
   @override
   void didUpdateWidget(covariant FlareAccountView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.visible || oldWidget.viewerId != widget.viewerId)
-      _hidden = true;
-    _view = flareAccountDocument(widget.view);
+    if (!widget.visible ||
+        widget.offline ||
+        widget.onRevealBalance == null ||
+        oldWidget.viewerId != widget.viewerId ||
+        oldWidget.view != widget.view) {
+      _mask();
+    }
     if (_updateQueued) return;
     _updateQueued = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -406,7 +434,9 @@ class _FlareAccountViewState extends State<FlareAccountView>
     final seen = <String>{};
     return [
       for (final action in [..._view.actions, ..._view.menuActions])
-        if (seen.add(action.id)) action,
+        if (action.id != FlareAccountView.revealBalanceAction &&
+            seen.add(action.id))
+          action,
     ];
   }
 
@@ -549,14 +579,53 @@ class _FlareAccountViewState extends State<FlareAccountView>
     showError: false,
   );
 
-  /// The eye of the hidden balance (R10, §12.4): a toggle key.
+  bool get _canReveal =>
+      _foreground &&
+      !_verifying &&
+      widget.visible &&
+      !widget.offline &&
+      widget.busyActionId == null &&
+      widget.onRevealBalance != null;
+
+  Future<void> _toggleBalance() async {
+    if (!_hidden) {
+      setState(_mask);
+      _revision.value++;
+      return;
+    }
+    if (!_canReveal || ModalRoute.isCurrentOf(context) == false) return;
+    final generation = ++_generation;
+    setState(() => _verifying = true);
+    try {
+      final revealed = await widget.onRevealBalance!(_view);
+      if (!mounted ||
+          generation != _generation ||
+          revealed == null ||
+          !revealed.available ||
+          ModalRoute.isCurrentOf(context) == false ||
+          !_foreground) {
+        return;
+      }
+      setState(() {
+        _view = flareAccountDocument(revealed);
+        _hidden = false;
+      });
+      _revision.value++;
+    } finally {
+      if (mounted && generation == _generation) {
+        setState(() => _verifying = false);
+      }
+    }
+  }
+
   Widget _eye(FlareStrings strings) => FlareIconButton(
     icon: _hidden ? 'eye-off' : 'eye',
     semanticLabel: _hidden
         ? strings.accountShowBalance
         : strings.accountHideBalance,
     toggled: _hidden,
-    onPressed: () => setState(() => _hidden = !_hidden),
+    disabled: _hidden && !_canReveal,
+    onPressed: _toggleBalance,
   );
 
   /// A person's name from the host's directory, the id's tail until then.

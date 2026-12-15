@@ -151,7 +151,14 @@ void main() {
       '§12.23)', (tester) async {
     surface(tester, 390);
     await tester.pumpWidget(
-      host(FlarePluginPage(page: ref, view: wallet(), onAction: (_, _) {})),
+      host(
+        FlarePluginPage(
+          page: ref,
+          view: wallet(),
+          onAction: (_, _) {},
+          onRevealBalance: (view) async => view,
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.byType(FlareAccountView), findsOneWidget);
@@ -269,6 +276,7 @@ void main() {
         FlarePluginPage(
           page: ref,
           view: wallet(two: true),
+          onRevealBalance: (view) async => view,
           onAction: (_, _) {},
         ),
       ),
@@ -360,6 +368,7 @@ void main() {
         FlarePluginPage(
           page: ref,
           view: wallet(keys: false),
+          onRevealBalance: (view) async => view,
           onAction: (_, _) {},
         ),
       ),
@@ -388,6 +397,7 @@ void main() {
         FlarePluginPage(
           page: ref,
           view: wallet(two: true),
+          onRevealBalance: (view) async => view,
           onAction: (_, _) {},
         ),
       ),
@@ -657,6 +667,7 @@ void main() {
           page: ref,
           appearance: FlarePluginPageAppearance.account,
           actionError: '余额不足',
+          onRevealBalance: (view) async => view,
           view: FlarePluginPageViewModel.fromJson({
             'available': true,
             'title': '钱包',

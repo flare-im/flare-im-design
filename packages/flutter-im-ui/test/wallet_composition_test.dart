@@ -83,6 +83,7 @@ Widget page(
   int settle = 0,
   FlarePluginPageActionCallback? onAction,
 }) => FlarePluginPage(
+  onRevealBalance: (view) async => view,
   appearance: FlarePluginPageAppearance.account,
   page: const FlarePluginPageRef(pluginId: 'test.wallet', page: 'fixture.home'),
   view: view,
@@ -246,6 +247,52 @@ void main() {
       },
     );
   }
+
+  testWidgets('X136 wallet settings stay reachable beside the verified eye', (
+    tester,
+  ) async {
+    surface(tester, 390);
+    final view = FlarePluginPageViewModel.fromJson({
+      ...walletJson(),
+      'data': {'walletId': 'wallet-usd-fixture'},
+      'actions': [
+        {
+          'id': 'settings',
+          'label': '钱包设置',
+          'group': 'records',
+          'target': {'kind': 'page', 'page': 'plugin.wallet.page.settings'},
+        },
+        {
+          'id': 'revealBalance',
+          'label': '查看余额',
+          'target': {'kind': 'operation'},
+        },
+      ],
+    });
+    String? action;
+    FlarePluginPageActionPayload? payload;
+    await tester.pumpWidget(
+      host(
+        page(
+          view,
+          onAction: (id, value) {
+            action = id;
+            payload = value;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(FlareAccountView), findsOneWidget);
+    expect(find.bySemanticsLabel('显示余额'), findsOneWidget);
+    expect(find.text('查看余额'), findsNothing);
+    final settings = find.text('钱包设置');
+    await tester.ensureVisible(settings);
+    await tester.tap(settings);
+    await tester.pumpAndSettle();
+    expect(action, 'settings');
+    expect(payload!.data, {'walletId': 'wallet-usd-fixture'});
+  });
 
   testWidgets('wallet local detail preserves its exact original row binding', (
     tester,
