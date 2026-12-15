@@ -7,6 +7,7 @@ import '../primitives/flare_unread_badge.dart';
 import '../tokens/flare_tokens.dart';
 import '../tokens/flare_strings.dart';
 import '../models/workspace_layout.dart';
+import 'conversation_list_scope.dart';
 import 'flare_icon.dart';
 import 'flare_avatar.dart';
 import 'flare_conversation_action_sheet.dart';
@@ -154,15 +155,30 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
       maxLines: largeText ? 2 : 1,
       overflow: TextOverflow.ellipsis,
     );
+    final motion = ConversationRowMotion.of(context);
     final unreadBadge = [
-      if (widget.item.hasUnread) ...[
-        const SizedBox(width: FlareSizes.spacingSm),
-        FlareUnreadBadge(
-          count: widget.item.unreadCount,
-          maxCount: 999,
-          quiet: widget.item.muted,
+      if (widget.item.hasUnread)
+        ConstrainedBox(
+          // The same trailing slot as the time. Larger counts may grow at
+          // accessibility sizes, where the preview already has its own line.
+          constraints: const BoxConstraints(
+            minWidth: FlareSizes.componentConversationRowMetaWidth,
+          ),
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            widthFactor: 1,
+            child: FadeTransition(
+              opacity: motion?.badge == widget.item.id
+                  ? motion!.opacity
+                  : kAlwaysCompleteAnimation,
+              child: FlareUnreadBadge(
+                count: widget.item.unreadCount,
+                maxCount: 999,
+                quiet: widget.item.muted,
+              ),
+            ),
+          ),
         ),
-      ],
     ];
     // Muted wins over pinned: one 14px mark after the title, never both.
     final mark = widget.item.muted
@@ -378,7 +394,15 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
               child: row,
             ),
     );
-    if (widget.swipeActions.isEmpty || widget.onAction == null) return framed;
+    if (widget.swipeActions.isEmpty || widget.onAction == null) {
+      if (motion == null) return framed;
+      return FadeTransition(
+        opacity: motion.row == widget.item.id
+            ? motion.opacity
+            : kAlwaysCompleteAnimation,
+        child: framed,
+      );
+    }
     return Slidable(
       key: ValueKey(widget.item.id),
       endActionPane: ActionPane(

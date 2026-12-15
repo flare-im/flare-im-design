@@ -6,6 +6,7 @@ import 'package:flutter/semantics.dart';
 import '../models/connection_notice.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_content_transition.dart';
 import 'flare_status_banner.dart';
 
 /// The connection notice an app shell places once, above every tab. Spec:
@@ -122,7 +123,9 @@ class _FlareConnectionNoticeState extends State<FlareConnectionNotice> {
     _announced = message;
     if (message == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !(MediaQuery.maybeSupportsAnnounceOf(context) ?? false)) {
+      if (!mounted ||
+          message != _announced ||
+          !(MediaQuery.maybeSupportsAnnounceOf(context) ?? false)) {
         return;
       }
       SemanticsService.sendAnnouncement(
@@ -169,21 +172,25 @@ class _FlareConnectionNoticeState extends State<FlareConnectionNotice> {
           ),
         if (model.badge && model.visible)
           const SizedBox(height: FlareSizes.spacingXs),
-        if (model.visible)
-          FlareStatusBanner(
-            text: model.bannerText(strings),
-            tone: model.tone == FlareConnectionNoticeTone.danger
-                ? FlareStatusTone.danger
-                : FlareStatusTone.neutral,
-            pulse: model.pulse,
-            actionText: perform == null || model.action == null
-                ? null
-                : flareConnectionActionLabel(model.action!, strings),
-            onAction: perform,
-            floating: widget.floating,
-            // Above the shell, the banner is a strip across the window, not a card floating in it.
-            strip: !widget.floating,
-          ),
+        FlareContentTransition(
+          changeKey: model.visible ? (model.text, model.action) : null,
+          child: !model.visible
+              ? const SizedBox.shrink()
+              : FlareStatusBanner(
+                  text: model.bannerText(strings),
+                  tone: model.tone == FlareConnectionNoticeTone.danger
+                      ? FlareStatusTone.danger
+                      : FlareStatusTone.neutral,
+                  pulse: model.pulse,
+                  actionText: perform == null || model.action == null
+                      ? null
+                      : flareConnectionActionLabel(model.action!, strings),
+                  onAction: perform,
+                  floating: widget.floating,
+                  // Above the shell, the banner is a strip across the window, not a card floating in it.
+                  strip: !widget.floating,
+                ),
+        ),
       ],
     );
   }

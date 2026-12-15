@@ -72,6 +72,8 @@ extension _FlareComposerVoice on FlareComposerState {
     // Only the press recognizer sees physical clicks. The button keeps its
     // keyboard focus and accessibility activation independent of the pointer.
     return OverlayPortal.overlayChildLayoutBuilder(
+      // The compact and wide toolbars must move the portal with its trigger.
+      key: GlobalObjectKey(_voicePortal),
       controller: _voicePortal,
       overlayChildBuilder: _voiceFeedback,
       child: TapRegion(

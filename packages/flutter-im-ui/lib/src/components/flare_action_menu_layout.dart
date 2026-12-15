@@ -16,6 +16,8 @@ abstract final class FlareAnchoredMenu {
     return navigator.push<T>(
       _ActionMenuRoute<T>(
         menu: menu,
+        // A framed search panel at a point has no trigger bounds to grow from.
+        pointPanel: size != null && anchor?.size == Size.zero,
         anchor: FlareActionMenu._overlayRect(
           navigator,
           anchor ?? FlareActionMenu._globalRect(context),
@@ -57,6 +59,7 @@ class _ActionMenuRoute<T> extends PopupRoute<T> with FlareOverlayMotion<T> {
   _ActionMenuRoute({
     required this.anchor,
     required this.menu,
+    required this.pointPanel,
     required this.barrierLabel,
     required this.reduceMotion,
     required this.builder,
@@ -64,6 +67,13 @@ class _ActionMenuRoute<T> extends PopupRoute<T> with FlareOverlayMotion<T> {
 
   final Rect? anchor;
   final bool menu;
+  final bool pointPanel;
+
+  double get _alpha {
+    if (menu) return FlareOpacity.menu;
+    return pointPanel ? FlareOpacity.search : FlareOpacity.toolPanel;
+  }
+
   @override
   final bool reduceMotion;
   final WidgetBuilder builder;
@@ -117,10 +127,13 @@ class _ActionMenuRoute<T> extends PopupRoute<T> with FlareOverlayMotion<T> {
         child: child,
       );
     }
-    const scale = FlareSizes.componentToolPanelScale;
-    const alpha = FlareOpacity.toolPanel;
+    final scale = pointPanel ? 1.0 : FlareSizes.componentToolPanelScale;
+    final offset = pointPanel
+        ? FlareSizes.componentSearchOffset
+        : FlareSizes.componentToolPanelOffset;
+    final alpha = _alpha;
     return Transform.translate(
-      offset: Offset(0, FlareSizes.componentToolPanelOffset * (1 - t)),
+      offset: Offset(0, offset * (1 - t)),
       child: Transform.scale(
         scale: scale + (1 - scale) * t,
         child: Opacity(
@@ -134,7 +147,7 @@ class _ActionMenuRoute<T> extends PopupRoute<T> with FlareOverlayMotion<T> {
   double get _exitOpacity {
     final from = _exitFrom!;
     if (from == 0) return 0;
-    final start = menu ? FlareOpacity.menu : FlareOpacity.toolPanel;
+    final start = _alpha;
     final alpha = start + (1 - start) * FlareMotion.fastCurve.transform(from);
     return alpha *
         FlareMotion.fastCurve.flipped.transform(animation!.value / from);

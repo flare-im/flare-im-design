@@ -22,6 +22,7 @@ import '../models/time_format.dart';
 import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_content_transition.dart';
 import 'flare_date_pill.dart';
 import 'flare_empty_state.dart';
 import 'flare_icon.dart';
@@ -38,6 +39,7 @@ import 'flare_message_menu.dart';
 import 'flare_message_reaction_picker.dart';
 import 'flare_route_scope.dart';
 import 'flare_scroll_to_latest.dart';
+import 'flare_shell_scope.dart';
 import 'flare_unread_divider.dart';
 
 part 'flare_message_list_controller.dart';
@@ -444,6 +446,8 @@ class _FlareMessageListState extends State<FlareMessageList>
   /// The row a locate took the reader to, until the reader drags: rows that
   /// change meanwhile keep it where the locate put it.
   String? _locatedHoldId;
+  int _windowRevision = 0;
+  int? _centering;
 
   /// The window was replaced and the reader has not moved it since: the list
   /// asks for no page by itself (`locateAfterReplace`).
@@ -493,7 +497,7 @@ class _FlareMessageListState extends State<FlareMessageList>
   void _markLocated(String id) {
     _announceLocated(id);
     setState(() => _locatedId = id);
-    _locateClock.forward(from: 0).whenCompleteOrCancel(() {
+    _locateClock.forward(from: 0).then((_) {
       if (mounted && _locatedId == id) setState(() => _locatedId = null);
     });
   }
@@ -520,7 +524,7 @@ class _FlareMessageListState extends State<FlareMessageList>
   /// The reader's scrolling decides whether new messages keep them at the
   /// bottom; leaving it starts the count of messages below.
   void _syncFollow(ScrollMetrics metrics) {
-    if (!_trackScroll) return;
+    if (!_trackScroll || _locatedHoldId != null) return;
     _awaitingInitialLatest = false;
     // The bottom of a detached window is not the latest message: nothing
     // arrives there to follow.
@@ -529,7 +533,7 @@ class _FlareMessageListState extends State<FlareMessageList>
         !widget.hasNewer;
     if (atBottom == _followTail) return;
     void apply() {
-      if (!mounted) return;
+      if (!mounted || _locatedHoldId != null) return;
       setState(() {
         _followTail = atBottom;
         _browseTailId = atBottom ? null : widget.messages.lastOrNull?.id;
@@ -579,15 +583,30 @@ class _FlareMessageListState extends State<FlareMessageList>
     _finishEntry();
   }
 
+  FlareThreadScopeState? _thread;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _dependencies += 1;
+    _thread = context.findAncestorStateOfType<FlareThreadScopeState>();
     // Tickers stop when another screen covers this one: so does voice.
     final onScreen = TickerMode.valuesOf(context).enabled;
-    if (_onScreen && !onScreen) unawaited(_media.stopVoice());
+    if (_onScreen && !onScreen) {
+      _handle._locateRevision++;
+      _locatedHoldId = null;
+      unawaited(_media.stopVoice());
+    }
     _onScreen = onScreen;
-    if (flareReduceMotion(context) || !onScreen) _finishEntry();
+    final reduceMotion = flareReduceMotion(context);
+    final id = _locatedHoldId;
+    if (onScreen &&
+        id != null &&
+        _centering == _handle.locateRevision &&
+        reduceMotion) {
+      _centerAfterLayout(id);
+    }
+    if (reduceMotion || !onScreen) _finishEntry();
     if (!onScreen) _cancelMenu();
   }
 
@@ -609,6 +628,8 @@ class _FlareMessageListState extends State<FlareMessageList>
     final surviving = _updateMotion(oldWidget);
     if (widget.hasNewer) _detachedSinceRows = true;
     if (oldWidget.conversationId != widget.conversationId) {
+      _handle._locateRevision++;
+      _locatedId = null;
       // Another conversation: the voice message playing belonged to the last.
       unawaited(_media.stopVoice());
       _requested = false;
@@ -622,6 +643,8 @@ class _FlareMessageListState extends State<FlareMessageList>
       _bottom.anotherConversation();
       _showNewest();
     } else if (_replaced(oldWidget)) {
+      _windowRevision++;
+      _locatedId = null;
       // A new window (`windows`), and the latest one the reader asked for is
       // one: it opens at its newest message, wherever the old window was, and
       // nothing of the reader's place in the old one applies. The reader is
@@ -653,7 +676,7 @@ class _FlareMessageListState extends State<FlareMessageList>
     }
     // An attached window answers the jump the reader asked for, whatever it
     // brought.
-    if (!widget.hasNewer) _jumpRequested = false;
+    if (!widget.hasNewer || widget.newerError != null) _jumpRequested = false;
     _rowKeys.removeWhere((id, _) => !surviving.contains(id));
     _publishDownloadStates();
     _refreshMenu(oldWidget);

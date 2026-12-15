@@ -95,6 +95,94 @@ TextStyle _label(WidgetTester tester, String label) =>
     tester.widget<Text>(find.text(label)).style!;
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets('quiet filter tracks measured centres in $direction', (
+      tester,
+    ) async {
+      Future<void> show(String selected, {bool reduce = false}) =>
+          tester.pumpWidget(
+            MaterialApp(
+              home: MediaQuery(
+                data: MediaQueryData(disableAnimations: reduce),
+                child: Directionality(
+                  textDirection: direction,
+                  child: Scaffold(
+                    body: FlareFilterTabs(
+                      appearance: FlareFilterTabsAppearance.quiet,
+                      options: const [
+                        FlareFilterTabOption(value: 'a', label: 'A'),
+                        FlareFilterTabOption(
+                          value: 'b',
+                          label: 'Much wider',
+                          badge: 35,
+                        ),
+                        FlareFilterTabOption(value: 'c', label: 'End'),
+                      ],
+                      selected: selected,
+                      onSelect: (_) {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+      final bar = find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.constraints == BoxConstraints.tight(const Size(22, 3)),
+      );
+      double x() => tester.getCenter(bar).dx;
+      double centre(String text) => tester
+          .getCenter(
+            find.ancestor(of: find.text(text), matching: find.byType(InkWell)),
+          )
+          .dx;
+      await show('a');
+      final start = x();
+      expect(start, closeTo(centre('A'), .1));
+      await show('b');
+      expect(x(), closeTo(start, .1));
+      await tester.pump(FlareMotion.normal ~/ 2);
+      final half = x();
+      final end = centre('Much wider');
+      expect(
+        half,
+        closeTo(
+          start + (end - start) * FlareMotion.normalCurve.transform(.5),
+          .1,
+        ),
+      );
+      await show('c');
+      expect(x(), closeTo(half, .1));
+      await tester.pump(FlareMotion.normal);
+      expect(x(), closeTo(centre('End'), .1));
+      await show('a');
+      await tester.pump(FlareMotion.normal ~/ 3);
+      await show('a', reduce: true);
+      expect(x(), closeTo(centre('A'), .1));
+      await show('a');
+      expect(x(), closeTo(centre('A'), .1));
+    });
+  }
+
+  testWidgets('rail Escape clears a held selection before pointer up', (
+    tester,
+  ) async {
+    final picked = <String>[];
+    await tester.pumpWidget(_host(picked, rail: true));
+    final finger = await tester.startGesture(tester.getCenter(_button));
+    await finger.moveBy(const Offset(14, 0));
+    await tester.pump();
+    await finger.moveTo(tester.getCenter(_row('add')));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(picked, isEmpty);
+    expect(_panel, findsNothing);
+  });
+
   test('motion clocks keep their duration and easing', () {
     expect(
       [

@@ -16,6 +16,11 @@ class FlareMessageListController {
   /// released here; the list never takes another.
   final ScrollController scroll = ScrollController();
 
+  /// Changes when the reader takes over, leaves, or asks for another row.
+  /// A host awaiting history can discard a result for an earlier revision.
+  int get locateRevision => _locateRevision;
+  int _locateRevision = 0;
+
   /// Row index by every id the rows of the list's last build answer to, so
   /// [scrollToMessage] answers for the rows that are loaded now.
   Map<String, int> _rows = const {};
@@ -36,6 +41,7 @@ class FlareMessageListController {
   /// false too while no list is mounted, before the first build and after the
   /// list is gone.
   bool scrollToMessage(String id) {
+    _locateRevision++;
     final list = _list;
     final index = _rows[id];
     if (list == null || index == null || !list._canLocate(id)) return false;
@@ -53,6 +59,7 @@ class FlareMessageListController {
   /// again rather than scroll a list that is not there.
   void _detach(_FlareMessageListState list) {
     if (!identical(_list, list)) return;
+    _locateRevision++;
     _list = null;
     _rows = const {};
   }

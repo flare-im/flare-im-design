@@ -82,6 +82,86 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets(
+    'latest fades outside layout, counts stay put and exit is inert',
+    (tester) async {
+      await open(tester, rows(1, 40));
+      await drag(tester, 600);
+      final key = find.byType(FlareScrollToLatest);
+      double alpha() => tester
+          .widget<FadeTransition>(
+            find.ancestor(of: key, matching: find.byType(FadeTransition)).first,
+          )
+          .opacity
+          .value;
+      final anchor = controller.readingAnchor!;
+      messages = rows(1, 41);
+      await render(tester);
+      await tester.pump();
+      expect(key, findsOneWidget);
+      expect(alpha(), lessThan(1));
+      expect(
+        find.semantics.byLabel(const FlareStrings().scrollToLatest),
+        findsOneWidget,
+      );
+      await tester.pump(FlareMotion.fast ~/ 2);
+      final half = alpha();
+      expect(half, inExclusiveRange(0, 1));
+      messages = rows(1, 45);
+      await render(tester);
+      expect(tester.widget<FlareScrollToLatest>(key).count, 5);
+      expect(alpha(), closeTo(half, .001));
+      expect(controller.readingAnchor!.id, anchor.id);
+      expect(controller.readingAnchor!.offset, closeTo(anchor.offset, .1));
+      await tester.pumpAndSettle();
+      await tester.tap(key);
+      await tester.pump();
+      expect(fromBottom(), 0);
+      await tester.pump(FlareMotion.fast ~/ 2);
+      expect(key, findsOneWidget);
+      expect(key.hitTestable(), findsNothing);
+      expect(
+        find.semantics.byLabel(const FlareStrings().scrollToLatest),
+        findsNothing,
+      );
+      await tester.pumpAndSettle();
+      expect(key, findsNothing);
+    },
+  );
+
+  testWidgets(
+    'reducing motion settles the visible key and removes it immediately on exit',
+    (tester) async {
+      await open(tester, rows(1, 40));
+      await drag(tester, 600);
+      messages = rows(1, 42);
+      await render(tester);
+      await tester.pump(FlareMotion.fast ~/ 3);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pump();
+      final key = find.byType(FlareScrollToLatest);
+      expect(
+        tester
+            .widget<FadeTransition>(
+              find
+                  .ancestor(of: key, matching: find.byType(FadeTransition))
+                  .first,
+            )
+            .opacity
+            .value,
+        1,
+      );
+      await tester.tap(key);
+      await tester.pump();
+      expect(key, findsNothing);
+      expect(fromBottom(), 0);
+    },
+  );
+
   testWidgets('the first layout tells the bottom once', (tester) async {
     await open(tester, rows(1, 40));
     expect(fromBottom(), 0);

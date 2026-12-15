@@ -52,6 +52,54 @@ List<String> _announcements(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('viewport skeleton is still, only the first ready body fades', (
+    tester,
+  ) async {
+    Future<void> show(FlareViewStatus status, {bool reduce = false}) =>
+        tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: MediaQueryData(disableAnimations: reduce),
+              child: Align(
+                child: SizedBox(
+                  height: 135,
+                  child: FlareConversationListContainer(
+                    state: FlareViewState(status: status),
+                    child: const Text('inbox'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+    double opacity() => tester
+        .widget<FadeTransition>(
+          find
+              .ancestor(
+                of: find.text('inbox'),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        )
+        .opacity
+        .value;
+    await show(FlareViewStatus.loading);
+    final skeleton = tester.widget<FlareSkeleton>(find.byType(FlareSkeleton));
+    expect(skeleton.still, isTrue);
+    expect(skeleton.rows, inInclusiveRange(2, 3));
+    await show(FlareViewStatus.ready);
+    expect(opacity(), FlareOpacity.peer);
+    await tester.pump(FlareMotion.fast ~/ 2);
+    expect(opacity(), inExclusiveRange(FlareOpacity.peer, 1));
+    await show(FlareViewStatus.ready, reduce: true);
+    expect(opacity(), 1);
+    await show(FlareViewStatus.ready);
+    expect(opacity(), 1);
+    await show(FlareViewStatus.loading);
+    await show(FlareViewStatus.ready);
+    expect(opacity(), 1);
+  });
+
   testWidgets('restoring shows the logo, the product, a ring and the line, '
       'and nothing to do', (tester) async {
     await tester.pumpWidget(_host(_at(FlareRestoreState.restoring)));

@@ -23,40 +23,52 @@ const _search = FlareNavigationItem(
   accessibilityLabel: 'Global search',
 );
 
-FlareIMAppConfiguration _configuration({bool moments = true}) =>
-    FlareIMAppConfiguration(
-      features: const FlareFeatureSet({'conversations'}),
-      identity: const FlareNavigationIdentity(
-        userId: 'qa-bob',
-        displayName: 'QA Bob',
-        accessibilityLabel: 'QA Bob, my profile',
-      ),
-      newAction: _new,
-      searchAction: _search,
-      navigation: [
-        FlareNavigationGroup(
-          id: 'main',
-          items: [
-            const FlareNavigationItem(
-              id: 'chats',
-              label: 'Chats',
-              icon: 'chats',
-            ),
-            const FlareNavigationItem(
-              id: 'contacts',
-              label: 'Contacts',
-              icon: 'people',
-            ),
-            if (moments)
-              const FlareNavigationItem(
-                id: 'moments',
-                label: 'Moments',
-                icon: 'moments',
-              ),
-          ],
+FlareIMAppConfiguration _configuration({
+  bool moments = true,
+  int count = 0,
+  bool profile = false,
+}) => FlareIMAppConfiguration(
+  features: const FlareFeatureSet({'conversations'}),
+  identity: const FlareNavigationIdentity(
+    userId: 'qa-bob',
+    displayName: 'QA Bob',
+    accessibilityLabel: 'QA Bob, my profile',
+  ),
+  newAction: _new,
+  searchAction: _search,
+  navigation: [
+    FlareNavigationGroup(
+      id: 'main',
+      items: [
+        FlareNavigationItem(
+          badge: count == 0
+              ? null
+              : FlareNavigationBadge(
+                  kind: FlareNavigationBadgeKind.count,
+                  label: '$count unread',
+                  count: count,
+                ),
+          id: 'chats',
+          label: 'Chats',
+          icon: 'chats',
         ),
+        const FlareNavigationItem(
+          id: 'contacts',
+          label: 'Contacts',
+          icon: 'people',
+        ),
+        if (moments)
+          const FlareNavigationItem(
+            id: 'moments',
+            label: 'Moments',
+            icon: 'moments',
+          ),
+        if (profile)
+          const FlareNavigationItem(id: 'me', label: 'Me', icon: 'people'),
       ],
-    );
+    ),
+  ],
+);
 
 void _size(WidgetTester tester, double width) {
   tester.view.physicalSize = Size(width, 900);
@@ -103,6 +115,169 @@ Future<void> _primary(WidgetTester tester, LogicalKeyboardKey key) async {
 }
 
 void main() {
+  testWidgets('reduced motion settles selection without replay on re-enable', (
+    tester,
+  ) async {
+    _size(tester, 1280);
+    Future<void> show(String id, {bool reduced = false}) => tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: reduced),
+          child: FlareIMAppKit(
+            configuration: _configuration(),
+            activeNavigationId: id,
+            destinationBuilder: (_, id) => Text('page $id'),
+          ),
+        ),
+      ),
+    );
+    Color? color() =>
+        tester.widget<Text>(_railPart(find.text('Contacts'))).style?.color;
+    await show('chats');
+    final old = color();
+    await show('contacts');
+    await tester.pump(FlareMotion.fast ~/ 4);
+    expect(color(), isNot(old));
+    await show('contacts', reduced: true);
+    final settled = color();
+    await show('contacts');
+    expect(color(), settled);
+    await tester.pump(FlareMotion.fast);
+    expect(color(), settled);
+  });
+
+  for (final width in [390.0, 1280.0]) {
+    testWidgets('only the new destination fades at $width', (tester) async {
+      _size(tester, width);
+      Future<void> show(String id, {int count = 0}) => tester.pumpWidget(
+        _shell(
+          active: id,
+          configuration: _configuration(count: count),
+        ),
+      );
+      double opacity(String id) => tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: find.text('page $id'),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+      await show('chats');
+      expect(opacity('chats'), 1);
+      await show('contacts');
+      expect(find.text('page chats'), findsNothing);
+      expect(opacity('contacts'), FlareOpacity.peer);
+      await tester.pump(FlareMotion.fast ~/ 2);
+      final half = opacity('contacts');
+      expect(half, inExclusiveRange(FlareOpacity.peer, 1));
+      await show('contacts', count: 3);
+      expect(opacity('contacts'), half);
+      await show('chats');
+      expect(opacity('chats'), FlareOpacity.peer);
+      await tester.pump(FlareMotion.fast);
+      await show('chats');
+      expect(opacity('chats'), 1);
+    });
+
+    testWidgets('a badge appears once and counts immediately at $width', (
+      tester,
+    ) async {
+      _size(tester, width);
+      Future<void> show(int count) => tester.pumpWidget(
+        _shell(
+          active: 'chats',
+          configuration: _configuration(count: count),
+        ),
+      );
+      await show(0);
+      await show(2);
+      expect(find.bySemanticsLabel(RegExp('Chats.*2 unread')), findsOneWidget);
+      double alpha() => tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: _railPart(find.byType(Badge)),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+      expect(alpha(), FlareOpacity.peer);
+      await tester.pump(FlareMotion.fast ~/ 2);
+      final half = alpha();
+      await show(8);
+      expect(_railPart(find.text('8')), findsOneWidget);
+      expect(alpha(), half);
+      await show(0);
+      expect(_railPart(find.byType(Badge)), findsNothing);
+    });
+
+    testWidgets(
+      'removing a pressed root never activates its neighbour at $width',
+      (tester) async {
+        _size(tester, width);
+        final taps = <String>[];
+        Future<void> show(bool moments) => tester.pumpWidget(
+          _shell(
+            active: 'chats',
+            navigated: taps,
+            configuration: _configuration(moments: moments, profile: true),
+          ),
+        );
+        await show(true);
+        final pointer = await tester.startGesture(
+          tester.getCenter(find.text('Moments')),
+        );
+        await show(false);
+        await pointer.up();
+        await tester.pump();
+        expect(taps, isEmpty);
+        await show(true);
+        final fade = find.ancestor(
+          of: find.text('Moments'),
+          matching: find.byType(FadeTransition),
+        );
+        expect(
+          tester.widget<FadeTransition>(fade.first).opacity.value,
+          FlareOpacity.peer,
+        );
+        await tester.tap(find.text('Me'));
+        expect(taps, ['me']);
+      },
+    );
+  }
+
+  testWidgets('a breakpoint preserves the live editor and cancels its entry', (
+    tester,
+  ) async {
+    _size(tester, 1280);
+    Future<void> show(String id) => tester.pumpWidget(
+      _shell(
+        active: id,
+        destination: (_, id) => id == 'chats' ? const TextField() : Text(id),
+      ),
+    );
+    await show('contacts');
+    await show('chats');
+    await tester.enterText(find.byType(TextField), 'draft');
+    final editor = tester.state<EditableTextState>(find.byType(EditableText));
+    tester.view.physicalSize = const Size(390, 900);
+    await tester.pump();
+    expect(tester.state(find.byType(EditableText)), same(editor));
+    expect(editor.widget.focusNode.hasFocus, isTrue);
+    expect(editor.widget.controller.text, 'draft');
+    final fade = find.ancestor(
+      of: find.byType(TextField),
+      matching: find.byType(FadeTransition),
+    );
+    expect(tester.widget<FadeTransition>(fade.first).opacity.value, 1);
+  });
+
   testWidgets(
     'the rail stacks avatar, ＋, search and a short divider above the roots',
     (tester) async {

@@ -182,6 +182,25 @@ class _Destination extends StatelessWidget {
   );
 }
 
+class _InboxBody extends StatefulWidget {
+  const _InboxBody({required this.ready, required this.child});
+  final bool ready;
+  final Widget child;
+
+  @override
+  State<_InboxBody> createState() => _InboxBodyState();
+}
+
+class _InboxBodyState extends State<_InboxBody> {
+  bool _shown = false;
+
+  @override
+  Widget build(BuildContext context) {
+    _shown |= widget.ready;
+    return FlareContentTransition(changeKey: _shown, child: widget.child);
+  }
+}
+
 class FlareConversationListContainer extends StatelessWidget {
   const FlareConversationListContainer({
     super.key,
@@ -233,22 +252,10 @@ class FlareConversationListContainer extends StatelessWidget {
     final content = onRefresh == null
         ? child
         : RefreshIndicator(onRefresh: onRefresh!, child: child);
-    Widget body = switch (presentation) {
-      FlareViewPresentation.content => content,
-      // A failed refresh over rows worth keeping: the failure is a banner, the rows stay readable.
-      FlareViewPresentation.contentWithNotice => Column(
-        children: [
-          FlareStatusBanner(
-            text: state.error ?? '',
-            tone: state.status == FlareViewStatus.error
-                ? FlareStatusTone.danger
-                : FlareStatusTone.neutral,
-            actionText: onRetry == null ? null : FlareStrings.of(context).retry,
-            onAction: onRetry,
-          ),
-          Expanded(child: content),
-        ],
-      ),
+    final stale = presentation == FlareViewPresentation.contentWithNotice;
+    final body = switch (presentation) {
+      FlareViewPresentation.content ||
+      FlareViewPresentation.contentWithNotice => content,
       FlareViewPresentation.state => switch (state.status) {
         FlareViewStatus.empty => Center(
           child: Text(
@@ -275,14 +282,7 @@ class FlareConversationListContainer extends StatelessWidget {
             ),
           ),
         ),
-        // Eight rows may be taller than the box: clipped, never an overflow.
-        // A placeholder: nothing in it for a screen reader (P7-5).
-        _ => const ExcludeSemantics(
-          child: SingleChildScrollView(
-            physics: NeverScrollableScrollPhysics(),
-            child: FlareSkeleton(rows: 8),
-          ),
-        ),
+        _ => const FlareInboxPlaceholder(),
       },
     };
     return Semantics(
@@ -290,12 +290,52 @@ class FlareConversationListContainer extends StatelessWidget {
       label: label,
       child: Column(
         children: [
-          if (header != null) header!,
-          if (search != null) search!,
-          if (filters != null) filters!,
-          if (status != null) status!,
-          if (pinned != null && state.status == FlareViewStatus.ready) pinned!,
-          Expanded(child: body),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, available) => Column(
+                children: [
+                  if (header != null) header!,
+                  if (search != null) search!,
+                  if (filters != null) filters!,
+                  if (status != null) status!,
+                  if (pinned != null && state.status == FlareViewStatus.ready)
+                    pinned!,
+                  if (stale)
+                    FlareContentTransition(
+                      enter: true,
+                      changeKey: state.status,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          FlareSizes.spacingMd,
+                          FlareSizes.spacingSm,
+                          FlareSizes.spacingMd,
+                          0,
+                        ),
+                        child: FlareStatusBanner(
+                          text: state.error ?? '',
+                          tone: state.status == FlareViewStatus.error
+                              ? FlareStatusTone.danger
+                              : FlareStatusTone.neutral,
+                          actionText: onRetry == null
+                              ? null
+                              : FlareStrings.of(context).retry,
+                          onAction: onRetry,
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: ConversationListArea(
+                      height: available.maxHeight,
+                      child: _InboxBody(
+                        ready: presentation != FlareViewPresentation.state,
+                        child: body,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           if (archived != null && state.status == FlareViewStatus.ready)
             archived!,
           if (state.hasMore && !loadingMore && onLoadMore != null)

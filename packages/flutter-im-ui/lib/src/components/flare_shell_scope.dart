@@ -30,6 +30,45 @@ class FlareShellScope extends InheritedWidget {
       oldWidget.responsiveMode != responsiveMode;
 }
 
+/// Lives above the keyed chat in a wide content pane. A pane starts still,
+/// even when a selected conversation moves here from the compact stack.
+class FlareThreadScope extends StatefulWidget {
+  const FlareThreadScope({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  FlareThreadScopeState createState() => FlareThreadScopeState();
+}
+
+class FlareThreadScopeState extends State<FlareThreadScope> {
+  String? _selected;
+  bool _pending = false;
+  String? _shown;
+
+  ({String? key, bool enter}) select(
+    String? id, {
+    required bool enabled,
+    required bool ready,
+  }) {
+    if (_selected != id) {
+      _pending = _selected != null && id != null;
+      _selected = id;
+      _shown = null;
+    }
+    if (!enabled) _pending = false;
+    final enter = _pending && ready;
+    if (enter) {
+      _shown = id;
+      _pending = false;
+    }
+    return (key: _shown, enter: enter);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// A shell destination's count of pages beyond its root, and the signal the
 /// shell fires when the person taps the destination's item again at its root.
 /// Internal: the shell owns both and places one of these around each

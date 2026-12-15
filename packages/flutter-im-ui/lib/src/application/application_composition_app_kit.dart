@@ -249,28 +249,32 @@ class _FlareIMAppKitState extends State<FlareIMAppKit> {
       final mobile = mode == FlareApplicationResponsiveMode.mobile;
       final navigationHidden =
           mobile && (belowRoot || MediaQuery.viewInsetsOf(context).bottom > 0);
-      final destinations = Stack(
+      final destinations = FlareContentTransition(
         key: _destinationsKey,
-        fit: StackFit.expand,
-        children: [
-          for (final id in _visited)
-            FlareDestinationScope(
-              key: ValueKey(id),
-              depth: _depths[id]!,
-              reselect: _reselects[id],
-              child: _Destination(
-                active: id == active,
-                child: _ScrollTopOnReselect(
-                  child: Builder(
-                    builder: (context) => FlareDestinationDepth(
-                      active: widget.isDestinationNested?.call(id) ?? false,
-                      child: widget.destinationBuilder(context, id),
+        changeKey: active,
+        retainChild: true,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            for (final id in _visited)
+              FlareDestinationScope(
+                key: ValueKey(id),
+                depth: _depths[id]!,
+                reselect: _reselects[id],
+                child: _Destination(
+                  active: id == active,
+                  child: _ScrollTopOnReselect(
+                    child: Builder(
+                      builder: (context) => FlareDestinationDepth(
+                        active: widget.isDestinationNested?.call(id) ?? false,
+                        child: widget.destinationBuilder(context, id),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       );
       final colors = FlareColors.of(context);
       final configuration = widget.configuration;

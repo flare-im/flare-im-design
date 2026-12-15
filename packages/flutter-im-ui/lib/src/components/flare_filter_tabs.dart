@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderFlex;
+
+import 'flare_overlay.dart' show flareReduceMotion;
 
 import '../models/count_badge.dart';
 import '../models/directory_data.dart';
@@ -89,6 +92,21 @@ class FlareFilterTabs extends StatelessWidget {
         : scope
         ? (wide ? 23.0 : 14.0)
         : 20.0;
+    final labels = Row(
+      spacing: gap,
+      children: [
+        for (var i = 0; i < options.length; i++) ...[
+          _FilterTab(
+            option: options[i],
+            active: options[i].value == selected,
+            appearance: appearance,
+            enabled: enabled,
+            size: size,
+            onTap: () => onSelect(options[i].value),
+          ),
+        ],
+      ],
+    );
     final tabs = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: quiet
@@ -97,21 +115,7 @@ class FlareFilterTabs extends StatelessWidget {
               end: scope ? FlareSizes.spacing2md : 0,
             )
           : padding,
-      child: Row(
-        children: [
-          for (var i = 0; i < options.length; i++) ...[
-            if (i > 0) SizedBox(width: gap),
-            _FilterTab(
-              option: options[i],
-              active: options[i].value == selected,
-              appearance: appearance,
-              enabled: enabled,
-              size: size,
-              onTap: () => onSelect(options[i].value),
-            ),
-          ],
-        ],
-      ),
+      child: quiet ? _QuietStrip(this, labels) : labels,
     );
     final Widget row = !quiet
         ? tabs
@@ -224,28 +228,13 @@ class _FilterTab extends StatelessWidget {
             ? 43
             : FlareSizes.touchTargetMin,
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 1),
-            child: label,
-          ),
-          if (active)
-            Positioned(
-              bottom: 0,
-              left: scope ? 0 : null,
-              right: scope ? 0 : null,
-              child: Container(
-                width: scope ? null : (header ? 24 : 22),
-                height: scope ? 2 : 3,
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: BorderRadius.circular(scope ? 0 : 2),
-                ),
-              ),
-            ),
-        ],
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 1),
+          child: label,
+        ),
       ),
     );
   }
@@ -316,4 +305,115 @@ class _FilterTab extends StatelessWidget {
       child: Align(widthFactor: 1, heightFactor: 1, child: pill),
     );
   }
+}
+
+/// The scrollable row lays out the labels at their natural widths. Paint a
+/// single non-interactive line after layout, without moving the tap targets.
+class _QuietStrip extends StatefulWidget {
+  const _QuietStrip(this.tabs, this.row);
+  final FlareFilterTabs tabs;
+  final Row row;
+
+  @override
+  State<_QuietStrip> createState() => _QuietStripState();
+}
+
+class _QuietStripState extends State<_QuietStrip>
+    with SingleTickerProviderStateMixin {
+  final _row = GlobalKey();
+  late final _slide = AnimationController(
+    vsync: this,
+    duration: FlareMotion.normal,
+    value: 1,
+  );
+  double? _from, _painted;
+  String? _selected;
+
+  @override
+  void dispose() {
+    _slide.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = widget.tabs;
+    final index = tabs.options.indexWhere((o) => o.value == tabs.selected);
+    final scope = tabs.size == FlareControlSize.sm;
+    if (index < 0 ||
+        flareReduceMotion(context) ||
+        !TickerMode.valuesOf(context).enabled) {
+      _painted = null;
+      if (!_slide.isCompleted) _slide.value = 1;
+    } else if (_selected != tabs.selected && _painted != null) {
+      _from = _painted;
+      _slide.forward(from: 0);
+    }
+    _selected = tabs.selected;
+    return Stack(
+      children: [
+        KeyedSubtree(key: _row, child: widget.row),
+        if (index >= 0)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Flow(
+                delegate: _Underline(this, index, scope),
+                children: [
+                  Container(
+                    width: scope
+                        ? 1
+                        : (tabs.size == FlareControlSize.lg ? 24 : 22),
+                    height: scope ? 2 : 3,
+                    decoration: BoxDecoration(
+                      color: FlareColors.of(context).primary,
+                      borderRadius: BorderRadius.circular(scope ? 0 : 2),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Underline extends FlowDelegate {
+  _Underline(this.strip, this.index, this.scope) : super(repaint: strip._slide);
+
+  final _QuietStripState strip;
+  final int index;
+  final bool scope;
+
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    final row = strip._row.currentContext!.findRenderObject()! as RenderFlex;
+    final tab = row.getChildrenAsList()[index];
+    final target = tab
+        .localToGlobal(tab.size.center(Offset.zero), ancestor: row)
+        .dx;
+    final t = FlareMotion.normalCurve.transform(strip._slide.value);
+    final x = target + ((strip._from ?? target) - target) * (1 - t);
+    strip._painted = x;
+    final line = context.getChildSize(0)!;
+    final width = scope ? tab.size.width : line.width;
+    context.paintChild(
+      0,
+      transform: Matrix4.identity()
+        ..translateByDouble(
+          x - width / 2,
+          context.size.height - line.height,
+          0,
+          1,
+        )
+        ..scaleByDouble(width / line.width, 1, 1, 1),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Underline oldDelegate) => true;
 }

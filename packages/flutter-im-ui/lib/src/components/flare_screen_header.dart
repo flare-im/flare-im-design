@@ -4,6 +4,8 @@ import '../models/workspace_layout.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon_button.dart';
 import 'flare_shell_scope.dart';
+import 'flare_overlay.dart' show flareReduceMotion;
+import 'flare_icon.dart';
 
 /// Screen-level large-title header — the quiet top bar for a tab surface
 /// (inbox / directory / me). Distinct from the chat header (conversation
@@ -105,18 +107,23 @@ class FlareSyncIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = flareReduceMotion(context);
     final row = Row(
       mainAxisSize: strip ? MainAxisSize.max : MainAxisSize.min,
       children: [
         SizedBox.square(
           dimension: FlareSizes.iconSizeXs,
-          child: CircularProgressIndicator(
-            value: still ? .25 : null,
-            strokeWidth: 2,
-            color: colors.primary,
-            backgroundColor: colors.bgSelected,
-          ),
+          child: still
+              ? FlareIcon(
+                  'refresh',
+                  size: FlareSizes.iconSizeXs,
+                  color: colors.primary,
+                )
+              : CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: colors.primary,
+                  backgroundColor: colors.bgSelected,
+                ),
         ),
         SizedBox(width: strip ? FlareSizes.spacing2xs : FlareSizes.spacingSm),
         Flexible(

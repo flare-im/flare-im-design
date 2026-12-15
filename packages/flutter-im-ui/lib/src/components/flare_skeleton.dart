@@ -19,6 +19,35 @@ enum FlareSkeletonVariant {
   tile,
 }
 
+double _rowPadding(bool dense) => dense ? 11 : 12.5;
+
+double _rowAvatar(bool dense) => dense
+    ? FlareSizes.avatarSize
+    : FlareSizes.componentConversationAvatarMobileSize;
+
+/// Fill just the visible box, including the last partially visible row.
+class FlareInboxPlaceholder extends StatelessWidget {
+  const FlareInboxPlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dense = FlareConversationRow.denseIn(context);
+    final extent =
+        _rowAvatar(dense).clamp(40.0, double.infinity) + 2 * _rowPadding(dense);
+    return ExcludeSemantics(
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: FlareSkeleton(
+            rows: (constraints.maxHeight / extent).ceil(),
+            still: true,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Loading skeleton — shimmering placeholder blocks for lists, bubbles and
 /// profiles. Spec: General/Skeleton (`FlareSkeleton`).
 class FlareSkeleton extends StatefulWidget {
@@ -157,9 +186,7 @@ class _FlareSkeletonState extends State<FlareSkeleton>
   /// list pane) beside a 12px and a 10px bar.
   Widget _conversation(BuildContext context, FlareColors colors) {
     final dense = FlareConversationRow.denseIn(context);
-    final avatar = dense
-        ? FlareSizes.avatarSize
-        : FlareSizes.componentConversationAvatarMobileSize;
+    final avatar = _rowAvatar(dense);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -167,7 +194,7 @@ class _FlareSkeletonState extends State<FlareSkeleton>
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: dense ? FlareSizes.spacing2md : FlareSizes.spacingLg,
-              vertical: dense ? 11 : 12.5,
+              vertical: _rowPadding(dense),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

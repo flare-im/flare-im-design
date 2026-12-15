@@ -1,11 +1,109 @@
 part of 'application_composition.dart';
 
+String _navigationLabel(FlareNavigationItem item) => [
+  item.accessibilityLabel ?? item.label,
+  if (item.badge?.label case final label?) label,
+].join(', ');
+
+class _NavigationState extends State<FlareAdaptiveNavigation>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _selection;
+  Map<String, double> _from = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _selection = AnimationController(vsync: this, value: 1);
+  }
+
+  double _amount(String id, bool active) {
+    final end = active ? 1.0 : 0.0;
+    return end + ((_from[id] ?? end) - end) * (1 - _selection.value);
+  }
+
+  bool get _animate =>
+      !flareReduceMotion(context) && TickerMode.valuesOf(context).enabled;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_animate && _selection.isAnimating) _selection.value = 1;
+  }
+
+  final focus = <String, FocusNode>{};
+  final searchFocus = FocusNode(debugLabel: 'navigation search');
+  Set<String> _added = const {};
+
+  @override
+  void didUpdateWidget(FlareAdaptiveNavigation oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.activeId != oldWidget.activeId && _animate) {
+      _from = {
+        for (final id in focus.keys) id: _amount(id, oldWidget.activeId == id),
+      };
+      _selection.value = 0;
+      _selection.animateTo(
+        1,
+        duration: FlareMotion.fast,
+        curve: FlareMotion.fastCurve,
+      );
+    }
+    final ids = widget._items.map((item) => item.id).toSet();
+    _added = ids.difference(focus.keys.toSet());
+    for (final id in focus.keys.toSet().difference(ids)) {
+      final node = focus.remove(id)!;
+      if (node.hasFocus) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) focus[widget.activeId]?.requestFocus();
+        });
+      }
+      node.dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    _selection.dispose();
+    searchFocus.dispose();
+    for (final node in focus.values) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  Widget entry(
+    FlareNavigationItem item,
+    bool selected,
+    Widget Function(double) build,
+  ) {
+    return FlareContentTransition(
+      key: ValueKey(item.id),
+      changeKey: item.id,
+      enter: _added.contains(item.id),
+      child: AnimatedBuilder(
+        animation: _selection,
+        builder: (_, _) => build(_amount(item.id, selected)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    for (final item in widget._items) {
+      focus.putIfAbsent(item.id, () => FocusNode(debugLabel: item.id));
+    }
+    return widget._build(context, this);
+  }
+}
+
 /// The 72-wide rail of every non-phone width. Top to bottom: the signed-in
 /// person's avatar (opens `profile`), the ＋ whose menu opens beside it, the
 /// global search key, a short divider, then the roots with their labels and
 /// badges. The four kits draw the same column.
 class _NavigationRail extends StatelessWidget {
+  final _NavigationState targets;
   const _NavigationRail({
+    required this.targets,
     required this.groups,
     required this.activeId,
     required this.onNavigate,
@@ -37,7 +135,28 @@ class _NavigationRail extends StatelessWidget {
     final colors = FlareColors.of(context);
     final icon = FlareIcon.themed(item.icon, size: size);
     final badge = item.badge;
-    if (badge == null) return icon;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        icon,
+        Positioned.fill(
+          child: FlareContentTransition(
+            changeKey: badge == null ? null : item.id,
+            child: badge == null
+                ? const SizedBox.shrink()
+                : _badge(colors, badge, ring),
+          ),
+        ),
+      ],
+    );
+  }
+
+  static Widget _badge(
+    FlareColors colors,
+    FlareNavigationBadge badge,
+    Color ring,
+  ) {
+    const icon = SizedBox.expand();
     final fill = badge.kind == FlareNavigationBadgeKind.mention
         ? colors.important
         : colors.errorText;
@@ -81,22 +200,32 @@ class _NavigationRail extends StatelessWidget {
     );
   }
 
-  Widget _destination(BuildContext context, FlareNavigationItem item) {
+  Widget _destination(
+    BuildContext context,
+    FlareNavigationItem item,
+    double t,
+  ) {
     final colors = FlareColors.of(context);
     final active = item.id == activeId;
-    final foreground = active ? colors.primaryText : colors.textSecondary;
+    final foreground = Color.lerp(colors.textSecondary, colors.primaryText, t)!;
+    final background = Color.lerp(colors.bgSecondary, colors.bgSelected, t)!;
     return Padding(
       padding: const EdgeInsets.only(bottom: FlareSizes.spacingXs),
       child: Semantics(
         selected: active,
         button: true,
-        label: item.accessibilityLabel ?? item.label,
+        label: _navigationLabel(item),
+        enabled: !item.disabled,
+        onTap: item.disabled ? null : () => onNavigate?.call(item.id),
+        excludeSemantics: true,
         child: _RailTip(
           message: item.label,
           child: Material(
-            color: active ? colors.bgSelected : Colors.transparent,
+            color: background,
+            animationDuration: Duration.zero,
             borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
             child: InkWell(
+              focusNode: targets.focus[item.id],
               borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
               onTap: item.disabled ? null : () => onNavigate?.call(item.id),
               child: SizedBox(
@@ -111,7 +240,7 @@ class _NavigationRail extends StatelessWidget {
                         context,
                         item,
                         FlareSizes.iconSizeLg,
-                        ring: active ? colors.bgSelected : colors.bgSecondary,
+                        ring: background,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -261,7 +390,11 @@ class _NavigationRail extends StatelessWidget {
                         size: FlareSizes.iconSizeLg,
                         color: colors.textSecondary,
                       ),
-                      onPressed: () => onNavigate?.call(searchAction.id),
+                      focusNode: targets.searchFocus,
+                      onPressed: () {
+                        targets.searchFocus.requestFocus();
+                        onNavigate?.call(searchAction.id);
+                      },
                     ),
                   ],
                   const SizedBox(height: FlareSizes.spacing2sm),
@@ -280,7 +413,12 @@ class _NavigationRail extends StatelessWidget {
                 ],
                 for (final group in groups)
                   for (final item in group.items)
-                    if (item.visible) _destination(context, item),
+                    if (item.visible)
+                      targets.entry(
+                        item,
+                        item.id == activeId,
+                        (t) => _destination(context, item, t),
+                      ),
               ],
             ),
           ),

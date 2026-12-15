@@ -290,6 +290,32 @@ void main() {
       });
     }
 
+    testWidgets(
+      'rapid taps ask for a detached window once, failure allows retry',
+      (tester) async {
+        var requests = 0;
+        Future<void> show(String? error) => tester.pumpWidget(
+          host(
+            FlareMessageList(
+              messages: rows(1, 30),
+              currentUserId: 'me',
+              hasNewer: true,
+              newerError: error,
+              onJumpToLatest: () => requests++,
+            ),
+          ),
+        );
+        await show(null);
+        final key = find.byType(FlareScrollToLatest);
+        await tester.tap(key);
+        await tester.tap(key);
+        expect(requests, 1);
+        await show('offline');
+        await tester.tap(key);
+        expect(requests, 2);
+      },
+    );
+
     testWidgets('a detached window offers newer pages and the latest', (
       tester,
     ) async {

@@ -77,6 +77,82 @@ Future<FlareMessageListController> _pump(
 }
 
 void main() {
+  testWidgets('a repeated hit on the same row renews the single mark', (
+    tester,
+  ) async {
+    final controller = await _pump(tester, reduceMotion: true);
+    controller.scrollToMessage('m35');
+    await _untilMarked(tester);
+    await tester.pump(const Duration(milliseconds: 1000));
+    controller.scrollToMessage('m35');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(_marks(tester), hasLength(1));
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump();
+    expect(_marks(tester), isEmpty);
+  });
+
+  testWidgets('reducing motion settles an in-flight centering without replay', (
+    tester,
+  ) async {
+    final controller = await _pump(tester);
+    expect(controller.scrollToMessage('m32'), isTrue);
+    await _untilMarked(tester);
+    await tester.pump(FlareMotion.slow ~/ 5);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      _host(
+        FlareMessageList(
+          messages: [for (var i = 0; i < 40; i++) _message('m$i')],
+          currentUserId: 'me',
+          controller: controller,
+        ),
+        reduceMotion: true,
+      ),
+    );
+    await tester.pump();
+    expect(controller.scroll.position.isScrollingNotifier.value, isFalse);
+    final settled = controller.scroll.offset;
+    await tester.pump(FlareMotion.slow);
+    expect(controller.scroll.offset, closeTo(settled, .1));
+    expect(_marksRow(tester, 'message m32'), isTrue);
+  });
+
+  testWidgets('newer offscreen jump wins before the first estimate lands', (
+    tester,
+  ) async {
+    final controller = await _pump(tester, reduceMotion: true);
+    expect(controller.scrollToMessage('m0'), isTrue);
+    expect(controller.scrollToMessage('m18'), isTrue);
+    for (var i = 0; i < 14; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(_marksRow(tester, 'message m18'), isTrue);
+    expect(_marks(tester), hasLength(1));
+  });
+
+  testWidgets('a reader drag supersedes an outstanding estimate', (
+    tester,
+  ) async {
+    final controller = await _pump(tester, reduceMotion: true);
+    expect(controller.scrollToMessage('m1'), isTrue);
+    final scroll = find.byType(CustomScrollView);
+    final drag = await tester.startGesture(tester.getCenter(scroll));
+    await drag.moveBy(const Offset(0, -60));
+    await drag.moveBy(const Offset(0, -140));
+    await tester.pump();
+    final held = controller.scroll.offset;
+    for (var i = 0; i < 14; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(_marks(tester), isEmpty);
+    expect(controller.scroll.offset, closeTo(held, .1));
+    await drag.cancel();
+  });
+
   testWidgets('quote and controller recheck a loaded target before locating', (
     tester,
   ) async {

@@ -7,6 +7,7 @@ import 'action_icon.dart';
 import 'auth_scope.dart';
 import 'flare_brand_logo.dart';
 import 'flare_screen.dart';
+import 'flare_content_transition.dart';
 
 part 'auth_artwork.dart';
 
@@ -234,67 +235,84 @@ class _FormPanel extends StatelessWidget {
                   _BrandLockup(shell, wide: false),
                   SizedBox(height: metrics.logoGap),
                 ],
-                if (shell.onBack != null && shell.backLabel != null)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      onPressed: shell.onBack,
-                      icon: Icon(
-                        Icons.arrow_back,
-                        size: flareControlIconSize(
-                          context,
-                          desktop: FlareSizes.iconSizeSm,
+                FlareContentTransition(
+                  changeKey: shell.registering,
+                  motion: shell.registering
+                      ? FlareContentMotion.register
+                      : FlareContentMotion.login,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (shell.onBack != null && shell.backLabel != null)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            onPressed: shell.onBack,
+                            icon: Icon(
+                              Icons.arrow_back,
+                              size: flareControlIconSize(
+                                context,
+                                desktop: FlareSizes.iconSizeSm,
+                              ),
+                            ),
+                            label: Text(shell.backLabel!),
+                            style: TextButton.styleFrom(
+                              foregroundColor: colors.textLink,
+                              minimumSize: const Size.square(
+                                FlareSizes.touchTarget,
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (shell.eyebrow case final eyebrow?)
+                        Text(
+                          eyebrow,
+                          style: TextStyle(color: colors.primaryText),
+                        ),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          shell.title,
+                          style: TextStyle(
+                            color: colors.textPrimary,
+                            fontSize: FlareSizes.fontSizeAuthTitle,
+                            fontWeight: FontWeight.w700,
+                            height: 1.25,
+                            letterSpacing: -.98,
+                          ),
                         ),
                       ),
-                      label: Text(shell.backLabel!),
-                      style: TextButton.styleFrom(
-                        foregroundColor: colors.textLink,
-                        minimumSize: const Size.square(FlareSizes.touchTarget),
+                      const SizedBox(height: FlareSizes.spacingSm),
+                      Text(
+                        shell.subtitle,
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: FlareSizes.fontSize2xl,
+                          height: 1.52,
+                          letterSpacing: 0,
+                        ),
                       ),
-                    ),
-                  ),
-                if (shell.eyebrow case final eyebrow?)
-                  Text(eyebrow, style: TextStyle(color: colors.primaryText)),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    shell.title,
-                    style: TextStyle(
-                      color: colors.textPrimary,
-                      fontSize: FlareSizes.fontSizeAuthTitle,
-                      fontWeight: FontWeight.w700,
-                      height: 1.25,
-                      letterSpacing: -.98,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: FlareSizes.spacingSm),
-                Text(
-                  shell.subtitle,
-                  style: TextStyle(
-                    color: colors.textSecondary,
-                    fontSize: FlareSizes.fontSize2xl,
-                    height: 1.52,
-                    letterSpacing: 0,
+                      if (shell.notice case final notice?) ...[
+                        const SizedBox(height: 18),
+                        notice,
+                      ],
+                      SizedBox(height: metrics.formGap),
+                      shell.child,
+                      if (shell.footer case final footer?) ...[
+                        SizedBox(height: metrics.footerGap),
+                        Text(
+                          footer,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: colors.textSecondary,
+                            fontSize: FlareSizes.fontSizeXl,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                if (shell.notice case final notice?) ...[
-                  const SizedBox(height: 18),
-                  notice,
-                ],
-                SizedBox(height: metrics.formGap),
-                shell.child,
-                if (shell.footer case final footer?) ...[
-                  SizedBox(height: metrics.footerGap),
-                  Text(
-                    footer,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: colors.textSecondary,
-                      fontSize: FlareSizes.fontSizeXl,
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

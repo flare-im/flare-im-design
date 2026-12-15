@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../components/flare_conversation_workspace.dart';
+import '../components/conversation_list_scope.dart';
 import '../components/flare_action_menu.dart';
 import '../components/flare_avatar.dart';
 import '../components/flare_button.dart';
 import '../models/directory_data.dart' show FlareControlSize;
 import '../components/flare_skeleton.dart';
+import '../components/flare_content_transition.dart';
+import '../components/flare_overlay.dart' show flareReduceMotion;
 import '../components/flare_empty_state.dart';
 import '../components/flare_status_banner.dart';
 import '../tokens/flare_strings.dart';
@@ -21,6 +24,7 @@ import '../models/workspace_layout.dart';
 
 part 'application_composition_app_kit.dart';
 part 'application_composition_rail.dart';
+part 'application_composition_inspector.dart';
 part 'application_composition_shells.dart';
 part 'application_composition_workspace.dart';
 

@@ -755,7 +755,7 @@
           "require": [
             "return _BottomBar\\(",
             "child: Material\\(\\s*color: colors\\.bgPrimary,",
-            "Expanded\\(child: _tab\\(colors, items\\[i\\], i == selectedIndex\\)\\)"
+            "Expanded\\(\\s*key: ValueKey\\(items\\[i\\]\\.id\\),\\s*child: targets\\.entry\\(\\s*items\\[i\\],\\s*i == selectedIndex,\\s*\\(t\\) => _tab\\(colors, items\\[i\\], i == selectedIndex, t\\)"
           ],
           "forbid": [
             "\\bNavigationBar\\s*\\(",
@@ -828,7 +828,7 @@
         "flutter": {
           "file": "packages/flutter-im-ui/lib/src/application/application_composition_shells.dart",
           "require": [
-            "final foreground = active \\? colors\\.primaryText : colors\\.textSecondary",
+            "final foreground = Color\\.lerp\\(colors\\.textSecondary, colors\\.primaryText, t\\)!",
             "IconThemeData\\(color: foreground\\)",
             "style: TextStyle\\(\\s*color: foreground,"
           ]

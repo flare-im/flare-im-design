@@ -57,6 +57,15 @@ class _MenuLauncherState extends State<_MenuLauncher>
     if (state != AppLifecycleState.resumed) _close();
   }
 
+  // LocalHistoryEntry updates the route without notifying a nested
+  // NavigatorPopHandler. Let the parent hand Back to this route while open.
+  static void _reportHistory(ModalRoute<dynamic>? route) {
+    if (route == null || !route.isCurrent) return;
+    NavigationNotification(
+      canHandlePop: route.popDisposition != RoutePopDisposition.bubble,
+    ).dispatch(route.subtreeContext);
+  }
+
   void _open({bool sliding = false}) {
     if (_portal.isShowing || !widget.menu.items.any((item) => item.visible)) {
       return;
@@ -65,11 +74,23 @@ class _MenuLauncherState extends State<_MenuLauncher>
     _animate = !sliding && !flareReduceMotion(context);
     _byKeyboard =
         !sliding && HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty;
+    final route = ModalRoute.of(context);
     _history = LocalHistoryEntry(
       impliesAppBarDismissal: false,
-      onRemove: _hide,
+      onRemove: () {
+        if (_history == null) {
+          // Disposal can remove the trigger while the route itself survives.
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _reportHistory(route),
+          );
+        } else {
+          _hide();
+          _reportHistory(route);
+        }
+      },
     );
-    ModalRoute.of(context)?.addLocalHistoryEntry(_history!);
+    route?.addLocalHistoryEntry(_history!);
+    _reportHistory(route);
     WidgetsBinding.instance.addObserver(this);
     _portal.show();
     // The barrier hides the trigger, which would normally be the portal's

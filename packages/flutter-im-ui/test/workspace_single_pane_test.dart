@@ -43,6 +43,254 @@ Widget _layout({
 );
 
 void main() {
+  testWidgets('Back leaves other retained compact destinations intact', (
+    tester,
+  ) async {
+    _roomFor(tester, 390);
+    final pops = <int>[];
+    final showing = ValueNotifier(1);
+    addTearDown(showing.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ValueListenableBuilder(
+            valueListenable: showing,
+            builder: (_, current, _) => Stack(
+              children: [
+                for (final index in [0, 1])
+                  Offstage(
+                    offstage: current != index,
+                    child: TickerMode(
+                      enabled: current == index,
+                      child: FlareAppLayout(
+                        activePane: pops.contains(index)
+                            ? FlareWorkspacePane.primary
+                            : FlareWorkspacePane.content,
+                        primary: Text('list $index'),
+                        content: Text('chat $index'),
+                        onPaneBack: (_) => pops.add(index),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('chat 1'), findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    showing.value = 0;
+    await tester.pumpAndSettle();
+    expect(pops, [1]);
+    expect(find.text('chat 0'), findsOneWidget);
+  });
+
+  testWidgets('removing the open launcher releases Back on a persistent list', (
+    tester,
+  ) async {
+    _roomFor(tester, 390);
+    Widget host(bool visible) => MaterialApp(
+      home: Scaffold(
+        body: FlareAppLayout(
+          activePane: FlareWorkspacePane.primary,
+          onPaneBack: (_) => fail('no selection'),
+          primary: visible
+              ? Center(
+                  child: FlareActionMenu(
+                    style: FlareActionMenuStyle.launcher,
+                    presentation: FlareActionMenuPresentation.anchored,
+                    items: const [FlareActionItem(id: 'one', label: 'One')],
+                    label: 'Quick',
+                    onSelected: (_) => fail('no selection'),
+                    builder: (_, open) =>
+                        TextButton(onPressed: open, child: const Text('Open')),
+                  ),
+                )
+              : const Text('list'),
+          content: const SizedBox.shrink(),
+        ),
+      ),
+    );
+    await tester.pumpWidget(host(true));
+    await tester.pumpAndSettle();
+    final root = ModalRoute.of(tester.element(find.byType(FlareAppLayout)))!;
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('One'), findsOneWidget);
+    expect(root.popDisposition, RoutePopDisposition.doNotPop);
+    await tester.pumpWidget(host(false));
+    await tester.pumpAndSettle();
+    expect(find.text('One'), findsNothing);
+    expect(root.popDisposition, RoutePopDisposition.bubble);
+  });
+
+  testWidgets('the primary pane owns one incremental Cupertino push, edge '
+      'cancel keeps the chat and row gestures still reply', (tester) async {
+    _roomFor(tester, 390);
+    final selected = ValueNotifier(FlareWorkspacePane.primary);
+    addTearDown(selected.dispose);
+    final pops = <FlareWorkspacePane>[];
+    final replies = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: Scaffold(
+          body: ValueListenableBuilder(
+            valueListenable: selected,
+            builder: (_, pane, _) => FlareAppLayout(
+              activePane: pane,
+              primary: const Text('list'),
+              content: Column(
+                children: [
+                  Expanded(
+                    child: FlareMessageList(
+                      conversationId: 'a',
+                      currentUserId: 'me',
+                      messages: [_row('a')],
+                      onSwipeReply: (row) => replies.add(row.id),
+                    ),
+                  ),
+                  const TextField(),
+                ],
+              ),
+              onPaneBack: (page) {
+                pops.add(page);
+                selected.value = FlareWorkspacePane.primary;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = tester.element(find.text('list'));
+    final stack = Navigator.of(list);
+    expect(stack.canPop(), isFalse);
+    selected.value = FlareWorkspacePane.content;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    final row = find.text('row a');
+    final route = ModalRoute.of(tester.element(row))!;
+    expect(route.animation!.value, inExclusiveRange(0, 1));
+    expect(route.navigator, same(stack));
+    expect(stack.widget.pages, hasLength(2));
+    expect(list.mounted, isTrue);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'draft');
+    await tester.pump();
+    final edge = await tester.startGesture(Offset(2, tester.getCenter(row).dy));
+    await edge.moveBy(const Offset(24, 0));
+    await tester.pump();
+    await edge.moveBy(const Offset(84, 0));
+    await tester.pump();
+    expect(route.animation!.value, inExclusiveRange(0, 1));
+    await edge.up();
+    await tester.pumpAndSettle();
+    expect(route.isCurrent, isTrue);
+    expect(pops, isEmpty);
+    expect(replies, isEmpty);
+    expect(find.text('draft'), findsOneWidget);
+
+    final swipe = await tester.startGesture(tester.getCenter(row));
+    await swipe.moveBy(const Offset(24, 0));
+    await swipe.moveBy(const Offset(82, 0));
+    await swipe.up();
+    await tester.pumpAndSettle();
+    expect(replies, ['a']);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(pops, [FlareWorkspacePane.content]);
+    expect(tester.element(find.text('list')), same(list));
+    expect(stack.canPop(), isFalse);
+  });
+
+  testWidgets('wide chat consumes its first valid timeline once and cancels '
+      'stale, hidden and reduced entries', (tester) async {
+    _roomFor(tester, 1360);
+    Future<void> show(
+      String id, {
+      bool loading = false,
+      bool reduced = false,
+      bool visible = true,
+    }) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduced),
+            child: TickerMode(
+              enabled: visible,
+              child: FlareAppLayout(
+                activePane: FlareWorkspacePane.content,
+                primary: const Text('list'),
+                content: Column(
+                  key: ValueKey(id),
+                  children: [
+                    Expanded(
+                      child: FlareMessageList(
+                        conversationId: id,
+                        currentUserId: 'me',
+                        loading: loading,
+                        messages: loading ? const [] : [_row(id)],
+                      ),
+                    ),
+                    const Text('composer'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final viewport = find.byType(CustomScrollView);
+    double top() => tester.getTopLeft(viewport).dy;
+    double opacity() => tester
+        .widgetList<FadeTransition>(
+          find.ancestor(of: viewport, matching: find.byType(FadeTransition)),
+        )
+        .fold(1.0, (alpha, fade) => alpha * fade.opacity.value);
+    await show('a');
+    await tester.pumpAndSettle();
+    final initial = top();
+    final composer = tester.getRect(find.text('composer'));
+    expect(opacity(), 1);
+    await show('b', loading: true);
+    await tester.pump(const Duration(seconds: 1));
+    await show('b');
+    expect(top(), closeTo(initial + 4, .001));
+    expect(opacity(), closeTo(.48, .001));
+    expect(tester.getRect(find.text('composer')), composer);
+    await tester.pump(const Duration(milliseconds: 75));
+    expect(top(), inExclusiveRange(initial, initial + 4));
+    expect(opacity(), inExclusiveRange(.48, 1));
+    await show('c');
+    expect(find.text('row b', skipOffstage: false), findsNothing);
+    expect(top(), closeTo(initial + 4, .001));
+    await tester.pump(FlareMotion.fast);
+    expect(top(), initial);
+    await show('c', loading: true);
+    await show('c');
+    expect(top(), initial, reason: 'refresh is not a new selection');
+
+    await show('d', loading: true);
+    await show('e');
+    expect(top(), closeTo(initial + 4, .001));
+    await show('e', reduced: true);
+    expect(top(), initial);
+    await show('e');
+    expect(top(), initial);
+    await show('f', visible: false);
+    await show('f');
+    expect(top(), initial);
+    await show('g', reduced: true);
+    expect(top(), initial);
+    expect(opacity(), 1);
+  });
+
   testWidgets('a tablet below 752 shows one pane and keeps the rail', (
     tester,
   ) async {
@@ -197,3 +445,10 @@ void _roomFor(WidgetTester tester, double width) {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 }
+
+FlareMessageData _row(String id) => FlareMessageData(
+  id: id,
+  senderId: 'ann',
+  senderName: 'Ann',
+  content: FlareTextContent('row $id'),
+);

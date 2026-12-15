@@ -5,6 +5,18 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('revoking then restoring a root does not resurrect its old visit', () {
+    const all = ['chats', 'moments', 'me'];
+    final pruned = resolveNavigationVisit(
+      ['chats', 'me'],
+      'moments',
+      ['me', 'chats', 'moments'],
+    );
+    final restored = resolveNavigationVisit(all, pruned.active, pruned.visited);
+    expect(restored.active, 'chats');
+    expect(restored.visited, ['me', 'chats']);
+  });
+
   test('root visits follow the shared vectors', () {
     final fixture =
         jsonDecode(

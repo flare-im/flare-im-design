@@ -3,6 +3,11 @@ part of 'flare_message_list.dart';
 extension _FlareMessageListView on _FlareMessageListState {
   Widget _buildView(BuildContext context) {
     final colors = FlareColors.of(context);
+    final selection = _thread?.select(
+      widget.conversationId,
+      enabled: _onScreen && !flareReduceMotion(context),
+      ready: widget.messages.isNotEmpty || !widget.loading,
+    );
     _indexTimeline();
     // The rows a host handle answers for are this build's rows.
     _handle._attach(this, _locatable);
@@ -16,7 +21,7 @@ extension _FlareMessageListView on _FlareMessageListState {
     return FlareLocateHighlightScope(
       messageId: _locatedId,
       elapsedMs: _locateElapsed,
-      reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+      reduceMotion: flareReduceMotion(context),
       child: FlareMediaScope(
         controller: _media,
         downloadStates: _downloadStates,
@@ -35,73 +40,82 @@ extension _FlareMessageListView on _FlareMessageListState {
           // drawn by its fill against this grey.
           child: ColoredBox(
             color: colors.messageCanvas,
-            child: widget.messages.isEmpty
-                ? Center(child: _emptyWindow())
-                : Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth:
-                                  FlareSizes.messageTimelineContentMaxWidth,
-                            ),
-                            child: NotificationListener<Notification>(
-                              onNotification: (n) {
-                                // Content that grew or shrank without a
-                                // scroll moves the end of the timeline.
-                                if (n is ScrollMetricsNotification) {
-                                  if (n.depth == 0) {
+            child: FlareContentTransition(
+              motion: FlareContentMotion.thread,
+              changeKey: selection?.key,
+              enter: selection?.enter ?? false,
+              retainChild: true,
+              child: widget.messages.isEmpty
+                  ? Center(child: _emptyWindow())
+                  : Stack(
+                      children: [
+                        Positioned.fill(
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth:
+                                    FlareSizes.messageTimelineContentMaxWidth,
+                              ),
+                              child: NotificationListener<Notification>(
+                                onNotification: (n) {
+                                  // Content that grew or shrank without a
+                                  // scroll moves the end of the timeline.
+                                  if (n is ScrollMetricsNotification) {
+                                    if (n.depth == 0) {
+                                      _measureBottom(n.metrics);
+                                      _fill(n.metrics);
+                                    }
+                                    return false;
+                                  }
+                                  if (n is! ScrollNotification || n.depth != 0)
+                                    return false;
+                                  // The reader's own drag: the place is
+                                  // theirs again, not the located row's.
+                                  if ((n is ScrollStartNotification &&
+                                          n.dragDetails != null) ||
+                                      (n is UserScrollNotification &&
+                                          n.direction !=
+                                              ScrollDirection.idle)) {
+                                    _handle._locateRevision++;
+                                    _locatedHoldId = null;
+                                    _pagingHeld = false;
+                                    if (n is UserScrollNotification) {
+                                      _tellBottom(_bottom.readerMoved());
+                                    }
+                                  }
+                                  if (n is ScrollUpdateNotification) {
+                                    if (n.scrollDelta != 0) _cancelMenu();
+                                    if (n.dragDetails != null)
+                                      _askForPages(n.metrics);
+                                    _syncFollow(n.metrics);
                                     _measureBottom(n.metrics);
-                                    _fill(n.metrics);
+                                  } else if (n is ScrollEndNotification) {
+                                    _syncFollow(n.metrics);
+                                    _measureBottom(n.metrics);
                                   }
                                   return false;
-                                }
-                                if (n is! ScrollNotification || n.depth != 0)
-                                  return false;
-                                // The reader's own drag: the place is
-                                // theirs again, not the located row's.
-                                if (n is ScrollStartNotification &&
-                                    n.dragDetails != null) {
-                                  _locatedHoldId = null;
-                                  _pagingHeld = false;
-                                }
-                                // The reader scrolling the list (a drag or
-                                // a wheel) ends a hold on the answer.
-                                if (n is UserScrollNotification &&
-                                    n.direction != ScrollDirection.idle) {
-                                  _pagingHeld = false;
-                                  _tellBottom(_bottom.readerMoved());
-                                }
-                                if (n is ScrollUpdateNotification) {
-                                  if (n.scrollDelta != 0) _cancelMenu();
-                                  if (n.dragDetails != null)
-                                    _askForPages(n.metrics);
-                                  _syncFollow(n.metrics);
-                                  _measureBottom(n.metrics);
-                                } else if (n is ScrollEndNotification) {
-                                  _syncFollow(n.metrics);
-                                  _measureBottom(n.metrics);
-                                }
-                                return false;
-                              },
-                              child: _menuGestures(_timelineScrollView(colors)),
+                                },
+                                child: _menuGestures(
+                                  _timelineScrollView(colors),
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      if (latest.shown)
                         PositionedDirectional(
                           end: FlareSizes.spacingMd,
                           bottom: FlareSizes.spacingMd,
-                          child: FlareScrollToLatest(
+                          child: FlareLatestTransition(
+                            key: ValueKey(widget.conversationId),
+                            shown: latest.shown,
                             count: latest.count,
                             onTap: () => _onLatestKey(latest.action),
                           ),
                         ),
-                    ],
-                  ),
+                      ],
+                    ),
+            ),
           ),
         ),
       ),

@@ -16,6 +16,7 @@ extension FlareMessageListRestoration on FlareMessageListController {
   /// The host may open a history window and retry when this returns false.
   /// Unlike a search hit this scroll does not highlight or read the row aloud.
   Future<bool> restoreReadingAnchor(String id, double offset) async {
+    _locateRevision++;
     final list = _list;
     final index = _rows[id];
     if (list == null ||
@@ -186,7 +187,8 @@ extension _FlareMessageListScroll on _FlareMessageListState {
   bool _canLocate(String id) => widget.canLocateMessage?.call(id) ?? true;
 
   void _locate(String id) {
-    if (!_handle.scrollToMessage(id)) widget.onLocateMessage?.call(id);
+    if (_handle._rows.containsKey(id) && _handle.scrollToMessage(id)) return;
+    widget.onLocateMessage?.call(id);
   }
 
   /// Brings a loaded row into view. Rows are built lazily, so a row outside
@@ -196,9 +198,20 @@ extension _FlareMessageListScroll on _FlareMessageListState {
     if (index >= widget.messages.length) return false;
     _awaitingInitialLatest = false;
     final id = widget.messages[index].id;
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final handle = _handle;
+    final revision = handle.locateRevision;
+    final window = _windowRevision;
+    _locatedHoldId = null;
     for (var attempt = 0; attempt < 12 && mounted; attempt++) {
-      if (attempt > 0 && !_canLocate(id)) return false;
+      if (!_onScreen ||
+          handle != _handle ||
+          revision != handle.locateRevision ||
+          window != _windowRevision ||
+          (attempt > 0 && !_canLocate(id))) {
+        return false;
+      }
+      final current = _indexes[id];
+      if (current == null) return false;
       final row = _rowKeys[id]?.currentContext;
       if (row != null) {
         if (offset != null) {
@@ -227,24 +240,32 @@ extension _FlareMessageListScroll on _FlareMessageListState {
         }
         _markLocated(id);
         _locatedHoldId = id;
+        // A rebuild can precede the first scroll notification. A locate has
+        // already left tail-follow mode even during that first frame.
+        if (_followTail) _browseTailId = widget.messages.lastOrNull?.id;
+        _followTail = false;
         _tellBottom(_bottom.located());
+        _centering = revision;
         await Scrollable.ensureVisible(
           row,
           alignment: 0.5,
-          duration: reduceMotion ? Duration.zero : FlareMotion.slow,
+          duration: flareReduceMotion(context)
+              ? Duration.zero
+              : FlareMotion.slow,
           curve: FlareMotion.slowCurve,
         );
+        if (mounted && _centering == revision) _centering = null;
         return true;
       }
       final built = _builtRows();
       if (built.isEmpty || !_controller.hasClients) return false;
-      final nearest = index < built.first.index ? built.first : built.last;
+      final nearest = current < built.first.index ? built.first : built.last;
       final rowExtent =
           built.fold(0.0, (sum, row) => sum + row.height) / built.length;
       final position = _controller.position;
       // The view runs bottom to top: older rows are at larger offsets.
       position.jumpTo(
-        (position.pixels + (nearest.index - index) * rowExtent).clamp(
+        (position.pixels + (nearest.index - current) * rowExtent).clamp(
           position.minScrollExtent,
           position.maxScrollExtent,
         ),
@@ -383,14 +404,23 @@ extension _FlareMessageListScroll on _FlareMessageListState {
       _pivotId = id;
       _correctPixels(anchor.offset - viewport.size.height);
     }
+    _centerAfterLayout(id);
+    return true;
+  }
+
+  void _centerAfterLayout(String id) {
+    final revision = _handle.locateRevision;
     SchedulerBinding.instance.addPostFrameCallback((_) {
       final row = _rowKeys[id]?.currentContext;
-      if (!mounted || _locatedHoldId != id || row == null) return;
+      if (!mounted ||
+          _handle.locateRevision != revision ||
+          _locatedHoldId != id ||
+          row == null)
+        return;
       unawaited(
         Scrollable.ensureVisible(row, alignment: 0.5, duration: Duration.zero),
       );
     });
-    return true;
   }
 
   /// Messages that arrived below a reader who scrolled up.
@@ -572,6 +602,8 @@ extension _FlareMessageListScroll on _FlareMessageListState {
   /// The floating key: back to the latest messages for a detached window,
   /// else straight to the newest message.
   void _onLatestKey(FlareMessageListLatestAction? action) {
+    if (_jumpRequested) return;
+    _handle._locateRevision++;
     if (action == FlareMessageListLatestAction.jumpToLatest) {
       _jumpRequested = true;
       widget.onJumpToLatest?.call();

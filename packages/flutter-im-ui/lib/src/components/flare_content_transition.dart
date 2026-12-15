@@ -37,11 +37,18 @@ class FlareContentTransition extends StatefulWidget {
   const FlareContentTransition({
     super.key,
     required this.changeKey,
-    required this.motion,
+    this.motion = FlareContentMotion.peer,
+    this.enter = false,
+    this.retainChild = false,
     required this.child,
   });
 
-  final Object changeKey;
+  /// A stable parent has already observed a new target before this mount.
+  final bool enter;
+
+  /// Only for a persistent stack or list that keys and hides its own items.
+  final bool retainChild;
+  final Object? changeKey;
   final FlareContentMotion motion;
   final Widget child;
 
@@ -54,13 +61,22 @@ class _FlareContentTransitionState extends State<FlareContentTransition>
   late final _progress = AnimationController(vsync: this, value: 1);
   late FlareContentMotion _motion = widget.motion;
 
+  Size? _size;
+  bool _first = true;
+
   bool get _enabled =>
       !flareReduceMotion(context) && TickerMode.valuesOf(context).enabled;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_enabled && _progress.isAnimating) _progress.value = 1;
+    final size = MediaQuery.maybeSizeOf(context);
+    if ((!_enabled || size != _size) && _progress.isAnimating) {
+      _progress.value = 1;
+    }
+    if (_first && widget.enter && _enabled) _start();
+    _first = false;
+    _size = size;
   }
 
   @override
@@ -68,10 +84,14 @@ class _FlareContentTransitionState extends State<FlareContentTransition>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.changeKey == widget.changeKey) return;
     _motion = widget.motion;
-    if (!_enabled) {
+    if (widget.changeKey == null || !_enabled) {
       _progress.value = 1;
       return;
     }
+    _start();
+  }
+
+  void _start() {
     final (duration, curve) = _motion._timing;
     _progress.value = 0;
     _progress.animateTo(1, duration: duration, curve: curve);
@@ -87,7 +107,7 @@ class _FlareContentTransitionState extends State<FlareContentTransition>
   Widget build(BuildContext context) {
     final pane = FadeTransition(
       // A changed target must not inherit an in-flight tap or internal focus.
-      key: ValueKey(widget.changeKey),
+      key: widget.retainChild ? null : ValueKey(widget.changeKey),
       opacity: _progress.drive(Tween(begin: _motion._opacity, end: 1.0)),
       child: widget.child,
     );

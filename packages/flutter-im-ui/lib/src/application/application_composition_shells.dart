@@ -1,6 +1,6 @@
 part of 'application_composition.dart';
 
-class FlareAdaptiveNavigation extends StatelessWidget {
+class FlareAdaptiveNavigation extends StatefulWidget {
   const FlareAdaptiveNavigation({
     super.key,
     required this.groups,
@@ -54,11 +54,14 @@ class FlareAdaptiveNavigation extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  State<FlareAdaptiveNavigation> createState() => _NavigationState();
+
+  Widget _build(BuildContext context, _NavigationState targets) {
     final items = _items;
     final mode = presentation ?? flareNavigationPresentation(responsiveMode);
     if (mode == FlareNavigationPresentation.bottom) {
       return _BottomBar(
+        targets: targets,
         items: items,
         selectedIndex: _selectedIndex,
         onNavigate: onNavigate,
@@ -67,6 +70,7 @@ class FlareAdaptiveNavigation extends StatelessWidget {
     }
     if (mode == FlareNavigationPresentation.rail) {
       return _NavigationRail(
+        targets: targets,
         groups: groups,
         activeId: activeId,
         onNavigate: onNavigate,
@@ -111,6 +115,7 @@ class FlareAdaptiveNavigation extends StatelessWidget {
                   ),
                 for (final item in group.items)
                   ListTile(
+                    key: ValueKey(item.id),
                     minTileHeight: FlareSizes.touchTarget,
                     leading: _icon(item),
                     title: Text(
@@ -201,7 +206,10 @@ class FlareAppLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget active() => onPaneBack != null && primary != null && _beyondRoot
+    Widget active() =>
+        onPaneBack != null &&
+            primary != null &&
+            (_beyondRoot || _selectedPane == FlareWorkspacePane.primary)
         ? _CompactPanes(layout: this)
         : switch (activePane) {
             FlareWorkspacePane.primary => primary ?? content,
@@ -255,29 +263,36 @@ class FlareAppLayout extends StatelessWidget {
                   SizedBox(width: primaryWidth, child: primary),
                   const VerticalDivider(width: 1),
                 ],
-                Expanded(child: content),
+                Expanded(child: FlareThreadScope(child: content)),
                 if (presentation.detail ==
                     FlareWorkspaceDetailPresentation.inline) ...[
                   const VerticalDivider(width: 1),
-                  SizedBox(width: detailWidth, child: detail),
+                  SizedBox(width: detailWidth),
                 ],
               ],
             ],
           );
-          if (presentation.detail == FlareWorkspaceDetailPresentation.overlay &&
-              activePane == FlareWorkspacePane.detail) {
+          if (!onePane) {
+            final overlay =
+                presentation.detail == FlareWorkspaceDetailPresentation.overlay;
+            final visible =
+                presentation.detail ==
+                    FlareWorkspaceDetailPresentation.inline ||
+                (overlay && activePane == FlareWorkspacePane.detail);
             row = Stack(
               fit: StackFit.expand,
               children: [
                 row,
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: SizedBox(
+                PositionedDirectional(
+                  top: 0,
+                  bottom: 0,
+                  end: 0,
+                  child: _WorkspaceInspector(
+                    key: ValueKey(content.key),
+                    panel: visible ? detail : null,
                     width: detailWidth,
-                    child: Material(
-                      elevation: FlareSizes.spacingSm,
-                      child: detail!,
-                    ),
+                    overlay: overlay,
+                    availableWidth: width,
                   ),
                 ),
               ],
@@ -324,9 +339,13 @@ class _CompactPanesState extends State<_CompactPanes> {
   @override
   Widget build(BuildContext context) {
     final layout = widget.layout;
+    final enabled = TickerMode.valuesOf(context).enabled;
     return NavigatorPopHandler(
-      enabled: TickerMode.valuesOf(context).enabled,
-      onPopWithResult: (_) => _navigator.currentState?.maybePop(),
+      enabled: enabled,
+      // A failed parent pop also notifies disabled sibling handlers.
+      onPopWithResult: enabled
+          ? (_) => _navigator.currentState?.maybePop()
+          : null,
       child: HeroControllerScope.none(
         child: Navigator(
           key: _navigator,
@@ -335,10 +354,11 @@ class _CompactPanesState extends State<_CompactPanes> {
               key: const ValueKey(FlareWorkspacePane.primary),
               child: layout.primary!,
             ),
-            MaterialPage<void>(
-              key: const ValueKey(FlareWorkspacePane.content),
-              child: layout.content,
-            ),
+            if (layout.activePane != FlareWorkspacePane.primary)
+              MaterialPage<void>(
+                key: const ValueKey(FlareWorkspacePane.content),
+                child: layout.content,
+              ),
             if (layout.activePane == FlareWorkspacePane.detail)
               MaterialPage<void>(
                 key: const ValueKey(FlareWorkspacePane.detail),
@@ -547,7 +567,9 @@ class FlareDesktopAppShell extends StatelessWidget {
 /// hairline, the selected one told by colour alone (no pill). 11/500 labels
 /// and 24 glyphs with the rail's badges.
 class _BottomBar extends StatelessWidget {
+  final _NavigationState targets;
   const _BottomBar({
+    required this.targets,
     required this.items,
     required this.selectedIndex,
     required this.onNavigate,
@@ -584,7 +606,14 @@ class _BottomBar extends StatelessWidget {
                 children: [
                   for (var i = 0; i < items.length; i++) ...[
                     if (i > 0) const SizedBox(width: FlareSizes.spacingXs),
-                    Expanded(child: _tab(colors, items[i], i == selectedIndex)),
+                    Expanded(
+                      key: ValueKey(items[i].id),
+                      child: targets.entry(
+                        items[i],
+                        i == selectedIndex,
+                        (t) => _tab(colors, items[i], i == selectedIndex, t),
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -595,17 +624,24 @@ class _BottomBar extends StatelessWidget {
     );
   }
 
-  Widget _tab(FlareColors colors, FlareNavigationItem item, bool active) {
-    final foreground = active ? colors.primaryText : colors.textSecondary;
+  Widget _tab(
+    FlareColors colors,
+    FlareNavigationItem item,
+    bool active,
+    double t,
+  ) {
+    final foreground = Color.lerp(colors.textSecondary, colors.primaryText, t)!;
     return Semantics(
       button: true,
       selected: active,
       enabled: !item.disabled,
-      label: item.accessibilityLabel ?? item.label,
+      label: _navigationLabel(item),
+      onTap: item.disabled ? null : () => onNavigate?.call(item.id),
       excludeSemantics: true,
       // Prototype `.nav button`: 4/2 padding round a 29-high icon box, a 2 gap
       // and the 11/1.25 label, 52.8 high in all; radius md.
       child: InkWell(
+        focusNode: targets.focus[item.id],
         borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
         onTap: item.disabled ? null : () => onNavigate?.call(item.id),
         child: Padding(
