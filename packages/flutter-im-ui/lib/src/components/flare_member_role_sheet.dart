@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../models/group_management.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
 import 'flare_avatar.dart';
 import 'flare_icon.dart';
 
@@ -123,14 +122,12 @@ class _FlareMemberRoleSheetState extends State<FlareMemberRoleSheet> {
 
   // Promote and demote share the admin glyph, mute and unmute the silence
   // glyph; the label says which way each one goes.
-  static IconData _iconFor(FlareMemberRoleAction action) => flareIconGlyph(
-    switch (action) {
-      FlareMemberRoleAction.promote || FlareMemberRoleAction.demote => 'admin',
-      FlareMemberRoleAction.mute || FlareMemberRoleAction.unmute => 'silence',
-      FlareMemberRoleAction.transferOwner => 'transfer-owner',
-      FlareMemberRoleAction.remove => 'remove-member',
-    },
-  );
+  static String _iconFor(FlareMemberRoleAction action) => switch (action) {
+    FlareMemberRoleAction.promote || FlareMemberRoleAction.demote => 'admin',
+    FlareMemberRoleAction.mute || FlareMemberRoleAction.unmute => 'silence',
+    FlareMemberRoleAction.transferOwner => 'transfer-owner',
+    FlareMemberRoleAction.remove => 'remove-member',
+  };
 
   String get _roleText => switch (widget.member.role) {
     FlareGroupMemberRole.owner => widget.ownerRoleText,
@@ -450,7 +447,11 @@ class _FlareMemberRoleSheetState extends State<FlareMemberRoleSheet> {
                     color: iconBg,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(_iconFor(entry.action), size: 20, color: iconFg),
+                  child: FlareIcon.themed(
+                    _iconFor(entry.action),
+                    size: 20,
+                    color: iconFg,
+                  ),
                 ),
                 const SizedBox(width: FlareSizes.spacingMd),
                 Expanded(

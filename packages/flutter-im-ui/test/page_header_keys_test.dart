@@ -81,7 +81,7 @@ void main() {
       );
       expect(tester.getSize(find.byType(FlareScreenHeader)).height, 56);
       for (final action in ['back', 'add']) {
-        final icon = findGlyph(action);
+        final icon = strokeGlyph(action);
         expect(tester.getSize(icon), const Size.square(24));
         expect(
           tester.getSize(
@@ -129,10 +129,10 @@ void main() {
     expect(label.style.fontWeight, FontWeight.w500);
     expect(label.style.color, FlareColors.light.primaryText);
     expect(
-      tester
-          .widget<Icon>(find.descendant(of: link, matching: find.byType(Icon)))
-          .size,
-      FlareSizes.iconSizeLg,
+      tester.getSize(
+        find.descendant(of: link, matching: strokeGlyph('compose')),
+      ),
+      const Size.square(FlareSizes.iconSizeLg),
     );
   });
 
@@ -151,7 +151,7 @@ void main() {
     );
     final link = find.byType(FlareButton);
     expect(
-      find.descendant(of: link, matching: find.byType(Icon)),
+      find.descendant(of: link, matching: find.byType(FlareIcon)),
       findsNothing,
     );
     expect(tester.getSize(_box(link)).height, FlareSizes.controlHeightMd);

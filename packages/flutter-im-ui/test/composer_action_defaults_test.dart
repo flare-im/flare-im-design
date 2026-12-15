@@ -22,7 +22,7 @@ void _expectGlyphs(WidgetTester tester, List<String> names) {
   expect(icons.map((icon) => icon.name), names);
   for (final name in names) {
     expect(
-      find.descendant(of: panel, matching: findGlyph(name)),
+      find.descendant(of: panel, matching: strokeGlyph(name)),
       findsOneWidget,
       reason: name,
     );

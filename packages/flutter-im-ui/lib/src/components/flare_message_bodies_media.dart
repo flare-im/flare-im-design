@@ -357,12 +357,12 @@ class FlareVoiceMessage extends StatelessWidget {
             dimension: 17,
             child: CircularProgressIndicator(strokeWidth: 2, color: accent),
           )
-        : Icon(
+        : FlareIcon.themed(
             failed
-                ? flareIconGlyph('refresh')
+                ? 'refresh'
                 : playing
-                ? Icons.volume_up_outlined
-                : flareIconGlyph('play'),
+                ? 'speaker'
+                : 'play',
             size: 17,
             color: accent,
           );

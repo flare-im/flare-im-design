@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
+import 'flare_icon.dart';
 
 /// Group-announcement read bar — confirm while unread, x/y read once confirmed.
 ///
@@ -47,8 +48,9 @@ class FlareAnnouncementReadBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            selfRead ? Icons.check_circle : Icons.campaign_outlined,
+          FlareIcon(
+            selfRead ? 'success' : 'announcement',
+            filled: selfRead,
             size: 16,
             color: selfRead ? colors.textTertiary : colors.textSecondary,
           ),

@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // A contact profile offers an intent only when the host handles it: a host
 // without calls draws no call buttons, and a stranger's profile (no 备注与标签,
 // 朋友的动态, 朋友权限 or remove handlers) shows no friend-only controls. The
@@ -126,10 +128,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(
-          of: primary,
-          matching: find.byIcon(Icons.person_add_alt_1_outlined),
-        ),
+        find.descendant(of: primary, matching: strokeGlyph('person-add')),
         findsNothing,
       );
       // Full strength, read as an unavailable button.

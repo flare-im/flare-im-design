@@ -1,6 +1,7 @@
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flare_im_design/src/components/icon_control.dart';
 import 'package:flare_im_design/src/components/media_source.dart';
+import 'package:flare_im_design/src/components/voice_waveform.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/video_player.dart';
@@ -526,11 +527,7 @@ void main() {
     testWidgets('a drag shows where it lands and seeks once on release; a seek '
         'on a message at rest loads it paused there', (tester) async {
       await tester.pumpWidget(_chat([_message('a', _voiceA)]));
-      final wave = find.descendant(
-        of: find.byType(FlareVoicePlayer),
-        matching: find.byType(CustomPaint),
-      );
-      final box = tester.getRect(wave.first);
+      final box = tester.getRect(find.byType(FlareVoiceWaveform));
       // A tap at the middle of a message at rest: loaded, paused there.
       await tester.tapAt(box.center);
       await tester.pump();

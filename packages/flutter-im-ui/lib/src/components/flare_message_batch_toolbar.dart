@@ -254,7 +254,7 @@ class FlareMessageBatchToolbar extends StatelessWidget {
                     _button(
                       colors,
                       glyph,
-                      icon: Icon(_icon(action)),
+                      icon: FlareIcon.themed(_icon(action)),
                       label: _label(action, strings),
                       color: action == FlareMessageBatchAction.delete
                           ? colors.error
@@ -279,12 +279,12 @@ class FlareMessageBatchToolbar extends StatelessWidget {
     );
   }
 
-  static IconData _icon(FlareMessageBatchAction action) => switch (action) {
-    FlareMessageBatchAction.forwardEach => flareIconGlyph('forward'),
-    FlareMessageBatchAction.forwardMerged => flareIconGlyph('merge-forward'),
-    FlareMessageBatchAction.pin => flareIconGlyph('pin'),
-    FlareMessageBatchAction.pinSelf => flareIconGlyph('pin-self'),
-    FlareMessageBatchAction.delete => flareIconGlyph('delete'),
+  static String _icon(FlareMessageBatchAction action) => switch (action) {
+    FlareMessageBatchAction.forwardEach => 'forward',
+    FlareMessageBatchAction.forwardMerged => 'merge-forward',
+    FlareMessageBatchAction.pin => 'pin',
+    FlareMessageBatchAction.pinSelf => 'pin-self',
+    FlareMessageBatchAction.delete => 'delete',
   };
 
   static String _label(FlareMessageBatchAction action, FlareStrings strings) =>

@@ -2,14 +2,14 @@
 
 **语义名是应用与组件库之间的契约。** 业务只传 `send`、`recall`、`end-call` 这样的名字，字形选择、描边和颜色由组件库负责。
 
-同样大小的图标，如果混用实心和线性字形，笔画粗细和视觉重心就会不同。为了让 Web、Tauri、Flutter、iOS 和 Android 五个应用看起来一样，四套组件库共用一套 Lucide 几何。第一阶段覆盖会话头部和输入栏的 15 个语义名，同名图标在其他组件中也复用这套路径。
+同样大小的图标，如果混用实心和线性字形，笔画粗细和视觉重心就会不同。为了让 Web、Tauri、Flutter、iOS 和 Android 五个应用看起来一样，四套组件库共用一套 Lucide 几何。Vue 和 Flutter 的 128 个语义名使用同一套图形。SwiftUI 和 Compose 的共享路径覆盖会话头部和输入栏的 15 个语义名。
 
-| 端 | 视图 | 包 | 第一阶段的字形来源 |
+| 端 | 视图 | 包 | 字形来源 |
 |---|---|---|---|
 | Vue（Web / Tauri） | `FlareIcon`、`FlareGlyph` | `@flareim/design-vue` | 已生成的 Lucide 映射和原始 SVG 节点 |
 | Flutter | `FlareIcon` | `flare_im_design` | `FlareStrokeGlyph` 绘制生成的 Dart 路径 |
-| iOS（SwiftUI） | `IconView` | `FlareIMUI` | `StrokeGlyphView` 绘制生成的 Swift 路径 |
-| Android（Compose） | `FlareIcon` | `com.flare.im:im-ui-compose` | `FlareGlyphs` 中生成的 Kotlin 矢量图标 |
+| iOS（SwiftUI） | `IconView` | `FlareIMUI` | `StrokeGlyphView` 绘制生成的 Swift 路径，其余见第五节 |
+| Android（Compose） | `FlareIcon` | `com.flare.im:im-ui-compose` | `FlareGlyphs` 中生成的 Kotlin 矢量图标，其余见第五节 |
 
 ---
 
@@ -109,7 +109,7 @@ FlareIcon('send', size: 22);
 FlareIcon('recall', size: 20, color: Colors.grey);
 ```
 
-空名不绘制，未知名使用 `plugin`。通过 `FlareIcon` 渲染完整词表，`flareIconMap` 只保存仍使用字体的图标。
+空名不绘制，未知名使用 `plugin`。通过 `FlareIcon` 渲染完整词表。控件要继承图标主题时用 `FlareIcon.themed`。实心变体使用 `filled: true`，以同一前景色填充和描边。
 
 **组件的 `icon` 参数收语义名**（Round 5 起，不再收 `IconData`）：`FlareSettingsItem`、`FlareNavigationItem`、`FlareMessageMenuEntry`、`FlareComposerAction`、`FlareComposerIconButton`、`FlareButton`、`FlareIconButton`、`FlareEmptyState`、`FlareWorkspacePaneView(emptyIcon)`、`FlareMessageActionExtension`。未知名画兜底字形，并在 debug 构建里按名字去重告警一次（release 静默）。
 
@@ -162,10 +162,10 @@ Vue 的头部动作直接带图标名。
 
 ## 四、同一套 Lucide 路径
 
-第一阶段的 `back`、`search`、`more`、`phone`、`video`、`expand`、`collapse`、`emoji`、`mention`、`mic`、`image`、`rich-text`、`add`、`send`、`close` 均使用 `@lucide/vue@1.44.0`。具体字形见第五节。第二阶段的 113 个名字为第五节中其余所有行，仍沿用各端现有实现。
+第一阶段的 `back`、`search`、`more`、`phone`、`video`、`expand`、`collapse`、`emoji`、`mention`、`mic`、`image`、`rich-text`、`add`、`send`、`close` 均使用 `@lucide/vue@1.44.0`。具体字形见第五节。Flutter 还绘制其余 113 个名字。除自绘的 `red-packet` 外，均取自相同版本的 Lucide。`pin` 按 Vue 的 `PinSlantedOutline` 绕中心顺时针旋转 45°。
 
-- 24 单位画布，线宽为 `1.75 × 图标尺寸 / 24`，使用圆头、圆角和图标前景色，只描边。手机主操作键的图标为 24，桌面为 20。命中区由外层控件决定。
-- 在仓库根目录运行 `node tooling/generate-icon-glyphs.mjs`，一次生成 [glyphs.json](../tokens/icons/glyphs.json) 和 Dart、Swift、Kotlin 源码。`npm run generate` 也会调用该脚本。脚本按 Vue 语义映射读取已安装的 Lucide 节点，将路径统一转换为绝对指令 `M`、`L`、`C`、`Z`。原生端运行时不解析 JSON。
+- 24 单位画布，线宽为 `1.75 × 图标尺寸 / 24`，使用圆头、圆角和图标前景色。默认只描边，保留原图中的实心圆点。手机主操作键的图标为 24，桌面为 20。命中区由外层控件决定。
+- 在仓库根目录运行 `node tooling/generate-icon-glyphs.mjs`，一次生成 [glyphs.json](../tokens/icons/glyphs.json) 和 Dart、Swift、Kotlin 源码。`npm run generate` 也会调用该脚本。脚本按 Vue 语义映射读取已安装的 Lucide 节点，将路径统一转换为绝对指令 `M`、`L`、`C`、`Z`。原生端运行时不解析 JSON。SwiftUI 仅使用 `StrokeGlyphs.paths`，其余 Lucide 路径生成在 `additionalPaths`。Compose 由注册表选择已启用的矢量图标。
 - `node --test tooling/icon-path.test.mjs` 检验转换结果。`node tooling/generate-icon-glyphs.mjs --check` 比对四份产物，`npm run check:generated` 也包含这项检查。`node tooling/check-icon-registry.mjs` 检查四端语义名和字形映射。分发时保留 [Lucide 和 Feather 许可声明](THIRD_PARTY_NOTICES.md)。
 
 ### Vue 的 Lucide 映射
@@ -194,129 +194,129 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 | `more` | `Ellipsis` | `Ellipsis` | `Ellipsis` | `Ellipsis` |
 | `back` | `ArrowLeft` | `ArrowLeft` | `ArrowLeft` | `ArrowLeft` |
 | `close` | `X` | `X` | `X` | `X` |
-| `check` | `Check` | `check` | `checkmark` | `Outlined.Check` |
+| `check` | `Check` | `Check` | `checkmark` | `Outlined.Check` |
 | `add` | `Plus` | `Plus` | `Plus` | `Plus` |
-| `remove` | `Minus` | `remove` | `minus` | `Outlined.Remove` |
-| `edit` | `Pencil` | `edit_outlined` | `pencil` | `Outlined.Edit` |
-| `delete` | `Trash` | `delete_outline` | `trash` | `Outlined.Delete` |
-| `heart` | `Heart` | `favorite_border` | `heart` | `Outlined.FavoriteBorder` |
-| `comment` | `MessageCircle` | `chat_bubble_outline` | `bubble.left` | `Outlined.ChatBubbleOutline` |
-| `chats` | `MessagesSquare` | `forum_outlined` | `bubble.left.and.bubble.right` | `Outlined.Forum` |
-| `moments` | `Compass` | `explore_outlined` | `safari` | `Outlined.Explore` |
-| `share` | `Share2` | `share_outlined` | `square.and.arrow.up` | `Outlined.Share` |
-| `camera` | `Camera` | `photo_camera_outlined` | `camera` | `Outlined.PhotoCamera` |
+| `remove` | `Minus` | `Minus` | `minus` | `Outlined.Remove` |
+| `edit` | `Pencil` | `Pencil` | `pencil` | `Outlined.Edit` |
+| `delete` | `Trash` | `Trash` | `trash` | `Outlined.Delete` |
+| `heart` | `Heart` | `Heart` | `heart` | `Outlined.FavoriteBorder` |
+| `comment` | `MessageCircle` | `MessageCircle` | `bubble.left` | `Outlined.ChatBubbleOutline` |
+| `chats` | `MessagesSquare` | `MessagesSquare` | `bubble.left.and.bubble.right` | `Outlined.Forum` |
+| `moments` | `Compass` | `Compass` | `safari` | `Outlined.Explore` |
+| `share` | `Share2` | `Share2` | `square.and.arrow.up` | `Outlined.Share` |
+| `camera` | `Camera` | `Camera` | `camera` | `Outlined.PhotoCamera` |
 | `image` | `Image` | `Image` | `Image` | `Image` |
-| `location` | `MapPin` | `location_on_outlined` | `mappin.and.ellipse` | `Outlined.LocationOn` |
+| `location` | `MapPin` | `MapPin` | `mappin.and.ellipse` | `Outlined.LocationOn` |
 | `mic` | `Mic` | `Mic` | `Mic` | `Mic` |
 | `phone` | `Phone` | `Phone` | `Phone` | `Phone` |
 | `video` | `Video` | `Video` | `Video` | `Video` |
-| `settings` | `Settings` | `settings_outlined` | `gearshape` | `Outlined.Settings` |
-| `person` | `UserRound` | `person_outline` | `person` | `Outlined.Person` |
-| `people` | `Users` | `people_outline` | `person.2` | `Filled.PeopleOutline` |
-| `person-add` | `UserPlus` | `person_add_alt_1_outlined` | `person.badge.plus` | `Outlined.PersonAddAlt1` |
-| `star` | `Star` | `star_border` | `star` | `Outlined.StarBorder` |
-| `download` | `Download` | `download_outlined` | `arrow.down.circle` | `Outlined.Download` |
-| `link` | `Link` | `link` | `link` | `Outlined.Link` |
+| `settings` | `Settings` | `Settings` | `gearshape` | `Outlined.Settings` |
+| `person` | `UserRound` | `UserRound` | `person` | `Outlined.Person` |
+| `people` | `Users` | `Users` | `person.2` | `Filled.PeopleOutline` |
+| `person-add` | `UserPlus` | `UserPlus` | `person.badge.plus` | `Outlined.PersonAddAlt1` |
+| `star` | `Star` | `Star` | `star` | `Outlined.StarBorder` |
+| `download` | `Download` | `Download` | `arrow.down.circle` | `Outlined.Download` |
+| `link` | `Link` | `Link` | `link` | `Outlined.Link` |
 | `emoji` | `FaceSlightlySmiling` | `FaceSlightlySmiling` | `FaceSlightlySmiling` | `FaceSlightlySmiling` |
-| `file` | `File` | `insert_drive_file_outlined` | `doc` | `Outlined.Description` |
-| `folder` | `Folder` | `folder_outlined` | `folder` | `Outlined.Folder` |
-| `notification` | `Bell` | `notifications_outlined` | `bell` | `Outlined.Notifications` |
-| `mute` | `BellOff` | `notifications_off_outlined` | `bell.slash` | `Outlined.NotificationsOff` |
-| `copy` | `Copy` | `copy_outlined` | `doc.on.doc` | `Outlined.ContentCopy` |
-| `forward` | `Forward` | `forward` | `arrowshape.turn.up.right` | `AutoMirrored.Outlined.Forward` |
-| `reply` | `Reply` | `reply` | `arrowshape.turn.up.left` | `AutoMirrored.Outlined.Reply` |
-| `refresh` | `RefreshCw` | `refresh` | `arrow.clockwise` | `Outlined.Refresh` |
-| `chevron-down` | `ChevronDown` | `keyboard_arrow_down` | `chevron.down` | `Outlined.ExpandMore` |
-| `chevron-right` | `ChevronRight` | `chevron_right` | `chevron.right` | `Outlined.ChevronRight` |
-| `arrow-down` | `ArrowDown` | `arrow_downward` | `arrow.down` | `Outlined.ArrowDownward` |
-| `warning` | `TriangleAlert` | `warning_amber_outlined` | `exclamationmark.triangle` | `Outlined.WarningAmber` |
-| `info` | `Info` | `info_outline` | `info.circle` | `Outlined.Info` |
-| `success` | `CircleCheck` | `check_circle_outline` | `checkmark.circle` | `Outlined.CheckCircle` |
-| `error` | `CircleAlert` | `error_outline` | `exclamationmark.circle` | `Outlined.ErrorOutline` |
-| `calendar` | `Calendar` | `calendar_today_outlined` | `calendar` | `Outlined.CalendarToday` |
-| `clock` | `Clock` | `access_time` | `clock` | `Outlined.Schedule` |
-| `eye` | `Eye` | `visibility_outlined` | `eye` | `Outlined.Visibility` |
-| `eye-off` | `EyeOff` | `visibility_off_outlined` | `eye.slash` | `Outlined.VisibilityOff` |
-| `lock` | `LockKeyhole` | `lock_outline` | `lock` | `Outlined.Lock` |
-| `qr` | `QrCode` | `qr_code` | `qrcode` | `Outlined.QrCode` |
-| `block` | `Ban` | `block` | `nosign` | `Outlined.Block` |
-| `tag` | `Tag` | `label_outline` | `tag` | `AutoMirrored.Outlined.Label` |
-| `announcement` | `Megaphone` | `campaign_outlined` | `megaphone` | `Outlined.Campaign` |
-| `theme` | `Moon` | `dark_mode_outlined` | `moon` | `Outlined.DarkMode` |
-| `language` | `Globe` | `language` | `globe` | `Outlined.Language` |
-| `devices` | `MonitorSmartphone` | `devices_outlined` | `laptopcomputer.and.iphone` | `Outlined.Devices` |
-| `logout` | `LogOut` | `logout` | `rectangle.portrait.and.arrow.right` | `AutoMirrored.Outlined.Logout` |
-| `pin` | `PinSlantedOutline` | `push_pin_outlined` | `pin` | `FlarePinGlyph` |
-| `poll` | `ChartColumn` | `poll_outlined` | `chart.bar` | `Outlined.Poll` |
-| `recall` | `Undo2` | `undo_outlined` | `arrow.uturn.backward` | `AutoMirrored.Outlined.Undo` |
-| `unpin` | `PinOff` | `push_pin` | `pin.slash` | `Filled.PushPin` |
-| `merge-forward` | `Merge` | `merge_outlined` | `arrow.triangle.merge` | `Outlined.Merge` |
-| `multi-select` | `ListChecks` | `checklist_outlined` | `checklist` | `Outlined.Checklist` |
-| `quote` | `Quote` | `format_quote_outlined` | `quote.opening` | `Outlined.FormatQuote` |
-| `reaction` | `FaceSlightlySmiling` | `sentiment_satisfied_outlined` | `face.smiling` | `Outlined.SentimentSatisfiedAlt` |
-| `translate` | `Languages` | `translate_outlined` | `character.bubble` | `Outlined.Translate` |
+| `file` | `File` | `File` | `doc` | `Outlined.Description` |
+| `folder` | `Folder` | `Folder` | `folder` | `Outlined.Folder` |
+| `notification` | `Bell` | `Bell` | `bell` | `Outlined.Notifications` |
+| `mute` | `BellOff` | `BellOff` | `bell.slash` | `Outlined.NotificationsOff` |
+| `copy` | `Copy` | `Copy` | `doc.on.doc` | `Outlined.ContentCopy` |
+| `forward` | `Forward` | `Forward` | `arrowshape.turn.up.right` | `AutoMirrored.Outlined.Forward` |
+| `reply` | `Reply` | `Reply` | `arrowshape.turn.up.left` | `AutoMirrored.Outlined.Reply` |
+| `refresh` | `RefreshCw` | `RefreshCw` | `arrow.clockwise` | `Outlined.Refresh` |
+| `chevron-down` | `ChevronDown` | `ChevronDown` | `chevron.down` | `Outlined.ExpandMore` |
+| `chevron-right` | `ChevronRight` | `ChevronRight` | `chevron.right` | `Outlined.ChevronRight` |
+| `arrow-down` | `ArrowDown` | `ArrowDown` | `arrow.down` | `Outlined.ArrowDownward` |
+| `warning` | `TriangleAlert` | `TriangleAlert` | `exclamationmark.triangle` | `Outlined.WarningAmber` |
+| `info` | `Info` | `Info` | `info.circle` | `Outlined.Info` |
+| `success` | `CircleCheck` | `CircleCheck` | `checkmark.circle` | `Outlined.CheckCircle` |
+| `error` | `CircleAlert` | `CircleAlert` | `exclamationmark.circle` | `Outlined.ErrorOutline` |
+| `calendar` | `Calendar` | `Calendar` | `calendar` | `Outlined.CalendarToday` |
+| `clock` | `Clock` | `Clock` | `clock` | `Outlined.Schedule` |
+| `eye` | `Eye` | `Eye` | `eye` | `Outlined.Visibility` |
+| `eye-off` | `EyeOff` | `EyeOff` | `eye.slash` | `Outlined.VisibilityOff` |
+| `lock` | `LockKeyhole` | `LockKeyhole` | `lock` | `Outlined.Lock` |
+| `qr` | `QrCode` | `QrCode` | `qrcode` | `Outlined.QrCode` |
+| `block` | `Ban` | `Ban` | `nosign` | `Outlined.Block` |
+| `tag` | `Tag` | `Tag` | `tag` | `AutoMirrored.Outlined.Label` |
+| `announcement` | `Megaphone` | `Megaphone` | `megaphone` | `Outlined.Campaign` |
+| `theme` | `Moon` | `Moon` | `moon` | `Outlined.DarkMode` |
+| `language` | `Globe` | `Globe` | `globe` | `Outlined.Language` |
+| `devices` | `MonitorSmartphone` | `MonitorSmartphone` | `laptopcomputer.and.iphone` | `Outlined.Devices` |
+| `logout` | `LogOut` | `LogOut` | `rectangle.portrait.and.arrow.right` | `AutoMirrored.Outlined.Logout` |
+| `pin` | `PinSlantedOutline` | `PinSlantedOutline` | `pin` | `FlarePinGlyph` |
+| `poll` | `ChartColumn` | `ChartColumn` | `chart.bar` | `Outlined.Poll` |
+| `recall` | `Undo2` | `Undo2` | `arrow.uturn.backward` | `AutoMirrored.Outlined.Undo` |
+| `unpin` | `PinOff` | `PinOff` | `pin.slash` | `Filled.PushPin` |
+| `merge-forward` | `Merge` | `Merge` | `arrow.triangle.merge` | `Outlined.Merge` |
+| `multi-select` | `ListChecks` | `ListChecks` | `checklist` | `Outlined.Checklist` |
+| `quote` | `Quote` | `Quote` | `quote.opening` | `Outlined.FormatQuote` |
+| `reaction` | `FaceSlightlySmiling` | `FaceSlightlySmiling` | `face.smiling` | `Outlined.SentimentSatisfiedAlt` |
+| `translate` | `Languages` | `Languages` | `character.bubble` | `Outlined.Translate` |
 | `mention` | `AtSign` | `AtSign` | `AtSign` | `AtSign` |
-| `read` | `CheckCheck` | `done_all_outlined` | `envelope.open` | `Outlined.DoneAll` |
-| `mark` | `BookmarkPlus` | `bookmark_add_outlined` | `bookmark.fill` | `Outlined.BookmarkAdd` |
+| `read` | `CheckCheck` | `CheckCheck` | `envelope.open` | `Outlined.DoneAll` |
+| `mark` | `BookmarkPlus` | `BookmarkPlus` | `bookmark.fill` | `Outlined.BookmarkAdd` |
 | `rich-text` | `Type` | `Type` | `Type` | `Type` |
-| `attachment` | `Paperclip` | `attach_file_outlined` | `paperclip` | `Outlined.AttachFile` |
-| `mark-unread` | `MessageSquareDot` | `mark_chat_unread_outlined` | `message.badge` | `Outlined.MarkChatUnread` |
-| `archive` | `Archive` | `archive_outlined` | `archivebox` | `Outlined.Archive` |
-| `unarchive` | `ArchiveRestore` | `unarchive_outlined` | `tray.and.arrow.up` | `Outlined.Unarchive` |
-| `clear-history` | `Eraser` | `delete_sweep_outlined` | `eraser` | `Outlined.DeleteSweep` |
-| `mic-off` | `MicOff` | `mic_off_outlined` | `mic.slash` | `Outlined.MicOff` |
-| `camera-off` | `VideoOff` | `videocam_off_outlined` | `video.slash` | `Outlined.VideocamOff` |
-| `speaker` | `Volume2` | `volume_up_outlined` | `speaker.wave.2` | `AutoMirrored.Outlined.VolumeUp` |
-| `speaker-off` | `VolumeX` | `volume_off_outlined` | `speaker.slash` | `AutoMirrored.Outlined.VolumeOff` |
-| `end-call` | `PhoneOff` | `call_end_outlined` | `phone.down` | `Outlined.CallEnd` |
-| `switch-camera` | `SwitchCamera` | `cameraswitch_outlined` | `arrow.triangle.2.circlepath.camera` | `Outlined.Cameraswitch` |
-| `screen-share` | `ScreenShare` | `screen_share_outlined` | `rectangle.on.rectangle` | `AutoMirrored.Outlined.ScreenShare` |
-| `play` | `Play` | `play_arrow_outlined` | `play` | `Outlined.PlayArrow` |
-| `pause` | `Pause` | `pause_outlined` | `pause` | `Outlined.Pause` |
+| `attachment` | `Paperclip` | `Paperclip` | `paperclip` | `Outlined.AttachFile` |
+| `mark-unread` | `MessageSquareDot` | `MessageSquareDot` | `message.badge` | `Outlined.MarkChatUnread` |
+| `archive` | `Archive` | `Archive` | `archivebox` | `Outlined.Archive` |
+| `unarchive` | `ArchiveRestore` | `ArchiveRestore` | `tray.and.arrow.up` | `Outlined.Unarchive` |
+| `clear-history` | `Eraser` | `Eraser` | `eraser` | `Outlined.DeleteSweep` |
+| `mic-off` | `MicOff` | `MicOff` | `mic.slash` | `Outlined.MicOff` |
+| `camera-off` | `VideoOff` | `VideoOff` | `video.slash` | `Outlined.VideocamOff` |
+| `speaker` | `Volume2` | `Volume2` | `speaker.wave.2` | `AutoMirrored.Outlined.VolumeUp` |
+| `speaker-off` | `VolumeX` | `VolumeX` | `speaker.slash` | `AutoMirrored.Outlined.VolumeOff` |
+| `end-call` | `PhoneOff` | `PhoneOff` | `phone.down` | `Outlined.CallEnd` |
+| `switch-camera` | `SwitchCamera` | `SwitchCamera` | `arrow.triangle.2.circlepath.camera` | `Outlined.Cameraswitch` |
+| `screen-share` | `ScreenShare` | `ScreenShare` | `rectangle.on.rectangle` | `AutoMirrored.Outlined.ScreenShare` |
+| `play` | `Play` | `Play` | `play` | `Outlined.PlayArrow` |
+| `pause` | `Pause` | `Pause` | `pause` | `Outlined.Pause` |
 | `expand` | `Expand` | `Expand` | `Expand` | `Expand` |
 | `collapse` | `Shrink` | `Shrink` | `Shrink` | `Shrink` |
-| `zoom-in` | `ZoomIn` | `zoom_in_outlined` | `plus.magnifyingglass` | `Outlined.ZoomIn` |
-| `zoom-out` | `ZoomOut` | `zoom_out_outlined` | `minus.magnifyingglass` | `Outlined.ZoomOut` |
-| `rotate` | `RotateCw` | `rotate_right_outlined` | `rotate.right` | `AutoMirrored.Outlined.RotateRight` |
-| `group` | `UsersRound` | `groups_outlined` | `person.3` | `Outlined.Groups` |
-| `admin` | `ShieldCheck` | `admin_panel_settings_outlined` | `checkmark.shield` | `Outlined.AdminPanelSettings` |
-| `remove-member` | `UserMinus` | `person_remove_outlined` | `person.badge.minus` | `Outlined.PersonRemove` |
-| `transfer-owner` | `KeyRound` | `key_outlined` | `key` | `Outlined.Key` |
-| `silence` | `MessageSquareOff` | `comments_disabled_outlined` | `waveform.slash` | `Outlined.CommentsDisabled` |
-| `report` | `Flag` | `flag_outlined` | `flag` | `Outlined.Flag` |
-| `reports` | `OctagonAlert` | `report_outlined` | `exclamationmark.octagon` | `Outlined.Report` |
-| `chevron-up` | `ChevronUp` | `expand_less_outlined` | `chevron.up` | `Outlined.ExpandLess` |
-| `chevron-left` | `ChevronLeft` | `chevron_left_outlined` | `chevron.left` | `Outlined.ChevronLeft` |
-| `keyboard` | `Keyboard` | `keyboard_outlined` | `keyboard` | `Outlined.Keyboard` |
-| `mini-app` | `LayoutGrid` | `apps_outlined` | `square.grid.2x2` | `Outlined.Apps` |
-| `pin-self` | `Bookmark` | `bookmark_border` | `bookmark` | `Outlined.BookmarkBorder` |
-| `diagnostics` | `Bug` | `bug_report_outlined` | `ladybug` | `Outlined.BugReport` |
-| `card` | `Contact` | `contact_page_outlined` | `person.crop.rectangle` | `Outlined.ContactPage` |
-| `id` | `Hash` | `tag` | `number` | `Outlined.Tag` |
-| `join-request` | `Inbox` | `move_to_inbox_outlined` | `tray.and.arrow.down` | `Outlined.MoveToInbox` |
-| `storage` | `HardDrive` | `storage_outlined` | `internaldrive` | `Outlined.Storage` |
-| `red-packet` | `RedPacketOutline` | `flareKitRedPacket` | `envelope` | `FlareRedPacketGlyph` |
-| `plugin` | `Puzzle` | `extension_outlined` | `puzzlepiece.extension` | `Outlined.Extension` |
-| `locate` | `LocateFixed` | `my_location_outlined` | `scope` | `Outlined.MyLocation` |
-| `wallet` | `Wallet` | `account_balance_wallet_outlined` | `wallet.bifold` | `Outlined.AccountBalanceWallet` |
-| `scan` | `ScanLine` | `qr_code_scanner` | `qrcode.viewfinder` | `Filled.QrCodeScanner` |
-| `flashlight` | `Flashlight` | `flashlight_on_outlined` | `flashlight.on.fill` | `Outlined.FlashlightOn` |
-| `chart` | `ChartColumn` | `bar_chart_outlined` | `chart.bar` | `Outlined.BarChart` |
-| `gift` | `Gift` | `card_giftcard_outlined` | `gift` | `Outlined.CardGiftcard` |
-| `images` | `Images` | `photo_library_outlined` | `photo.on.rectangle` | `Outlined.Collections` |
-| `key` | `KeyRound` | `key_outlined` | `key` | `Outlined.Key` |
-| `sliders` | `SlidersHorizontal` | `tune` | `slider.horizontal.3` | `Outlined.Tune` |
-| `help` | `CircleQuestionMark` | `help_outline` | `questionmark.circle` | `AutoMirrored.Outlined.HelpOutline` |
-| `tags` | `Tags` | `sell_outlined` | `tag` | `Outlined.Sell` |
-| `compose` | `SquarePen` | `edit_square` | `square.and.pencil` | `FlareEditSquareGlyph` |
-| `cloud-off` | `CloudOff` | `cloud_off_outlined` | `icloud.slash` | `Outlined.CloudOff` |
-| `message-circle-plus` | `MessageCirclePlus` | `add_comment_outlined` | `plus.bubble` | `Outlined.AddComment` |
-| `globe` | `Globe` | `language` | `globe` | `Outlined.Language` |
-| `flag` | `Flag` | `flag_outlined` | `flag` | `Outlined.Flag` |
-| `user-round` | `UserRound` | `person_outline` | `person` | `Outlined.Person` |
-| `smile` | `FaceSlightlySmiling` | `sentiment_satisfied_outlined` | `face.smiling` | `Outlined.SentimentSatisfiedAlt` |
-| `list-filter` | `ListFilter` | `filter_list` | `line.3.horizontal.decrease` | `Outlined.FilterList` |
-| `pencil-line` | `PencilLine` | `border_color_outlined` | `pencil.line` | `Outlined.BorderColor` |
+| `zoom-in` | `ZoomIn` | `ZoomIn` | `plus.magnifyingglass` | `Outlined.ZoomIn` |
+| `zoom-out` | `ZoomOut` | `ZoomOut` | `minus.magnifyingglass` | `Outlined.ZoomOut` |
+| `rotate` | `RotateCw` | `RotateCw` | `rotate.right` | `AutoMirrored.Outlined.RotateRight` |
+| `group` | `UsersRound` | `UsersRound` | `person.3` | `Outlined.Groups` |
+| `admin` | `ShieldCheck` | `ShieldCheck` | `checkmark.shield` | `Outlined.AdminPanelSettings` |
+| `remove-member` | `UserMinus` | `UserMinus` | `person.badge.minus` | `Outlined.PersonRemove` |
+| `transfer-owner` | `KeyRound` | `KeyRound` | `key` | `Outlined.Key` |
+| `silence` | `MessageSquareOff` | `MessageSquareOff` | `waveform.slash` | `Outlined.CommentsDisabled` |
+| `report` | `Flag` | `Flag` | `flag` | `Outlined.Flag` |
+| `reports` | `OctagonAlert` | `OctagonAlert` | `exclamationmark.octagon` | `Outlined.Report` |
+| `chevron-up` | `ChevronUp` | `ChevronUp` | `chevron.up` | `Outlined.ExpandLess` |
+| `chevron-left` | `ChevronLeft` | `ChevronLeft` | `chevron.left` | `Outlined.ChevronLeft` |
+| `keyboard` | `Keyboard` | `Keyboard` | `keyboard` | `Outlined.Keyboard` |
+| `mini-app` | `LayoutGrid` | `LayoutGrid` | `square.grid.2x2` | `Outlined.Apps` |
+| `pin-self` | `Bookmark` | `Bookmark` | `bookmark` | `Outlined.BookmarkBorder` |
+| `diagnostics` | `Bug` | `Bug` | `ladybug` | `Outlined.BugReport` |
+| `card` | `Contact` | `Contact` | `person.crop.rectangle` | `Outlined.ContactPage` |
+| `id` | `Hash` | `Hash` | `number` | `Outlined.Tag` |
+| `join-request` | `Inbox` | `Inbox` | `tray.and.arrow.down` | `Outlined.MoveToInbox` |
+| `storage` | `HardDrive` | `HardDrive` | `internaldrive` | `Outlined.Storage` |
+| `red-packet` | `RedPacketOutline` | `RedPacketOutline` | `envelope` | `FlareRedPacketGlyph` |
+| `plugin` | `Puzzle` | `Puzzle` | `puzzlepiece.extension` | `Outlined.Extension` |
+| `locate` | `LocateFixed` | `LocateFixed` | `scope` | `Outlined.MyLocation` |
+| `wallet` | `Wallet` | `Wallet` | `wallet.bifold` | `Outlined.AccountBalanceWallet` |
+| `scan` | `ScanLine` | `ScanLine` | `qrcode.viewfinder` | `Filled.QrCodeScanner` |
+| `flashlight` | `Flashlight` | `Flashlight` | `flashlight.on.fill` | `Outlined.FlashlightOn` |
+| `chart` | `ChartColumn` | `ChartColumn` | `chart.bar` | `Outlined.BarChart` |
+| `gift` | `Gift` | `Gift` | `gift` | `Outlined.CardGiftcard` |
+| `images` | `Images` | `Images` | `photo.on.rectangle` | `Outlined.Collections` |
+| `key` | `KeyRound` | `KeyRound` | `key` | `Outlined.Key` |
+| `sliders` | `SlidersHorizontal` | `SlidersHorizontal` | `slider.horizontal.3` | `Outlined.Tune` |
+| `help` | `CircleQuestionMark` | `CircleQuestionMark` | `questionmark.circle` | `AutoMirrored.Outlined.HelpOutline` |
+| `tags` | `Tags` | `Tags` | `tag` | `Outlined.Sell` |
+| `compose` | `SquarePen` | `SquarePen` | `square.and.pencil` | `FlareEditSquareGlyph` |
+| `cloud-off` | `CloudOff` | `CloudOff` | `icloud.slash` | `Outlined.CloudOff` |
+| `message-circle-plus` | `MessageCirclePlus` | `MessageCirclePlus` | `plus.bubble` | `Outlined.AddComment` |
+| `globe` | `Globe` | `Globe` | `globe` | `Outlined.Language` |
+| `flag` | `Flag` | `Flag` | `flag` | `Outlined.Flag` |
+| `user-round` | `UserRound` | `UserRound` | `person` | `Outlined.Person` |
+| `smile` | `FaceSlightlySmiling` | `FaceSlightlySmiling` | `face.smiling` | `Outlined.SentimentSatisfiedAlt` |
+| `list-filter` | `ListFilter` | `ListFilter` | `line.3.horizontal.decrease` | `Outlined.FilterList` |
+| `pencil-line` | `PencilLine` | `PencilLine` | `pencil.line` | `Outlined.BorderColor` |
 
 ### 第二阶段仍使用的平台字形
 
@@ -324,7 +324,7 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 - iOS `translate` 用 `character.bubble`：`translate` 符号要 iOS 17.4，kit 下限是 iOS 16。
 - iOS `silence` 用 `waveform.slash`，`screen-share` 用 `rectangle.on.rectangle`：iOS 16 没有带斜线的对话气泡与屏幕共享符号。
 - `report` 与 `flag` 四端同一个旗子：举报按 Flutter 画旗子。`reports`（我页的「我的举报」）是另一个字形：八角形里一个感叹号（Material `report`），不和举报动作的旗子混用。
-- Flutter 与 Compose 的 `unpin` 是实心图钉（Material 用实心表示已置顶状态）。
+- Flutter 的 `unpin` 与 Vue 同用 `PinOff`，Compose 仍用实心图钉。
 - Compose 的方向性字形（`recall`、`speaker`、`rotate` 等）用 AutoMirrored 版本，RTL 下自动镜像；material-icons 1.7.6 已弃用对应的非镜像版本。
 
 ---
@@ -349,8 +349,8 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 - **Lucide 改名频繁**：如 `PlusCircle→CirclePlus`、`AlertCircle→CircleAlert`、`MoreHorizontal→Ellipsis`、`SmilePlus` 在 1.x 叫 `FaceSlightlySmilingPlus`。加映射时对着实际导出集验名（`node_modules/@lucide/vue/dist/*.d.ts` 的 `declare const`），当前锁定 `@lucide/vue@1.44.0`。
 - **1em 尺寸**：shim 组件必须以 `size: "1em"` 渲染，`<n-icon>` 才能用 `font-size` 控制大小；直接用 Lucide 组件会固定 24px。
 - **SF Symbol 名在运行时解析**：iOS 端名字写错不会编译报错，只会渲染 `questionmark`。`IconRegistryTests` 检查每个符号在 CoreGlyphs 里存在。
-- **图标库没有的概念由 Kit 自绘**：`red-packet`（红包卡片小信封的单色轮廓：圆角信封身、封盖弧线、实心封印）。Vue 是 `src/shared/icon-custom.ts` 里的内联 SVG 组件，沿用 Lucide 的 24 网格与描边；Flutter 是 `fonts/FlareKitIcons.ttf` 里的字形（`scripts/build-icon-font.mjs` 生成，`--check` 校验），所以在所有经 `flareIconGlyph` 解析名字的地方都是普通 `IconData`，跟随 tint 着色；iOS 与 Compose 各用本端矢量绘制同一几何。
-- **SF Symbols 缺的概念由 iOS 组合自绘**：`mark` 四端都是带加号的书签（Flutter `bookmark_add_outlined`、Lucide `BookmarkPlus`、Material `BookmarkAdd`）；SF Symbols 没有，iOS 用 `FlareBookmarkAddIcon`（`bookmark` 轮廓里叠一个 `plus`，走 `FlareIconImage`），原始 `Image(systemName:)` 的替身是 `bookmark.fill`。
+- **图标库没有的概念由 Kit 自绘**：`red-packet`（红包卡片小信封的单色轮廓：圆角信封身、封盖弧线、实心封印）。Vue 是 `src/shared/icon-custom.ts` 里的内联 SVG 组件，沿用 Lucide 的 24 网格与描边；Flutter 用 `FlareStrokeGlyph` 绘制同一轮廓和实心封印；iOS 与 Compose 各用本端矢量绘制同一几何。
+- **SF Symbols 缺的概念由 iOS 组合自绘**：`mark` 四端都是带加号的书签（Flutter 和 Vue 的 Lucide `BookmarkPlus`、Material `BookmarkAdd`）；SF Symbols 没有，iOS 用 `FlareBookmarkAddIcon`（`bookmark` 轮廓里叠一个 `plus`，走 `FlareIconImage`），原始 `Image(systemName:)` 的替身是 `bookmark.fill`。
 - **格式键**（`rich-text`）使用生成的 Lucide `Type`。输入栏的展开和收起键也走图标注册表，分别使用 `Expand` 和 `Shrink`。
 - **Android** 的第二阶段图标仍依赖 `material-icons-extended`。
 - **SwiftUI 命中区**：按钮外层的 background、overlay、负 padding、contentShape 或外部 frame 都不会扩大可点区域，只有 label 自身的最小 frame 有效。kit 用 `flareTouchTarget` 扩到 44pt，`TouchTargetHitTests` 用真实点击锁定。

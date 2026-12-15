@@ -35,15 +35,17 @@ void main() {
     for (final width in [320.0, 1024.0]) {
       tester.view.physicalSize = Size(width, 800);
       await tester.pumpWidget(host(onExit: () {}));
-      final icons = find.descendant(
-        of: find.byType(FlareMessageBatchToolbar),
-        matching: find.byType(Icon),
-      );
+      final selectAll = find.byIcon(Icons.done_all);
+      final delete = strokeGlyph('delete');
       final close = strokeGlyph('close');
-      expect(icons, findsNWidgets(2));
+      expect(selectAll, findsOneWidget);
+      expect(delete, findsOneWidget);
       expect(close, findsNWidgets(2));
-      for (final icon in [...icons.evaluate(), ...close.evaluate()]) {
-        expect(icon.size, Size.square(width == 320 ? 24 : 16));
+      final size = Size.square(width == 320 ? 24 : 16);
+      expect(tester.getSize(selectAll), size);
+      expect(tester.getSize(delete), size);
+      for (final icon in close.evaluate()) {
+        expect(icon.size, size);
       }
     }
   });

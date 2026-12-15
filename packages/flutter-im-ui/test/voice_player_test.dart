@@ -1,7 +1,10 @@
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flare_im_design/src/components/flare_stroke_glyph.dart';
 import 'package:flare_im_design/src/components/voice_waveform.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'glyph_finder.dart';
 
 /// D5: a solid play triangle; bars in the accent, played in full, the rest
 /// at .76 while idle and .34 once playback moves.
@@ -26,8 +29,8 @@ void main() {
 
   testWidgets('idle: a solid triangle and every bar at .76', (tester) async {
     await tester.pumpWidget(host(0));
-    expect(find.byIcon(Icons.play_arrow), findsOneWidget);
-    expect(find.byIcon(flareIconMap['play']!), findsNothing);
+    final play = tester.widget<CustomPaint>(strokeGlyph('play'));
+    expect((play.painter! as FlareStrokeGlyph).filled, isTrue);
     final accent = FlareColors.light.primary;
     expect(wave(tester).filled, 0);
     expect(wave(tester).color, accent.withValues(alpha: 0.76));
@@ -37,7 +40,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(host(0.5, playing: true));
-    expect(find.byIcon(Icons.play_arrow), findsNothing);
+    expect(strokeGlyph('play'), findsNothing);
+    final pause = tester.widget<CustomPaint>(strokeGlyph('pause'));
+    expect((pause.painter! as FlareStrokeGlyph).filled, isTrue);
     final accent = FlareColors.light.primary;
     expect(wave(tester).filled, greaterThan(0));
     expect(wave(tester).filledColor, accent);

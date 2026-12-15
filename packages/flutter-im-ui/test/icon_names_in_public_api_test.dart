@@ -10,7 +10,6 @@ import 'glyph_finder.dart';
 // neither crashes nor prints the name on screen.
 
 const _unknown = 'not-a-registry-name';
-IconData _glyph(String name) => flareIconMap[name]!;
 
 Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: SizedBox(width: 420, child: child)),
@@ -48,7 +47,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byIcon(_glyph('mute')), findsOneWidget);
+    expect(strokeGlyph('mute'), findsOneWidget);
   });
 
   testWidgets('a navigation item renders the registry glyph for its name', (
@@ -75,7 +74,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byIcon(_glyph('chats')), findsWidgets);
+    expect(strokeGlyph('chats'), findsWidgets);
   });
 
   testWidgets('a composer action renders the registry glyph for its name', (
@@ -102,7 +101,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byIcon(_glyph('reply')), findsOneWidget);
+    expect(strokeGlyph('reply'), findsOneWidget);
   });
 
   testWidgets('empty state, button and icon button take names too', (
@@ -123,7 +122,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byIcon(_glyph('chats')), findsOneWidget);
+    expect(strokeGlyph('chats'), findsOneWidget);
     expect(strokeGlyph('send'), findsOneWidget);
     expect(strokeGlyph('search'), findsOneWidget);
   });
@@ -157,7 +156,7 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.text(_unknown), findsNothing);
-    expect(find.byIcon(Icons.help_outline), findsNothing);
-    expect(find.byIcon(flareIconMap['plugin']!), findsNWidgets(4));
+    expect(strokeGlyph('help'), findsNothing);
+    expect(strokeGlyph('plugin'), findsNWidgets(4));
   });
 }

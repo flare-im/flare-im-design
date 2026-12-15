@@ -49,8 +49,7 @@ function vueRegistry() {
 function flutterRegistry() {
   const source = read(SOURCES.flutter);
   const names = strings(block(source, "const List<String> flareIconNames", "[", "]", SOURCES.flutter));
-  const map = pairs(block(source, "const Map<String, IconData> flareIconMap", "{", "}", SOURCES.flutter), /'([a-z][a-z0-9-]*)'\s*:\s*([\w.]+)/g);
-  return { names, glyphs: new Map(map.map(([name, glyph]) => [name, glyph.replace(/^Icons\./, "")])) };
+  return { names, glyphs: new Map() };
 }
 
 function iosRegistry() {
@@ -74,16 +73,26 @@ const failures = [];
 
 const dartPaths = read("packages/flutter-im-ui/lib/src/generated/icon_glyphs.dart");
 const swiftPaths = read("packages/ios-im-ui/Sources/FlareIMUI/generated/StrokeGlyphs.swift");
+const activeSwift = block(swiftPaths, "static let paths: [String: Path] =", "[", "]", "StrokeGlyphs.swift");
+const kotlinPaths = read("packages/android-im-ui/src/main/kotlin/com/flare/im/ui/generated/FlareGlyphs.kt");
 if (!read(SOURCES.vueGlyphs).includes(`const STROKE = ${stroke};`)) failures.push("vue: Lucide stroke differs");
-for (const [name, { lucide }] of Object.entries(strokes)) {
-  if (registries.vue.glyphs.get(name) !== lucide) failures.push(`vue: ${name} must draw ${lucide}`);
-  if (registries.flutter.glyphs.has(name)) failures.push(`flutter: duplicate font entry for ${name}`);
-  if (dartPaths.includes(`'${name}': _${lucide[0].toLowerCase()}${lucide.slice(1)},`)) registries.flutter.glyphs.set(name, lucide);
-  if (swiftPaths.includes(`"${name}": Path {`)) registries.ios.glyphs.set(name, lucide);
-  else failures.push(`ios: missing generated path for ${name}`);
+for (const [name, { lucide, custom }] of Object.entries(strokes)) {
+  const glyph = lucide ?? custom;
+  const vue = name === "pin" ? "PinSlantedOutline" : custom ? `${custom}Outline` : glyph;
+  if (registries.vue.glyphs.get(name) !== vue) failures.push(`vue: ${name} must draw ${vue}`);
+  if (dartPaths.includes(`'${name}': _${glyph[0].toLowerCase()}${glyph.slice(1)},`)) {
+    registries.flutter.glyphs.set(name, vue);
+  }
+  if (custom === "RedPacket") continue; // The native kits draw the envelope themselves.
+  const key = `"${name}": Path {`;
+  if (!swiftPaths.includes(key)) failures.push(`ios: missing generated path for ${name}`);
   const property = name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-  if (registries.compose.glyphs.get(name) === `FlareGlyphs.${property}`) registries.compose.glyphs.set(name, lucide);
-  else failures.push(`compose: ${name} must draw FlareGlyphs.${property}`);
+  if (!kotlinPaths.includes(`val ${property} = strokeGlyph("${name}")`)) failures.push(`compose: missing generated vector for ${name}`);
+  const swiftUsesPath = activeSwift.includes(key);
+  const composeUsesPath = registries.compose.glyphs.get(name) === `FlareGlyphs.${property}`;
+  if (swiftUsesPath) registries.ios.glyphs.set(name, glyph);
+  if (composeUsesPath) registries.compose.glyphs.set(name, glyph);
+  if (swiftUsesPath !== composeUsesPath) failures.push(`native stroke adoption differs for ${name}`);
 }
 
 if (!canonical.length) failures.push("vue: no icon names found");

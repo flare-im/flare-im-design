@@ -7,7 +7,7 @@ import '../models/directory_data.dart';
 import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
+import 'flare_icon.dart';
 
 /// Compact reaction pills with separate touch slots and an optional trailing
 /// message timestamp/receipt. The footer can wrap without separating the
@@ -57,7 +57,7 @@ class FlareReactionSummary extends StatelessWidget {
           label: FlareStrings.of(context).addReaction,
           button: true,
           onPressed: onAdd,
-          icon: flareIconGlyph('reaction'),
+          icon: 'reaction',
         ),
     ];
     return _ReactionFlow(
@@ -77,7 +77,7 @@ class FlareReactionSummary extends StatelessWidget {
     required bool button,
     required VoidCallback? onPressed,
     bool? selected,
-    IconData? icon,
+    String? icon,
   }) {
     final active = selected == true;
     final foreground = button && onPressed == null
@@ -111,7 +111,11 @@ class FlareReactionSummary extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               )
-            : Icon(icon, size: FlareSizes.iconSizeSm, color: foreground),
+            : FlareIcon.themed(
+                icon,
+                size: FlareSizes.iconSizeSm,
+                color: foreground,
+              ),
       ),
     );
     return MergeSemantics(

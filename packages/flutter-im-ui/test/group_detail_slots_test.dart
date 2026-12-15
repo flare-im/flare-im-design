@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 const _labels = FlareGroupDetailLabels();
 const _afterInfo = ValueKey('after-info');
 const _footer = ValueKey('footer');
@@ -196,7 +198,7 @@ void main() {
     expect(
       find.descendant(
         of: find.widgetWithText(FlareSettingsRow, '举报群聊'),
-        matching: find.byIcon(flareIconMap['report']!),
+        matching: strokeGlyph('report'),
       ),
       findsOneWidget,
     );

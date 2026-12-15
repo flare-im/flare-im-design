@@ -295,14 +295,16 @@ class FlareVoicePlayer extends StatelessWidget {
                         color: glyphColor,
                       ),
                     )
-                  // The prototype's play triangle is solid (D5).
-                  : failed || playing
-                  ? FlareIcon(
-                      failed ? 'refresh' : 'pause',
+                  : FlareIcon.themed(
+                      failed
+                          ? 'refresh'
+                          : playing
+                          ? 'pause'
+                          : 'play',
+                      filled: !failed,
                       size: _glyph,
                       color: glyphColor,
-                    )
-                  : Icon(Icons.play_arrow, size: _glyph, color: glyphColor),
+                    ),
             ),
             if (unplayed && !playing)
               Positioned(

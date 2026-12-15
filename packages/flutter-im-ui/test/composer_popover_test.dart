@@ -21,7 +21,7 @@ void main() {
   }
 
   FocusNode focusOf(WidgetTester tester, String icon) =>
-      Focus.of(tester.element(findGlyph(icon)));
+      Focus.of(tester.element(strokeGlyph(icon)));
 
   Widget chat({
     required TextEditingController controller,
@@ -117,7 +117,7 @@ void main() {
       ('emoji', FlareEmojiStickerPicker),
       ('add', FlareComposerActionPanel),
     ]) {
-      await tester.tap(findGlyph(icon));
+      await tester.tap(strokeGlyph(icon));
       await settle(tester);
       final rect = tester.getRect(find.byType(type));
       expect(rect.width, lessThan(FlareSizes.componentEmojiPanelWidth));
@@ -296,7 +296,7 @@ void main() {
       ButtonStyle styleOf(String icon) => tester
           .widget<IconButton>(
             find.ancestor(
-              of: findGlyph(icon),
+              of: strokeGlyph(icon),
               matching: find.byType(IconButton),
             ),
           )

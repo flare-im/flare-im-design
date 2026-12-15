@@ -89,7 +89,6 @@ class _ActionMenuRowState extends State<_ActionMenuRow> {
         : launcher
         ? FlareSizes.spacingMd
         : FlareSizes.spacingSm;
-    final launcherGlyph = _launcher ? flareLauncherIcon(item.icon) : null;
     final name = flareActionIcon(item.icon);
     final reason = _reason;
     final badge = _badge;
@@ -98,9 +97,7 @@ class _ActionMenuRowState extends State<_ActionMenuRow> {
         if (widget.iconColumn) ...[
           SizedBox(
             width: glyphSize,
-            child: launcherGlyph != null
-                ? Icon(launcherGlyph, size: glyphSize, color: iconColor)
-                : name == null
+            child: name == null
                 ? null
                 : FlareIcon(name, size: glyphSize, color: iconColor),
           ),
@@ -162,16 +159,16 @@ class _ActionMenuRowState extends State<_ActionMenuRow> {
         ],
         if (item.submenu) ...[
           const SizedBox(width: FlareSizes.spacingSm),
-          Icon(
-            flareIconGlyph('chevron-right'),
+          FlareIcon.themed(
+            'chevron-right',
             size: FlareSizes.iconSizeMd,
             color: iconColor,
           ),
         ] else if (sheet && launcher) ...[
           // A ＋ sheet row leads somewhere: the row's chevron says so.
           const SizedBox(width: FlareSizes.spacingSm),
-          Icon(
-            flareIconGlyph('chevron-right'),
+          FlareIcon.themed(
+            'chevron-right',
             size: FlareSizes.iconSizeSm,
             color: colors.textSecondary,
           ),

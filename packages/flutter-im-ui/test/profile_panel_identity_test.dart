@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // The identity row sits on the page, not on a card: the normal text colours,
 // a 64 avatar, one control that opens the editor and a QR control after it
 // rather than inside it.
@@ -113,9 +115,8 @@ void main() {
     expect(find.byType(FlareSectionBand), findsOneWidget);
     // The QR key is the identity's only trailing mark, in ink (M5); the one
     // chevron is the settings row's.
-    final qr = tester.widget<Icon>(find.byIcon(flareIconMap['qr']!));
-    expect(qr.color, colors.textPrimary);
-    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(strokeColor(tester, 'qr'), colors.textPrimary);
+    expect(strokeGlyph('chevron-right'), findsOneWidget);
   });
 
   testWidgets('a host identity replaces the row and keeps the entries', (
@@ -148,7 +149,7 @@ void main() {
     );
     expect(find.bySemanticsLabel('林夏，编辑资料'), findsNothing);
     expect(find.bySemanticsLabel(_strings.myQrCode), findsNothing);
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(strokeGlyph('chevron-right'), findsNothing);
     expect(find.text('林夏'), findsOneWidget);
     handle.dispose();
   });

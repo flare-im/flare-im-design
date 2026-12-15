@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // B5.2 (FR-084, X23): a settings row is a control only when it does something.
 // `navigation` opens a page or picker (button + chevron), `toggle` is a switch,
 // `action` runs in place (button, no chevron), `value` is read-only
@@ -29,8 +31,6 @@ Widget _row(
 SemanticsNode _rowSemantics(WidgetTester tester) =>
     tester.getSemantics(find.byType(FlareSettingsRow));
 
-IconData get _chevron => Icons.chevron_right;
-
 void main() {
   testWidgets('a value row is not a control: no tap, no button role', (
     tester,
@@ -49,7 +49,7 @@ void main() {
         onSelect: (item) => selected.add(item.key),
       ),
     );
-    expect(find.byIcon(_chevron), findsNothing);
+    expect(strokeGlyph('chevron-right'), findsNothing);
     expect(find.byType(InkWell), findsNothing);
     final node = _rowSemantics(tester);
     expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
@@ -81,7 +81,7 @@ void main() {
         onSelect: (item) => selected.add(item.key),
       ),
     );
-    expect(find.byIcon(_chevron), findsNothing);
+    expect(strokeGlyph('chevron-right'), findsNothing);
     expect(find.byType(InkWell), findsOneWidget);
     // Destructive steps keep the danger colour.
     final label = tester.widget<Text>(find.text('退出登录'));
@@ -99,7 +99,7 @@ void main() {
         onSelect: (item) => selected.add(item.key),
       ),
     );
-    expect(find.byIcon(_chevron), findsOneWidget);
+    expect(strokeGlyph('chevron-right'), findsOneWidget);
     await tester.tap(find.byType(FlareSettingsRow));
     await tester.pumpAndSettle();
     expect(selected, ['privacy']);
@@ -148,7 +148,7 @@ void main() {
     );
     final dot = find.bySemanticsLabel(RegExp('有新内容'));
     expect(dot, findsOneWidget);
-    final chevron = tester.getRect(find.byIcon(Icons.chevron_right));
+    final chevron = tester.getRect(strokeGlyph('chevron-right'));
     final value = tester.getRect(find.text('2.3.2'));
     final circle = tester.getRect(
       find.byWidgetPredicate(

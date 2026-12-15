@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../models/red_packet.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
 import 'flare_avatar.dart';
+import 'flare_icon.dart';
 import 'flare_icon_button.dart';
 import 'flare_overlay.dart';
 
@@ -536,8 +536,8 @@ class _FlareRedPacketOpenSheetState extends State<FlareRedPacketOpenSheet>
                     ),
                   ),
                   ExcludeSemantics(
-                    child: Icon(
-                      flareIconGlyph('chevron-right'),
+                    child: FlareIcon.themed(
+                      'chevron-right',
                       size: FlareSizes.iconSizeSm,
                       color: colors.redPacketGold,
                     ),

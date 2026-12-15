@@ -540,4 +540,5128 @@ enum StrokeGlyphs {
             path.addLine(to: .init(x: 18, y: 18))
         },
     ]
+    static let additionalPaths: [String: Path] = [
+        "check": Path { path in
+            path.move(to: .init(x: 20, y: 6))
+            path.addLine(to: .init(x: 9, y: 17))
+            path.addLine(to: .init(x: 4, y: 12))
+        },
+        "remove": Path { path in
+            path.move(to: .init(x: 5, y: 12))
+            path.addLine(to: .init(x: 19, y: 12))
+        },
+        "edit": Path { path in
+            path.move(to: .init(x: 21.174, y: 6.812))
+            path.addCurve(
+                to: .init(x: 21.1745, y: 2.8255),
+                control1: .init(x: 22.27498, y: 5.711296),
+                control2: .init(x: 22.275203, y: 3.92648)
+            )
+            path.addCurve(
+                to: .init(x: 17.188, y: 2.825),
+                control1: .init(x: 20.073796, y: 1.72452),
+                control2: .init(x: 18.28898, y: 1.724297)
+            )
+            path.addLine(to: .init(x: 3.842, y: 16.174))
+            path.addCurve(
+                to: .init(x: 3.342, y: 17.004),
+                control1: .init(x: 3.609819, y: 16.4055),
+                control2: .init(x: 3.438114, y: 16.690532)
+            )
+            path.addLine(to: .init(x: 2.021, y: 21.356))
+            path.addCurve(
+                to: .init(x: 2.146796, y: 21.853002),
+                control1: .init(x: 1.968345, y: 21.532195),
+                control2: .init(x: 2.016659, y: 21.723074)
+            )
+            path.addCurve(
+                to: .init(x: 2.644, y: 21.978),
+                control1: .init(x: 2.276934, y: 21.982931),
+                control2: .init(x: 2.46789, y: 22.030938)
+            )
+            path.addLine(to: .init(x: 6.997, y: 20.658))
+            path.addCurve(
+                to: .init(x: 7.827, y: 20.161),
+                control1: .init(x: 7.310169, y: 20.562751),
+                control2: .init(x: 7.595173, y: 20.392092)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 15, y: 5))
+            path.addLine(to: .init(x: 19, y: 9))
+        },
+        "delete": Path { path in
+            path.move(to: .init(x: 10, y: 11))
+            path.addLine(to: .init(x: 10, y: 17))
+            path.move(to: .init(x: 14, y: 11))
+            path.addLine(to: .init(x: 14, y: 17))
+            path.move(to: .init(x: 19, y: 6))
+            path.addLine(to: .init(x: 19, y: 20))
+            path.addCurve(
+                to: .init(x: 17, y: 22),
+                control1: .init(x: 19, y: 21.104569),
+                control2: .init(x: 18.104569, y: 22)
+            )
+            path.addLine(to: .init(x: 7, y: 22))
+            path.addCurve(
+                to: .init(x: 5, y: 20),
+                control1: .init(x: 5.895431, y: 22),
+                control2: .init(x: 5, y: 21.104569)
+            )
+            path.addLine(to: .init(x: 5, y: 6))
+            path.move(to: .init(x: 3, y: 6))
+            path.addLine(to: .init(x: 21, y: 6))
+            path.move(to: .init(x: 8, y: 6))
+            path.addLine(to: .init(x: 8, y: 4))
+            path.addCurve(
+                to: .init(x: 10, y: 2),
+                control1: .init(x: 8, y: 2.895431),
+                control2: .init(x: 8.895431, y: 2)
+            )
+            path.addLine(to: .init(x: 14, y: 2))
+            path.addCurve(
+                to: .init(x: 16, y: 4),
+                control1: .init(x: 15.104569, y: 2),
+                control2: .init(x: 16, y: 2.895431)
+            )
+            path.addLine(to: .init(x: 16, y: 6))
+        },
+        "heart": Path { path in
+            path.move(to: .init(x: 2, y: 9.5))
+            path.addCurve(
+                to: .init(x: 5.531609, y: 4.364399),
+                control1: .init(x: 2.000042, y: 7.221946),
+                control2: .init(x: 3.404444, y: 5.17969)
+            )
+            path.addCurve(
+                to: .init(x: 11.591, y: 5.824),
+                control1: .init(x: 7.658774, y: 3.549108),
+                control2: .init(x: 10.06839, y: 4.129542)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 6.001483),
+                control1: .init(x: 11.696891, y: 5.937222),
+                control2: .init(x: 11.844977, y: 6.001483)
+            )
+            path.addCurve(
+                to: .init(x: 12.409, y: 5.824),
+                control1: .init(x: 12.155023, y: 6.001483),
+                control2: .init(x: 12.303109, y: 5.937222)
+            )
+            path.addCurve(
+                to: .init(x: 18.474875, y: 4.347483),
+                control1: .init(x: 13.927118, y: 4.118204),
+                control2: .init(x: 16.342614, y: 3.530239)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 9.5),
+                control1: .init(x: 20.607135, y: 5.164728),
+                control2: .init(x: 22.010878, y: 7.216515)
+            )
+            path.addCurve(
+                to: .init(x: 19, y: 15),
+                control1: .init(x: 22, y: 11.79),
+                control2: .init(x: 20.5, y: 13.5)
+            )
+            path.addLine(to: .init(x: 13.508, y: 20.313))
+            path.addCurve(
+                to: .init(x: 12.012289, y: 20.999645),
+                control1: .init(x: 13.131067, y: 20.745917),
+                control2: .init(x: 12.586294, y: 20.99601)
+            )
+            path.addCurve(
+                to: .init(x: 10.508, y: 20.332),
+                control1: .init(x: 11.438283, y: 21.00328),
+                control2: .init(x: 10.890386, y: 20.760108)
+            )
+            path.addLine(to: .init(x: 5, y: 15))
+            path.addCurve(
+                to: .init(x: 2, y: 9.5),
+                control1: .init(x: 3.5, y: 13.5),
+                control2: .init(x: 2, y: 11.8)
+            )
+        },
+        "comment": Path { path in
+            path.move(to: .init(x: 2.992, y: 16.342))
+            path.addCurve(
+                to: .init(x: 3.086, y: 17.509),
+                control1: .init(x: 3.139039, y: 16.712915),
+                control2: .init(x: 3.171775, y: 17.119332)
+            )
+            path.addLine(to: .init(x: 2.021, y: 20.799))
+            path.addCurve(
+                to: .init(x: 2.313667, y: 21.727274),
+                control1: .init(x: 1.95123, y: 21.138228),
+                control2: .init(x: 2.061949, y: 21.489405)
+            )
+            path.addCurve(
+                to: .init(x: 3.257, y: 21.967),
+                control1: .init(x: 2.565384, y: 21.965143),
+                control2: .init(x: 2.922259, y: 22.055834)
+            )
+            path.addLine(to: .init(x: 6.67, y: 20.969))
+            path.addCurve(
+                to: .init(x: 7.769, y: 21.061),
+                control1: .init(x: 7.037716, y: 20.896062),
+                control2: .init(x: 7.418529, y: 20.927941)
+            )
+            path.addCurve(
+                to: .init(x: 20.207699, y: 17.713367),
+                control1: .init(x: 12.177509, y: 23.119764),
+                control2: .init(x: 17.427993, y: 21.706699)
+            )
+            path.addCurve(
+                to: .init(x: 19.028066, y: 4.886195),
+                control1: .init(x: 22.987404, y: 13.720035),
+                control2: .init(x: 22.489471, y: 8.305572)
+            )
+            path.addCurve(
+                to: .init(x: 6.187442, y: 3.863337),
+                control1: .init(x: 15.566662, y: 1.466817),
+                control2: .init(x: 10.146522, y: 1.03506)
+            )
+            path.addCurve(
+                to: .init(x: 2.992, y: 16.342),
+                control1: .init(x: 2.228363, y: 6.691615),
+                control2: .init(x: 0.879538, y: 11.958968)
+            )
+        },
+        "chats": Path { path in
+            path.move(to: .init(x: 16, y: 10))
+            path.addCurve(
+                to: .init(x: 14, y: 12),
+                control1: .init(x: 16, y: 11.104569),
+                control2: .init(x: 15.104569, y: 12)
+            )
+            path.addLine(to: .init(x: 6.828, y: 12))
+            path.addCurve(
+                to: .init(x: 5.414, y: 12.586),
+                control1: .init(x: 6.29761, y: 12.000113),
+                control2: .init(x: 5.788985, y: 12.210901)
+            )
+            path.addLine(to: .init(x: 3.212, y: 14.788))
+            path.addCurve(
+                to: .init(x: 2.438307, y: 14.941868),
+                control1: .init(x: 3.008943, y: 14.99102),
+                control2: .init(x: 2.703592, y: 15.051747)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 14.286),
+                control1: .init(x: 2.173023, y: 14.831989),
+                control2: .init(x: 2.000037, y: 14.57314)
+            )
+            path.addLine(to: .init(x: 2, y: 4))
+            path.addCurve(
+                to: .init(x: 4, y: 2),
+                control1: .init(x: 2, y: 2.895431),
+                control2: .init(x: 2.895431, y: 2)
+            )
+            path.addLine(to: .init(x: 14, y: 2))
+            path.addCurve(
+                to: .init(x: 16, y: 4),
+                control1: .init(x: 15.104569, y: 2),
+                control2: .init(x: 16, y: 2.895431)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 20, y: 9))
+            path.addCurve(
+                to: .init(x: 22, y: 11),
+                control1: .init(x: 21.104569, y: 9),
+                control2: .init(x: 22, y: 9.895431)
+            )
+            path.addLine(to: .init(x: 22, y: 21.286))
+            path.addCurve(
+                to: .init(x: 21.561693, y: 21.941868),
+                control1: .init(x: 21.999963, y: 21.57314),
+                control2: .init(x: 21.826977, y: 21.831989)
+            )
+            path.addCurve(
+                to: .init(x: 20.788, y: 21.788),
+                control1: .init(x: 21.296408, y: 22.051747),
+                control2: .init(x: 20.991057, y: 21.99102)
+            )
+            path.addLine(to: .init(x: 18.586, y: 19.586))
+            path.addCurve(
+                to: .init(x: 17.172, y: 19),
+                control1: .init(x: 18.211015, y: 19.210901),
+                control2: .init(x: 17.70239, y: 19.000113)
+            )
+            path.addLine(to: .init(x: 10, y: 19))
+            path.addCurve(
+                to: .init(x: 8, y: 17),
+                control1: .init(x: 8.895431, y: 19),
+                control2: .init(x: 8, y: 18.104569)
+            )
+            path.addLine(to: .init(x: 8, y: 16))
+        },
+        "moments": Path { path in
+            path.move(to: .init(x: 22, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 22, y: 17.522847),
+                control2: .init(x: 17.522847, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 12),
+                control1: .init(x: 6.477153, y: 22),
+                control2: .init(x: 2, y: 17.522847)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 2, y: 6.477153),
+                control2: .init(x: 6.477153, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 12),
+                control1: .init(x: 17.522847, y: 2),
+                control2: .init(x: 22, y: 6.477153)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 16.24, y: 7.76))
+            path.addLine(to: .init(x: 14.436, y: 13.171))
+            path.addCurve(
+                to: .init(x: 13.171, y: 14.436),
+                control1: .init(x: 14.236935, y: 13.768264),
+                control2: .init(x: 13.768264, y: 14.236935)
+            )
+            path.addLine(to: .init(x: 7.76, y: 16.24))
+            path.addLine(to: .init(x: 9.564, y: 10.829))
+            path.addCurve(
+                to: .init(x: 10.829, y: 9.564),
+                control1: .init(x: 9.763065, y: 10.231736),
+                control2: .init(x: 10.231736, y: 9.763065)
+            )
+            path.closeSubpath()
+        },
+        "share": Path { path in
+            path.move(to: .init(x: 21, y: 5))
+            path.addCurve(
+                to: .init(x: 18, y: 8),
+                control1: .init(x: 21, y: 6.656854),
+                control2: .init(x: 19.656854, y: 8)
+            )
+            path.addCurve(
+                to: .init(x: 15, y: 5),
+                control1: .init(x: 16.343146, y: 8),
+                control2: .init(x: 15, y: 6.656854)
+            )
+            path.addCurve(
+                to: .init(x: 18, y: 2),
+                control1: .init(x: 15, y: 3.343146),
+                control2: .init(x: 16.343146, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 21, y: 5),
+                control1: .init(x: 19.656854, y: 2),
+                control2: .init(x: 21, y: 3.343146)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 9, y: 12))
+            path.addCurve(
+                to: .init(x: 6, y: 15),
+                control1: .init(x: 9, y: 13.656854),
+                control2: .init(x: 7.656854, y: 15)
+            )
+            path.addCurve(
+                to: .init(x: 3, y: 12),
+                control1: .init(x: 4.343146, y: 15),
+                control2: .init(x: 3, y: 13.656854)
+            )
+            path.addCurve(
+                to: .init(x: 6, y: 9),
+                control1: .init(x: 3, y: 10.343146),
+                control2: .init(x: 4.343146, y: 9)
+            )
+            path.addCurve(
+                to: .init(x: 9, y: 12),
+                control1: .init(x: 7.656854, y: 9),
+                control2: .init(x: 9, y: 10.343146)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 21, y: 19))
+            path.addCurve(
+                to: .init(x: 18, y: 22),
+                control1: .init(x: 21, y: 20.656854),
+                control2: .init(x: 19.656854, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 15, y: 19),
+                control1: .init(x: 16.343146, y: 22),
+                control2: .init(x: 15, y: 20.656854)
+            )
+            path.addCurve(
+                to: .init(x: 18, y: 16),
+                control1: .init(x: 15, y: 17.343146),
+                control2: .init(x: 16.343146, y: 16)
+            )
+            path.addCurve(
+                to: .init(x: 21, y: 19),
+                control1: .init(x: 19.656854, y: 16),
+                control2: .init(x: 21, y: 17.343146)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 8.59, y: 13.51))
+            path.addLine(to: .init(x: 15.42, y: 17.49))
+            path.move(to: .init(x: 15.41, y: 6.51))
+            path.addLine(to: .init(x: 8.59, y: 10.49))
+        },
+        "camera": Path { path in
+            path.move(to: .init(x: 13.997, y: 4))
+            path.addCurve(
+                to: .init(x: 15.757, y: 5.05),
+                control1: .init(x: 14.732041, y: 3.99999),
+                control2: .init(x: 15.407855, y: 4.403174)
+            )
+            path.addLine(to: .init(x: 16.243, y: 5.95))
+            path.addCurve(
+                to: .init(x: 18.003, y: 7),
+                control1: .init(x: 16.592145, y: 6.596826),
+                control2: .init(x: 17.267959, y: 7.00001)
+            )
+            path.addLine(to: .init(x: 20, y: 7))
+            path.addCurve(
+                to: .init(x: 22, y: 9),
+                control1: .init(x: 21.104569, y: 7),
+                control2: .init(x: 22, y: 7.895431)
+            )
+            path.addLine(to: .init(x: 22, y: 18))
+            path.addCurve(
+                to: .init(x: 20, y: 20),
+                control1: .init(x: 22, y: 19.104569),
+                control2: .init(x: 21.104569, y: 20)
+            )
+            path.addLine(to: .init(x: 4, y: 20))
+            path.addCurve(
+                to: .init(x: 2, y: 18),
+                control1: .init(x: 2.895431, y: 20),
+                control2: .init(x: 2, y: 19.104569)
+            )
+            path.addLine(to: .init(x: 2, y: 9))
+            path.addCurve(
+                to: .init(x: 4, y: 7),
+                control1: .init(x: 2, y: 7.895431),
+                control2: .init(x: 2.895431, y: 7)
+            )
+            path.addLine(to: .init(x: 5.997, y: 7))
+            path.addCurve(
+                to: .init(x: 7.756, y: 5.952),
+                control1: .init(x: 6.731255, y: 7.00004),
+                control2: .init(x: 7.406495, y: 6.597737)
+            )
+            path.addLine(to: .init(x: 8.245, y: 5.048))
+            path.addCurve(
+                to: .init(x: 10.004, y: 4),
+                control1: .init(x: 8.594505, y: 4.402263),
+                control2: .init(x: 9.269745, y: 3.99996)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 15, y: 13))
+            path.addCurve(
+                to: .init(x: 12, y: 16),
+                control1: .init(x: 15, y: 14.656854),
+                control2: .init(x: 13.656854, y: 16)
+            )
+            path.addCurve(
+                to: .init(x: 9, y: 13),
+                control1: .init(x: 10.343146, y: 16),
+                control2: .init(x: 9, y: 14.656854)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 10),
+                control1: .init(x: 9, y: 11.343146),
+                control2: .init(x: 10.343146, y: 10)
+            )
+            path.addCurve(
+                to: .init(x: 15, y: 13),
+                control1: .init(x: 13.656854, y: 10),
+                control2: .init(x: 15, y: 11.343146)
+            )
+            path.closeSubpath()
+        },
+        "location": Path { path in
+            path.move(to: .init(x: 20, y: 10))
+            path.addCurve(
+                to: .init(x: 12.601, y: 21.799),
+                control1: .init(x: 20, y: 14.993),
+                control2: .init(x: 14.461, y: 20.193)
+            )
+            path.addCurve(
+                to: .init(x: 11.399, y: 21.799),
+                control1: .init(x: 12.245038, y: 22.066668),
+                control2: .init(x: 11.754962, y: 22.066668)
+            )
+            path.addCurve(
+                to: .init(x: 4, y: 10),
+                control1: .init(x: 9.539, y: 20.193),
+                control2: .init(x: 4, y: 14.993)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 4, y: 5.581722),
+                control2: .init(x: 7.581722, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 20, y: 10),
+                control1: .init(x: 16.418278, y: 2),
+                control2: .init(x: 20, y: 5.581722)
+            )
+            path.move(to: .init(x: 15, y: 10))
+            path.addCurve(
+                to: .init(x: 12, y: 13),
+                control1: .init(x: 15, y: 11.656854),
+                control2: .init(x: 13.656854, y: 13)
+            )
+            path.addCurve(
+                to: .init(x: 9, y: 10),
+                control1: .init(x: 10.343146, y: 13),
+                control2: .init(x: 9, y: 11.656854)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 7),
+                control1: .init(x: 9, y: 8.343146),
+                control2: .init(x: 10.343146, y: 7)
+            )
+            path.addCurve(
+                to: .init(x: 15, y: 10),
+                control1: .init(x: 13.656854, y: 7),
+                control2: .init(x: 15, y: 8.343146)
+            )
+            path.closeSubpath()
+        },
+        "settings": Path { path in
+            path.move(to: .init(x: 9.671, y: 4.136))
+            path.addCurve(
+                to: .init(x: 12.0005, y: 2.017427),
+                control1: .init(x: 9.785174, y: 2.934844),
+                control2: .init(x: 10.79393, y: 2.017427)
+            )
+            path.addCurve(
+                to: .init(x: 14.33, y: 4.136),
+                control1: .init(x: 13.20707, y: 2.017427),
+                control2: .init(x: 14.215826, y: 2.934844)
+            )
+            path.addCurve(
+                to: .init(x: 15.491463, y: 5.956677),
+                control1: .init(x: 14.39721, y: 4.895941),
+                control2: .init(x: 14.830661, y: 5.575406)
+            )
+            path.addCurve(
+                to: .init(x: 17.649, y: 6.051),
+                control1: .init(x: 16.152266, y: 6.337948),
+                control2: .init(x: 16.957445, y: 6.373148)
+            )
+            path.addCurve(
+                to: .init(x: 20.642517, y: 7.011104),
+                control1: .init(x: 18.745248, y: 5.553292),
+                control2: .init(x: 20.040247, y: 5.968635)
+            )
+            path.addCurve(
+                to: .init(x: 19.979, y: 10.084),
+                control1: .init(x: 21.244786, y: 8.053574),
+                control2: .init(x: 20.957748, y: 9.382913)
+            )
+            path.addCurve(
+                to: .init(x: 18.983046, y: 11.9995),
+                control1: .init(x: 19.354703, y: 10.522049),
+                control2: .init(x: 18.983046, y: 11.236851)
+            )
+            path.addCurve(
+                to: .init(x: 19.979, y: 13.915),
+                control1: .init(x: 18.983046, y: 12.762149),
+                control2: .init(x: 19.354703, y: 13.476951)
+            )
+            path.addCurve(
+                to: .init(x: 20.642517, y: 16.987896),
+                control1: .init(x: 20.957748, y: 14.616087),
+                control2: .init(x: 21.244786, y: 15.945426)
+            )
+            path.addCurve(
+                to: .init(x: 17.649, y: 17.948),
+                control1: .init(x: 20.040247, y: 18.030365),
+                control2: .init(x: 18.745248, y: 18.445708)
+            )
+            path.addCurve(
+                to: .init(x: 15.491463, y: 18.042323),
+                control1: .init(x: 16.957445, y: 17.625852),
+                control2: .init(x: 16.152266, y: 17.661052)
+            )
+            path.addCurve(
+                to: .init(x: 14.33, y: 19.863),
+                control1: .init(x: 14.830661, y: 18.423594),
+                control2: .init(x: 14.39721, y: 19.103059)
+            )
+            path.addCurve(
+                to: .init(x: 12.0005, y: 21.981573),
+                control1: .init(x: 14.215826, y: 21.064156),
+                control2: .init(x: 13.20707, y: 21.981573)
+            )
+            path.addCurve(
+                to: .init(x: 9.671, y: 19.863),
+                control1: .init(x: 10.79393, y: 21.981573),
+                control2: .init(x: 9.785174, y: 21.064156)
+            )
+            path.addCurve(
+                to: .init(x: 8.509233, y: 18.041723),
+                control1: .init(x: 9.603913, y: 19.102781),
+                control2: .init(x: 9.170316, y: 18.42304)
+            )
+            path.addCurve(
+                to: .init(x: 6.351, y: 17.948),
+                control1: .init(x: 7.84815, y: 17.660405),
+                control2: .init(x: 7.04265, y: 17.625426)
+            )
+            path.addCurve(
+                to: .init(x: 3.357483, y: 16.987896),
+                control1: .init(x: 5.254752, y: 18.445708),
+                control2: .init(x: 3.959753, y: 18.030365)
+            )
+            path.addCurve(
+                to: .init(x: 4.021, y: 13.915),
+                control1: .init(x: 2.755214, y: 15.945426),
+                control2: .init(x: 3.042252, y: 14.616087)
+            )
+            path.addCurve(
+                to: .init(x: 5.016954, y: 11.9995),
+                control1: .init(x: 4.645297, y: 13.476951),
+                control2: .init(x: 5.016954, y: 12.762149)
+            )
+            path.addCurve(
+                to: .init(x: 4.021, y: 10.084),
+                control1: .init(x: 5.016954, y: 11.236851),
+                control2: .init(x: 4.645297, y: 10.522049)
+            )
+            path.addCurve(
+                to: .init(x: 3.358984, y: 7.012713),
+                control1: .init(x: 3.043679, y: 9.382598),
+                control2: .init(x: 2.757397, y: 8.054449)
+            )
+            path.addCurve(
+                to: .init(x: 6.35, y: 6.051),
+                control1: .init(x: 3.960572, y: 5.970977),
+                control2: .init(x: 5.254008, y: 5.555094)
+            )
+            path.addCurve(
+                to: .init(x: 8.507537, y: 5.956677),
+                control1: .init(x: 7.041555, y: 6.373148),
+                control2: .init(x: 7.846734, y: 6.337948)
+            )
+            path.addCurve(
+                to: .init(x: 9.669, y: 4.136),
+                control1: .init(x: 9.168339, y: 5.575406),
+                control2: .init(x: 9.60179, y: 4.895941)
+            )
+            path.move(to: .init(x: 15, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 15),
+                control1: .init(x: 15, y: 13.656854),
+                control2: .init(x: 13.656854, y: 15)
+            )
+            path.addCurve(
+                to: .init(x: 9, y: 12),
+                control1: .init(x: 10.343146, y: 15),
+                control2: .init(x: 9, y: 13.656854)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 9),
+                control1: .init(x: 9, y: 10.343146),
+                control2: .init(x: 10.343146, y: 9)
+            )
+            path.addCurve(
+                to: .init(x: 15, y: 12),
+                control1: .init(x: 13.656854, y: 9),
+                control2: .init(x: 15, y: 10.343146)
+            )
+            path.closeSubpath()
+        },
+        "person": Path { path in
+            path.move(to: .init(x: 17, y: 8))
+            path.addCurve(
+                to: .init(x: 12, y: 13),
+                control1: .init(x: 17, y: 10.761424),
+                control2: .init(x: 14.761424, y: 13)
+            )
+            path.addCurve(
+                to: .init(x: 7, y: 8),
+                control1: .init(x: 9.238576, y: 13),
+                control2: .init(x: 7, y: 10.761424)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 3),
+                control1: .init(x: 7, y: 5.238576),
+                control2: .init(x: 9.238576, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 17, y: 8),
+                control1: .init(x: 14.761424, y: 3),
+                control2: .init(x: 17, y: 5.238576)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 20, y: 21))
+            path.addCurve(
+                to: .init(x: 12, y: 13),
+                control1: .init(x: 20, y: 16.581722),
+                control2: .init(x: 16.418278, y: 13)
+            )
+            path.addCurve(
+                to: .init(x: 4, y: 21),
+                control1: .init(x: 7.581722, y: 13),
+                control2: .init(x: 4, y: 16.581722)
+            )
+        },
+        "people": Path { path in
+            path.move(to: .init(x: 16, y: 21))
+            path.addLine(to: .init(x: 16, y: 19))
+            path.addCurve(
+                to: .init(x: 12, y: 15),
+                control1: .init(x: 16, y: 16.790861),
+                control2: .init(x: 14.209139, y: 15)
+            )
+            path.addLine(to: .init(x: 6, y: 15))
+            path.addCurve(
+                to: .init(x: 2, y: 19),
+                control1: .init(x: 3.790861, y: 15),
+                control2: .init(x: 2, y: 16.790861)
+            )
+            path.addLine(to: .init(x: 2, y: 21))
+            path.move(to: .init(x: 16, y: 3.128))
+            path.addCurve(
+                to: .init(x: 18.996199, y: 7),
+                control1: .init(x: 17.764211, y: 3.585365),
+                control2: .init(x: 18.996199, y: 5.177468)
+            )
+            path.addCurve(
+                to: .init(x: 16, y: 10.872),
+                control1: .init(x: 18.996199, y: 8.822532),
+                control2: .init(x: 17.764211, y: 10.414635)
+            )
+            path.move(to: .init(x: 22, y: 21))
+            path.addLine(to: .init(x: 22, y: 19))
+            path.addCurve(
+                to: .init(x: 19, y: 15.13),
+                control1: .init(x: 21.99864, y: 17.177118),
+                control2: .init(x: 20.764999, y: 15.58572)
+            )
+            path.move(to: .init(x: 13, y: 7))
+            path.addCurve(
+                to: .init(x: 9, y: 11),
+                control1: .init(x: 13, y: 9.209139),
+                control2: .init(x: 11.209139, y: 11)
+            )
+            path.addCurve(
+                to: .init(x: 5, y: 7),
+                control1: .init(x: 6.790861, y: 11),
+                control2: .init(x: 5, y: 9.209139)
+            )
+            path.addCurve(
+                to: .init(x: 9, y: 3),
+                control1: .init(x: 5, y: 4.790861),
+                control2: .init(x: 6.790861, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 13, y: 7),
+                control1: .init(x: 11.209139, y: 3),
+                control2: .init(x: 13, y: 4.790861)
+            )
+            path.closeSubpath()
+        },
+        "person-add": Path { path in
+            path.move(to: .init(x: 16, y: 21))
+            path.addLine(to: .init(x: 16, y: 19))
+            path.addCurve(
+                to: .init(x: 12, y: 15),
+                control1: .init(x: 16, y: 16.790861),
+                control2: .init(x: 14.209139, y: 15)
+            )
+            path.addLine(to: .init(x: 6, y: 15))
+            path.addCurve(
+                to: .init(x: 2, y: 19),
+                control1: .init(x: 3.790861, y: 15),
+                control2: .init(x: 2, y: 16.790861)
+            )
+            path.addLine(to: .init(x: 2, y: 21))
+            path.move(to: .init(x: 13, y: 7))
+            path.addCurve(
+                to: .init(x: 9, y: 11),
+                control1: .init(x: 13, y: 9.209139),
+                control2: .init(x: 11.209139, y: 11)
+            )
+            path.addCurve(
+                to: .init(x: 5, y: 7),
+                control1: .init(x: 6.790861, y: 11),
+                control2: .init(x: 5, y: 9.209139)
+            )
+            path.addCurve(
+                to: .init(x: 9, y: 3),
+                control1: .init(x: 5, y: 4.790861),
+                control2: .init(x: 6.790861, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 13, y: 7),
+                control1: .init(x: 11.209139, y: 3),
+                control2: .init(x: 13, y: 4.790861)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 19, y: 8))
+            path.addLine(to: .init(x: 19, y: 14))
+            path.move(to: .init(x: 22, y: 11))
+            path.addLine(to: .init(x: 16, y: 11))
+        },
+        "star": Path { path in
+            path.move(to: .init(x: 11.525, y: 2.295))
+            path.addCurve(
+                to: .init(x: 12, y: 2.000106),
+                control1: .init(x: 11.614394, y: 2.114392),
+                control2: .init(x: 11.798479, y: 2.000106)
+            )
+            path.addCurve(
+                to: .init(x: 12.475, y: 2.295),
+                control1: .init(x: 12.201521, y: 2.000106),
+                control2: .init(x: 12.385606, y: 2.114392)
+            )
+            path.addLine(to: .init(x: 14.785, y: 6.974))
+            path.addCurve(
+                to: .init(x: 16.38, y: 8.134),
+                control1: .init(x: 15.093904, y: 7.599141),
+                control2: .init(x: 15.690095, y: 8.032735)
+            )
+            path.addLine(to: .init(x: 21.546, y: 8.89))
+            path.addCurve(
+                to: .init(x: 21.974019, y: 9.250607),
+                control1: .init(x: 21.745682, y: 8.918931),
+                control2: .init(x: 21.911617, y: 9.058732)
+            )
+            path.addCurve(
+                to: .init(x: 21.84, y: 9.794),
+                control1: .init(x: 22.036421, y: 9.442482),
+                control2: .init(x: 21.984464, y: 9.653145)
+            )
+            path.addLine(to: .init(x: 18.104, y: 13.432))
+            path.addCurve(
+                to: .init(x: 17.493, y: 15.31),
+                control1: .init(x: 17.603843, y: 13.919401),
+                control2: .init(x: 17.375383, y: 14.621608)
+            )
+            path.addLine(to: .init(x: 18.375, y: 20.45))
+            path.addCurve(
+                to: .init(x: 18.164543, y: 20.970997),
+                control1: .init(x: 18.410254, y: 20.649623),
+                control2: .init(x: 18.328557, y: 20.851869)
+            )
+            path.addCurve(
+                to: .init(x: 17.604, y: 21.01),
+                control1: .init(x: 18.000529, y: 21.090125),
+                control2: .init(x: 17.782932, y: 21.105266)
+            )
+            path.addLine(to: .init(x: 12.986, y: 18.582))
+            path.addCurve(
+                to: .init(x: 11.013, y: 18.582),
+                control1: .init(x: 12.36832, y: 18.257667),
+                control2: .init(x: 11.63068, y: 18.257667)
+            )
+            path.addLine(to: .init(x: 6.396, y: 21.01))
+            path.addCurve(
+                to: .init(x: 5.836295, y: 20.970219),
+                control1: .init(x: 6.217138, y: 21.104688),
+                control2: .init(x: 5.999967, y: 21.089253)
+            )
+            path.addCurve(
+                to: .init(x: 5.626, y: 20.45),
+                control1: .init(x: 5.672624, y: 20.851185),
+                control2: .init(x: 5.591027, y: 20.649334)
+            )
+            path.addLine(to: .init(x: 6.507, y: 15.311))
+            path.addCurve(
+                to: .init(x: 5.896, y: 13.432),
+                control1: .init(x: 6.625141, y: 14.622269),
+                control2: .init(x: 6.396627, y: 13.919524)
+            )
+            path.addLine(to: .init(x: 2.16, y: 9.795))
+            path.addCurve(
+                to: .init(x: 2.024079, y: 9.250191),
+                control1: .init(x: 2.014312, y: 9.654288),
+                control2: .init(x: 1.961561, y: 9.442847)
+            )
+            path.addCurve(
+                to: .init(x: 2.454, y: 8.889),
+                control1: .init(x: 2.086596, y: 9.057535),
+                control2: .init(x: 2.253449, y: 8.917357)
+            )
+            path.addLine(to: .init(x: 7.619, y: 8.134))
+            path.addCurve(
+                to: .init(x: 9.216, y: 6.974),
+                control1: .init(x: 8.309714, y: 8.033515),
+                control2: .init(x: 8.906842, y: 7.599784)
+            )
+            path.closeSubpath()
+        },
+        "download": Path { path in
+            path.move(to: .init(x: 12, y: 15))
+            path.addLine(to: .init(x: 12, y: 3))
+            path.move(to: .init(x: 21, y: 15))
+            path.addLine(to: .init(x: 21, y: 19))
+            path.addCurve(
+                to: .init(x: 19, y: 21),
+                control1: .init(x: 21, y: 20.104569),
+                control2: .init(x: 20.104569, y: 21)
+            )
+            path.addLine(to: .init(x: 5, y: 21))
+            path.addCurve(
+                to: .init(x: 3, y: 19),
+                control1: .init(x: 3.895431, y: 21),
+                control2: .init(x: 3, y: 20.104569)
+            )
+            path.addLine(to: .init(x: 3, y: 15))
+            path.move(to: .init(x: 7, y: 10))
+            path.addLine(to: .init(x: 12, y: 15))
+            path.addLine(to: .init(x: 17, y: 10))
+        },
+        "link": Path { path in
+            path.move(to: .init(x: 10, y: 13))
+            path.addCurve(
+                to: .init(x: 13.64665, y: 14.992333),
+                control1: .init(x: 10.868955, y: 14.161693),
+                control2: .init(x: 12.199627, y: 14.8887)
+            )
+            path.addCurve(
+                to: .init(x: 17.54, y: 13.54),
+                control1: .init(x: 15.093672, y: 15.095966),
+                control2: .init(x: 16.514366, y: 14.566006)
+            )
+            path.addLine(to: .init(x: 20.54, y: 10.54))
+            path.addCurve(
+                to: .init(x: 20.479093, y: 3.530907),
+                control1: .init(x: 22.434861, y: 8.578106),
+                control2: .init(x: 22.407762, y: 5.459576)
+            )
+            path.addCurve(
+                to: .init(x: 13.47, y: 3.47),
+                control1: .init(x: 18.550424, y: 1.602238),
+                control2: .init(x: 15.431894, y: 1.575139)
+            )
+            path.addLine(to: .init(x: 11.75, y: 5.18))
+            path.move(to: .init(x: 14, y: 11))
+            path.addCurve(
+                to: .init(x: 10.35335, y: 9.007667),
+                control1: .init(x: 13.131045, y: 9.838307),
+                control2: .init(x: 11.800373, y: 9.1113)
+            )
+            path.addCurve(
+                to: .init(x: 6.46, y: 10.46),
+                control1: .init(x: 8.906328, y: 8.904034),
+                control2: .init(x: 7.485634, y: 9.433994)
+            )
+            path.addLine(to: .init(x: 3.46, y: 13.46))
+            path.addCurve(
+                to: .init(x: 3.520907, y: 20.469093),
+                control1: .init(x: 1.565139, y: 15.421894),
+                control2: .init(x: 1.592238, y: 18.540424)
+            )
+            path.addCurve(
+                to: .init(x: 10.53, y: 20.53),
+                control1: .init(x: 5.449576, y: 22.397762),
+                control2: .init(x: 8.568106, y: 22.424861)
+            )
+            path.addLine(to: .init(x: 12.24, y: 18.82))
+        },
+        "file": Path { path in
+            path.move(to: .init(x: 6, y: 22))
+            path.addCurve(
+                to: .init(x: 4, y: 20),
+                control1: .init(x: 4.895431, y: 22),
+                control2: .init(x: 4, y: 21.104569)
+            )
+            path.addLine(to: .init(x: 4, y: 4))
+            path.addCurve(
+                to: .init(x: 6, y: 2),
+                control1: .init(x: 4, y: 2.895431),
+                control2: .init(x: 4.895431, y: 2)
+            )
+            path.addLine(to: .init(x: 14, y: 2))
+            path.addCurve(
+                to: .init(x: 15.704, y: 2.706),
+                control1: .init(x: 14.639365, y: 1.998964),
+                control2: .init(x: 15.252715, y: 2.253086)
+            )
+            path.addLine(to: .init(x: 19.292, y: 6.294))
+            path.addCurve(
+                to: .init(x: 20, y: 8),
+                control1: .init(x: 19.74614, y: 6.745444),
+                control2: .init(x: 20.00104, y: 7.359653)
+            )
+            path.addLine(to: .init(x: 20, y: 20))
+            path.addCurve(
+                to: .init(x: 18, y: 22),
+                control1: .init(x: 20, y: 21.104569),
+                control2: .init(x: 19.104569, y: 22)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 14, y: 2))
+            path.addLine(to: .init(x: 14, y: 7))
+            path.addCurve(
+                to: .init(x: 15, y: 8),
+                control1: .init(x: 14, y: 7.552285),
+                control2: .init(x: 14.447715, y: 8)
+            )
+            path.addLine(to: .init(x: 20, y: 8))
+        },
+        "folder": Path { path in
+            path.move(to: .init(x: 20, y: 20))
+            path.addCurve(
+                to: .init(x: 22, y: 18),
+                control1: .init(x: 21.104569, y: 20),
+                control2: .init(x: 22, y: 19.104569)
+            )
+            path.addLine(to: .init(x: 22, y: 8))
+            path.addCurve(
+                to: .init(x: 20, y: 6),
+                control1: .init(x: 22, y: 6.895431),
+                control2: .init(x: 21.104569, y: 6)
+            )
+            path.addLine(to: .init(x: 12.1, y: 6))
+            path.addCurve(
+                to: .init(x: 10.41, y: 5.1),
+                control1: .init(x: 11.420333, y: 6.006664),
+                control2: .init(x: 10.783802, y: 5.667683)
+            )
+            path.addLine(to: .init(x: 9.6, y: 3.9))
+            path.addCurve(
+                to: .init(x: 7.93, y: 3),
+                control1: .init(x: 9.230078, y: 3.33828),
+                control2: .init(x: 8.602586, y: 3.000111)
+            )
+            path.addLine(to: .init(x: 4, y: 3))
+            path.addCurve(
+                to: .init(x: 2, y: 5),
+                control1: .init(x: 2.895431, y: 3),
+                control2: .init(x: 2, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 2, y: 18))
+            path.addCurve(
+                to: .init(x: 4, y: 20),
+                control1: .init(x: 2, y: 19.104569),
+                control2: .init(x: 2.895431, y: 20)
+            )
+            path.closeSubpath()
+        },
+        "notification": Path { path in
+            path.move(to: .init(x: 10.268, y: 21))
+            path.addCurve(
+                to: .init(x: 12, y: 21.999912),
+                control1: .init(x: 10.625279, y: 21.618753),
+                control2: .init(x: 11.285505, y: 21.999912)
+            )
+            path.addCurve(
+                to: .init(x: 13.732, y: 21),
+                control1: .init(x: 12.714495, y: 21.999912),
+                control2: .init(x: 13.374721, y: 21.618753)
+            )
+            path.move(to: .init(x: 3.262, y: 15.326))
+            path.addCurve(
+                to: .init(x: 3.085706, y: 16.403398),
+                control1: .init(x: 2.995089, y: 15.618545),
+                control2: .init(x: 2.925957, y: 16.041039)
+            )
+            path.addCurve(
+                to: .init(x: 4, y: 17),
+                control1: .init(x: 3.245456, y: 16.765758),
+                control2: .init(x: 3.60399, y: 16.99971)
+            )
+            path.addLine(to: .init(x: 20, y: 17))
+            path.addCurve(
+                to: .init(x: 20.914889, y: 16.404515),
+                control1: .init(x: 20.395963, y: 17.000142),
+                control2: .init(x: 20.754716, y: 16.766635)
+            )
+            path.addCurve(
+                to: .init(x: 20.74, y: 15.327),
+                control1: .init(x: 21.075062, y: 16.042395),
+                control2: .init(x: 21.006483, y: 15.619871)
+            )
+            path.addCurve(
+                to: .init(x: 18, y: 8),
+                control1: .init(x: 19.41, y: 13.956),
+                control2: .init(x: 18, y: 12.499)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 18, y: 4.686292),
+                control2: .init(x: 15.313708, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 6, y: 8),
+                control1: .init(x: 8.686292, y: 2),
+                control2: .init(x: 6, y: 4.686292)
+            )
+            path.addCurve(
+                to: .init(x: 3.262, y: 15.326),
+                control1: .init(x: 6, y: 12.499),
+                control2: .init(x: 4.589, y: 13.956)
+            )
+        },
+        "mute": Path { path in
+            path.move(to: .init(x: 10.268, y: 21))
+            path.addCurve(
+                to: .init(x: 12, y: 21.999912),
+                control1: .init(x: 10.625279, y: 21.618753),
+                control2: .init(x: 11.285505, y: 21.999912)
+            )
+            path.addCurve(
+                to: .init(x: 13.732, y: 21),
+                control1: .init(x: 12.714495, y: 21.999912),
+                control2: .init(x: 13.374721, y: 21.618753)
+            )
+            path.move(to: .init(x: 17, y: 17))
+            path.addLine(to: .init(x: 4, y: 17))
+            path.addCurve(
+                to: .init(x: 3.085111, y: 16.404515),
+                control1: .init(x: 3.604037, y: 17.000142),
+                control2: .init(x: 3.245284, y: 16.766635)
+            )
+            path.addCurve(
+                to: .init(x: 3.26, y: 15.327),
+                control1: .init(x: 2.924938, y: 16.042395),
+                control2: .init(x: 2.993517, y: 15.619871)
+            )
+            path.addCurve(
+                to: .init(x: 6, y: 8),
+                control1: .init(x: 4.59, y: 13.956),
+                control2: .init(x: 6, y: 12.499)
+            )
+            path.addCurve(
+                to: .init(x: 6.258, y: 6.258),
+                control1: .init(x: 5.999855, y: 7.409805),
+                control2: .init(x: 6.086791, y: 6.822817)
+            )
+            path.move(to: .init(x: 2, y: 2))
+            path.addLine(to: .init(x: 22, y: 22))
+            path.move(to: .init(x: 8.668, y: 3.01))
+            path.addCurve(
+                to: .init(x: 14.829237, y: 2.708697),
+                control1: .init(x: 10.508919, y: 1.780696),
+                control2: .init(x: 12.877156, y: 1.664882)
+            )
+            path.addCurve(
+                to: .init(x: 18, y: 8),
+                control1: .init(x: 16.781318, y: 3.752513),
+                control2: .init(x: 18.000086, y: 5.786367)
+            )
+            path.addCurve(
+                to: .init(x: 19.707, y: 14.05),
+                control1: .init(x: 18, y: 10.687),
+                control2: .init(x: 18.77, y: 12.653)
+            )
+        },
+        "copy": Path { path in
+            path.move(to: .init(x: 10, y: 8))
+            path.addLine(to: .init(x: 20, y: 8))
+            path.addCurve(
+                to: .init(x: 22, y: 10),
+                control1: .init(x: 21.104569, y: 8),
+                control2: .init(x: 22, y: 8.895431)
+            )
+            path.addLine(to: .init(x: 22, y: 20))
+            path.addCurve(
+                to: .init(x: 20, y: 22),
+                control1: .init(x: 22, y: 21.104569),
+                control2: .init(x: 21.104569, y: 22)
+            )
+            path.addLine(to: .init(x: 10, y: 22))
+            path.addCurve(
+                to: .init(x: 8, y: 20),
+                control1: .init(x: 8.895431, y: 22),
+                control2: .init(x: 8, y: 21.104569)
+            )
+            path.addLine(to: .init(x: 8, y: 10))
+            path.addCurve(
+                to: .init(x: 10, y: 8),
+                control1: .init(x: 8, y: 8.895431),
+                control2: .init(x: 8.895431, y: 8)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 4, y: 16))
+            path.addCurve(
+                to: .init(x: 2, y: 14),
+                control1: .init(x: 2.9, y: 16),
+                control2: .init(x: 2, y: 15.1)
+            )
+            path.addLine(to: .init(x: 2, y: 4))
+            path.addCurve(
+                to: .init(x: 4, y: 2),
+                control1: .init(x: 2, y: 2.9),
+                control2: .init(x: 2.9, y: 2)
+            )
+            path.addLine(to: .init(x: 14, y: 2))
+            path.addCurve(
+                to: .init(x: 16, y: 4),
+                control1: .init(x: 15.1, y: 2),
+                control2: .init(x: 16, y: 2.9)
+            )
+        },
+        "forward": Path { path in
+            path.move(to: .init(x: 15, y: 17))
+            path.addLine(to: .init(x: 20, y: 12))
+            path.addLine(to: .init(x: 15, y: 7))
+            path.move(to: .init(x: 4, y: 18))
+            path.addLine(to: .init(x: 4, y: 16))
+            path.addCurve(
+                to: .init(x: 8, y: 12),
+                control1: .init(x: 4, y: 13.790861),
+                control2: .init(x: 5.790861, y: 12)
+            )
+            path.addLine(to: .init(x: 20, y: 12))
+        },
+        "reply": Path { path in
+            path.move(to: .init(x: 20, y: 18))
+            path.addLine(to: .init(x: 20, y: 16))
+            path.addCurve(
+                to: .init(x: 16, y: 12),
+                control1: .init(x: 20, y: 13.790861),
+                control2: .init(x: 18.209139, y: 12)
+            )
+            path.addLine(to: .init(x: 4, y: 12))
+            path.move(to: .init(x: 9, y: 17))
+            path.addLine(to: .init(x: 4, y: 12))
+            path.addLine(to: .init(x: 9, y: 7))
+        },
+        "refresh": Path { path in
+            path.move(to: .init(x: 3, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 3),
+                control1: .init(x: 3, y: 7.029437),
+                control2: .init(x: 7.029437, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 18.74, y: 5.74),
+                control1: .init(x: 14.516048, y: 3.009465),
+                control2: .init(x: 16.931031, y: 3.991224)
+            )
+            path.addLine(to: .init(x: 21, y: 8))
+            path.move(to: .init(x: 21, y: 3))
+            path.addLine(to: .init(x: 21, y: 8))
+            path.addLine(to: .init(x: 16, y: 8))
+            path.move(to: .init(x: 21, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 21),
+                control1: .init(x: 21, y: 16.970563),
+                control2: .init(x: 16.970563, y: 21)
+            )
+            path.addCurve(
+                to: .init(x: 5.26, y: 18.26),
+                control1: .init(x: 9.483952, y: 20.990535),
+                control2: .init(x: 7.068969, y: 20.008776)
+            )
+            path.addLine(to: .init(x: 3, y: 16))
+            path.move(to: .init(x: 8, y: 16))
+            path.addLine(to: .init(x: 3, y: 16))
+            path.addLine(to: .init(x: 3, y: 21))
+        },
+        "chevron-down": Path { path in
+            path.move(to: .init(x: 6, y: 9))
+            path.addLine(to: .init(x: 12, y: 15))
+            path.addLine(to: .init(x: 18, y: 9))
+        },
+        "chevron-right": Path { path in
+            path.move(to: .init(x: 9, y: 18))
+            path.addLine(to: .init(x: 15, y: 12))
+            path.addLine(to: .init(x: 9, y: 6))
+        },
+        "arrow-down": Path { path in
+            path.move(to: .init(x: 12, y: 5))
+            path.addLine(to: .init(x: 12, y: 19))
+            path.move(to: .init(x: 19, y: 12))
+            path.addLine(to: .init(x: 12, y: 19))
+            path.addLine(to: .init(x: 5, y: 12))
+        },
+        "warning": Path { path in
+            path.move(to: .init(x: 21.73, y: 18))
+            path.addLine(to: .init(x: 13.73, y: 4))
+            path.addCurve(
+                to: .init(x: 11.99, y: 2.986103),
+                control1: .init(x: 13.374878, y: 3.373379),
+                control2: .init(x: 12.710254, y: 2.986103)
+            )
+            path.addCurve(
+                to: .init(x: 10.25, y: 4),
+                control1: .init(x: 11.269746, y: 2.986103),
+                control2: .init(x: 10.605122, y: 3.373379)
+            )
+            path.addLine(to: .init(x: 2.25, y: 18))
+            path.addCurve(
+                to: .init(x: 2.254446, y: 20.007823),
+                control1: .init(x: 1.891089, y: 18.621585),
+                control2: .init(x: 1.892786, y: 19.387834)
+            )
+            path.addCurve(
+                to: .init(x: 4, y: 21),
+                control1: .init(x: 2.616107, y: 20.627812),
+                control2: .init(x: 3.282265, y: 21.006458)
+            )
+            path.addLine(to: .init(x: 20, y: 21))
+            path.addCurve(
+                to: .init(x: 21.730513, y: 19.999113),
+                control1: .init(x: 20.714165, y: 20.999268),
+                control2: .init(x: 21.373748, y: 20.617781)
+            )
+            path.addCurve(
+                to: .init(x: 21.73, y: 18),
+                control1: .init(x: 22.087279, y: 19.380444),
+                control2: .init(x: 22.087083, y: 18.618485)
+            )
+            path.move(to: .init(x: 12, y: 9))
+            path.addLine(to: .init(x: 12, y: 13))
+            path.move(to: .init(x: 12, y: 17))
+            path.addLine(to: .init(x: 12.01, y: 17))
+        },
+        "info": Path { path in
+            path.move(to: .init(x: 22, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 22, y: 17.522847),
+                control2: .init(x: 17.522847, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 12),
+                control1: .init(x: 6.477153, y: 22),
+                control2: .init(x: 2, y: 17.522847)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 2, y: 6.477153),
+                control2: .init(x: 6.477153, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 12),
+                control1: .init(x: 17.522847, y: 2),
+                control2: .init(x: 22, y: 6.477153)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 12, y: 16))
+            path.addLine(to: .init(x: 12, y: 12))
+            path.move(to: .init(x: 12, y: 8))
+            path.addLine(to: .init(x: 12.01, y: 8))
+        },
+        "success": Path { path in
+            path.move(to: .init(x: 22, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 22, y: 17.522847),
+                control2: .init(x: 17.522847, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 12),
+                control1: .init(x: 6.477153, y: 22),
+                control2: .init(x: 2, y: 17.522847)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 2, y: 6.477153),
+                control2: .init(x: 6.477153, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 12),
+                control1: .init(x: 17.522847, y: 2),
+                control2: .init(x: 22, y: 6.477153)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 16, y: 9))
+            path.addLine(to: .init(x: 10.5, y: 14.5))
+            path.addLine(to: .init(x: 8, y: 12))
+        },
+        "error": Path { path in
+            path.move(to: .init(x: 22, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 22, y: 17.522847),
+                control2: .init(x: 17.522847, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 12),
+                control1: .init(x: 6.477153, y: 22),
+                control2: .init(x: 2, y: 17.522847)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 2, y: 6.477153),
+                control2: .init(x: 6.477153, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 12),
+                control1: .init(x: 17.522847, y: 2),
+                control2: .init(x: 22, y: 6.477153)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 12, y: 8))
+            path.addLine(to: .init(x: 12, y: 12))
+            path.move(to: .init(x: 12, y: 16))
+            path.addLine(to: .init(x: 12.01, y: 16))
+        },
+        "calendar": Path { path in
+            path.move(to: .init(x: 8, y: 2))
+            path.addLine(to: .init(x: 8, y: 5))
+            path.move(to: .init(x: 16, y: 2))
+            path.addLine(to: .init(x: 16, y: 5))
+            path.move(to: .init(x: 5, y: 3))
+            path.addLine(to: .init(x: 19, y: 3))
+            path.addCurve(
+                to: .init(x: 21, y: 5),
+                control1: .init(x: 20.104569, y: 3),
+                control2: .init(x: 21, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 21, y: 19))
+            path.addCurve(
+                to: .init(x: 19, y: 21),
+                control1: .init(x: 21, y: 20.104569),
+                control2: .init(x: 20.104569, y: 21)
+            )
+            path.addLine(to: .init(x: 5, y: 21))
+            path.addCurve(
+                to: .init(x: 3, y: 19),
+                control1: .init(x: 3.895431, y: 21),
+                control2: .init(x: 3, y: 20.104569)
+            )
+            path.addLine(to: .init(x: 3, y: 5))
+            path.addCurve(
+                to: .init(x: 5, y: 3),
+                control1: .init(x: 3, y: 3.895431),
+                control2: .init(x: 3.895431, y: 3)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 3, y: 9))
+            path.addLine(to: .init(x: 21, y: 9))
+        },
+        "clock": Path { path in
+            path.move(to: .init(x: 22, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 22, y: 17.522847),
+                control2: .init(x: 17.522847, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 12),
+                control1: .init(x: 6.477153, y: 22),
+                control2: .init(x: 2, y: 17.522847)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 2, y: 6.477153),
+                control2: .init(x: 6.477153, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 12),
+                control1: .init(x: 17.522847, y: 2),
+                control2: .init(x: 22, y: 6.477153)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 12, y: 6))
+            path.addLine(to: .init(x: 12, y: 12))
+            path.addLine(to: .init(x: 16, y: 14))
+        },
+        "eye": Path { path in
+            path.move(to: .init(x: 2.062, y: 12.348))
+            path.addCurve(
+                to: .init(x: 2.062, y: 11.652),
+                control1: .init(x: 1.978659, y: 12.123485),
+                control2: .init(x: 1.978659, y: 11.876515)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 5.000616),
+                control1: .init(x: 3.722023, y: 7.626908),
+                control2: .init(x: 7.646031, y: 5.000616)
+            )
+            path.addCurve(
+                to: .init(x: 21.938, y: 11.652),
+                control1: .init(x: 16.353969, y: 5.000616),
+                control2: .init(x: 20.277977, y: 7.626908)
+            )
+            path.addCurve(
+                to: .init(x: 21.938, y: 12.348),
+                control1: .init(x: 22.021341, y: 11.876515),
+                control2: .init(x: 22.021341, y: 12.123485)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 18.999384),
+                control1: .init(x: 20.277977, y: 16.373092),
+                control2: .init(x: 16.353969, y: 18.999384)
+            )
+            path.addCurve(
+                to: .init(x: 2.062, y: 12.348),
+                control1: .init(x: 7.646031, y: 18.999384),
+                control2: .init(x: 3.722023, y: 16.373092)
+            )
+            path.move(to: .init(x: 15, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 15),
+                control1: .init(x: 15, y: 13.656854),
+                control2: .init(x: 13.656854, y: 15)
+            )
+            path.addCurve(
+                to: .init(x: 9, y: 12),
+                control1: .init(x: 10.343146, y: 15),
+                control2: .init(x: 9, y: 13.656854)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 9),
+                control1: .init(x: 9, y: 10.343146),
+                control2: .init(x: 10.343146, y: 9)
+            )
+            path.addCurve(
+                to: .init(x: 15, y: 12),
+                control1: .init(x: 13.656854, y: 9),
+                control2: .init(x: 15, y: 10.343146)
+            )
+            path.closeSubpath()
+        },
+        "eye-off": Path { path in
+            path.move(to: .init(x: 10.733, y: 5.076))
+            path.addCurve(
+                to: .init(x: 21.938, y: 11.651),
+                control1: .init(x: 15.520139, y: 4.505508),
+                control2: .init(x: 20.101173, y: 7.19362)
+            )
+            path.addCurve(
+                to: .init(x: 21.938, y: 12.347),
+                control1: .init(x: 22.021341, y: 11.875515),
+                control2: .init(x: 22.021341, y: 12.122485)
+            )
+            path.addCurve(
+                to: .init(x: 20.494, y: 14.837),
+                control1: .init(x: 21.570498, y: 13.237995),
+                control2: .init(x: 21.08481, y: 14.075505)
+            )
+            path.move(to: .init(x: 14.084, y: 14.158))
+            path.addCurve(
+                to: .init(x: 9.878544, y: 14.121456),
+                control1: .init(x: 12.906863, y: 15.294917),
+                control2: .init(x: 11.035746, y: 15.278657)
+            )
+            path.addCurve(
+                to: .init(x: 9.842, y: 9.916),
+                control1: .init(x: 8.721343, y: 12.964254),
+                control2: .init(x: 8.705083, y: 11.093137)
+            )
+            path.move(to: .init(x: 17.479, y: 17.499))
+            path.addCurve(
+                to: .init(x: 8.593631, y: 18.445882),
+                control1: .init(x: 14.794909, y: 19.088947),
+                control2: .init(x: 11.552508, y: 19.434478)
+            )
+            path.addCurve(
+                to: .init(x: 2.062, y: 12.348),
+                control1: .init(x: 5.634754, y: 17.457287),
+                control2: .init(x: 3.251267, y: 15.232081)
+            )
+            path.addCurve(
+                to: .init(x: 2.062, y: 11.652),
+                control1: .init(x: 1.978659, y: 12.123485),
+                control2: .init(x: 1.978659, y: 11.876515)
+            )
+            path.addCurve(
+                to: .init(x: 6.508, y: 6.509),
+                control1: .init(x: 2.948632, y: 9.501855),
+                control2: .init(x: 4.508673, y: 7.697247)
+            )
+            path.move(to: .init(x: 2, y: 2))
+            path.addLine(to: .init(x: 22, y: 22))
+        },
+        "lock": Path { path in
+            path.move(to: .init(x: 13, y: 16))
+            path.addCurve(
+                to: .init(x: 12, y: 17),
+                control1: .init(x: 13, y: 16.552285),
+                control2: .init(x: 12.552285, y: 17)
+            )
+            path.addCurve(
+                to: .init(x: 11, y: 16),
+                control1: .init(x: 11.447715, y: 17),
+                control2: .init(x: 11, y: 16.552285)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 15),
+                control1: .init(x: 11, y: 15.447715),
+                control2: .init(x: 11.447715, y: 15)
+            )
+            path.addCurve(
+                to: .init(x: 13, y: 16),
+                control1: .init(x: 12.552285, y: 15),
+                control2: .init(x: 13, y: 15.447715)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 5, y: 10))
+            path.addLine(to: .init(x: 19, y: 10))
+            path.addCurve(
+                to: .init(x: 21, y: 12),
+                control1: .init(x: 20.104569, y: 10),
+                control2: .init(x: 21, y: 10.895431)
+            )
+            path.addLine(to: .init(x: 21, y: 20))
+            path.addCurve(
+                to: .init(x: 19, y: 22),
+                control1: .init(x: 21, y: 21.104569),
+                control2: .init(x: 20.104569, y: 22)
+            )
+            path.addLine(to: .init(x: 5, y: 22))
+            path.addCurve(
+                to: .init(x: 3, y: 20),
+                control1: .init(x: 3.895431, y: 22),
+                control2: .init(x: 3, y: 21.104569)
+            )
+            path.addLine(to: .init(x: 3, y: 12))
+            path.addCurve(
+                to: .init(x: 5, y: 10),
+                control1: .init(x: 3, y: 10.895431),
+                control2: .init(x: 3.895431, y: 10)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 7, y: 10))
+            path.addLine(to: .init(x: 7, y: 7))
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 7, y: 4.238576),
+                control2: .init(x: 9.238576, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 17, y: 7),
+                control1: .init(x: 14.761424, y: 2),
+                control2: .init(x: 17, y: 4.238576)
+            )
+            path.addLine(to: .init(x: 17, y: 10))
+        },
+        "qr": Path { path in
+            path.move(to: .init(x: 4, y: 3))
+            path.addLine(to: .init(x: 7, y: 3))
+            path.addCurve(
+                to: .init(x: 8, y: 4),
+                control1: .init(x: 7.552285, y: 3),
+                control2: .init(x: 8, y: 3.447715)
+            )
+            path.addLine(to: .init(x: 8, y: 7))
+            path.addCurve(
+                to: .init(x: 7, y: 8),
+                control1: .init(x: 8, y: 7.552285),
+                control2: .init(x: 7.552285, y: 8)
+            )
+            path.addLine(to: .init(x: 4, y: 8))
+            path.addCurve(
+                to: .init(x: 3, y: 7),
+                control1: .init(x: 3.447715, y: 8),
+                control2: .init(x: 3, y: 7.552285)
+            )
+            path.addLine(to: .init(x: 3, y: 4))
+            path.addCurve(
+                to: .init(x: 4, y: 3),
+                control1: .init(x: 3, y: 3.447715),
+                control2: .init(x: 3.447715, y: 3)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 17, y: 3))
+            path.addLine(to: .init(x: 20, y: 3))
+            path.addCurve(
+                to: .init(x: 21, y: 4),
+                control1: .init(x: 20.552285, y: 3),
+                control2: .init(x: 21, y: 3.447715)
+            )
+            path.addLine(to: .init(x: 21, y: 7))
+            path.addCurve(
+                to: .init(x: 20, y: 8),
+                control1: .init(x: 21, y: 7.552285),
+                control2: .init(x: 20.552285, y: 8)
+            )
+            path.addLine(to: .init(x: 17, y: 8))
+            path.addCurve(
+                to: .init(x: 16, y: 7),
+                control1: .init(x: 16.447715, y: 8),
+                control2: .init(x: 16, y: 7.552285)
+            )
+            path.addLine(to: .init(x: 16, y: 4))
+            path.addCurve(
+                to: .init(x: 17, y: 3),
+                control1: .init(x: 16, y: 3.447715),
+                control2: .init(x: 16.447715, y: 3)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 4, y: 16))
+            path.addLine(to: .init(x: 7, y: 16))
+            path.addCurve(
+                to: .init(x: 8, y: 17),
+                control1: .init(x: 7.552285, y: 16),
+                control2: .init(x: 8, y: 16.447715)
+            )
+            path.addLine(to: .init(x: 8, y: 20))
+            path.addCurve(
+                to: .init(x: 7, y: 21),
+                control1: .init(x: 8, y: 20.552285),
+                control2: .init(x: 7.552285, y: 21)
+            )
+            path.addLine(to: .init(x: 4, y: 21))
+            path.addCurve(
+                to: .init(x: 3, y: 20),
+                control1: .init(x: 3.447715, y: 21),
+                control2: .init(x: 3, y: 20.552285)
+            )
+            path.addLine(to: .init(x: 3, y: 17))
+            path.addCurve(
+                to: .init(x: 4, y: 16),
+                control1: .init(x: 3, y: 16.447715),
+                control2: .init(x: 3.447715, y: 16)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 21, y: 16))
+            path.addLine(to: .init(x: 18, y: 16))
+            path.addCurve(
+                to: .init(x: 16, y: 18),
+                control1: .init(x: 16.895431, y: 16),
+                control2: .init(x: 16, y: 16.895431)
+            )
+            path.addLine(to: .init(x: 16, y: 21))
+            path.move(to: .init(x: 21, y: 21))
+            path.addLine(to: .init(x: 21, y: 21.01))
+            path.move(to: .init(x: 12, y: 7))
+            path.addLine(to: .init(x: 12, y: 10))
+            path.addCurve(
+                to: .init(x: 10, y: 12),
+                control1: .init(x: 12, y: 11.104569),
+                control2: .init(x: 11.104569, y: 12)
+            )
+            path.addLine(to: .init(x: 7, y: 12))
+            path.move(to: .init(x: 3, y: 12))
+            path.addLine(to: .init(x: 3.01, y: 12))
+            path.move(to: .init(x: 12, y: 3))
+            path.addLine(to: .init(x: 12.01, y: 3))
+            path.move(to: .init(x: 12, y: 16))
+            path.addLine(to: .init(x: 12, y: 16.01))
+            path.move(to: .init(x: 16, y: 12))
+            path.addLine(to: .init(x: 17, y: 12))
+            path.move(to: .init(x: 21, y: 12))
+            path.addLine(to: .init(x: 21, y: 12.01))
+            path.move(to: .init(x: 12, y: 21))
+            path.addLine(to: .init(x: 12, y: 20))
+        },
+        "block": Path { path in
+            path.move(to: .init(x: 22, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 22, y: 17.522847),
+                control2: .init(x: 17.522847, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 12),
+                control1: .init(x: 6.477153, y: 22),
+                control2: .init(x: 2, y: 17.522847)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 2, y: 6.477153),
+                control2: .init(x: 6.477153, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 12),
+                control1: .init(x: 17.522847, y: 2),
+                control2: .init(x: 22, y: 6.477153)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 4.929, y: 4.929))
+            path.addLine(to: .init(x: 19.07, y: 19.071))
+        },
+        "tag": Path { path in
+            path.move(to: .init(x: 12.586, y: 2.586))
+            path.addCurve(
+                to: .init(x: 11.172, y: 2),
+                control1: .init(x: 12.211015, y: 2.210901),
+                control2: .init(x: 11.70239, y: 2.000113)
+            )
+            path.addLine(to: .init(x: 4, y: 2))
+            path.addCurve(
+                to: .init(x: 2, y: 4),
+                control1: .init(x: 2.895431, y: 2),
+                control2: .init(x: 2, y: 2.895431)
+            )
+            path.addLine(to: .init(x: 2, y: 11.172))
+            path.addCurve(
+                to: .init(x: 2.586, y: 12.586),
+                control1: .init(x: 2.000113, y: 11.70239),
+                control2: .init(x: 2.210901, y: 12.211015)
+            )
+            path.addLine(to: .init(x: 11.29, y: 21.29))
+            path.addCurve(
+                to: .init(x: 14.71, y: 21.29),
+                control1: .init(x: 12.236154, y: 22.23018),
+                control2: .init(x: 13.763846, y: 22.23018)
+            )
+            path.addLine(to: .init(x: 21.29, y: 14.71))
+            path.addCurve(
+                to: .init(x: 21.29, y: 11.29),
+                control1: .init(x: 22.23018, y: 13.763846),
+                control2: .init(x: 22.23018, y: 12.236154)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 8, y: 7.5))
+            path.addCurve(
+                to: .init(x: 7.5, y: 8),
+                control1: .init(x: 8, y: 7.776142),
+                control2: .init(x: 7.776142, y: 8)
+            )
+            path.addCurve(
+                to: .init(x: 7, y: 7.5),
+                control1: .init(x: 7.223858, y: 8),
+                control2: .init(x: 7, y: 7.776142)
+            )
+            path.addCurve(
+                to: .init(x: 7.5, y: 7),
+                control1: .init(x: 7, y: 7.223858),
+                control2: .init(x: 7.223858, y: 7)
+            )
+            path.addCurve(
+                to: .init(x: 8, y: 7.5),
+                control1: .init(x: 7.776142, y: 7),
+                control2: .init(x: 8, y: 7.223858)
+            )
+            path.closeSubpath()
+        },
+        "announcement": Path { path in
+            path.move(to: .init(x: 11, y: 6))
+            path.addCurve(
+                to: .init(x: 19.4, y: 3.2),
+                control1: .init(x: 14.041379, y: 6.078346),
+                control2: .init(x: 17.013904, y: 5.087504)
+            )
+            path.addCurve(
+                to: .init(x: 20.447214, y: 3.105573),
+                control1: .init(x: 19.703018, y: 2.972737),
+                control2: .init(x: 20.10843, y: 2.936181)
+            )
+            path.addCurve(
+                to: .init(x: 21, y: 4),
+                control1: .init(x: 20.785998, y: 3.274965),
+                control2: .init(x: 21, y: 3.621228)
+            )
+            path.addLine(to: .init(x: 21, y: 16))
+            path.addCurve(
+                to: .init(x: 20.447214, y: 16.894427),
+                control1: .init(x: 21, y: 16.378772),
+                control2: .init(x: 20.785998, y: 16.725035)
+            )
+            path.addCurve(
+                to: .init(x: 19.4, y: 16.8),
+                control1: .init(x: 20.10843, y: 17.063819),
+                control2: .init(x: 19.703018, y: 17.027263)
+            )
+            path.addCurve(
+                to: .init(x: 11, y: 14),
+                control1: .init(x: 17.013904, y: 14.912496),
+                control2: .init(x: 14.041379, y: 13.921654)
+            )
+            path.addLine(to: .init(x: 5, y: 14))
+            path.addCurve(
+                to: .init(x: 3, y: 12),
+                control1: .init(x: 3.895431, y: 14),
+                control2: .init(x: 3, y: 13.104569)
+            )
+            path.addLine(to: .init(x: 3, y: 8))
+            path.addCurve(
+                to: .init(x: 5, y: 6),
+                control1: .init(x: 3, y: 6.895431),
+                control2: .init(x: 3.895431, y: 6)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 6, y: 14))
+            path.addCurve(
+                to: .init(x: 8.4, y: 21.2),
+                control1: .init(x: 6, y: 16.596443),
+                control2: .init(x: 6.842134, y: 19.122846)
+            )
+            path.addCurve(
+                to: .init(x: 11.2, y: 21.6),
+                control1: .init(x: 9.062742, y: 22.083656),
+                control2: .init(x: 10.316344, y: 22.262742)
+            )
+            path.addCurve(
+                to: .init(x: 11.6, y: 18.8),
+                control1: .init(x: 12.083656, y: 20.937258),
+                control2: .init(x: 12.262742, y: 19.683656)
+            )
+            path.addCurve(
+                to: .init(x: 10, y: 14),
+                control1: .init(x: 10.561423, y: 17.415231),
+                control2: .init(x: 10, y: 15.730962)
+            )
+            path.move(to: .init(x: 8, y: 6))
+            path.addLine(to: .init(x: 8, y: 14))
+        },
+        "theme": Path { path in
+            path.move(to: .init(x: 20.985, y: 12.486))
+            path.addCurve(
+                to: .init(x: 11.83662, y: 20.999415),
+                control1: .init(x: 20.72386, y: 17.323496),
+                control2: .init(x: 16.680379, y: 21.086329)
+            )
+            path.addCurve(
+                to: .init(x: 2.999551, y: 12.163279),
+                control1: .init(x: 6.99286, y: 20.912502),
+                control2: .init(x: 3.086976, y: 17.007029)
+            )
+            path.addCurve(
+                to: .init(x: 11.512, y: 3.014),
+                control1: .init(x: 2.912125, y: 7.319529),
+                control2: .init(x: 6.674532, y: 3.275651)
+            )
+            path.addCurve(
+                to: .init(x: 11.914, y: 3.817),
+                control1: .init(x: 11.917, y: 2.992),
+                control2: .init(x: 12.129, y: 3.474)
+            )
+            path.addCurve(
+                to: .init(x: 12.759322, y: 11.239678),
+                control1: .init(x: 10.433186, y: 6.186257),
+                control2: .init(x: 10.783697, y: 9.264054)
+            )
+            path.addCurve(
+                to: .init(x: 20.182, y: 12.085),
+                control1: .init(x: 14.734946, y: 13.215303),
+                control2: .init(x: 17.812743, y: 13.565814)
+            )
+            path.addCurve(
+                to: .init(x: 20.985, y: 12.486),
+                control1: .init(x: 20.526, y: 11.87),
+                control2: .init(x: 21.007, y: 12.081)
+            )
+        },
+        "language": Path { path in
+            path.move(to: .init(x: 22, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 22, y: 17.522847),
+                control2: .init(x: 17.522847, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 12),
+                control1: .init(x: 6.477153, y: 22),
+                control2: .init(x: 2, y: 17.522847)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 2, y: 6.477153),
+                control2: .init(x: 6.477153, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 12),
+                control1: .init(x: 17.522847, y: 2),
+                control2: .init(x: 22, y: 6.477153)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 12, y: 2))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 6.666667, y: 7.6),
+                control2: .init(x: 6.666667, y: 16.4)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 17.333333, y: 16.4),
+                control2: .init(x: 17.333333, y: 7.6)
+            )
+            path.move(to: .init(x: 2, y: 12))
+            path.addLine(to: .init(x: 22, y: 12))
+        },
+        "devices": Path { path in
+            path.move(to: .init(x: 18, y: 8))
+            path.addLine(to: .init(x: 18, y: 6))
+            path.addCurve(
+                to: .init(x: 16, y: 4),
+                control1: .init(x: 18, y: 4.895431),
+                control2: .init(x: 17.104569, y: 4)
+            )
+            path.addLine(to: .init(x: 4, y: 4))
+            path.addCurve(
+                to: .init(x: 2, y: 6),
+                control1: .init(x: 2.895431, y: 4),
+                control2: .init(x: 2, y: 4.895431)
+            )
+            path.addLine(to: .init(x: 2, y: 13))
+            path.addCurve(
+                to: .init(x: 4, y: 15),
+                control1: .init(x: 2, y: 14.104569),
+                control2: .init(x: 2.895431, y: 15)
+            )
+            path.addLine(to: .init(x: 12, y: 15))
+            path.move(to: .init(x: 10, y: 19))
+            path.addLine(to: .init(x: 10, y: 15.04))
+            path.addLine(to: .init(x: 10, y: 18.19))
+            path.move(to: .init(x: 7, y: 19))
+            path.addLine(to: .init(x: 12, y: 19))
+            path.move(to: .init(x: 18, y: 12))
+            path.addLine(to: .init(x: 20, y: 12))
+            path.addCurve(
+                to: .init(x: 22, y: 14),
+                control1: .init(x: 21.104569, y: 12),
+                control2: .init(x: 22, y: 12.895431)
+            )
+            path.addLine(to: .init(x: 22, y: 20))
+            path.addCurve(
+                to: .init(x: 20, y: 22),
+                control1: .init(x: 22, y: 21.104569),
+                control2: .init(x: 21.104569, y: 22)
+            )
+            path.addLine(to: .init(x: 18, y: 22))
+            path.addCurve(
+                to: .init(x: 16, y: 20),
+                control1: .init(x: 16.895431, y: 22),
+                control2: .init(x: 16, y: 21.104569)
+            )
+            path.addLine(to: .init(x: 16, y: 14))
+            path.addCurve(
+                to: .init(x: 18, y: 12),
+                control1: .init(x: 16, y: 12.895431),
+                control2: .init(x: 16.895431, y: 12)
+            )
+            path.closeSubpath()
+        },
+        "logout": Path { path in
+            path.move(to: .init(x: 16, y: 17))
+            path.addLine(to: .init(x: 21, y: 12))
+            path.addLine(to: .init(x: 16, y: 7))
+            path.move(to: .init(x: 21, y: 12))
+            path.addLine(to: .init(x: 9, y: 12))
+            path.move(to: .init(x: 9, y: 21))
+            path.addLine(to: .init(x: 5, y: 21))
+            path.addCurve(
+                to: .init(x: 3, y: 19),
+                control1: .init(x: 3.895431, y: 21),
+                control2: .init(x: 3, y: 20.104569)
+            )
+            path.addLine(to: .init(x: 3, y: 5))
+            path.addCurve(
+                to: .init(x: 5, y: 3),
+                control1: .init(x: 3, y: 3.895431),
+                control2: .init(x: 3.895431, y: 3)
+            )
+            path.addLine(to: .init(x: 9, y: 3))
+        },
+        "pin": Path { path in
+            path.move(to: .init(x: 8.464466, y: 15.535534))
+            path.addLine(to: .init(x: 4.928932, y: 19.071068))
+            path.move(to: .init(x: 10.755492, y: 9.001867))
+            path.addCurve(
+                to: .init(x: 8.704882, y: 9.4827),
+                control1: .init(x: 10.218553, y: 9.538237),
+                control2: .init(x: 9.424284, y: 9.724479)
+            )
+            path.addLine(to: .init(x: 6.809836, y: 8.860446))
+            path.addCurve(
+                to: .init(x: 4.759227, y: 9.341279),
+                control1: .init(x: 6.090434, y: 8.618666),
+                control2: .init(x: 5.296166, y: 8.804909)
+            )
+            path.addLine(to: .init(x: 4.221825, y: 9.87868))
+            path.addCurve(
+                to: .init(x: 4.221825, y: 11.292893),
+                control1: .init(x: 3.831301, y: 10.269204),
+                control2: .init(x: 3.831301, y: 10.902369)
+            )
+            path.addLine(to: .init(x: 12.707107, y: 19.778175))
+            path.addCurve(
+                to: .init(x: 14.12132, y: 19.778175),
+                control1: .init(x: 13.097631, y: 20.168699),
+                control2: .init(x: 13.730796, y: 20.168699)
+            )
+            path.addLine(to: .init(x: 14.658721, y: 19.240773))
+            path.addCurve(
+                to: .init(x: 15.139554, y: 17.190164),
+                control1: .init(x: 15.195091, y: 18.703834),
+                control2: .init(x: 15.381334, y: 17.909566)
+            )
+            path.addLine(to: .init(x: 14.5173, y: 15.295118))
+            path.addCurve(
+                to: .init(x: 14.998133, y: 13.244508),
+                control1: .init(x: 14.275521, y: 14.575716),
+                control2: .init(x: 14.461763, y: 13.781447)
+            )
+            path.addLine(to: .init(x: 17.656854, y: 10.585786))
+            path.addCurve(
+                to: .init(x: 19.071068, y: 10.585786),
+                control1: .init(x: 18.047379, y: 10.195262),
+                control2: .init(x: 18.680543, y: 10.195262)
+            )
+            path.addCurve(
+                to: .init(x: 21.899495, y: 10.585786),
+                control1: .init(x: 19.852116, y: 11.366835),
+                control2: .init(x: 21.118447, y: 11.366835)
+            )
+            path.addCurve(
+                to: .init(x: 21.899495, y: 7.757359),
+                control1: .init(x: 22.680543, y: 9.804738),
+                control2: .init(x: 22.680543, y: 8.538408)
+            )
+            path.addLine(to: .init(x: 16.242641, y: 2.100505))
+            path.addCurve(
+                to: .init(x: 13.414214, y: 2.100505),
+                control1: .init(x: 15.461592, y: 1.319457),
+                control2: .init(x: 14.195262, y: 1.319457)
+            )
+            path.addCurve(
+                to: .init(x: 13.414214, y: 4.928932),
+                control1: .init(x: 12.633165, y: 2.881553),
+                control2: .init(x: 12.633165, y: 4.147884)
+            )
+            path.addCurve(
+                to: .init(x: 13.414214, y: 6.343146),
+                control1: .init(x: 13.804738, y: 5.319457),
+                control2: .init(x: 13.804738, y: 5.952621)
+            )
+            path.closeSubpath()
+        },
+        "poll": Path { path in
+            path.move(to: .init(x: 3, y: 3))
+            path.addLine(to: .init(x: 3, y: 19))
+            path.addCurve(
+                to: .init(x: 5, y: 21),
+                control1: .init(x: 3, y: 20.104569),
+                control2: .init(x: 3.895431, y: 21)
+            )
+            path.addLine(to: .init(x: 21, y: 21))
+            path.move(to: .init(x: 18, y: 17))
+            path.addLine(to: .init(x: 18, y: 9))
+            path.move(to: .init(x: 13, y: 17))
+            path.addLine(to: .init(x: 13, y: 5))
+            path.move(to: .init(x: 8, y: 17))
+            path.addLine(to: .init(x: 8, y: 14))
+        },
+        "recall": Path { path in
+            path.move(to: .init(x: 9, y: 14))
+            path.addLine(to: .init(x: 4, y: 9))
+            path.addLine(to: .init(x: 9, y: 4))
+            path.move(to: .init(x: 4, y: 9))
+            path.addLine(to: .init(x: 14.5, y: 9))
+            path.addCurve(
+                to: .init(x: 20, y: 14.5),
+                control1: .init(x: 17.537566, y: 9),
+                control2: .init(x: 20, y: 11.462434)
+            )
+            path.addCurve(
+                to: .init(x: 14.5, y: 20),
+                control1: .init(x: 20, y: 17.537566),
+                control2: .init(x: 17.537566, y: 20)
+            )
+            path.addLine(to: .init(x: 11, y: 20))
+        },
+        "unpin": Path { path in
+            path.move(to: .init(x: 12, y: 17))
+            path.addLine(to: .init(x: 12, y: 22))
+            path.move(to: .init(x: 15, y: 9.34))
+            path.addLine(to: .init(x: 15, y: 7))
+            path.addCurve(
+                to: .init(x: 16, y: 6),
+                control1: .init(x: 15, y: 6.447715),
+                control2: .init(x: 15.447715, y: 6)
+            )
+            path.addCurve(
+                to: .init(x: 18, y: 4),
+                control1: .init(x: 17.104569, y: 6),
+                control2: .init(x: 18, y: 5.104569)
+            )
+            path.addCurve(
+                to: .init(x: 16, y: 2),
+                control1: .init(x: 18, y: 2.895431),
+                control2: .init(x: 17.104569, y: 2)
+            )
+            path.addLine(to: .init(x: 7.89, y: 2))
+            path.move(to: .init(x: 2, y: 2))
+            path.addLine(to: .init(x: 22, y: 22))
+            path.move(to: .init(x: 9, y: 9))
+            path.addLine(to: .init(x: 9, y: 10.76))
+            path.addCurve(
+                to: .init(x: 7.89, y: 12.55),
+                control1: .init(x: 8.999597, y: 11.518944),
+                control2: .init(x: 8.569658, y: 12.21227)
+            )
+            path.addLine(to: .init(x: 6.11, y: 13.45))
+            path.addCurve(
+                to: .init(x: 5, y: 15.24),
+                control1: .init(x: 5.430342, y: 13.78773),
+                control2: .init(x: 5.000403, y: 14.481056)
+            )
+            path.addLine(to: .init(x: 5, y: 16))
+            path.addCurve(
+                to: .init(x: 6, y: 17),
+                control1: .init(x: 5, y: 16.552285),
+                control2: .init(x: 5.447715, y: 17)
+            )
+            path.addLine(to: .init(x: 17, y: 17))
+        },
+        "merge-forward": Path { path in
+            path.move(to: .init(x: 8, y: 6))
+            path.addLine(to: .init(x: 12, y: 2))
+            path.addLine(to: .init(x: 16, y: 6))
+            path.move(to: .init(x: 12, y: 2))
+            path.addLine(to: .init(x: 12, y: 12.3))
+            path.addCurve(
+                to: .init(x: 10.828, y: 15.172),
+                control1: .init(x: 12.011545, y: 13.376006),
+                control2: .init(x: 11.589072, y: 14.411282)
+            )
+            path.addLine(to: .init(x: 4, y: 22))
+            path.move(to: .init(x: 20, y: 22))
+            path.addLine(to: .init(x: 15, y: 17))
+        },
+        "multi-select": Path { path in
+            path.move(to: .init(x: 13, y: 5))
+            path.addLine(to: .init(x: 21, y: 5))
+            path.move(to: .init(x: 13, y: 12))
+            path.addLine(to: .init(x: 21, y: 12))
+            path.move(to: .init(x: 13, y: 19))
+            path.addLine(to: .init(x: 21, y: 19))
+            path.move(to: .init(x: 3, y: 17))
+            path.addLine(to: .init(x: 5, y: 19))
+            path.addLine(to: .init(x: 9, y: 15))
+            path.move(to: .init(x: 3, y: 7))
+            path.addLine(to: .init(x: 5, y: 9))
+            path.addLine(to: .init(x: 9, y: 5))
+        },
+        "quote": Path { path in
+            path.move(to: .init(x: 16, y: 3))
+            path.addCurve(
+                to: .init(x: 14, y: 5),
+                control1: .init(x: 14.895431, y: 3),
+                control2: .init(x: 14, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 14, y: 11))
+            path.addCurve(
+                to: .init(x: 16, y: 13),
+                control1: .init(x: 14, y: 12.104569),
+                control2: .init(x: 14.895431, y: 13)
+            )
+            path.addCurve(
+                to: .init(x: 17, y: 14),
+                control1: .init(x: 16.552285, y: 13),
+                control2: .init(x: 17, y: 13.447715)
+            )
+            path.addLine(to: .init(x: 17, y: 15))
+            path.addCurve(
+                to: .init(x: 15, y: 17),
+                control1: .init(x: 17, y: 16.104569),
+                control2: .init(x: 16.104569, y: 17)
+            )
+            path.addCurve(
+                to: .init(x: 14, y: 18),
+                control1: .init(x: 14.447715, y: 17),
+                control2: .init(x: 14, y: 17.447715)
+            )
+            path.addLine(to: .init(x: 14, y: 20))
+            path.addCurve(
+                to: .init(x: 15, y: 21),
+                control1: .init(x: 14, y: 20.552285),
+                control2: .init(x: 14.447715, y: 21)
+            )
+            path.addCurve(
+                to: .init(x: 21, y: 15),
+                control1: .init(x: 18.313708, y: 21),
+                control2: .init(x: 21, y: 18.313708)
+            )
+            path.addLine(to: .init(x: 21, y: 5))
+            path.addCurve(
+                to: .init(x: 19, y: 3),
+                control1: .init(x: 21, y: 3.895431),
+                control2: .init(x: 20.104569, y: 3)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 5, y: 3))
+            path.addCurve(
+                to: .init(x: 3, y: 5),
+                control1: .init(x: 3.895431, y: 3),
+                control2: .init(x: 3, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 3, y: 11))
+            path.addCurve(
+                to: .init(x: 5, y: 13),
+                control1: .init(x: 3, y: 12.104569),
+                control2: .init(x: 3.895431, y: 13)
+            )
+            path.addCurve(
+                to: .init(x: 6, y: 14),
+                control1: .init(x: 5.552285, y: 13),
+                control2: .init(x: 6, y: 13.447715)
+            )
+            path.addLine(to: .init(x: 6, y: 15))
+            path.addCurve(
+                to: .init(x: 4, y: 17),
+                control1: .init(x: 6, y: 16.104569),
+                control2: .init(x: 5.104569, y: 17)
+            )
+            path.addCurve(
+                to: .init(x: 3, y: 18),
+                control1: .init(x: 3.447715, y: 17),
+                control2: .init(x: 3, y: 17.447715)
+            )
+            path.addLine(to: .init(x: 3, y: 20))
+            path.addCurve(
+                to: .init(x: 4, y: 21),
+                control1: .init(x: 3, y: 20.552285),
+                control2: .init(x: 3.447715, y: 21)
+            )
+            path.addCurve(
+                to: .init(x: 10, y: 15),
+                control1: .init(x: 7.313708, y: 21),
+                control2: .init(x: 10, y: 18.313708)
+            )
+            path.addLine(to: .init(x: 10, y: 5))
+            path.addCurve(
+                to: .init(x: 8, y: 3),
+                control1: .init(x: 10, y: 3.895431),
+                control2: .init(x: 9.104569, y: 3)
+            )
+            path.closeSubpath()
+        },
+        "reaction": Path { path in
+            path.move(to: .init(x: 15, y: 10))
+            path.addLine(to: .init(x: 15, y: 9))
+            path.move(to: .init(x: 16.472, y: 15))
+            path.addCurve(
+                to: .init(x: 12.0005, y: 16.999289),
+                control1: .init(x: 15.33377, y: 16.272173),
+                control2: .init(x: 13.707542, y: 16.999289)
+            )
+            path.addCurve(
+                to: .init(x: 7.529, y: 15),
+                control1: .init(x: 10.293458, y: 16.999289),
+                control2: .init(x: 8.66723, y: 16.272173)
+            )
+            path.move(to: .init(x: 9, y: 10))
+            path.addLine(to: .init(x: 9, y: 9))
+            path.move(to: .init(x: 22, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 22, y: 17.522847),
+                control2: .init(x: 17.522847, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 12),
+                control1: .init(x: 6.477153, y: 22),
+                control2: .init(x: 2, y: 17.522847)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 2, y: 6.477153),
+                control2: .init(x: 6.477153, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 12),
+                control1: .init(x: 17.522847, y: 2),
+                control2: .init(x: 22, y: 6.477153)
+            )
+            path.closeSubpath()
+        },
+        "translate": Path { path in
+            path.move(to: .init(x: 5, y: 8))
+            path.addLine(to: .init(x: 11, y: 14))
+            path.move(to: .init(x: 4, y: 14))
+            path.addLine(to: .init(x: 10, y: 8))
+            path.addLine(to: .init(x: 12, y: 5))
+            path.move(to: .init(x: 2, y: 5))
+            path.addLine(to: .init(x: 14, y: 5))
+            path.move(to: .init(x: 7, y: 2))
+            path.addLine(to: .init(x: 8, y: 2))
+            path.move(to: .init(x: 22, y: 22))
+            path.addLine(to: .init(x: 17, y: 12))
+            path.addLine(to: .init(x: 12, y: 22))
+            path.move(to: .init(x: 14, y: 18))
+            path.addLine(to: .init(x: 20, y: 18))
+        },
+        "read": Path { path in
+            path.move(to: .init(x: 18, y: 6))
+            path.addLine(to: .init(x: 7, y: 17))
+            path.addLine(to: .init(x: 2, y: 12))
+            path.move(to: .init(x: 22, y: 10))
+            path.addLine(to: .init(x: 14.5, y: 17.5))
+            path.addLine(to: .init(x: 13, y: 16))
+        },
+        "mark": Path { path in
+            path.move(to: .init(x: 12, y: 7))
+            path.addLine(to: .init(x: 12, y: 13))
+            path.move(to: .init(x: 15, y: 10))
+            path.addLine(to: .init(x: 9, y: 10))
+            path.move(to: .init(x: 17, y: 3))
+            path.addCurve(
+                to: .init(x: 19, y: 5),
+                control1: .init(x: 18.104569, y: 3),
+                control2: .init(x: 19, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 19, y: 20))
+            path.addCurve(
+                to: .init(x: 18.501857, y: 20.864628),
+                control1: .init(x: 18.999885, y: 20.356384),
+                control2: .init(x: 18.810111, y: 20.685775)
+            )
+            path.addCurve(
+                to: .init(x: 17.504, y: 20.868),
+                control1: .init(x: 18.193602, y: 21.043482),
+                control2: .init(x: 17.813456, y: 21.044767)
+            )
+            path.addLine(to: .init(x: 12.992, y: 18.29))
+            path.addCurve(
+                to: .init(x: 11.008, y: 18.29),
+                control1: .init(x: 12.377277, y: 17.93886),
+                control2: .init(x: 11.622723, y: 17.93886)
+            )
+            path.addLine(to: .init(x: 6.496, y: 20.868))
+            path.addCurve(
+                to: .init(x: 5.498143, y: 20.864628),
+                control1: .init(x: 6.186544, y: 21.044767),
+                control2: .init(x: 5.806398, y: 21.043482)
+            )
+            path.addCurve(
+                to: .init(x: 5, y: 20),
+                control1: .init(x: 5.189889, y: 20.685775),
+                control2: .init(x: 5.000115, y: 20.356384)
+            )
+            path.addLine(to: .init(x: 5, y: 5))
+            path.addCurve(
+                to: .init(x: 7, y: 3),
+                control1: .init(x: 5, y: 3.895431),
+                control2: .init(x: 5.895431, y: 3)
+            )
+            path.closeSubpath()
+        },
+        "attachment": Path { path in
+            path.move(to: .init(x: 16, y: 6))
+            path.addLine(to: .init(x: 7.586, y: 14.586))
+            path.addCurve(
+                to: .init(x: 7.586, y: 17.415),
+                control1: .init(x: 6.804793, y: 15.367207),
+                control2: .init(x: 6.804793, y: 16.633793)
+            )
+            path.addCurve(
+                to: .init(x: 10.415, y: 17.415),
+                control1: .init(x: 8.367207, y: 18.196207),
+                control2: .init(x: 9.633793, y: 18.196207)
+            )
+            path.addLine(to: .init(x: 18.829, y: 8.829))
+            path.addCurve(
+                to: .init(x: 19.864303, y: 4.965197),
+                control1: .init(x: 19.839526, y: 7.818474),
+                control2: .init(x: 20.234181, y: 6.345601)
+            )
+            path.addCurve(
+                to: .init(x: 17.035803, y: 2.136697),
+                control1: .init(x: 19.494425, y: 3.584793),
+                control2: .init(x: 18.416207, y: 2.506575)
+            )
+            path.addCurve(
+                to: .init(x: 13.172, y: 3.172),
+                control1: .init(x: 15.655399, y: 1.766819),
+                control2: .init(x: 14.182526, y: 2.161474)
+            )
+            path.addLine(to: .init(x: 4.793, y: 11.723))
+            path.addCurve(
+                to: .init(x: 3.2012, y: 17.537227),
+                control1: .init(x: 3.256658, y: 13.23452),
+                control2: .init(x: 2.649037, y: 15.453922)
+            )
+            path.addCurve(
+                to: .init(x: 7.463773, y: 21.7998),
+                control1: .init(x: 3.753363, y: 19.620531),
+                control2: .init(x: 5.380469, y: 21.247637)
+            )
+            path.addCurve(
+                to: .init(x: 13.278, y: 20.208),
+                control1: .init(x: 9.547078, y: 22.351963),
+                control2: .init(x: 11.76648, y: 21.744342)
+            )
+            path.addLine(to: .init(x: 21.657, y: 11.657))
+        },
+        "mark-unread": Path { path in
+            path.move(to: .init(x: 12.7, y: 3))
+            path.addLine(to: .init(x: 4, y: 3))
+            path.addCurve(
+                to: .init(x: 2, y: 5),
+                control1: .init(x: 2.895431, y: 3),
+                control2: .init(x: 2, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 2, y: 21.286))
+            path.addCurve(
+                to: .init(x: 2.438307, y: 21.941868),
+                control1: .init(x: 2.000037, y: 21.57314),
+                control2: .init(x: 2.173023, y: 21.831989)
+            )
+            path.addCurve(
+                to: .init(x: 3.212, y: 21.788),
+                control1: .init(x: 2.703592, y: 22.051747),
+                control2: .init(x: 3.008943, y: 21.99102)
+            )
+            path.addLine(to: .init(x: 5.414, y: 19.586))
+            path.addCurve(
+                to: .init(x: 6.828, y: 19),
+                control1: .init(x: 5.788985, y: 19.210901),
+                control2: .init(x: 6.29761, y: 19.000113)
+            )
+            path.addLine(to: .init(x: 20, y: 19))
+            path.addCurve(
+                to: .init(x: 22, y: 17),
+                control1: .init(x: 21.104569, y: 19),
+                control2: .init(x: 22, y: 18.104569)
+            )
+            path.addLine(to: .init(x: 22, y: 12.3))
+            path.move(to: .init(x: 22, y: 6))
+            path.addCurve(
+                to: .init(x: 19, y: 9),
+                control1: .init(x: 22, y: 7.656854),
+                control2: .init(x: 20.656854, y: 9)
+            )
+            path.addCurve(
+                to: .init(x: 16, y: 6),
+                control1: .init(x: 17.343146, y: 9),
+                control2: .init(x: 16, y: 7.656854)
+            )
+            path.addCurve(
+                to: .init(x: 19, y: 3),
+                control1: .init(x: 16, y: 4.343146),
+                control2: .init(x: 17.343146, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 6),
+                control1: .init(x: 20.656854, y: 3),
+                control2: .init(x: 22, y: 4.343146)
+            )
+            path.closeSubpath()
+        },
+        "archive": Path { path in
+            path.move(to: .init(x: 3, y: 3))
+            path.addLine(to: .init(x: 21, y: 3))
+            path.addCurve(
+                to: .init(x: 22, y: 4),
+                control1: .init(x: 21.552285, y: 3),
+                control2: .init(x: 22, y: 3.447715)
+            )
+            path.addLine(to: .init(x: 22, y: 7))
+            path.addCurve(
+                to: .init(x: 21, y: 8),
+                control1: .init(x: 22, y: 7.552285),
+                control2: .init(x: 21.552285, y: 8)
+            )
+            path.addLine(to: .init(x: 3, y: 8))
+            path.addCurve(
+                to: .init(x: 2, y: 7),
+                control1: .init(x: 2.447715, y: 8),
+                control2: .init(x: 2, y: 7.552285)
+            )
+            path.addLine(to: .init(x: 2, y: 4))
+            path.addCurve(
+                to: .init(x: 3, y: 3),
+                control1: .init(x: 2, y: 3.447715),
+                control2: .init(x: 2.447715, y: 3)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 4, y: 8))
+            path.addLine(to: .init(x: 4, y: 19))
+            path.addCurve(
+                to: .init(x: 6, y: 21),
+                control1: .init(x: 4, y: 20.104569),
+                control2: .init(x: 4.895431, y: 21)
+            )
+            path.addLine(to: .init(x: 18, y: 21))
+            path.addCurve(
+                to: .init(x: 20, y: 19),
+                control1: .init(x: 19.104569, y: 21),
+                control2: .init(x: 20, y: 20.104569)
+            )
+            path.addLine(to: .init(x: 20, y: 8))
+            path.move(to: .init(x: 10, y: 12))
+            path.addLine(to: .init(x: 14, y: 12))
+        },
+        "unarchive": Path { path in
+            path.move(to: .init(x: 3, y: 3))
+            path.addLine(to: .init(x: 21, y: 3))
+            path.addCurve(
+                to: .init(x: 22, y: 4),
+                control1: .init(x: 21.552285, y: 3),
+                control2: .init(x: 22, y: 3.447715)
+            )
+            path.addLine(to: .init(x: 22, y: 7))
+            path.addCurve(
+                to: .init(x: 21, y: 8),
+                control1: .init(x: 22, y: 7.552285),
+                control2: .init(x: 21.552285, y: 8)
+            )
+            path.addLine(to: .init(x: 3, y: 8))
+            path.addCurve(
+                to: .init(x: 2, y: 7),
+                control1: .init(x: 2.447715, y: 8),
+                control2: .init(x: 2, y: 7.552285)
+            )
+            path.addLine(to: .init(x: 2, y: 4))
+            path.addCurve(
+                to: .init(x: 3, y: 3),
+                control1: .init(x: 2, y: 3.447715),
+                control2: .init(x: 2.447715, y: 3)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 4, y: 8))
+            path.addLine(to: .init(x: 4, y: 19))
+            path.addCurve(
+                to: .init(x: 6, y: 21),
+                control1: .init(x: 4, y: 20.104569),
+                control2: .init(x: 4.895431, y: 21)
+            )
+            path.addLine(to: .init(x: 8, y: 21))
+            path.move(to: .init(x: 20, y: 8))
+            path.addLine(to: .init(x: 20, y: 19))
+            path.addCurve(
+                to: .init(x: 18, y: 21),
+                control1: .init(x: 20, y: 20.104569),
+                control2: .init(x: 19.104569, y: 21)
+            )
+            path.addLine(to: .init(x: 16, y: 21))
+            path.move(to: .init(x: 9, y: 15))
+            path.addLine(to: .init(x: 12, y: 12))
+            path.addLine(to: .init(x: 15, y: 15))
+            path.move(to: .init(x: 12, y: 12))
+            path.addLine(to: .init(x: 12, y: 21))
+        },
+        "clear-history": Path { path in
+            path.move(to: .init(x: 21, y: 21))
+            path.addLine(to: .init(x: 8, y: 21))
+            path.addCurve(
+                to: .init(x: 6.58, y: 20.413),
+                control1: .init(x: 7.467388, y: 21.001217),
+                control2: .init(x: 6.95629, y: 20.789939)
+            )
+            path.addLine(to: .init(x: 2.586, y: 16.414))
+            path.addCurve(
+                to: .init(x: 2.586, y: 13.586),
+                control1: .init(x: 1.805236, y: 15.633),
+                control2: .init(x: 1.805236, y: 14.367)
+            )
+            path.addLine(to: .init(x: 12.586, y: 3.586))
+            path.addCurve(
+                to: .init(x: 14.0005, y: 2.999927),
+                control1: .init(x: 12.961096, y: 3.210752),
+                control2: .init(x: 13.469927, y: 2.999927)
+            )
+            path.addCurve(
+                to: .init(x: 15.415, y: 3.586),
+                control1: .init(x: 14.531073, y: 2.999927),
+                control2: .init(x: 15.039904, y: 3.210752)
+            )
+            path.addLine(to: .init(x: 21.414, y: 9.586))
+            path.addCurve(
+                to: .init(x: 21.414, y: 12.414),
+                control1: .init(x: 22.194764, y: 10.367),
+                control2: .init(x: 22.194764, y: 11.633)
+            )
+            path.addLine(to: .init(x: 12.834, y: 21))
+            path.move(to: .init(x: 5.082, y: 11.09))
+            path.addLine(to: .init(x: 13.91, y: 19.918))
+        },
+        "mic-off": Path { path in
+            path.move(to: .init(x: 12, y: 19))
+            path.addLine(to: .init(x: 12, y: 22))
+            path.move(to: .init(x: 15, y: 9.34))
+            path.addLine(to: .init(x: 15, y: 5))
+            path.addCurve(
+                to: .init(x: 12.684019, y: 2.097084),
+                control1: .init(x: 14.991645, y: 3.613413),
+                control2: .init(x: 14.034113, y: 2.413215)
+            )
+            path.addCurve(
+                to: .init(x: 9.32, y: 3.67),
+                control1: .init(x: 11.333925, y: 1.780953),
+                control2: .init(x: 9.943086, y: 2.431268)
+            )
+            path.move(to: .init(x: 16.95, y: 16.95))
+            path.addCurve(
+                to: .init(x: 9.321148, y: 18.467634),
+                control1: .init(x: 14.948005, y: 18.952199),
+                control2: .init(x: 11.937002, y: 19.551188)
+            )
+            path.addCurve(
+                to: .init(x: 5, y: 12),
+                control1: .init(x: 6.705293, y: 17.384079),
+                control2: .init(x: 4.999796, y: 14.831393)
+            )
+            path.addLine(to: .init(x: 5, y: 10))
+            path.move(to: .init(x: 18.89, y: 13.23))
+            path.addCurve(
+                to: .init(x: 19, y: 12),
+                control1: .init(x: 18.962831, y: 12.824041),
+                control2: .init(x: 18.999641, y: 12.41244)
+            )
+            path.addLine(to: .init(x: 19, y: 10))
+            path.move(to: .init(x: 2, y: 2))
+            path.addLine(to: .init(x: 22, y: 22))
+            path.move(to: .init(x: 9, y: 9))
+            path.addLine(to: .init(x: 9, y: 12))
+            path.addCurve(
+                to: .init(x: 10.852306, y: 14.769148),
+                control1: .init(x: 9.001067, y: 13.212567),
+                control2: .init(x: 9.73198, y: 14.305263)
+            )
+            path.addCurve(
+                to: .init(x: 14.12, y: 14.12),
+                control1: .init(x: 11.972632, y: 15.233033),
+                control2: .init(x: 13.262053, y: 14.976881)
+            )
+        },
+        "camera-off": Path { path in
+            path.move(to: .init(x: 10.66, y: 6))
+            path.addLine(to: .init(x: 14, y: 6))
+            path.addCurve(
+                to: .init(x: 16, y: 8),
+                control1: .init(x: 15.104569, y: 6),
+                control2: .init(x: 16, y: 6.895431)
+            )
+            path.addLine(to: .init(x: 16, y: 10.5))
+            path.addLine(to: .init(x: 21.248, y: 7.438))
+            path.addCurve(
+                to: .init(x: 21.749062, y: 7.436299),
+                control1: .init(x: 21.402666, y: 7.347747),
+                control2: .init(x: 21.593788, y: 7.347099)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 7.87),
+                control1: .init(x: 21.904337, y: 7.525499),
+                control2: .init(x: 22.000053, y: 7.690928)
+            )
+            path.addLine(to: .init(x: 22, y: 16.066))
+            path.move(to: .init(x: 16, y: 16))
+            path.addCurve(
+                to: .init(x: 14, y: 18),
+                control1: .init(x: 16, y: 17.104569),
+                control2: .init(x: 15.104569, y: 18)
+            )
+            path.addLine(to: .init(x: 4, y: 18))
+            path.addCurve(
+                to: .init(x: 2, y: 16),
+                control1: .init(x: 2.895431, y: 18),
+                control2: .init(x: 2, y: 17.104569)
+            )
+            path.addLine(to: .init(x: 2, y: 8))
+            path.addCurve(
+                to: .init(x: 4, y: 6),
+                control1: .init(x: 2, y: 6.895431),
+                control2: .init(x: 2.895431, y: 6)
+            )
+            path.addLine(to: .init(x: 6, y: 6))
+            path.move(to: .init(x: 2, y: 2))
+            path.addLine(to: .init(x: 22, y: 22))
+        },
+        "speaker": Path { path in
+            path.move(to: .init(x: 11, y: 4.702))
+            path.addCurve(
+                to: .init(x: 10.564654, y: 4.051627),
+                control1: .init(x: 10.999588, y: 4.417171),
+                control2: .init(x: 10.827825, y: 4.160571)
+            )
+            path.addCurve(
+                to: .init(x: 9.797, y: 4.204),
+                control1: .init(x: 10.301483, y: 3.942683),
+                control2: .init(x: 9.99861, y: 4.002801)
+            )
+            path.addLine(to: .init(x: 6.413, y: 7.587))
+            path.addCurve(
+                to: .init(x: 5.416, y: 8),
+                control1: .init(x: 6.14921, y: 7.852367),
+                control2: .init(x: 5.790171, y: 8.001097)
+            )
+            path.addLine(to: .init(x: 3, y: 8))
+            path.addCurve(
+                to: .init(x: 2, y: 9),
+                control1: .init(x: 2.447715, y: 8),
+                control2: .init(x: 2, y: 8.447715)
+            )
+            path.addLine(to: .init(x: 2, y: 15))
+            path.addCurve(
+                to: .init(x: 3, y: 16),
+                control1: .init(x: 2, y: 15.552285),
+                control2: .init(x: 2.447715, y: 16)
+            )
+            path.addLine(to: .init(x: 5.416, y: 16))
+            path.addCurve(
+                to: .init(x: 6.413, y: 16.413),
+                control1: .init(x: 5.790171, y: 15.998903),
+                control2: .init(x: 6.14921, y: 16.147633)
+            )
+            path.addLine(to: .init(x: 9.796, y: 19.797))
+            path.addCurve(
+                to: .init(x: 10.564925, y: 19.950261),
+                control1: .init(x: 9.997645, y: 19.999043),
+                control2: .init(x: 10.301225, y: 20.059552)
+            )
+            path.addCurve(
+                to: .init(x: 11, y: 19.298),
+                control1: .init(x: 10.828625, y: 19.84097),
+                control2: .init(x: 11.000397, y: 19.58345)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 16, y: 9))
+            path.addCurve(
+                to: .init(x: 16, y: 15),
+                control1: .init(x: 17.333333, y: 10.777778),
+                control2: .init(x: 17.333333, y: 13.222222)
+            )
+            path.move(to: .init(x: 19.364, y: 18.364))
+            path.addCurve(
+                to: .init(x: 22.000078, y: 12),
+                control1: .init(x: 21.051851, y: 16.676169),
+                control2: .init(x: 22.000078, y: 14.386968)
+            )
+            path.addCurve(
+                to: .init(x: 19.364, y: 5.636),
+                control1: .init(x: 22.000078, y: 9.613032),
+                control2: .init(x: 21.051851, y: 7.323831)
+            )
+        },
+        "speaker-off": Path { path in
+            path.move(to: .init(x: 11, y: 4.702))
+            path.addCurve(
+                to: .init(x: 10.567832, y: 4.043951),
+                control1: .init(x: 11.004628, y: 4.41475),
+                control2: .init(x: 10.833275, y: 4.153835)
+            )
+            path.addCurve(
+                to: .init(x: 9.797, y: 4.204),
+                control1: .init(x: 10.302389, y: 3.934067),
+                control2: .init(x: 9.996757, y: 3.997526)
+            )
+            path.addLine(to: .init(x: 6.413, y: 7.587))
+            path.addCurve(
+                to: .init(x: 5.416, y: 8),
+                control1: .init(x: 6.14921, y: 7.852367),
+                control2: .init(x: 5.790171, y: 8.001097)
+            )
+            path.addLine(to: .init(x: 3, y: 8))
+            path.addCurve(
+                to: .init(x: 2, y: 9),
+                control1: .init(x: 2.447715, y: 8),
+                control2: .init(x: 2, y: 8.447715)
+            )
+            path.addLine(to: .init(x: 2, y: 15))
+            path.addCurve(
+                to: .init(x: 3, y: 16),
+                control1: .init(x: 2, y: 15.552285),
+                control2: .init(x: 2.447715, y: 16)
+            )
+            path.addLine(to: .init(x: 5.416, y: 16))
+            path.addCurve(
+                to: .init(x: 6.413, y: 16.413),
+                control1: .init(x: 5.790171, y: 15.998903),
+                control2: .init(x: 6.14921, y: 16.147633)
+            )
+            path.addLine(to: .init(x: 9.796, y: 19.797))
+            path.addCurve(
+                to: .init(x: 10.568137, y: 19.958011),
+                control1: .init(x: 9.995768, y: 20.004368),
+                control2: .init(x: 10.302139, y: 20.068255)
+            )
+            path.addCurve(
+                to: .init(x: 11, y: 19.298),
+                control1: .init(x: 10.834135, y: 19.847768),
+                control2: .init(x: 11.005492, y: 19.585886)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 16.5, y: 14.5))
+            path.addLine(to: .init(x: 21.5, y: 9.5))
+            path.move(to: .init(x: 16.5, y: 9.5))
+            path.addLine(to: .init(x: 21.5, y: 14.5))
+        },
+        "end-call": Path { path in
+            path.move(to: .init(x: 10.1, y: 13.9))
+            path.addCurve(
+                to: .init(x: 13.832, y: 16.568),
+                control1: .init(x: 11.188835, y: 14.98849),
+                control2: .init(x: 12.449761, y: 15.889923)
+            )
+            path.addCurve(
+                to: .init(x: 15.045, y: 16.265),
+                control1: .init(x: 14.257413, y: 16.763371),
+                control2: .init(x: 14.761431, y: 16.637471)
+            )
+            path.addLine(to: .init(x: 15.4, y: 15.8))
+            path.addCurve(
+                to: .init(x: 17, y: 15),
+                control1: .init(x: 15.777709, y: 15.296388),
+                control2: .init(x: 16.370485, y: 15)
+            )
+            path.addLine(to: .init(x: 20, y: 15))
+            path.addCurve(
+                to: .init(x: 22, y: 17),
+                control1: .init(x: 21.104569, y: 15),
+                control2: .init(x: 22, y: 15.895431)
+            )
+            path.addLine(to: .init(x: 22, y: 20))
+            path.addCurve(
+                to: .init(x: 20, y: 22),
+                control1: .init(x: 22, y: 21.104569),
+                control2: .init(x: 21.104569, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 7.272, y: 16.728),
+                control1: .init(x: 15.226087, y: 22.000041),
+                control2: .init(x: 10.647687, y: 20.103645)
+            )
+            path.move(to: .init(x: 22, y: 2))
+            path.addLine(to: .init(x: 2, y: 22))
+            path.move(to: .init(x: 4.76, y: 13.582))
+            path.addCurve(
+                to: .init(x: 2, y: 4),
+                control1: .init(x: 2.956004, y: 10.711646),
+                control2: .init(x: 1.999289, y: 7.390182)
+            )
+            path.addCurve(
+                to: .init(x: 4, y: 2),
+                control1: .init(x: 2, y: 2.895431),
+                control2: .init(x: 2.895431, y: 2)
+            )
+            path.addLine(to: .init(x: 7, y: 2))
+            path.addCurve(
+                to: .init(x: 9, y: 4),
+                control1: .init(x: 8.104569, y: 2),
+                control2: .init(x: 9, y: 2.895431)
+            )
+            path.addLine(to: .init(x: 9, y: 7))
+            path.addCurve(
+                to: .init(x: 8.2, y: 8.6),
+                control1: .init(x: 9, y: 7.629515),
+                control2: .init(x: 8.703612, y: 8.222291)
+            )
+            path.addLine(to: .init(x: 7.732, y: 8.951))
+            path.addCurve(
+                to: .init(x: 7.44, y: 10.184),
+                control1: .init(x: 7.353473, y: 9.240029),
+                control2: .init(x: 7.231303, y: 9.755905)
+            )
+            path.addCurve(
+                to: .init(x: 7.684, y: 10.657),
+                control1: .init(x: 7.518329, y: 10.343199),
+                control2: .init(x: 7.599677, y: 10.500894)
+            )
+        },
+        "switch-camera": Path { path in
+            path.move(to: .init(x: 11, y: 19))
+            path.addLine(to: .init(x: 4, y: 19))
+            path.addCurve(
+                to: .init(x: 2, y: 17),
+                control1: .init(x: 2.895431, y: 19),
+                control2: .init(x: 2, y: 18.104569)
+            )
+            path.addLine(to: .init(x: 2, y: 7))
+            path.addCurve(
+                to: .init(x: 4, y: 5),
+                control1: .init(x: 2, y: 5.895431),
+                control2: .init(x: 2.895431, y: 5)
+            )
+            path.addLine(to: .init(x: 9, y: 5))
+            path.move(to: .init(x: 13, y: 5))
+            path.addLine(to: .init(x: 20, y: 5))
+            path.addCurve(
+                to: .init(x: 22, y: 7),
+                control1: .init(x: 21.104569, y: 5),
+                control2: .init(x: 22, y: 5.895431)
+            )
+            path.addLine(to: .init(x: 22, y: 17))
+            path.addCurve(
+                to: .init(x: 20, y: 19),
+                control1: .init(x: 22, y: 18.104569),
+                control2: .init(x: 21.104569, y: 19)
+            )
+            path.addLine(to: .init(x: 15, y: 19))
+            path.move(to: .init(x: 15, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 15),
+                control1: .init(x: 15, y: 13.656854),
+                control2: .init(x: 13.656854, y: 15)
+            )
+            path.addCurve(
+                to: .init(x: 9, y: 12),
+                control1: .init(x: 10.343146, y: 15),
+                control2: .init(x: 9, y: 13.656854)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 9),
+                control1: .init(x: 9, y: 10.343146),
+                control2: .init(x: 10.343146, y: 9)
+            )
+            path.addCurve(
+                to: .init(x: 15, y: 12),
+                control1: .init(x: 13.656854, y: 9),
+                control2: .init(x: 15, y: 10.343146)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 18, y: 22))
+            path.addLine(to: .init(x: 15, y: 19))
+            path.addLine(to: .init(x: 18, y: 16))
+            path.move(to: .init(x: 6, y: 2))
+            path.addLine(to: .init(x: 9, y: 5))
+            path.addLine(to: .init(x: 6, y: 8))
+        },
+        "screen-share": Path { path in
+            path.move(to: .init(x: 13, y: 3))
+            path.addLine(to: .init(x: 4, y: 3))
+            path.addCurve(
+                to: .init(x: 2, y: 5),
+                control1: .init(x: 2.895431, y: 3),
+                control2: .init(x: 2, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 2, y: 15))
+            path.addCurve(
+                to: .init(x: 4, y: 17),
+                control1: .init(x: 2, y: 16.104569),
+                control2: .init(x: 2.895431, y: 17)
+            )
+            path.addLine(to: .init(x: 20, y: 17))
+            path.addCurve(
+                to: .init(x: 22, y: 15),
+                control1: .init(x: 21.104569, y: 17),
+                control2: .init(x: 22, y: 16.104569)
+            )
+            path.addLine(to: .init(x: 22, y: 12))
+            path.move(to: .init(x: 8, y: 21))
+            path.addLine(to: .init(x: 16, y: 21))
+            path.move(to: .init(x: 12, y: 17))
+            path.addLine(to: .init(x: 12, y: 21))
+            path.move(to: .init(x: 17, y: 8))
+            path.addLine(to: .init(x: 22, y: 3))
+            path.move(to: .init(x: 17, y: 3))
+            path.addLine(to: .init(x: 22, y: 3))
+            path.addLine(to: .init(x: 22, y: 8))
+        },
+        "play": Path { path in
+            path.move(to: .init(x: 5, y: 5))
+            path.addCurve(
+                to: .init(x: 6.003751, y: 3.265196),
+                control1: .init(x: 4.999788, y: 4.28371),
+                control2: .init(x: 5.382652, y: 3.621998)
+            )
+            path.addCurve(
+                to: .init(x: 8.008, y: 3.272),
+                control1: .init(x: 6.62485, y: 2.908395),
+                control2: .init(x: 7.389338, y: 2.91099)
+            )
+            path.addLine(to: .init(x: 20.005, y: 10.27))
+            path.addCurve(
+                to: .init(x: 21.001235, y: 11.998137),
+                control1: .init(x: 20.621144, y: 10.62752),
+                control2: .init(x: 21.000617, y: 11.285779)
+            )
+            path.addCurve(
+                to: .init(x: 20.008, y: 13.728),
+                control1: .init(x: 21.001853, y: 12.710495),
+                control2: .init(x: 20.623523, y: 13.369412)
+            )
+            path.addLine(to: .init(x: 8.008, y: 20.728))
+            path.addCurve(
+                to: .init(x: 6.003751, y: 20.734804),
+                control1: .init(x: 7.389338, y: 21.08901),
+                control2: .init(x: 6.62485, y: 21.091605)
+            )
+            path.addCurve(
+                to: .init(x: 5, y: 19),
+                control1: .init(x: 5.382652, y: 20.378002),
+                control2: .init(x: 4.999788, y: 19.71629)
+            )
+            path.closeSubpath()
+        },
+        "pause": Path { path in
+            path.move(to: .init(x: 15, y: 3))
+            path.addLine(to: .init(x: 18, y: 3))
+            path.addCurve(
+                to: .init(x: 19, y: 4),
+                control1: .init(x: 18.552285, y: 3),
+                control2: .init(x: 19, y: 3.447715)
+            )
+            path.addLine(to: .init(x: 19, y: 20))
+            path.addCurve(
+                to: .init(x: 18, y: 21),
+                control1: .init(x: 19, y: 20.552285),
+                control2: .init(x: 18.552285, y: 21)
+            )
+            path.addLine(to: .init(x: 15, y: 21))
+            path.addCurve(
+                to: .init(x: 14, y: 20),
+                control1: .init(x: 14.447715, y: 21),
+                control2: .init(x: 14, y: 20.552285)
+            )
+            path.addLine(to: .init(x: 14, y: 4))
+            path.addCurve(
+                to: .init(x: 15, y: 3),
+                control1: .init(x: 14, y: 3.447715),
+                control2: .init(x: 14.447715, y: 3)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 6, y: 3))
+            path.addLine(to: .init(x: 9, y: 3))
+            path.addCurve(
+                to: .init(x: 10, y: 4),
+                control1: .init(x: 9.552285, y: 3),
+                control2: .init(x: 10, y: 3.447715)
+            )
+            path.addLine(to: .init(x: 10, y: 20))
+            path.addCurve(
+                to: .init(x: 9, y: 21),
+                control1: .init(x: 10, y: 20.552285),
+                control2: .init(x: 9.552285, y: 21)
+            )
+            path.addLine(to: .init(x: 6, y: 21))
+            path.addCurve(
+                to: .init(x: 5, y: 20),
+                control1: .init(x: 5.447715, y: 21),
+                control2: .init(x: 5, y: 20.552285)
+            )
+            path.addLine(to: .init(x: 5, y: 4))
+            path.addCurve(
+                to: .init(x: 6, y: 3),
+                control1: .init(x: 5, y: 3.447715),
+                control2: .init(x: 5.447715, y: 3)
+            )
+            path.closeSubpath()
+        },
+        "zoom-in": Path { path in
+            path.move(to: .init(x: 19, y: 11))
+            path.addCurve(
+                to: .init(x: 11, y: 19),
+                control1: .init(x: 19, y: 15.418278),
+                control2: .init(x: 15.418278, y: 19)
+            )
+            path.addCurve(
+                to: .init(x: 3, y: 11),
+                control1: .init(x: 6.581722, y: 19),
+                control2: .init(x: 3, y: 15.418278)
+            )
+            path.addCurve(
+                to: .init(x: 11, y: 3),
+                control1: .init(x: 3, y: 6.581722),
+                control2: .init(x: 6.581722, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 19, y: 11),
+                control1: .init(x: 15.418278, y: 3),
+                control2: .init(x: 19, y: 6.581722)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 21, y: 21))
+            path.addLine(to: .init(x: 16.65, y: 16.65))
+            path.move(to: .init(x: 11, y: 8))
+            path.addLine(to: .init(x: 11, y: 14))
+            path.move(to: .init(x: 8, y: 11))
+            path.addLine(to: .init(x: 14, y: 11))
+        },
+        "zoom-out": Path { path in
+            path.move(to: .init(x: 19, y: 11))
+            path.addCurve(
+                to: .init(x: 11, y: 19),
+                control1: .init(x: 19, y: 15.418278),
+                control2: .init(x: 15.418278, y: 19)
+            )
+            path.addCurve(
+                to: .init(x: 3, y: 11),
+                control1: .init(x: 6.581722, y: 19),
+                control2: .init(x: 3, y: 15.418278)
+            )
+            path.addCurve(
+                to: .init(x: 11, y: 3),
+                control1: .init(x: 3, y: 6.581722),
+                control2: .init(x: 6.581722, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 19, y: 11),
+                control1: .init(x: 15.418278, y: 3),
+                control2: .init(x: 19, y: 6.581722)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 21, y: 21))
+            path.addLine(to: .init(x: 16.65, y: 16.65))
+            path.move(to: .init(x: 8, y: 11))
+            path.addLine(to: .init(x: 14, y: 11))
+        },
+        "rotate": Path { path in
+            path.move(to: .init(x: 21, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 21),
+                control1: .init(x: 21, y: 16.970563),
+                control2: .init(x: 16.970563, y: 21)
+            )
+            path.addCurve(
+                to: .init(x: 3, y: 12),
+                control1: .init(x: 7.029437, y: 21),
+                control2: .init(x: 3, y: 16.970563)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 3),
+                control1: .init(x: 3, y: 7.029437),
+                control2: .init(x: 7.029437, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 18.74, y: 5.74),
+                control1: .init(x: 14.52, y: 3),
+                control2: .init(x: 16.93, y: 4)
+            )
+            path.addLine(to: .init(x: 21, y: 8))
+            path.move(to: .init(x: 21, y: 3))
+            path.addLine(to: .init(x: 21, y: 8))
+            path.addLine(to: .init(x: 16, y: 8))
+        },
+        "group": Path { path in
+            path.move(to: .init(x: 18, y: 21))
+            path.addCurve(
+                to: .init(x: 10, y: 13),
+                control1: .init(x: 18, y: 16.581722),
+                control2: .init(x: 14.418278, y: 13)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 21),
+                control1: .init(x: 5.581722, y: 13),
+                control2: .init(x: 2, y: 16.581722)
+            )
+            path.move(to: .init(x: 15, y: 8))
+            path.addCurve(
+                to: .init(x: 10, y: 13),
+                control1: .init(x: 15, y: 10.761424),
+                control2: .init(x: 12.761424, y: 13)
+            )
+            path.addCurve(
+                to: .init(x: 5, y: 8),
+                control1: .init(x: 7.238576, y: 13),
+                control2: .init(x: 5, y: 10.761424)
+            )
+            path.addCurve(
+                to: .init(x: 10, y: 3),
+                control1: .init(x: 5, y: 5.238576),
+                control2: .init(x: 7.238576, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 15, y: 8),
+                control1: .init(x: 12.761424, y: 3),
+                control2: .init(x: 15, y: 5.238576)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 22, y: 20))
+            path.addCurve(
+                to: .init(x: 18, y: 12),
+                control1: .init(x: 22, y: 16.63),
+                control2: .init(x: 20, y: 13.5)
+            )
+            path.addCurve(
+                to: .init(x: 19.992018, y: 7.7298),
+                control1: .init(x: 19.335129, y: 10.998315),
+                control2: .init(x: 20.08238, y: 9.396467)
+            )
+            path.addCurve(
+                to: .init(x: 17.55, y: 3.7),
+                control1: .init(x: 19.901657, y: 6.063134),
+                control2: .init(x: 18.985601, y: 4.551465)
+            )
+        },
+        "admin": Path { path in
+            path.move(to: .init(x: 20, y: 13))
+            path.addCurve(
+                to: .init(x: 12.34, y: 21.95),
+                control1: .init(x: 20, y: 18),
+                control2: .init(x: 16.5, y: 20.5)
+            )
+            path.addCurve(
+                to: .init(x: 11.67, y: 21.94),
+                control1: .init(x: 12.122162, y: 22.023817),
+                control2: .init(x: 11.885537, y: 22.020286)
+            )
+            path.addCurve(
+                to: .init(x: 4, y: 13),
+                control1: .init(x: 7.5, y: 20.5),
+                control2: .init(x: 4, y: 18)
+            )
+            path.addLine(to: .init(x: 4, y: 6))
+            path.addCurve(
+                to: .init(x: 5, y: 5),
+                control1: .init(x: 4, y: 5.447715),
+                control2: .init(x: 4.447715, y: 5)
+            )
+            path.addCurve(
+                to: .init(x: 11.24, y: 2.28),
+                control1: .init(x: 7, y: 5),
+                control2: .init(x: 9.5, y: 3.8)
+            )
+            path.addCurve(
+                to: .init(x: 12.76, y: 2.28),
+                control1: .init(x: 11.677674, y: 1.906067),
+                control2: .init(x: 12.322326, y: 1.906067)
+            )
+            path.addCurve(
+                to: .init(x: 19, y: 5),
+                control1: .init(x: 14.51, y: 3.81),
+                control2: .init(x: 17, y: 5)
+            )
+            path.addCurve(
+                to: .init(x: 20, y: 6),
+                control1: .init(x: 19.552285, y: 5),
+                control2: .init(x: 20, y: 5.447715)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 9, y: 12))
+            path.addLine(to: .init(x: 11, y: 14))
+            path.addLine(to: .init(x: 15, y: 10))
+        },
+        "remove-member": Path { path in
+            path.move(to: .init(x: 16, y: 21))
+            path.addLine(to: .init(x: 16, y: 19))
+            path.addCurve(
+                to: .init(x: 12, y: 15),
+                control1: .init(x: 16, y: 16.790861),
+                control2: .init(x: 14.209139, y: 15)
+            )
+            path.addLine(to: .init(x: 6, y: 15))
+            path.addCurve(
+                to: .init(x: 2, y: 19),
+                control1: .init(x: 3.790861, y: 15),
+                control2: .init(x: 2, y: 16.790861)
+            )
+            path.addLine(to: .init(x: 2, y: 21))
+            path.move(to: .init(x: 13, y: 7))
+            path.addCurve(
+                to: .init(x: 9, y: 11),
+                control1: .init(x: 13, y: 9.209139),
+                control2: .init(x: 11.209139, y: 11)
+            )
+            path.addCurve(
+                to: .init(x: 5, y: 7),
+                control1: .init(x: 6.790861, y: 11),
+                control2: .init(x: 5, y: 9.209139)
+            )
+            path.addCurve(
+                to: .init(x: 9, y: 3),
+                control1: .init(x: 5, y: 4.790861),
+                control2: .init(x: 6.790861, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 13, y: 7),
+                control1: .init(x: 11.209139, y: 3),
+                control2: .init(x: 13, y: 4.790861)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 22, y: 11))
+            path.addLine(to: .init(x: 16, y: 11))
+        },
+        "transfer-owner": Path { path in
+            path.move(to: .init(x: 2.586, y: 17.414))
+            path.addCurve(
+                to: .init(x: 2, y: 18.828),
+                control1: .init(x: 2.210901, y: 17.788985),
+                control2: .init(x: 2.000113, y: 18.29761)
+            )
+            path.addLine(to: .init(x: 2, y: 21))
+            path.addCurve(
+                to: .init(x: 3, y: 22),
+                control1: .init(x: 2, y: 21.552285),
+                control2: .init(x: 2.447715, y: 22)
+            )
+            path.addLine(to: .init(x: 6, y: 22))
+            path.addCurve(
+                to: .init(x: 7, y: 21),
+                control1: .init(x: 6.552285, y: 22),
+                control2: .init(x: 7, y: 21.552285)
+            )
+            path.addLine(to: .init(x: 7, y: 20))
+            path.addCurve(
+                to: .init(x: 8, y: 19),
+                control1: .init(x: 7, y: 19.447715),
+                control2: .init(x: 7.447715, y: 19)
+            )
+            path.addLine(to: .init(x: 9, y: 19))
+            path.addCurve(
+                to: .init(x: 10, y: 18),
+                control1: .init(x: 9.552285, y: 19),
+                control2: .init(x: 10, y: 18.552285)
+            )
+            path.addLine(to: .init(x: 10, y: 17))
+            path.addCurve(
+                to: .init(x: 11, y: 16),
+                control1: .init(x: 10, y: 16.447715),
+                control2: .init(x: 10.447715, y: 16)
+            )
+            path.addLine(to: .init(x: 11.172, y: 16))
+            path.addCurve(
+                to: .init(x: 12.586, y: 15.414),
+                control1: .init(x: 11.70239, y: 15.999887),
+                control2: .init(x: 12.211015, y: 15.789099)
+            )
+            path.addLine(to: .init(x: 13.4, y: 14.6))
+            path.addCurve(
+                to: .init(x: 21.044359, y: 11.916125),
+                control1: .init(x: 16.262211, y: 15.597043),
+                control2: .init(x: 19.433618, y: 14.483586)
+            )
+            path.addCurve(
+                to: .init(x: 20.13443, y: 3.86557),
+                control1: .init(x: 22.6551, y: 9.348664),
+                control2: .init(x: 22.277599, y: 6.008738)
+            )
+            path.addCurve(
+                to: .init(x: 12.083875, y: 2.955641),
+                control1: .init(x: 17.991262, y: 1.722401),
+                control2: .init(x: 14.651336, y: 1.3449)
+            )
+            path.addCurve(
+                to: .init(x: 9.4, y: 10.6),
+                control1: .init(x: 9.516414, y: 4.566382),
+                control2: .init(x: 8.402957, y: 7.737789)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 17, y: 7.5))
+            path.addCurve(
+                to: .init(x: 16.5, y: 8),
+                control1: .init(x: 17, y: 7.776142),
+                control2: .init(x: 16.776142, y: 8)
+            )
+            path.addCurve(
+                to: .init(x: 16, y: 7.5),
+                control1: .init(x: 16.223858, y: 8),
+                control2: .init(x: 16, y: 7.776142)
+            )
+            path.addCurve(
+                to: .init(x: 16.5, y: 7),
+                control1: .init(x: 16, y: 7.223858),
+                control2: .init(x: 16.223858, y: 7)
+            )
+            path.addCurve(
+                to: .init(x: 17, y: 7.5),
+                control1: .init(x: 16.776142, y: 7),
+                control2: .init(x: 17, y: 7.223858)
+            )
+            path.closeSubpath()
+        },
+        "silence": Path { path in
+            path.move(to: .init(x: 19, y: 19))
+            path.addLine(to: .init(x: 6.828, y: 19))
+            path.addCurve(
+                to: .init(x: 5.414, y: 19.586),
+                control1: .init(x: 6.29761, y: 19.000113),
+                control2: .init(x: 5.788985, y: 19.210901)
+            )
+            path.addLine(to: .init(x: 3.212, y: 21.788))
+            path.addCurve(
+                to: .init(x: 2.431682, y: 21.957863),
+                control1: .init(x: 3.012873, y: 22.001991),
+                control2: .init(x: 2.701741, y: 22.069719)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 21.286),
+                control1: .init(x: 2.161623, y: 21.846007),
+                control2: .init(x: 1.989501, y: 21.578119)
+            )
+            path.addLine(to: .init(x: 2, y: 5))
+            path.addCurve(
+                to: .init(x: 3.184, y: 3.174),
+                control1: .init(x: 1.999986, y: 4.211087),
+                control2: .init(x: 2.463737, y: 3.495876)
+            )
+            path.move(to: .init(x: 2, y: 2))
+            path.addLine(to: .init(x: 22, y: 22))
+            path.move(to: .init(x: 8.656, y: 3))
+            path.addLine(to: .init(x: 20, y: 3))
+            path.addCurve(
+                to: .init(x: 22, y: 5),
+                control1: .init(x: 21.104569, y: 3),
+                control2: .init(x: 22, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 22, y: 16.344))
+        },
+        "report": Path { path in
+            path.move(to: .init(x: 4, y: 22))
+            path.addLine(to: .init(x: 4, y: 4))
+            path.addCurve(
+                to: .init(x: 4.4, y: 3.2),
+                control1: .init(x: 4, y: 3.685243),
+                control2: .init(x: 4.148194, y: 3.388854)
+            )
+            path.addCurve(
+                to: .init(x: 8, y: 2),
+                control1: .init(x: 5.438577, y: 2.421067),
+                control2: .init(x: 6.701779, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 15.333, y: 4),
+                control1: .init(x: 11, y: 2),
+                control2: .init(x: 13, y: 4)
+            )
+            path.addCurve(
+                to: .init(x: 18.4, y: 3.2),
+                control1: .init(x: 16.666333, y: 4),
+                control2: .init(x: 17.688667, y: 3.733333)
+            )
+            path.addCurve(
+                to: .init(x: 19.447214, y: 3.105573),
+                control1: .init(x: 18.703018, y: 2.972737),
+                control2: .init(x: 19.10843, y: 2.936181)
+            )
+            path.addCurve(
+                to: .init(x: 20, y: 4),
+                control1: .init(x: 19.785998, y: 3.274965),
+                control2: .init(x: 20, y: 3.621228)
+            )
+            path.addLine(to: .init(x: 20, y: 14))
+            path.addCurve(
+                to: .init(x: 19.6, y: 14.8),
+                control1: .init(x: 20, y: 14.314757),
+                control2: .init(x: 19.851806, y: 14.611146)
+            )
+            path.addCurve(
+                to: .init(x: 16, y: 16),
+                control1: .init(x: 18.561423, y: 15.578933),
+                control2: .init(x: 17.298221, y: 16)
+            )
+            path.addCurve(
+                to: .init(x: 8, y: 14),
+                control1: .init(x: 13, y: 16),
+                control2: .init(x: 11, y: 14)
+            )
+            path.addCurve(
+                to: .init(x: 4, y: 15.528),
+                control1: .init(x: 6.524117, y: 14.000037),
+                control2: .init(x: 5.100025, y: 14.544041)
+            )
+        },
+        "reports": Path { path in
+            path.move(to: .init(x: 12, y: 16))
+            path.addLine(to: .init(x: 12.01, y: 16))
+            path.move(to: .init(x: 12, y: 8))
+            path.addLine(to: .init(x: 12, y: 12))
+            path.move(to: .init(x: 15.312, y: 2))
+            path.addCurve(
+                to: .init(x: 16.726, y: 2.586),
+                control1: .init(x: 15.84239, y: 2.000113),
+                control2: .init(x: 16.351015, y: 2.210901)
+            )
+            path.addLine(to: .init(x: 21.414, y: 7.274))
+            path.addCurve(
+                to: .init(x: 22, y: 8.688),
+                control1: .init(x: 21.789099, y: 7.648985),
+                control2: .init(x: 21.999887, y: 8.15761)
+            )
+            path.addLine(to: .init(x: 22, y: 15.312))
+            path.addCurve(
+                to: .init(x: 21.414, y: 16.726),
+                control1: .init(x: 21.999887, y: 15.84239),
+                control2: .init(x: 21.789099, y: 16.351015)
+            )
+            path.addLine(to: .init(x: 16.726, y: 21.414))
+            path.addCurve(
+                to: .init(x: 15.312, y: 22),
+                control1: .init(x: 16.351015, y: 21.789099),
+                control2: .init(x: 15.84239, y: 21.999887)
+            )
+            path.addLine(to: .init(x: 8.688, y: 22))
+            path.addCurve(
+                to: .init(x: 7.274, y: 21.414),
+                control1: .init(x: 8.15761, y: 21.999887),
+                control2: .init(x: 7.648985, y: 21.789099)
+            )
+            path.addLine(to: .init(x: 2.586, y: 16.726))
+            path.addCurve(
+                to: .init(x: 2, y: 15.312),
+                control1: .init(x: 2.210901, y: 16.351015),
+                control2: .init(x: 2.000113, y: 15.84239)
+            )
+            path.addLine(to: .init(x: 2, y: 8.688))
+            path.addCurve(
+                to: .init(x: 2.586, y: 7.274),
+                control1: .init(x: 2.000113, y: 8.15761),
+                control2: .init(x: 2.210901, y: 7.648985)
+            )
+            path.addLine(to: .init(x: 7.274, y: 2.586))
+            path.addCurve(
+                to: .init(x: 8.688, y: 2),
+                control1: .init(x: 7.648985, y: 2.210901),
+                control2: .init(x: 8.15761, y: 2.000113)
+            )
+            path.closeSubpath()
+        },
+        "chevron-up": Path { path in
+            path.move(to: .init(x: 18, y: 15))
+            path.addLine(to: .init(x: 12, y: 9))
+            path.addLine(to: .init(x: 6, y: 15))
+        },
+        "chevron-left": Path { path in
+            path.move(to: .init(x: 15, y: 18))
+            path.addLine(to: .init(x: 9, y: 12))
+            path.addLine(to: .init(x: 15, y: 6))
+        },
+        "keyboard": Path { path in
+            path.move(to: .init(x: 10, y: 8))
+            path.addLine(to: .init(x: 10.01, y: 8))
+            path.move(to: .init(x: 12, y: 12))
+            path.addLine(to: .init(x: 12.01, y: 12))
+            path.move(to: .init(x: 14, y: 8))
+            path.addLine(to: .init(x: 14.01, y: 8))
+            path.move(to: .init(x: 16, y: 12))
+            path.addLine(to: .init(x: 16.01, y: 12))
+            path.move(to: .init(x: 18, y: 8))
+            path.addLine(to: .init(x: 18.01, y: 8))
+            path.move(to: .init(x: 6, y: 8))
+            path.addLine(to: .init(x: 6.01, y: 8))
+            path.move(to: .init(x: 7, y: 16))
+            path.addLine(to: .init(x: 17, y: 16))
+            path.move(to: .init(x: 8, y: 12))
+            path.addLine(to: .init(x: 8.01, y: 12))
+            path.move(to: .init(x: 4, y: 4))
+            path.addLine(to: .init(x: 20, y: 4))
+            path.addCurve(
+                to: .init(x: 22, y: 6),
+                control1: .init(x: 21.104569, y: 4),
+                control2: .init(x: 22, y: 4.895431)
+            )
+            path.addLine(to: .init(x: 22, y: 18))
+            path.addCurve(
+                to: .init(x: 20, y: 20),
+                control1: .init(x: 22, y: 19.104569),
+                control2: .init(x: 21.104569, y: 20)
+            )
+            path.addLine(to: .init(x: 4, y: 20))
+            path.addCurve(
+                to: .init(x: 2, y: 18),
+                control1: .init(x: 2.895431, y: 20),
+                control2: .init(x: 2, y: 19.104569)
+            )
+            path.addLine(to: .init(x: 2, y: 6))
+            path.addCurve(
+                to: .init(x: 4, y: 4),
+                control1: .init(x: 2, y: 4.895431),
+                control2: .init(x: 2.895431, y: 4)
+            )
+            path.closeSubpath()
+        },
+        "mini-app": Path { path in
+            path.move(to: .init(x: 4, y: 3))
+            path.addLine(to: .init(x: 9, y: 3))
+            path.addCurve(
+                to: .init(x: 10, y: 4),
+                control1: .init(x: 9.552285, y: 3),
+                control2: .init(x: 10, y: 3.447715)
+            )
+            path.addLine(to: .init(x: 10, y: 9))
+            path.addCurve(
+                to: .init(x: 9, y: 10),
+                control1: .init(x: 10, y: 9.552285),
+                control2: .init(x: 9.552285, y: 10)
+            )
+            path.addLine(to: .init(x: 4, y: 10))
+            path.addCurve(
+                to: .init(x: 3, y: 9),
+                control1: .init(x: 3.447715, y: 10),
+                control2: .init(x: 3, y: 9.552285)
+            )
+            path.addLine(to: .init(x: 3, y: 4))
+            path.addCurve(
+                to: .init(x: 4, y: 3),
+                control1: .init(x: 3, y: 3.447715),
+                control2: .init(x: 3.447715, y: 3)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 15, y: 3))
+            path.addLine(to: .init(x: 20, y: 3))
+            path.addCurve(
+                to: .init(x: 21, y: 4),
+                control1: .init(x: 20.552285, y: 3),
+                control2: .init(x: 21, y: 3.447715)
+            )
+            path.addLine(to: .init(x: 21, y: 9))
+            path.addCurve(
+                to: .init(x: 20, y: 10),
+                control1: .init(x: 21, y: 9.552285),
+                control2: .init(x: 20.552285, y: 10)
+            )
+            path.addLine(to: .init(x: 15, y: 10))
+            path.addCurve(
+                to: .init(x: 14, y: 9),
+                control1: .init(x: 14.447715, y: 10),
+                control2: .init(x: 14, y: 9.552285)
+            )
+            path.addLine(to: .init(x: 14, y: 4))
+            path.addCurve(
+                to: .init(x: 15, y: 3),
+                control1: .init(x: 14, y: 3.447715),
+                control2: .init(x: 14.447715, y: 3)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 15, y: 14))
+            path.addLine(to: .init(x: 20, y: 14))
+            path.addCurve(
+                to: .init(x: 21, y: 15),
+                control1: .init(x: 20.552285, y: 14),
+                control2: .init(x: 21, y: 14.447715)
+            )
+            path.addLine(to: .init(x: 21, y: 20))
+            path.addCurve(
+                to: .init(x: 20, y: 21),
+                control1: .init(x: 21, y: 20.552285),
+                control2: .init(x: 20.552285, y: 21)
+            )
+            path.addLine(to: .init(x: 15, y: 21))
+            path.addCurve(
+                to: .init(x: 14, y: 20),
+                control1: .init(x: 14.447715, y: 21),
+                control2: .init(x: 14, y: 20.552285)
+            )
+            path.addLine(to: .init(x: 14, y: 15))
+            path.addCurve(
+                to: .init(x: 15, y: 14),
+                control1: .init(x: 14, y: 14.447715),
+                control2: .init(x: 14.447715, y: 14)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 4, y: 14))
+            path.addLine(to: .init(x: 9, y: 14))
+            path.addCurve(
+                to: .init(x: 10, y: 15),
+                control1: .init(x: 9.552285, y: 14),
+                control2: .init(x: 10, y: 14.447715)
+            )
+            path.addLine(to: .init(x: 10, y: 20))
+            path.addCurve(
+                to: .init(x: 9, y: 21),
+                control1: .init(x: 10, y: 20.552285),
+                control2: .init(x: 9.552285, y: 21)
+            )
+            path.addLine(to: .init(x: 4, y: 21))
+            path.addCurve(
+                to: .init(x: 3, y: 20),
+                control1: .init(x: 3.447715, y: 21),
+                control2: .init(x: 3, y: 20.552285)
+            )
+            path.addLine(to: .init(x: 3, y: 15))
+            path.addCurve(
+                to: .init(x: 4, y: 14),
+                control1: .init(x: 3, y: 14.447715),
+                control2: .init(x: 3.447715, y: 14)
+            )
+            path.closeSubpath()
+        },
+        "pin-self": Path { path in
+            path.move(to: .init(x: 17, y: 3))
+            path.addCurve(
+                to: .init(x: 19, y: 5),
+                control1: .init(x: 18.104569, y: 3),
+                control2: .init(x: 19, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 19, y: 20))
+            path.addCurve(
+                to: .init(x: 18.501857, y: 20.864628),
+                control1: .init(x: 18.999885, y: 20.356384),
+                control2: .init(x: 18.810111, y: 20.685775)
+            )
+            path.addCurve(
+                to: .init(x: 17.504, y: 20.868),
+                control1: .init(x: 18.193602, y: 21.043482),
+                control2: .init(x: 17.813456, y: 21.044767)
+            )
+            path.addLine(to: .init(x: 12.992, y: 18.29))
+            path.addCurve(
+                to: .init(x: 11.008, y: 18.29),
+                control1: .init(x: 12.377277, y: 17.93886),
+                control2: .init(x: 11.622723, y: 17.93886)
+            )
+            path.addLine(to: .init(x: 6.496, y: 20.868))
+            path.addCurve(
+                to: .init(x: 5.498143, y: 20.864628),
+                control1: .init(x: 6.186544, y: 21.044767),
+                control2: .init(x: 5.806398, y: 21.043482)
+            )
+            path.addCurve(
+                to: .init(x: 5, y: 20),
+                control1: .init(x: 5.189889, y: 20.685775),
+                control2: .init(x: 5.000115, y: 20.356384)
+            )
+            path.addLine(to: .init(x: 5, y: 5))
+            path.addCurve(
+                to: .init(x: 7, y: 3),
+                control1: .init(x: 5, y: 3.895431),
+                control2: .init(x: 5.895431, y: 3)
+            )
+            path.closeSubpath()
+        },
+        "diagnostics": Path { path in
+            path.move(to: .init(x: 12, y: 20))
+            path.addLine(to: .init(x: 12, y: 11))
+            path.move(to: .init(x: 14, y: 7))
+            path.addCurve(
+                to: .init(x: 18, y: 11),
+                control1: .init(x: 16.209139, y: 7),
+                control2: .init(x: 18, y: 8.790861)
+            )
+            path.addLine(to: .init(x: 18, y: 14))
+            path.addCurve(
+                to: .init(x: 12, y: 20),
+                control1: .init(x: 18, y: 17.313708),
+                control2: .init(x: 15.313708, y: 20)
+            )
+            path.addCurve(
+                to: .init(x: 6, y: 14),
+                control1: .init(x: 8.686292, y: 20),
+                control2: .init(x: 6, y: 17.313708)
+            )
+            path.addLine(to: .init(x: 6, y: 11))
+            path.addCurve(
+                to: .init(x: 10, y: 7),
+                control1: .init(x: 6, y: 8.790861),
+                control2: .init(x: 7.790861, y: 7)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 14.12, y: 3.88))
+            path.addLine(to: .init(x: 16, y: 2))
+            path.move(to: .init(x: 21, y: 21))
+            path.addCurve(
+                to: .init(x: 17.19, y: 17),
+                control1: .init(x: 21.002412, y: 18.862983),
+                control2: .init(x: 19.324607, y: 17.101507)
+            )
+            path.move(to: .init(x: 21, y: 5))
+            path.addCurve(
+                to: .init(x: 17.45, y: 8.97),
+                control1: .init(x: 20.997658, y: 7.033257),
+                control2: .init(x: 19.470351, y: 8.74126)
+            )
+            path.move(to: .init(x: 22, y: 13))
+            path.addLine(to: .init(x: 18, y: 13))
+            path.move(to: .init(x: 3, y: 21))
+            path.addCurve(
+                to: .init(x: 6.81, y: 17),
+                control1: .init(x: 2.997588, y: 18.862983),
+                control2: .init(x: 4.675393, y: 17.101507)
+            )
+            path.move(to: .init(x: 3, y: 5))
+            path.addCurve(
+                to: .init(x: 6.55, y: 8.97),
+                control1: .init(x: 3.002342, y: 7.033257),
+                control2: .init(x: 4.529649, y: 8.74126)
+            )
+            path.move(to: .init(x: 6, y: 13))
+            path.addLine(to: .init(x: 2, y: 13))
+            path.move(to: .init(x: 8, y: 2))
+            path.addLine(to: .init(x: 9.88, y: 3.88))
+            path.move(to: .init(x: 9, y: 7.13))
+            path.addLine(to: .init(x: 9, y: 6))
+            path.addCurve(
+                to: .init(x: 12, y: 3),
+                control1: .init(x: 9, y: 4.343146),
+                control2: .init(x: 10.343146, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 15, y: 6),
+                control1: .init(x: 13.656854, y: 3),
+                control2: .init(x: 15, y: 4.343146)
+            )
+            path.addLine(to: .init(x: 15, y: 7.13))
+        },
+        "card": Path { path in
+            path.move(to: .init(x: 16, y: 2))
+            path.addLine(to: .init(x: 16, y: 4))
+            path.move(to: .init(x: 7, y: 21))
+            path.addLine(to: .init(x: 7, y: 19))
+            path.addCurve(
+                to: .init(x: 9, y: 17),
+                control1: .init(x: 7, y: 17.895431),
+                control2: .init(x: 7.895431, y: 17)
+            )
+            path.addLine(to: .init(x: 15, y: 17))
+            path.addCurve(
+                to: .init(x: 17, y: 19),
+                control1: .init(x: 16.104569, y: 17),
+                control2: .init(x: 17, y: 17.895431)
+            )
+            path.addLine(to: .init(x: 17, y: 21))
+            path.move(to: .init(x: 8, y: 2))
+            path.addLine(to: .init(x: 8, y: 4))
+            path.move(to: .init(x: 15, y: 10))
+            path.addCurve(
+                to: .init(x: 12, y: 13),
+                control1: .init(x: 15, y: 11.656854),
+                control2: .init(x: 13.656854, y: 13)
+            )
+            path.addCurve(
+                to: .init(x: 9, y: 10),
+                control1: .init(x: 10.343146, y: 13),
+                control2: .init(x: 9, y: 11.656854)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 7),
+                control1: .init(x: 9, y: 8.343146),
+                control2: .init(x: 10.343146, y: 7)
+            )
+            path.addCurve(
+                to: .init(x: 15, y: 10),
+                control1: .init(x: 13.656854, y: 7),
+                control2: .init(x: 15, y: 8.343146)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 5, y: 3))
+            path.addLine(to: .init(x: 19, y: 3))
+            path.addCurve(
+                to: .init(x: 21, y: 5),
+                control1: .init(x: 20.104569, y: 3),
+                control2: .init(x: 21, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 21, y: 19))
+            path.addCurve(
+                to: .init(x: 19, y: 21),
+                control1: .init(x: 21, y: 20.104569),
+                control2: .init(x: 20.104569, y: 21)
+            )
+            path.addLine(to: .init(x: 5, y: 21))
+            path.addCurve(
+                to: .init(x: 3, y: 19),
+                control1: .init(x: 3.895431, y: 21),
+                control2: .init(x: 3, y: 20.104569)
+            )
+            path.addLine(to: .init(x: 3, y: 5))
+            path.addCurve(
+                to: .init(x: 5, y: 3),
+                control1: .init(x: 3, y: 3.895431),
+                control2: .init(x: 3.895431, y: 3)
+            )
+            path.closeSubpath()
+        },
+        "id": Path { path in
+            path.move(to: .init(x: 4, y: 9))
+            path.addLine(to: .init(x: 20, y: 9))
+            path.move(to: .init(x: 4, y: 15))
+            path.addLine(to: .init(x: 20, y: 15))
+            path.move(to: .init(x: 10, y: 3))
+            path.addLine(to: .init(x: 8, y: 21))
+            path.move(to: .init(x: 16, y: 3))
+            path.addLine(to: .init(x: 14, y: 21))
+        },
+        "join-request": Path { path in
+            path.move(to: .init(x: 22, y: 12))
+            path.addLine(to: .init(x: 16, y: 12))
+            path.addLine(to: .init(x: 14, y: 15))
+            path.addLine(to: .init(x: 10, y: 15))
+            path.addLine(to: .init(x: 8, y: 12))
+            path.addLine(to: .init(x: 2, y: 12))
+            path.move(to: .init(x: 5.45, y: 5.11))
+            path.addLine(to: .init(x: 2, y: 12))
+            path.addLine(to: .init(x: 2, y: 18))
+            path.addCurve(
+                to: .init(x: 4, y: 20),
+                control1: .init(x: 2, y: 19.104569),
+                control2: .init(x: 2.895431, y: 20)
+            )
+            path.addLine(to: .init(x: 20, y: 20))
+            path.addCurve(
+                to: .init(x: 22, y: 18),
+                control1: .init(x: 21.104569, y: 20),
+                control2: .init(x: 22, y: 19.104569)
+            )
+            path.addLine(to: .init(x: 22, y: 12))
+            path.addLine(to: .init(x: 18.55, y: 5.11))
+            path.addCurve(
+                to: .init(x: 16.76, y: 4),
+                control1: .init(x: 18.21227, y: 4.430342),
+                control2: .init(x: 17.518944, y: 4.000403)
+            )
+            path.addLine(to: .init(x: 7.24, y: 4))
+            path.addCurve(
+                to: .init(x: 5.45, y: 5.11),
+                control1: .init(x: 6.481056, y: 4.000403),
+                control2: .init(x: 5.78773, y: 4.430342)
+            )
+            path.closeSubpath()
+        },
+        "storage": Path { path in
+            path.move(to: .init(x: 10, y: 16))
+            path.addLine(to: .init(x: 10.01, y: 16))
+            path.move(to: .init(x: 2.212, y: 11.577))
+            path.addCurve(
+                to: .init(x: 2, y: 12.473),
+                control1: .init(x: 2.072611, y: 11.855114),
+                control2: .init(x: 2.000021, y: 12.16191)
+            )
+            path.addLine(to: .init(x: 2, y: 18))
+            path.addCurve(
+                to: .init(x: 4, y: 20),
+                control1: .init(x: 2, y: 19.104569),
+                control2: .init(x: 2.895431, y: 20)
+            )
+            path.addLine(to: .init(x: 20, y: 20))
+            path.addCurve(
+                to: .init(x: 22, y: 18),
+                control1: .init(x: 21.104569, y: 20),
+                control2: .init(x: 22, y: 19.104569)
+            )
+            path.addLine(to: .init(x: 22, y: 12.473))
+            path.addCurve(
+                to: .init(x: 21.788, y: 11.577),
+                control1: .init(x: 21.999979, y: 12.16191),
+                control2: .init(x: 21.927389, y: 11.855114)
+            )
+            path.addLine(to: .init(x: 18.55, y: 5.11))
+            path.addCurve(
+                to: .init(x: 16.76, y: 4),
+                control1: .init(x: 18.21227, y: 4.430342),
+                control2: .init(x: 17.518944, y: 4.000403)
+            )
+            path.addLine(to: .init(x: 7.24, y: 4))
+            path.addCurve(
+                to: .init(x: 5.45, y: 5.11),
+                control1: .init(x: 6.481056, y: 4.000403),
+                control2: .init(x: 5.78773, y: 4.430342)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 21.946, y: 12.013))
+            path.addLine(to: .init(x: 2.054, y: 12.013))
+            path.move(to: .init(x: 6, y: 16))
+            path.addLine(to: .init(x: 6.01, y: 16))
+        },
+        "plugin": Path { path in
+            path.move(to: .init(x: 15.39, y: 4.39))
+            path.addCurve(
+                to: .init(x: 16.369005, y: 4.645677),
+                control1: .init(x: 15.64596, y: 4.646218),
+                control2: .init(x: 16.020448, y: 4.744019)
+            )
+            path.addCurve(
+                to: .init(x: 17.07, y: 3.916),
+                control1: .init(x: 16.717562, y: 4.547334),
+                control2: .init(x: 16.985706, y: 4.268218)
+            )
+            path.addCurve(
+                to: .init(x: 19.697384, y: 2.007704),
+                control1: .init(x: 17.357252, y: 2.720275),
+                control2: .init(x: 18.471446, y: 1.911025)
+            )
+            path.addCurve(
+                to: .init(x: 21.993167, y: 4.304249),
+                control1: .init(x: 20.923322, y: 2.104384),
+                control2: .init(x: 21.896894, y: 3.078279)
+            )
+            path.addCurve(
+                to: .init(x: 20.084, y: 6.931),
+                control1: .init(x: 22.08944, y: 5.53022),
+                control2: .init(x: 21.27982, y: 6.644145)
+            )
+            path.addCurve(
+                to: .init(x: 19.354323, y: 7.631995),
+                control1: .init(x: 19.731782, y: 7.015294),
+                control2: .init(x: 19.452666, y: 7.283438)
+            )
+            path.addCurve(
+                to: .init(x: 19.61, y: 8.611),
+                control1: .init(x: 19.255981, y: 7.980552),
+                control2: .init(x: 19.353782, y: 8.35504)
+            )
+            path.addLine(to: .init(x: 21.293, y: 10.293))
+            path.addCurve(
+                to: .init(x: 22.000088, y: 12),
+                control1: .init(x: 21.74574, y: 10.745716),
+                control2: .init(x: 22.000088, y: 11.359746)
+            )
+            path.addCurve(
+                to: .init(x: 21.293, y: 13.707),
+                control1: .init(x: 22.000088, y: 12.640254),
+                control2: .init(x: 21.74574, y: 13.254284)
+            )
+            path.addLine(to: .init(x: 19.61, y: 15.39))
+            path.addCurve(
+                to: .init(x: 18.630995, y: 15.645677),
+                control1: .init(x: 19.35404, y: 15.646218),
+                control2: .init(x: 18.979552, y: 15.744019)
+            )
+            path.addCurve(
+                to: .init(x: 17.93, y: 14.916),
+                control1: .init(x: 18.282438, y: 15.547334),
+                control2: .init(x: 18.014294, y: 15.268218)
+            )
+            path.addCurve(
+                to: .init(x: 15.302616, y: 13.007704),
+                control1: .init(x: 17.642748, y: 13.720275),
+                control2: .init(x: 16.528554, y: 12.911025)
+            )
+            path.addCurve(
+                to: .init(x: 13.006833, y: 15.304249),
+                control1: .init(x: 14.076678, y: 13.104384),
+                control2: .init(x: 13.103106, y: 14.078279)
+            )
+            path.addCurve(
+                to: .init(x: 14.916, y: 17.931),
+                control1: .init(x: 12.91056, y: 16.53022),
+                control2: .init(x: 13.72018, y: 17.644145)
+            )
+            path.addCurve(
+                to: .init(x: 15.645677, y: 18.631995),
+                control1: .init(x: 15.268218, y: 18.015294),
+                control2: .init(x: 15.547334, y: 18.283438)
+            )
+            path.addCurve(
+                to: .init(x: 15.39, y: 19.611),
+                control1: .init(x: 15.744019, y: 18.980552),
+                control2: .init(x: 15.646218, y: 19.35504)
+            )
+            path.addLine(to: .init(x: 13.707, y: 21.293))
+            path.addCurve(
+                to: .init(x: 12, y: 22.000088),
+                control1: .init(x: 13.254284, y: 21.74574),
+                control2: .init(x: 12.640254, y: 22.000088)
+            )
+            path.addCurve(
+                to: .init(x: 10.293, y: 21.293),
+                control1: .init(x: 11.359746, y: 22.000088),
+                control2: .init(x: 10.745716, y: 21.74574)
+            )
+            path.addLine(to: .init(x: 8.61, y: 19.61))
+            path.addCurve(
+                to: .init(x: 7.630995, y: 19.354323),
+                control1: .init(x: 8.35404, y: 19.353782),
+                control2: .init(x: 7.979552, y: 19.255981)
+            )
+            path.addCurve(
+                to: .init(x: 6.93, y: 20.084),
+                control1: .init(x: 7.282438, y: 19.452666),
+                control2: .init(x: 7.014294, y: 19.731782)
+            )
+            path.addCurve(
+                to: .init(x: 4.302616, y: 21.992296),
+                control1: .init(x: 6.642748, y: 21.279725),
+                control2: .init(x: 5.528554, y: 22.088975)
+            )
+            path.addCurve(
+                to: .init(x: 2.006833, y: 19.695751),
+                control1: .init(x: 3.076678, y: 21.895616),
+                control2: .init(x: 2.103106, y: 20.921721)
+            )
+            path.addCurve(
+                to: .init(x: 3.916, y: 17.069),
+                control1: .init(x: 1.91056, y: 18.46978),
+                control2: .init(x: 2.72018, y: 17.355855)
+            )
+            path.addCurve(
+                to: .init(x: 4.645677, y: 16.368005),
+                control1: .init(x: 4.268218, y: 16.984706),
+                control2: .init(x: 4.547334, y: 16.716562)
+            )
+            path.addCurve(
+                to: .init(x: 4.39, y: 15.389),
+                control1: .init(x: 4.744019, y: 16.019448),
+                control2: .init(x: 4.646218, y: 15.64496)
+            )
+            path.addLine(to: .init(x: 2.707, y: 13.707))
+            path.addCurve(
+                to: .init(x: 1.999912, y: 12),
+                control1: .init(x: 2.25426, y: 13.254284),
+                control2: .init(x: 1.999912, y: 12.640254)
+            )
+            path.addCurve(
+                to: .init(x: 2.707, y: 10.293),
+                control1: .init(x: 1.999912, y: 11.359746),
+                control2: .init(x: 2.25426, y: 10.745716)
+            )
+            path.addLine(to: .init(x: 4.39, y: 8.61))
+            path.addCurve(
+                to: .init(x: 5.369005, y: 8.354323),
+                control1: .init(x: 4.64596, y: 8.353782),
+                control2: .init(x: 5.020448, y: 8.255981)
+            )
+            path.addCurve(
+                to: .init(x: 6.07, y: 9.084),
+                control1: .init(x: 5.717562, y: 8.452666),
+                control2: .init(x: 5.985706, y: 8.731782)
+            )
+            path.addCurve(
+                to: .init(x: 8.697384, y: 10.992296),
+                control1: .init(x: 6.357252, y: 10.279725),
+                control2: .init(x: 7.471446, y: 11.088975)
+            )
+            path.addCurve(
+                to: .init(x: 10.993167, y: 8.695751),
+                control1: .init(x: 9.923322, y: 10.895616),
+                control2: .init(x: 10.896894, y: 9.921721)
+            )
+            path.addCurve(
+                to: .init(x: 9.084, y: 6.069),
+                control1: .init(x: 11.08944, y: 7.46978),
+                control2: .init(x: 10.27982, y: 6.355855)
+            )
+            path.addCurve(
+                to: .init(x: 8.354323, y: 5.368005),
+                control1: .init(x: 8.731782, y: 5.984706),
+                control2: .init(x: 8.452666, y: 5.716562)
+            )
+            path.addCurve(
+                to: .init(x: 8.61, y: 4.389),
+                control1: .init(x: 8.255981, y: 5.019448),
+                control2: .init(x: 8.353782, y: 4.64496)
+            )
+            path.addLine(to: .init(x: 10.293, y: 2.707))
+            path.addCurve(
+                to: .init(x: 12, y: 1.999912),
+                control1: .init(x: 10.745716, y: 2.25426),
+                control2: .init(x: 11.359746, y: 1.999912)
+            )
+            path.addCurve(
+                to: .init(x: 13.707, y: 2.707),
+                control1: .init(x: 12.640254, y: 1.999912),
+                control2: .init(x: 13.254284, y: 2.25426)
+            )
+            path.closeSubpath()
+        },
+        "locate": Path { path in
+            path.move(to: .init(x: 2, y: 12))
+            path.addLine(to: .init(x: 5, y: 12))
+            path.move(to: .init(x: 19, y: 12))
+            path.addLine(to: .init(x: 22, y: 12))
+            path.move(to: .init(x: 12, y: 2))
+            path.addLine(to: .init(x: 12, y: 5))
+            path.move(to: .init(x: 12, y: 19))
+            path.addLine(to: .init(x: 12, y: 22))
+            path.move(to: .init(x: 19, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 19),
+                control1: .init(x: 19, y: 15.865993),
+                control2: .init(x: 15.865993, y: 19)
+            )
+            path.addCurve(
+                to: .init(x: 5, y: 12),
+                control1: .init(x: 8.134007, y: 19),
+                control2: .init(x: 5, y: 15.865993)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 5),
+                control1: .init(x: 5, y: 8.134007),
+                control2: .init(x: 8.134007, y: 5)
+            )
+            path.addCurve(
+                to: .init(x: 19, y: 12),
+                control1: .init(x: 15.865993, y: 5),
+                control2: .init(x: 19, y: 8.134007)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 15, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 15),
+                control1: .init(x: 15, y: 13.656854),
+                control2: .init(x: 13.656854, y: 15)
+            )
+            path.addCurve(
+                to: .init(x: 9, y: 12),
+                control1: .init(x: 10.343146, y: 15),
+                control2: .init(x: 9, y: 13.656854)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 9),
+                control1: .init(x: 9, y: 10.343146),
+                control2: .init(x: 10.343146, y: 9)
+            )
+            path.addCurve(
+                to: .init(x: 15, y: 12),
+                control1: .init(x: 13.656854, y: 9),
+                control2: .init(x: 15, y: 10.343146)
+            )
+            path.closeSubpath()
+        },
+        "wallet": Path { path in
+            path.move(to: .init(x: 19, y: 7))
+            path.addLine(to: .init(x: 19, y: 4))
+            path.addCurve(
+                to: .init(x: 18, y: 3),
+                control1: .init(x: 19, y: 3.447715),
+                control2: .init(x: 18.552285, y: 3)
+            )
+            path.addLine(to: .init(x: 5, y: 3))
+            path.addCurve(
+                to: .init(x: 3, y: 5),
+                control1: .init(x: 3.895431, y: 3),
+                control2: .init(x: 3, y: 3.895431)
+            )
+            path.addCurve(
+                to: .init(x: 5, y: 7),
+                control1: .init(x: 3, y: 6.104569),
+                control2: .init(x: 3.895431, y: 7)
+            )
+            path.addLine(to: .init(x: 20, y: 7))
+            path.addCurve(
+                to: .init(x: 21, y: 8),
+                control1: .init(x: 20.552285, y: 7),
+                control2: .init(x: 21, y: 7.447715)
+            )
+            path.addLine(to: .init(x: 21, y: 12))
+            path.addLine(to: .init(x: 18, y: 12))
+            path.addCurve(
+                to: .init(x: 16, y: 14),
+                control1: .init(x: 16.895431, y: 12),
+                control2: .init(x: 16, y: 12.895431)
+            )
+            path.addCurve(
+                to: .init(x: 18, y: 16),
+                control1: .init(x: 16, y: 15.104569),
+                control2: .init(x: 16.895431, y: 16)
+            )
+            path.addLine(to: .init(x: 21, y: 16))
+            path.addCurve(
+                to: .init(x: 22, y: 15),
+                control1: .init(x: 21.552285, y: 16),
+                control2: .init(x: 22, y: 15.552285)
+            )
+            path.addLine(to: .init(x: 22, y: 13))
+            path.addCurve(
+                to: .init(x: 21, y: 12),
+                control1: .init(x: 22, y: 12.447715),
+                control2: .init(x: 21.552285, y: 12)
+            )
+            path.move(to: .init(x: 3, y: 5))
+            path.addLine(to: .init(x: 3, y: 19))
+            path.addCurve(
+                to: .init(x: 5, y: 21),
+                control1: .init(x: 3, y: 20.104569),
+                control2: .init(x: 3.895431, y: 21)
+            )
+            path.addLine(to: .init(x: 20, y: 21))
+            path.addCurve(
+                to: .init(x: 21, y: 20),
+                control1: .init(x: 20.552285, y: 21),
+                control2: .init(x: 21, y: 20.552285)
+            )
+            path.addLine(to: .init(x: 21, y: 16))
+        },
+        "scan": Path { path in
+            path.move(to: .init(x: 3, y: 7))
+            path.addLine(to: .init(x: 3, y: 5))
+            path.addCurve(
+                to: .init(x: 5, y: 3),
+                control1: .init(x: 3, y: 3.895431),
+                control2: .init(x: 3.895431, y: 3)
+            )
+            path.addLine(to: .init(x: 7, y: 3))
+            path.move(to: .init(x: 17, y: 3))
+            path.addLine(to: .init(x: 19, y: 3))
+            path.addCurve(
+                to: .init(x: 21, y: 5),
+                control1: .init(x: 20.104569, y: 3),
+                control2: .init(x: 21, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 21, y: 7))
+            path.move(to: .init(x: 21, y: 17))
+            path.addLine(to: .init(x: 21, y: 19))
+            path.addCurve(
+                to: .init(x: 19, y: 21),
+                control1: .init(x: 21, y: 20.104569),
+                control2: .init(x: 20.104569, y: 21)
+            )
+            path.addLine(to: .init(x: 17, y: 21))
+            path.move(to: .init(x: 7, y: 21))
+            path.addLine(to: .init(x: 5, y: 21))
+            path.addCurve(
+                to: .init(x: 3, y: 19),
+                control1: .init(x: 3.895431, y: 21),
+                control2: .init(x: 3, y: 20.104569)
+            )
+            path.addLine(to: .init(x: 3, y: 17))
+            path.move(to: .init(x: 7, y: 12))
+            path.addLine(to: .init(x: 17, y: 12))
+        },
+        "flashlight": Path { path in
+            path.move(to: .init(x: 12, y: 13))
+            path.addLine(to: .init(x: 12, y: 14))
+            path.move(to: .init(x: 17, y: 2))
+            path.addCurve(
+                to: .init(x: 18, y: 3),
+                control1: .init(x: 17.552285, y: 2),
+                control2: .init(x: 18, y: 2.447715)
+            )
+            path.addLine(to: .init(x: 18, y: 7))
+            path.addCurve(
+                to: .init(x: 17.4, y: 8.8),
+                control1: .init(x: 18, y: 7.649111),
+                control2: .init(x: 17.789466, y: 8.280711)
+            )
+            path.addLine(to: .init(x: 16.8, y: 9.6))
+            path.addCurve(
+                to: .init(x: 16, y: 12),
+                control1: .init(x: 16.280711, y: 10.292385),
+                control2: .init(x: 16, y: 11.134519)
+            )
+            path.addLine(to: .init(x: 16, y: 20))
+            path.addCurve(
+                to: .init(x: 14, y: 22),
+                control1: .init(x: 16, y: 21.104569),
+                control2: .init(x: 15.104569, y: 22)
+            )
+            path.addLine(to: .init(x: 10, y: 22))
+            path.addCurve(
+                to: .init(x: 8, y: 20),
+                control1: .init(x: 8.895431, y: 22),
+                control2: .init(x: 8, y: 21.104569)
+            )
+            path.addLine(to: .init(x: 8, y: 12))
+            path.addCurve(
+                to: .init(x: 7.2, y: 9.6),
+                control1: .init(x: 8, y: 11.134519),
+                control2: .init(x: 7.719289, y: 10.292385)
+            )
+            path.addLine(to: .init(x: 6.6, y: 8.8))
+            path.addCurve(
+                to: .init(x: 6, y: 7),
+                control1: .init(x: 6.210534, y: 8.280711),
+                control2: .init(x: 6, y: 7.649111)
+            )
+            path.addLine(to: .init(x: 6, y: 3))
+            path.addCurve(
+                to: .init(x: 7, y: 2),
+                control1: .init(x: 6, y: 2.447715),
+                control2: .init(x: 6.447715, y: 2)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 6, y: 6))
+            path.addLine(to: .init(x: 18, y: 6))
+        },
+        "chart": Path { path in
+            path.move(to: .init(x: 3, y: 3))
+            path.addLine(to: .init(x: 3, y: 19))
+            path.addCurve(
+                to: .init(x: 5, y: 21),
+                control1: .init(x: 3, y: 20.104569),
+                control2: .init(x: 3.895431, y: 21)
+            )
+            path.addLine(to: .init(x: 21, y: 21))
+            path.move(to: .init(x: 18, y: 17))
+            path.addLine(to: .init(x: 18, y: 9))
+            path.move(to: .init(x: 13, y: 17))
+            path.addLine(to: .init(x: 13, y: 5))
+            path.move(to: .init(x: 8, y: 17))
+            path.addLine(to: .init(x: 8, y: 14))
+        },
+        "gift": Path { path in
+            path.move(to: .init(x: 12, y: 7))
+            path.addLine(to: .init(x: 12, y: 21))
+            path.move(to: .init(x: 20, y: 11))
+            path.addLine(to: .init(x: 20, y: 19))
+            path.addCurve(
+                to: .init(x: 18, y: 21),
+                control1: .init(x: 20, y: 20.104569),
+                control2: .init(x: 19.104569, y: 21)
+            )
+            path.addLine(to: .init(x: 6, y: 21))
+            path.addCurve(
+                to: .init(x: 4, y: 19),
+                control1: .init(x: 4.895431, y: 21),
+                control2: .init(x: 4, y: 20.104569)
+            )
+            path.addLine(to: .init(x: 4, y: 11))
+            path.move(to: .init(x: 7.5, y: 7))
+            path.addCurve(
+                to: .init(x: 5, y: 4.5),
+                control1: .init(x: 6.119288, y: 7),
+                control2: .init(x: 5, y: 5.880712)
+            )
+            path.addCurve(
+                to: .init(x: 7.5, y: 2),
+                control1: .init(x: 5, y: 3.119288),
+                control2: .init(x: 6.119288, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 7),
+                control1: .init(x: 9.474231, y: 1.965603),
+                control2: .init(x: 11.259731, y: 3.949491)
+            )
+            path.addCurve(
+                to: .init(x: 16.5, y: 2),
+                control1: .init(x: 12.740269, y: 3.949491),
+                control2: .init(x: 14.525769, y: 1.965603)
+            )
+            path.addCurve(
+                to: .init(x: 19, y: 4.5),
+                control1: .init(x: 17.880712, y: 2),
+                control2: .init(x: 19, y: 3.119288)
+            )
+            path.addCurve(
+                to: .init(x: 16.5, y: 7),
+                control1: .init(x: 19, y: 5.880712),
+                control2: .init(x: 17.880712, y: 7)
+            )
+            path.move(to: .init(x: 4, y: 7))
+            path.addLine(to: .init(x: 20, y: 7))
+            path.addCurve(
+                to: .init(x: 21, y: 8),
+                control1: .init(x: 20.552285, y: 7),
+                control2: .init(x: 21, y: 7.447715)
+            )
+            path.addLine(to: .init(x: 21, y: 10))
+            path.addCurve(
+                to: .init(x: 20, y: 11),
+                control1: .init(x: 21, y: 10.552285),
+                control2: .init(x: 20.552285, y: 11)
+            )
+            path.addLine(to: .init(x: 4, y: 11))
+            path.addCurve(
+                to: .init(x: 3, y: 10),
+                control1: .init(x: 3.447715, y: 11),
+                control2: .init(x: 3, y: 10.552285)
+            )
+            path.addLine(to: .init(x: 3, y: 8))
+            path.addCurve(
+                to: .init(x: 4, y: 7),
+                control1: .init(x: 3, y: 7.447715),
+                control2: .init(x: 3.447715, y: 7)
+            )
+            path.closeSubpath()
+        },
+        "images": Path { path in
+            path.move(to: .init(x: 22, y: 11))
+            path.addLine(to: .init(x: 20.704, y: 9.704))
+            path.addCurve(
+                to: .init(x: 19, y: 8.994084),
+                control1: .init(x: 20.25336, y: 9.24965),
+                control2: .init(x: 19.63993, y: 8.994084)
+            )
+            path.addCurve(
+                to: .init(x: 17.296, y: 9.704),
+                control1: .init(x: 18.36007, y: 8.994084),
+                control2: .init(x: 17.74664, y: 9.24965)
+            )
+            path.addLine(to: .init(x: 11, y: 16))
+            path.move(to: .init(x: 4, y: 8))
+            path.addCurve(
+                to: .init(x: 2, y: 10),
+                control1: .init(x: 2.895431, y: 8),
+                control2: .init(x: 2, y: 8.895431)
+            )
+            path.addLine(to: .init(x: 2, y: 20))
+            path.addCurve(
+                to: .init(x: 4, y: 22),
+                control1: .init(x: 2, y: 21.104569),
+                control2: .init(x: 2.895431, y: 22)
+            )
+            path.addLine(to: .init(x: 14, y: 22))
+            path.addCurve(
+                to: .init(x: 16, y: 20),
+                control1: .init(x: 15.104569, y: 22),
+                control2: .init(x: 16, y: 21.104569)
+            )
+            path.move(to: .init(x: 14, y: 7))
+            path.addCurve(
+                to: .init(x: 13, y: 8),
+                control1: .init(x: 14, y: 7.552285),
+                control2: .init(x: 13.552285, y: 8)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 7),
+                control1: .init(x: 12.447715, y: 8),
+                control2: .init(x: 12, y: 7.552285)
+            )
+            path.addCurve(
+                to: .init(x: 13, y: 6),
+                control1: .init(x: 12, y: 6.447715),
+                control2: .init(x: 12.447715, y: 6)
+            )
+            path.addCurve(
+                to: .init(x: 14, y: 7),
+                control1: .init(x: 13.552285, y: 6),
+                control2: .init(x: 14, y: 6.447715)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 10, y: 2))
+            path.addLine(to: .init(x: 20, y: 2))
+            path.addCurve(
+                to: .init(x: 22, y: 4),
+                control1: .init(x: 21.104569, y: 2),
+                control2: .init(x: 22, y: 2.895431)
+            )
+            path.addLine(to: .init(x: 22, y: 14))
+            path.addCurve(
+                to: .init(x: 20, y: 16),
+                control1: .init(x: 22, y: 15.104569),
+                control2: .init(x: 21.104569, y: 16)
+            )
+            path.addLine(to: .init(x: 10, y: 16))
+            path.addCurve(
+                to: .init(x: 8, y: 14),
+                control1: .init(x: 8.895431, y: 16),
+                control2: .init(x: 8, y: 15.104569)
+            )
+            path.addLine(to: .init(x: 8, y: 4))
+            path.addCurve(
+                to: .init(x: 10, y: 2),
+                control1: .init(x: 8, y: 2.895431),
+                control2: .init(x: 8.895431, y: 2)
+            )
+            path.closeSubpath()
+        },
+        "key": Path { path in
+            path.move(to: .init(x: 2.586, y: 17.414))
+            path.addCurve(
+                to: .init(x: 2, y: 18.828),
+                control1: .init(x: 2.210901, y: 17.788985),
+                control2: .init(x: 2.000113, y: 18.29761)
+            )
+            path.addLine(to: .init(x: 2, y: 21))
+            path.addCurve(
+                to: .init(x: 3, y: 22),
+                control1: .init(x: 2, y: 21.552285),
+                control2: .init(x: 2.447715, y: 22)
+            )
+            path.addLine(to: .init(x: 6, y: 22))
+            path.addCurve(
+                to: .init(x: 7, y: 21),
+                control1: .init(x: 6.552285, y: 22),
+                control2: .init(x: 7, y: 21.552285)
+            )
+            path.addLine(to: .init(x: 7, y: 20))
+            path.addCurve(
+                to: .init(x: 8, y: 19),
+                control1: .init(x: 7, y: 19.447715),
+                control2: .init(x: 7.447715, y: 19)
+            )
+            path.addLine(to: .init(x: 9, y: 19))
+            path.addCurve(
+                to: .init(x: 10, y: 18),
+                control1: .init(x: 9.552285, y: 19),
+                control2: .init(x: 10, y: 18.552285)
+            )
+            path.addLine(to: .init(x: 10, y: 17))
+            path.addCurve(
+                to: .init(x: 11, y: 16),
+                control1: .init(x: 10, y: 16.447715),
+                control2: .init(x: 10.447715, y: 16)
+            )
+            path.addLine(to: .init(x: 11.172, y: 16))
+            path.addCurve(
+                to: .init(x: 12.586, y: 15.414),
+                control1: .init(x: 11.70239, y: 15.999887),
+                control2: .init(x: 12.211015, y: 15.789099)
+            )
+            path.addLine(to: .init(x: 13.4, y: 14.6))
+            path.addCurve(
+                to: .init(x: 21.044359, y: 11.916125),
+                control1: .init(x: 16.262211, y: 15.597043),
+                control2: .init(x: 19.433618, y: 14.483586)
+            )
+            path.addCurve(
+                to: .init(x: 20.13443, y: 3.86557),
+                control1: .init(x: 22.6551, y: 9.348664),
+                control2: .init(x: 22.277599, y: 6.008738)
+            )
+            path.addCurve(
+                to: .init(x: 12.083875, y: 2.955641),
+                control1: .init(x: 17.991262, y: 1.722401),
+                control2: .init(x: 14.651336, y: 1.3449)
+            )
+            path.addCurve(
+                to: .init(x: 9.4, y: 10.6),
+                control1: .init(x: 9.516414, y: 4.566382),
+                control2: .init(x: 8.402957, y: 7.737789)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 17, y: 7.5))
+            path.addCurve(
+                to: .init(x: 16.5, y: 8),
+                control1: .init(x: 17, y: 7.776142),
+                control2: .init(x: 16.776142, y: 8)
+            )
+            path.addCurve(
+                to: .init(x: 16, y: 7.5),
+                control1: .init(x: 16.223858, y: 8),
+                control2: .init(x: 16, y: 7.776142)
+            )
+            path.addCurve(
+                to: .init(x: 16.5, y: 7),
+                control1: .init(x: 16, y: 7.223858),
+                control2: .init(x: 16.223858, y: 7)
+            )
+            path.addCurve(
+                to: .init(x: 17, y: 7.5),
+                control1: .init(x: 16.776142, y: 7),
+                control2: .init(x: 17, y: 7.223858)
+            )
+            path.closeSubpath()
+        },
+        "sliders": Path { path in
+            path.move(to: .init(x: 10, y: 5))
+            path.addLine(to: .init(x: 3, y: 5))
+            path.move(to: .init(x: 12, y: 19))
+            path.addLine(to: .init(x: 3, y: 19))
+            path.move(to: .init(x: 14, y: 3))
+            path.addLine(to: .init(x: 14, y: 7))
+            path.move(to: .init(x: 16, y: 17))
+            path.addLine(to: .init(x: 16, y: 21))
+            path.move(to: .init(x: 21, y: 12))
+            path.addLine(to: .init(x: 12, y: 12))
+            path.move(to: .init(x: 21, y: 19))
+            path.addLine(to: .init(x: 16, y: 19))
+            path.move(to: .init(x: 21, y: 5))
+            path.addLine(to: .init(x: 14, y: 5))
+            path.move(to: .init(x: 8, y: 10))
+            path.addLine(to: .init(x: 8, y: 14))
+            path.move(to: .init(x: 8, y: 12))
+            path.addLine(to: .init(x: 3, y: 12))
+        },
+        "help": Path { path in
+            path.move(to: .init(x: 22, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 22, y: 17.522847),
+                control2: .init(x: 17.522847, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 12),
+                control1: .init(x: 6.477153, y: 22),
+                control2: .init(x: 2, y: 17.522847)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 2, y: 6.477153),
+                control2: .init(x: 6.477153, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 12),
+                control1: .init(x: 17.522847, y: 2),
+                control2: .init(x: 22, y: 6.477153)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 9.09, y: 9))
+            path.addCurve(
+                to: .init(x: 12.427176, y: 7.038712),
+                control1: .init(x: 9.575437, y: 7.620044),
+                control2: .init(x: 10.985384, y: 6.791406)
+            )
+            path.addCurve(
+                to: .init(x: 14.92, y: 10),
+                control1: .init(x: 13.868969, y: 7.286018),
+                control2: .init(x: 14.922179, y: 8.537153)
+            )
+            path.addCurve(
+                to: .init(x: 11.92, y: 13),
+                control1: .init(x: 14.92, y: 12),
+                control2: .init(x: 11.92, y: 13)
+            )
+            path.move(to: .init(x: 12, y: 17))
+            path.addLine(to: .init(x: 12.01, y: 17))
+        },
+        "tags": Path { path in
+            path.move(to: .init(x: 13.172, y: 2))
+            path.addCurve(
+                to: .init(x: 14.586, y: 2.586),
+                control1: .init(x: 13.70239, y: 2.000113),
+                control2: .init(x: 14.211015, y: 2.210901)
+            )
+            path.addLine(to: .init(x: 21.296, y: 9.296))
+            path.addCurve(
+                to: .init(x: 22.005916, y: 11),
+                control1: .init(x: 21.75035, y: 9.74664),
+                control2: .init(x: 22.005916, y: 10.36007)
+            )
+            path.addCurve(
+                to: .init(x: 21.296, y: 12.704),
+                control1: .init(x: 22.005916, y: 11.63993),
+                control2: .init(x: 21.75035, y: 12.25336)
+            )
+            path.addLine(to: .init(x: 16.704, y: 17.296))
+            path.addCurve(
+                to: .init(x: 15, y: 18.005916),
+                control1: .init(x: 16.25336, y: 17.75035),
+                control2: .init(x: 15.63993, y: 18.005916)
+            )
+            path.addCurve(
+                to: .init(x: 13.296, y: 17.296),
+                control1: .init(x: 14.36007, y: 18.005916),
+                control2: .init(x: 13.74664, y: 17.75035)
+            )
+            path.addLine(to: .init(x: 6.586, y: 10.586))
+            path.addCurve(
+                to: .init(x: 6, y: 9.172),
+                control1: .init(x: 6.210901, y: 10.211015),
+                control2: .init(x: 6.000113, y: 9.70239)
+            )
+            path.addLine(to: .init(x: 6, y: 3))
+            path.addCurve(
+                to: .init(x: 7, y: 2),
+                control1: .init(x: 6, y: 2.447715),
+                control2: .init(x: 6.447715, y: 2)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 2, y: 7))
+            path.addLine(to: .init(x: 2, y: 13.172))
+            path.addCurve(
+                to: .init(x: 2.586, y: 14.586),
+                control1: .init(x: 2.000113, y: 13.70239),
+                control2: .init(x: 2.210901, y: 14.211015)
+            )
+            path.addLine(to: .init(x: 9.296, y: 21.296))
+            path.addCurve(
+                to: .init(x: 12.487, y: 21.489),
+                control1: .init(x: 10.155811, y: 22.162462),
+                control2: .init(x: 11.529027, y: 22.245518)
+            )
+            path.move(to: .init(x: 11, y: 6.5))
+            path.addCurve(
+                to: .init(x: 10.5, y: 7),
+                control1: .init(x: 11, y: 6.776142),
+                control2: .init(x: 10.776142, y: 7)
+            )
+            path.addCurve(
+                to: .init(x: 10, y: 6.5),
+                control1: .init(x: 10.223858, y: 7),
+                control2: .init(x: 10, y: 6.776142)
+            )
+            path.addCurve(
+                to: .init(x: 10.5, y: 6),
+                control1: .init(x: 10, y: 6.223858),
+                control2: .init(x: 10.223858, y: 6)
+            )
+            path.addCurve(
+                to: .init(x: 11, y: 6.5),
+                control1: .init(x: 10.776142, y: 6),
+                control2: .init(x: 11, y: 6.223858)
+            )
+            path.closeSubpath()
+        },
+        "compose": Path { path in
+            path.move(to: .init(x: 12, y: 3))
+            path.addLine(to: .init(x: 5, y: 3))
+            path.addCurve(
+                to: .init(x: 3, y: 5),
+                control1: .init(x: 3.895431, y: 3),
+                control2: .init(x: 3, y: 3.895431)
+            )
+            path.addLine(to: .init(x: 3, y: 19))
+            path.addCurve(
+                to: .init(x: 5, y: 21),
+                control1: .init(x: 3, y: 20.104569),
+                control2: .init(x: 3.895431, y: 21)
+            )
+            path.addLine(to: .init(x: 19, y: 21))
+            path.addCurve(
+                to: .init(x: 21, y: 19),
+                control1: .init(x: 20.104569, y: 21),
+                control2: .init(x: 21, y: 20.104569)
+            )
+            path.addLine(to: .init(x: 21, y: 12))
+            path.move(to: .init(x: 18.375, y: 2.625))
+            path.addCurve(
+                to: .init(x: 21.375, y: 2.625),
+                control1: .init(x: 19.203427, y: 1.796573),
+                control2: .init(x: 20.546573, y: 1.796573)
+            )
+            path.addCurve(
+                to: .init(x: 21.375, y: 5.625),
+                control1: .init(x: 22.203427, y: 3.453427),
+                control2: .init(x: 22.203427, y: 4.796573)
+            )
+            path.addLine(to: .init(x: 12.362, y: 14.639))
+            path.addCurve(
+                to: .init(x: 11.509, y: 15.144),
+                control1: .init(x: 12.124549, y: 14.876246),
+                control2: .init(x: 11.831206, y: 15.049914)
+            )
+            path.addLine(to: .init(x: 8.636, y: 15.984))
+            path.addCurve(
+                to: .init(x: 8.142447, y: 15.857553),
+                control1: .init(x: 8.460735, y: 16.035119),
+                control2: .init(x: 8.271541, y: 15.986648)
+            )
+            path.addCurve(
+                to: .init(x: 8.016, y: 15.364),
+                control1: .init(x: 8.013352, y: 15.728459),
+                control2: .init(x: 7.964881, y: 15.539265)
+            )
+            path.addLine(to: .init(x: 8.856, y: 12.491))
+            path.addCurve(
+                to: .init(x: 9.362, y: 11.639),
+                control1: .init(x: 8.950526, y: 12.169051),
+                control2: .init(x: 9.124534, y: 11.876058)
+            )
+            path.closeSubpath()
+        },
+        "cloud-off": Path { path in
+            path.move(to: .init(x: 10.94, y: 5.274))
+            path.addCurve(
+                to: .init(x: 15.71, y: 10),
+                control1: .init(x: 13.231114, y: 5.934151),
+                control2: .init(x: 15.028646, y: 7.715102)
+            )
+            path.addLine(to: .init(x: 17.5, y: 10))
+            path.addCurve(
+                to: .init(x: 21.191606, y: 11.926747),
+                control1: .init(x: 18.971551, y: 10.000018),
+                control2: .init(x: 20.350124, y: 10.719532)
+            )
+            path.addCurve(
+                to: .init(x: 21.722, y: 16.057),
+                control1: .init(x: 22.033089, y: 13.133961),
+                control2: .init(x: 22.231157, y: 14.67634)
+            )
+            path.move(to: .init(x: 18.796, y: 18.81))
+            path.addCurve(
+                to: .init(x: 17.5, y: 19),
+                control1: .init(x: 18.375579, y: 18.936204),
+                control2: .init(x: 17.938955, y: 19.000215)
+            )
+            path.addLine(to: .init(x: 9, y: 19))
+            path.addCurve(
+                to: .init(x: 2.198824, y: 13.651704),
+                control1: .init(x: 5.770672, y: 18.999461),
+                control2: .init(x: 2.960809, y: 16.789846)
+            )
+            path.addCurve(
+                to: .init(x: 5.79, y: 5.78),
+                control1: .init(x: 1.43684, y: 10.513561),
+                control2: .init(x: 2.920511, y: 7.261416)
+            )
+            path.move(to: .init(x: 2, y: 2))
+            path.addLine(to: .init(x: 22, y: 22))
+        },
+        "message-circle-plus": Path { path in
+            path.move(to: .init(x: 2.992, y: 16.342))
+            path.addCurve(
+                to: .init(x: 3.086, y: 17.509),
+                control1: .init(x: 3.139039, y: 16.712915),
+                control2: .init(x: 3.171775, y: 17.119332)
+            )
+            path.addLine(to: .init(x: 2.021, y: 20.799))
+            path.addCurve(
+                to: .init(x: 2.313667, y: 21.727274),
+                control1: .init(x: 1.95123, y: 21.138228),
+                control2: .init(x: 2.061949, y: 21.489405)
+            )
+            path.addCurve(
+                to: .init(x: 3.257, y: 21.967),
+                control1: .init(x: 2.565384, y: 21.965143),
+                control2: .init(x: 2.922259, y: 22.055834)
+            )
+            path.addLine(to: .init(x: 6.67, y: 20.969))
+            path.addCurve(
+                to: .init(x: 7.769, y: 21.061),
+                control1: .init(x: 7.037716, y: 20.896062),
+                control2: .init(x: 7.418529, y: 20.927941)
+            )
+            path.addCurve(
+                to: .init(x: 20.207699, y: 17.713367),
+                control1: .init(x: 12.177509, y: 23.119764),
+                control2: .init(x: 17.427993, y: 21.706699)
+            )
+            path.addCurve(
+                to: .init(x: 19.028066, y: 4.886195),
+                control1: .init(x: 22.987404, y: 13.720035),
+                control2: .init(x: 22.489471, y: 8.305572)
+            )
+            path.addCurve(
+                to: .init(x: 6.187442, y: 3.863337),
+                control1: .init(x: 15.566662, y: 1.466817),
+                control2: .init(x: 10.146522, y: 1.03506)
+            )
+            path.addCurve(
+                to: .init(x: 2.992, y: 16.342),
+                control1: .init(x: 2.228363, y: 6.691615),
+                control2: .init(x: 0.879538, y: 11.958968)
+            )
+            path.move(to: .init(x: 8, y: 12))
+            path.addLine(to: .init(x: 16, y: 12))
+            path.move(to: .init(x: 12, y: 8))
+            path.addLine(to: .init(x: 12, y: 16))
+        },
+        "globe": Path { path in
+            path.move(to: .init(x: 22, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 22, y: 17.522847),
+                control2: .init(x: 17.522847, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 12),
+                control1: .init(x: 6.477153, y: 22),
+                control2: .init(x: 2, y: 17.522847)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 2, y: 6.477153),
+                control2: .init(x: 6.477153, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 12),
+                control1: .init(x: 17.522847, y: 2),
+                control2: .init(x: 22, y: 6.477153)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 12, y: 2))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 6.666667, y: 7.6),
+                control2: .init(x: 6.666667, y: 16.4)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 17.333333, y: 16.4),
+                control2: .init(x: 17.333333, y: 7.6)
+            )
+            path.move(to: .init(x: 2, y: 12))
+            path.addLine(to: .init(x: 22, y: 12))
+        },
+        "flag": Path { path in
+            path.move(to: .init(x: 4, y: 22))
+            path.addLine(to: .init(x: 4, y: 4))
+            path.addCurve(
+                to: .init(x: 4.4, y: 3.2),
+                control1: .init(x: 4, y: 3.685243),
+                control2: .init(x: 4.148194, y: 3.388854)
+            )
+            path.addCurve(
+                to: .init(x: 8, y: 2),
+                control1: .init(x: 5.438577, y: 2.421067),
+                control2: .init(x: 6.701779, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 15.333, y: 4),
+                control1: .init(x: 11, y: 2),
+                control2: .init(x: 13, y: 4)
+            )
+            path.addCurve(
+                to: .init(x: 18.4, y: 3.2),
+                control1: .init(x: 16.666333, y: 4),
+                control2: .init(x: 17.688667, y: 3.733333)
+            )
+            path.addCurve(
+                to: .init(x: 19.447214, y: 3.105573),
+                control1: .init(x: 18.703018, y: 2.972737),
+                control2: .init(x: 19.10843, y: 2.936181)
+            )
+            path.addCurve(
+                to: .init(x: 20, y: 4),
+                control1: .init(x: 19.785998, y: 3.274965),
+                control2: .init(x: 20, y: 3.621228)
+            )
+            path.addLine(to: .init(x: 20, y: 14))
+            path.addCurve(
+                to: .init(x: 19.6, y: 14.8),
+                control1: .init(x: 20, y: 14.314757),
+                control2: .init(x: 19.851806, y: 14.611146)
+            )
+            path.addCurve(
+                to: .init(x: 16, y: 16),
+                control1: .init(x: 18.561423, y: 15.578933),
+                control2: .init(x: 17.298221, y: 16)
+            )
+            path.addCurve(
+                to: .init(x: 8, y: 14),
+                control1: .init(x: 13, y: 16),
+                control2: .init(x: 11, y: 14)
+            )
+            path.addCurve(
+                to: .init(x: 4, y: 15.528),
+                control1: .init(x: 6.524117, y: 14.000037),
+                control2: .init(x: 5.100025, y: 14.544041)
+            )
+        },
+        "user-round": Path { path in
+            path.move(to: .init(x: 17, y: 8))
+            path.addCurve(
+                to: .init(x: 12, y: 13),
+                control1: .init(x: 17, y: 10.761424),
+                control2: .init(x: 14.761424, y: 13)
+            )
+            path.addCurve(
+                to: .init(x: 7, y: 8),
+                control1: .init(x: 9.238576, y: 13),
+                control2: .init(x: 7, y: 10.761424)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 3),
+                control1: .init(x: 7, y: 5.238576),
+                control2: .init(x: 9.238576, y: 3)
+            )
+            path.addCurve(
+                to: .init(x: 17, y: 8),
+                control1: .init(x: 14.761424, y: 3),
+                control2: .init(x: 17, y: 5.238576)
+            )
+            path.closeSubpath()
+            path.move(to: .init(x: 20, y: 21))
+            path.addCurve(
+                to: .init(x: 12, y: 13),
+                control1: .init(x: 20, y: 16.581722),
+                control2: .init(x: 16.418278, y: 13)
+            )
+            path.addCurve(
+                to: .init(x: 4, y: 21),
+                control1: .init(x: 7.581722, y: 13),
+                control2: .init(x: 4, y: 16.581722)
+            )
+        },
+        "smile": Path { path in
+            path.move(to: .init(x: 15, y: 10))
+            path.addLine(to: .init(x: 15, y: 9))
+            path.move(to: .init(x: 16.472, y: 15))
+            path.addCurve(
+                to: .init(x: 12.0005, y: 16.999289),
+                control1: .init(x: 15.33377, y: 16.272173),
+                control2: .init(x: 13.707542, y: 16.999289)
+            )
+            path.addCurve(
+                to: .init(x: 7.529, y: 15),
+                control1: .init(x: 10.293458, y: 16.999289),
+                control2: .init(x: 8.66723, y: 16.272173)
+            )
+            path.move(to: .init(x: 9, y: 10))
+            path.addLine(to: .init(x: 9, y: 9))
+            path.move(to: .init(x: 22, y: 12))
+            path.addCurve(
+                to: .init(x: 12, y: 22),
+                control1: .init(x: 22, y: 17.522847),
+                control2: .init(x: 17.522847, y: 22)
+            )
+            path.addCurve(
+                to: .init(x: 2, y: 12),
+                control1: .init(x: 6.477153, y: 22),
+                control2: .init(x: 2, y: 17.522847)
+            )
+            path.addCurve(
+                to: .init(x: 12, y: 2),
+                control1: .init(x: 2, y: 6.477153),
+                control2: .init(x: 6.477153, y: 2)
+            )
+            path.addCurve(
+                to: .init(x: 22, y: 12),
+                control1: .init(x: 17.522847, y: 2),
+                control2: .init(x: 22, y: 6.477153)
+            )
+            path.closeSubpath()
+        },
+        "list-filter": Path { path in
+            path.move(to: .init(x: 2, y: 5))
+            path.addLine(to: .init(x: 22, y: 5))
+            path.move(to: .init(x: 6, y: 12))
+            path.addLine(to: .init(x: 18, y: 12))
+            path.move(to: .init(x: 9, y: 19))
+            path.addLine(to: .init(x: 15, y: 19))
+        },
+        "pencil-line": Path { path in
+            path.move(to: .init(x: 13, y: 21))
+            path.addLine(to: .init(x: 21, y: 21))
+            path.move(to: .init(x: 15, y: 5))
+            path.addLine(to: .init(x: 19, y: 9))
+            path.move(to: .init(x: 21.174, y: 6.812))
+            path.addCurve(
+                to: .init(x: 21.1745, y: 2.8255),
+                control1: .init(x: 22.27498, y: 5.711296),
+                control2: .init(x: 22.275203, y: 3.92648)
+            )
+            path.addCurve(
+                to: .init(x: 17.188, y: 2.825),
+                control1: .init(x: 20.073796, y: 1.72452),
+                control2: .init(x: 18.28898, y: 1.724297)
+            )
+            path.addLine(to: .init(x: 3.842, y: 16.174))
+            path.addCurve(
+                to: .init(x: 3.342, y: 17.004),
+                control1: .init(x: 3.609819, y: 16.4055),
+                control2: .init(x: 3.438114, y: 16.690532)
+            )
+            path.addLine(to: .init(x: 2.021, y: 21.356))
+            path.addCurve(
+                to: .init(x: 2.146796, y: 21.853002),
+                control1: .init(x: 1.968345, y: 21.532195),
+                control2: .init(x: 2.016659, y: 21.723074)
+            )
+            path.addCurve(
+                to: .init(x: 2.644, y: 21.978),
+                control1: .init(x: 2.276934, y: 21.982931),
+                control2: .init(x: 2.46789, y: 22.030938)
+            )
+            path.addLine(to: .init(x: 6.997, y: 20.658))
+            path.addCurve(
+                to: .init(x: 7.827, y: 20.161),
+                control1: .init(x: 7.310169, y: 20.562751),
+                control2: .init(x: 7.595173, y: 20.392092)
+            )
+            path.closeSubpath()
+        },
+    ]
 }

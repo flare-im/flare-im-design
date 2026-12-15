@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 const _moment = FlareMoment(
   id: 'm1',
   author: FlareMomentAuthor(id: 'alice', name: 'Alice — 很长的用户名称仍然完整换行显示'),
@@ -161,7 +163,7 @@ void main() {
     // 13 under the text, then the keys' 8.
     expect(tester.getRect(like).top - text.bottom, closeTo(13 + 8, 1));
     expect(tester.getSize(like).height, FlareSizes.touchTargetMin);
-    final glyph = find.descendant(of: like, matching: find.byType(Icon));
+    final glyph = find.descendant(of: like, matching: strokeGlyph('heart'));
     expect(tester.getTopLeft(glyph).dx - tester.getTopLeft(like).dx, 10);
     expect(
       (_surface(tester).border! as Border).bottom.color,

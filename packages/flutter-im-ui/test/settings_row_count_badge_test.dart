@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // A settings row can carry a count badge (pending requests on an entry) and
 // mark the entry whose pane is on screen beside it (an entry rail): the count
 // follows spec/count-badge-vectors.json, as a filter tab's badge does.
@@ -35,7 +37,7 @@ void main() {
     expect(find.text('3'), findsOneWidget);
     final value = tester.getRect(find.text('12'));
     final badge = tester.getRect(_count);
-    final chevron = tester.getRect(find.byIcon(Icons.chevron_right));
+    final chevron = tester.getRect(strokeGlyph('chevron-right'));
     expect(badge.left, greaterThanOrEqualTo(value.right));
     expect(badge.right, lessThanOrEqualTo(chevron.left));
     // The count replaces the dot: one signal, not two.

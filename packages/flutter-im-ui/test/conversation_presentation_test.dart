@@ -132,21 +132,20 @@ void main() {
     final colors = FlareColors.of(
       tester.element(find.byType(FlareConversationRow)),
     );
-    SlidableAction action(String label) => tester.widget<SlidableAction>(
-      find.widgetWithText(SlidableAction, label),
-    );
-    expect(action('Unread').backgroundColor, colors.primary);
-    expect(
-      action('Unread').icon,
-      FlareConversationActionSheet.iconFor(FlareConversationAction.markUnread),
-    );
-    expect(action('Clear').backgroundColor, colors.errorText);
-    expect(
-      action('Clear').icon,
-      FlareConversationActionSheet.iconFor(
-        FlareConversationAction.clearHistory,
-      ),
-    );
+    void expectAction(String label, String icon, Color color) {
+      final action = find.widgetWithText(CustomSlidableAction, label);
+      expect(
+        tester.widget<CustomSlidableAction>(action).backgroundColor,
+        color,
+      );
+      expect(
+        find.descendant(of: action, matching: strokeGlyph(icon)),
+        findsOneWidget,
+      );
+    }
+
+    expectAction('Unread', 'mark-unread', colors.primary);
+    expectAction('Clear', 'clear-history', colors.errorText);
   });
   final vectors =
       jsonDecode(

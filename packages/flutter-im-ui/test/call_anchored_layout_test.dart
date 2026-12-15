@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flare_im_design/flare_im_ui.dart';
 
+import 'glyph_finder.dart';
+
 void main() {
   testWidgets('video header stays above picture and controls stay at bottom', (
     tester,
@@ -86,7 +88,7 @@ void main() {
     // The captions name the devices in use; no chevrons.
     expect(find.text('Built-in'), findsOneWidget);
     expect(find.text('Headset'), findsOneWidget);
-    expect(find.byIcon(Icons.expand_less_outlined), findsNothing);
+    expect(strokeGlyph('chevron-up'), findsNothing);
 
     final mic = find.byTooltip('麦克风 · Built-in');
     final speaker = find.byTooltip('扬声器 · Headset');

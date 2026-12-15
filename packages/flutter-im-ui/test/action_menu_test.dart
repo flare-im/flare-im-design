@@ -566,18 +566,12 @@ void main() {
       tester.widget<Text>(find.text('Delete')).style?.color,
       colors.errorText,
     );
-    expect(
-      tester.widget<Icon>(find.byIcon(Icons.delete_outline)).color,
-      colors.errorText,
-    );
+    expect(strokeColor(tester, 'delete'), colors.errorText);
     expect(
       tester.widget<Text>(find.text('Pin')).style?.color,
       colors.textPrimary,
     );
-    expect(
-      tester.widget<Icon>(find.byIcon(Icons.push_pin_outlined)).color,
-      colors.textSecondary,
-    );
+    expect(strokeColor(tester, 'pin'), colors.textSecondary);
   });
 
   testWidgets('icons resolve by kit name; labels line up when one is unknown', (

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 /// The new kit pieces of docs/plugin-experience.md: FlareResultView,
 /// FlareDocumentSlot, the status card, the references fold, a disabled
 /// reason, the compact empty state, the dismissible banner and the shaped
@@ -236,13 +238,11 @@ void main() {
         ),
       ),
     );
-    final icon = tester.widget<Icon>(
-      find.descendant(
-        of: find.byType(FlareEmptyState),
-        matching: find.byType(Icon),
-      ),
+    final icon = find.descendant(
+      of: find.byType(FlareEmptyState),
+      matching: strokeGlyph('clock'),
     );
-    expect(icon.size, 32);
+    expect(tester.getSize(icon), const Size.square(32));
     await tester.tap(find.byKey(const ValueKey('flare-status-banner-dismiss')));
     expect(dismissed, 1);
   });

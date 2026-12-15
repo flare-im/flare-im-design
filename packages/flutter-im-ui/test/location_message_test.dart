@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 /// The shared location table (`spec/location-vectors.json`): the default map
 /// links, the coordinate line and the distance label, the same rows the Vue,
 /// SwiftUI and Compose kits read.
@@ -461,7 +463,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byIcon(Icons.chevron_right), findsNothing);
+      expect(strokeGlyph('chevron-right'), findsNothing);
     });
 
     testWidgets('the list hands card and location taps over with the message', (
@@ -516,13 +518,13 @@ void main() {
           FlareContactMessage(name: 'Ivy Chen', userId: 'u2', onOpen: ids.add),
         ),
       );
-      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      expect(strokeGlyph('chevron-right'), findsOneWidget);
       await tester.tap(find.text('Ivy Chen'));
       expect(ids, ['u2']);
       await tester.pumpWidget(
         _host(const FlareContactMessage(name: 'Ivy Chen', userId: 'u2')),
       );
-      expect(find.byIcon(Icons.chevron_right), findsNothing);
+      expect(strokeGlyph('chevron-right'), findsNothing);
     });
   });
 }

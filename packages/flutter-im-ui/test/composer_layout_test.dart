@@ -53,7 +53,7 @@ void main() {
             ? 24.0
             : 20.0;
         for (final key in ['emoji', 'send']) {
-          expect(tester.getSize(findGlyph(key)), Size.square(glyph));
+          expect(tester.getSize(strokeGlyph(key)), Size.square(glyph));
         }
         expect(
           tester.getSize(find.byKey(const ValueKey('composer-resize-glyph'))),
@@ -74,7 +74,7 @@ void main() {
             await tester.tap(editor);
             await tester.pump();
           }
-          final trigger = findGlyph(entry.key);
+          final trigger = strokeGlyph(entry.key);
           final triggerTop = tester.getTopLeft(trigger).dy;
           await tester.tap(trigger);
           await tester.pump();
@@ -99,7 +99,7 @@ void main() {
             await tester.pump(const Duration(milliseconds: 300));
             expect(panel, findsNothing);
             expect(
-              Focus.of(tester.element(findGlyph(entry.key))),
+              Focus.of(tester.element(strokeGlyph(entry.key))),
               isA<FocusNode>().having((n) => n.hasFocus, 'hasFocus', isTrue),
             );
           } else if (!mobile) {
@@ -148,7 +148,7 @@ void main() {
     );
     double right = 0;
     for (final tool in ['emoji', 'mic', 'image', 'rich-text', 'add', 'send']) {
-      final icon = findGlyph(tool);
+      final icon = strokeGlyph(tool);
       final rect = tester.getRect(
         find.ancestor(of: icon, matching: find.byType(IconButton)),
       );

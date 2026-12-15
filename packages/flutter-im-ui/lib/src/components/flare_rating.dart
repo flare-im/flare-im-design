@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'icon_control.dart';
 
 /// A star rating — a row of [count] stars; tapping a star sets [value]. Filled
@@ -67,9 +67,9 @@ class _FlareRatingState extends State<FlareRating> {
       final on = n <= active;
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: Icon(
-          // The registry has no filled star; the value keeps the Material one.
-          on ? Icons.star : flareIconGlyph('star'),
+        child: FlareIcon.themed(
+          'star',
+          filled: on,
           size: widget.size,
           color: on ? colors.warning : colors.borderHover,
         ),

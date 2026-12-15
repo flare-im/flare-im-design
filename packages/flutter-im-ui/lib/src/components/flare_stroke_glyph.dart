@@ -2,22 +2,28 @@ import 'package:flutter/widgets.dart';
 
 import '../generated/icon_glyphs.dart';
 
-/// A single, stroke-only Lucide path at the requested logical size.
+/// A semantic glyph on the shared 24-unit grid.
 class FlareStrokeGlyph extends CustomPainter {
-  const FlareStrokeGlyph(this.name, this.color);
+  const FlareStrokeGlyph(this.name, this.color, {this.filled = false});
 
   final String name;
   final Color color;
+  final bool filled;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = flareGlyphPaths[name]!(size.width / flareGlyphGrid);
+    final scale = size.shortestSide / flareGlyphGrid;
+    final path = flareGlyphPaths[name]!(scale);
+    final paint = Paint()..color = color;
+    if (filled) canvas.drawPath(path, paint);
+    if (flareGlyphDots[name] case (final x, final y, final radius)) {
+      canvas.drawCircle(Offset(x * scale, y * scale), radius * scale, paint);
+    }
     canvas.drawPath(
       path,
-      Paint()
-        ..color = color
+      paint
         ..style = PaintingStyle.stroke
-        ..strokeWidth = flareGlyphStroke * size.width / flareGlyphGrid
+        ..strokeWidth = flareGlyphStroke * scale
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
@@ -25,5 +31,7 @@ class FlareStrokeGlyph extends CustomPainter {
 
   @override
   bool shouldRepaint(FlareStrokeGlyph oldDelegate) =>
-      oldDelegate.name != name || oldDelegate.color != color;
+      oldDelegate.name != name ||
+      oldDelegate.color != color ||
+      oldDelegate.filled != filled;
 }

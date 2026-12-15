@@ -4,6 +4,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 void main() {
   testWidgets('message action sheet emits action and reaction intents', (
     tester,
@@ -606,17 +608,15 @@ void main() {
       );
       final label = tester.widget<Text>(find.text(strings.messageActionReply));
       expect(label.style?.fontSize, FlareSizes.fontSizeMd);
-      final icon = tester.widget<Icon>(
-        find.descendant(
-          of: find.bySemanticsLabel(strings.messageActionReply),
-          matching: find.byType(Icon),
-        ),
+      final icon = find.descendant(
+        of: find.bySemanticsLabel(strings.messageActionReply),
+        matching: strokeGlyph('reply'),
       );
-      expect(icon.size, FlareSizes.componentMessageQuickIconSize);
-      final tile = find.ancestor(
-        of: find.byWidget(icon),
-        matching: find.byType(Container),
+      expect(
+        tester.getSize(icon),
+        const Size.square(FlareSizes.componentMessageQuickIconSize),
       );
+      final tile = find.ancestor(of: icon, matching: find.byType(Container));
       expect(
         tester.getSize(tile.first),
         const Size.square(FlareSizes.componentMessageQuickBlockSize),

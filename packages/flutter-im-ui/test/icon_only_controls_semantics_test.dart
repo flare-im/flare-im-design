@@ -142,7 +142,7 @@ void main() {
     );
     _expectNamedButton(tester, _strings.closePreview);
     for (final key in ['close', 'download']) {
-      expect(tester.getSize(findGlyph(key)), const Size.square(24));
+      expect(tester.getSize(strokeGlyph(key)), const Size.square(24));
     }
     _expectNamedButton(tester, _strings.download);
     await tester.tap(find.bySemanticsLabel(_strings.closePreview));
@@ -174,7 +174,7 @@ void main() {
     _expectNamedButton(tester, _strings.voiceRecordingCancel);
     _expectNamedButton(tester, _strings.voiceRecordingSend);
     for (final key in ['delete', 'send']) {
-      expect(tester.getSize(findGlyph(key)), const Size.square(24));
+      expect(tester.getSize(strokeGlyph(key)), const Size.square(24));
     }
     await tester.tap(find.bySemanticsLabel(_strings.voiceRecordingCancel));
     await tester.tap(find.bySemanticsLabel(_strings.voiceRecordingSend));
@@ -236,9 +236,9 @@ void main() {
       );
       expect(_node(tester, _strings.flipCamera), isSemantics(isButton: true));
       _expectNamedButton(tester, _strings.hangUp);
-      expect(find.byIcon(flareIconMap['mic-off']!), findsOneWidget);
-      expect(find.byIcon(flareIconMap['camera-off']!), findsOneWidget);
-      expect(find.byIcon(flareIconMap['end-call']!), findsOneWidget);
+      expect(strokeGlyph('mic-off'), findsOneWidget);
+      expect(strokeGlyph('camera-off'), findsOneWidget);
+      expect(strokeGlyph('end-call'), findsOneWidget);
 
       await tester.pumpWidget(
         _host(
@@ -253,7 +253,7 @@ void main() {
         _node(tester, _strings.speaker),
         isSemantics(hasToggledState: true, isToggled: true),
       );
-      expect(find.byIcon(flareIconMap['speaker']!), findsOneWidget);
+      expect(strokeGlyph('speaker'), findsOneWidget);
       handle.dispose();
     });
 
@@ -278,10 +278,10 @@ void main() {
       );
       _expectNamedButton(tester, _strings.hangUp);
       // Hang up is its own glyph, not a rotated handset.
-      expect(find.byIcon(flareIconMap['end-call']!), findsOneWidget);
+      expect(strokeGlyph('end-call'), findsOneWidget);
       expect(
         find.ancestor(
-          of: find.byIcon(flareIconMap['end-call']!),
+          of: strokeGlyph('end-call'),
           matching: find.byType(Transform),
         ),
         findsNothing,
@@ -660,7 +660,7 @@ void main() {
         ),
       );
       _expectNamedButton(tester, _strings.pause);
-      expect(find.byIcon(flareIconMap['pause']!), findsOneWidget);
+      expect(strokeGlyph('pause'), findsOneWidget);
       handle.dispose();
     });
   });

@@ -6,7 +6,7 @@ import '../tokens/flare_tokens.dart';
 import 'content_control.dart';
 import 'flare_avatar.dart';
 import 'flare_comment_thread.dart';
-import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_image_grid.dart';
 import 'flare_moment_action_popover.dart';
 
@@ -334,45 +334,41 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
     final s = FlareStrings.of(context);
     Color ink(bool? liked) =>
         liked == true ? colors.primaryText : colors.textSecondary;
-    Widget key(
-      IconData icon,
-      String label,
-      VoidCallback onTap, {
-      bool? liked,
-    }) => Semantics(
-      button: true,
-      toggled: liked,
-      onTapHint: liked == true ? s.unlike : null,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: FlareSizes.touchTargetMin,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: FlareSizes.spacing2sm,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 18, color: ink(liked)),
-                const SizedBox(width: 7),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: FlareSizes.fontSize2xl,
-                    fontWeight: FontWeight.w500,
-                    color: ink(liked),
-                  ),
+    Widget key(String icon, String label, VoidCallback onTap, {bool? liked}) =>
+        Semantics(
+          button: true,
+          toggled: liked,
+          onTapHint: liked == true ? s.unlike : null,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: FlareSizes.touchTargetMin,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: FlareSizes.spacing2sm,
                 ),
-              ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FlareIcon.themed(icon, size: 18, color: ink(liked)),
+                    const SizedBox(width: 7),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: FlareSizes.fontSize2xl,
+                        fontWeight: FontWeight.w500,
+                        color: ink(liked),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
     // Prototype `.muted` keys: 44 high, 0 10 padding, 6 apart, 8 under the
     // post (R6); the first glyph sits 10 in from the text edge.
     return Padding(
@@ -382,13 +378,12 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
         children: [
           if (onLike != null)
             key(
-              flareIconGlyph('heart'),
+              'heart',
               moment.likedBySelf ? s.momentLiked : s.like,
               onLike,
               liked: moment.likedBySelf,
             ),
-          if (onComment != null)
-            key(flareLauncherIcon('comment')!, s.comment, onComment),
+          if (onComment != null) key('comment', s.comment, onComment),
         ],
       ),
     );
@@ -493,7 +488,7 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: Icon(Icons.favorite_border, size: 14, color: colors.errorText),
+          child: FlareIcon.themed('heart', size: 14, color: colors.errorText),
         ),
         const SizedBox(width: 6),
         Expanded(

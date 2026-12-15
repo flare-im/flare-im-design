@@ -5,7 +5,6 @@ import '../models/directory_data.dart';
 import '../models/me_menu.dart';
 import '../tokens/flare_app_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
 import 'flare_button.dart';
 import 'flare_icon.dart';
 import 'flare_section_title.dart';
@@ -229,8 +228,9 @@ class _ServiceRowState extends State<_ServiceRow> {
               onTap: () => widget.onAction(
                 pinned ? FlareServiceAction.unpin : FlareServiceAction.pin,
               ),
-              child: Icon(
-                pinned ? Icons.star : flareIconGlyph('star'),
+              child: FlareIcon.themed(
+                'star',
+                filled: pinned,
                 size: FlareSizes.iconSizeMd,
                 color: pinned ? colors.primaryText : colors.textSecondary,
               ),

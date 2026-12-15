@@ -4,25 +4,74 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'glyph_finder.dart';
 
-const names = [
-  'back',
-  'search',
-  'more',
-  'phone',
-  'video',
-  'expand',
-  'collapse',
-  'emoji',
-  'mention',
-  'mic',
-  'image',
-  'rich-text',
-  'add',
-  'send',
-  'close',
-];
-
 void main() {
+  testWidgets('solid variants keep the foreground stroke and fill', (
+    tester,
+  ) async {
+    const variants = [
+      'heart',
+      'star',
+      'success',
+      'error',
+      'info',
+      'play',
+      'pause',
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Row(
+          children: [
+            for (final name in variants)
+              FlareIcon.themed(name, filled: true, color: Colors.teal),
+          ],
+        ),
+      ),
+    );
+    for (final name in variants) {
+      expect(
+        strokeGlyph(name),
+        paints
+          ..path(color: Colors.teal, style: PaintingStyle.fill)
+          ..path(color: Colors.teal, style: PaintingStyle.stroke),
+        reason: name,
+      );
+    }
+  });
+
+  testWidgets(
+    'the red packet centres its outline and solid seal in a larger target',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Center(
+            child: SizedBox.square(
+              dimension: 44,
+              child: FlareIcon('red-packet', size: 24, color: Colors.red),
+            ),
+          ),
+        ),
+      );
+      final packet = strokeGlyph('red-packet');
+      expect(
+        tester.getCenter(packet),
+        tester.getCenter(find.byType(FlareIcon)),
+      );
+      expect(tester.getSize(packet), const Size.square(24));
+      expect(
+        packet,
+        paints
+          ..circle(
+            x: 12,
+            y: 10.44,
+            radius: 2.6,
+            color: Colors.red,
+            style: PaintingStyle.fill,
+          )
+          ..path(color: Colors.red, style: PaintingStyle.stroke),
+      );
+    },
+  );
+
   for (final size in [24.0, 20.0]) {
     testWidgets('header actions and both resize states at $size', (
       tester,
@@ -81,18 +130,20 @@ void main() {
       expect(tester.getSize(strokeGlyph('collapse')), Size.square(size));
     });
 
-    testWidgets('chat glyphs paint scaled strokes at $size', (tester) async {
+    testWidgets('every semantic glyph paints scaled strokes at $size', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
-          home: Row(
+          home: Wrap(
             children: [
-              for (final name in names)
+              for (final name in flareIconNames)
                 FlareIcon(name, size: size, color: Colors.teal),
             ],
           ),
         ),
       );
-      for (final name in names) {
+      for (final name in flareIconNames) {
         final icon = find.byWidgetPredicate(
           (w) => w is FlareIcon && w.name == name,
         );

@@ -312,8 +312,8 @@ void main() {
         ),
       );
       expect(find.text('Clip'), findsOneWidget);
-      expect(find.byIcon(flareIconMap['play']!), findsOneWidget);
-      await tester.tap(find.byIcon(flareIconMap['play']!));
+      expect(strokeGlyph('play'), findsOneWidget);
+      await tester.tap(strokeGlyph('play'));
       expect(plays, 1);
     });
   });

@@ -288,7 +288,7 @@ class FlareLinkCardMessage extends StatelessWidget {
     onOpen: onPreview,
     icon: card.thumbnailUrl?.isNotEmpty == true
         ? null
-        : Icon(flareIconGlyph('mini-app')),
+        : const FlareIcon.themed('mini-app'),
   );
 
   const FlareLinkCardMessage({

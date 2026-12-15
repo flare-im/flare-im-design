@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // FR-084 (K4): a value longer than 16 characters goes under the label on up
 // to three lines; a shorter one stays at the end on one line; toggles never
 // stack.
@@ -109,7 +111,7 @@ void main() {
     expect(text.overflow, TextOverflow.ellipsis);
     // At most 60% of the row: the label keeps the rest.
     expect(valueRect.width, lessThanOrEqualTo(160 * 0.6));
-    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(strokeGlyph('chevron-right'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -135,7 +137,7 @@ void main() {
       final toggle = tester.getRect(find.byType(FlareSwitch));
       expect(description.top, greaterThanOrEqualTo(label.bottom));
       expect(toggle.left, greaterThan(label.right));
-      expect(find.byIcon(Icons.chevron_right), findsNothing);
+      expect(strokeGlyph('chevron-right'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

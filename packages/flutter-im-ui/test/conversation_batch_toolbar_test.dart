@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flare_im_design/flare_im_ui.dart';
 
+import 'glyph_finder.dart';
+
 void main() {
   const caps = FlareConversationBatchCapabilities(
     markRead: true,
@@ -167,14 +169,8 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(
-        tester.getSize(find.byIcon(flareIconMap['delete']!)),
-        const Size.square(24),
-      );
-      expect(
-        tester.getSize(find.byIcon(Icons.close).first),
-        const Size.square(24),
-      );
+      expect(tester.getSize(strokeGlyph('delete')), const Size.square(24));
+      expect(tester.getSize(strokeGlyph('close').first), const Size.square(24));
       await tester.tap(find.text('删除'));
       await tester.pump();
       expect(emitted.single.$1, FlareConversationBatchAction.delete);

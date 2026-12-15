@@ -2,6 +2,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 void main() {
   for (final width in [390.0, 1360.0]) {
     testWidgets('group directory long names fit at $width', (tester) async {
@@ -37,7 +39,7 @@ void main() {
       ).style.merge(title.style);
       expect(style.decoration, TextDecoration.none);
       // Vue `FlareGroupList`: a row is the whole control, with no chevron.
-      expect(find.byIcon(Icons.chevron_right), findsNothing);
+      expect(strokeGlyph('chevron-right'), findsNothing);
       expect(
         tester.getSize(find.byType(FlareGroupList)).width,
         lessThanOrEqualTo(FlareSizes.directoryContentMaxWidth),

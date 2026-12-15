@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
 import 'flare_action_menu.dart';
+import 'flare_icon.dart';
 
 /// [conversationActions] as rows of a pointer's context menu
 /// ([FlareActionMenu]), the menu the Vue row opens on right-click: ids are the
@@ -24,7 +24,7 @@ List<FlareActionItem> conversationActionMenuItems(
       FlareActionItem(
         id: entry.action.name,
         label: sheet.labelFor(entry.action, strings),
-        icon: _actionIconNames[entry.action],
+        icon: FlareConversationActionSheet.iconFor(entry.action),
         group: entry.danger ? 'danger' : 'manage',
         danger: entry.danger,
       ),
@@ -254,8 +254,8 @@ class FlareConversationActionSheet extends StatelessWidget {
     FlareConversationAction.delete => deleteText ?? strings.delete,
   };
 
-  static IconData iconFor(FlareConversationAction action) =>
-      flareIconGlyph(_actionIconNames[action]!);
+  static String iconFor(FlareConversationAction action) =>
+      _actionIconNames[action]!;
 
   @override
   Widget build(BuildContext context) {
@@ -389,7 +389,11 @@ class FlareConversationActionSheet extends StatelessWidget {
                     color: iconBg,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(iconFor(entry.action), size: 20, color: iconFg),
+                  child: FlareIcon.themed(
+                    iconFor(entry.action),
+                    size: 20,
+                    color: iconFg,
+                  ),
                 ),
                 const SizedBox(width: FlareSizes.spacingMd),
                 Expanded(

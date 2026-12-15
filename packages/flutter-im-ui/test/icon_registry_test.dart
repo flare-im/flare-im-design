@@ -4,6 +4,8 @@ import 'package:flare_im_design/src/components/action_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 // The semantic icon registry: one fixed vocabulary, the same names in the same
 // order on Vue / Flutter / SwiftUI / Compose, each name drawn by one glyph.
 void main() {
@@ -19,17 +21,7 @@ void main() {
       'chart',
       'gift',
     ]);
-    expect(flareIconMap['chart'], Icons.bar_chart_outlined);
-    expect(flareIconMap['gift'], Icons.card_giftcard_outlined);
-    expect(flareIconMap['wallet'], Icons.account_balance_wallet_outlined);
-    expect(
-      flareIconMap.keys,
-      flareIconNames.where((n) => !flareGlyphPaths.containsKey(n)),
-    );
-    expect([
-      ...flareIconMap.keys,
-      ...flareGlyphPaths.keys,
-    ], unorderedEquals(flareIconNames));
+    expect(flareGlyphPaths.keys, unorderedEquals(flareIconNames));
     // The shared prefix of the contract order: chats and moments follow comment.
     expect(flareIconNames.sublist(0, 15), [
       'search',
@@ -50,151 +42,111 @@ void main() {
     ]);
   });
 
-  test('the prototype-fidelity names follow gift, with their glyphs', () {
-    const added = <String, IconData>{
-      'images': Icons.photo_library_outlined,
-      'key': Icons.key_outlined,
-      'sliders': Icons.tune,
-      'help': Icons.help_outline,
-      'tags': Icons.sell_outlined,
-      'compose': Icons.edit_square,
-      'cloud-off': Icons.cloud_off_outlined,
-      'message-circle-plus': Icons.add_comment_outlined,
-      'globe': Icons.language,
-      'flag': Icons.flag_outlined,
-      'user-round': Icons.person_outline,
-      'smile': Icons.sentiment_satisfied_outlined,
-      'list-filter': Icons.filter_list,
-      'pencil-line': Icons.border_color_outlined,
-    };
-    expect(flareIconNames.sublist(114), added.keys.toList());
-    added.forEach(
-      (name, glyph) => expect(flareIconMap[name], glyph, reason: name),
-    );
+  test('the prototype-fidelity names follow gift', () {
+    const added = <String>[
+      'images',
+      'key',
+      'sliders',
+      'help',
+      'tags',
+      'compose',
+      'cloud-off',
+      'message-circle-plus',
+      'globe',
+      'flag',
+      'user-round',
+      'smile',
+      'list-filter',
+      'pencil-line',
+    ];
+    expect(flareIconNames.sublist(114), added);
   });
 
-  testWidgets('FlareIcon leans the pin to the trailing edge', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: FlareIcon('pin'))),
-    );
-    final rotation = tester.widget<Transform>(
-      find
-          .ancestor(
-            of: find.byIcon(Icons.push_pin_outlined),
-            matching: find.byType(Transform),
-          )
-          .first,
-    );
-    expect(rotation.transform.getRotation().entry(0, 1), isNot(0));
+  test('the pin leans 45 degrees to the trailing edge', () {
+    final stem = flareGlyphPaths['pin']!(1).computeMetrics().first;
+    final direction = stem.getTangentForOffset(0)!.vector;
+    expect(direction.dx, closeTo(-0.707107, 1e-5));
+    expect(direction.dy, closeTo(0.707107, 1e-5));
   });
 
   test('removed names are gone', () {
     for (final name in ['heart-filled', 'bookmark']) {
       expect(flareIconNames, isNot(contains(name)));
-      expect(flareIconMap.containsKey(name), isFalse);
+      expect(flareGlyphPaths.containsKey(name), isFalse);
     }
   });
 
-  test('remapped names draw their new glyph', () {
-    // An x-circle reads as cancel; error is the exclamation circle.
-    expect(flareIconMap['error'], Icons.error_outline);
-    // The outlined paper plane the composer's send key draws.
-    expect(flareGlyphPaths, contains('send'));
-  });
-
-  test('the 41 added names, in contract order, and their glyphs', () {
-    const added = <String, IconData?>{
-      'recall': Icons.undo_outlined,
-      'unpin': Icons.push_pin,
-      'merge-forward': Icons.merge_outlined,
-      'multi-select': Icons.checklist_outlined,
-      'quote': Icons.format_quote_outlined,
-      // D4: a plain smiley, like smile.
-      'reaction': Icons.sentiment_satisfied_outlined,
-      'translate': Icons.translate_outlined,
-      'mention': null, // generated stroke
-      'read': Icons.done_all_outlined,
-      // D4: the flag is report's; mark is a bookmark with a plus, unlike
-      // pin-self's plain bookmark.
-      'mark': Icons.bookmark_add_outlined,
-      'rich-text': null, // generated stroke
-      'attachment': Icons.attach_file_outlined,
-      'mark-unread': Icons.mark_chat_unread_outlined,
-      'archive': Icons.archive_outlined,
-      'unarchive': Icons.unarchive_outlined,
-      'clear-history': Icons.delete_sweep_outlined,
-      'mic-off': Icons.mic_off_outlined,
-      'camera-off': Icons.videocam_off_outlined,
-      'speaker': Icons.volume_up_outlined,
-      'speaker-off': Icons.volume_off_outlined,
-      'end-call': Icons.call_end_outlined,
-      'switch-camera': Icons.cameraswitch_outlined,
-      'screen-share': Icons.screen_share_outlined,
-      'play': Icons.play_arrow_outlined,
-      'pause': Icons.pause_outlined,
-      'expand': null, // generated stroke
-      'collapse': null, // generated stroke
-      'zoom-in': Icons.zoom_in_outlined,
-      'zoom-out': Icons.zoom_out_outlined,
-      'rotate': Icons.rotate_right_outlined,
-      'group': Icons.groups_outlined,
-      'admin': Icons.admin_panel_settings_outlined,
-      'remove-member': Icons.person_remove_outlined,
-      'transfer-owner': Icons.key_outlined,
-      'silence': Icons.comments_disabled_outlined,
-      'report': Icons.flag_outlined,
-      // D6: my report records, unlike the flag that files one.
-      'reports': Icons.report_outlined,
-      'chevron-up': Icons.expand_less_outlined,
-      'chevron-left': Icons.chevron_left_outlined,
-      'keyboard': Icons.keyboard_outlined,
-      'mini-app': Icons.apps_outlined,
-    };
+  test('the 41 added names, in contract order', () {
+    const added = <String>[
+      'recall',
+      'unpin',
+      'merge-forward',
+      'multi-select',
+      'quote',
+      'reaction',
+      'translate',
+      'mention',
+      'read',
+      'mark',
+      'rich-text',
+      'attachment',
+      'mark-unread',
+      'archive',
+      'unarchive',
+      'clear-history',
+      'mic-off',
+      'camera-off',
+      'speaker',
+      'speaker-off',
+      'end-call',
+      'switch-camera',
+      'screen-share',
+      'play',
+      'pause',
+      'expand',
+      'collapse',
+      'zoom-in',
+      'zoom-out',
+      'rotate',
+      'group',
+      'admin',
+      'remove-member',
+      'transfer-owner',
+      'silence',
+      'report',
+      'reports',
+      'chevron-up',
+      'chevron-left',
+      'keyboard',
+      'mini-app',
+    ];
     expect(added, hasLength(41));
-    expect(flareIconNames.sublist(59, 100), added.keys.toList());
-    added.forEach(
-      (name, glyph) => expect(flareIconMap[name], glyph, reason: name),
-    );
+    expect(flareIconNames.sublist(59, 100), added);
   });
 
-  test('concepts drawn under another name got their own, and their glyphs', () {
-    const added = <String, IconData>{
-      'pin-self': Icons.bookmark_border,
-      'diagnostics': Icons.bug_report_outlined,
-      'card': Icons.contact_page_outlined,
-      'id': Icons.tag,
-      'join-request': Icons.move_to_inbox_outlined,
-      'storage': Icons.storage_outlined,
-    };
-    expect(flareIconNames.sublist(100, 106), added.keys.toList());
-    added.forEach(
-      (name, glyph) => expect(flareIconMap[name], glyph, reason: name),
-    );
+  test('concepts drawn under another name got their own', () {
+    const added = <String>[
+      'pin-self',
+      'diagnostics',
+      'card',
+      'id',
+      'join-request',
+      'storage',
+    ];
+    expect(flareIconNames.sublist(100, 106), added);
   });
 
-  test("red-packet is the kit's own glyph, from its icon font", () {
-    expect(flareIconNames[106], 'red-packet');
-    final glyph = flareIconMap['red-packet']!;
-    expect(glyph, flareKitRedPacket);
-    expect(glyph.fontFamily, 'FlareKitIcons');
-    expect(glyph.fontPackage, 'flare_im_design');
-    expect(flareIconGlyph('red-packet'), glyph);
-  });
-
-  test('plugin, the generic plugin glyph, comes before locate', () {
-    expect(flareIconNames[107], 'plugin');
-    expect(flareIconMap['plugin'], Icons.extension_outlined);
-    expect(flareIconGlyph('plugin'), Icons.extension_outlined);
-  });
-
-  test('locate, the picker\'s current-location key, precedes wallet', () {
-    expect(flareIconNames[108], 'locate');
-    expect(flareIconMap['locate'], Icons.my_location_outlined);
-    expect(flareIconMap['locate'], isNot(flareIconMap['location']));
+  test('red packet, plugin and locate precede wallet', () {
+    expect(flareIconNames.sublist(106, 109), [
+      'red-packet',
+      'plugin',
+      'locate',
+    ]);
+    expect(flareGlyphPaths['locate'], isNot(flareGlyphPaths['location']));
   });
 
   test('names that used to share a glyph now draw different ones', () {
-    IconData glyph(String name) => flareIconMap[name]!;
+    Path Function(double) glyph(String name) => flareGlyphPaths[name]!;
     expect(glyph('unpin'), isNot(glyph('pin')));
     expect(glyph('recall'), isNot(glyph('reply')));
     expect(glyph('remove-member'), isNot(glyph('logout')));
@@ -210,7 +162,7 @@ void main() {
     expect(glyph('join-request'), isNot(glyph('notification')));
     expect(glyph('storage'), isNot(glyph('folder')));
     expect(glyph('diagnostics'), isNot(glyph('info')));
-    expect(glyph('error'), isNot(Icons.cancel_outlined));
+    expect(glyph('error'), isNot(glyph('close')));
   });
 
   test('header action ids resolve to the glyph of the name they stand for', () {
@@ -224,16 +176,13 @@ void main() {
     expect(flareActionIcon('no-such-action'), isNull);
   });
 
-  test(
-    'a registry lookup draws the name, an unknown name the plugin glyph',
-    () {
-      for (final name in flareIconMap.keys) {
-        expect(flareIconGlyph(name), flareIconMap[name], reason: name);
-      }
-      expect(flareIconGlyph('no-such-icon'), flareIconMap['plugin']);
-      expect(flareIconGlyph(''), flareIconMap['plugin']);
-    },
-  );
+  test('data names resolve before drawing', () {
+    for (final name in flareIconNames) {
+      expect(flareIconNameOrFallback(' $name '), name);
+    }
+    expect(flareIconNameOrFallback('no-such-icon'), 'plugin');
+    expect(flareIconNameOrFallback(''), isNull);
+  });
 
   testWidgets('FlareIcon draws the registry glyph for a new name', (
     tester,
@@ -241,6 +190,6 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: FlareIcon('end-call'))),
     );
-    expect(find.byIcon(Icons.call_end_outlined), findsOneWidget);
+    expect(strokeGlyph('end-call'), findsOneWidget);
   });
 }

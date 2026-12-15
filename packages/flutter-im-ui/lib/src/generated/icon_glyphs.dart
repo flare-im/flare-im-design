@@ -21,6 +21,128 @@ const flareGlyphPaths = <String, Path Function(double)>{
   'add': _plus,
   'send': _sendHorizontal,
   'close': _x,
+  'check': _check,
+  'remove': _minus,
+  'edit': _pencil,
+  'delete': _trash,
+  'heart': _heart,
+  'comment': _messageCircle,
+  'chats': _messagesSquare,
+  'moments': _compass,
+  'share': _share2,
+  'camera': _camera,
+  'location': _mapPin,
+  'settings': _settings,
+  'person': _userRound,
+  'people': _users,
+  'person-add': _userPlus,
+  'star': _star,
+  'download': _download,
+  'link': _link,
+  'file': _file,
+  'folder': _folder,
+  'notification': _bell,
+  'mute': _bellOff,
+  'copy': _copy,
+  'forward': _forward,
+  'reply': _reply,
+  'refresh': _refreshCw,
+  'chevron-down': _chevronDown,
+  'chevron-right': _chevronRight,
+  'arrow-down': _arrowDown,
+  'warning': _triangleAlert,
+  'info': _info,
+  'success': _circleCheck,
+  'error': _circleAlert,
+  'calendar': _calendar,
+  'clock': _clock,
+  'eye': _eye,
+  'eye-off': _eyeOff,
+  'lock': _lockKeyhole,
+  'qr': _qrCode,
+  'block': _ban,
+  'tag': _tag,
+  'announcement': _megaphone,
+  'theme': _moon,
+  'language': _globe,
+  'devices': _monitorSmartphone,
+  'logout': _logOut,
+  'pin': _pin,
+  'poll': _chartColumn,
+  'recall': _undo2,
+  'unpin': _pinOff,
+  'merge-forward': _merge,
+  'multi-select': _listChecks,
+  'quote': _quote,
+  'reaction': _faceSlightlySmiling,
+  'translate': _languages,
+  'read': _checkCheck,
+  'mark': _bookmarkPlus,
+  'attachment': _paperclip,
+  'mark-unread': _messageSquareDot,
+  'archive': _archive,
+  'unarchive': _archiveRestore,
+  'clear-history': _eraser,
+  'mic-off': _micOff,
+  'camera-off': _videoOff,
+  'speaker': _volume2,
+  'speaker-off': _volumeX,
+  'end-call': _phoneOff,
+  'switch-camera': _switchCamera,
+  'screen-share': _screenShare,
+  'play': _play,
+  'pause': _pause,
+  'zoom-in': _zoomIn,
+  'zoom-out': _zoomOut,
+  'rotate': _rotateCw,
+  'group': _usersRound,
+  'admin': _shieldCheck,
+  'remove-member': _userMinus,
+  'transfer-owner': _keyRound,
+  'silence': _messageSquareOff,
+  'report': _flag,
+  'reports': _octagonAlert,
+  'chevron-up': _chevronUp,
+  'chevron-left': _chevronLeft,
+  'keyboard': _keyboard,
+  'mini-app': _layoutGrid,
+  'pin-self': _bookmark,
+  'diagnostics': _bug,
+  'card': _contact,
+  'id': _hash,
+  'join-request': _inbox,
+  'storage': _hardDrive,
+  'plugin': _puzzle,
+  'locate': _locateFixed,
+  'wallet': _wallet,
+  'scan': _scanLine,
+  'flashlight': _flashlight,
+  'chart': _chartColumn,
+  'gift': _gift,
+  'images': _images,
+  'key': _keyRound,
+  'sliders': _slidersHorizontal,
+  'help': _circleQuestionMark,
+  'tags': _tags,
+  'compose': _squarePen,
+  'cloud-off': _cloudOff,
+  'message-circle-plus': _messageCirclePlus,
+  'globe': _globe,
+  'flag': _flag,
+  'user-round': _userRound,
+  'smile': _faceSlightlySmiling,
+  'list-filter': _listFilter,
+  'pencil-line': _pencilLine,
+  'red-packet': _redPacket,
+};
+
+const flareGlyphDots = <String, (double, double, double)>{
+  'tag': (7.5, 7.5, 0.5),
+  'transfer-owner': (16.5, 7.5, 0.5),
+  'images': (13, 7, 1),
+  'key': (16.5, 7.5, 0.5),
+  'tags': (10.5, 6.5, 0.5),
+  'red-packet': (12, 10.44, 2.6),
 };
 
 Path _arrowLeft(double s) => Path()
@@ -406,3 +528,4248 @@ Path _x(double s) => Path()
   ..lineTo(6 * s, 18 * s)
   ..moveTo(6 * s, 6 * s)
   ..lineTo(18 * s, 18 * s);
+
+Path _check(double s) => Path()
+  ..moveTo(20 * s, 6 * s)
+  ..lineTo(9 * s, 17 * s)
+  ..lineTo(4 * s, 12 * s);
+
+Path _minus(double s) => Path()
+  ..moveTo(5 * s, 12 * s)
+  ..lineTo(19 * s, 12 * s);
+
+Path _pencil(double s) => Path()
+  ..moveTo(21.174 * s, 6.812 * s)
+  ..cubicTo(
+    22.27498 * s,
+    5.711296 * s,
+    22.275203 * s,
+    3.92648 * s,
+    21.1745 * s,
+    2.8255 * s,
+  )
+  ..cubicTo(
+    20.073796 * s,
+    1.72452 * s,
+    18.28898 * s,
+    1.724297 * s,
+    17.188 * s,
+    2.825 * s,
+  )
+  ..lineTo(3.842 * s, 16.174 * s)
+  ..cubicTo(
+    3.609819 * s,
+    16.4055 * s,
+    3.438114 * s,
+    16.690532 * s,
+    3.342 * s,
+    17.004 * s,
+  )
+  ..lineTo(2.021 * s, 21.356 * s)
+  ..cubicTo(
+    1.968345 * s,
+    21.532195 * s,
+    2.016659 * s,
+    21.723074 * s,
+    2.146796 * s,
+    21.853002 * s,
+  )
+  ..cubicTo(
+    2.276934 * s,
+    21.982931 * s,
+    2.46789 * s,
+    22.030938 * s,
+    2.644 * s,
+    21.978 * s,
+  )
+  ..lineTo(6.997 * s, 20.658 * s)
+  ..cubicTo(
+    7.310169 * s,
+    20.562751 * s,
+    7.595173 * s,
+    20.392092 * s,
+    7.827 * s,
+    20.161 * s,
+  )
+  ..close()
+  ..moveTo(15 * s, 5 * s)
+  ..lineTo(19 * s, 9 * s);
+
+Path _trash(double s) => Path()
+  ..moveTo(10 * s, 11 * s)
+  ..lineTo(10 * s, 17 * s)
+  ..moveTo(14 * s, 11 * s)
+  ..lineTo(14 * s, 17 * s)
+  ..moveTo(19 * s, 6 * s)
+  ..lineTo(19 * s, 20 * s)
+  ..cubicTo(19 * s, 21.104569 * s, 18.104569 * s, 22 * s, 17 * s, 22 * s)
+  ..lineTo(7 * s, 22 * s)
+  ..cubicTo(5.895431 * s, 22 * s, 5 * s, 21.104569 * s, 5 * s, 20 * s)
+  ..lineTo(5 * s, 6 * s)
+  ..moveTo(3 * s, 6 * s)
+  ..lineTo(21 * s, 6 * s)
+  ..moveTo(8 * s, 6 * s)
+  ..lineTo(8 * s, 4 * s)
+  ..cubicTo(8 * s, 2.895431 * s, 8.895431 * s, 2 * s, 10 * s, 2 * s)
+  ..lineTo(14 * s, 2 * s)
+  ..cubicTo(15.104569 * s, 2 * s, 16 * s, 2.895431 * s, 16 * s, 4 * s)
+  ..lineTo(16 * s, 6 * s);
+
+Path _heart(double s) => Path()
+  ..moveTo(2 * s, 9.5 * s)
+  ..cubicTo(
+    2.000042 * s,
+    7.221946 * s,
+    3.404444 * s,
+    5.17969 * s,
+    5.531609 * s,
+    4.364399 * s,
+  )
+  ..cubicTo(
+    7.658774 * s,
+    3.549108 * s,
+    10.06839 * s,
+    4.129542 * s,
+    11.591 * s,
+    5.824 * s,
+  )
+  ..cubicTo(
+    11.696891 * s,
+    5.937222 * s,
+    11.844977 * s,
+    6.001483 * s,
+    12 * s,
+    6.001483 * s,
+  )
+  ..cubicTo(
+    12.155023 * s,
+    6.001483 * s,
+    12.303109 * s,
+    5.937222 * s,
+    12.409 * s,
+    5.824 * s,
+  )
+  ..cubicTo(
+    13.927118 * s,
+    4.118204 * s,
+    16.342614 * s,
+    3.530239 * s,
+    18.474875 * s,
+    4.347483 * s,
+  )
+  ..cubicTo(
+    20.607135 * s,
+    5.164728 * s,
+    22.010878 * s,
+    7.216515 * s,
+    22 * s,
+    9.5 * s,
+  )
+  ..cubicTo(22 * s, 11.79 * s, 20.5 * s, 13.5 * s, 19 * s, 15 * s)
+  ..lineTo(13.508 * s, 20.313 * s)
+  ..cubicTo(
+    13.131067 * s,
+    20.745917 * s,
+    12.586294 * s,
+    20.99601 * s,
+    12.012289 * s,
+    20.999645 * s,
+  )
+  ..cubicTo(
+    11.438283 * s,
+    21.00328 * s,
+    10.890386 * s,
+    20.760108 * s,
+    10.508 * s,
+    20.332 * s,
+  )
+  ..lineTo(5 * s, 15 * s)
+  ..cubicTo(3.5 * s, 13.5 * s, 2 * s, 11.8 * s, 2 * s, 9.5 * s);
+
+Path _messageCircle(double s) => Path()
+  ..moveTo(2.992 * s, 16.342 * s)
+  ..cubicTo(
+    3.139039 * s,
+    16.712915 * s,
+    3.171775 * s,
+    17.119332 * s,
+    3.086 * s,
+    17.509 * s,
+  )
+  ..lineTo(2.021 * s, 20.799 * s)
+  ..cubicTo(
+    1.95123 * s,
+    21.138228 * s,
+    2.061949 * s,
+    21.489405 * s,
+    2.313667 * s,
+    21.727274 * s,
+  )
+  ..cubicTo(
+    2.565384 * s,
+    21.965143 * s,
+    2.922259 * s,
+    22.055834 * s,
+    3.257 * s,
+    21.967 * s,
+  )
+  ..lineTo(6.67 * s, 20.969 * s)
+  ..cubicTo(
+    7.037716 * s,
+    20.896062 * s,
+    7.418529 * s,
+    20.927941 * s,
+    7.769 * s,
+    21.061 * s,
+  )
+  ..cubicTo(
+    12.177509 * s,
+    23.119764 * s,
+    17.427993 * s,
+    21.706699 * s,
+    20.207699 * s,
+    17.713367 * s,
+  )
+  ..cubicTo(
+    22.987404 * s,
+    13.720035 * s,
+    22.489471 * s,
+    8.305572 * s,
+    19.028066 * s,
+    4.886195 * s,
+  )
+  ..cubicTo(
+    15.566662 * s,
+    1.466817 * s,
+    10.146522 * s,
+    1.03506 * s,
+    6.187442 * s,
+    3.863337 * s,
+  )
+  ..cubicTo(
+    2.228363 * s,
+    6.691615 * s,
+    0.879538 * s,
+    11.958968 * s,
+    2.992 * s,
+    16.342 * s,
+  );
+
+Path _messagesSquare(double s) => Path()
+  ..moveTo(16 * s, 10 * s)
+  ..cubicTo(16 * s, 11.104569 * s, 15.104569 * s, 12 * s, 14 * s, 12 * s)
+  ..lineTo(6.828 * s, 12 * s)
+  ..cubicTo(
+    6.29761 * s,
+    12.000113 * s,
+    5.788985 * s,
+    12.210901 * s,
+    5.414 * s,
+    12.586 * s,
+  )
+  ..lineTo(3.212 * s, 14.788 * s)
+  ..cubicTo(
+    3.008943 * s,
+    14.99102 * s,
+    2.703592 * s,
+    15.051747 * s,
+    2.438307 * s,
+    14.941868 * s,
+  )
+  ..cubicTo(
+    2.173023 * s,
+    14.831989 * s,
+    2.000037 * s,
+    14.57314 * s,
+    2 * s,
+    14.286 * s,
+  )
+  ..lineTo(2 * s, 4 * s)
+  ..cubicTo(2 * s, 2.895431 * s, 2.895431 * s, 2 * s, 4 * s, 2 * s)
+  ..lineTo(14 * s, 2 * s)
+  ..cubicTo(15.104569 * s, 2 * s, 16 * s, 2.895431 * s, 16 * s, 4 * s)
+  ..close()
+  ..moveTo(20 * s, 9 * s)
+  ..cubicTo(21.104569 * s, 9 * s, 22 * s, 9.895431 * s, 22 * s, 11 * s)
+  ..lineTo(22 * s, 21.286 * s)
+  ..cubicTo(
+    21.999963 * s,
+    21.57314 * s,
+    21.826977 * s,
+    21.831989 * s,
+    21.561693 * s,
+    21.941868 * s,
+  )
+  ..cubicTo(
+    21.296408 * s,
+    22.051747 * s,
+    20.991057 * s,
+    21.99102 * s,
+    20.788 * s,
+    21.788 * s,
+  )
+  ..lineTo(18.586 * s, 19.586 * s)
+  ..cubicTo(
+    18.211015 * s,
+    19.210901 * s,
+    17.70239 * s,
+    19.000113 * s,
+    17.172 * s,
+    19 * s,
+  )
+  ..lineTo(10 * s, 19 * s)
+  ..cubicTo(8.895431 * s, 19 * s, 8 * s, 18.104569 * s, 8 * s, 17 * s)
+  ..lineTo(8 * s, 16 * s);
+
+Path _compass(double s) => Path()
+  ..moveTo(22 * s, 12 * s)
+  ..cubicTo(22 * s, 17.522847 * s, 17.522847 * s, 22 * s, 12 * s, 22 * s)
+  ..cubicTo(6.477153 * s, 22 * s, 2 * s, 17.522847 * s, 2 * s, 12 * s)
+  ..cubicTo(2 * s, 6.477153 * s, 6.477153 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(17.522847 * s, 2 * s, 22 * s, 6.477153 * s, 22 * s, 12 * s)
+  ..close()
+  ..moveTo(16.24 * s, 7.76 * s)
+  ..lineTo(14.436 * s, 13.171 * s)
+  ..cubicTo(
+    14.236935 * s,
+    13.768264 * s,
+    13.768264 * s,
+    14.236935 * s,
+    13.171 * s,
+    14.436 * s,
+  )
+  ..lineTo(7.76 * s, 16.24 * s)
+  ..lineTo(9.564 * s, 10.829 * s)
+  ..cubicTo(
+    9.763065 * s,
+    10.231736 * s,
+    10.231736 * s,
+    9.763065 * s,
+    10.829 * s,
+    9.564 * s,
+  )
+  ..close();
+
+Path _share2(double s) => Path()
+  ..moveTo(21 * s, 5 * s)
+  ..cubicTo(21 * s, 6.656854 * s, 19.656854 * s, 8 * s, 18 * s, 8 * s)
+  ..cubicTo(16.343146 * s, 8 * s, 15 * s, 6.656854 * s, 15 * s, 5 * s)
+  ..cubicTo(15 * s, 3.343146 * s, 16.343146 * s, 2 * s, 18 * s, 2 * s)
+  ..cubicTo(19.656854 * s, 2 * s, 21 * s, 3.343146 * s, 21 * s, 5 * s)
+  ..close()
+  ..moveTo(9 * s, 12 * s)
+  ..cubicTo(9 * s, 13.656854 * s, 7.656854 * s, 15 * s, 6 * s, 15 * s)
+  ..cubicTo(4.343146 * s, 15 * s, 3 * s, 13.656854 * s, 3 * s, 12 * s)
+  ..cubicTo(3 * s, 10.343146 * s, 4.343146 * s, 9 * s, 6 * s, 9 * s)
+  ..cubicTo(7.656854 * s, 9 * s, 9 * s, 10.343146 * s, 9 * s, 12 * s)
+  ..close()
+  ..moveTo(21 * s, 19 * s)
+  ..cubicTo(21 * s, 20.656854 * s, 19.656854 * s, 22 * s, 18 * s, 22 * s)
+  ..cubicTo(16.343146 * s, 22 * s, 15 * s, 20.656854 * s, 15 * s, 19 * s)
+  ..cubicTo(15 * s, 17.343146 * s, 16.343146 * s, 16 * s, 18 * s, 16 * s)
+  ..cubicTo(19.656854 * s, 16 * s, 21 * s, 17.343146 * s, 21 * s, 19 * s)
+  ..close()
+  ..moveTo(8.59 * s, 13.51 * s)
+  ..lineTo(15.42 * s, 17.49 * s)
+  ..moveTo(15.41 * s, 6.51 * s)
+  ..lineTo(8.59 * s, 10.49 * s);
+
+Path _camera(double s) => Path()
+  ..moveTo(13.997 * s, 4 * s)
+  ..cubicTo(
+    14.732041 * s,
+    3.99999 * s,
+    15.407855 * s,
+    4.403174 * s,
+    15.757 * s,
+    5.05 * s,
+  )
+  ..lineTo(16.243 * s, 5.95 * s)
+  ..cubicTo(
+    16.592145 * s,
+    6.596826 * s,
+    17.267959 * s,
+    7.00001 * s,
+    18.003 * s,
+    7 * s,
+  )
+  ..lineTo(20 * s, 7 * s)
+  ..cubicTo(21.104569 * s, 7 * s, 22 * s, 7.895431 * s, 22 * s, 9 * s)
+  ..lineTo(22 * s, 18 * s)
+  ..cubicTo(22 * s, 19.104569 * s, 21.104569 * s, 20 * s, 20 * s, 20 * s)
+  ..lineTo(4 * s, 20 * s)
+  ..cubicTo(2.895431 * s, 20 * s, 2 * s, 19.104569 * s, 2 * s, 18 * s)
+  ..lineTo(2 * s, 9 * s)
+  ..cubicTo(2 * s, 7.895431 * s, 2.895431 * s, 7 * s, 4 * s, 7 * s)
+  ..lineTo(5.997 * s, 7 * s)
+  ..cubicTo(
+    6.731255 * s,
+    7.00004 * s,
+    7.406495 * s,
+    6.597737 * s,
+    7.756 * s,
+    5.952 * s,
+  )
+  ..lineTo(8.245 * s, 5.048 * s)
+  ..cubicTo(
+    8.594505 * s,
+    4.402263 * s,
+    9.269745 * s,
+    3.99996 * s,
+    10.004 * s,
+    4 * s,
+  )
+  ..close()
+  ..moveTo(15 * s, 13 * s)
+  ..cubicTo(15 * s, 14.656854 * s, 13.656854 * s, 16 * s, 12 * s, 16 * s)
+  ..cubicTo(10.343146 * s, 16 * s, 9 * s, 14.656854 * s, 9 * s, 13 * s)
+  ..cubicTo(9 * s, 11.343146 * s, 10.343146 * s, 10 * s, 12 * s, 10 * s)
+  ..cubicTo(13.656854 * s, 10 * s, 15 * s, 11.343146 * s, 15 * s, 13 * s)
+  ..close();
+
+Path _mapPin(double s) => Path()
+  ..moveTo(20 * s, 10 * s)
+  ..cubicTo(20 * s, 14.993 * s, 14.461 * s, 20.193 * s, 12.601 * s, 21.799 * s)
+  ..cubicTo(
+    12.245038 * s,
+    22.066668 * s,
+    11.754962 * s,
+    22.066668 * s,
+    11.399 * s,
+    21.799 * s,
+  )
+  ..cubicTo(9.539 * s, 20.193 * s, 4 * s, 14.993 * s, 4 * s, 10 * s)
+  ..cubicTo(4 * s, 5.581722 * s, 7.581722 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(16.418278 * s, 2 * s, 20 * s, 5.581722 * s, 20 * s, 10 * s)
+  ..moveTo(15 * s, 10 * s)
+  ..cubicTo(15 * s, 11.656854 * s, 13.656854 * s, 13 * s, 12 * s, 13 * s)
+  ..cubicTo(10.343146 * s, 13 * s, 9 * s, 11.656854 * s, 9 * s, 10 * s)
+  ..cubicTo(9 * s, 8.343146 * s, 10.343146 * s, 7 * s, 12 * s, 7 * s)
+  ..cubicTo(13.656854 * s, 7 * s, 15 * s, 8.343146 * s, 15 * s, 10 * s)
+  ..close();
+
+Path _settings(double s) => Path()
+  ..moveTo(9.671 * s, 4.136 * s)
+  ..cubicTo(
+    9.785174 * s,
+    2.934844 * s,
+    10.79393 * s,
+    2.017427 * s,
+    12.0005 * s,
+    2.017427 * s,
+  )
+  ..cubicTo(
+    13.20707 * s,
+    2.017427 * s,
+    14.215826 * s,
+    2.934844 * s,
+    14.33 * s,
+    4.136 * s,
+  )
+  ..cubicTo(
+    14.39721 * s,
+    4.895941 * s,
+    14.830661 * s,
+    5.575406 * s,
+    15.491463 * s,
+    5.956677 * s,
+  )
+  ..cubicTo(
+    16.152266 * s,
+    6.337948 * s,
+    16.957445 * s,
+    6.373148 * s,
+    17.649 * s,
+    6.051 * s,
+  )
+  ..cubicTo(
+    18.745248 * s,
+    5.553292 * s,
+    20.040247 * s,
+    5.968635 * s,
+    20.642517 * s,
+    7.011104 * s,
+  )
+  ..cubicTo(
+    21.244786 * s,
+    8.053574 * s,
+    20.957748 * s,
+    9.382913 * s,
+    19.979 * s,
+    10.084 * s,
+  )
+  ..cubicTo(
+    19.354703 * s,
+    10.522049 * s,
+    18.983046 * s,
+    11.236851 * s,
+    18.983046 * s,
+    11.9995 * s,
+  )
+  ..cubicTo(
+    18.983046 * s,
+    12.762149 * s,
+    19.354703 * s,
+    13.476951 * s,
+    19.979 * s,
+    13.915 * s,
+  )
+  ..cubicTo(
+    20.957748 * s,
+    14.616087 * s,
+    21.244786 * s,
+    15.945426 * s,
+    20.642517 * s,
+    16.987896 * s,
+  )
+  ..cubicTo(
+    20.040247 * s,
+    18.030365 * s,
+    18.745248 * s,
+    18.445708 * s,
+    17.649 * s,
+    17.948 * s,
+  )
+  ..cubicTo(
+    16.957445 * s,
+    17.625852 * s,
+    16.152266 * s,
+    17.661052 * s,
+    15.491463 * s,
+    18.042323 * s,
+  )
+  ..cubicTo(
+    14.830661 * s,
+    18.423594 * s,
+    14.39721 * s,
+    19.103059 * s,
+    14.33 * s,
+    19.863 * s,
+  )
+  ..cubicTo(
+    14.215826 * s,
+    21.064156 * s,
+    13.20707 * s,
+    21.981573 * s,
+    12.0005 * s,
+    21.981573 * s,
+  )
+  ..cubicTo(
+    10.79393 * s,
+    21.981573 * s,
+    9.785174 * s,
+    21.064156 * s,
+    9.671 * s,
+    19.863 * s,
+  )
+  ..cubicTo(
+    9.603913 * s,
+    19.102781 * s,
+    9.170316 * s,
+    18.42304 * s,
+    8.509233 * s,
+    18.041723 * s,
+  )
+  ..cubicTo(
+    7.84815 * s,
+    17.660405 * s,
+    7.04265 * s,
+    17.625426 * s,
+    6.351 * s,
+    17.948 * s,
+  )
+  ..cubicTo(
+    5.254752 * s,
+    18.445708 * s,
+    3.959753 * s,
+    18.030365 * s,
+    3.357483 * s,
+    16.987896 * s,
+  )
+  ..cubicTo(
+    2.755214 * s,
+    15.945426 * s,
+    3.042252 * s,
+    14.616087 * s,
+    4.021 * s,
+    13.915 * s,
+  )
+  ..cubicTo(
+    4.645297 * s,
+    13.476951 * s,
+    5.016954 * s,
+    12.762149 * s,
+    5.016954 * s,
+    11.9995 * s,
+  )
+  ..cubicTo(
+    5.016954 * s,
+    11.236851 * s,
+    4.645297 * s,
+    10.522049 * s,
+    4.021 * s,
+    10.084 * s,
+  )
+  ..cubicTo(
+    3.043679 * s,
+    9.382598 * s,
+    2.757397 * s,
+    8.054449 * s,
+    3.358984 * s,
+    7.012713 * s,
+  )
+  ..cubicTo(
+    3.960572 * s,
+    5.970977 * s,
+    5.254008 * s,
+    5.555094 * s,
+    6.35 * s,
+    6.051 * s,
+  )
+  ..cubicTo(
+    7.041555 * s,
+    6.373148 * s,
+    7.846734 * s,
+    6.337948 * s,
+    8.507537 * s,
+    5.956677 * s,
+  )
+  ..cubicTo(
+    9.168339 * s,
+    5.575406 * s,
+    9.60179 * s,
+    4.895941 * s,
+    9.669 * s,
+    4.136 * s,
+  )
+  ..moveTo(15 * s, 12 * s)
+  ..cubicTo(15 * s, 13.656854 * s, 13.656854 * s, 15 * s, 12 * s, 15 * s)
+  ..cubicTo(10.343146 * s, 15 * s, 9 * s, 13.656854 * s, 9 * s, 12 * s)
+  ..cubicTo(9 * s, 10.343146 * s, 10.343146 * s, 9 * s, 12 * s, 9 * s)
+  ..cubicTo(13.656854 * s, 9 * s, 15 * s, 10.343146 * s, 15 * s, 12 * s)
+  ..close();
+
+Path _userRound(double s) => Path()
+  ..moveTo(17 * s, 8 * s)
+  ..cubicTo(17 * s, 10.761424 * s, 14.761424 * s, 13 * s, 12 * s, 13 * s)
+  ..cubicTo(9.238576 * s, 13 * s, 7 * s, 10.761424 * s, 7 * s, 8 * s)
+  ..cubicTo(7 * s, 5.238576 * s, 9.238576 * s, 3 * s, 12 * s, 3 * s)
+  ..cubicTo(14.761424 * s, 3 * s, 17 * s, 5.238576 * s, 17 * s, 8 * s)
+  ..close()
+  ..moveTo(20 * s, 21 * s)
+  ..cubicTo(20 * s, 16.581722 * s, 16.418278 * s, 13 * s, 12 * s, 13 * s)
+  ..cubicTo(7.581722 * s, 13 * s, 4 * s, 16.581722 * s, 4 * s, 21 * s);
+
+Path _users(double s) => Path()
+  ..moveTo(16 * s, 21 * s)
+  ..lineTo(16 * s, 19 * s)
+  ..cubicTo(16 * s, 16.790861 * s, 14.209139 * s, 15 * s, 12 * s, 15 * s)
+  ..lineTo(6 * s, 15 * s)
+  ..cubicTo(3.790861 * s, 15 * s, 2 * s, 16.790861 * s, 2 * s, 19 * s)
+  ..lineTo(2 * s, 21 * s)
+  ..moveTo(16 * s, 3.128 * s)
+  ..cubicTo(
+    17.764211 * s,
+    3.585365 * s,
+    18.996199 * s,
+    5.177468 * s,
+    18.996199 * s,
+    7 * s,
+  )
+  ..cubicTo(
+    18.996199 * s,
+    8.822532 * s,
+    17.764211 * s,
+    10.414635 * s,
+    16 * s,
+    10.872 * s,
+  )
+  ..moveTo(22 * s, 21 * s)
+  ..lineTo(22 * s, 19 * s)
+  ..cubicTo(
+    21.99864 * s,
+    17.177118 * s,
+    20.764999 * s,
+    15.58572 * s,
+    19 * s,
+    15.13 * s,
+  )
+  ..moveTo(13 * s, 7 * s)
+  ..cubicTo(13 * s, 9.209139 * s, 11.209139 * s, 11 * s, 9 * s, 11 * s)
+  ..cubicTo(6.790861 * s, 11 * s, 5 * s, 9.209139 * s, 5 * s, 7 * s)
+  ..cubicTo(5 * s, 4.790861 * s, 6.790861 * s, 3 * s, 9 * s, 3 * s)
+  ..cubicTo(11.209139 * s, 3 * s, 13 * s, 4.790861 * s, 13 * s, 7 * s)
+  ..close();
+
+Path _userPlus(double s) => Path()
+  ..moveTo(16 * s, 21 * s)
+  ..lineTo(16 * s, 19 * s)
+  ..cubicTo(16 * s, 16.790861 * s, 14.209139 * s, 15 * s, 12 * s, 15 * s)
+  ..lineTo(6 * s, 15 * s)
+  ..cubicTo(3.790861 * s, 15 * s, 2 * s, 16.790861 * s, 2 * s, 19 * s)
+  ..lineTo(2 * s, 21 * s)
+  ..moveTo(13 * s, 7 * s)
+  ..cubicTo(13 * s, 9.209139 * s, 11.209139 * s, 11 * s, 9 * s, 11 * s)
+  ..cubicTo(6.790861 * s, 11 * s, 5 * s, 9.209139 * s, 5 * s, 7 * s)
+  ..cubicTo(5 * s, 4.790861 * s, 6.790861 * s, 3 * s, 9 * s, 3 * s)
+  ..cubicTo(11.209139 * s, 3 * s, 13 * s, 4.790861 * s, 13 * s, 7 * s)
+  ..close()
+  ..moveTo(19 * s, 8 * s)
+  ..lineTo(19 * s, 14 * s)
+  ..moveTo(22 * s, 11 * s)
+  ..lineTo(16 * s, 11 * s);
+
+Path _star(double s) => Path()
+  ..moveTo(11.525 * s, 2.295 * s)
+  ..cubicTo(
+    11.614394 * s,
+    2.114392 * s,
+    11.798479 * s,
+    2.000106 * s,
+    12 * s,
+    2.000106 * s,
+  )
+  ..cubicTo(
+    12.201521 * s,
+    2.000106 * s,
+    12.385606 * s,
+    2.114392 * s,
+    12.475 * s,
+    2.295 * s,
+  )
+  ..lineTo(14.785 * s, 6.974 * s)
+  ..cubicTo(
+    15.093904 * s,
+    7.599141 * s,
+    15.690095 * s,
+    8.032735 * s,
+    16.38 * s,
+    8.134 * s,
+  )
+  ..lineTo(21.546 * s, 8.89 * s)
+  ..cubicTo(
+    21.745682 * s,
+    8.918931 * s,
+    21.911617 * s,
+    9.058732 * s,
+    21.974019 * s,
+    9.250607 * s,
+  )
+  ..cubicTo(
+    22.036421 * s,
+    9.442482 * s,
+    21.984464 * s,
+    9.653145 * s,
+    21.84 * s,
+    9.794 * s,
+  )
+  ..lineTo(18.104 * s, 13.432 * s)
+  ..cubicTo(
+    17.603843 * s,
+    13.919401 * s,
+    17.375383 * s,
+    14.621608 * s,
+    17.493 * s,
+    15.31 * s,
+  )
+  ..lineTo(18.375 * s, 20.45 * s)
+  ..cubicTo(
+    18.410254 * s,
+    20.649623 * s,
+    18.328557 * s,
+    20.851869 * s,
+    18.164543 * s,
+    20.970997 * s,
+  )
+  ..cubicTo(
+    18.000529 * s,
+    21.090125 * s,
+    17.782932 * s,
+    21.105266 * s,
+    17.604 * s,
+    21.01 * s,
+  )
+  ..lineTo(12.986 * s, 18.582 * s)
+  ..cubicTo(
+    12.36832 * s,
+    18.257667 * s,
+    11.63068 * s,
+    18.257667 * s,
+    11.013 * s,
+    18.582 * s,
+  )
+  ..lineTo(6.396 * s, 21.01 * s)
+  ..cubicTo(
+    6.217138 * s,
+    21.104688 * s,
+    5.999967 * s,
+    21.089253 * s,
+    5.836295 * s,
+    20.970219 * s,
+  )
+  ..cubicTo(
+    5.672624 * s,
+    20.851185 * s,
+    5.591027 * s,
+    20.649334 * s,
+    5.626 * s,
+    20.45 * s,
+  )
+  ..lineTo(6.507 * s, 15.311 * s)
+  ..cubicTo(
+    6.625141 * s,
+    14.622269 * s,
+    6.396627 * s,
+    13.919524 * s,
+    5.896 * s,
+    13.432 * s,
+  )
+  ..lineTo(2.16 * s, 9.795 * s)
+  ..cubicTo(
+    2.014312 * s,
+    9.654288 * s,
+    1.961561 * s,
+    9.442847 * s,
+    2.024079 * s,
+    9.250191 * s,
+  )
+  ..cubicTo(
+    2.086596 * s,
+    9.057535 * s,
+    2.253449 * s,
+    8.917357 * s,
+    2.454 * s,
+    8.889 * s,
+  )
+  ..lineTo(7.619 * s, 8.134 * s)
+  ..cubicTo(
+    8.309714 * s,
+    8.033515 * s,
+    8.906842 * s,
+    7.599784 * s,
+    9.216 * s,
+    6.974 * s,
+  )
+  ..close();
+
+Path _download(double s) => Path()
+  ..moveTo(12 * s, 15 * s)
+  ..lineTo(12 * s, 3 * s)
+  ..moveTo(21 * s, 15 * s)
+  ..lineTo(21 * s, 19 * s)
+  ..cubicTo(21 * s, 20.104569 * s, 20.104569 * s, 21 * s, 19 * s, 21 * s)
+  ..lineTo(5 * s, 21 * s)
+  ..cubicTo(3.895431 * s, 21 * s, 3 * s, 20.104569 * s, 3 * s, 19 * s)
+  ..lineTo(3 * s, 15 * s)
+  ..moveTo(7 * s, 10 * s)
+  ..lineTo(12 * s, 15 * s)
+  ..lineTo(17 * s, 10 * s);
+
+Path _link(double s) => Path()
+  ..moveTo(10 * s, 13 * s)
+  ..cubicTo(
+    10.868955 * s,
+    14.161693 * s,
+    12.199627 * s,
+    14.8887 * s,
+    13.64665 * s,
+    14.992333 * s,
+  )
+  ..cubicTo(
+    15.093672 * s,
+    15.095966 * s,
+    16.514366 * s,
+    14.566006 * s,
+    17.54 * s,
+    13.54 * s,
+  )
+  ..lineTo(20.54 * s, 10.54 * s)
+  ..cubicTo(
+    22.434861 * s,
+    8.578106 * s,
+    22.407762 * s,
+    5.459576 * s,
+    20.479093 * s,
+    3.530907 * s,
+  )
+  ..cubicTo(
+    18.550424 * s,
+    1.602238 * s,
+    15.431894 * s,
+    1.575139 * s,
+    13.47 * s,
+    3.47 * s,
+  )
+  ..lineTo(11.75 * s, 5.18 * s)
+  ..moveTo(14 * s, 11 * s)
+  ..cubicTo(
+    13.131045 * s,
+    9.838307 * s,
+    11.800373 * s,
+    9.1113 * s,
+    10.35335 * s,
+    9.007667 * s,
+  )
+  ..cubicTo(
+    8.906328 * s,
+    8.904034 * s,
+    7.485634 * s,
+    9.433994 * s,
+    6.46 * s,
+    10.46 * s,
+  )
+  ..lineTo(3.46 * s, 13.46 * s)
+  ..cubicTo(
+    1.565139 * s,
+    15.421894 * s,
+    1.592238 * s,
+    18.540424 * s,
+    3.520907 * s,
+    20.469093 * s,
+  )
+  ..cubicTo(
+    5.449576 * s,
+    22.397762 * s,
+    8.568106 * s,
+    22.424861 * s,
+    10.53 * s,
+    20.53 * s,
+  )
+  ..lineTo(12.24 * s, 18.82 * s);
+
+Path _file(double s) => Path()
+  ..moveTo(6 * s, 22 * s)
+  ..cubicTo(4.895431 * s, 22 * s, 4 * s, 21.104569 * s, 4 * s, 20 * s)
+  ..lineTo(4 * s, 4 * s)
+  ..cubicTo(4 * s, 2.895431 * s, 4.895431 * s, 2 * s, 6 * s, 2 * s)
+  ..lineTo(14 * s, 2 * s)
+  ..cubicTo(
+    14.639365 * s,
+    1.998964 * s,
+    15.252715 * s,
+    2.253086 * s,
+    15.704 * s,
+    2.706 * s,
+  )
+  ..lineTo(19.292 * s, 6.294 * s)
+  ..cubicTo(
+    19.74614 * s,
+    6.745444 * s,
+    20.00104 * s,
+    7.359653 * s,
+    20 * s,
+    8 * s,
+  )
+  ..lineTo(20 * s, 20 * s)
+  ..cubicTo(20 * s, 21.104569 * s, 19.104569 * s, 22 * s, 18 * s, 22 * s)
+  ..close()
+  ..moveTo(14 * s, 2 * s)
+  ..lineTo(14 * s, 7 * s)
+  ..cubicTo(14 * s, 7.552285 * s, 14.447715 * s, 8 * s, 15 * s, 8 * s)
+  ..lineTo(20 * s, 8 * s);
+
+Path _folder(double s) => Path()
+  ..moveTo(20 * s, 20 * s)
+  ..cubicTo(21.104569 * s, 20 * s, 22 * s, 19.104569 * s, 22 * s, 18 * s)
+  ..lineTo(22 * s, 8 * s)
+  ..cubicTo(22 * s, 6.895431 * s, 21.104569 * s, 6 * s, 20 * s, 6 * s)
+  ..lineTo(12.1 * s, 6 * s)
+  ..cubicTo(
+    11.420333 * s,
+    6.006664 * s,
+    10.783802 * s,
+    5.667683 * s,
+    10.41 * s,
+    5.1 * s,
+  )
+  ..lineTo(9.6 * s, 3.9 * s)
+  ..cubicTo(
+    9.230078 * s,
+    3.33828 * s,
+    8.602586 * s,
+    3.000111 * s,
+    7.93 * s,
+    3 * s,
+  )
+  ..lineTo(4 * s, 3 * s)
+  ..cubicTo(2.895431 * s, 3 * s, 2 * s, 3.895431 * s, 2 * s, 5 * s)
+  ..lineTo(2 * s, 18 * s)
+  ..cubicTo(2 * s, 19.104569 * s, 2.895431 * s, 20 * s, 4 * s, 20 * s)
+  ..close();
+
+Path _bell(double s) => Path()
+  ..moveTo(10.268 * s, 21 * s)
+  ..cubicTo(
+    10.625279 * s,
+    21.618753 * s,
+    11.285505 * s,
+    21.999912 * s,
+    12 * s,
+    21.999912 * s,
+  )
+  ..cubicTo(
+    12.714495 * s,
+    21.999912 * s,
+    13.374721 * s,
+    21.618753 * s,
+    13.732 * s,
+    21 * s,
+  )
+  ..moveTo(3.262 * s, 15.326 * s)
+  ..cubicTo(
+    2.995089 * s,
+    15.618545 * s,
+    2.925957 * s,
+    16.041039 * s,
+    3.085706 * s,
+    16.403398 * s,
+  )
+  ..cubicTo(
+    3.245456 * s,
+    16.765758 * s,
+    3.60399 * s,
+    16.99971 * s,
+    4 * s,
+    17 * s,
+  )
+  ..lineTo(20 * s, 17 * s)
+  ..cubicTo(
+    20.395963 * s,
+    17.000142 * s,
+    20.754716 * s,
+    16.766635 * s,
+    20.914889 * s,
+    16.404515 * s,
+  )
+  ..cubicTo(
+    21.075062 * s,
+    16.042395 * s,
+    21.006483 * s,
+    15.619871 * s,
+    20.74 * s,
+    15.327 * s,
+  )
+  ..cubicTo(19.41 * s, 13.956 * s, 18 * s, 12.499 * s, 18 * s, 8 * s)
+  ..cubicTo(18 * s, 4.686292 * s, 15.313708 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(8.686292 * s, 2 * s, 6 * s, 4.686292 * s, 6 * s, 8 * s)
+  ..cubicTo(6 * s, 12.499 * s, 4.589 * s, 13.956 * s, 3.262 * s, 15.326 * s);
+
+Path _bellOff(double s) => Path()
+  ..moveTo(10.268 * s, 21 * s)
+  ..cubicTo(
+    10.625279 * s,
+    21.618753 * s,
+    11.285505 * s,
+    21.999912 * s,
+    12 * s,
+    21.999912 * s,
+  )
+  ..cubicTo(
+    12.714495 * s,
+    21.999912 * s,
+    13.374721 * s,
+    21.618753 * s,
+    13.732 * s,
+    21 * s,
+  )
+  ..moveTo(17 * s, 17 * s)
+  ..lineTo(4 * s, 17 * s)
+  ..cubicTo(
+    3.604037 * s,
+    17.000142 * s,
+    3.245284 * s,
+    16.766635 * s,
+    3.085111 * s,
+    16.404515 * s,
+  )
+  ..cubicTo(
+    2.924938 * s,
+    16.042395 * s,
+    2.993517 * s,
+    15.619871 * s,
+    3.26 * s,
+    15.327 * s,
+  )
+  ..cubicTo(4.59 * s, 13.956 * s, 6 * s, 12.499 * s, 6 * s, 8 * s)
+  ..cubicTo(
+    5.999855 * s,
+    7.409805 * s,
+    6.086791 * s,
+    6.822817 * s,
+    6.258 * s,
+    6.258 * s,
+  )
+  ..moveTo(2 * s, 2 * s)
+  ..lineTo(22 * s, 22 * s)
+  ..moveTo(8.668 * s, 3.01 * s)
+  ..cubicTo(
+    10.508919 * s,
+    1.780696 * s,
+    12.877156 * s,
+    1.664882 * s,
+    14.829237 * s,
+    2.708697 * s,
+  )
+  ..cubicTo(
+    16.781318 * s,
+    3.752513 * s,
+    18.000086 * s,
+    5.786367 * s,
+    18 * s,
+    8 * s,
+  )
+  ..cubicTo(18 * s, 10.687 * s, 18.77 * s, 12.653 * s, 19.707 * s, 14.05 * s);
+
+Path _copy(double s) => Path()
+  ..moveTo(10 * s, 8 * s)
+  ..lineTo(20 * s, 8 * s)
+  ..cubicTo(21.104569 * s, 8 * s, 22 * s, 8.895431 * s, 22 * s, 10 * s)
+  ..lineTo(22 * s, 20 * s)
+  ..cubicTo(22 * s, 21.104569 * s, 21.104569 * s, 22 * s, 20 * s, 22 * s)
+  ..lineTo(10 * s, 22 * s)
+  ..cubicTo(8.895431 * s, 22 * s, 8 * s, 21.104569 * s, 8 * s, 20 * s)
+  ..lineTo(8 * s, 10 * s)
+  ..cubicTo(8 * s, 8.895431 * s, 8.895431 * s, 8 * s, 10 * s, 8 * s)
+  ..close()
+  ..moveTo(4 * s, 16 * s)
+  ..cubicTo(2.9 * s, 16 * s, 2 * s, 15.1 * s, 2 * s, 14 * s)
+  ..lineTo(2 * s, 4 * s)
+  ..cubicTo(2 * s, 2.9 * s, 2.9 * s, 2 * s, 4 * s, 2 * s)
+  ..lineTo(14 * s, 2 * s)
+  ..cubicTo(15.1 * s, 2 * s, 16 * s, 2.9 * s, 16 * s, 4 * s);
+
+Path _forward(double s) => Path()
+  ..moveTo(15 * s, 17 * s)
+  ..lineTo(20 * s, 12 * s)
+  ..lineTo(15 * s, 7 * s)
+  ..moveTo(4 * s, 18 * s)
+  ..lineTo(4 * s, 16 * s)
+  ..cubicTo(4 * s, 13.790861 * s, 5.790861 * s, 12 * s, 8 * s, 12 * s)
+  ..lineTo(20 * s, 12 * s);
+
+Path _reply(double s) => Path()
+  ..moveTo(20 * s, 18 * s)
+  ..lineTo(20 * s, 16 * s)
+  ..cubicTo(20 * s, 13.790861 * s, 18.209139 * s, 12 * s, 16 * s, 12 * s)
+  ..lineTo(4 * s, 12 * s)
+  ..moveTo(9 * s, 17 * s)
+  ..lineTo(4 * s, 12 * s)
+  ..lineTo(9 * s, 7 * s);
+
+Path _refreshCw(double s) => Path()
+  ..moveTo(3 * s, 12 * s)
+  ..cubicTo(3 * s, 7.029437 * s, 7.029437 * s, 3 * s, 12 * s, 3 * s)
+  ..cubicTo(
+    14.516048 * s,
+    3.009465 * s,
+    16.931031 * s,
+    3.991224 * s,
+    18.74 * s,
+    5.74 * s,
+  )
+  ..lineTo(21 * s, 8 * s)
+  ..moveTo(21 * s, 3 * s)
+  ..lineTo(21 * s, 8 * s)
+  ..lineTo(16 * s, 8 * s)
+  ..moveTo(21 * s, 12 * s)
+  ..cubicTo(21 * s, 16.970563 * s, 16.970563 * s, 21 * s, 12 * s, 21 * s)
+  ..cubicTo(
+    9.483952 * s,
+    20.990535 * s,
+    7.068969 * s,
+    20.008776 * s,
+    5.26 * s,
+    18.26 * s,
+  )
+  ..lineTo(3 * s, 16 * s)
+  ..moveTo(8 * s, 16 * s)
+  ..lineTo(3 * s, 16 * s)
+  ..lineTo(3 * s, 21 * s);
+
+Path _chevronDown(double s) => Path()
+  ..moveTo(6 * s, 9 * s)
+  ..lineTo(12 * s, 15 * s)
+  ..lineTo(18 * s, 9 * s);
+
+Path _chevronRight(double s) => Path()
+  ..moveTo(9 * s, 18 * s)
+  ..lineTo(15 * s, 12 * s)
+  ..lineTo(9 * s, 6 * s);
+
+Path _arrowDown(double s) => Path()
+  ..moveTo(12 * s, 5 * s)
+  ..lineTo(12 * s, 19 * s)
+  ..moveTo(19 * s, 12 * s)
+  ..lineTo(12 * s, 19 * s)
+  ..lineTo(5 * s, 12 * s);
+
+Path _triangleAlert(double s) => Path()
+  ..moveTo(21.73 * s, 18 * s)
+  ..lineTo(13.73 * s, 4 * s)
+  ..cubicTo(
+    13.374878 * s,
+    3.373379 * s,
+    12.710254 * s,
+    2.986103 * s,
+    11.99 * s,
+    2.986103 * s,
+  )
+  ..cubicTo(
+    11.269746 * s,
+    2.986103 * s,
+    10.605122 * s,
+    3.373379 * s,
+    10.25 * s,
+    4 * s,
+  )
+  ..lineTo(2.25 * s, 18 * s)
+  ..cubicTo(
+    1.891089 * s,
+    18.621585 * s,
+    1.892786 * s,
+    19.387834 * s,
+    2.254446 * s,
+    20.007823 * s,
+  )
+  ..cubicTo(
+    2.616107 * s,
+    20.627812 * s,
+    3.282265 * s,
+    21.006458 * s,
+    4 * s,
+    21 * s,
+  )
+  ..lineTo(20 * s, 21 * s)
+  ..cubicTo(
+    20.714165 * s,
+    20.999268 * s,
+    21.373748 * s,
+    20.617781 * s,
+    21.730513 * s,
+    19.999113 * s,
+  )
+  ..cubicTo(
+    22.087279 * s,
+    19.380444 * s,
+    22.087083 * s,
+    18.618485 * s,
+    21.73 * s,
+    18 * s,
+  )
+  ..moveTo(12 * s, 9 * s)
+  ..lineTo(12 * s, 13 * s)
+  ..moveTo(12 * s, 17 * s)
+  ..lineTo(12.01 * s, 17 * s);
+
+Path _info(double s) => Path()
+  ..moveTo(22 * s, 12 * s)
+  ..cubicTo(22 * s, 17.522847 * s, 17.522847 * s, 22 * s, 12 * s, 22 * s)
+  ..cubicTo(6.477153 * s, 22 * s, 2 * s, 17.522847 * s, 2 * s, 12 * s)
+  ..cubicTo(2 * s, 6.477153 * s, 6.477153 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(17.522847 * s, 2 * s, 22 * s, 6.477153 * s, 22 * s, 12 * s)
+  ..close()
+  ..moveTo(12 * s, 16 * s)
+  ..lineTo(12 * s, 12 * s)
+  ..moveTo(12 * s, 8 * s)
+  ..lineTo(12.01 * s, 8 * s);
+
+Path _circleCheck(double s) => Path()
+  ..moveTo(22 * s, 12 * s)
+  ..cubicTo(22 * s, 17.522847 * s, 17.522847 * s, 22 * s, 12 * s, 22 * s)
+  ..cubicTo(6.477153 * s, 22 * s, 2 * s, 17.522847 * s, 2 * s, 12 * s)
+  ..cubicTo(2 * s, 6.477153 * s, 6.477153 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(17.522847 * s, 2 * s, 22 * s, 6.477153 * s, 22 * s, 12 * s)
+  ..close()
+  ..moveTo(16 * s, 9 * s)
+  ..lineTo(10.5 * s, 14.5 * s)
+  ..lineTo(8 * s, 12 * s);
+
+Path _circleAlert(double s) => Path()
+  ..moveTo(22 * s, 12 * s)
+  ..cubicTo(22 * s, 17.522847 * s, 17.522847 * s, 22 * s, 12 * s, 22 * s)
+  ..cubicTo(6.477153 * s, 22 * s, 2 * s, 17.522847 * s, 2 * s, 12 * s)
+  ..cubicTo(2 * s, 6.477153 * s, 6.477153 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(17.522847 * s, 2 * s, 22 * s, 6.477153 * s, 22 * s, 12 * s)
+  ..close()
+  ..moveTo(12 * s, 8 * s)
+  ..lineTo(12 * s, 12 * s)
+  ..moveTo(12 * s, 16 * s)
+  ..lineTo(12.01 * s, 16 * s);
+
+Path _calendar(double s) => Path()
+  ..moveTo(8 * s, 2 * s)
+  ..lineTo(8 * s, 5 * s)
+  ..moveTo(16 * s, 2 * s)
+  ..lineTo(16 * s, 5 * s)
+  ..moveTo(5 * s, 3 * s)
+  ..lineTo(19 * s, 3 * s)
+  ..cubicTo(20.104569 * s, 3 * s, 21 * s, 3.895431 * s, 21 * s, 5 * s)
+  ..lineTo(21 * s, 19 * s)
+  ..cubicTo(21 * s, 20.104569 * s, 20.104569 * s, 21 * s, 19 * s, 21 * s)
+  ..lineTo(5 * s, 21 * s)
+  ..cubicTo(3.895431 * s, 21 * s, 3 * s, 20.104569 * s, 3 * s, 19 * s)
+  ..lineTo(3 * s, 5 * s)
+  ..cubicTo(3 * s, 3.895431 * s, 3.895431 * s, 3 * s, 5 * s, 3 * s)
+  ..close()
+  ..moveTo(3 * s, 9 * s)
+  ..lineTo(21 * s, 9 * s);
+
+Path _clock(double s) => Path()
+  ..moveTo(22 * s, 12 * s)
+  ..cubicTo(22 * s, 17.522847 * s, 17.522847 * s, 22 * s, 12 * s, 22 * s)
+  ..cubicTo(6.477153 * s, 22 * s, 2 * s, 17.522847 * s, 2 * s, 12 * s)
+  ..cubicTo(2 * s, 6.477153 * s, 6.477153 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(17.522847 * s, 2 * s, 22 * s, 6.477153 * s, 22 * s, 12 * s)
+  ..close()
+  ..moveTo(12 * s, 6 * s)
+  ..lineTo(12 * s, 12 * s)
+  ..lineTo(16 * s, 14 * s);
+
+Path _eye(double s) => Path()
+  ..moveTo(2.062 * s, 12.348 * s)
+  ..cubicTo(
+    1.978659 * s,
+    12.123485 * s,
+    1.978659 * s,
+    11.876515 * s,
+    2.062 * s,
+    11.652 * s,
+  )
+  ..cubicTo(
+    3.722023 * s,
+    7.626908 * s,
+    7.646031 * s,
+    5.000616 * s,
+    12 * s,
+    5.000616 * s,
+  )
+  ..cubicTo(
+    16.353969 * s,
+    5.000616 * s,
+    20.277977 * s,
+    7.626908 * s,
+    21.938 * s,
+    11.652 * s,
+  )
+  ..cubicTo(
+    22.021341 * s,
+    11.876515 * s,
+    22.021341 * s,
+    12.123485 * s,
+    21.938 * s,
+    12.348 * s,
+  )
+  ..cubicTo(
+    20.277977 * s,
+    16.373092 * s,
+    16.353969 * s,
+    18.999384 * s,
+    12 * s,
+    18.999384 * s,
+  )
+  ..cubicTo(
+    7.646031 * s,
+    18.999384 * s,
+    3.722023 * s,
+    16.373092 * s,
+    2.062 * s,
+    12.348 * s,
+  )
+  ..moveTo(15 * s, 12 * s)
+  ..cubicTo(15 * s, 13.656854 * s, 13.656854 * s, 15 * s, 12 * s, 15 * s)
+  ..cubicTo(10.343146 * s, 15 * s, 9 * s, 13.656854 * s, 9 * s, 12 * s)
+  ..cubicTo(9 * s, 10.343146 * s, 10.343146 * s, 9 * s, 12 * s, 9 * s)
+  ..cubicTo(13.656854 * s, 9 * s, 15 * s, 10.343146 * s, 15 * s, 12 * s)
+  ..close();
+
+Path _eyeOff(double s) => Path()
+  ..moveTo(10.733 * s, 5.076 * s)
+  ..cubicTo(
+    15.520139 * s,
+    4.505508 * s,
+    20.101173 * s,
+    7.19362 * s,
+    21.938 * s,
+    11.651 * s,
+  )
+  ..cubicTo(
+    22.021341 * s,
+    11.875515 * s,
+    22.021341 * s,
+    12.122485 * s,
+    21.938 * s,
+    12.347 * s,
+  )
+  ..cubicTo(
+    21.570498 * s,
+    13.237995 * s,
+    21.08481 * s,
+    14.075505 * s,
+    20.494 * s,
+    14.837 * s,
+  )
+  ..moveTo(14.084 * s, 14.158 * s)
+  ..cubicTo(
+    12.906863 * s,
+    15.294917 * s,
+    11.035746 * s,
+    15.278657 * s,
+    9.878544 * s,
+    14.121456 * s,
+  )
+  ..cubicTo(
+    8.721343 * s,
+    12.964254 * s,
+    8.705083 * s,
+    11.093137 * s,
+    9.842 * s,
+    9.916 * s,
+  )
+  ..moveTo(17.479 * s, 17.499 * s)
+  ..cubicTo(
+    14.794909 * s,
+    19.088947 * s,
+    11.552508 * s,
+    19.434478 * s,
+    8.593631 * s,
+    18.445882 * s,
+  )
+  ..cubicTo(
+    5.634754 * s,
+    17.457287 * s,
+    3.251267 * s,
+    15.232081 * s,
+    2.062 * s,
+    12.348 * s,
+  )
+  ..cubicTo(
+    1.978659 * s,
+    12.123485 * s,
+    1.978659 * s,
+    11.876515 * s,
+    2.062 * s,
+    11.652 * s,
+  )
+  ..cubicTo(
+    2.948632 * s,
+    9.501855 * s,
+    4.508673 * s,
+    7.697247 * s,
+    6.508 * s,
+    6.509 * s,
+  )
+  ..moveTo(2 * s, 2 * s)
+  ..lineTo(22 * s, 22 * s);
+
+Path _lockKeyhole(double s) => Path()
+  ..moveTo(13 * s, 16 * s)
+  ..cubicTo(13 * s, 16.552285 * s, 12.552285 * s, 17 * s, 12 * s, 17 * s)
+  ..cubicTo(11.447715 * s, 17 * s, 11 * s, 16.552285 * s, 11 * s, 16 * s)
+  ..cubicTo(11 * s, 15.447715 * s, 11.447715 * s, 15 * s, 12 * s, 15 * s)
+  ..cubicTo(12.552285 * s, 15 * s, 13 * s, 15.447715 * s, 13 * s, 16 * s)
+  ..close()
+  ..moveTo(5 * s, 10 * s)
+  ..lineTo(19 * s, 10 * s)
+  ..cubicTo(20.104569 * s, 10 * s, 21 * s, 10.895431 * s, 21 * s, 12 * s)
+  ..lineTo(21 * s, 20 * s)
+  ..cubicTo(21 * s, 21.104569 * s, 20.104569 * s, 22 * s, 19 * s, 22 * s)
+  ..lineTo(5 * s, 22 * s)
+  ..cubicTo(3.895431 * s, 22 * s, 3 * s, 21.104569 * s, 3 * s, 20 * s)
+  ..lineTo(3 * s, 12 * s)
+  ..cubicTo(3 * s, 10.895431 * s, 3.895431 * s, 10 * s, 5 * s, 10 * s)
+  ..close()
+  ..moveTo(7 * s, 10 * s)
+  ..lineTo(7 * s, 7 * s)
+  ..cubicTo(7 * s, 4.238576 * s, 9.238576 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(14.761424 * s, 2 * s, 17 * s, 4.238576 * s, 17 * s, 7 * s)
+  ..lineTo(17 * s, 10 * s);
+
+Path _qrCode(double s) => Path()
+  ..moveTo(4 * s, 3 * s)
+  ..lineTo(7 * s, 3 * s)
+  ..cubicTo(7.552285 * s, 3 * s, 8 * s, 3.447715 * s, 8 * s, 4 * s)
+  ..lineTo(8 * s, 7 * s)
+  ..cubicTo(8 * s, 7.552285 * s, 7.552285 * s, 8 * s, 7 * s, 8 * s)
+  ..lineTo(4 * s, 8 * s)
+  ..cubicTo(3.447715 * s, 8 * s, 3 * s, 7.552285 * s, 3 * s, 7 * s)
+  ..lineTo(3 * s, 4 * s)
+  ..cubicTo(3 * s, 3.447715 * s, 3.447715 * s, 3 * s, 4 * s, 3 * s)
+  ..close()
+  ..moveTo(17 * s, 3 * s)
+  ..lineTo(20 * s, 3 * s)
+  ..cubicTo(20.552285 * s, 3 * s, 21 * s, 3.447715 * s, 21 * s, 4 * s)
+  ..lineTo(21 * s, 7 * s)
+  ..cubicTo(21 * s, 7.552285 * s, 20.552285 * s, 8 * s, 20 * s, 8 * s)
+  ..lineTo(17 * s, 8 * s)
+  ..cubicTo(16.447715 * s, 8 * s, 16 * s, 7.552285 * s, 16 * s, 7 * s)
+  ..lineTo(16 * s, 4 * s)
+  ..cubicTo(16 * s, 3.447715 * s, 16.447715 * s, 3 * s, 17 * s, 3 * s)
+  ..close()
+  ..moveTo(4 * s, 16 * s)
+  ..lineTo(7 * s, 16 * s)
+  ..cubicTo(7.552285 * s, 16 * s, 8 * s, 16.447715 * s, 8 * s, 17 * s)
+  ..lineTo(8 * s, 20 * s)
+  ..cubicTo(8 * s, 20.552285 * s, 7.552285 * s, 21 * s, 7 * s, 21 * s)
+  ..lineTo(4 * s, 21 * s)
+  ..cubicTo(3.447715 * s, 21 * s, 3 * s, 20.552285 * s, 3 * s, 20 * s)
+  ..lineTo(3 * s, 17 * s)
+  ..cubicTo(3 * s, 16.447715 * s, 3.447715 * s, 16 * s, 4 * s, 16 * s)
+  ..close()
+  ..moveTo(21 * s, 16 * s)
+  ..lineTo(18 * s, 16 * s)
+  ..cubicTo(16.895431 * s, 16 * s, 16 * s, 16.895431 * s, 16 * s, 18 * s)
+  ..lineTo(16 * s, 21 * s)
+  ..moveTo(21 * s, 21 * s)
+  ..lineTo(21 * s, 21.01 * s)
+  ..moveTo(12 * s, 7 * s)
+  ..lineTo(12 * s, 10 * s)
+  ..cubicTo(12 * s, 11.104569 * s, 11.104569 * s, 12 * s, 10 * s, 12 * s)
+  ..lineTo(7 * s, 12 * s)
+  ..moveTo(3 * s, 12 * s)
+  ..lineTo(3.01 * s, 12 * s)
+  ..moveTo(12 * s, 3 * s)
+  ..lineTo(12.01 * s, 3 * s)
+  ..moveTo(12 * s, 16 * s)
+  ..lineTo(12 * s, 16.01 * s)
+  ..moveTo(16 * s, 12 * s)
+  ..lineTo(17 * s, 12 * s)
+  ..moveTo(21 * s, 12 * s)
+  ..lineTo(21 * s, 12.01 * s)
+  ..moveTo(12 * s, 21 * s)
+  ..lineTo(12 * s, 20 * s);
+
+Path _ban(double s) => Path()
+  ..moveTo(22 * s, 12 * s)
+  ..cubicTo(22 * s, 17.522847 * s, 17.522847 * s, 22 * s, 12 * s, 22 * s)
+  ..cubicTo(6.477153 * s, 22 * s, 2 * s, 17.522847 * s, 2 * s, 12 * s)
+  ..cubicTo(2 * s, 6.477153 * s, 6.477153 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(17.522847 * s, 2 * s, 22 * s, 6.477153 * s, 22 * s, 12 * s)
+  ..close()
+  ..moveTo(4.929 * s, 4.929 * s)
+  ..lineTo(19.07 * s, 19.071 * s);
+
+Path _tag(double s) => Path()
+  ..moveTo(12.586 * s, 2.586 * s)
+  ..cubicTo(
+    12.211015 * s,
+    2.210901 * s,
+    11.70239 * s,
+    2.000113 * s,
+    11.172 * s,
+    2 * s,
+  )
+  ..lineTo(4 * s, 2 * s)
+  ..cubicTo(2.895431 * s, 2 * s, 2 * s, 2.895431 * s, 2 * s, 4 * s)
+  ..lineTo(2 * s, 11.172 * s)
+  ..cubicTo(
+    2.000113 * s,
+    11.70239 * s,
+    2.210901 * s,
+    12.211015 * s,
+    2.586 * s,
+    12.586 * s,
+  )
+  ..lineTo(11.29 * s, 21.29 * s)
+  ..cubicTo(
+    12.236154 * s,
+    22.23018 * s,
+    13.763846 * s,
+    22.23018 * s,
+    14.71 * s,
+    21.29 * s,
+  )
+  ..lineTo(21.29 * s, 14.71 * s)
+  ..cubicTo(
+    22.23018 * s,
+    13.763846 * s,
+    22.23018 * s,
+    12.236154 * s,
+    21.29 * s,
+    11.29 * s,
+  )
+  ..close()
+  ..moveTo(8 * s, 7.5 * s)
+  ..cubicTo(8 * s, 7.776142 * s, 7.776142 * s, 8 * s, 7.5 * s, 8 * s)
+  ..cubicTo(7.223858 * s, 8 * s, 7 * s, 7.776142 * s, 7 * s, 7.5 * s)
+  ..cubicTo(7 * s, 7.223858 * s, 7.223858 * s, 7 * s, 7.5 * s, 7 * s)
+  ..cubicTo(7.776142 * s, 7 * s, 8 * s, 7.223858 * s, 8 * s, 7.5 * s)
+  ..close();
+
+Path _megaphone(double s) => Path()
+  ..moveTo(11 * s, 6 * s)
+  ..cubicTo(
+    14.041379 * s,
+    6.078346 * s,
+    17.013904 * s,
+    5.087504 * s,
+    19.4 * s,
+    3.2 * s,
+  )
+  ..cubicTo(
+    19.703018 * s,
+    2.972737 * s,
+    20.10843 * s,
+    2.936181 * s,
+    20.447214 * s,
+    3.105573 * s,
+  )
+  ..cubicTo(20.785998 * s, 3.274965 * s, 21 * s, 3.621228 * s, 21 * s, 4 * s)
+  ..lineTo(21 * s, 16 * s)
+  ..cubicTo(
+    21 * s,
+    16.378772 * s,
+    20.785998 * s,
+    16.725035 * s,
+    20.447214 * s,
+    16.894427 * s,
+  )
+  ..cubicTo(
+    20.10843 * s,
+    17.063819 * s,
+    19.703018 * s,
+    17.027263 * s,
+    19.4 * s,
+    16.8 * s,
+  )
+  ..cubicTo(
+    17.013904 * s,
+    14.912496 * s,
+    14.041379 * s,
+    13.921654 * s,
+    11 * s,
+    14 * s,
+  )
+  ..lineTo(5 * s, 14 * s)
+  ..cubicTo(3.895431 * s, 14 * s, 3 * s, 13.104569 * s, 3 * s, 12 * s)
+  ..lineTo(3 * s, 8 * s)
+  ..cubicTo(3 * s, 6.895431 * s, 3.895431 * s, 6 * s, 5 * s, 6 * s)
+  ..close()
+  ..moveTo(6 * s, 14 * s)
+  ..cubicTo(
+    6 * s,
+    16.596443 * s,
+    6.842134 * s,
+    19.122846 * s,
+    8.4 * s,
+    21.2 * s,
+  )
+  ..cubicTo(
+    9.062742 * s,
+    22.083656 * s,
+    10.316344 * s,
+    22.262742 * s,
+    11.2 * s,
+    21.6 * s,
+  )
+  ..cubicTo(
+    12.083656 * s,
+    20.937258 * s,
+    12.262742 * s,
+    19.683656 * s,
+    11.6 * s,
+    18.8 * s,
+  )
+  ..cubicTo(10.561423 * s, 17.415231 * s, 10 * s, 15.730962 * s, 10 * s, 14 * s)
+  ..moveTo(8 * s, 6 * s)
+  ..lineTo(8 * s, 14 * s);
+
+Path _moon(double s) => Path()
+  ..moveTo(20.985 * s, 12.486 * s)
+  ..cubicTo(
+    20.72386 * s,
+    17.323496 * s,
+    16.680379 * s,
+    21.086329 * s,
+    11.83662 * s,
+    20.999415 * s,
+  )
+  ..cubicTo(
+    6.99286 * s,
+    20.912502 * s,
+    3.086976 * s,
+    17.007029 * s,
+    2.999551 * s,
+    12.163279 * s,
+  )
+  ..cubicTo(
+    2.912125 * s,
+    7.319529 * s,
+    6.674532 * s,
+    3.275651 * s,
+    11.512 * s,
+    3.014 * s,
+  )
+  ..cubicTo(11.917 * s, 2.992 * s, 12.129 * s, 3.474 * s, 11.914 * s, 3.817 * s)
+  ..cubicTo(
+    10.433186 * s,
+    6.186257 * s,
+    10.783697 * s,
+    9.264054 * s,
+    12.759322 * s,
+    11.239678 * s,
+  )
+  ..cubicTo(
+    14.734946 * s,
+    13.215303 * s,
+    17.812743 * s,
+    13.565814 * s,
+    20.182 * s,
+    12.085 * s,
+  )
+  ..cubicTo(
+    20.526 * s,
+    11.87 * s,
+    21.007 * s,
+    12.081 * s,
+    20.985 * s,
+    12.486 * s,
+  );
+
+Path _globe(double s) => Path()
+  ..moveTo(22 * s, 12 * s)
+  ..cubicTo(22 * s, 17.522847 * s, 17.522847 * s, 22 * s, 12 * s, 22 * s)
+  ..cubicTo(6.477153 * s, 22 * s, 2 * s, 17.522847 * s, 2 * s, 12 * s)
+  ..cubicTo(2 * s, 6.477153 * s, 6.477153 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(17.522847 * s, 2 * s, 22 * s, 6.477153 * s, 22 * s, 12 * s)
+  ..close()
+  ..moveTo(12 * s, 2 * s)
+  ..cubicTo(6.666667 * s, 7.6 * s, 6.666667 * s, 16.4 * s, 12 * s, 22 * s)
+  ..cubicTo(17.333333 * s, 16.4 * s, 17.333333 * s, 7.6 * s, 12 * s, 2 * s)
+  ..moveTo(2 * s, 12 * s)
+  ..lineTo(22 * s, 12 * s);
+
+Path _monitorSmartphone(double s) => Path()
+  ..moveTo(18 * s, 8 * s)
+  ..lineTo(18 * s, 6 * s)
+  ..cubicTo(18 * s, 4.895431 * s, 17.104569 * s, 4 * s, 16 * s, 4 * s)
+  ..lineTo(4 * s, 4 * s)
+  ..cubicTo(2.895431 * s, 4 * s, 2 * s, 4.895431 * s, 2 * s, 6 * s)
+  ..lineTo(2 * s, 13 * s)
+  ..cubicTo(2 * s, 14.104569 * s, 2.895431 * s, 15 * s, 4 * s, 15 * s)
+  ..lineTo(12 * s, 15 * s)
+  ..moveTo(10 * s, 19 * s)
+  ..lineTo(10 * s, 15.04 * s)
+  ..lineTo(10 * s, 18.19 * s)
+  ..moveTo(7 * s, 19 * s)
+  ..lineTo(12 * s, 19 * s)
+  ..moveTo(18 * s, 12 * s)
+  ..lineTo(20 * s, 12 * s)
+  ..cubicTo(21.104569 * s, 12 * s, 22 * s, 12.895431 * s, 22 * s, 14 * s)
+  ..lineTo(22 * s, 20 * s)
+  ..cubicTo(22 * s, 21.104569 * s, 21.104569 * s, 22 * s, 20 * s, 22 * s)
+  ..lineTo(18 * s, 22 * s)
+  ..cubicTo(16.895431 * s, 22 * s, 16 * s, 21.104569 * s, 16 * s, 20 * s)
+  ..lineTo(16 * s, 14 * s)
+  ..cubicTo(16 * s, 12.895431 * s, 16.895431 * s, 12 * s, 18 * s, 12 * s)
+  ..close();
+
+Path _logOut(double s) => Path()
+  ..moveTo(16 * s, 17 * s)
+  ..lineTo(21 * s, 12 * s)
+  ..lineTo(16 * s, 7 * s)
+  ..moveTo(21 * s, 12 * s)
+  ..lineTo(9 * s, 12 * s)
+  ..moveTo(9 * s, 21 * s)
+  ..lineTo(5 * s, 21 * s)
+  ..cubicTo(3.895431 * s, 21 * s, 3 * s, 20.104569 * s, 3 * s, 19 * s)
+  ..lineTo(3 * s, 5 * s)
+  ..cubicTo(3 * s, 3.895431 * s, 3.895431 * s, 3 * s, 5 * s, 3 * s)
+  ..lineTo(9 * s, 3 * s);
+
+Path _pin(double s) => Path()
+  ..moveTo(8.464466 * s, 15.535534 * s)
+  ..lineTo(4.928932 * s, 19.071068 * s)
+  ..moveTo(10.755492 * s, 9.001867 * s)
+  ..cubicTo(
+    10.218553 * s,
+    9.538237 * s,
+    9.424284 * s,
+    9.724479 * s,
+    8.704882 * s,
+    9.4827 * s,
+  )
+  ..lineTo(6.809836 * s, 8.860446 * s)
+  ..cubicTo(
+    6.090434 * s,
+    8.618666 * s,
+    5.296166 * s,
+    8.804909 * s,
+    4.759227 * s,
+    9.341279 * s,
+  )
+  ..lineTo(4.221825 * s, 9.87868 * s)
+  ..cubicTo(
+    3.831301 * s,
+    10.269204 * s,
+    3.831301 * s,
+    10.902369 * s,
+    4.221825 * s,
+    11.292893 * s,
+  )
+  ..lineTo(12.707107 * s, 19.778175 * s)
+  ..cubicTo(
+    13.097631 * s,
+    20.168699 * s,
+    13.730796 * s,
+    20.168699 * s,
+    14.12132 * s,
+    19.778175 * s,
+  )
+  ..lineTo(14.658721 * s, 19.240773 * s)
+  ..cubicTo(
+    15.195091 * s,
+    18.703834 * s,
+    15.381334 * s,
+    17.909566 * s,
+    15.139554 * s,
+    17.190164 * s,
+  )
+  ..lineTo(14.5173 * s, 15.295118 * s)
+  ..cubicTo(
+    14.275521 * s,
+    14.575716 * s,
+    14.461763 * s,
+    13.781447 * s,
+    14.998133 * s,
+    13.244508 * s,
+  )
+  ..lineTo(17.656854 * s, 10.585786 * s)
+  ..cubicTo(
+    18.047379 * s,
+    10.195262 * s,
+    18.680543 * s,
+    10.195262 * s,
+    19.071068 * s,
+    10.585786 * s,
+  )
+  ..cubicTo(
+    19.852116 * s,
+    11.366835 * s,
+    21.118447 * s,
+    11.366835 * s,
+    21.899495 * s,
+    10.585786 * s,
+  )
+  ..cubicTo(
+    22.680543 * s,
+    9.804738 * s,
+    22.680543 * s,
+    8.538408 * s,
+    21.899495 * s,
+    7.757359 * s,
+  )
+  ..lineTo(16.242641 * s, 2.100505 * s)
+  ..cubicTo(
+    15.461592 * s,
+    1.319457 * s,
+    14.195262 * s,
+    1.319457 * s,
+    13.414214 * s,
+    2.100505 * s,
+  )
+  ..cubicTo(
+    12.633165 * s,
+    2.881553 * s,
+    12.633165 * s,
+    4.147884 * s,
+    13.414214 * s,
+    4.928932 * s,
+  )
+  ..cubicTo(
+    13.804738 * s,
+    5.319457 * s,
+    13.804738 * s,
+    5.952621 * s,
+    13.414214 * s,
+    6.343146 * s,
+  )
+  ..close();
+
+Path _chartColumn(double s) => Path()
+  ..moveTo(3 * s, 3 * s)
+  ..lineTo(3 * s, 19 * s)
+  ..cubicTo(3 * s, 20.104569 * s, 3.895431 * s, 21 * s, 5 * s, 21 * s)
+  ..lineTo(21 * s, 21 * s)
+  ..moveTo(18 * s, 17 * s)
+  ..lineTo(18 * s, 9 * s)
+  ..moveTo(13 * s, 17 * s)
+  ..lineTo(13 * s, 5 * s)
+  ..moveTo(8 * s, 17 * s)
+  ..lineTo(8 * s, 14 * s);
+
+Path _undo2(double s) => Path()
+  ..moveTo(9 * s, 14 * s)
+  ..lineTo(4 * s, 9 * s)
+  ..lineTo(9 * s, 4 * s)
+  ..moveTo(4 * s, 9 * s)
+  ..lineTo(14.5 * s, 9 * s)
+  ..cubicTo(17.537566 * s, 9 * s, 20 * s, 11.462434 * s, 20 * s, 14.5 * s)
+  ..cubicTo(20 * s, 17.537566 * s, 17.537566 * s, 20 * s, 14.5 * s, 20 * s)
+  ..lineTo(11 * s, 20 * s);
+
+Path _pinOff(double s) => Path()
+  ..moveTo(12 * s, 17 * s)
+  ..lineTo(12 * s, 22 * s)
+  ..moveTo(15 * s, 9.34 * s)
+  ..lineTo(15 * s, 7 * s)
+  ..cubicTo(15 * s, 6.447715 * s, 15.447715 * s, 6 * s, 16 * s, 6 * s)
+  ..cubicTo(17.104569 * s, 6 * s, 18 * s, 5.104569 * s, 18 * s, 4 * s)
+  ..cubicTo(18 * s, 2.895431 * s, 17.104569 * s, 2 * s, 16 * s, 2 * s)
+  ..lineTo(7.89 * s, 2 * s)
+  ..moveTo(2 * s, 2 * s)
+  ..lineTo(22 * s, 22 * s)
+  ..moveTo(9 * s, 9 * s)
+  ..lineTo(9 * s, 10.76 * s)
+  ..cubicTo(
+    8.999597 * s,
+    11.518944 * s,
+    8.569658 * s,
+    12.21227 * s,
+    7.89 * s,
+    12.55 * s,
+  )
+  ..lineTo(6.11 * s, 13.45 * s)
+  ..cubicTo(
+    5.430342 * s,
+    13.78773 * s,
+    5.000403 * s,
+    14.481056 * s,
+    5 * s,
+    15.24 * s,
+  )
+  ..lineTo(5 * s, 16 * s)
+  ..cubicTo(5 * s, 16.552285 * s, 5.447715 * s, 17 * s, 6 * s, 17 * s)
+  ..lineTo(17 * s, 17 * s);
+
+Path _merge(double s) => Path()
+  ..moveTo(8 * s, 6 * s)
+  ..lineTo(12 * s, 2 * s)
+  ..lineTo(16 * s, 6 * s)
+  ..moveTo(12 * s, 2 * s)
+  ..lineTo(12 * s, 12.3 * s)
+  ..cubicTo(
+    12.011545 * s,
+    13.376006 * s,
+    11.589072 * s,
+    14.411282 * s,
+    10.828 * s,
+    15.172 * s,
+  )
+  ..lineTo(4 * s, 22 * s)
+  ..moveTo(20 * s, 22 * s)
+  ..lineTo(15 * s, 17 * s);
+
+Path _listChecks(double s) => Path()
+  ..moveTo(13 * s, 5 * s)
+  ..lineTo(21 * s, 5 * s)
+  ..moveTo(13 * s, 12 * s)
+  ..lineTo(21 * s, 12 * s)
+  ..moveTo(13 * s, 19 * s)
+  ..lineTo(21 * s, 19 * s)
+  ..moveTo(3 * s, 17 * s)
+  ..lineTo(5 * s, 19 * s)
+  ..lineTo(9 * s, 15 * s)
+  ..moveTo(3 * s, 7 * s)
+  ..lineTo(5 * s, 9 * s)
+  ..lineTo(9 * s, 5 * s);
+
+Path _quote(double s) => Path()
+  ..moveTo(16 * s, 3 * s)
+  ..cubicTo(14.895431 * s, 3 * s, 14 * s, 3.895431 * s, 14 * s, 5 * s)
+  ..lineTo(14 * s, 11 * s)
+  ..cubicTo(14 * s, 12.104569 * s, 14.895431 * s, 13 * s, 16 * s, 13 * s)
+  ..cubicTo(16.552285 * s, 13 * s, 17 * s, 13.447715 * s, 17 * s, 14 * s)
+  ..lineTo(17 * s, 15 * s)
+  ..cubicTo(17 * s, 16.104569 * s, 16.104569 * s, 17 * s, 15 * s, 17 * s)
+  ..cubicTo(14.447715 * s, 17 * s, 14 * s, 17.447715 * s, 14 * s, 18 * s)
+  ..lineTo(14 * s, 20 * s)
+  ..cubicTo(14 * s, 20.552285 * s, 14.447715 * s, 21 * s, 15 * s, 21 * s)
+  ..cubicTo(18.313708 * s, 21 * s, 21 * s, 18.313708 * s, 21 * s, 15 * s)
+  ..lineTo(21 * s, 5 * s)
+  ..cubicTo(21 * s, 3.895431 * s, 20.104569 * s, 3 * s, 19 * s, 3 * s)
+  ..close()
+  ..moveTo(5 * s, 3 * s)
+  ..cubicTo(3.895431 * s, 3 * s, 3 * s, 3.895431 * s, 3 * s, 5 * s)
+  ..lineTo(3 * s, 11 * s)
+  ..cubicTo(3 * s, 12.104569 * s, 3.895431 * s, 13 * s, 5 * s, 13 * s)
+  ..cubicTo(5.552285 * s, 13 * s, 6 * s, 13.447715 * s, 6 * s, 14 * s)
+  ..lineTo(6 * s, 15 * s)
+  ..cubicTo(6 * s, 16.104569 * s, 5.104569 * s, 17 * s, 4 * s, 17 * s)
+  ..cubicTo(3.447715 * s, 17 * s, 3 * s, 17.447715 * s, 3 * s, 18 * s)
+  ..lineTo(3 * s, 20 * s)
+  ..cubicTo(3 * s, 20.552285 * s, 3.447715 * s, 21 * s, 4 * s, 21 * s)
+  ..cubicTo(7.313708 * s, 21 * s, 10 * s, 18.313708 * s, 10 * s, 15 * s)
+  ..lineTo(10 * s, 5 * s)
+  ..cubicTo(10 * s, 3.895431 * s, 9.104569 * s, 3 * s, 8 * s, 3 * s)
+  ..close();
+
+Path _languages(double s) => Path()
+  ..moveTo(5 * s, 8 * s)
+  ..lineTo(11 * s, 14 * s)
+  ..moveTo(4 * s, 14 * s)
+  ..lineTo(10 * s, 8 * s)
+  ..lineTo(12 * s, 5 * s)
+  ..moveTo(2 * s, 5 * s)
+  ..lineTo(14 * s, 5 * s)
+  ..moveTo(7 * s, 2 * s)
+  ..lineTo(8 * s, 2 * s)
+  ..moveTo(22 * s, 22 * s)
+  ..lineTo(17 * s, 12 * s)
+  ..lineTo(12 * s, 22 * s)
+  ..moveTo(14 * s, 18 * s)
+  ..lineTo(20 * s, 18 * s);
+
+Path _checkCheck(double s) => Path()
+  ..moveTo(18 * s, 6 * s)
+  ..lineTo(7 * s, 17 * s)
+  ..lineTo(2 * s, 12 * s)
+  ..moveTo(22 * s, 10 * s)
+  ..lineTo(14.5 * s, 17.5 * s)
+  ..lineTo(13 * s, 16 * s);
+
+Path _bookmarkPlus(double s) => Path()
+  ..moveTo(12 * s, 7 * s)
+  ..lineTo(12 * s, 13 * s)
+  ..moveTo(15 * s, 10 * s)
+  ..lineTo(9 * s, 10 * s)
+  ..moveTo(17 * s, 3 * s)
+  ..cubicTo(18.104569 * s, 3 * s, 19 * s, 3.895431 * s, 19 * s, 5 * s)
+  ..lineTo(19 * s, 20 * s)
+  ..cubicTo(
+    18.999885 * s,
+    20.356384 * s,
+    18.810111 * s,
+    20.685775 * s,
+    18.501857 * s,
+    20.864628 * s,
+  )
+  ..cubicTo(
+    18.193602 * s,
+    21.043482 * s,
+    17.813456 * s,
+    21.044767 * s,
+    17.504 * s,
+    20.868 * s,
+  )
+  ..lineTo(12.992 * s, 18.29 * s)
+  ..cubicTo(
+    12.377277 * s,
+    17.93886 * s,
+    11.622723 * s,
+    17.93886 * s,
+    11.008 * s,
+    18.29 * s,
+  )
+  ..lineTo(6.496 * s, 20.868 * s)
+  ..cubicTo(
+    6.186544 * s,
+    21.044767 * s,
+    5.806398 * s,
+    21.043482 * s,
+    5.498143 * s,
+    20.864628 * s,
+  )
+  ..cubicTo(
+    5.189889 * s,
+    20.685775 * s,
+    5.000115 * s,
+    20.356384 * s,
+    5 * s,
+    20 * s,
+  )
+  ..lineTo(5 * s, 5 * s)
+  ..cubicTo(5 * s, 3.895431 * s, 5.895431 * s, 3 * s, 7 * s, 3 * s)
+  ..close();
+
+Path _paperclip(double s) => Path()
+  ..moveTo(16 * s, 6 * s)
+  ..lineTo(7.586 * s, 14.586 * s)
+  ..cubicTo(
+    6.804793 * s,
+    15.367207 * s,
+    6.804793 * s,
+    16.633793 * s,
+    7.586 * s,
+    17.415 * s,
+  )
+  ..cubicTo(
+    8.367207 * s,
+    18.196207 * s,
+    9.633793 * s,
+    18.196207 * s,
+    10.415 * s,
+    17.415 * s,
+  )
+  ..lineTo(18.829 * s, 8.829 * s)
+  ..cubicTo(
+    19.839526 * s,
+    7.818474 * s,
+    20.234181 * s,
+    6.345601 * s,
+    19.864303 * s,
+    4.965197 * s,
+  )
+  ..cubicTo(
+    19.494425 * s,
+    3.584793 * s,
+    18.416207 * s,
+    2.506575 * s,
+    17.035803 * s,
+    2.136697 * s,
+  )
+  ..cubicTo(
+    15.655399 * s,
+    1.766819 * s,
+    14.182526 * s,
+    2.161474 * s,
+    13.172 * s,
+    3.172 * s,
+  )
+  ..lineTo(4.793 * s, 11.723 * s)
+  ..cubicTo(
+    3.256658 * s,
+    13.23452 * s,
+    2.649037 * s,
+    15.453922 * s,
+    3.2012 * s,
+    17.537227 * s,
+  )
+  ..cubicTo(
+    3.753363 * s,
+    19.620531 * s,
+    5.380469 * s,
+    21.247637 * s,
+    7.463773 * s,
+    21.7998 * s,
+  )
+  ..cubicTo(
+    9.547078 * s,
+    22.351963 * s,
+    11.76648 * s,
+    21.744342 * s,
+    13.278 * s,
+    20.208 * s,
+  )
+  ..lineTo(21.657 * s, 11.657 * s);
+
+Path _messageSquareDot(double s) => Path()
+  ..moveTo(12.7 * s, 3 * s)
+  ..lineTo(4 * s, 3 * s)
+  ..cubicTo(2.895431 * s, 3 * s, 2 * s, 3.895431 * s, 2 * s, 5 * s)
+  ..lineTo(2 * s, 21.286 * s)
+  ..cubicTo(
+    2.000037 * s,
+    21.57314 * s,
+    2.173023 * s,
+    21.831989 * s,
+    2.438307 * s,
+    21.941868 * s,
+  )
+  ..cubicTo(
+    2.703592 * s,
+    22.051747 * s,
+    3.008943 * s,
+    21.99102 * s,
+    3.212 * s,
+    21.788 * s,
+  )
+  ..lineTo(5.414 * s, 19.586 * s)
+  ..cubicTo(
+    5.788985 * s,
+    19.210901 * s,
+    6.29761 * s,
+    19.000113 * s,
+    6.828 * s,
+    19 * s,
+  )
+  ..lineTo(20 * s, 19 * s)
+  ..cubicTo(21.104569 * s, 19 * s, 22 * s, 18.104569 * s, 22 * s, 17 * s)
+  ..lineTo(22 * s, 12.3 * s)
+  ..moveTo(22 * s, 6 * s)
+  ..cubicTo(22 * s, 7.656854 * s, 20.656854 * s, 9 * s, 19 * s, 9 * s)
+  ..cubicTo(17.343146 * s, 9 * s, 16 * s, 7.656854 * s, 16 * s, 6 * s)
+  ..cubicTo(16 * s, 4.343146 * s, 17.343146 * s, 3 * s, 19 * s, 3 * s)
+  ..cubicTo(20.656854 * s, 3 * s, 22 * s, 4.343146 * s, 22 * s, 6 * s)
+  ..close();
+
+Path _archive(double s) => Path()
+  ..moveTo(3 * s, 3 * s)
+  ..lineTo(21 * s, 3 * s)
+  ..cubicTo(21.552285 * s, 3 * s, 22 * s, 3.447715 * s, 22 * s, 4 * s)
+  ..lineTo(22 * s, 7 * s)
+  ..cubicTo(22 * s, 7.552285 * s, 21.552285 * s, 8 * s, 21 * s, 8 * s)
+  ..lineTo(3 * s, 8 * s)
+  ..cubicTo(2.447715 * s, 8 * s, 2 * s, 7.552285 * s, 2 * s, 7 * s)
+  ..lineTo(2 * s, 4 * s)
+  ..cubicTo(2 * s, 3.447715 * s, 2.447715 * s, 3 * s, 3 * s, 3 * s)
+  ..close()
+  ..moveTo(4 * s, 8 * s)
+  ..lineTo(4 * s, 19 * s)
+  ..cubicTo(4 * s, 20.104569 * s, 4.895431 * s, 21 * s, 6 * s, 21 * s)
+  ..lineTo(18 * s, 21 * s)
+  ..cubicTo(19.104569 * s, 21 * s, 20 * s, 20.104569 * s, 20 * s, 19 * s)
+  ..lineTo(20 * s, 8 * s)
+  ..moveTo(10 * s, 12 * s)
+  ..lineTo(14 * s, 12 * s);
+
+Path _archiveRestore(double s) => Path()
+  ..moveTo(3 * s, 3 * s)
+  ..lineTo(21 * s, 3 * s)
+  ..cubicTo(21.552285 * s, 3 * s, 22 * s, 3.447715 * s, 22 * s, 4 * s)
+  ..lineTo(22 * s, 7 * s)
+  ..cubicTo(22 * s, 7.552285 * s, 21.552285 * s, 8 * s, 21 * s, 8 * s)
+  ..lineTo(3 * s, 8 * s)
+  ..cubicTo(2.447715 * s, 8 * s, 2 * s, 7.552285 * s, 2 * s, 7 * s)
+  ..lineTo(2 * s, 4 * s)
+  ..cubicTo(2 * s, 3.447715 * s, 2.447715 * s, 3 * s, 3 * s, 3 * s)
+  ..close()
+  ..moveTo(4 * s, 8 * s)
+  ..lineTo(4 * s, 19 * s)
+  ..cubicTo(4 * s, 20.104569 * s, 4.895431 * s, 21 * s, 6 * s, 21 * s)
+  ..lineTo(8 * s, 21 * s)
+  ..moveTo(20 * s, 8 * s)
+  ..lineTo(20 * s, 19 * s)
+  ..cubicTo(20 * s, 20.104569 * s, 19.104569 * s, 21 * s, 18 * s, 21 * s)
+  ..lineTo(16 * s, 21 * s)
+  ..moveTo(9 * s, 15 * s)
+  ..lineTo(12 * s, 12 * s)
+  ..lineTo(15 * s, 15 * s)
+  ..moveTo(12 * s, 12 * s)
+  ..lineTo(12 * s, 21 * s);
+
+Path _eraser(double s) => Path()
+  ..moveTo(21 * s, 21 * s)
+  ..lineTo(8 * s, 21 * s)
+  ..cubicTo(
+    7.467388 * s,
+    21.001217 * s,
+    6.95629 * s,
+    20.789939 * s,
+    6.58 * s,
+    20.413 * s,
+  )
+  ..lineTo(2.586 * s, 16.414 * s)
+  ..cubicTo(
+    1.805236 * s,
+    15.633 * s,
+    1.805236 * s,
+    14.367 * s,
+    2.586 * s,
+    13.586 * s,
+  )
+  ..lineTo(12.586 * s, 3.586 * s)
+  ..cubicTo(
+    12.961096 * s,
+    3.210752 * s,
+    13.469927 * s,
+    2.999927 * s,
+    14.0005 * s,
+    2.999927 * s,
+  )
+  ..cubicTo(
+    14.531073 * s,
+    2.999927 * s,
+    15.039904 * s,
+    3.210752 * s,
+    15.415 * s,
+    3.586 * s,
+  )
+  ..lineTo(21.414 * s, 9.586 * s)
+  ..cubicTo(
+    22.194764 * s,
+    10.367 * s,
+    22.194764 * s,
+    11.633 * s,
+    21.414 * s,
+    12.414 * s,
+  )
+  ..lineTo(12.834 * s, 21 * s)
+  ..moveTo(5.082 * s, 11.09 * s)
+  ..lineTo(13.91 * s, 19.918 * s);
+
+Path _micOff(double s) => Path()
+  ..moveTo(12 * s, 19 * s)
+  ..lineTo(12 * s, 22 * s)
+  ..moveTo(15 * s, 9.34 * s)
+  ..lineTo(15 * s, 5 * s)
+  ..cubicTo(
+    14.991645 * s,
+    3.613413 * s,
+    14.034113 * s,
+    2.413215 * s,
+    12.684019 * s,
+    2.097084 * s,
+  )
+  ..cubicTo(
+    11.333925 * s,
+    1.780953 * s,
+    9.943086 * s,
+    2.431268 * s,
+    9.32 * s,
+    3.67 * s,
+  )
+  ..moveTo(16.95 * s, 16.95 * s)
+  ..cubicTo(
+    14.948005 * s,
+    18.952199 * s,
+    11.937002 * s,
+    19.551188 * s,
+    9.321148 * s,
+    18.467634 * s,
+  )
+  ..cubicTo(
+    6.705293 * s,
+    17.384079 * s,
+    4.999796 * s,
+    14.831393 * s,
+    5 * s,
+    12 * s,
+  )
+  ..lineTo(5 * s, 10 * s)
+  ..moveTo(18.89 * s, 13.23 * s)
+  ..cubicTo(
+    18.962831 * s,
+    12.824041 * s,
+    18.999641 * s,
+    12.41244 * s,
+    19 * s,
+    12 * s,
+  )
+  ..lineTo(19 * s, 10 * s)
+  ..moveTo(2 * s, 2 * s)
+  ..lineTo(22 * s, 22 * s)
+  ..moveTo(9 * s, 9 * s)
+  ..lineTo(9 * s, 12 * s)
+  ..cubicTo(
+    9.001067 * s,
+    13.212567 * s,
+    9.73198 * s,
+    14.305263 * s,
+    10.852306 * s,
+    14.769148 * s,
+  )
+  ..cubicTo(
+    11.972632 * s,
+    15.233033 * s,
+    13.262053 * s,
+    14.976881 * s,
+    14.12 * s,
+    14.12 * s,
+  );
+
+Path _videoOff(double s) => Path()
+  ..moveTo(10.66 * s, 6 * s)
+  ..lineTo(14 * s, 6 * s)
+  ..cubicTo(15.104569 * s, 6 * s, 16 * s, 6.895431 * s, 16 * s, 8 * s)
+  ..lineTo(16 * s, 10.5 * s)
+  ..lineTo(21.248 * s, 7.438 * s)
+  ..cubicTo(
+    21.402666 * s,
+    7.347747 * s,
+    21.593788 * s,
+    7.347099 * s,
+    21.749062 * s,
+    7.436299 * s,
+  )
+  ..cubicTo(
+    21.904337 * s,
+    7.525499 * s,
+    22.000053 * s,
+    7.690928 * s,
+    22 * s,
+    7.87 * s,
+  )
+  ..lineTo(22 * s, 16.066 * s)
+  ..moveTo(16 * s, 16 * s)
+  ..cubicTo(16 * s, 17.104569 * s, 15.104569 * s, 18 * s, 14 * s, 18 * s)
+  ..lineTo(4 * s, 18 * s)
+  ..cubicTo(2.895431 * s, 18 * s, 2 * s, 17.104569 * s, 2 * s, 16 * s)
+  ..lineTo(2 * s, 8 * s)
+  ..cubicTo(2 * s, 6.895431 * s, 2.895431 * s, 6 * s, 4 * s, 6 * s)
+  ..lineTo(6 * s, 6 * s)
+  ..moveTo(2 * s, 2 * s)
+  ..lineTo(22 * s, 22 * s);
+
+Path _volume2(double s) => Path()
+  ..moveTo(11 * s, 4.702 * s)
+  ..cubicTo(
+    10.999588 * s,
+    4.417171 * s,
+    10.827825 * s,
+    4.160571 * s,
+    10.564654 * s,
+    4.051627 * s,
+  )
+  ..cubicTo(
+    10.301483 * s,
+    3.942683 * s,
+    9.99861 * s,
+    4.002801 * s,
+    9.797 * s,
+    4.204 * s,
+  )
+  ..lineTo(6.413 * s, 7.587 * s)
+  ..cubicTo(
+    6.14921 * s,
+    7.852367 * s,
+    5.790171 * s,
+    8.001097 * s,
+    5.416 * s,
+    8 * s,
+  )
+  ..lineTo(3 * s, 8 * s)
+  ..cubicTo(2.447715 * s, 8 * s, 2 * s, 8.447715 * s, 2 * s, 9 * s)
+  ..lineTo(2 * s, 15 * s)
+  ..cubicTo(2 * s, 15.552285 * s, 2.447715 * s, 16 * s, 3 * s, 16 * s)
+  ..lineTo(5.416 * s, 16 * s)
+  ..cubicTo(
+    5.790171 * s,
+    15.998903 * s,
+    6.14921 * s,
+    16.147633 * s,
+    6.413 * s,
+    16.413 * s,
+  )
+  ..lineTo(9.796 * s, 19.797 * s)
+  ..cubicTo(
+    9.997645 * s,
+    19.999043 * s,
+    10.301225 * s,
+    20.059552 * s,
+    10.564925 * s,
+    19.950261 * s,
+  )
+  ..cubicTo(
+    10.828625 * s,
+    19.84097 * s,
+    11.000397 * s,
+    19.58345 * s,
+    11 * s,
+    19.298 * s,
+  )
+  ..close()
+  ..moveTo(16 * s, 9 * s)
+  ..cubicTo(
+    17.333333 * s,
+    10.777778 * s,
+    17.333333 * s,
+    13.222222 * s,
+    16 * s,
+    15 * s,
+  )
+  ..moveTo(19.364 * s, 18.364 * s)
+  ..cubicTo(
+    21.051851 * s,
+    16.676169 * s,
+    22.000078 * s,
+    14.386968 * s,
+    22.000078 * s,
+    12 * s,
+  )
+  ..cubicTo(
+    22.000078 * s,
+    9.613032 * s,
+    21.051851 * s,
+    7.323831 * s,
+    19.364 * s,
+    5.636 * s,
+  );
+
+Path _volumeX(double s) => Path()
+  ..moveTo(11 * s, 4.702 * s)
+  ..cubicTo(
+    11.004628 * s,
+    4.41475 * s,
+    10.833275 * s,
+    4.153835 * s,
+    10.567832 * s,
+    4.043951 * s,
+  )
+  ..cubicTo(
+    10.302389 * s,
+    3.934067 * s,
+    9.996757 * s,
+    3.997526 * s,
+    9.797 * s,
+    4.204 * s,
+  )
+  ..lineTo(6.413 * s, 7.587 * s)
+  ..cubicTo(
+    6.14921 * s,
+    7.852367 * s,
+    5.790171 * s,
+    8.001097 * s,
+    5.416 * s,
+    8 * s,
+  )
+  ..lineTo(3 * s, 8 * s)
+  ..cubicTo(2.447715 * s, 8 * s, 2 * s, 8.447715 * s, 2 * s, 9 * s)
+  ..lineTo(2 * s, 15 * s)
+  ..cubicTo(2 * s, 15.552285 * s, 2.447715 * s, 16 * s, 3 * s, 16 * s)
+  ..lineTo(5.416 * s, 16 * s)
+  ..cubicTo(
+    5.790171 * s,
+    15.998903 * s,
+    6.14921 * s,
+    16.147633 * s,
+    6.413 * s,
+    16.413 * s,
+  )
+  ..lineTo(9.796 * s, 19.797 * s)
+  ..cubicTo(
+    9.995768 * s,
+    20.004368 * s,
+    10.302139 * s,
+    20.068255 * s,
+    10.568137 * s,
+    19.958011 * s,
+  )
+  ..cubicTo(
+    10.834135 * s,
+    19.847768 * s,
+    11.005492 * s,
+    19.585886 * s,
+    11 * s,
+    19.298 * s,
+  )
+  ..close()
+  ..moveTo(16.5 * s, 14.5 * s)
+  ..lineTo(21.5 * s, 9.5 * s)
+  ..moveTo(16.5 * s, 9.5 * s)
+  ..lineTo(21.5 * s, 14.5 * s);
+
+Path _phoneOff(double s) => Path()
+  ..moveTo(10.1 * s, 13.9 * s)
+  ..cubicTo(
+    11.188835 * s,
+    14.98849 * s,
+    12.449761 * s,
+    15.889923 * s,
+    13.832 * s,
+    16.568 * s,
+  )
+  ..cubicTo(
+    14.257413 * s,
+    16.763371 * s,
+    14.761431 * s,
+    16.637471 * s,
+    15.045 * s,
+    16.265 * s,
+  )
+  ..lineTo(15.4 * s, 15.8 * s)
+  ..cubicTo(15.777709 * s, 15.296388 * s, 16.370485 * s, 15 * s, 17 * s, 15 * s)
+  ..lineTo(20 * s, 15 * s)
+  ..cubicTo(21.104569 * s, 15 * s, 22 * s, 15.895431 * s, 22 * s, 17 * s)
+  ..lineTo(22 * s, 20 * s)
+  ..cubicTo(22 * s, 21.104569 * s, 21.104569 * s, 22 * s, 20 * s, 22 * s)
+  ..cubicTo(
+    15.226087 * s,
+    22.000041 * s,
+    10.647687 * s,
+    20.103645 * s,
+    7.272 * s,
+    16.728 * s,
+  )
+  ..moveTo(22 * s, 2 * s)
+  ..lineTo(2 * s, 22 * s)
+  ..moveTo(4.76 * s, 13.582 * s)
+  ..cubicTo(
+    2.956004 * s,
+    10.711646 * s,
+    1.999289 * s,
+    7.390182 * s,
+    2 * s,
+    4 * s,
+  )
+  ..cubicTo(2 * s, 2.895431 * s, 2.895431 * s, 2 * s, 4 * s, 2 * s)
+  ..lineTo(7 * s, 2 * s)
+  ..cubicTo(8.104569 * s, 2 * s, 9 * s, 2.895431 * s, 9 * s, 4 * s)
+  ..lineTo(9 * s, 7 * s)
+  ..cubicTo(9 * s, 7.629515 * s, 8.703612 * s, 8.222291 * s, 8.2 * s, 8.6 * s)
+  ..lineTo(7.732 * s, 8.951 * s)
+  ..cubicTo(
+    7.353473 * s,
+    9.240029 * s,
+    7.231303 * s,
+    9.755905 * s,
+    7.44 * s,
+    10.184 * s,
+  )
+  ..cubicTo(
+    7.518329 * s,
+    10.343199 * s,
+    7.599677 * s,
+    10.500894 * s,
+    7.684 * s,
+    10.657 * s,
+  );
+
+Path _switchCamera(double s) => Path()
+  ..moveTo(11 * s, 19 * s)
+  ..lineTo(4 * s, 19 * s)
+  ..cubicTo(2.895431 * s, 19 * s, 2 * s, 18.104569 * s, 2 * s, 17 * s)
+  ..lineTo(2 * s, 7 * s)
+  ..cubicTo(2 * s, 5.895431 * s, 2.895431 * s, 5 * s, 4 * s, 5 * s)
+  ..lineTo(9 * s, 5 * s)
+  ..moveTo(13 * s, 5 * s)
+  ..lineTo(20 * s, 5 * s)
+  ..cubicTo(21.104569 * s, 5 * s, 22 * s, 5.895431 * s, 22 * s, 7 * s)
+  ..lineTo(22 * s, 17 * s)
+  ..cubicTo(22 * s, 18.104569 * s, 21.104569 * s, 19 * s, 20 * s, 19 * s)
+  ..lineTo(15 * s, 19 * s)
+  ..moveTo(15 * s, 12 * s)
+  ..cubicTo(15 * s, 13.656854 * s, 13.656854 * s, 15 * s, 12 * s, 15 * s)
+  ..cubicTo(10.343146 * s, 15 * s, 9 * s, 13.656854 * s, 9 * s, 12 * s)
+  ..cubicTo(9 * s, 10.343146 * s, 10.343146 * s, 9 * s, 12 * s, 9 * s)
+  ..cubicTo(13.656854 * s, 9 * s, 15 * s, 10.343146 * s, 15 * s, 12 * s)
+  ..close()
+  ..moveTo(18 * s, 22 * s)
+  ..lineTo(15 * s, 19 * s)
+  ..lineTo(18 * s, 16 * s)
+  ..moveTo(6 * s, 2 * s)
+  ..lineTo(9 * s, 5 * s)
+  ..lineTo(6 * s, 8 * s);
+
+Path _screenShare(double s) => Path()
+  ..moveTo(13 * s, 3 * s)
+  ..lineTo(4 * s, 3 * s)
+  ..cubicTo(2.895431 * s, 3 * s, 2 * s, 3.895431 * s, 2 * s, 5 * s)
+  ..lineTo(2 * s, 15 * s)
+  ..cubicTo(2 * s, 16.104569 * s, 2.895431 * s, 17 * s, 4 * s, 17 * s)
+  ..lineTo(20 * s, 17 * s)
+  ..cubicTo(21.104569 * s, 17 * s, 22 * s, 16.104569 * s, 22 * s, 15 * s)
+  ..lineTo(22 * s, 12 * s)
+  ..moveTo(8 * s, 21 * s)
+  ..lineTo(16 * s, 21 * s)
+  ..moveTo(12 * s, 17 * s)
+  ..lineTo(12 * s, 21 * s)
+  ..moveTo(17 * s, 8 * s)
+  ..lineTo(22 * s, 3 * s)
+  ..moveTo(17 * s, 3 * s)
+  ..lineTo(22 * s, 3 * s)
+  ..lineTo(22 * s, 8 * s);
+
+Path _play(double s) => Path()
+  ..moveTo(5 * s, 5 * s)
+  ..cubicTo(
+    4.999788 * s,
+    4.28371 * s,
+    5.382652 * s,
+    3.621998 * s,
+    6.003751 * s,
+    3.265196 * s,
+  )
+  ..cubicTo(
+    6.62485 * s,
+    2.908395 * s,
+    7.389338 * s,
+    2.91099 * s,
+    8.008 * s,
+    3.272 * s,
+  )
+  ..lineTo(20.005 * s, 10.27 * s)
+  ..cubicTo(
+    20.621144 * s,
+    10.62752 * s,
+    21.000617 * s,
+    11.285779 * s,
+    21.001235 * s,
+    11.998137 * s,
+  )
+  ..cubicTo(
+    21.001853 * s,
+    12.710495 * s,
+    20.623523 * s,
+    13.369412 * s,
+    20.008 * s,
+    13.728 * s,
+  )
+  ..lineTo(8.008 * s, 20.728 * s)
+  ..cubicTo(
+    7.389338 * s,
+    21.08901 * s,
+    6.62485 * s,
+    21.091605 * s,
+    6.003751 * s,
+    20.734804 * s,
+  )
+  ..cubicTo(
+    5.382652 * s,
+    20.378002 * s,
+    4.999788 * s,
+    19.71629 * s,
+    5 * s,
+    19 * s,
+  )
+  ..close();
+
+Path _pause(double s) => Path()
+  ..moveTo(15 * s, 3 * s)
+  ..lineTo(18 * s, 3 * s)
+  ..cubicTo(18.552285 * s, 3 * s, 19 * s, 3.447715 * s, 19 * s, 4 * s)
+  ..lineTo(19 * s, 20 * s)
+  ..cubicTo(19 * s, 20.552285 * s, 18.552285 * s, 21 * s, 18 * s, 21 * s)
+  ..lineTo(15 * s, 21 * s)
+  ..cubicTo(14.447715 * s, 21 * s, 14 * s, 20.552285 * s, 14 * s, 20 * s)
+  ..lineTo(14 * s, 4 * s)
+  ..cubicTo(14 * s, 3.447715 * s, 14.447715 * s, 3 * s, 15 * s, 3 * s)
+  ..close()
+  ..moveTo(6 * s, 3 * s)
+  ..lineTo(9 * s, 3 * s)
+  ..cubicTo(9.552285 * s, 3 * s, 10 * s, 3.447715 * s, 10 * s, 4 * s)
+  ..lineTo(10 * s, 20 * s)
+  ..cubicTo(10 * s, 20.552285 * s, 9.552285 * s, 21 * s, 9 * s, 21 * s)
+  ..lineTo(6 * s, 21 * s)
+  ..cubicTo(5.447715 * s, 21 * s, 5 * s, 20.552285 * s, 5 * s, 20 * s)
+  ..lineTo(5 * s, 4 * s)
+  ..cubicTo(5 * s, 3.447715 * s, 5.447715 * s, 3 * s, 6 * s, 3 * s)
+  ..close();
+
+Path _zoomIn(double s) => Path()
+  ..moveTo(19 * s, 11 * s)
+  ..cubicTo(19 * s, 15.418278 * s, 15.418278 * s, 19 * s, 11 * s, 19 * s)
+  ..cubicTo(6.581722 * s, 19 * s, 3 * s, 15.418278 * s, 3 * s, 11 * s)
+  ..cubicTo(3 * s, 6.581722 * s, 6.581722 * s, 3 * s, 11 * s, 3 * s)
+  ..cubicTo(15.418278 * s, 3 * s, 19 * s, 6.581722 * s, 19 * s, 11 * s)
+  ..close()
+  ..moveTo(21 * s, 21 * s)
+  ..lineTo(16.65 * s, 16.65 * s)
+  ..moveTo(11 * s, 8 * s)
+  ..lineTo(11 * s, 14 * s)
+  ..moveTo(8 * s, 11 * s)
+  ..lineTo(14 * s, 11 * s);
+
+Path _zoomOut(double s) => Path()
+  ..moveTo(19 * s, 11 * s)
+  ..cubicTo(19 * s, 15.418278 * s, 15.418278 * s, 19 * s, 11 * s, 19 * s)
+  ..cubicTo(6.581722 * s, 19 * s, 3 * s, 15.418278 * s, 3 * s, 11 * s)
+  ..cubicTo(3 * s, 6.581722 * s, 6.581722 * s, 3 * s, 11 * s, 3 * s)
+  ..cubicTo(15.418278 * s, 3 * s, 19 * s, 6.581722 * s, 19 * s, 11 * s)
+  ..close()
+  ..moveTo(21 * s, 21 * s)
+  ..lineTo(16.65 * s, 16.65 * s)
+  ..moveTo(8 * s, 11 * s)
+  ..lineTo(14 * s, 11 * s);
+
+Path _rotateCw(double s) => Path()
+  ..moveTo(21 * s, 12 * s)
+  ..cubicTo(21 * s, 16.970563 * s, 16.970563 * s, 21 * s, 12 * s, 21 * s)
+  ..cubicTo(7.029437 * s, 21 * s, 3 * s, 16.970563 * s, 3 * s, 12 * s)
+  ..cubicTo(3 * s, 7.029437 * s, 7.029437 * s, 3 * s, 12 * s, 3 * s)
+  ..cubicTo(14.52 * s, 3 * s, 16.93 * s, 4 * s, 18.74 * s, 5.74 * s)
+  ..lineTo(21 * s, 8 * s)
+  ..moveTo(21 * s, 3 * s)
+  ..lineTo(21 * s, 8 * s)
+  ..lineTo(16 * s, 8 * s);
+
+Path _usersRound(double s) => Path()
+  ..moveTo(18 * s, 21 * s)
+  ..cubicTo(18 * s, 16.581722 * s, 14.418278 * s, 13 * s, 10 * s, 13 * s)
+  ..cubicTo(5.581722 * s, 13 * s, 2 * s, 16.581722 * s, 2 * s, 21 * s)
+  ..moveTo(15 * s, 8 * s)
+  ..cubicTo(15 * s, 10.761424 * s, 12.761424 * s, 13 * s, 10 * s, 13 * s)
+  ..cubicTo(7.238576 * s, 13 * s, 5 * s, 10.761424 * s, 5 * s, 8 * s)
+  ..cubicTo(5 * s, 5.238576 * s, 7.238576 * s, 3 * s, 10 * s, 3 * s)
+  ..cubicTo(12.761424 * s, 3 * s, 15 * s, 5.238576 * s, 15 * s, 8 * s)
+  ..close()
+  ..moveTo(22 * s, 20 * s)
+  ..cubicTo(22 * s, 16.63 * s, 20 * s, 13.5 * s, 18 * s, 12 * s)
+  ..cubicTo(
+    19.335129 * s,
+    10.998315 * s,
+    20.08238 * s,
+    9.396467 * s,
+    19.992018 * s,
+    7.7298 * s,
+  )
+  ..cubicTo(
+    19.901657 * s,
+    6.063134 * s,
+    18.985601 * s,
+    4.551465 * s,
+    17.55 * s,
+    3.7 * s,
+  );
+
+Path _shieldCheck(double s) => Path()
+  ..moveTo(20 * s, 13 * s)
+  ..cubicTo(20 * s, 18 * s, 16.5 * s, 20.5 * s, 12.34 * s, 21.95 * s)
+  ..cubicTo(
+    12.122162 * s,
+    22.023817 * s,
+    11.885537 * s,
+    22.020286 * s,
+    11.67 * s,
+    21.94 * s,
+  )
+  ..cubicTo(7.5 * s, 20.5 * s, 4 * s, 18 * s, 4 * s, 13 * s)
+  ..lineTo(4 * s, 6 * s)
+  ..cubicTo(4 * s, 5.447715 * s, 4.447715 * s, 5 * s, 5 * s, 5 * s)
+  ..cubicTo(7 * s, 5 * s, 9.5 * s, 3.8 * s, 11.24 * s, 2.28 * s)
+  ..cubicTo(
+    11.677674 * s,
+    1.906067 * s,
+    12.322326 * s,
+    1.906067 * s,
+    12.76 * s,
+    2.28 * s,
+  )
+  ..cubicTo(14.51 * s, 3.81 * s, 17 * s, 5 * s, 19 * s, 5 * s)
+  ..cubicTo(19.552285 * s, 5 * s, 20 * s, 5.447715 * s, 20 * s, 6 * s)
+  ..close()
+  ..moveTo(9 * s, 12 * s)
+  ..lineTo(11 * s, 14 * s)
+  ..lineTo(15 * s, 10 * s);
+
+Path _userMinus(double s) => Path()
+  ..moveTo(16 * s, 21 * s)
+  ..lineTo(16 * s, 19 * s)
+  ..cubicTo(16 * s, 16.790861 * s, 14.209139 * s, 15 * s, 12 * s, 15 * s)
+  ..lineTo(6 * s, 15 * s)
+  ..cubicTo(3.790861 * s, 15 * s, 2 * s, 16.790861 * s, 2 * s, 19 * s)
+  ..lineTo(2 * s, 21 * s)
+  ..moveTo(13 * s, 7 * s)
+  ..cubicTo(13 * s, 9.209139 * s, 11.209139 * s, 11 * s, 9 * s, 11 * s)
+  ..cubicTo(6.790861 * s, 11 * s, 5 * s, 9.209139 * s, 5 * s, 7 * s)
+  ..cubicTo(5 * s, 4.790861 * s, 6.790861 * s, 3 * s, 9 * s, 3 * s)
+  ..cubicTo(11.209139 * s, 3 * s, 13 * s, 4.790861 * s, 13 * s, 7 * s)
+  ..close()
+  ..moveTo(22 * s, 11 * s)
+  ..lineTo(16 * s, 11 * s);
+
+Path _keyRound(double s) => Path()
+  ..moveTo(2.586 * s, 17.414 * s)
+  ..cubicTo(
+    2.210901 * s,
+    17.788985 * s,
+    2.000113 * s,
+    18.29761 * s,
+    2 * s,
+    18.828 * s,
+  )
+  ..lineTo(2 * s, 21 * s)
+  ..cubicTo(2 * s, 21.552285 * s, 2.447715 * s, 22 * s, 3 * s, 22 * s)
+  ..lineTo(6 * s, 22 * s)
+  ..cubicTo(6.552285 * s, 22 * s, 7 * s, 21.552285 * s, 7 * s, 21 * s)
+  ..lineTo(7 * s, 20 * s)
+  ..cubicTo(7 * s, 19.447715 * s, 7.447715 * s, 19 * s, 8 * s, 19 * s)
+  ..lineTo(9 * s, 19 * s)
+  ..cubicTo(9.552285 * s, 19 * s, 10 * s, 18.552285 * s, 10 * s, 18 * s)
+  ..lineTo(10 * s, 17 * s)
+  ..cubicTo(10 * s, 16.447715 * s, 10.447715 * s, 16 * s, 11 * s, 16 * s)
+  ..lineTo(11.172 * s, 16 * s)
+  ..cubicTo(
+    11.70239 * s,
+    15.999887 * s,
+    12.211015 * s,
+    15.789099 * s,
+    12.586 * s,
+    15.414 * s,
+  )
+  ..lineTo(13.4 * s, 14.6 * s)
+  ..cubicTo(
+    16.262211 * s,
+    15.597043 * s,
+    19.433618 * s,
+    14.483586 * s,
+    21.044359 * s,
+    11.916125 * s,
+  )
+  ..cubicTo(
+    22.6551 * s,
+    9.348664 * s,
+    22.277599 * s,
+    6.008738 * s,
+    20.13443 * s,
+    3.86557 * s,
+  )
+  ..cubicTo(
+    17.991262 * s,
+    1.722401 * s,
+    14.651336 * s,
+    1.3449 * s,
+    12.083875 * s,
+    2.955641 * s,
+  )
+  ..cubicTo(
+    9.516414 * s,
+    4.566382 * s,
+    8.402957 * s,
+    7.737789 * s,
+    9.4 * s,
+    10.6 * s,
+  )
+  ..close()
+  ..moveTo(17 * s, 7.5 * s)
+  ..cubicTo(17 * s, 7.776142 * s, 16.776142 * s, 8 * s, 16.5 * s, 8 * s)
+  ..cubicTo(16.223858 * s, 8 * s, 16 * s, 7.776142 * s, 16 * s, 7.5 * s)
+  ..cubicTo(16 * s, 7.223858 * s, 16.223858 * s, 7 * s, 16.5 * s, 7 * s)
+  ..cubicTo(16.776142 * s, 7 * s, 17 * s, 7.223858 * s, 17 * s, 7.5 * s)
+  ..close();
+
+Path _messageSquareOff(double s) => Path()
+  ..moveTo(19 * s, 19 * s)
+  ..lineTo(6.828 * s, 19 * s)
+  ..cubicTo(
+    6.29761 * s,
+    19.000113 * s,
+    5.788985 * s,
+    19.210901 * s,
+    5.414 * s,
+    19.586 * s,
+  )
+  ..lineTo(3.212 * s, 21.788 * s)
+  ..cubicTo(
+    3.012873 * s,
+    22.001991 * s,
+    2.701741 * s,
+    22.069719 * s,
+    2.431682 * s,
+    21.957863 * s,
+  )
+  ..cubicTo(
+    2.161623 * s,
+    21.846007 * s,
+    1.989501 * s,
+    21.578119 * s,
+    2 * s,
+    21.286 * s,
+  )
+  ..lineTo(2 * s, 5 * s)
+  ..cubicTo(
+    1.999986 * s,
+    4.211087 * s,
+    2.463737 * s,
+    3.495876 * s,
+    3.184 * s,
+    3.174 * s,
+  )
+  ..moveTo(2 * s, 2 * s)
+  ..lineTo(22 * s, 22 * s)
+  ..moveTo(8.656 * s, 3 * s)
+  ..lineTo(20 * s, 3 * s)
+  ..cubicTo(21.104569 * s, 3 * s, 22 * s, 3.895431 * s, 22 * s, 5 * s)
+  ..lineTo(22 * s, 16.344 * s);
+
+Path _flag(double s) => Path()
+  ..moveTo(4 * s, 22 * s)
+  ..lineTo(4 * s, 4 * s)
+  ..cubicTo(4 * s, 3.685243 * s, 4.148194 * s, 3.388854 * s, 4.4 * s, 3.2 * s)
+  ..cubicTo(5.438577 * s, 2.421067 * s, 6.701779 * s, 2 * s, 8 * s, 2 * s)
+  ..cubicTo(11 * s, 2 * s, 13 * s, 4 * s, 15.333 * s, 4 * s)
+  ..cubicTo(
+    16.666333 * s,
+    4 * s,
+    17.688667 * s,
+    3.733333 * s,
+    18.4 * s,
+    3.2 * s,
+  )
+  ..cubicTo(
+    18.703018 * s,
+    2.972737 * s,
+    19.10843 * s,
+    2.936181 * s,
+    19.447214 * s,
+    3.105573 * s,
+  )
+  ..cubicTo(19.785998 * s, 3.274965 * s, 20 * s, 3.621228 * s, 20 * s, 4 * s)
+  ..lineTo(20 * s, 14 * s)
+  ..cubicTo(
+    20 * s,
+    14.314757 * s,
+    19.851806 * s,
+    14.611146 * s,
+    19.6 * s,
+    14.8 * s,
+  )
+  ..cubicTo(18.561423 * s, 15.578933 * s, 17.298221 * s, 16 * s, 16 * s, 16 * s)
+  ..cubicTo(13 * s, 16 * s, 11 * s, 14 * s, 8 * s, 14 * s)
+  ..cubicTo(
+    6.524117 * s,
+    14.000037 * s,
+    5.100025 * s,
+    14.544041 * s,
+    4 * s,
+    15.528 * s,
+  );
+
+Path _octagonAlert(double s) => Path()
+  ..moveTo(12 * s, 16 * s)
+  ..lineTo(12.01 * s, 16 * s)
+  ..moveTo(12 * s, 8 * s)
+  ..lineTo(12 * s, 12 * s)
+  ..moveTo(15.312 * s, 2 * s)
+  ..cubicTo(
+    15.84239 * s,
+    2.000113 * s,
+    16.351015 * s,
+    2.210901 * s,
+    16.726 * s,
+    2.586 * s,
+  )
+  ..lineTo(21.414 * s, 7.274 * s)
+  ..cubicTo(
+    21.789099 * s,
+    7.648985 * s,
+    21.999887 * s,
+    8.15761 * s,
+    22 * s,
+    8.688 * s,
+  )
+  ..lineTo(22 * s, 15.312 * s)
+  ..cubicTo(
+    21.999887 * s,
+    15.84239 * s,
+    21.789099 * s,
+    16.351015 * s,
+    21.414 * s,
+    16.726 * s,
+  )
+  ..lineTo(16.726 * s, 21.414 * s)
+  ..cubicTo(
+    16.351015 * s,
+    21.789099 * s,
+    15.84239 * s,
+    21.999887 * s,
+    15.312 * s,
+    22 * s,
+  )
+  ..lineTo(8.688 * s, 22 * s)
+  ..cubicTo(
+    8.15761 * s,
+    21.999887 * s,
+    7.648985 * s,
+    21.789099 * s,
+    7.274 * s,
+    21.414 * s,
+  )
+  ..lineTo(2.586 * s, 16.726 * s)
+  ..cubicTo(
+    2.210901 * s,
+    16.351015 * s,
+    2.000113 * s,
+    15.84239 * s,
+    2 * s,
+    15.312 * s,
+  )
+  ..lineTo(2 * s, 8.688 * s)
+  ..cubicTo(
+    2.000113 * s,
+    8.15761 * s,
+    2.210901 * s,
+    7.648985 * s,
+    2.586 * s,
+    7.274 * s,
+  )
+  ..lineTo(7.274 * s, 2.586 * s)
+  ..cubicTo(
+    7.648985 * s,
+    2.210901 * s,
+    8.15761 * s,
+    2.000113 * s,
+    8.688 * s,
+    2 * s,
+  )
+  ..close();
+
+Path _chevronUp(double s) => Path()
+  ..moveTo(18 * s, 15 * s)
+  ..lineTo(12 * s, 9 * s)
+  ..lineTo(6 * s, 15 * s);
+
+Path _chevronLeft(double s) => Path()
+  ..moveTo(15 * s, 18 * s)
+  ..lineTo(9 * s, 12 * s)
+  ..lineTo(15 * s, 6 * s);
+
+Path _keyboard(double s) => Path()
+  ..moveTo(10 * s, 8 * s)
+  ..lineTo(10.01 * s, 8 * s)
+  ..moveTo(12 * s, 12 * s)
+  ..lineTo(12.01 * s, 12 * s)
+  ..moveTo(14 * s, 8 * s)
+  ..lineTo(14.01 * s, 8 * s)
+  ..moveTo(16 * s, 12 * s)
+  ..lineTo(16.01 * s, 12 * s)
+  ..moveTo(18 * s, 8 * s)
+  ..lineTo(18.01 * s, 8 * s)
+  ..moveTo(6 * s, 8 * s)
+  ..lineTo(6.01 * s, 8 * s)
+  ..moveTo(7 * s, 16 * s)
+  ..lineTo(17 * s, 16 * s)
+  ..moveTo(8 * s, 12 * s)
+  ..lineTo(8.01 * s, 12 * s)
+  ..moveTo(4 * s, 4 * s)
+  ..lineTo(20 * s, 4 * s)
+  ..cubicTo(21.104569 * s, 4 * s, 22 * s, 4.895431 * s, 22 * s, 6 * s)
+  ..lineTo(22 * s, 18 * s)
+  ..cubicTo(22 * s, 19.104569 * s, 21.104569 * s, 20 * s, 20 * s, 20 * s)
+  ..lineTo(4 * s, 20 * s)
+  ..cubicTo(2.895431 * s, 20 * s, 2 * s, 19.104569 * s, 2 * s, 18 * s)
+  ..lineTo(2 * s, 6 * s)
+  ..cubicTo(2 * s, 4.895431 * s, 2.895431 * s, 4 * s, 4 * s, 4 * s)
+  ..close();
+
+Path _layoutGrid(double s) => Path()
+  ..moveTo(4 * s, 3 * s)
+  ..lineTo(9 * s, 3 * s)
+  ..cubicTo(9.552285 * s, 3 * s, 10 * s, 3.447715 * s, 10 * s, 4 * s)
+  ..lineTo(10 * s, 9 * s)
+  ..cubicTo(10 * s, 9.552285 * s, 9.552285 * s, 10 * s, 9 * s, 10 * s)
+  ..lineTo(4 * s, 10 * s)
+  ..cubicTo(3.447715 * s, 10 * s, 3 * s, 9.552285 * s, 3 * s, 9 * s)
+  ..lineTo(3 * s, 4 * s)
+  ..cubicTo(3 * s, 3.447715 * s, 3.447715 * s, 3 * s, 4 * s, 3 * s)
+  ..close()
+  ..moveTo(15 * s, 3 * s)
+  ..lineTo(20 * s, 3 * s)
+  ..cubicTo(20.552285 * s, 3 * s, 21 * s, 3.447715 * s, 21 * s, 4 * s)
+  ..lineTo(21 * s, 9 * s)
+  ..cubicTo(21 * s, 9.552285 * s, 20.552285 * s, 10 * s, 20 * s, 10 * s)
+  ..lineTo(15 * s, 10 * s)
+  ..cubicTo(14.447715 * s, 10 * s, 14 * s, 9.552285 * s, 14 * s, 9 * s)
+  ..lineTo(14 * s, 4 * s)
+  ..cubicTo(14 * s, 3.447715 * s, 14.447715 * s, 3 * s, 15 * s, 3 * s)
+  ..close()
+  ..moveTo(15 * s, 14 * s)
+  ..lineTo(20 * s, 14 * s)
+  ..cubicTo(20.552285 * s, 14 * s, 21 * s, 14.447715 * s, 21 * s, 15 * s)
+  ..lineTo(21 * s, 20 * s)
+  ..cubicTo(21 * s, 20.552285 * s, 20.552285 * s, 21 * s, 20 * s, 21 * s)
+  ..lineTo(15 * s, 21 * s)
+  ..cubicTo(14.447715 * s, 21 * s, 14 * s, 20.552285 * s, 14 * s, 20 * s)
+  ..lineTo(14 * s, 15 * s)
+  ..cubicTo(14 * s, 14.447715 * s, 14.447715 * s, 14 * s, 15 * s, 14 * s)
+  ..close()
+  ..moveTo(4 * s, 14 * s)
+  ..lineTo(9 * s, 14 * s)
+  ..cubicTo(9.552285 * s, 14 * s, 10 * s, 14.447715 * s, 10 * s, 15 * s)
+  ..lineTo(10 * s, 20 * s)
+  ..cubicTo(10 * s, 20.552285 * s, 9.552285 * s, 21 * s, 9 * s, 21 * s)
+  ..lineTo(4 * s, 21 * s)
+  ..cubicTo(3.447715 * s, 21 * s, 3 * s, 20.552285 * s, 3 * s, 20 * s)
+  ..lineTo(3 * s, 15 * s)
+  ..cubicTo(3 * s, 14.447715 * s, 3.447715 * s, 14 * s, 4 * s, 14 * s)
+  ..close();
+
+Path _bookmark(double s) => Path()
+  ..moveTo(17 * s, 3 * s)
+  ..cubicTo(18.104569 * s, 3 * s, 19 * s, 3.895431 * s, 19 * s, 5 * s)
+  ..lineTo(19 * s, 20 * s)
+  ..cubicTo(
+    18.999885 * s,
+    20.356384 * s,
+    18.810111 * s,
+    20.685775 * s,
+    18.501857 * s,
+    20.864628 * s,
+  )
+  ..cubicTo(
+    18.193602 * s,
+    21.043482 * s,
+    17.813456 * s,
+    21.044767 * s,
+    17.504 * s,
+    20.868 * s,
+  )
+  ..lineTo(12.992 * s, 18.29 * s)
+  ..cubicTo(
+    12.377277 * s,
+    17.93886 * s,
+    11.622723 * s,
+    17.93886 * s,
+    11.008 * s,
+    18.29 * s,
+  )
+  ..lineTo(6.496 * s, 20.868 * s)
+  ..cubicTo(
+    6.186544 * s,
+    21.044767 * s,
+    5.806398 * s,
+    21.043482 * s,
+    5.498143 * s,
+    20.864628 * s,
+  )
+  ..cubicTo(
+    5.189889 * s,
+    20.685775 * s,
+    5.000115 * s,
+    20.356384 * s,
+    5 * s,
+    20 * s,
+  )
+  ..lineTo(5 * s, 5 * s)
+  ..cubicTo(5 * s, 3.895431 * s, 5.895431 * s, 3 * s, 7 * s, 3 * s)
+  ..close();
+
+Path _bug(double s) => Path()
+  ..moveTo(12 * s, 20 * s)
+  ..lineTo(12 * s, 11 * s)
+  ..moveTo(14 * s, 7 * s)
+  ..cubicTo(16.209139 * s, 7 * s, 18 * s, 8.790861 * s, 18 * s, 11 * s)
+  ..lineTo(18 * s, 14 * s)
+  ..cubicTo(18 * s, 17.313708 * s, 15.313708 * s, 20 * s, 12 * s, 20 * s)
+  ..cubicTo(8.686292 * s, 20 * s, 6 * s, 17.313708 * s, 6 * s, 14 * s)
+  ..lineTo(6 * s, 11 * s)
+  ..cubicTo(6 * s, 8.790861 * s, 7.790861 * s, 7 * s, 10 * s, 7 * s)
+  ..close()
+  ..moveTo(14.12 * s, 3.88 * s)
+  ..lineTo(16 * s, 2 * s)
+  ..moveTo(21 * s, 21 * s)
+  ..cubicTo(
+    21.002412 * s,
+    18.862983 * s,
+    19.324607 * s,
+    17.101507 * s,
+    17.19 * s,
+    17 * s,
+  )
+  ..moveTo(21 * s, 5 * s)
+  ..cubicTo(
+    20.997658 * s,
+    7.033257 * s,
+    19.470351 * s,
+    8.74126 * s,
+    17.45 * s,
+    8.97 * s,
+  )
+  ..moveTo(22 * s, 13 * s)
+  ..lineTo(18 * s, 13 * s)
+  ..moveTo(3 * s, 21 * s)
+  ..cubicTo(
+    2.997588 * s,
+    18.862983 * s,
+    4.675393 * s,
+    17.101507 * s,
+    6.81 * s,
+    17 * s,
+  )
+  ..moveTo(3 * s, 5 * s)
+  ..cubicTo(
+    3.002342 * s,
+    7.033257 * s,
+    4.529649 * s,
+    8.74126 * s,
+    6.55 * s,
+    8.97 * s,
+  )
+  ..moveTo(6 * s, 13 * s)
+  ..lineTo(2 * s, 13 * s)
+  ..moveTo(8 * s, 2 * s)
+  ..lineTo(9.88 * s, 3.88 * s)
+  ..moveTo(9 * s, 7.13 * s)
+  ..lineTo(9 * s, 6 * s)
+  ..cubicTo(9 * s, 4.343146 * s, 10.343146 * s, 3 * s, 12 * s, 3 * s)
+  ..cubicTo(13.656854 * s, 3 * s, 15 * s, 4.343146 * s, 15 * s, 6 * s)
+  ..lineTo(15 * s, 7.13 * s);
+
+Path _contact(double s) => Path()
+  ..moveTo(16 * s, 2 * s)
+  ..lineTo(16 * s, 4 * s)
+  ..moveTo(7 * s, 21 * s)
+  ..lineTo(7 * s, 19 * s)
+  ..cubicTo(7 * s, 17.895431 * s, 7.895431 * s, 17 * s, 9 * s, 17 * s)
+  ..lineTo(15 * s, 17 * s)
+  ..cubicTo(16.104569 * s, 17 * s, 17 * s, 17.895431 * s, 17 * s, 19 * s)
+  ..lineTo(17 * s, 21 * s)
+  ..moveTo(8 * s, 2 * s)
+  ..lineTo(8 * s, 4 * s)
+  ..moveTo(15 * s, 10 * s)
+  ..cubicTo(15 * s, 11.656854 * s, 13.656854 * s, 13 * s, 12 * s, 13 * s)
+  ..cubicTo(10.343146 * s, 13 * s, 9 * s, 11.656854 * s, 9 * s, 10 * s)
+  ..cubicTo(9 * s, 8.343146 * s, 10.343146 * s, 7 * s, 12 * s, 7 * s)
+  ..cubicTo(13.656854 * s, 7 * s, 15 * s, 8.343146 * s, 15 * s, 10 * s)
+  ..close()
+  ..moveTo(5 * s, 3 * s)
+  ..lineTo(19 * s, 3 * s)
+  ..cubicTo(20.104569 * s, 3 * s, 21 * s, 3.895431 * s, 21 * s, 5 * s)
+  ..lineTo(21 * s, 19 * s)
+  ..cubicTo(21 * s, 20.104569 * s, 20.104569 * s, 21 * s, 19 * s, 21 * s)
+  ..lineTo(5 * s, 21 * s)
+  ..cubicTo(3.895431 * s, 21 * s, 3 * s, 20.104569 * s, 3 * s, 19 * s)
+  ..lineTo(3 * s, 5 * s)
+  ..cubicTo(3 * s, 3.895431 * s, 3.895431 * s, 3 * s, 5 * s, 3 * s)
+  ..close();
+
+Path _hash(double s) => Path()
+  ..moveTo(4 * s, 9 * s)
+  ..lineTo(20 * s, 9 * s)
+  ..moveTo(4 * s, 15 * s)
+  ..lineTo(20 * s, 15 * s)
+  ..moveTo(10 * s, 3 * s)
+  ..lineTo(8 * s, 21 * s)
+  ..moveTo(16 * s, 3 * s)
+  ..lineTo(14 * s, 21 * s);
+
+Path _inbox(double s) => Path()
+  ..moveTo(22 * s, 12 * s)
+  ..lineTo(16 * s, 12 * s)
+  ..lineTo(14 * s, 15 * s)
+  ..lineTo(10 * s, 15 * s)
+  ..lineTo(8 * s, 12 * s)
+  ..lineTo(2 * s, 12 * s)
+  ..moveTo(5.45 * s, 5.11 * s)
+  ..lineTo(2 * s, 12 * s)
+  ..lineTo(2 * s, 18 * s)
+  ..cubicTo(2 * s, 19.104569 * s, 2.895431 * s, 20 * s, 4 * s, 20 * s)
+  ..lineTo(20 * s, 20 * s)
+  ..cubicTo(21.104569 * s, 20 * s, 22 * s, 19.104569 * s, 22 * s, 18 * s)
+  ..lineTo(22 * s, 12 * s)
+  ..lineTo(18.55 * s, 5.11 * s)
+  ..cubicTo(
+    18.21227 * s,
+    4.430342 * s,
+    17.518944 * s,
+    4.000403 * s,
+    16.76 * s,
+    4 * s,
+  )
+  ..lineTo(7.24 * s, 4 * s)
+  ..cubicTo(
+    6.481056 * s,
+    4.000403 * s,
+    5.78773 * s,
+    4.430342 * s,
+    5.45 * s,
+    5.11 * s,
+  )
+  ..close();
+
+Path _hardDrive(double s) => Path()
+  ..moveTo(10 * s, 16 * s)
+  ..lineTo(10.01 * s, 16 * s)
+  ..moveTo(2.212 * s, 11.577 * s)
+  ..cubicTo(
+    2.072611 * s,
+    11.855114 * s,
+    2.000021 * s,
+    12.16191 * s,
+    2 * s,
+    12.473 * s,
+  )
+  ..lineTo(2 * s, 18 * s)
+  ..cubicTo(2 * s, 19.104569 * s, 2.895431 * s, 20 * s, 4 * s, 20 * s)
+  ..lineTo(20 * s, 20 * s)
+  ..cubicTo(21.104569 * s, 20 * s, 22 * s, 19.104569 * s, 22 * s, 18 * s)
+  ..lineTo(22 * s, 12.473 * s)
+  ..cubicTo(
+    21.999979 * s,
+    12.16191 * s,
+    21.927389 * s,
+    11.855114 * s,
+    21.788 * s,
+    11.577 * s,
+  )
+  ..lineTo(18.55 * s, 5.11 * s)
+  ..cubicTo(
+    18.21227 * s,
+    4.430342 * s,
+    17.518944 * s,
+    4.000403 * s,
+    16.76 * s,
+    4 * s,
+  )
+  ..lineTo(7.24 * s, 4 * s)
+  ..cubicTo(
+    6.481056 * s,
+    4.000403 * s,
+    5.78773 * s,
+    4.430342 * s,
+    5.45 * s,
+    5.11 * s,
+  )
+  ..close()
+  ..moveTo(21.946 * s, 12.013 * s)
+  ..lineTo(2.054 * s, 12.013 * s)
+  ..moveTo(6 * s, 16 * s)
+  ..lineTo(6.01 * s, 16 * s);
+
+Path _puzzle(double s) => Path()
+  ..moveTo(15.39 * s, 4.39 * s)
+  ..cubicTo(
+    15.64596 * s,
+    4.646218 * s,
+    16.020448 * s,
+    4.744019 * s,
+    16.369005 * s,
+    4.645677 * s,
+  )
+  ..cubicTo(
+    16.717562 * s,
+    4.547334 * s,
+    16.985706 * s,
+    4.268218 * s,
+    17.07 * s,
+    3.916 * s,
+  )
+  ..cubicTo(
+    17.357252 * s,
+    2.720275 * s,
+    18.471446 * s,
+    1.911025 * s,
+    19.697384 * s,
+    2.007704 * s,
+  )
+  ..cubicTo(
+    20.923322 * s,
+    2.104384 * s,
+    21.896894 * s,
+    3.078279 * s,
+    21.993167 * s,
+    4.304249 * s,
+  )
+  ..cubicTo(
+    22.08944 * s,
+    5.53022 * s,
+    21.27982 * s,
+    6.644145 * s,
+    20.084 * s,
+    6.931 * s,
+  )
+  ..cubicTo(
+    19.731782 * s,
+    7.015294 * s,
+    19.452666 * s,
+    7.283438 * s,
+    19.354323 * s,
+    7.631995 * s,
+  )
+  ..cubicTo(
+    19.255981 * s,
+    7.980552 * s,
+    19.353782 * s,
+    8.35504 * s,
+    19.61 * s,
+    8.611 * s,
+  )
+  ..lineTo(21.293 * s, 10.293 * s)
+  ..cubicTo(
+    21.74574 * s,
+    10.745716 * s,
+    22.000088 * s,
+    11.359746 * s,
+    22.000088 * s,
+    12 * s,
+  )
+  ..cubicTo(
+    22.000088 * s,
+    12.640254 * s,
+    21.74574 * s,
+    13.254284 * s,
+    21.293 * s,
+    13.707 * s,
+  )
+  ..lineTo(19.61 * s, 15.39 * s)
+  ..cubicTo(
+    19.35404 * s,
+    15.646218 * s,
+    18.979552 * s,
+    15.744019 * s,
+    18.630995 * s,
+    15.645677 * s,
+  )
+  ..cubicTo(
+    18.282438 * s,
+    15.547334 * s,
+    18.014294 * s,
+    15.268218 * s,
+    17.93 * s,
+    14.916 * s,
+  )
+  ..cubicTo(
+    17.642748 * s,
+    13.720275 * s,
+    16.528554 * s,
+    12.911025 * s,
+    15.302616 * s,
+    13.007704 * s,
+  )
+  ..cubicTo(
+    14.076678 * s,
+    13.104384 * s,
+    13.103106 * s,
+    14.078279 * s,
+    13.006833 * s,
+    15.304249 * s,
+  )
+  ..cubicTo(
+    12.91056 * s,
+    16.53022 * s,
+    13.72018 * s,
+    17.644145 * s,
+    14.916 * s,
+    17.931 * s,
+  )
+  ..cubicTo(
+    15.268218 * s,
+    18.015294 * s,
+    15.547334 * s,
+    18.283438 * s,
+    15.645677 * s,
+    18.631995 * s,
+  )
+  ..cubicTo(
+    15.744019 * s,
+    18.980552 * s,
+    15.646218 * s,
+    19.35504 * s,
+    15.39 * s,
+    19.611 * s,
+  )
+  ..lineTo(13.707 * s, 21.293 * s)
+  ..cubicTo(
+    13.254284 * s,
+    21.74574 * s,
+    12.640254 * s,
+    22.000088 * s,
+    12 * s,
+    22.000088 * s,
+  )
+  ..cubicTo(
+    11.359746 * s,
+    22.000088 * s,
+    10.745716 * s,
+    21.74574 * s,
+    10.293 * s,
+    21.293 * s,
+  )
+  ..lineTo(8.61 * s, 19.61 * s)
+  ..cubicTo(
+    8.35404 * s,
+    19.353782 * s,
+    7.979552 * s,
+    19.255981 * s,
+    7.630995 * s,
+    19.354323 * s,
+  )
+  ..cubicTo(
+    7.282438 * s,
+    19.452666 * s,
+    7.014294 * s,
+    19.731782 * s,
+    6.93 * s,
+    20.084 * s,
+  )
+  ..cubicTo(
+    6.642748 * s,
+    21.279725 * s,
+    5.528554 * s,
+    22.088975 * s,
+    4.302616 * s,
+    21.992296 * s,
+  )
+  ..cubicTo(
+    3.076678 * s,
+    21.895616 * s,
+    2.103106 * s,
+    20.921721 * s,
+    2.006833 * s,
+    19.695751 * s,
+  )
+  ..cubicTo(
+    1.91056 * s,
+    18.46978 * s,
+    2.72018 * s,
+    17.355855 * s,
+    3.916 * s,
+    17.069 * s,
+  )
+  ..cubicTo(
+    4.268218 * s,
+    16.984706 * s,
+    4.547334 * s,
+    16.716562 * s,
+    4.645677 * s,
+    16.368005 * s,
+  )
+  ..cubicTo(
+    4.744019 * s,
+    16.019448 * s,
+    4.646218 * s,
+    15.64496 * s,
+    4.39 * s,
+    15.389 * s,
+  )
+  ..lineTo(2.707 * s, 13.707 * s)
+  ..cubicTo(
+    2.25426 * s,
+    13.254284 * s,
+    1.999912 * s,
+    12.640254 * s,
+    1.999912 * s,
+    12 * s,
+  )
+  ..cubicTo(
+    1.999912 * s,
+    11.359746 * s,
+    2.25426 * s,
+    10.745716 * s,
+    2.707 * s,
+    10.293 * s,
+  )
+  ..lineTo(4.39 * s, 8.61 * s)
+  ..cubicTo(
+    4.64596 * s,
+    8.353782 * s,
+    5.020448 * s,
+    8.255981 * s,
+    5.369005 * s,
+    8.354323 * s,
+  )
+  ..cubicTo(
+    5.717562 * s,
+    8.452666 * s,
+    5.985706 * s,
+    8.731782 * s,
+    6.07 * s,
+    9.084 * s,
+  )
+  ..cubicTo(
+    6.357252 * s,
+    10.279725 * s,
+    7.471446 * s,
+    11.088975 * s,
+    8.697384 * s,
+    10.992296 * s,
+  )
+  ..cubicTo(
+    9.923322 * s,
+    10.895616 * s,
+    10.896894 * s,
+    9.921721 * s,
+    10.993167 * s,
+    8.695751 * s,
+  )
+  ..cubicTo(
+    11.08944 * s,
+    7.46978 * s,
+    10.27982 * s,
+    6.355855 * s,
+    9.084 * s,
+    6.069 * s,
+  )
+  ..cubicTo(
+    8.731782 * s,
+    5.984706 * s,
+    8.452666 * s,
+    5.716562 * s,
+    8.354323 * s,
+    5.368005 * s,
+  )
+  ..cubicTo(
+    8.255981 * s,
+    5.019448 * s,
+    8.353782 * s,
+    4.64496 * s,
+    8.61 * s,
+    4.389 * s,
+  )
+  ..lineTo(10.293 * s, 2.707 * s)
+  ..cubicTo(
+    10.745716 * s,
+    2.25426 * s,
+    11.359746 * s,
+    1.999912 * s,
+    12 * s,
+    1.999912 * s,
+  )
+  ..cubicTo(
+    12.640254 * s,
+    1.999912 * s,
+    13.254284 * s,
+    2.25426 * s,
+    13.707 * s,
+    2.707 * s,
+  )
+  ..close();
+
+Path _locateFixed(double s) => Path()
+  ..moveTo(2 * s, 12 * s)
+  ..lineTo(5 * s, 12 * s)
+  ..moveTo(19 * s, 12 * s)
+  ..lineTo(22 * s, 12 * s)
+  ..moveTo(12 * s, 2 * s)
+  ..lineTo(12 * s, 5 * s)
+  ..moveTo(12 * s, 19 * s)
+  ..lineTo(12 * s, 22 * s)
+  ..moveTo(19 * s, 12 * s)
+  ..cubicTo(19 * s, 15.865993 * s, 15.865993 * s, 19 * s, 12 * s, 19 * s)
+  ..cubicTo(8.134007 * s, 19 * s, 5 * s, 15.865993 * s, 5 * s, 12 * s)
+  ..cubicTo(5 * s, 8.134007 * s, 8.134007 * s, 5 * s, 12 * s, 5 * s)
+  ..cubicTo(15.865993 * s, 5 * s, 19 * s, 8.134007 * s, 19 * s, 12 * s)
+  ..close()
+  ..moveTo(15 * s, 12 * s)
+  ..cubicTo(15 * s, 13.656854 * s, 13.656854 * s, 15 * s, 12 * s, 15 * s)
+  ..cubicTo(10.343146 * s, 15 * s, 9 * s, 13.656854 * s, 9 * s, 12 * s)
+  ..cubicTo(9 * s, 10.343146 * s, 10.343146 * s, 9 * s, 12 * s, 9 * s)
+  ..cubicTo(13.656854 * s, 9 * s, 15 * s, 10.343146 * s, 15 * s, 12 * s)
+  ..close();
+
+Path _wallet(double s) => Path()
+  ..moveTo(19 * s, 7 * s)
+  ..lineTo(19 * s, 4 * s)
+  ..cubicTo(19 * s, 3.447715 * s, 18.552285 * s, 3 * s, 18 * s, 3 * s)
+  ..lineTo(5 * s, 3 * s)
+  ..cubicTo(3.895431 * s, 3 * s, 3 * s, 3.895431 * s, 3 * s, 5 * s)
+  ..cubicTo(3 * s, 6.104569 * s, 3.895431 * s, 7 * s, 5 * s, 7 * s)
+  ..lineTo(20 * s, 7 * s)
+  ..cubicTo(20.552285 * s, 7 * s, 21 * s, 7.447715 * s, 21 * s, 8 * s)
+  ..lineTo(21 * s, 12 * s)
+  ..lineTo(18 * s, 12 * s)
+  ..cubicTo(16.895431 * s, 12 * s, 16 * s, 12.895431 * s, 16 * s, 14 * s)
+  ..cubicTo(16 * s, 15.104569 * s, 16.895431 * s, 16 * s, 18 * s, 16 * s)
+  ..lineTo(21 * s, 16 * s)
+  ..cubicTo(21.552285 * s, 16 * s, 22 * s, 15.552285 * s, 22 * s, 15 * s)
+  ..lineTo(22 * s, 13 * s)
+  ..cubicTo(22 * s, 12.447715 * s, 21.552285 * s, 12 * s, 21 * s, 12 * s)
+  ..moveTo(3 * s, 5 * s)
+  ..lineTo(3 * s, 19 * s)
+  ..cubicTo(3 * s, 20.104569 * s, 3.895431 * s, 21 * s, 5 * s, 21 * s)
+  ..lineTo(20 * s, 21 * s)
+  ..cubicTo(20.552285 * s, 21 * s, 21 * s, 20.552285 * s, 21 * s, 20 * s)
+  ..lineTo(21 * s, 16 * s);
+
+Path _scanLine(double s) => Path()
+  ..moveTo(3 * s, 7 * s)
+  ..lineTo(3 * s, 5 * s)
+  ..cubicTo(3 * s, 3.895431 * s, 3.895431 * s, 3 * s, 5 * s, 3 * s)
+  ..lineTo(7 * s, 3 * s)
+  ..moveTo(17 * s, 3 * s)
+  ..lineTo(19 * s, 3 * s)
+  ..cubicTo(20.104569 * s, 3 * s, 21 * s, 3.895431 * s, 21 * s, 5 * s)
+  ..lineTo(21 * s, 7 * s)
+  ..moveTo(21 * s, 17 * s)
+  ..lineTo(21 * s, 19 * s)
+  ..cubicTo(21 * s, 20.104569 * s, 20.104569 * s, 21 * s, 19 * s, 21 * s)
+  ..lineTo(17 * s, 21 * s)
+  ..moveTo(7 * s, 21 * s)
+  ..lineTo(5 * s, 21 * s)
+  ..cubicTo(3.895431 * s, 21 * s, 3 * s, 20.104569 * s, 3 * s, 19 * s)
+  ..lineTo(3 * s, 17 * s)
+  ..moveTo(7 * s, 12 * s)
+  ..lineTo(17 * s, 12 * s);
+
+Path _flashlight(double s) => Path()
+  ..moveTo(12 * s, 13 * s)
+  ..lineTo(12 * s, 14 * s)
+  ..moveTo(17 * s, 2 * s)
+  ..cubicTo(17.552285 * s, 2 * s, 18 * s, 2.447715 * s, 18 * s, 3 * s)
+  ..lineTo(18 * s, 7 * s)
+  ..cubicTo(
+    18 * s,
+    7.649111 * s,
+    17.789466 * s,
+    8.280711 * s,
+    17.4 * s,
+    8.8 * s,
+  )
+  ..lineTo(16.8 * s, 9.6 * s)
+  ..cubicTo(16.280711 * s, 10.292385 * s, 16 * s, 11.134519 * s, 16 * s, 12 * s)
+  ..lineTo(16 * s, 20 * s)
+  ..cubicTo(16 * s, 21.104569 * s, 15.104569 * s, 22 * s, 14 * s, 22 * s)
+  ..lineTo(10 * s, 22 * s)
+  ..cubicTo(8.895431 * s, 22 * s, 8 * s, 21.104569 * s, 8 * s, 20 * s)
+  ..lineTo(8 * s, 12 * s)
+  ..cubicTo(8 * s, 11.134519 * s, 7.719289 * s, 10.292385 * s, 7.2 * s, 9.6 * s)
+  ..lineTo(6.6 * s, 8.8 * s)
+  ..cubicTo(6.210534 * s, 8.280711 * s, 6 * s, 7.649111 * s, 6 * s, 7 * s)
+  ..lineTo(6 * s, 3 * s)
+  ..cubicTo(6 * s, 2.447715 * s, 6.447715 * s, 2 * s, 7 * s, 2 * s)
+  ..close()
+  ..moveTo(6 * s, 6 * s)
+  ..lineTo(18 * s, 6 * s);
+
+Path _gift(double s) => Path()
+  ..moveTo(12 * s, 7 * s)
+  ..lineTo(12 * s, 21 * s)
+  ..moveTo(20 * s, 11 * s)
+  ..lineTo(20 * s, 19 * s)
+  ..cubicTo(20 * s, 20.104569 * s, 19.104569 * s, 21 * s, 18 * s, 21 * s)
+  ..lineTo(6 * s, 21 * s)
+  ..cubicTo(4.895431 * s, 21 * s, 4 * s, 20.104569 * s, 4 * s, 19 * s)
+  ..lineTo(4 * s, 11 * s)
+  ..moveTo(7.5 * s, 7 * s)
+  ..cubicTo(6.119288 * s, 7 * s, 5 * s, 5.880712 * s, 5 * s, 4.5 * s)
+  ..cubicTo(5 * s, 3.119288 * s, 6.119288 * s, 2 * s, 7.5 * s, 2 * s)
+  ..cubicTo(
+    9.474231 * s,
+    1.965603 * s,
+    11.259731 * s,
+    3.949491 * s,
+    12 * s,
+    7 * s,
+  )
+  ..cubicTo(
+    12.740269 * s,
+    3.949491 * s,
+    14.525769 * s,
+    1.965603 * s,
+    16.5 * s,
+    2 * s,
+  )
+  ..cubicTo(17.880712 * s, 2 * s, 19 * s, 3.119288 * s, 19 * s, 4.5 * s)
+  ..cubicTo(19 * s, 5.880712 * s, 17.880712 * s, 7 * s, 16.5 * s, 7 * s)
+  ..moveTo(4 * s, 7 * s)
+  ..lineTo(20 * s, 7 * s)
+  ..cubicTo(20.552285 * s, 7 * s, 21 * s, 7.447715 * s, 21 * s, 8 * s)
+  ..lineTo(21 * s, 10 * s)
+  ..cubicTo(21 * s, 10.552285 * s, 20.552285 * s, 11 * s, 20 * s, 11 * s)
+  ..lineTo(4 * s, 11 * s)
+  ..cubicTo(3.447715 * s, 11 * s, 3 * s, 10.552285 * s, 3 * s, 10 * s)
+  ..lineTo(3 * s, 8 * s)
+  ..cubicTo(3 * s, 7.447715 * s, 3.447715 * s, 7 * s, 4 * s, 7 * s)
+  ..close();
+
+Path _images(double s) => Path()
+  ..moveTo(22 * s, 11 * s)
+  ..lineTo(20.704 * s, 9.704 * s)
+  ..cubicTo(
+    20.25336 * s,
+    9.24965 * s,
+    19.63993 * s,
+    8.994084 * s,
+    19 * s,
+    8.994084 * s,
+  )
+  ..cubicTo(
+    18.36007 * s,
+    8.994084 * s,
+    17.74664 * s,
+    9.24965 * s,
+    17.296 * s,
+    9.704 * s,
+  )
+  ..lineTo(11 * s, 16 * s)
+  ..moveTo(4 * s, 8 * s)
+  ..cubicTo(2.895431 * s, 8 * s, 2 * s, 8.895431 * s, 2 * s, 10 * s)
+  ..lineTo(2 * s, 20 * s)
+  ..cubicTo(2 * s, 21.104569 * s, 2.895431 * s, 22 * s, 4 * s, 22 * s)
+  ..lineTo(14 * s, 22 * s)
+  ..cubicTo(15.104569 * s, 22 * s, 16 * s, 21.104569 * s, 16 * s, 20 * s)
+  ..moveTo(14 * s, 7 * s)
+  ..cubicTo(14 * s, 7.552285 * s, 13.552285 * s, 8 * s, 13 * s, 8 * s)
+  ..cubicTo(12.447715 * s, 8 * s, 12 * s, 7.552285 * s, 12 * s, 7 * s)
+  ..cubicTo(12 * s, 6.447715 * s, 12.447715 * s, 6 * s, 13 * s, 6 * s)
+  ..cubicTo(13.552285 * s, 6 * s, 14 * s, 6.447715 * s, 14 * s, 7 * s)
+  ..close()
+  ..moveTo(10 * s, 2 * s)
+  ..lineTo(20 * s, 2 * s)
+  ..cubicTo(21.104569 * s, 2 * s, 22 * s, 2.895431 * s, 22 * s, 4 * s)
+  ..lineTo(22 * s, 14 * s)
+  ..cubicTo(22 * s, 15.104569 * s, 21.104569 * s, 16 * s, 20 * s, 16 * s)
+  ..lineTo(10 * s, 16 * s)
+  ..cubicTo(8.895431 * s, 16 * s, 8 * s, 15.104569 * s, 8 * s, 14 * s)
+  ..lineTo(8 * s, 4 * s)
+  ..cubicTo(8 * s, 2.895431 * s, 8.895431 * s, 2 * s, 10 * s, 2 * s)
+  ..close();
+
+Path _slidersHorizontal(double s) => Path()
+  ..moveTo(10 * s, 5 * s)
+  ..lineTo(3 * s, 5 * s)
+  ..moveTo(12 * s, 19 * s)
+  ..lineTo(3 * s, 19 * s)
+  ..moveTo(14 * s, 3 * s)
+  ..lineTo(14 * s, 7 * s)
+  ..moveTo(16 * s, 17 * s)
+  ..lineTo(16 * s, 21 * s)
+  ..moveTo(21 * s, 12 * s)
+  ..lineTo(12 * s, 12 * s)
+  ..moveTo(21 * s, 19 * s)
+  ..lineTo(16 * s, 19 * s)
+  ..moveTo(21 * s, 5 * s)
+  ..lineTo(14 * s, 5 * s)
+  ..moveTo(8 * s, 10 * s)
+  ..lineTo(8 * s, 14 * s)
+  ..moveTo(8 * s, 12 * s)
+  ..lineTo(3 * s, 12 * s);
+
+Path _circleQuestionMark(double s) => Path()
+  ..moveTo(22 * s, 12 * s)
+  ..cubicTo(22 * s, 17.522847 * s, 17.522847 * s, 22 * s, 12 * s, 22 * s)
+  ..cubicTo(6.477153 * s, 22 * s, 2 * s, 17.522847 * s, 2 * s, 12 * s)
+  ..cubicTo(2 * s, 6.477153 * s, 6.477153 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(17.522847 * s, 2 * s, 22 * s, 6.477153 * s, 22 * s, 12 * s)
+  ..close()
+  ..moveTo(9.09 * s, 9 * s)
+  ..cubicTo(
+    9.575437 * s,
+    7.620044 * s,
+    10.985384 * s,
+    6.791406 * s,
+    12.427176 * s,
+    7.038712 * s,
+  )
+  ..cubicTo(
+    13.868969 * s,
+    7.286018 * s,
+    14.922179 * s,
+    8.537153 * s,
+    14.92 * s,
+    10 * s,
+  )
+  ..cubicTo(14.92 * s, 12 * s, 11.92 * s, 13 * s, 11.92 * s, 13 * s)
+  ..moveTo(12 * s, 17 * s)
+  ..lineTo(12.01 * s, 17 * s);
+
+Path _tags(double s) => Path()
+  ..moveTo(13.172 * s, 2 * s)
+  ..cubicTo(
+    13.70239 * s,
+    2.000113 * s,
+    14.211015 * s,
+    2.210901 * s,
+    14.586 * s,
+    2.586 * s,
+  )
+  ..lineTo(21.296 * s, 9.296 * s)
+  ..cubicTo(
+    21.75035 * s,
+    9.74664 * s,
+    22.005916 * s,
+    10.36007 * s,
+    22.005916 * s,
+    11 * s,
+  )
+  ..cubicTo(
+    22.005916 * s,
+    11.63993 * s,
+    21.75035 * s,
+    12.25336 * s,
+    21.296 * s,
+    12.704 * s,
+  )
+  ..lineTo(16.704 * s, 17.296 * s)
+  ..cubicTo(
+    16.25336 * s,
+    17.75035 * s,
+    15.63993 * s,
+    18.005916 * s,
+    15 * s,
+    18.005916 * s,
+  )
+  ..cubicTo(
+    14.36007 * s,
+    18.005916 * s,
+    13.74664 * s,
+    17.75035 * s,
+    13.296 * s,
+    17.296 * s,
+  )
+  ..lineTo(6.586 * s, 10.586 * s)
+  ..cubicTo(
+    6.210901 * s,
+    10.211015 * s,
+    6.000113 * s,
+    9.70239 * s,
+    6 * s,
+    9.172 * s,
+  )
+  ..lineTo(6 * s, 3 * s)
+  ..cubicTo(6 * s, 2.447715 * s, 6.447715 * s, 2 * s, 7 * s, 2 * s)
+  ..close()
+  ..moveTo(2 * s, 7 * s)
+  ..lineTo(2 * s, 13.172 * s)
+  ..cubicTo(
+    2.000113 * s,
+    13.70239 * s,
+    2.210901 * s,
+    14.211015 * s,
+    2.586 * s,
+    14.586 * s,
+  )
+  ..lineTo(9.296 * s, 21.296 * s)
+  ..cubicTo(
+    10.155811 * s,
+    22.162462 * s,
+    11.529027 * s,
+    22.245518 * s,
+    12.487 * s,
+    21.489 * s,
+  )
+  ..moveTo(11 * s, 6.5 * s)
+  ..cubicTo(11 * s, 6.776142 * s, 10.776142 * s, 7 * s, 10.5 * s, 7 * s)
+  ..cubicTo(10.223858 * s, 7 * s, 10 * s, 6.776142 * s, 10 * s, 6.5 * s)
+  ..cubicTo(10 * s, 6.223858 * s, 10.223858 * s, 6 * s, 10.5 * s, 6 * s)
+  ..cubicTo(10.776142 * s, 6 * s, 11 * s, 6.223858 * s, 11 * s, 6.5 * s)
+  ..close();
+
+Path _squarePen(double s) => Path()
+  ..moveTo(12 * s, 3 * s)
+  ..lineTo(5 * s, 3 * s)
+  ..cubicTo(3.895431 * s, 3 * s, 3 * s, 3.895431 * s, 3 * s, 5 * s)
+  ..lineTo(3 * s, 19 * s)
+  ..cubicTo(3 * s, 20.104569 * s, 3.895431 * s, 21 * s, 5 * s, 21 * s)
+  ..lineTo(19 * s, 21 * s)
+  ..cubicTo(20.104569 * s, 21 * s, 21 * s, 20.104569 * s, 21 * s, 19 * s)
+  ..lineTo(21 * s, 12 * s)
+  ..moveTo(18.375 * s, 2.625 * s)
+  ..cubicTo(
+    19.203427 * s,
+    1.796573 * s,
+    20.546573 * s,
+    1.796573 * s,
+    21.375 * s,
+    2.625 * s,
+  )
+  ..cubicTo(
+    22.203427 * s,
+    3.453427 * s,
+    22.203427 * s,
+    4.796573 * s,
+    21.375 * s,
+    5.625 * s,
+  )
+  ..lineTo(12.362 * s, 14.639 * s)
+  ..cubicTo(
+    12.124549 * s,
+    14.876246 * s,
+    11.831206 * s,
+    15.049914 * s,
+    11.509 * s,
+    15.144 * s,
+  )
+  ..lineTo(8.636 * s, 15.984 * s)
+  ..cubicTo(
+    8.460735 * s,
+    16.035119 * s,
+    8.271541 * s,
+    15.986648 * s,
+    8.142447 * s,
+    15.857553 * s,
+  )
+  ..cubicTo(
+    8.013352 * s,
+    15.728459 * s,
+    7.964881 * s,
+    15.539265 * s,
+    8.016 * s,
+    15.364 * s,
+  )
+  ..lineTo(8.856 * s, 12.491 * s)
+  ..cubicTo(
+    8.950526 * s,
+    12.169051 * s,
+    9.124534 * s,
+    11.876058 * s,
+    9.362 * s,
+    11.639 * s,
+  )
+  ..close();
+
+Path _cloudOff(double s) => Path()
+  ..moveTo(10.94 * s, 5.274 * s)
+  ..cubicTo(
+    13.231114 * s,
+    5.934151 * s,
+    15.028646 * s,
+    7.715102 * s,
+    15.71 * s,
+    10 * s,
+  )
+  ..lineTo(17.5 * s, 10 * s)
+  ..cubicTo(
+    18.971551 * s,
+    10.000018 * s,
+    20.350124 * s,
+    10.719532 * s,
+    21.191606 * s,
+    11.926747 * s,
+  )
+  ..cubicTo(
+    22.033089 * s,
+    13.133961 * s,
+    22.231157 * s,
+    14.67634 * s,
+    21.722 * s,
+    16.057 * s,
+  )
+  ..moveTo(18.796 * s, 18.81 * s)
+  ..cubicTo(
+    18.375579 * s,
+    18.936204 * s,
+    17.938955 * s,
+    19.000215 * s,
+    17.5 * s,
+    19 * s,
+  )
+  ..lineTo(9 * s, 19 * s)
+  ..cubicTo(
+    5.770672 * s,
+    18.999461 * s,
+    2.960809 * s,
+    16.789846 * s,
+    2.198824 * s,
+    13.651704 * s,
+  )
+  ..cubicTo(
+    1.43684 * s,
+    10.513561 * s,
+    2.920511 * s,
+    7.261416 * s,
+    5.79 * s,
+    5.78 * s,
+  )
+  ..moveTo(2 * s, 2 * s)
+  ..lineTo(22 * s, 22 * s);
+
+Path _messageCirclePlus(double s) => Path()
+  ..moveTo(2.992 * s, 16.342 * s)
+  ..cubicTo(
+    3.139039 * s,
+    16.712915 * s,
+    3.171775 * s,
+    17.119332 * s,
+    3.086 * s,
+    17.509 * s,
+  )
+  ..lineTo(2.021 * s, 20.799 * s)
+  ..cubicTo(
+    1.95123 * s,
+    21.138228 * s,
+    2.061949 * s,
+    21.489405 * s,
+    2.313667 * s,
+    21.727274 * s,
+  )
+  ..cubicTo(
+    2.565384 * s,
+    21.965143 * s,
+    2.922259 * s,
+    22.055834 * s,
+    3.257 * s,
+    21.967 * s,
+  )
+  ..lineTo(6.67 * s, 20.969 * s)
+  ..cubicTo(
+    7.037716 * s,
+    20.896062 * s,
+    7.418529 * s,
+    20.927941 * s,
+    7.769 * s,
+    21.061 * s,
+  )
+  ..cubicTo(
+    12.177509 * s,
+    23.119764 * s,
+    17.427993 * s,
+    21.706699 * s,
+    20.207699 * s,
+    17.713367 * s,
+  )
+  ..cubicTo(
+    22.987404 * s,
+    13.720035 * s,
+    22.489471 * s,
+    8.305572 * s,
+    19.028066 * s,
+    4.886195 * s,
+  )
+  ..cubicTo(
+    15.566662 * s,
+    1.466817 * s,
+    10.146522 * s,
+    1.03506 * s,
+    6.187442 * s,
+    3.863337 * s,
+  )
+  ..cubicTo(
+    2.228363 * s,
+    6.691615 * s,
+    0.879538 * s,
+    11.958968 * s,
+    2.992 * s,
+    16.342 * s,
+  )
+  ..moveTo(8 * s, 12 * s)
+  ..lineTo(16 * s, 12 * s)
+  ..moveTo(12 * s, 8 * s)
+  ..lineTo(12 * s, 16 * s);
+
+Path _listFilter(double s) => Path()
+  ..moveTo(2 * s, 5 * s)
+  ..lineTo(22 * s, 5 * s)
+  ..moveTo(6 * s, 12 * s)
+  ..lineTo(18 * s, 12 * s)
+  ..moveTo(9 * s, 19 * s)
+  ..lineTo(15 * s, 19 * s);
+
+Path _pencilLine(double s) => Path()
+  ..moveTo(13 * s, 21 * s)
+  ..lineTo(21 * s, 21 * s)
+  ..moveTo(15 * s, 5 * s)
+  ..lineTo(19 * s, 9 * s)
+  ..moveTo(21.174 * s, 6.812 * s)
+  ..cubicTo(
+    22.27498 * s,
+    5.711296 * s,
+    22.275203 * s,
+    3.92648 * s,
+    21.1745 * s,
+    2.8255 * s,
+  )
+  ..cubicTo(
+    20.073796 * s,
+    1.72452 * s,
+    18.28898 * s,
+    1.724297 * s,
+    17.188 * s,
+    2.825 * s,
+  )
+  ..lineTo(3.842 * s, 16.174 * s)
+  ..cubicTo(
+    3.609819 * s,
+    16.4055 * s,
+    3.438114 * s,
+    16.690532 * s,
+    3.342 * s,
+    17.004 * s,
+  )
+  ..lineTo(2.021 * s, 21.356 * s)
+  ..cubicTo(
+    1.968345 * s,
+    21.532195 * s,
+    2.016659 * s,
+    21.723074 * s,
+    2.146796 * s,
+    21.853002 * s,
+  )
+  ..cubicTo(
+    2.276934 * s,
+    21.982931 * s,
+    2.46789 * s,
+    22.030938 * s,
+    2.644 * s,
+    21.978 * s,
+  )
+  ..lineTo(6.997 * s, 20.658 * s)
+  ..cubicTo(
+    7.310169 * s,
+    20.562751 * s,
+    7.595173 * s,
+    20.392092 * s,
+    7.827 * s,
+    20.161 * s,
+  )
+  ..close();
+
+Path _redPacket(double s) => Path()
+  ..moveTo(7.2 * s, 2.25 * s)
+  ..lineTo(16.8 * s, 2.25 * s)
+  ..cubicTo(18.291169 * s, 2.25 * s, 19.5 * s, 3.458831 * s, 19.5 * s, 4.95 * s)
+  ..lineTo(19.5 * s, 19.05 * s)
+  ..cubicTo(
+    19.5 * s,
+    20.541169 * s,
+    18.291169 * s,
+    21.75 * s,
+    16.8 * s,
+    21.75 * s,
+  )
+  ..lineTo(7.2 * s, 21.75 * s)
+  ..cubicTo(5.708831 * s, 21.75 * s, 4.5 * s, 20.541169 * s, 4.5 * s, 19.05 * s)
+  ..lineTo(4.5 * s, 4.95 * s)
+  ..cubicTo(4.5 * s, 3.458831 * s, 5.708831 * s, 2.25 * s, 7.2 * s, 2.25 * s)
+  ..close()
+  ..moveTo(4.5 * s, 7.98 * s)
+  ..cubicTo(9.5 * s, 11.26 * s, 14.5 * s, 11.26 * s, 19.5 * s, 7.98 * s);

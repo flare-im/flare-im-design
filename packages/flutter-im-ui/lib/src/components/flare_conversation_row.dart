@@ -386,12 +386,10 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
         extentRatio: (widget.swipeActions.length * .23).clamp(.23, .7),
         children: [
           for (final action in widget.swipeActions)
-            SlidableAction(
+            CustomSlidableAction(
               onPressed: action.enabled
                   ? (_) => widget.onAction!(action.action)
                   : null,
-              label: action.label,
-              icon: FlareConversationActionSheet.iconFor(action.action),
               // The sheet's danger group: clear history and delete.
               backgroundColor: switch (action.action) {
                 FlareConversationAction.clearHistory ||
@@ -399,6 +397,20 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
                 _ => colors.primary,
               },
               foregroundColor: colors.messageOutgoingForeground,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: FlareIcon.themed(
+                      FlareConversationActionSheet.iconFor(action.action),
+                    ),
+                  ),
+                  const SizedBox(height: FlareSizes.spacingXs),
+                  Flexible(
+                    child: Text(action.label, overflow: TextOverflow.ellipsis),
+                  ),
+                ],
+              ),
             ),
         ],
       ),

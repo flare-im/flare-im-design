@@ -206,7 +206,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(older.hitTestable(), findsOneWidget);
         final initial = tester.getTopLeft(find.text('第 1 条'));
-        await tester.tap(findGlyph(panel));
+        await tester.tap(strokeGlyph(panel));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(FlareSearchBar));
         tester.view.viewInsets = FakeViewPadding(bottom: ios ? 335 : 349);

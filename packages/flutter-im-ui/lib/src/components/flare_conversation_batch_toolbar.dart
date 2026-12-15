@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'flare_icon.dart';
 
 /// Batch actions a host may expose over a multi-selection of conversations.
 enum FlareConversationBatchAction { markRead, mute, archive, delete }
@@ -325,7 +326,7 @@ class _FlareConversationBatchToolbarState
                     if (widget.onClearSelection != null)
                       _iconButton(
                         colors,
-                        icon: Icons.close,
+                        icon: 'close',
                         label: widget.cancelText,
                         enabled: !widget.busy,
                         onTap: widget.onClearSelection!,
@@ -419,9 +420,7 @@ class _FlareConversationBatchToolbarState
                     if (failed)
                       _button(
                         colors,
-                        icon: flareIconGlyph(
-                          _expanded ? 'chevron-up' : 'chevron-down',
-                        ),
+                        icon: _expanded ? 'chevron-up' : 'chevron-down',
                         label: _expanded
                             ? widget.collapseText
                             : widget.expandText,
@@ -433,7 +432,7 @@ class _FlareConversationBatchToolbarState
                         widget.onRetryFailed != null)
                       _button(
                         colors,
-                        icon: Icons.refresh,
+                        icon: 'refresh',
                         label:
                             '${widget.retryFailedText} (${summary.retryIds.length})',
                         enabled: !widget.busy,
@@ -447,7 +446,7 @@ class _FlareConversationBatchToolbarState
                     if (widget.onDismissResult != null)
                       _iconButton(
                         colors,
-                        icon: Icons.close,
+                        icon: 'close',
                         label: widget.dismissText,
                         enabled: !widget.busy,
                         onTap: () {
@@ -517,12 +516,12 @@ class _FlareConversationBatchToolbarState
     );
   }
 
-  IconData _icon(FlareConversationBatchAction a) => flareIconGlyph(switch (a) {
+  String _icon(FlareConversationBatchAction a) => switch (a) {
     FlareConversationBatchAction.markRead => 'read',
     FlareConversationBatchAction.mute => 'mute',
     FlareConversationBatchAction.archive => 'archive',
     FlareConversationBatchAction.delete => 'delete',
-  });
+  };
 
   String _label(FlareConversationBatchAction a) => switch (a) {
     FlareConversationBatchAction.markRead => widget.markReadText,
@@ -536,7 +535,7 @@ class _FlareConversationBatchToolbarState
 
   Widget _button(
     FlareColors colors, {
-    required IconData icon,
+    required String icon,
     required String label,
     required bool enabled,
     required VoidCallback onTap,
@@ -580,7 +579,7 @@ class _FlareConversationBatchToolbarState
                 if (pending)
                   _Spinner(color: fg)
                 else
-                  Icon(icon, size: _glyphSize, color: fg),
+                  FlareIcon.themed(icon, size: _glyphSize, color: fg),
                 const SizedBox(width: FlareSizes.spacingXs),
                 Text(
                   label,
@@ -597,7 +596,7 @@ class _FlareConversationBatchToolbarState
 
   Widget _iconButton(
     FlareColors colors, {
-    required IconData icon,
+    required String icon,
     required String label,
     required bool enabled,
     required VoidCallback onTap,
@@ -619,7 +618,11 @@ class _FlareConversationBatchToolbarState
               color: colors.bgSecondary,
               borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
             ),
-            child: Icon(icon, size: _glyphSize, color: colors.textSecondary),
+            child: FlareIcon.themed(
+              icon,
+              size: _glyphSize,
+              color: colors.textSecondary,
+            ),
           ),
         ),
       ),

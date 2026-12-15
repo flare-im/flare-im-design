@@ -172,7 +172,7 @@ void main() {
         ),
       );
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byIcon(flareIconMap['clock']!), findsOneWidget);
+      expect(strokeGlyph('clock'), findsOneWidget);
     });
 
     testWidgets('pending uses a static semantic state with reduced motion', (
@@ -482,7 +482,7 @@ void main() {
         ),
       );
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.byIcon(flareIconMap['chats']!), findsNothing);
+      expect(strokeGlyph('chats'), findsNothing);
       expect(find.text('Loading'), findsOneWidget);
     });
 
@@ -490,7 +490,7 @@ void main() {
       await tester.pumpWidget(
         _host(const FlareEmptyState(title: 'Empty', icon: 'chats')),
       );
-      expect(find.byIcon(flareIconMap['chats']!), findsOneWidget);
+      expect(strokeGlyph('chats'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
@@ -514,7 +514,7 @@ void main() {
         ),
       );
       expect(find.byIcon(Icons.rocket_launch), findsOneWidget);
-      expect(find.byIcon(flareIconMap['chats']!), findsNothing);
+      expect(strokeGlyph('chats'), findsNothing);
     });
 
     testWidgets('a FlareButton action is the state action: 120 wide at '

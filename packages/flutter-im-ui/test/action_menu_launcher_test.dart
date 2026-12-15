@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 const _items = [
   FlareActionItem(id: 'start', label: 'Start', icon: 'comment'),
   FlareActionItem(id: 'add', label: 'Add', icon: 'person-add'),
@@ -207,20 +209,19 @@ void main() {
     await _tap(tester, _button);
     expect(ModalRoute.of(tester.element(_panel)), same(page));
     expect(find.text('Commands'), findsNothing);
-    final glyphs = tester.widgetList<Icon>(
-      find.descendant(of: _panel, matching: find.byType(Icon)),
+    final glyphs = tester.widgetList<FlareIcon>(
+      find.descendant(of: _panel, matching: find.byType(FlareIcon)),
     );
-    expect(glyphs.map((glyph) => glyph.icon?.codePoint), [
-      0xe002,
-      0xe003,
-      0xe004,
-      0xe005,
+    expect(glyphs.map((glyph) => glyph.name), [
+      'comment',
+      'person-add',
+      'people',
+      'scan',
     ]);
-    expect(
-      glyphs.every((glyph) => glyph.icon?.fontFamily == 'FlareKitIcons'),
-      isTrue,
-    );
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    for (final glyph in glyphs) {
+      expect(strokeGlyph(glyph.name), findsOneWidget);
+    }
+    expect(strokeGlyph('chevron-right'), findsNothing);
     final button = tester.getRect(_button);
     final menu = tester.getRect(_panel);
     expect(menu.width, 168);
@@ -334,10 +335,10 @@ void main() {
         expect(_label(tester, 'Start').color, const Color(0xFFF2F2F2));
         final icon = find.descendant(
           of: _row('start'),
-          matching: find.byType(Icon),
+          matching: strokeGlyph('comment'),
         );
-        expect(tester.widget<Icon>(icon).size, 20);
-        expect(tester.widget<Icon>(icon).color, const Color(0xFFAAABB0));
+        expect(tester.getSize(icon), const Size.square(20));
+        expect(strokeColor(tester, 'comment'), const Color(0xFFAAABB0));
         await finger.moveTo(tester.getCenter(_row('add')));
         await tester.pump();
         expect(_label(tester, 'Add').color, const Color(0xFFC4B5FD));

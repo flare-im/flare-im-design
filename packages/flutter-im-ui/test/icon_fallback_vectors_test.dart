@@ -5,6 +5,8 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 /// flareIconNameOrFallback against spec/icon-fallback-vectors.json (the Vue,
 /// SwiftUI and Compose kits read the same file).
 final Map<String, dynamic> _table =
@@ -30,9 +32,13 @@ void main() {
           ),
         ),
       );
-      expect(find.byIcon(flareIconMap['plugin']!), findsOneWidget);
-      expect(find.byIcon(Icons.help_outline), findsNothing);
-      expect(find.byType(Icon), findsOneWidget);
+      expect(strokeGlyph('plugin'), findsOneWidget);
+      expect(strokeGlyph('help'), findsNothing);
+      expect(find.byType(Icon), findsNothing);
+      final empty = find.byWidgetPredicate(
+        (widget) => widget is FlareIcon && widget.name.isEmpty,
+      );
+      expect(tester.getSize(empty), Size.zero);
     });
 
     testWidgets('a settings row with an unknown icon draws the plugin glyph', (
@@ -55,12 +61,9 @@ void main() {
           ),
         ),
       );
-      expect(find.byIcon(flareIconMap['plugin']!), findsOneWidget);
-      expect(
-        find.byIcon(Icons.account_balance_wallet_outlined),
-        findsOneWidget,
-      );
-      expect(find.byIcon(Icons.help_outline), findsNothing);
+      expect(strokeGlyph('plugin'), findsOneWidget);
+      expect(strokeGlyph('wallet'), findsOneWidget);
+      expect(strokeGlyph('help'), findsNothing);
     });
   });
 }

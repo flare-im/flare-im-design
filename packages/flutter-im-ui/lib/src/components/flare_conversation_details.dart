@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/conversation_summary.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'action_icon.dart';
+import 'flare_icon.dart';
 import 'flare_avatar.dart';
 import 'flare_message_bubble.dart' show FlareConversationKind;
 import 'flare_status_banner.dart' show FlareStatusTone;
@@ -116,45 +116,28 @@ class FlareConversationDetails extends StatelessWidget {
 
         _sectionGap(colors),
         if (onMarkRead != null)
-          _actionRow(
-            labels.markRead,
-            flareIconGlyph('read'),
-            onMarkRead!,
-            colors,
-          ),
+          _actionRow(labels.markRead, 'read', onMarkRead!, colors),
         if (onMarkUnread != null)
-          _actionRow(
-            labels.markUnread,
-            flareIconGlyph('mark-unread'),
-            onMarkUnread!,
-            colors,
-          ),
-        if (onSync != null)
-          _actionRow(labels.sync, Icons.sync_rounded, onSync!, colors),
+          _actionRow(labels.markUnread, 'mark-unread', onMarkUnread!, colors),
+        if (onSync != null) _actionRow(labels.sync, 'refresh', onSync!, colors),
 
         _sectionGap(colors),
         if (onArchive != null)
           _actionRow(
             c.archived ? labels.unarchive : labels.archive,
-            flareIconGlyph(c.archived ? 'unarchive' : 'archive'),
+            c.archived ? 'unarchive' : 'archive',
             onArchive!,
             colors,
           ),
         if (onClearHistory != null)
           _actionRow(
             labels.clearHistory,
-            flareIconGlyph('clear-history'),
+            'clear-history',
             onClearHistory!,
             colors,
           ),
         if (onDelete != null)
-          _actionRow(
-            labels.delete,
-            Icons.delete_outline,
-            onDelete!,
-            colors,
-            danger: true,
-          ),
+          _actionRow(labels.delete, 'delete', onDelete!, colors, danger: true),
       ],
     );
   }
@@ -262,14 +245,14 @@ class FlareConversationDetails extends StatelessWidget {
 
   Widget _actionRow(
     String label,
-    IconData icon,
+    String icon,
     VoidCallback onTap,
     FlareColors colors, {
     bool danger = false,
   }) {
     final color = danger ? colors.error : colors.textPrimary;
     return ListTile(
-      leading: Icon(
+      leading: FlareIcon.themed(
         icon,
         color: danger ? colors.errorText : colors.textSecondary,
       ),

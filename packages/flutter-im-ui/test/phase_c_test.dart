@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'glyph_finder.dart';
+
 Widget _host(Widget child, {double w = 400, double h = 700}) => MaterialApp(
   home: Scaffold(
     body: SizedBox(width: w, height: h, child: child),
@@ -156,7 +158,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byIcon(flareIconMap['end-call']!));
+    await tester.tap(strokeGlyph('end-call'));
     expect(hung, isTrue);
 
     await tester.pumpWidget(

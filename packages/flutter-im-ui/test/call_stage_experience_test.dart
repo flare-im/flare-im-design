@@ -1,5 +1,4 @@
 import 'package:flare_im_design/flare_im_ui.dart';
-import 'package:flare_im_design/src/components/action_icon.dart';
 import 'package:flare_im_design/src/components/call_stage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -233,7 +232,7 @@ void main() {
         FlareColors.light.callStage,
       );
       expect(find.text(_strings.callEncrypted), findsOneWidget);
-      expect(find.byIcon(flareIconGlyph('lock')), findsOneWidget);
+      expect(strokeGlyph('lock'), findsOneWidget);
     });
 
     testWidgets('ended shows the duration with every key disabled', (
@@ -686,8 +685,8 @@ void main() {
     expect(find.text(flareStringsEnglish.screenShareStop), findsOneWidget);
     expect(find.text(flareStringsEnglish.screenShareTitle), findsOneWidget);
     // The stop key wears the screen-share glyph (the state row shows video).
-    expect(find.byIcon(Icons.block), findsNothing);
-    expect(find.byIcon(flareIconGlyph('screen-share')), findsOneWidget);
+    expect(strokeGlyph('block'), findsNothing);
+    expect(strokeGlyph('screen-share'), findsOneWidget);
   });
 
   group('follow-up: close, preview, fade, halos, calling tiles, window', () {
@@ -1070,7 +1069,7 @@ void main() {
       );
       await tester.pumpWidget(picker(true));
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.byIcon(flareIconGlyph('check')), findsOneWidget);
+      expect(strokeGlyph('check'), findsOneWidget);
       await tester.pumpWidget(picker(false));
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
@@ -1176,7 +1175,7 @@ void main() {
         findsNothing,
       );
       expect(find.text(_strings.callPeerMuted), findsOneWidget);
-      expect(find.byIcon(flareIconGlyph('mic-off')), findsWidgets);
+      expect(strokeGlyph('mic-off'), findsWidgets);
     });
 
     testWidgets('group: no minimize key without onMinimize; failed reason', (

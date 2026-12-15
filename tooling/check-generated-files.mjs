@@ -7,7 +7,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const checks = [
   ["icon shim", "packages/vue-im-ui/scripts/gen-icon-shim.mjs", "--check"],
   ["Lucide path conversion", "--test", "tooling/icon-path.test.mjs"],
-  ["Lucide glyphs (JSON, Dart, Swift, Kotlin) and Flutter kit icon font", "packages/flutter-im-ui/scripts/build-icon-font.mjs", "--check"],
+  ["Lucide glyphs (JSON, Dart, Swift, Kotlin)", "tooling/generate-icon-glyphs.mjs", "--check"],
   ["tokens", "tokens/build.mjs", "--check"],
   ["plugin UI vocabulary", "spec/build-plugin-ui-vocabulary.mjs", "--check"],
   ["pinyin initials", "tooling/build-pinyin-initials.mjs", "--check"],

@@ -512,8 +512,8 @@ class FlareRedPacketDetail extends StatelessWidget {
                       children: [
                         ExcludeSemantics(
                           // The star is as tall as its 12 label.
-                          child: Icon(
-                            flareIconGlyph('star'),
+                          child: FlareIcon.themed(
+                            'star',
                             size: FlareSizes.fontSizeSm,
                             color: colors.warningText,
                           ),
