@@ -67,9 +67,24 @@ function composeRegistry() {
   return { names, glyphs: new Map(map.map(([name, glyph]) => [name, glyph.replace(/^Icons\./, "")])) };
 }
 
+const { glyphs: strokes, stroke } = JSON.parse(read("tokens/icons/glyphs.json"));
 const registries = { vue: vueRegistry(), flutter: flutterRegistry(), ios: iosRegistry(), compose: composeRegistry() };
 const canonical = registries.vue.names;
 const failures = [];
+
+const dartPaths = read("packages/flutter-im-ui/lib/src/generated/icon_glyphs.dart");
+const swiftPaths = read("packages/ios-im-ui/Sources/FlareIMUI/generated/StrokeGlyphs.swift");
+if (!read(SOURCES.vueGlyphs).includes(`const STROKE = ${stroke};`)) failures.push("vue: Lucide stroke differs");
+for (const [name, { lucide }] of Object.entries(strokes)) {
+  if (registries.vue.glyphs.get(name) !== lucide) failures.push(`vue: ${name} must draw ${lucide}`);
+  if (registries.flutter.glyphs.has(name)) failures.push(`flutter: duplicate font entry for ${name}`);
+  if (dartPaths.includes(`'${name}': _${lucide[0].toLowerCase()}${lucide.slice(1)},`)) registries.flutter.glyphs.set(name, lucide);
+  if (swiftPaths.includes(`"${name}": Path {`)) registries.ios.glyphs.set(name, lucide);
+  else failures.push(`ios: missing generated path for ${name}`);
+  const property = name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+  if (registries.compose.glyphs.get(name) === `FlareGlyphs.${property}`) registries.compose.glyphs.set(name, lucide);
+  else failures.push(`compose: ${name} must draw FlareGlyphs.${property}`);
+}
 
 if (!canonical.length) failures.push("vue: no icon names found");
 for (const name of canonical) {
@@ -182,7 +197,7 @@ if (process.argv.includes("--baseline")) {
 }
 
 if (process.argv.includes("--table")) {
-  console.log("| Name | Web (Lucide) | Flutter (Icons.) | iOS (SF Symbol) | Compose (Icons.) |");
+  console.log("| Name | Web (Lucide) | Flutter | iOS | Compose |");
   console.log("|---|---|---|---|---|");
   for (const name of canonical) {
     const cells = ["vue", "flutter", "ios", "compose"].map((platform) => `\`${registries[platform].glyphs.get(name) ?? "✗"}\``);

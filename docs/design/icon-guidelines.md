@@ -2,11 +2,11 @@
 
 Rules for the Flare semantic icon system on Vue, Flutter, SwiftUI and Compose. What exists today: `icon-inventory.md`. What an IM app needs and what gets added: `icon-coverage.md`. Platform usage: `../ICON-LIBRARY.md`.
 
-## 1. One vocabulary, four glyph sources
+## 1. One vocabulary and shared Lucide geometry
 
 - An icon is named by what it means (`recall`, `end-call`, `mark-unread`), never by how it looks (`arrow-undo`, `phone-rotated`, `mail-open`).
-- The four kits share the name set. Each kit maps a name to its native source: Lucide on Web, SF Symbols on iOS, Material Symbols on Flutter and Compose. The concept must match across platforms; the pixels need not.
-- Accepted platform idioms: iOS `back` is a chevron and iOS `share` is the share-sheet glyph. Any other difference between platforms is a defect in the mapping.
+- The four kits share the same semantic names. The 15 chat header and composer names in [the icon library](../ICON-LIBRARY.md) share Lucide geometry so Web, Tauri, Flutter, iOS and Android look identical. Render the foreground stroke at 1.75 on a 24-unit grid with round caps and joins and no fill. Scale the width with the glyph.
+- Vue renders the source SVG nodes. Flutter, SwiftUI and Compose draw paths generated from those nodes. The other 113 names keep their existing glyphs for phase two.
 - Names are kebab-case and stable. Adding a name means adding it on all four kits in one change, with a consumer.
 
 ## 2. Who may draw a glyph
@@ -21,8 +21,8 @@ Rules for the Flare semantic icon system on Vue, Flutter, SwiftUI and Compose. W
 | Token | Size | Use |
 |---|---:|---|
 | `icon-size-sm` | 16 | inline with metadata and captions, badges, list trailing marks |
-| `icon-size-md` | 20 | menu items, toolbar and header buttons, composer tools, settings rows |
-| `icon-size-lg` | 24 | primary actions, bottom navigation, empty-state leading marks inside lists |
+| `icon-size-md` | 20 | menu items, desktop header and composer tools, settings rows |
+| `icon-size-lg` | 24 | phone header and composer tools, primary actions, bottom navigation, empty-state leading marks inside lists |
 | `icon-size-xl` | 32 | empty and error states, call controls |
 
 - Icon views take the size by token name. A literal size is a defect unless it is a media overlay sized to its media (a play button over a video).
@@ -57,7 +57,7 @@ State is never carried by colour alone: selected items also expose pressed or ch
 ## 7. Adding a name
 
 1. Show a consumer: a kit component or app screen that draws the concept today, with file:line.
-2. Pick the meaning-based kebab-case name and one glyph per platform with the same concept.
+2. Pick the meaning-based kebab-case name and the same Lucide glyph for all four kits.
 3. Add it to the four registries and `ICON-LIBRARY.md` in one change, and replace the borrowed or unnamed glyph at every consumer in the same change.
 4. Do not add names for completeness. Concepts with no consumer are listed as "Not added" in `icon-coverage.md`.
 
