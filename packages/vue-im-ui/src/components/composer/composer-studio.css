@@ -309,7 +309,6 @@
   padding: 0;
 }
 .composer-studio.composer--phone .composer-toolbar,
-.composer-studio.composer--phone .composer-field-expand,
 .composer-studio.composer--phone .composer-format-strip[data-pointer="coarse"] {
   --studio-action-glyph: var(--flare-size-icon-size-lg);
 }
@@ -456,7 +455,7 @@
   cursor: not-allowed;
 }
 
-.composer-studio .composer-toolbar :deep(svg:not(.composer-resize-icon)) {
+.composer-studio .composer-toolbar :deep(svg) {
   width: var(--studio-action-glyph);
   height: var(--studio-action-glyph);
 }

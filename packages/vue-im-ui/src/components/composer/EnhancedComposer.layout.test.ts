@@ -70,6 +70,21 @@ it.each([
   }
 });
 
+it("uses the same Lucide resize glyph in the field and toolbar", async () => {
+  const composer = setup({ toolbarPresentation: "expanded" });
+  const field = composer.get(".composer-field-expand");
+  const toolbar = composer.get(".composer-expand");
+  for (const glyph of ["Expand", "Shrink"]) {
+    for (const button of [field, toolbar]) {
+      expect(button.get("svg").attributes()).toMatchObject({
+        "data-flare-glyph": glyph, "stroke-width": "1.75", "stroke-linecap": "round",
+        "stroke-linejoin": "round", fill: "none", stroke: "currentColor",
+      });
+    }
+    await field.trigger("click");
+  }
+});
+
 describe("composer rows (P6-1)", () => {
   it("stays on one row while the text fits beside the buttons and breaks for a newline", () => {
     expect(composerNeedsTwoRows({ textWidth: 400, containerWidth: 600, buttonAreaWidth: 200, hasLineBreak: false })).toBe(false);

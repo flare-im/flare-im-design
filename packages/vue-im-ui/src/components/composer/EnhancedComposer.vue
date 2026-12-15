@@ -16,7 +16,7 @@ import { useDraftSelection } from "./enhanced/useDraftSelection";
 import { useFileDrop } from "../../composables/composer/useFileDrop";
 import type { VoiceRecordingPayload as RecorderPayload } from "../../composables/composer/useVoiceRecorder";
 import type { FlareComposerAction, FlareComposerCapabilities } from "../../shared/contracts/composer";
-import ComposerResizeIcon from "./ComposerResizeIcon.vue";
+import FlareIcon from "../general/FlareIcon.vue";
 import ComposerRichMarkdownInput from "./ComposerRichMarkdownInput.vue";
 import ComposerFormatStrip from "./ComposerFormatStrip.vue";
 import ComposerMoreSurface from "./ComposerMoreSurface.vue";
@@ -506,7 +506,6 @@ watch(useRichEditor, (enabled) => {
             @keydown="handleKeydown"
             @update:value="setUserText"
           />
-          <!-- Same diagonal glyph in both layouts; desktop places it in the tool row. -->
           <button
             type="button"
             class="composer-field-expand"
@@ -517,7 +516,7 @@ watch(useRichEditor, (enabled) => {
             :disabled="editingBlocked"
             @click.stop="toggleInputExpanded"
           >
-            <ComposerResizeIcon :expanded="inputExpanded" />
+            <FlareIcon :name="inputExpanded ? 'collapse' : 'expand'" :size="phoneToolbar ? 'lg' : 'md'" />
           </button>
           <span ref="rowMeasure" class="composer-row-measure" aria-hidden="true" />
         </div>
@@ -537,7 +536,7 @@ watch(useRichEditor, (enabled) => {
           @click.stop="toggleInputExpanded"
         >
           <template #icon>
-            <ComposerResizeIcon :expanded="inputExpanded" />
+            <FlareIcon :name="inputExpanded ? 'collapse' : 'expand'" />
           </template>
         </n-button>
         <n-button v-if="emojiToolAvailable" circle quaternary class="composer-toolbar__emoji" :aria-expanded="mediaPanelActive" :title="t('composer.emoji')" :aria-label="t('composer.emoji')" :class="{ 'is-selected': resolvedActivePanel === 'emoji' }" :disabled="editingBlocked" @click="toggle('emoji')">
