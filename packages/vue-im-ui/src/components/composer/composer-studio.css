@@ -439,17 +439,20 @@
   background: var(--flare-color-bg-hover) !important;
 }
 
-/* 工具行的键只用颜色说话:不垫底色。触屏上 :hover 会在点过之后留在键上,像一块洗不掉
-   的方底;按下那一瞬也只换颜色,与一行里其它键保持同一个"重量"。 */
+/* Avoid sticky touch hover. Only a held mouse gets a tinted mic target. */
 @media (hover: hover) {
   .composer-studio.composer .composer-toolbar button:not(:disabled):hover {
     color: var(--studio-accent);
   }
 }
-
-.composer-studio.composer .composer-toolbar button:active:not(:disabled) {
-  color: var(--flare-color-primary-active);
+.composer-studio.composer .composer-toolbar button:active:not(:disabled) { color: var(--flare-color-primary-active); }
+.composer-studio.composer:has(> .voice-cue.is-mouse) .composer-toolbar > .composer-toolbar__voice {
+  padding: 4px 5px !important;
+  background: var(--flare-color-bg-selected) content-box !important;
+  border-radius: var(--flare-size-radius-lg) !important;
+  color: var(--flare-color-primary-text); transition: none;
 }
+.composer-studio:has(> .voice-cue.is-mouse.is-cancel) .composer-toolbar > .composer-toolbar__voice { color: var(--flare-color-error-text); }
 
 /* The send key keeps its own idle opacity (.38, FlareComposerSendButton). */
 .composer-studio.composer .composer-toolbar button:disabled:not(.composer-toolbar__send) {

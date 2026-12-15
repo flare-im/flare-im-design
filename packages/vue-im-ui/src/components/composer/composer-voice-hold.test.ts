@@ -102,6 +102,26 @@ it("only starts after a steady primary left press for 280 ms", async () => {
   expect(session.start).toHaveBeenCalledOnce();
 });
 
+it("keeps the last waveform on cancel and restores live peaks on return", async () => {
+  const { wrapper, session, hold, pointer } = setup({ formFactor: "mobile" });
+  let peak!: (level: number) => void;
+  session.onPeak = callback => { peak = callback; };
+  await hold();
+  const bars = () => wrapper.findAll(".voice-meter i").map(bar => bar.attributes("style"));
+  peak(.8);
+  await nextTick();
+  const live = bars();
+  await pointer("pointermove", 119);
+  peak(.2);
+  await nextTick();
+  expect(bars()).toEqual(live);
+  expect(wrapper.get(".voice-grip").attributes("aria-hidden")).toBe("true");
+  expect(wrapper.get(".voice-floor [role=status]").text()).toBe("松开取消");
+  await pointer("pointermove");
+  expect(bars()).not.toEqual(live);
+  expect(wrapper.get(".voice-floor [role=status]").text()).toBe("松开发送");
+});
+
 it.each([
   ["desktop", "mouse", 48, "上移取消", "移回继续录音"],
   ["mobile", "mouse", 80, "上滑取消", "滑回继续录音"],
