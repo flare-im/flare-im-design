@@ -38,13 +38,13 @@ function setup(formFactor = "mobile") {
 }
 
 describe("composer member picker", () => {
-  it("shares the phone emoji dock, header and search, lists everyone first and returns focus on selection", async () => {
+  it("shares the phone emoji dock and header, keeps member search, lists everyone first and returns focus on selection", async () => {
     const { composer, editor, toggle, props } = setup();
     const header = ".composer-media-surface .composer-picker-panel .panel-head";
     const field = ".composer-media-surface .panel-search .flare-search__input";
     await composer.get('[aria-label="表情"]').trigger("click");
     expect(composer.get(header).find(".panel-close").exists()).toBe(true);
-    expect(composer.get(field).attributes("placeholder")).toBe("搜索表情");
+    expect(composer.find(field).exists()).toBe(false);
     await toggle.trigger("click");
     expect(composer.findAll(".composer-surface")).toHaveLength(1);
     expect(composer.find(".composer-mention-menu").exists()).toBe(false);

@@ -521,6 +521,16 @@
   border-block-start: 1px solid var(--flare-component-composer-border);
 }
 
+.composer-studio.composer--phone :deep(.composer-more-heading) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .composer-studio.composer .composer-mention-menu {
   position: static;
   width: 100%;
@@ -572,11 +582,13 @@
   padding: 5px var(--flare-size-spacing-md) var(--flare-size-spacing-sm);
 }
 
-/* 表情面板的高度上限。手机上输入区加面板一共吃掉 812 的 44%,消息只剩半屏 ——
-   收到 168 之后仍然是两整排表情加第三排的一线(那一线就是「还能往下滚」的提示)。
-   别低于 160,第二排会开始被切。 */
+/* Fit the scroll area to whole emoji rows after the headings, even in a short popover. */
+.composer-studio .composer-media-surface :deep(.emoji-viewport) {
+  display: grid;
+  grid-template-rows: var(--emoji-headings) repeat(auto-fill, var(--flare-size-layout-touch-target-min));
+}
 .composer-studio.composer:not(.composer--panels-above) .composer-media-surface :deep(.panel-scroll) {
-  flex: 0 1 168px;
+  flex: 0 1 var(--emoji-dock-height, 168px);
   min-height: var(--flare-size-layout-touch-target-min);
 }
 

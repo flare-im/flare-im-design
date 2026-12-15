@@ -6,6 +6,7 @@ import { defineComponent, h, nextTick, type Component } from "vue";
 import { compileStyle } from "vue/compiler-sfc";
 import { flushPromises, mount } from "@vue/test-utils";
 import Composer from "./EnhancedComposer.vue";
+import EmojiPicker from "./EmojiStickerPicker/index.vue";
 import { composerNeedsTwoRows } from "./enhanced/useComposerRows";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 
@@ -15,7 +16,7 @@ function setup(props: Record<string, unknown> = {}, withPicker = false) {
     setup() {
       useFlareI18nProvider("zh-CN");
       return () => h(Composer as Component, props, withPicker
-        ? { "media-panel": () => h("div", { class: "picker-slot" }, [h("input", { class: "picker-search" }), h("button", { type: "button" }, "😀")]) }
+        ? { "media-panel": () => h(EmojiPicker, { activeTab: "emoji" }) }
         : {});
     },
   }), { attachTo: document.body });
@@ -37,6 +38,16 @@ beforeEach(() => {
 });
 afterEach(() => { wrappers.splice(0).forEach((w) => w.unmount()); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
+function mountComposerStyle(scopeId: string) {
+  // Vitest omits SFC styles. Compile the actual scoped rules, including :deep().
+  const filename = resolve(__dirname, "composer-studio.css");
+  const style = document.createElement("style");
+  style.textContent = readFileSync(resolve(__dirname, "../../../../../tokens/dist/tokens.css"), "utf8")
+    + compileStyle({ filename, id: scopeId, scoped: true, source: readFileSync(filename, "utf8") }).code;
+  document.head.append(style);
+  return style;
+}
+
 it.each([
   ["mobile", 320, "24px"],
   ["desktop", 320, "20px"],
@@ -46,12 +57,7 @@ it.each([
   stubLayout(() => ({ width }));
   const composer = setup({ formFactor, capabilities: { mentions: false }, sendVoiceHandler: vi.fn() });
   await nextTick();
-  // Vitest omits SFC styles. Compile the actual :deep(svg) rule, including the send key.
-  const filename = resolve(__dirname, "composer-studio.css");
-  const style = document.createElement("style");
-  style.textContent = readFileSync(resolve(__dirname, "../../../../../tokens/dist/tokens.css"), "utf8")
-    + compileStyle({ filename, id: composer.vm.$options.__scopeId, scoped: true, source: readFileSync(filename, "utf8") }).code;
-  document.head.append(style);
+  const style = mountComposerStyle(composer.vm.$options.__scopeId);
   try {
     const buttons = composer.findAll(".composer-toolbar button");
     expect(buttons).toHaveLength(6);
@@ -157,9 +163,9 @@ describe("composer popovers (P6-4, P6-5)", () => {
     expect(style).not.toContain("--composer-panel-bottom");
     expect(style).toContain("--composer-panel-end: 166px");
     expect(style).toContain("--composer-panel-room: 870px");
-    expect(document.activeElement).toBe(wrapper.get(".picker-search").element);
+    expect(document.activeElement).toBe(wrapper.get(".mode-tab").element);
 
-    await wrapper.get(".picker-search").trigger("keydown", { key: "Escape" });
+    await wrapper.get(".mode-tab").trigger("keydown", { key: "Escape" });
     await flushPromises();
     expect(wrapper.emitted("toggle-panel")?.at(-1)).toEqual([null]);
     expect(wrapper.find(".composer-media-surface").exists()).toBe(false);
@@ -192,6 +198,26 @@ describe("composer popovers (P6-4, P6-5)", () => {
     const wrapper = setup({ formFactor: "mobile" }, true);
     await wrapper.get(".composer-toolbar__emoji").trigger("click");
     expect(wrapper.get(".composer-media-surface").classes()).not.toContain("composer-popover");
+  });
+
+  it.each([
+    ["mobile", 390, true],
+    ["mobile", 900, false],
+    ["desktop", 390, false],
+  ] as const)("keeps the + heading accessible and skips its row only on phones (%s, %ipx)", async (formFactor, width, spokenOnly) => {
+    stubLayout(() => ({ width }));
+    const wrapper = setup({ formFactor, actions: [{ id: "file" }] });
+    await nextTick();
+    await wrapper.get(".composer-toolbar__more").trigger("click");
+    const heading = wrapper.get(".composer-more-surface h3");
+    expect(heading.text()).toBe("聊天工具");
+    expect(heading.classes()).toContain("composer-more-heading");
+    const style = mountComposerStyle(wrapper.vm.$options.__scopeId);
+    try {
+      expect(getComputedStyle(heading.element).position === "absolute").toBe(spokenOnly);
+    } finally {
+      style.remove();
+    }
   });
 
   it("walks the + grid with the arrow keys, passing over a disabled tile, and Escape returns to +", async () => {

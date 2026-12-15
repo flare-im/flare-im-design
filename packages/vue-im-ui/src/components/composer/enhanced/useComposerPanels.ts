@@ -69,7 +69,7 @@ export function useComposerPanels(
     };
     void nextTick(() => (typeof window === "undefined" ? restore() : window.requestAnimationFrame(restore)));
   }
-  /** Desktop: focus goes into the popover that just opened (the emoji search, the first usable "+" tile). */
+  /** Desktop: focus goes to the first usable control in the popover. */
   function focusPopover(panel: Exclude<ComposerPanel, null>): void {
     void nextTick(() => window.requestAnimationFrame(() => {
       if (!canFocusFlareModalTarget(root.value)) return;

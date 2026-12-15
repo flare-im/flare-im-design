@@ -6,8 +6,7 @@ import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import type { FlareComposerAction } from "../../shared/contracts/composer";
 import FlareComposerActionPanel, { type FlareComposerPanelFormFactor } from "./FlareComposerActionPanel.vue";
 
-// The "+" surface of the composer: the 聊天工具 heading (or a search field) over the shared
-// ComposerActionPanel grid (which pages on a phone and scrolls on a desktop), and an explicit close.
+// Keep the "+" heading available to screen readers without taking a row on phones.
 // The composer hands over labelled actions, so the search reads the label the tile shows.
 type LabelledAction = FlareComposerAction<string | Component> & { label: string };
 const props = defineProps<{
@@ -30,7 +29,7 @@ watch(() => props.searchVisible, (visible) => { if (!visible) query.value = ""; 
   <section class="composer-surface composer-more-surface" :aria-label="t('common.more')">
     <header class="composer-more-header">
       <input v-if="searchVisible" v-model="query" class="composer-panel-search" :placeholder="t('composer.searchActions')" :aria-label="t('composer.searchActions')" />
-      <span v-else class="composer-more-heading">{{ t('composer.tools') }}</span>
+      <h3 v-else class="composer-more-heading">{{ t('composer.tools') }}</h3>
       <button v-if="closeVisible" type="button" class="composer-more-close" :aria-label="t('composer.closePanel')" @click="emit('close')"><n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="CloseOutline" /></button>
     </header>
     <FlareComposerActionPanel v-if="filtered.length || loading" class="composer-more-grid" :actions="filtered" :loading="loading" :columns="4" :form-factor="formFactor ?? 'desktop'" @action="emit('select', $event)" />
@@ -39,9 +38,10 @@ watch(() => props.searchVisible, (visible) => { if (!visible) query.value = ""; 
 </template>
 
 <style scoped>
-.composer-more-header { display: flex; align-items: center; justify-content: space-between; min-height: var(--flare-size-layout-control-height-sm); }
+.composer-more-header { display: flex; align-items: center; justify-content: space-between; }
 /* The prototype's section caption: 13/500 mute, 8 18 5 around it. */
 .composer-more-heading {
+  margin: 0;
   padding: var(--flare-size-spacing-sm) 18px 5px;
   color: var(--flare-color-text-secondary);
   font-size: var(--flare-text-section-font-size);
@@ -58,7 +58,7 @@ watch(() => props.searchVisible, (visible) => { if (!visible) query.value = ""; 
   background: transparent;
   font: inherit;
 }
-.composer-more-close { border: 0; color: var(--flare-color-text-secondary); background: transparent; cursor: pointer; width: 36px; height: 36px; display: grid; place-items: center; }
+.composer-more-close { margin-inline-start: auto; border: 0; color: var(--flare-color-text-secondary); background: transparent; cursor: pointer; width: 36px; height: 36px; display: grid; place-items: center; }
 .composer-more-grid { background: transparent; }
 p { margin: var(--flare-size-spacing-sm) 0 0; color: var(--flare-color-text-tertiary); font-size: var(--flare-size-font-size-sm); }
 .composer-more-grid :deep(.flare-action-panel__dots span) { background: var(--studio-border, var(--flare-color-border-primary)); }

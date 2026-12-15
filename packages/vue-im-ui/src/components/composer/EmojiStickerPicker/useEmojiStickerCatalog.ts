@@ -1,5 +1,5 @@
 /**
- * What the emoji / sticker picker lists: the emoji catalog with its search and the recent row frozen at opening
+ * What the emoji / sticker picker lists: the emoji catalog with the recent row frozen at opening
  * (P6-3), and the sticker packs with the recently sent stickers kept in localStorage.
  */
 import { computed, ref, watch, type Ref } from "vue";
@@ -51,7 +51,6 @@ export function emojiLabel(key: string): string {
 }
 
 export function useEmojiStickerCatalog(recentEmojiAtOpen: readonly string[], activeTab: Ref<"emoji" | "sticker">) {
-  const emojiQuery = ref("");
   const stickerPackTab = ref("classic");
   const recentStickerIds = ref<string[]>(loadRecent(RECENT_STICKER_KEY));
   watch(activeTab, () => { recentStickerIds.value = loadRecent(RECENT_STICKER_KEY); });
@@ -63,16 +62,6 @@ export function useEmojiStickerCatalog(recentEmojiAtOpen: readonly string[], act
   const recentEmojiItems = computed<ComposerEmojiAssetItem[]>(() => {
     const map = emojiByKey.value;
     return flareVisibleRecentEmoji(recentEmojiAtOpen, map.keys()).map((key) => map.get(key)!);
-  });
-
-  /** The emoji a search shows: the Chinese name, the name in the current language or the English key holds the words. */
-  const searchedEmojiItems = computed(() => {
-    const words = emojiQuery.value.trim().toLocaleLowerCase();
-    if (!words) return null;
-    const locale = currentFlareRuntimeLocale();
-    return COMPOSER_EMOJI_ITEMS.filter((item) =>
-      [item.key, emojiPackLabel(item.key, "zh-CN"), emojiLabel(item.key), emojiAssetRuntimeLabel(item.key, locale) ?? ""]
-        .some((name) => name.toLocaleLowerCase().includes(words)));
   });
 
   const currentStickerPack = computed((): ComposerStickerPack | undefined =>
@@ -92,11 +81,8 @@ export function useEmojiStickerCatalog(recentEmojiAtOpen: readonly string[], act
   }
 
   return {
-    emojiQuery,
     stickerPackTab,
     recentEmojiItems,
-    searchedEmojiItems,
-
     currentStickerPackItems,
     recentStickerItemsInPack,
     rememberSticker,

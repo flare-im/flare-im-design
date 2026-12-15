@@ -49,6 +49,20 @@
   margin-top: var(--flare-size-spacing-sm);
 }
 
+.emoji-viewport {
+  --emoji-heading: calc(1.5 * var(--flare-size-font-size-sm) + 5px);
+  --emoji-headings: var(--emoji-heading);
+  /* Three rows in the phone dock, plus headings and the panel's 3px padding on each side. */
+  --emoji-dock-height: calc(3 * var(--flare-size-layout-touch-target-min) + var(--emoji-headings) + 6px);
+}
+.emoji-viewport--recent {
+  --emoji-headings: calc(2 * var(--emoji-heading) + var(--flare-size-spacing-sm));
+}
+.emoji-scroll {
+  grid-row: 1 / -1;
+  overflow-y: auto;
+}
+
 .section-heading {
   margin: 0 0 5px;
   color: var(--flare-color-text-secondary);

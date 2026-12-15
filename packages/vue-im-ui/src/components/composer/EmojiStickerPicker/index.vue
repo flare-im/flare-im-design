@@ -11,7 +11,7 @@ export type { ComposerStickerPick } from "./useEmojiStickerCatalog";
 
 /**
  * The emoji and sticker picker (the prototype lab's version, the same on a phone and a desktop): a 表情 / 贴纸
- * segmented control and a close key on top, then a filled search over 全部表情 in eight 46×44 cells, or the sticker
+ * segmented control and a close key on top, then 最近使用 and 全部表情, or the sticker
  * packs by name with the "tap to send" hint over the pack's tiles.
  */
 const props = withDefaults(
@@ -52,7 +52,7 @@ const emit = defineEmits<{
 
 const { t } = useFlareI18nOptional();
 const {
-  emojiQuery, stickerPackTab, recentEmojiItems, searchedEmojiItems,
+  stickerPackTab, recentEmojiItems,
   currentStickerPackItems, recentStickerItemsInPack, rememberSticker,
 } = useEmojiStickerCatalog([...props.recentEmoji], toRef(props, "activeTab"));
 
@@ -92,11 +92,9 @@ function setTab(tab: "emoji" | "sticker"): void {
 
 <template>
   <ComposerPickerPanel
-    v-model="emojiQuery"
     class="composer-emoji-sticker-panel"
     :label="t('emoji.panel')"
     :close-label="t('chat.closeEmojiPanel')"
-    :search-placeholder="!stickerOnly && activeTab === 'emoji' ? t('emoji.search') : undefined"
     @close="emit('close')"
   >
     <template #header>
@@ -110,13 +108,14 @@ function setTab(tab: "emoji" | "sticker"): void {
       </div>
     </template>
 
-    <template v-if="!stickerOnly && activeTab === 'emoji'">
-      <div class="panel-scroll">
-        <section v-if="searchedEmojiItems" class="panel-section">
-          <div v-if="searchedEmojiItems.length" class="asset-grid asset-grid--emoji">
+    <div v-if="!stickerOnly && activeTab === 'emoji'" class="panel-scroll emoji-viewport" :class="{ 'emoji-viewport--recent': recentEmojiItems.length }">
+      <div class="emoji-scroll">
+        <section v-if="recentEmojiItems.length > 0" class="panel-section panel-section--recent-emoji">
+          <h3 class="section-heading">{{ t("emoji.recent") }}</h3>
+          <div class="asset-grid asset-grid--emoji">
             <button
-              v-for="item in searchedEmojiItems"
-              :key="'q-' + item.id"
+              v-for="item in recentEmojiItems"
+              :key="'r-' + item.id"
               type="button"
               class="asset-cell"
               :title="emojiLabel(item.key)"
@@ -126,44 +125,25 @@ function setTab(tab: "emoji" | "sticker"): void {
               <FrozenStickerThumb :load-src="item.loadPreviewUrl" alt="" />
             </button>
           </div>
-          <p v-else class="section-empty" role="status">{{ t("emoji.empty") }}</p>
         </section>
-        <template v-else>
-          <section v-if="recentEmojiItems.length > 0" class="panel-section panel-section--recent-emoji">
-            <h3 class="section-heading">{{ t("emoji.recent") }}</h3>
-            <div class="asset-grid asset-grid--emoji">
-              <button
-                v-for="item in recentEmojiItems"
-                :key="'r-' + item.id"
-                type="button"
-                class="asset-cell"
-                :title="emojiLabel(item.key)"
-                :aria-label="emojiLabel(item.key)"
-                @click="onPickEmoji(item)"
-              >
-                <FrozenStickerThumb :load-src="item.loadPreviewUrl" alt="" />
-              </button>
-            </div>
-          </section>
-          <section class="panel-section">
-            <h3 class="section-heading">{{ t("emoji.all") }}</h3>
-            <div class="asset-grid asset-grid--emoji">
-              <button
-                v-for="item in COMPOSER_EMOJI_ITEMS"
-                :key="item.id"
-                type="button"
-                class="asset-cell"
-                :title="emojiLabel(item.key)"
-                :aria-label="emojiLabel(item.key)"
-                @click="onPickEmoji(item)"
-              >
-                <FrozenStickerThumb :load-src="item.loadPreviewUrl" alt="" />
-              </button>
-            </div>
-          </section>
-        </template>
+        <section class="panel-section">
+          <h3 class="section-heading">{{ t("emoji.all") }}</h3>
+          <div class="asset-grid asset-grid--emoji">
+            <button
+              v-for="item in COMPOSER_EMOJI_ITEMS"
+              :key="item.id"
+              type="button"
+              class="asset-cell"
+              :title="emojiLabel(item.key)"
+              :aria-label="emojiLabel(item.key)"
+              @click="onPickEmoji(item)"
+            >
+              <FrozenStickerThumb :load-src="item.loadPreviewUrl" alt="" />
+            </button>
+          </div>
+        </section>
       </div>
-    </template>
+    </div>
 
     <template v-else>
       <div class="panel-packs">

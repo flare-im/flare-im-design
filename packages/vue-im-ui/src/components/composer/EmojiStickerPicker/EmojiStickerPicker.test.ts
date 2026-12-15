@@ -109,21 +109,24 @@ describe("EmojiStickerPicker", () => {
     host.unmount();
   });
 
-  // P6-3: search, the recent row frozen at opening and the sticker page's constant hint.
-  it("searches by the Chinese name or the English key and says when nothing matches", async () => {
-    const host = mountPicker("en-US");
-    const search = host.get(".panel-search input");
-    // `alien` is 外星人 in Chinese.
-    const alienIndex = COMPOSER_EMOJI_ITEMS.findIndex((item) => item.key === "alien");
-    const alien = COMPOSER_EMOJI_ITEMS[alienIndex]!;
-    const alienLabel = host.findAll(".asset-grid--emoji button")[alienIndex]!.attributes("aria-label");
-    await search.setValue(alien.key.toUpperCase());
-    expect(host.findAll(".asset-grid--emoji button").map((cell) => cell.attributes("aria-label"))).toContain(alienLabel);
-    await search.setValue("外星人");
-    expect(host.findAll(".asset-grid--emoji button").map((cell) => cell.attributes("aria-label"))).toEqual([alienLabel]);
-    await search.setValue("no-such-emoji-anywhere");
-    expect(host.find(".asset-grid--emoji").exists()).toBe(false);
-    expect(host.get(".section-empty[role=status]").text()).toBe("No matching emoji");
+  it("shows recent and all emoji without a search field or no-match state", () => {
+    const host = mountPicker("zh-CN", { recentEmoji: ["alien"] });
+    expect(host.find("input, .panel-search, .section-empty").exists()).toBe(false);
+    expect(host.findAll(".section-heading").map((heading) => heading.text())).toEqual(["最近使用", "全部表情"]);
+    expect(host.findAll(".panel-section:last-child .asset-cell")).toHaveLength(COMPOSER_EMOJI_ITEMS.length);
+    host.unmount();
+  });
+
+  it.each([
+    { recentEmoji: [], headings: 1 },
+    { recentEmoji: ["saluting_face", "alien"], headings: 2 },
+  ])("reserves space for $headings headings above whole emoji rows", ({ recentEmoji, headings }) => {
+    const host = mountPicker("zh-CN", { recentEmoji });
+    const viewport = host.get(".emoji-viewport");
+    expect(viewport.classes().includes("emoji-viewport--recent")).toBe(Boolean(recentEmoji.length));
+    const scroll = viewport.get(".emoji-scroll");
+    expect(scroll.findAll(".section-heading")).toHaveLength(headings);
+    expect(scroll.findAll(".asset-cell")).toHaveLength(COMPOSER_EMOJI_ITEMS.length + recentEmoji.length);
     host.unmount();
   });
 
