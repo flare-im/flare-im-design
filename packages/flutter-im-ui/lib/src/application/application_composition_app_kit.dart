@@ -28,6 +28,7 @@ class FlareIMAppKit extends StatefulWidget {
     required this.configuration,
     required this.activeNavigationId,
     required this.destinationBuilder,
+    this.isDestinationNested,
     this.overlay,
     this.command,
     this.onNavigate,
@@ -41,6 +42,10 @@ class FlareIMAppKit extends StatefulWidget {
 
   /// Builds the destination for a navigation item id.
   final Widget Function(BuildContext context, String id) destinationBuilder;
+
+  /// Reports a host-managed page beyond the root of each visited destination.
+  /// Only the active destination can hide the phone navigation.
+  final bool Function(String id)? isDestinationNested;
   final Widget? overlay, command;
 
   /// Navigation callback for hosts whose presentation depends on the mode
@@ -257,8 +262,10 @@ class _FlareIMAppKitState extends State<FlareIMAppKit> {
                 active: id == active,
                 child: _ScrollTopOnReselect(
                   child: Builder(
-                    builder: (context) =>
-                        widget.destinationBuilder(context, id),
+                    builder: (context) => FlareDestinationDepth(
+                      active: widget.isDestinationNested?.call(id) ?? false,
+                      child: widget.destinationBuilder(context, id),
+                    ),
                   ),
                 ),
               ),

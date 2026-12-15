@@ -41,6 +41,52 @@ void main() {
     expect(cases.length, greaterThanOrEqualTo(8));
   });
 
+  testWidgets('H045 restores a reading row offset only while accessible', (
+    tester,
+  ) async {
+    final controller = FlareMessageListController();
+    addTearDown(controller.dispose);
+    var allowed = true;
+    Future<void> show(int count) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlareMessageList(
+            key: ValueKey(count),
+            messages: rows(1, count),
+            currentUserId: 'me',
+            conversationId: 'c1',
+            controller: controller,
+            canLocateMessage: (_) => allowed,
+          ),
+        ),
+      ),
+    );
+    await show(50);
+    expect(controller.readingAnchor, isNull);
+    controller.scroll.jumpTo(725);
+    await tester.pumpAndSettle();
+    final saved = controller.readingAnchor!;
+    await show(75);
+    await tester.pumpAndSettle();
+    allowed = false;
+    expect(
+      await controller.restoreReadingAnchor(saved.id, saved.offset),
+      isFalse,
+    );
+    expect(controller.scroll.offset, 0);
+    allowed = true;
+    expect(await controller.restoreReadingAnchor('missing', 0), isFalse);
+    expect(
+      await controller.restoreReadingAnchor(saved.id, double.nan),
+      isFalse,
+    );
+    final restored = controller.restoreReadingAnchor(saved.id, saved.offset);
+    await tester.pumpAndSettle();
+    expect(await restored, isTrue);
+    expect(controller.readingAnchor!.id, saved.id);
+    expect(controller.readingAnchor!.offset, closeTo(saved.offset, 1));
+  });
+
   for (final vector in cases) {
     testWidgets(vector['id'] as String, (tester) async {
       final before = vector['before'] as Map<String, dynamic>;

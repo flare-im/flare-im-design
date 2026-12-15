@@ -28,6 +28,11 @@ The package implements the General UI, IM UI, form, layout, media, contacts, cal
 
 ## Usage
 
+中断重建时，宿主可在滚动结束后读取 `FlareMessageListController.readingAnchor`，
+仅保存该行的消息 ID 和距视口顶部的偏移。返回空值表示跟随最新消息。恢复时先核验账号与会话，
+再调用 `restoreReadingAnchor(id, offset)`。目标未加载时可用 `flareLocateMessageAround`
+打开历史窗口。列表仍经 `canLocateMessage` 核验可见性。
+
 ```dart
 FlareTheme(
   brand: FlareBrandTheme.ocean,

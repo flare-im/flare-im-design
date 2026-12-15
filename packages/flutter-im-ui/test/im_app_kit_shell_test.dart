@@ -55,6 +55,7 @@ void _size(WidgetTester tester, double width) {
 Widget _shell({
   required String active,
   required Widget Function(BuildContext, String) destination,
+  bool Function(String)? isDestinationNested,
   FlareIMAppConfiguration configuration = _configuration,
   ValueChanged<String>? onNavigate,
   void Function(String, FlareApplicationResponsiveMode)? onNavigateWithMode,
@@ -65,6 +66,7 @@ Widget _shell({
     onNavigate: onNavigate,
     onNavigateWithMode: onNavigateWithMode,
     destinationBuilder: destination,
+    isDestinationNested: isDestinationNested,
     label: 'Reference IM',
   ),
 );
@@ -315,6 +317,55 @@ void main() {
       expect(find.byType(FlareAdaptiveNavigation), findsOneWidget);
     },
   );
+
+  testWidgets('drilling into a detail preserves the list in its pane', (
+    tester,
+  ) async {
+    final mounts = <String>[];
+    Widget shell(bool detail) => _shell(
+      active: 'contacts',
+      destination: (_, id) => FlareAppLayout.drillDown(
+        list: _Counter(id, mounts),
+        detail: detail ? const Text('Profile') : null,
+      ),
+    );
+
+    await tester.pumpWidget(shell(false));
+    await tester.tap(find.text('contacts 0'));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(shell(true));
+    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('contacts 1'), findsNothing);
+    await tester.pumpWidget(shell(false));
+    expect(find.text('contacts 1'), findsOneWidget);
+    expect(mounts, ['contacts']);
+  });
+
+  testWidgets('host nesting hides phone navigation only for its destination', (
+    tester,
+  ) async {
+    _size(tester, 390);
+    Future<void> show(String active, {required bool nested}) async {
+      await tester.pumpWidget(
+        _shell(
+          active: active,
+          destination: (_, id) => Text(id),
+          isDestinationNested: (id) => id == 'contacts' && nested,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(active), findsOneWidget);
+    }
+
+    await show('contacts', nested: true);
+    expect(find.byType(FlareAdaptiveNavigation), findsNothing);
+    await show('chats', nested: true);
+    expect(_navigation(tester).activeId, 'chats');
+    await show('contacts', nested: true);
+    expect(find.byType(FlareAdaptiveNavigation), findsNothing);
+    await show('contacts', nested: false);
+    expect(_navigation(tester).activeId, 'contacts');
+  });
 
   for (final sidebar in [false, true]) {
     testWidgets(

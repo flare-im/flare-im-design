@@ -190,6 +190,15 @@ class FlareAppLayout extends StatelessWidget {
   final ValueChanged<FlareWorkspacePresentation>? onLayoutChange;
   final String? label;
 
+  /// Keep a list's state while a detail replaces it within the same pane.
+  static Widget drillDown({required Widget list, Widget? detail}) => Stack(
+    fit: StackFit.expand,
+    children: [
+      _Destination(active: detail == null, child: list),
+      if (detail != null) detail,
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     Widget active() => onPaneBack != null && primary != null && _beyondRoot

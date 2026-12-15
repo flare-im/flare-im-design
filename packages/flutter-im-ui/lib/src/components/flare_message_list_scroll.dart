@@ -1,8 +1,37 @@
 part of 'flare_message_list.dart';
 
+/// A position relative to a row survives pagination and new messages.
+extension FlareMessageListRestoration on FlareMessageListController {
+  /// First visible row and its signed distance from the top. Null follows latest.
+  ({String id, double offset})? get readingAnchor {
+    final list = _list;
+    if (list == null ||
+        !scroll.hasClients ||
+        (list._followTail && !list.widget.hasNewer)) {
+      return null;
+    }
+    return list._visibleAnchor(null);
+  }
+
+  /// The host may open a history window and retry when this returns false.
+  /// Unlike a search hit this scroll does not highlight or read the row aloud.
+  Future<bool> restoreReadingAnchor(String id, double offset) async {
+    final list = _list;
+    final index = _rows[id];
+    if (list == null ||
+        index == null ||
+        !offset.isFinite ||
+        !scroll.hasClients ||
+        !list._canLocate(id)) {
+      return false;
+    }
+    return list._scrollToRow(index, offset: offset);
+  }
+}
+
 extension _FlareMessageListScroll on _FlareMessageListState {
   ({String id, double offset})? _visibleAnchor(
-    Set<String> surviving, {
+    Set<String>? surviving, {
     String? only,
   }) {
     final viewport = _viewportKey.currentContext?.findRenderObject();
@@ -10,7 +39,7 @@ extension _FlareMessageListScroll on _FlareMessageListState {
     final top = viewport.localToGlobal(Offset.zero).dy;
     final rows = <({String id, double offset})>[];
     for (final entry in _rowKeys.entries) {
-      if (!surviving.contains(entry.key)) continue;
+      if (surviving != null && !surviving.contains(entry.key)) continue;
       if (only != null && entry.key != only) continue;
       final box = entry.value.currentContext?.findRenderObject();
       if (box is! RenderBox || !box.attached || !box.hasSize) continue;
@@ -163,15 +192,39 @@ extension _FlareMessageListScroll on _FlareMessageListState {
   /// Brings a loaded row into view. Rows are built lazily, so a row outside
   /// the built window is first approached by jumping over the rows in between,
   /// estimated from the heights of the rows that are built.
-  Future<void> _scrollToRow(int index) async {
-    if (index >= widget.messages.length) return;
+  Future<bool> _scrollToRow(int index, {double? offset}) async {
+    if (index >= widget.messages.length) return false;
     _awaitingInitialLatest = false;
     final id = widget.messages[index].id;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     for (var attempt = 0; attempt < 12 && mounted; attempt++) {
-      if (attempt > 0 && !_canLocate(id)) return;
+      if (attempt > 0 && !_canLocate(id)) return false;
       final row = _rowKeys[id]?.currentContext;
       if (row != null) {
+        if (offset != null) {
+          final box = row.findRenderObject();
+          final viewport = _viewportKey.currentContext?.findRenderObject();
+          if (box is! RenderBox ||
+              viewport is! RenderBox ||
+              !box.hasSize ||
+              !viewport.hasSize ||
+              !_controller.hasClients) {
+            return false;
+          }
+          final y =
+              box.localToGlobal(Offset.zero).dy -
+              viewport.localToGlobal(Offset.zero).dy;
+          final position = _controller.position;
+          // A text reflow can make the restored row shorter.
+          final top = offset.clamp(1 - box.size.height, viewport.size.height);
+          position.jumpTo(
+            (position.pixels + top - y).clamp(
+              position.minScrollExtent,
+              position.maxScrollExtent,
+            ),
+          );
+          return true;
+        }
         _markLocated(id);
         _locatedHoldId = id;
         _tellBottom(_bottom.located());
@@ -181,10 +234,10 @@ extension _FlareMessageListScroll on _FlareMessageListState {
           duration: reduceMotion ? Duration.zero : FlareMotion.slow,
           curve: FlareMotion.slowCurve,
         );
-        return;
+        return true;
       }
       final built = _builtRows();
-      if (built.isEmpty || !_controller.hasClients) return;
+      if (built.isEmpty || !_controller.hasClients) return false;
       final nearest = index < built.first.index ? built.first : built.last;
       final rowExtent =
           built.fold(0.0, (sum, row) => sum + row.height) / built.length;
@@ -198,6 +251,7 @@ extension _FlareMessageListScroll on _FlareMessageListState {
       );
       await WidgetsBinding.instance.endOfFrame;
     }
+    return false;
   }
 
   /// What a screen reader is told when a jump lands. The ring tells everyone else; a reader who cannot
