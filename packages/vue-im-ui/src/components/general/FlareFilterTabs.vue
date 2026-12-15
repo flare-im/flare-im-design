@@ -13,7 +13,8 @@ export interface FlareFilterTabOption {
 </script>
 
 <script setup lang="ts">
-import { computed, type CSSProperties } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch, type CSSProperties } from "vue";
+import { animateFlare, stopMotion } from "../../composables/motion";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { flareCountBadgeDrawn, flareCountBadgeText } from "../../shared/contracts/count-badge";
 
@@ -58,6 +59,30 @@ const layoutStyle = computed<CSSProperties>(() => ({
   "--flare-filter-columns": String(Math.max(1, Math.floor(props.columns))),
 } as CSSProperties));
 const tabStop = computed(() => props.options.find((option) => option.value === active.value) ?? props.options[0]);
+const list = ref<HTMLElement>();
+const line = () => list.value?.querySelector<HTMLElement>(".flare-filter-tab__line");
+function center(el: HTMLElement) {
+  const { left, width } = el.getBoundingClientRect();
+  return left + width / 2;
+}
+
+// Measure the outgoing rule in flight. The new one stays centered by CSS on resize,
+// badge updates and font changes, including unequal-width and RTL tabs.
+watch(active, async (target) => {
+  const previous = line();
+  if (!previous) return;
+  const start = center(previous);
+  stopMotion(previous);
+  await nextTick();
+  const next = line();
+  if (!next || active.value !== target) return;
+  const distance = start - center(next);
+  if (distance) animateFlare(next, { translate: `${distance}px` }, "normal");
+});
+onBeforeUnmount(() => {
+  const current = line();
+  if (current) stopMotion(current);
+});
 
 function select(value: string): void {
   if (!props.enabled) return;
@@ -91,7 +116,7 @@ function onKeydown(event: KeyboardEvent): void {
     :class="[`flare-filter-tabs--${layout}`, `flare-filter-tabs--${appearance}`, `flare-filter-tabs--size-${size}`, { 'is-disabled': !enabled }]"
     :style="layoutStyle"
   >
-    <div class="flare-filter-tabs__list" role="tablist" :aria-label="ariaLabel ?? t('common.filters')" @keydown="onKeydown">
+    <div ref="list" class="flare-filter-tabs__list" role="tablist" :aria-label="ariaLabel ?? t('common.filters')" @keydown="onKeydown">
       <button
         v-for="option in options"
         :key="option.value"
@@ -107,6 +132,7 @@ function onKeydown(event: KeyboardEvent): void {
         <component :is="option.icon" v-if="option.icon" class="flare-filter-tab__icon" />
         {{ option.label }}
         <span v-if="flareCountBadgeDrawn(option.badge, option.badgeMore)" class="flare-filter-tab__badge">{{ flareCountBadgeText(option.badge, option.badgeMore) }}</span>
+        <span v-if="appearance === 'quiet' && active === option.value" class="flare-filter-tab__line" aria-hidden="true" />
       </button>
     </div>
     <div v-if="$slots.trailing" class="flare-filter-tabs__trailing"><slot name="trailing" /></div>
@@ -178,8 +204,8 @@ function onKeydown(event: KeyboardEvent): void {
   cursor: pointer;
   white-space: nowrap;
   transition:
-    color 0.15s ease,
-    background 0.15s ease;
+    color var(--flare-transition-fast),
+    background-color var(--flare-transition-fast);
 }
 
 .flare-filter-tab:hover {
@@ -315,16 +341,16 @@ function onKeydown(event: KeyboardEvent): void {
   color: var(--flare-color-primary-text);
   background: transparent;
 }
-.flare-filter-tabs--quiet .flare-filter-tab--active::after {
+.flare-filter-tab__line {
   position: absolute;
-  inset-inline-start: 50%;
+  left: 50%;
   inset-block-end: 0;
   width: var(--flare-filter-tabs-underline-width, 22px);
   height: var(--flare-filter-tabs-underline-height, 3px);
   border-radius: var(--flare-filter-tabs-underline-radius, 2px);
   background: var(--flare-color-primary);
   transform: translateX(-50%);
-  content: "";
+  pointer-events: none;
 }
 /* 计数在这里是补充说明,不是角标:红底白字会把「未读 3」变成三个警报中最响的一个。 */
 .flare-filter-tabs--quiet .flare-filter-tab__badge {
@@ -341,10 +367,5 @@ function onKeydown(event: KeyboardEvent): void {
 .flare-filter-tabs--quiet.flare-filter-tabs--size-lg { min-height: var(--flare-size-layout-header-height); box-sizing: border-box; padding-block-start: 0; padding-inline-end: var(--flare-size-spacing-md); }
 .flare-filter-tabs--quiet.flare-filter-tabs--size-lg .flare-filter-tabs__list { gap: var(--flare-filter-tabs-gap, 21px); }
 .flare-filter-tabs--quiet.flare-filter-tabs--size-lg .flare-filter-tab { gap: 5px; min-height: calc(var(--flare-size-layout-header-height) - 1px); font-size: var(--flare-size-font-size-xl); }
-.flare-filter-tabs--quiet.flare-filter-tabs--size-lg .flare-filter-tab--active::after { width: var(--flare-filter-tabs-underline-width, 24px); }
-@media (prefers-reduced-motion: no-preference) {
-  .flare-filter-tabs--quiet .flare-filter-tab--active::after {
-    transition: background 0.15s ease;
-  }
-}
+.flare-filter-tabs--size-lg .flare-filter-tab__line { width: var(--flare-filter-tabs-underline-width, 24px); }
 </style>

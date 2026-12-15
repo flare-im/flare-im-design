@@ -100,7 +100,7 @@ const icon = computed(
   padding: 0 2px;
 }
 .flare-toast__action:hover { text-decoration: underline; }
-.is-spin { animation: flare-toast-spin 0.9s linear infinite; }
+.is-spin { animation: flare-toast-spin var(--flare-transition-refresh-loop) infinite; }
 @media (prefers-reduced-motion: reduce) {
   .is-spin { animation: none; }
 }

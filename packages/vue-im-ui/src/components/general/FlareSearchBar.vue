@@ -342,7 +342,7 @@ function cancel() {
   width: 14px; height: 14px; border-radius: 50%;
   border: 2px solid var(--flare-color-border-primary);
   border-top-color: var(--flare-color-text-tertiary);
-  animation: flare-spin 0.8s linear infinite;
+  animation: flare-spin var(--flare-transition-refresh-loop) infinite;
 }
 @keyframes flare-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {

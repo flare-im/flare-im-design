@@ -1,5 +1,6 @@
 // MessageList's located row: its highlight, focus and announcement; and the list's timers.
 import { nextTick, ref } from "vue";
+import { animateFlare, stopMotion } from "../../composables/motion";
 import { messageTakesFocus } from "./timelineFocus";
 import type { MessageLike } from "./MessageBubble.vue";
 import { findMessage, resolveMessageId } from "../../shared/contracts/messageRow";
@@ -42,10 +43,32 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
    */
   const LOCATE_HIGHLIGHT_MS = 1600;
   let locatedEl: HTMLElement | null = null;
+  let markVersion = 0;
+  let moving: HTMLElement | null = null;
+
+  function stopCenter() {
+    if (moving) stopMotion(moving);
+    moving = null;
+  }
+
+  // Commit the reading position once. Paint only the final half viewport at
+  // most, without native smooth scrolling through intervening page edges.
+  function center(root: HTMLElement, el: HTMLElement, smooth: boolean) {
+    const before = root.scrollTop;
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    if (!smooth) return;
+    const delta = root.scrollTop - before;
+    const travel = Math.sign(delta) * Math.min(Math.abs(delta), root.clientHeight / 2);
+    if (!travel) return;
+    moving = root.querySelector<HTMLElement>(".message-list-content");
+    if (moving) animateFlare(moving, { translate: `0 ${travel}px` }, "slow");
+  }
 
   function clearLocated(): void {
+    markVersion++;
     locatedEl?.classList.remove("message-row--locating");
     locatedEl = null;
+    locateAnnouncement.value = "";
   }
 
   /**
@@ -55,7 +78,7 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
    */
   const locateAnnouncement = ref("");
 
-  function announceLocated(message: MessageLike): void {
+  function announceLocated(message: MessageLike, current: () => boolean): void {
     const sender = String(message.senderDisplayName ?? "").trim() || t("quote.originalMessage");
     const ephemeral = message.lifecycle?.ephemeral ?? "none";
     const summary = ephemeral === "readOnce" ? t("message.readOnce")
@@ -64,9 +87,8 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
       : previewTextFromMessageContent(message.content, locale.value).trim()
       || t("preview.message");
     // Repeating the same string leaves a live region silent, so it is cleared first.
-    locateAnnouncement.value = "";
     void nextTick(() => {
-      locateAnnouncement.value = t("quote.jumpedTo", { sender, summary });
+      if (current()) locateAnnouncement.value = t("quote.jumpedTo", { sender, summary });
     });
   }
 
@@ -77,24 +99,25 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
    * `:focus-visible`. A row that cannot take focus — a notice, a recalled message — keeps the cursor where
    * it was, and the announcement is then the whole answer.
    */
-  function focusLocated(el: HTMLElement, message: MessageLike): void {
+  function focusLocated(el: HTMLElement, message: MessageLike, current: () => boolean): void {
     if (!messageTakesFocus(message)) return;
     focusedMessageId.value = resolveMessageId(message);
     void nextTick(() => {
-      el.querySelector<HTMLElement>(".message-bubble--focusable")?.focus();
+      if (current()) el.querySelector<HTMLElement>(".message-bubble--focusable")?.focus({ preventScroll: true });
     });
   }
 
-  function markLocated(el: HTMLElement, message: MessageLike): void {
-    announceLocated(message);
-    focusLocated(el, message);
+  function markLocated(el: HTMLElement, message: MessageLike, current: () => boolean): void {
     clearLocated();
+    const version = markVersion;
+    announceLocated(message, current);
+    focusLocated(el, message, current);
     locatedEl = el;
     // Restart the animation when the same row is located twice in a row.
     void el.offsetWidth;
     el.classList.add("message-row--locating");
     scheduleTimer(() => {
-      if (locatedEl === el) clearLocated();
+      if (version === markVersion) clearLocated();
     }, LOCATE_HIGHLIGHT_MS);
   }
 
@@ -107,6 +130,8 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
   }
   return {
     quoteLocatable,
+    stopCenter,
+    center,
     pendingTimers,
     LOCATE_HIGHLIGHT_MS,
     locatedEl,

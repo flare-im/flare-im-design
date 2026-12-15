@@ -52,6 +52,14 @@ import "@flareim/design-vue/style.css";
 </template>
 ```
 
+## 动效与页面切换
+
+在稳定的内容元素上使用 `v-flare-motion="{ key: selection, kind: 'peer' }"`，从 `@flareim/design-vue` 导入 `vFlareMotion`。只有语义键变化才播放。首次挂载保持静止，新打开的独立页面可用 `appear: true`。指令只绘制当前内容，不改变 Vue 的节点键、焦点或提交时机。不要把刷新次数、输入文字或未读数用作语义键。
+
+- `FlareIMAppKit` 处理一级导航。`FlareAppLayout` 根据当前窗格处理前进、返回和详情。恢复已保存的窗口时传 `restoring`，已打开的详情按 `detailKey` 区分内容。紧凑布局复用同一内容栏打开子页面时传 `contentDepth`。
+- `FlareConversationList` 的 `filterKey` 表示筛选组合。切换会话时，宿主等新时间线就绪后只在消息区应用 `thread`，保留输入和列表位置。
+- 引入 `@flareim/design-vue/style.css` 以使用生成的时间与曲线。系统开启减少动态效果后立刻显示最终布局，不需要额外设置。业务操作不等待动画结束。
+
 ## 消息与平台交互
 
 - `FlareMessageList` 显示宿主按当前窗口投影的 `quotePreview`。引用正文使用 `currentContent`，不会把原文摘要当作回复。原文已撤回、已删除或不可见时，宿主传入对应提示，列表禁用该原文的定位。

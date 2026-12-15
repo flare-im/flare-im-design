@@ -10,11 +10,12 @@
  * The trigger is the default slot's first element: it gets the click that toggles the
  * menu and `aria-haspopup` / `aria-expanded` / `aria-controls`.
  */
-import { Comment, Fragment, cloneVNode, computed, nextTick, onMounted, onScopeDispose, ref, useId, useSlots, watch, type Component, type VNode } from "vue";
+import { Comment, Fragment, cloneVNode, computed, nextTick, onScopeDispose, ref, useId, useSlots, watch, type Component, type VNode } from "vue";
 import { NPopover } from "naive-ui";
 import FlareBottomSheet from "./FlareBottomSheet.vue";
 import FlareActionMenuList from "./FlareActionMenuList.vue";
 import FlareActionMenuAnchor from "./FlareActionMenuAnchor.vue";
+import { useOverlayMotion } from "./overlay-motion";
 import { useActionMenuSlide } from "./action-menu-slide";
 import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 import type { FlareActionItem, FlareActionMenuPresentation } from "../../shared/contracts/action-menu";
@@ -64,6 +65,7 @@ const context = computed(() => props.x !== undefined && props.y !== undefined);
 // Beside a point (a message's menu) the menu stands off it by 8, 4 below. Beside its trigger (the rail's ＋) it opens
 // 8 past the rail's edge — 12 beyond the 48 key, less the popover's own 6 — and 5 below the key's top.
 const listStyle = computed(() => ({
+  transformOrigin: "inherit",
   ...(props.width ? { width: props.width, minWidth: 0 } : {}),
   ...(props.placement === "right-start"
     ? context.value ? { marginInlineStart: "8px", marginTop: "4px" } : { marginInlineStart: "14px", marginTop: "5px" }
@@ -88,10 +90,9 @@ const resolvedPresentation = computed<"anchored" | "sheet">(() => {
   if (props.presentation !== "auto") return props.presentation;
   return platform.capabilities.value.bottomSheet ? "sheet" : "anchored";
 });
-const reduceMotion = ref(false);
-onMounted(() => {
-  reduceMotion.value = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-});
+// NPopover positions the board. Keep that anchor only for the inert leave frame.
+const motion = useOverlayMotion(() => "menu");
+const anchorVisible = ref(false);
 
 let returnFocusTo: HTMLElement | null = null;
 let disposed = false;
@@ -148,7 +149,7 @@ function close(restoreFocus: boolean): void {
 }
 
 function onSelect(id: string): void {
-  if (props.quick && !props.items.some(item => item.id === id && item.visible !== false && item.enabled !== false)) return;
+  if (!isOpen.value || !props.items.some(item => item.id === id && item.visible !== false && item.enabled !== false)) return;
   close(true);
   emit("select", id);
 }
@@ -226,33 +227,37 @@ function triggerVNode(): VNode | null {
   </template>
   <NPopover
     v-else-if="resolvedPresentation === 'anchored' && !overlay"
-    :show="isOpen"
+    :show="isOpen || (hasVisibleItems && anchorVisible)"
     trigger="manual"
     raw
     :show-arrow="false"
     :placement="placement"
     :x="x"
     :y="y"
-    :animated="!reduceMotion"
+    :animated="false"
     class="flare-action-menu-popover"
-    :style="{ boxShadow: 'none' }"
+    :style="{ boxShadow: 'none', pointerEvents: isOpen ? undefined : 'none' }"
     @clickoutside="onClickOutside"
   >
     <template v-if="$slots.default" #trigger>
       <component :is="triggerVNode()" />
     </template>
-    <FlareActionMenuList
-      :menu-id="menuId"
-      :items="items"
-      :label="label"
-      presentation="anchored"
-      :orientation="orientation"
-      :context="context"
-      :style="listStyle"
-      @select="onSelect"
-      @escape="close(true)"
-      @tab="close(false)"
-    />
+    <transition appear :css="false" @enter="motion.enter" @leave="motion.leave"
+      @after-enter="anchorVisible = true" @after-leave="anchorVisible = false">
+      <FlareActionMenuList
+        v-if="isOpen"
+        :menu-id="menuId"
+        :items="items"
+        :label="label"
+        presentation="anchored"
+        :orientation="orientation"
+        :context="context"
+        :style="listStyle"
+        @select="onSelect"
+        @escape="close(true)"
+        @tab="close(false)"
+      />
+    </transition>
   </NPopover>
   <template v-else>
     <component :is="triggerVNode()" v-if="$slots.default" />

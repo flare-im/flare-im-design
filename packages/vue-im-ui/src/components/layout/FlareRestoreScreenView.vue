@@ -14,6 +14,7 @@ import { onMounted, ref, watch } from "vue";
 import { flareDesignTokens } from "@flareim/design-tokens";
 import type { FlareRestoreCopy, FlareRestoreScreen } from "../../shared/contracts";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
+import { usePageVisible } from "../../composables/motion";
 import FlareBrandLogo from "../general/FlareBrandLogo.vue";
 import FlareButton from "../general/FlareButton.vue";
 import FlareScreen from "./FlareScreen.vue";
@@ -28,6 +29,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ (e: "action", action: "retry" | "signIn"): void }>();
 const { t } = useFlareI18n();
+const pageVisible = usePageVisible();
 const LOGO_SIZE = parseFloat(flareDesignTokens.sizes.component.restoreLogoSize);
 const title = ref<HTMLElement | null>(null);
 // An error page says what happened through its title: focus lands there whenever one of them comes up.
@@ -45,7 +47,7 @@ watch(() => props.screen.screen, focusTitle, { flush: "post" });
       <template v-if="!screen.action">
         <h1 class="flare-restore-screen__product">{{ product }}</h1>
         <p class="flare-restore-screen__status" role="status" aria-live="polite">
-          <span class="flare-restore-screen__ring" aria-hidden="true" />
+          <span class="flare-restore-screen__ring" :class="{ 'is-still': !pageVisible }" aria-hidden="true" />
           <span>{{ copy[screen.status] }}</span>
         </p>
       </template>
@@ -116,11 +118,12 @@ watch(() => props.screen.screen, focusTitle, { flush: "post" });
   border-radius: 50%;
   border: 2px solid var(--flare-color-bg-selected);
   border-top-color: var(--flare-color-primary);
-  animation: flare-restore-spin 0.8s linear infinite;
+  animation: flare-restore-spin var(--flare-transition-refresh-loop) infinite;
 }
 @keyframes flare-restore-spin { to { transform: rotate(360deg); } }
+.flare-restore-screen__ring.is-still { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .flare-restore-screen__ring { animation-duration: 2s; }
+  .flare-restore-screen__ring { animation: none; }
 }
 .flare-restore-screen__actions {
   display: flex;

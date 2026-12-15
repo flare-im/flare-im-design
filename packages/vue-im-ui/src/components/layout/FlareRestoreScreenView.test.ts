@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { flareDesignTokens } from "@flareim/design-tokens";
@@ -40,6 +42,32 @@ function open(state: FlareRestoreState, elapsedMs = 0, extra: Record<string, unk
 }
 
 describe("FlareRestoreScreenView", () => {
+  it("uses the shared loop and disables it under reduced motion", () => {
+    const source = readFileSync(resolve(__dirname, "FlareRestoreScreenView.vue"), "utf8");
+    expect(source).toContain("var(--flare-transition-refresh-loop)");
+    expect(source).toMatch(/prefers-reduced-motion: reduce[\s\S]*?animation: none/);
+  });
+
+  it("stops the ring in the background without changing the status or its layout", async () => {
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    try {
+      const { wrapper } = open("restoring");
+      const ring = wrapper.get(".flare-restore-screen__ring");
+      expect(ring.classes()).not.toContain("is-still");
+      hidden.mockReturnValue(true);
+      document.dispatchEvent(new Event("visibilitychange"));
+      await nextTick();
+      expect(ring.classes()).toContain("is-still");
+      expect(wrapper.get('[role="status"]').text()).toBe("正在恢复账号");
+      hidden.mockReturnValue(false);
+      document.dispatchEvent(new Event("visibilitychange"));
+      await nextTick();
+      expect(ring.classes()).not.toContain("is-still");
+    } finally {
+      hidden.mockRestore();
+    }
+  });
+
   it("waits with the logo, the app name and one polite status line, and offers nothing to press", () => {
     const { wrapper } = open("restoring", 0);
     expect(wrapper.getComponent(FlareBrandLogo).props("size")).toBe(parseFloat(flareDesignTokens.sizes.component.restoreLogoSize));

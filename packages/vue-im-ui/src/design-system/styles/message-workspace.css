@@ -210,17 +210,6 @@
   z-index: 2;
 }
 
-.message-list-scroll-latest-fade-enter-active,
-.message-list-scroll-latest-fade-leave-active {
-  transition: opacity var(--flare-transition-normal), transform var(--flare-transition-normal);
-}
-
-.message-list-scroll-latest-fade-enter-from,
-.message-list-scroll-latest-fade-leave-to {
-  opacity: 0;
-  transform: translateY(8px);
-}
-
 .composer-status-hint {
   display: flex;
   align-items: center;
@@ -253,8 +242,4 @@
     animation: none;
   }
 
-  .message-list-scroll-latest-fade-enter-active,
-  .message-list-scroll-latest-fade-leave-active {
-    transition: none;
-  }
 }

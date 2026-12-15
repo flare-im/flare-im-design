@@ -115,3 +115,4 @@ export {
 export { useFileDrop, type FileDropHandlers } from "./composer/useFileDrop";
 export { useFlareComposerAttachments } from "./composer/useFlareComposerAttachments";
 export { useMarkdownShortcuts, type MarkdownShortcutKey } from "./composer/useMarkdownShortcuts";
+export { vFlareMotion } from "./motion";

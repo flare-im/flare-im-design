@@ -23,6 +23,7 @@ import {
 } from "vue";
 import FlareIconButton from "./FlareIconButton.vue";
 import { flareIcons } from "../../shared/icons";
+import { useOverlayMotion } from "./overlay-motion";
 import { useFlareModalSurface } from "../../shared/useModalSurface";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
@@ -64,6 +65,7 @@ const props = withDefaults(
     footerDensity: "comfortable",
   },
 );
+const motion = useOverlayMotion(() => compact.value ? "push" : "inspector");
 const emit = defineEmits<{ (e: "close"): void; (e: "back"): void }>();
 const slots = useSlots();
 const instance = getCurrentInstance();
@@ -133,7 +135,7 @@ watch(
 
 <template>
   <Teleport :to="overlayContainer">
-    <transition name="flare-drawer-fade">
+    <transition appear :css="false" @enter="motion.enter" @leave="motion.leave">
       <div
         v-if="open"
         class="flare-overlay-scrim flare-drawer-scrim"
@@ -345,45 +347,5 @@ watch(
 }
 .flare-drawer__footer--compact :deep(.n-button) {
   min-height: var(--flare-size-layout-control-height-sm);
-}
-
-/* 面的出场跟着遮罩的过渡类走:嵌套的 <transition> 在外层 v-if 离场时不会播放自己的 leave,
-   抽屉就会一下子消失。两者用同一时长,Vue 按遮罩的过渡结束移除节点。 */
-.flare-drawer-fade-enter-active,
-.flare-drawer-fade-leave-active {
-  transition: opacity var(--flare-transition-normal);
-}
-.flare-drawer-fade-enter-from,
-.flare-drawer-fade-leave-to {
-  opacity: 0;
-}
-.flare-drawer-fade-enter-active .flare-drawer,
-.flare-drawer-fade-leave-active .flare-drawer {
-  transition: transform var(--flare-transition-normal);
-}
-.flare-drawer-fade-enter-from .flare-drawer--end,
-.flare-drawer-fade-leave-to .flare-drawer--end {
-  transform: translateX(100%);
-}
-.flare-drawer-fade-enter-from .flare-drawer--start,
-.flare-drawer-fade-leave-to .flare-drawer--start {
-  transform: translateX(-100%);
-}
-.flare-drawer-fade-enter-from .flare-drawer--end:dir(rtl),
-.flare-drawer-fade-leave-to .flare-drawer--end:dir(rtl) {
-  transform: translateX(-100%);
-}
-.flare-drawer-fade-enter-from .flare-drawer--start:dir(rtl),
-.flare-drawer-fade-leave-to .flare-drawer--start:dir(rtl) {
-  transform: translateX(100%);
-}
-/* 减少动态效果:不滑、遮罩也瞬间出现。 */
-@media (prefers-reduced-motion: reduce) {
-  .flare-drawer-fade-enter-active,
-  .flare-drawer-fade-leave-active,
-  .flare-drawer-fade-enter-active .flare-drawer,
-  .flare-drawer-fade-leave-active .flare-drawer {
-    transition: none;
-  }
 }
 </style>

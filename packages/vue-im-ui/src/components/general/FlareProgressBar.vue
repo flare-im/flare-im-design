@@ -66,7 +66,7 @@ const fillStyle = computed(() => (shown.value.value === null ? undefined : { wid
 }
 .flare-progress-bar.is-indeterminate .flare-progress-bar__fill {
   width: 40%;
-  animation: flare-progress-bar-slide 1.4s ease-in-out infinite;
+  animation: flare-progress-bar-slide var(--flare-transition-refresh-loop) infinite;
 }
 @keyframes flare-progress-bar-slide {
   from { inset-inline-start: -40%; }

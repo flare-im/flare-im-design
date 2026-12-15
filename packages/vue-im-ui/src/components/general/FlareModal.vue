@@ -12,6 +12,7 @@ import { computed, getCurrentInstance, ref, useSlots } from "vue";
 import FlareIconButton from "./FlareIconButton.vue";
 import { flareIcons } from "../../shared/icons";
 import { useFlareVisibleViewport } from "../../shared/useVisibleViewport";
+import { useOverlayMotion } from "./overlay-motion";
 import { useFlareModalSurface } from "../../shared/useModalSurface";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
@@ -19,6 +20,8 @@ import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 const props = withDefaults(
   defineProps<{
     open: boolean;
+    /** Restored pages are already at their destination. */
+    restoring?: boolean;
     /** Content supplies its own surface without a contrasting frame. */
     edgeToEdge?: boolean;
     /** Optional header, also the accessible name; leads the header row. */
@@ -51,6 +54,7 @@ const props = withDefaults(
   }>(),
   { titleHidden: false, maxHeight: "72vh", fill: false, dismissible: true, showClose: true, busy: false, scrollable: true, fullscreen: false, placement: "center" },
 );
+const motion = useOverlayMotion(() => props.placement === "start" ? "search" : "modal");
 const emit = defineEmits<{ (e: "close"): void }>();
 const slots = useSlots();
 const instance = getCurrentInstance();
@@ -91,7 +95,7 @@ const { style: visibleViewportStyle } = useFlareVisibleViewport(() => props.open
 
 <template>
   <Teleport :to="overlayContainer">
-    <transition name="flare-modal-fade">
+    <transition appear :css="false" @enter="!restoring && motion.enter($event)" @leave="motion.leave">
       <div v-if="open" class="flare-overlay-scrim flare-modal-scrim" :class="{ 'flare-modal-scrim--fullscreen': fullscreen, 'flare-modal-scrim--start': placement === 'start' }" :style="[{ zIndex: `calc(var(--flare-z-index-modal) + ${stackIndex})` }, visibleViewportStyle]" @click="requestClose">
         <div
           ref="surfaceEl"
@@ -229,21 +233,5 @@ const { style: visibleViewportStyle } = useFlareVisibleViewport(() => props.open
 .flare-modal--compact .flare-modal__footer {
   flex-direction: column-reverse;
   align-items: stretch;
-}
-
-/* 面的出场跟着遮罩的过渡类走:嵌套的 <transition> 在外层 v-if 离场时不会播放自己的 leave。 */
-.flare-modal-fade-enter-active,
-.flare-modal-fade-leave-active { transition: opacity var(--flare-transition-normal); }
-.flare-modal-fade-enter-from,
-.flare-modal-fade-leave-to { opacity: 0; }
-.flare-modal-fade-enter-active .flare-modal,
-.flare-modal-fade-leave-active .flare-modal { transition: transform var(--flare-transition-normal); }
-.flare-modal-fade-enter-from .flare-modal,
-.flare-modal-fade-leave-to .flare-modal { transform: scale(0.96); }
-@media (prefers-reduced-motion: reduce) {
-  .flare-modal-fade-enter-active,
-  .flare-modal-fade-leave-active,
-  .flare-modal-fade-enter-active .flare-modal,
-  .flare-modal-fade-leave-active .flare-modal { transition: none; }
 }
 </style>

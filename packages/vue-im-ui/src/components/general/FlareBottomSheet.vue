@@ -7,12 +7,13 @@
 // 滚动锁、焦点陷阱、Escape、平台返回键、传送目标都来自 `useFlareModalSurface` —— 那一份
 // 实现为所有模态面共用。底部面板那一支在这里登记自己的面;交给 FlareModal 时由它登记,
 // 这里不再重复登记(否则栈、锁计数与返回键认领都会翻倍)。
-import { computed, getCurrentInstance, ref, watch } from "vue";
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import FlareIconButton from "./FlareIconButton.vue";
 import { flareIcons } from "../../shared/icons";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import FlareModal from "./FlareModal.vue";
 import { useFlareVisibleViewport } from "../../shared/useVisibleViewport";
+import { useOverlayMotion } from "./overlay-motion";
 import { useFlareModalSurface } from "../../shared/useModalSurface";
 import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 import { provideFlareSheetHeader } from "../../shared/sheetHeader";
@@ -66,6 +67,7 @@ const props = withDefaults(
   }>(),
   { maxHeight: "72vh", dismissible: true, showClose: false, presentation: "auto", titleHidden: false, fill: false, variant: "default" },
 );
+const motion = useOverlayMotion(() => "sheet");
 const emit = defineEmits<{ (e: "close"): void }>();
 const { t } = useFlareI18nOptional();
 const instance = getCurrentInstance();
@@ -115,18 +117,61 @@ const { overlayContainer, stackIndex } = useFlareModalSurface({
   onRequestClose: () => emit("close"),
 });
 const { style: visibleViewportStyle } = useFlareVisibleViewport(() => props.open && resolvedPresentation.value === "sheet" && (overlayContainer.value === "body" || (typeof document !== "undefined" && overlayContainer.value === document.body)));
-let drag: { pointerId: number; startY: number } | undefined;
+let drag: { pointerId: number; startY: number; offset: number; height: number } | undefined;
 function startSwipe(event: PointerEvent) {
-  if (!props.dismissible || event.pointerType === "mouse") return;
-  drag = { pointerId: event.pointerId, startY: event.clientY };
+  const panel = sheetEl.value;
+  if (drag || !panel || !props.dismissible || event.pointerType === "mouse") return;
+  // Take over at the painted position even when a previous settle is still in flight.
+  const transform = getComputedStyle(panel).transform;
+  const offset = transform && transform !== "none" ? new DOMMatrixReadOnly(transform).m42 : 0;
+  drag = { pointerId: event.pointerId, startY: event.clientY, offset, height: panel.offsetHeight };
+  motion.stop();
+  moveSwipe(event);
   (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+  window.addEventListener("blur", cancelSwipe);
+}
+function moveSwipe(event: PointerEvent) {
+  const panel = sheetEl.value;
+  if (!drag || drag.pointerId !== event.pointerId || !panel) return;
+  const dy = Math.max(0, drag.offset + event.clientY - drag.startY);
+  const y = drag.height ? Math.min(dy, drag.height) : dy;
+  panel.style.transform = `translateY(${y}px)`;
+  if (drag.height && panel.parentElement) {
+    const visible = 100 * (1 - y / drag.height);
+    panel.parentElement.style.backgroundColor = `color-mix(in srgb, var(--flare-sheet-scrim) ${visible}%, transparent)`;
+  }
+}
+function releaseSwipe() {
+  drag = undefined;
+  window.removeEventListener("blur", cancelSwipe);
+}
+function settleSwipe() {
+  const panel = sheetEl.value;
+  if (!props.open || drag || !panel?.parentElement) return;
+  motion.reset(panel.parentElement);
+  panel.style.transform = "";
+  panel.parentElement.style.backgroundColor = "";
+}
+function cancelSwipe() {
+  if (!drag) return;
+  releaseSwipe();
+  settleSwipe();
 }
 function endSwipe(event: PointerEvent) {
-  if (drag?.pointerId !== event.pointerId) return;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  if (event.type !== "pointerup") return cancelSwipe();
+  moveSwipe(event);
   const distance = event.clientY - drag.startY;
-  drag = undefined;
-  if (props.dismissible && distance >= flareLayout.touchTarget) emit("close");
+  releaseSwipe();
+  if (props.dismissible && distance >= flareLayout.touchTarget) {
+    emit("close");
+    // A guarded host may leave the sheet open.
+    void nextTick(settleSwipe);
+  } else settleSwipe();
 }
+watch(() => props.dismissible, value => { if (!value) cancelSwipe(); });
+watch(() => props.open, value => { if (!value) releaseSwipe(); });
+onBeforeUnmount(() => { if (drag) releaseSwipe(); });
 </script>
 
 <template>
@@ -147,7 +192,7 @@ function endSwipe(event: PointerEvent) {
     <slot v-else />
   </FlareModal>
   <Teleport v-else :to="overlayContainer">
-    <transition name="flare-sheet-fade">
+    <transition appear :css="false" @enter="motion.enter" @leave="motion.leave">
       <div v-if="open" class="flare-overlay-scrim flare-sheet-scrim" :class="{ 'flare-sheet-scrim--message': variant === 'message' }" :style="[{ zIndex: `calc(var(--flare-z-index-modal) + ${stackIndex})` }, visibleViewportStyle]" @click="dismissible && emit('close')">
         <div
           ref="sheetEl"
@@ -161,7 +206,9 @@ function endSwipe(event: PointerEvent) {
           data-flare-presentation="sheet"
           @click.stop
         >
-          <div class="flare-sheet__grab-area" aria-hidden="true" @pointerdown="startSwipe" @pointerup="endSwipe" @pointercancel="drag = undefined">
+          <div class="flare-sheet__grab-area" aria-hidden="true"
+            @pointerdown="startSwipe" @pointermove="moveSwipe" @pointerup="endSwipe"
+            @pointercancel="endSwipe" @lostpointercapture="endSwipe">
             <div class="flare-sheet__grip" />
           </div>
           <div v-if="showClose" class="flare-sheet__header" data-flare-overlay-chrome>
@@ -186,11 +233,12 @@ function endSwipe(event: PointerEvent) {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: var(--flare-color-scrim);
+  --flare-sheet-scrim: var(--flare-color-scrim);
+  background: var(--flare-sheet-scrim);
 }
 /* A message's long-press sheet dims the timeline less (messageSheetScrim .32); every other sheet uses scrim (.40). */
 .flare-sheet-scrim--message {
-  background: var(--flare-color-message-sheet-scrim);
+  --flare-sheet-scrim: var(--flare-color-message-sheet-scrim);
 }
 .flare-sheet {
   box-sizing: border-box;
@@ -269,23 +317,5 @@ function endSwipe(event: PointerEvent) {
   font-weight: 600;
   color: var(--flare-color-text-primary);
   text-align: start;
-}
-
-/* 面的升起跟着遮罩的过渡类走:嵌套的 <transition> 在外层 v-if 离场时不会播放自己的 leave,
-   面板会一下子消失。遮罩与面用同一时长,Vue 按遮罩的过渡结束移除节点。 */
-.flare-sheet-fade-enter-active { transition: opacity var(--flare-transition-slow); }
-.flare-sheet-fade-leave-active { transition: opacity var(--flare-transition-normal); }
-.flare-sheet-fade-enter-from,
-.flare-sheet-fade-leave-to { opacity: 0; }
-.flare-sheet-fade-enter-active .flare-sheet { transition: transform var(--flare-transition-slow); }
-.flare-sheet-fade-leave-active .flare-sheet { transition: transform var(--flare-transition-normal); }
-.flare-sheet-fade-enter-from .flare-sheet,
-.flare-sheet-fade-leave-to .flare-sheet { transform: translateY(100%); }
-/* 减少动态效果(§7 / §12.10):面板不升起,和遮罩一起淡入淡出,不瞬现。 */
-@media (prefers-reduced-motion: reduce) {
-  .flare-sheet-fade-enter-active .flare-sheet,
-  .flare-sheet-fade-leave-active .flare-sheet { transition: none; }
-  .flare-sheet-fade-enter-from .flare-sheet,
-  .flare-sheet-fade-leave-to .flare-sheet { transform: none; }
 }
 </style>

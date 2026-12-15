@@ -343,7 +343,7 @@ function onNaiveKey(e: KeyboardEvent): void {
   border-radius: 50%;
   border: 2px solid var(--flare-color-text-tertiary);
   border-top-color: transparent;
-  animation: flare-select-spin 0.7s linear infinite;
+  animation: flare-select-spin var(--flare-transition-refresh-loop) infinite;
 }
 @keyframes flare-select-spin { to { transform: rotate(360deg); } }
 .flare-select__clear {

@@ -40,7 +40,7 @@ function mountList(messages = [message("1", "ivy", 0), message("2", "me", 1), me
     // takes no focus, and `document.activeElement` would stay on the body whatever the list did.
     attachTo: document.body,
     props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
-    slots: { default: () => h(MessageList as Component, { currentUserId: "me", messages }) },
+    slots: { default: () => h(MessageList as Component, { currentUserId: "me", hasOlder: false, messages }) },
   });
   const list = host.findComponent(MessageList as Component);
   return { host, api: list.vm as unknown as { readingPosition(): { messageId: string; offset: number } | undefined; scrollToMessage(id: string, smooth?: boolean, offset?: number): Promise<boolean> } };
@@ -52,6 +52,81 @@ const marked = (host: ReturnType<typeof mountList>["host"]) =>
 describe("the mark a located row wears", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+
+  it("only scrolls, marks and announces the last concurrent locate", async () => {
+    const { host, api } = mountList();
+    const old = host.get('[data-message-id="server-1"]').element;
+    const move = vi.spyOn(old, "scrollIntoView");
+    const first = api.scrollToMessage("server-1");
+    const second = api.scrollToMessage("server-2");
+    expect(await Promise.all([first, second])).toEqual([false, true]);
+    expect(move).not.toHaveBeenCalled();
+    expect(marked(host)).toEqual(["server-2"]);
+    expect(host.get(".message-list__locate-announcement").text()).toContain("message 2");
+    host.unmount();
+  });
+
+  it("lets reader movement take over an unfinished restore", async () => {
+    const { host, api } = mountList();
+    const pending = api.scrollToMessage("server-2", false, -45);
+    const root = host.get(".message-list").element;
+    root.dispatchEvent(new Event("wheel"));
+    expect(await pending).toBe(false);
+    expect(root.scrollTop).toBe(0);
+    expect(marked(host)).toHaveLength(0);
+    host.unmount();
+  });
+
+  it("keeps a repeated locate marked for its own complete lifetime", async () => {
+    const { host, api } = mountList();
+    await api.scrollToMessage("server-2");
+    await vi.advanceTimersByTimeAsync(700);
+    await api.scrollToMessage("server-2");
+    await vi.advanceTimersByTimeAsync(table.durationMs - 1);
+    expect(marked(host)).toEqual(["server-2"]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(marked(host)).toEqual([]);
+    host.unmount();
+  });
+
+  it("does not launch browser smooth scrolling under reduced motion", async () => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    vi.spyOn(media, "matches", "get").mockReturnValue(true);
+    const preference = vi.spyOn(window, "matchMedia").mockReturnValue(media);
+    const { host, api } = mountList();
+    const row = host.get('[data-message-id="server-2"]').element;
+    const scroll = vi.spyOn(row, "scrollIntoView");
+    try {
+      expect(await api.scrollToMessage("server-2")).toBe(true);
+      expect(scroll).toHaveBeenCalledWith({ block: "center", behavior: "instant" });
+      expect(marked(host)).toEqual(["server-2"]);
+    } finally {
+      host.unmount();
+      preference.mockRestore();
+    }
+  });
+
+  it("commits the target once and lets the reader interrupt the last visual segment", async () => {
+    const { host, api } = mountList();
+    const root = host.get(".message-list").element;
+    const content = host.get(".message-list-content").element as HTMLElement;
+    const row = host.get('[data-message-id="server-3"]').element;
+    Object.defineProperty(root, "clientHeight", { value: 400 });
+    content.style.setProperty("--flare-transition-slow", "260ms ease-out");
+    const scroll = vi.spyOn(row, "scrollIntoView").mockImplementation(() => { root.scrollTop = 82; });
+    const cancel = vi.fn();
+    const animate = vi.fn(() => ({ addEventListener: vi.fn(), cancel }));
+    Object.assign(content, { animate });
+    expect(await api.scrollToMessage("server-3")).toBe(true);
+    expect(root.scrollTop).toBe(82);
+    expect(animate).toHaveBeenCalledWith([{ translate: "0 82px" }, {}], { duration: 260, easing: "ease-out" });
+    root.dispatchEvent(new Event("wheel"));
+    expect(cancel).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(900);
+    expect(scroll).toHaveBeenCalledOnce();
+    expect(root.scrollTop).toBe(82);
+    host.unmount();
+  });
 
   it("P187 restores the first visible row to its prior offset", async () => {
     const { host, api } = mountList();

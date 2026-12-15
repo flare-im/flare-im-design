@@ -28,8 +28,7 @@ watch(depth, (value) => emit("depth", value), { immediate: true });
 <style scoped>
 .flare-shell-destination { position: absolute; inset: 0; min-width: 0; min-height: 0; overflow: hidden; }
 .flare-shell-destination:not(.is-active) { visibility: hidden; pointer-events: none; }
-/* Hidden at once. The reduced-motion rule gives every property a 0.01ms transition, and a transition on the
-   inherited visibility would leave the destination just switched away from on screen for a frame. */
+/* Hidden destinations cannot retain an inherited visibility transition. */
 .flare-shell-destination:not(.is-active),
 .flare-shell-destination:not(.is-active) :deep(*) { transition: none !important; }
 </style>

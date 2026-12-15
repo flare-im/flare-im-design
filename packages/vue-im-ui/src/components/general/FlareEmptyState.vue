@@ -116,7 +116,7 @@ function onRootKeydown(event: KeyboardEvent) {
   border-radius: 50%;
   border: 3px solid var(--flare-color-bg-selected);
   border-top-color: var(--flare-color-primary);
-  animation: flare-empty-spin 0.75s linear infinite;
+  animation: flare-empty-spin var(--flare-transition-refresh-loop) infinite;
 }
 .flare-empty.is-error .flare-empty__spinner {
   border-top-color: var(--flare-color-error);

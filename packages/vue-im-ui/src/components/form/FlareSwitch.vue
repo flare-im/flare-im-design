@@ -73,7 +73,7 @@ function toggle(event: MouseEvent): void {
   cursor: pointer;
   background: var(--flare-color-border-hover);
   position: relative;
-  transition: background var(--flare-transition-fast);
+  transition: background var(--flare-transition-normal);
 }
 .flare-switch--sm {
   --switch-width: var(--flare-size-component-switch-width-sm);
@@ -134,7 +134,7 @@ function toggle(event: MouseEvent): void {
   border-radius: 50%;
   border: 2px solid var(--flare-color-primary);
   border-top-color: transparent;
-  animation: flare-switch-spin 0.7s linear infinite;
+  animation: flare-switch-spin var(--flare-transition-refresh-loop) infinite;
 }
 @keyframes flare-switch-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {

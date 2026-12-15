@@ -83,8 +83,7 @@ const rsize = computed(() => props.size ?? config.size.value);
 .flare-button:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 .flare-button.is-block { width: 100%; }
 /* §12.10: pressed scales to 0.98 and takes the pressed fill (below); reduced motion keeps only the colour. */
-.flare-button:active:not(:disabled) { transform: scale(var(--flare-size-component-press-scale)); }
-@media (prefers-reduced-motion: reduce) { .flare-button:active:not(:disabled) { transform: none; } }
+.flare-button:active:not(:disabled) { transition: none; transform: scale(var(--flare-size-component-press-scale)); }
 .flare-button:disabled { opacity: var(--flare-opacity-disabled); cursor: not-allowed; }
 .flare-button__icon { flex: none; font-size: var(--flare-header-labelled-action-glyph, var(--flare-size-icon-size-md)); }
 .flare-button--sm .flare-button__icon { font-size: var(--flare-header-labelled-action-glyph, var(--flare-size-icon-size-sm)); }
@@ -219,7 +218,7 @@ const rsize = computed(() => props.size ?? config.size.value);
   border: 2px solid currentColor;
   border-top-color: transparent;
   opacity: 0.85;
-  animation: flare-btn-spin 0.7s linear infinite;
+  animation: flare-btn-spin var(--flare-transition-refresh-loop) infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .flare-button { transition: none; }

@@ -311,3 +311,38 @@ describe("FlareIMAppKit", () => {
     desktop.unmount();
   });
 });
+
+it("fades only the newly active destination without replay on configuration or reselect", async () => {
+  const calls: Element[] = [];
+  const style = document.createElement("style");
+  style.textContent = ".flare-shell-destination { --flare-transition-fast: 150ms ease; }";
+  document.head.append(style);
+  Object.defineProperty(HTMLElement.prototype, "animate", {
+    configurable: true,
+    value(this: HTMLElement) {
+      calls.push(this);
+      return { cancel: vi.fn(), addEventListener: vi.fn() };
+    },
+  });
+  const wrapper = await mountShell(1280, { activeNavigationId: "chats" }, id => h("input", { id }));
+  try {
+    expect(calls).toHaveLength(0);
+    const input = wrapper.get("#chats").element;
+    wrapper.active.value = "contacts";
+    await wrapper.vm.$nextTick();
+    expect(calls).toEqual([wrapper.get('[data-destination="contacts"]').element]);
+    wrapper.configurationRef.value = { ...configuration };
+    wrapper.active.value = "contacts";
+    await wrapper.vm.$nextTick();
+    expect(calls).toHaveLength(1);
+    wrapper.active.value = "chats";
+    await wrapper.vm.$nextTick();
+    expect(calls[1]).toBe(wrapper.get('[data-destination="chats"]').element);
+    expect(wrapper.get("#chats").element).toBe(input);
+    expect(wrapper.get('[data-destination="contacts"]').attributes("inert")).toBeDefined();
+  } finally {
+    wrapper.unmount();
+    style.remove();
+    Reflect.deleteProperty(HTMLElement.prototype, "animate");
+  }
+});

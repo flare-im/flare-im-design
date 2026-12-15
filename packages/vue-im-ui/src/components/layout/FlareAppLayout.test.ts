@@ -120,3 +120,97 @@ describe("FlareAppLayout", () => {
     expect(wrapper.get(".flare-app-layout__detail-overlay").text()).toContain("Group details");
   });
 });
+
+describe("pane motion", () => {
+  function record() {
+    const play = vi.fn(function (this: HTMLElement) {
+      return { cancel: vi.fn(), addEventListener: vi.fn(), target: this };
+    });
+    Object.defineProperty(HTMLElement.prototype, "animate", { configurable: true, value: play });
+    const style = document.createElement("style");
+    style.id = "pane-motion";
+    style.textContent = "aside,main { --flare-transition-fast: 150ms ease; --flare-transition-normal: 200ms ease; --flare-transition-slow: 260ms ease; }";
+    document.head.append(style);
+    return play;
+  }
+  afterEach(() => {
+    document.getElementById("pane-motion")?.remove();
+    Reflect.deleteProperty(HTMLElement.prototype, "animate");
+  });
+
+  it("paints just the new compact pane, mirrors the distance for RTL, and keeps the input underneath", async () => {
+    stubWidths(390);
+    const play = record();
+    const wrapper = mount(FlareAppLayout, { attachTo: document.body, props: {
+      activePane: "primary", retainContentUnderDetail: true,
+    }, slots: { ...slots, content: "<input />" } });
+    await nextTick();
+    expect(play).not.toHaveBeenCalled();
+    await wrapper.setProps({ activePane: "content" });
+    const content = wrapper.get("main").element;
+    const input = wrapper.get("input").element;
+    expect(play.mock.contexts).toEqual([content]);
+    expect(JSON.stringify(play.mock.calls[0])).toContain("push-offset");
+    await wrapper.setProps({ hasDetail: true, activePane: "detail" });
+    expect(play.mock.contexts[1]).toBe(wrapper.findAll("aside")[1].element);
+    content.setAttribute("style", "direction:rtl");
+    await wrapper.setProps({ hasDetail: false, activePane: "content" });
+    expect(wrapper.get("input").element).toBe(input);
+    expect(play.mock.contexts[2]).toBe(content);
+    expect(JSON.stringify(play.mock.calls[2])).toContain("back-offset");
+    expect(JSON.stringify(play.mock.calls[2])).not.toContain("calc(-1");
+    await wrapper.setProps({ activePane: "primary" });
+    expect(play.mock.contexts[3]).toBe(wrapper.get("aside").element);
+    expect(play).toHaveBeenCalledTimes(4);
+    wrapper.unmount();
+  });
+
+  it("follows nested compact levels even when they reuse the same main element", async () => {
+    stubWidths(390);
+    const play = record();
+    const wrapper = mount(FlareAppLayout, { props: { activePane: "content" }, slots, attachTo: document.body });
+    await nextTick();
+    const main = wrapper.get("main").element;
+    await wrapper.setProps({ contentDepth: 1 });
+    await wrapper.setProps({ contentDepth: 2 });
+    await wrapper.setProps({ contentDepth: 1 });
+    expect(play.mock.contexts).toEqual([main, main, main]);
+    expect(JSON.stringify(play.mock.calls[0])).toContain("push-offset");
+    expect(JSON.stringify(play.mock.calls[2])).toContain("back-offset");
+    wrapper.unmount();
+  });
+
+  it("cancels an unfinished push without replay when the same pane widens", async () => {
+    stubWidths(1440);
+    const play = record();
+    const wrapper = mount(FlareAppLayout, { props: { activePane: "primary", paneMode: "singlePane" }, slots, attachTo: document.body });
+    await nextTick();
+    await wrapper.setProps({ activePane: "content" });
+    const main = wrapper.get("main").element;
+    expect(play).toHaveBeenCalledOnce();
+    await wrapper.setProps({ paneMode: "dualPane" });
+    expect(play.mock.results[0].value.cancel).toHaveBeenCalledOnce();
+    expect(wrapper.get("main").element).toBe(main);
+    expect(play).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it("animates an inspector once, swaps in place, skips restoration and reflow", async () => {
+    stubWidths(1440);
+    const play = record();
+    const wrapper = mount(FlareAppLayout, { props: { activePane: "content" }, slots, attachTo: document.body });
+    await nextTick();
+    await wrapper.setProps({ hasDetail: true, activePane: "detail", detailKey: "profile" });
+    expect(play).toHaveBeenCalledOnce();
+    expect(play.mock.contexts[0]).toBe(wrapper.get(".flare-app-layout__detail").element);
+    expect(JSON.stringify(play.mock.calls[0])).toContain("inspector-offset");
+    await wrapper.setProps({ detailKey: "search" });
+    expect(JSON.stringify(play.mock.calls[1])).toContain("opacity-peer");
+    await wrapper.setProps({ detailWidth: 470, label: "New" });
+    await wrapper.setProps({ paneMode: "singlePane" });
+    await wrapper.setProps({ restoring: true, activePane: "content", hasDetail: false });
+    await wrapper.setProps({ restoring: false });
+    expect(play).toHaveBeenCalledTimes(2);
+    wrapper.unmount();
+  });
+});

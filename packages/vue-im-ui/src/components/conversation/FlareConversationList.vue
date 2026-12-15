@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useListScrollOffset } from "../../composables/useListScrollOffset";
+import { playMotion, stopMotion, vFlareMotion } from "../../composables/motion";
+import { conversationCue, preservedTop, type ConversationListEntry } from "./conversation-list-motion";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchPostEffect } from "vue";
 import type { FlareConversationListSection, FlareConversationRowModel } from "../../shared/contracts/conversation";
 import type { ConversationActionCapabilities, FlareConversationAction } from "../../shared/contracts/conversation-actions";
@@ -14,6 +16,8 @@ const props = withDefaults(defineProps<{
   items?: readonly FlareConversationRowModel[];
   sections?: FlareConversationListSection[];
   activeId?: string;
+  /** Selected filter identity. Input, counters and row projections do not change it. */
+  filterKey?: string;
   loading?: boolean;
   /** Conversation actions the host implements; rows offer a menu only for these. */
   capabilities?: ConversationActionCapabilities;
@@ -52,10 +56,6 @@ let observedRows = new Set<HTMLElement>();
 let measurementWidth = 0;
 let measurementFontSize = "";
 const measuredRowHeights = shallowRef(new Map<string, number>());
-
-type ConversationListEntry =
-  | { key: string; kind: "section"; section: FlareConversationListSection }
-  | { key: string; kind: "item"; item: FlareConversationRowModel };
 
 const entries = computed<ConversationListEntry[]>(() => {
   if (!props.sections.length) {
@@ -119,8 +119,26 @@ const bottomSpacer = computed(() => virtualized.value
   ? Math.max(0, totalHeight.value - (entryOffsets.value[endIndex.value] ?? totalHeight.value))
   : 0);
 
-function measure(): void {
-  viewportHeight.value = root.value?.clientHeight ?? 0;
+let viewportTop: number | undefined;
+function measure(target = root.value?.scrollTop ?? 0): void {
+  const list = root.value;
+  if (!list) return;
+  viewportHeight.value = list.clientHeight;
+  if (!viewportHeight.value) {
+    viewportTop = undefined;
+    return;
+  }
+  const container = list.closest(".flare-list-container");
+  const top = list.getBoundingClientRect().top - (container?.getBoundingClientRect().top ?? 0);
+  // Reconnect / sync banners occupy real space above the viewport.
+  if ((list.scrollTop > 0 || held || scrolling) && viewportTop !== undefined) target += top - viewportTop;
+  viewportTop = top;
+  target = Math.max(0, target);
+  if (target !== list.scrollTop) {
+    list.scrollTop = target;
+    onScroll();
+    rememberOffset();
+  }
 }
 
 function onScroll(): void {
@@ -157,21 +175,41 @@ async function onKeydown(event: KeyboardEvent): Promise<void> {
   if (entry) await focusItem(entry.item.id);
 }
 
-// Keep the first visible conversation anchored when pin/unread projections reorder.
-watch(entries, async (next, previous) => {
-  if (!root.value || scrollTop.value === 0) return;
-  let offset = 0;
-  const anchor = previous.find((entry) => {
-    const height = entryHeight(entry);
-    if (offset + height > scrollTop.value) return true;
-    offset += height;
-    return false;
+let held = false;
+let scrolling = false;
+function release() { held = false; }
+function scrollList() {
+  scrolling = true;
+  onScroll();
+  rememberOffset();
+}
+
+watch([entries, entryOffsets, () => props.filterKey], async ([next, after, filter], [previous, before, oldFilter], cleanup) => {
+  const list = root.value;
+  if (!list || props.loading) return;
+  let cancelled = false;
+  let animated: HTMLElement | null = null;
+  cleanup(() => {
+    cancelled = true;
+    if (animated) stopMotion(animated);
   });
-  const index = next.findIndex((entry) => entry.key === anchor?.key);
-  if (index < 0) return;
-  const target = entryOffsets.value[index] + scrollTop.value - offset;
+  const top = list.scrollTop;
+  if (top > 0 || held || scrolling) {
+    const target = preservedTop(top, previous, before, next, after);
+    await nextTick();
+    if (!cancelled) measure(target);
+    return;
+  }
+  if (filter !== oldFilter || previous === next) return;
+  const cue = conversationCue(previous, next);
+  if (!cue || after[cue.index] >= list.clientHeight) return;
   await nextTick();
-  if (root.value) { root.value.scrollTop = target; onScroll(); }
+  if (cancelled || held || scrolling || list.scrollTop > 0) return;
+  const row = Array.from(list.querySelectorAll<HTMLElement>(":scope > [data-conversation-id]"))
+    .find(el => el.dataset.conversationId === cue.id);
+  if (!row) return;
+  animated = cue.badge ? row.querySelector<HTMLElement>(".im-conv-item__unread-pill") : row;
+  if (animated) playMotion(animated, "peer");
 });
 
 watch(entries, (next) => {
@@ -210,9 +248,7 @@ function measureRows(changes: ResizeObserverEntry[]): void {
 
 function syncObservedRows(): void {
   if (!rowObserver || !root.value) return;
-  const rows = virtualized.value
-    ? root.value.querySelectorAll<HTMLElement>(":scope > .im-conv-item[data-conversation-id]")
-    : [];
+  const rows = root.value.querySelectorAll<HTMLElement>(":scope > .im-conv-item[data-conversation-id]");
   const nextRows = new Set(rows);
   for (const row of observedRows) if (!nextRows.has(row)) rowObserver.unobserve(row);
   for (const row of nextRows) if (!observedRows.has(row)) rowObserver.observe(row, { box: "border-box" });
@@ -226,21 +262,30 @@ watchPostEffect(() => {
 
 onMounted(() => {
   measure();
+  window.addEventListener("pointerup", release, true);
+  window.addEventListener("pointercancel", release, true);
+  window.addEventListener("blur", release);
   if (typeof ResizeObserver !== "undefined" && root.value) {
-    observer = new ResizeObserver(measure);
+    observer = new ResizeObserver(() => measure());
     observer.observe(root.value);
     rowObserver = new ResizeObserver(measureRows);
     syncObservedRows();
   }
 });
 onBeforeUnmount(() => {
+  window.removeEventListener("pointerup", release, true);
+  window.removeEventListener("pointercancel", release, true);
+  window.removeEventListener("blur", release);
   observer?.disconnect();
   rowObserver?.disconnect();
 });
 </script>
 
 <template>
-  <div ref="root" class="im-conv-list" role="list" @scroll.passive="onScroll(); rememberOffset()" @keydown="onKeydown">
+  <div ref="root" class="im-conv-list" role="list"
+       v-flare-motion="filterKey === undefined ? undefined : { key: filterKey, kind: 'peer' }"
+       @pointerdown.capture="held = true" @scrollend="scrolling = false"
+       @scroll.passive="scrollList" @keydown="onKeydown">
     <FlareEmptyState v-if="loading" class="im-conv-list__state" loading :title="t('conversation.loading')" />
     <div v-else-if="!itemCount" class="im-conv-list__state">
       <slot name="empty"><FlareEmptyState icon="chats" :title="t('conversation.emptyTitle')" /></slot>
@@ -294,6 +339,7 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
+  overflow-anchor: none;
   background: var(--flare-color-bg-primary);
 }
 

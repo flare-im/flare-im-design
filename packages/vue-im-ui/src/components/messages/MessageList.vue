@@ -12,6 +12,7 @@ import { resolveMessageId } from "../../shared/contracts/messageRow";
 import type { MessageMenuExtension } from "../../utils/buildMessageMenuOptions";
 import type { FlareLocationValue } from "../../shared/contracts/location";
 import { useMessageList } from "./useMessageList";
+import { useOverlayMotion } from "../general/overlay-motion";
 
 export interface MessageListProps {
   /** Keep the timeline rows in a shared readable column on wide panes. */
@@ -133,6 +134,7 @@ const emit = defineEmits<{
 }>();
 
 const ctx = useMessageList(props, emit);
+const latestMotion = useOverlayMotion(() => "fade");
 const {
   t,
   fileDrop,
@@ -217,6 +219,7 @@ defineExpose({
       @touchcancel.passive="onTimelineTouchEnd"
       @pointerdown="onReaderMoves"
     >
+      <div class="message-list-clip">
       <div
         class="message-list-content"
         :class="{ 'message-list-content--empty': !displayMessages.length && $slots.empty }"
@@ -286,6 +289,7 @@ defineExpose({
           <slot name="footer" />
         </div>
       </div>
+      </div>
     </div>
     <div v-if="newerEdge.spinner" class="message-list-load-newer" aria-live="polite">
       <span class="runtime-status-dot runtime-status-dot--busy" />
@@ -295,7 +299,7 @@ defineExpose({
       <span v-if="newerEdge.error" role="status">{{ newerError }}</span>
       <button v-if="newerEdge.button" type="button" @click="requestNewer(true)">{{ t("chat.loadNewer") }}</button>
     </div>
-    <Transition name="message-list-scroll-latest-fade">
+    <Transition :css="false" @enter="latestMotion.enter" @leave="latestMotion.leave">
       <div
         v-if="latestEntry.shown"
         class="message-list-scroll-latest"
@@ -363,6 +367,8 @@ defineExpose({
   color: var(--flare-color-text-tertiary);
   pointer-events: none;
 }
+/* Keep a locate's temporary translation out of scrollHeight and paging geometry. */
+.message-list-clip { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100%; overflow: clip; }
 .message-list-content--empty { display: flex; flex-direction: column; box-sizing: border-box; min-height: 100%; }
 .message-list-empty { display: grid; flex: 1; place-items: center; }
 /* 版面在 design-system/styles/message-workspace.css 上，与另外两个顶部状态同一条带子。

@@ -242,6 +242,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
   cursor: pointer;
   font: inherit;
   text-align: start;
+  transition: color var(--flare-transition-fast), background-color var(--flare-transition-fast);
   /* A link item looks like a button item. */
   text-decoration: none;
 }

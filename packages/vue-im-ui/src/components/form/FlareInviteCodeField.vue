@@ -231,7 +231,7 @@ watch(
   border-radius: 50%;
   border: 2px solid currentColor;
   border-right-color: transparent;
-  animation: flare-invite-spin 0.8s linear infinite;
+  animation: flare-invite-spin var(--flare-transition-refresh-loop) infinite;
   flex: none;
 }
 @keyframes flare-invite-spin { to { transform: rotate(360deg); } }

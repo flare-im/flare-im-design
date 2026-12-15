@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref } from "vue";
+import { computed, getCurrentInstance, ref, watch } from "vue";
+import { vFlareMotion } from "../../composables/motion";
 import { flareViewPresentation, type FlareViewState } from "../../shared/contracts/application";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
@@ -42,6 +43,10 @@ const canRetry = computed(() => Boolean(instance?.vnode.props?.onRetry));
 const canLoadMore = computed(() => props.state.hasMore && !props.loadingMore && Boolean(instance?.vnode.props?.onLoadMore));
 /** Rows, rows under a banner, or a state of its own — one rule, shared with the other three kits. */
 const presentation = computed(() => flareViewPresentation(props.state.status, props.state.stale));
+const awaitingFirstRows = ref(props.state.status === "loading" && !props.state.stale);
+watch(() => props.state.status, (status) => {
+  if (status === "ready" || status === "empty") awaitingFirstRows.value = false;
+});
 
 // ── refresh: pull on touch ─────────────────────────────────────────────────────────────────────────────────
 /** Read at render time, so a host that binds `refresh` later gets the gesture. */
@@ -98,6 +103,7 @@ function onTouchEnd(event: TouchEvent): void {
     <div v-if="$slots.pinned && state.status === 'ready'" class="flare-list-container__pinned"><slot name="pinned" /></div>
     <div
       ref="body"
+      v-flare-motion="{ key: awaitingFirstRows, kind: 'peer' }"
       class="flare-list-container__body"
       :aria-busy="state.status === 'loading' || refreshing || undefined"
       @touchstart.passive="onTouchStart"

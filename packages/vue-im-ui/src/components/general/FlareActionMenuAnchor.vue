@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Positions the quick menu and blocks taps on the list behind it. The trigger stays tappable. */
 import { onBeforeUnmount, onMounted, onUpdated, ref } from "vue";
+import { useOverlayMotion } from "./overlay-motion";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { useFlareNativeBack } from "../../shared/platform/useFlareNativeBack";
 import { useFlareOverlayContainer } from "../../shared/useOverlayContainer";
@@ -22,6 +23,7 @@ useFlareNativeBack(true, dismiss);
 
 const shield = ref<HTMLButtonElement | null>(null);
 const bounds = ref<HTMLElement | null>(null);
+const motion = useOverlayMotion(() => props.side ? "menu" : "launcher");
 const panel = ref<HTMLElement | null>(null);
 let observer: ResizeObserver | undefined;
 
@@ -65,6 +67,7 @@ function place() {
 onUpdated(place);
 onMounted(() => {
   place();
+  if (panel.value && !props.sliding) motion.enter(panel.value);
   if (typeof ResizeObserver !== "undefined") {
     observer = new ResizeObserver(place);
     for (const node of [bounds.value, panel.value, props.anchor()]) {
@@ -127,10 +130,4 @@ onBeforeUnmount(() => {
 .flare-action-anchor__panel.is-side { width: min(100%, 12.875rem); transform-origin: top left; }
 .flare-action-anchor__panel[dir="rtl"] { transform-origin: top left; }
 .flare-action-anchor__panel.is-side[dir="rtl"] { transform-origin: top right; }
-@media (prefers-reduced-motion: no-preference) {
-  .flare-action-anchor__panel:not(.is-sliding) { animation: quick-open 140ms cubic-bezier(.2, .7, .2, 1); }
-}
-@keyframes quick-open {
-  from { opacity: 0; transform: scale(.965); }
-}
 </style>

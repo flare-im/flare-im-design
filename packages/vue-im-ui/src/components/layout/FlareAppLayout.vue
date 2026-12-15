@@ -10,6 +10,8 @@ import {
   type FlareWorkspacePane,
   type FlareWorkspacePaneMode,
 } from "../../shared/contracts/application";
+import { playMotion, stopMotion } from "../../composables/motion";
+import { useOverlayMotion } from "../general/overlay-motion";
 import { flareLayout } from "../../design-system/theme/layout-tokens";
 import {
   useFlareDestinationDepth,
@@ -20,6 +22,11 @@ import {
 const props = withDefaults(defineProps<{
   activePane?: FlareWorkspacePane;
   hasDetail?: boolean;
+  /** Stable identity of the page within an already visible inspector. */
+  detailKey?: string;
+  /** Number of parent pages below a nested destination sharing this content pane. */
+  contentDepth?: number;
+  restoring?: boolean;
   /** Preserve a content pane's scroll and local state beneath a routed detail. */
   retainContentUnderDetail?: boolean;
   paneMode?: FlareWorkspacePaneMode;
@@ -31,6 +38,7 @@ const props = withDefaults(defineProps<{
   appearance?: "default" | "workspace";
 }>(), {
   activePane: "content",
+  contentDepth: 0,
   hasDetail: false,
   primaryWidth: flareLayout.primaryPaneDefaultWidth,
   detailWidth: flareLayout.detailPaneDefaultWidth,
@@ -113,6 +121,48 @@ const detailVisible = computed(() => props.hasDetail && (effectivePaneMode.value
 watch([effectivePaneMode, effectiveDetailMode], ([paneMode, detailMode]) => emit("layoutChange", { paneMode, detailMode }), { immediate: true });
 // One pane showing something other than the list is a page beyond the destination's root.
 useFlareDestinationDepth(() => Boolean(slots.primary) && props.activePane !== "primary");
+const primary = ref<HTMLElement>();
+const content = ref<HTMLElement>();
+const detail = ref<HTMLElement>();
+const inspector = useOverlayMotion(() => "detail");
+const compact = computed(() => effectivePaneMode.value === "singlePane");
+const current = computed(() => detailVisible.value ? "detail" : contentVisible.value ? "content" : "primary");
+
+function leaveDetail(el: Element, done: () => void) {
+  if (compact.value || props.restoring || props.activePane !== "content" || el.closest("[inert]")) {
+    done();
+    return;
+  }
+  el.classList.add("is-leaving");
+  inspector.leave(el, done);
+}
+
+watch([current, compact, () => props.detailKey, () => props.contentDepth], (
+  [pane, single, key, depth], [previous, wasSingle, oldKey, oldDepth], cleanup,
+) => {
+  if (single !== wasSingle || props.restoring || root.value?.closest("[inert]")) {
+    inspector.stop();
+    return;
+  }
+  if (pane === previous && !(single && pane === "content" && depth !== oldDepth)) {
+    if (pane === "detail" && key !== oldKey && detail.value) {
+      inspector.stop();
+      const target = detail.value;
+      playMotion(target, "peer");
+      cleanup(() => stopMotion(target));
+    }
+    return;
+  }
+  if (!single) {
+    if (pane === "detail" && detail.value) inspector.enter(detail.value);
+    return;
+  }
+  const target = { primary, content, detail }[pane].value;
+  if (!target) return;
+  const back = pane === "primary" || depth < oldDepth || (previous === "detail" && depth === oldDepth);
+  playMotion(target, back ? "back" : "push");
+  cleanup(() => stopMotion(target));
+}, { flush: "post" });
 const style = computed(() => ({
   "--flare-app-primary-width": `${Math.max(0, props.primaryWidth)}px`,
   "--flare-app-detail-width": `${Math.max(0, props.detailWidth)}px`,
@@ -134,11 +184,13 @@ const style = computed(() => ({
     <div v-if="$slots.navigation" class="flare-app-layout__navigation"><slot name="navigation" /></div>
 
     <!-- Keep the list mounted beneath a phone detail so query, focus and scroll survive Back. -->
-    <aside v-show="primaryVisible" key="primary" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : 'flare-app-layout__primary'"><slot name="primary" /></aside>
-    <main v-if="contentVisible || (retainContentUnderDetail && detailVisible)" v-show="contentVisible" key="content" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : 'flare-app-layout__content'"><slot name="content" /></main>
+    <aside ref="primary" v-show="primaryVisible" key="primary" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : 'flare-app-layout__primary'"><slot name="primary" /></aside>
+    <main ref="content" v-if="contentVisible || (retainContentUnderDetail && detailVisible)" v-show="contentVisible" key="content" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : 'flare-app-layout__content'"><slot name="content" /></main>
     <!-- A routed, inline or overlay detail is the same component. Preserve its
          page stack and draft while its presentation changes with the viewport. -->
-    <aside v-if="detailVisible" key="detail" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : effectiveDetailMode === 'overlay' ? 'flare-app-layout__detail-overlay' : 'flare-app-layout__detail'"><slot name="detail" /></aside>
+    <Transition :css="false" @leave="leaveDetail">
+      <aside ref="detail" v-if="detailVisible" key="detail" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : effectiveDetailMode === 'overlay' ? 'flare-app-layout__detail-overlay' : 'flare-app-layout__detail'"><slot name="detail" /></aside>
+    </Transition>
     <div class="flare-app-layout__overlay"><slot name="overlay" /></div>
     <div class="flare-app-layout__floating"><slot name="floating" /></div>
     <div class="flare-app-layout__command"><slot name="command" /></div>
@@ -172,6 +224,13 @@ const style = computed(() => ({
 .flare-app-layout.has-navigation[data-responsive-mode="desktop"][data-pane-mode="triplePane"],
 .flare-app-layout.has-navigation[data-responsive-mode="wideDesktop"][data-pane-mode="triplePane"] { grid-template-columns: minmax(var(--flare-size-layout-navigation-rail-width), auto) var(--flare-app-primary-width) minmax(var(--flare-size-layout-chat-min-width), 1fr) var(--flare-app-detail-width); grid-template-areas: "navigation primary content detail"; }
 .flare-app-layout.has-navigation[data-pane-mode="singlePane"] { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "navigation content"; }
+.flare-app-layout__detail.is-leaving {
+  grid-area: auto;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--flare-app-detail-width);
+}
 .flare-app-layout__detail-overlay {
   position: absolute;
   inset-block: 0;
@@ -190,7 +249,4 @@ const style = computed(() => ({
 .flare-app-layout__overlay > * { pointer-events: auto; }
 .flare-app-layout__floating,
 .flare-app-layout__command { display: contents; }
-@media (prefers-reduced-motion: reduce) {
-  .flare-app-layout * { scroll-behavior: auto !important; }
-}
 </style>

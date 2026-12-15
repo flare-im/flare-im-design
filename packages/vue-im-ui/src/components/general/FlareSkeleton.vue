@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { usePageVisible } from "../../composables/motion";
 import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 
 const props = withDefaults(
@@ -18,13 +19,24 @@ const props = withDefaults(
   { variant: "conversation", rows: 4, still: false },
 );
 
+const root = ref<HTMLElement>();
+const visible = usePageVisible();
+const inView = ref(true);
+let observer: IntersectionObserver | undefined;
+onMounted(() => {
+  if (typeof IntersectionObserver === "undefined" || !root.value) return;
+  observer = new IntersectionObserver(([entry]) => { inView.value = entry.isIntersecting; });
+  observer.observe(root.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
+
 const list = computed(() => Array.from({ length: Math.max(1, props.rows) }, (_, i) => i));
 // Conversation rows stand in for the real rows: the phone's 48 avatar and wider gutter, or the desktop's 44.
 const { isH5 } = useFlareAdaptiveSafe();
 </script>
 
 <template>
-  <div class="flare-skeleton" :class="[`flare-skeleton--${variant}`, { 'is-still': still, 'is-phone': isH5 }]" aria-hidden="true">
+  <div ref="root" class="flare-skeleton" :class="[`flare-skeleton--${variant}`, { 'is-still': still || !visible || !inView, 'is-phone': isH5 }]" aria-hidden="true">
     <!-- conversation / contact list rows -->
     <template v-if="variant === 'conversation'">
       <div v-for="i in list" :key="i" class="sk-row">
@@ -104,7 +116,7 @@ const { isH5 } = useFlareAdaptiveSafe();
     var(--flare-color-bg-primary),
     transparent
   );
-  animation: flare-skeleton-sweep 1.4s ease-in-out infinite;
+  animation: flare-skeleton-sweep var(--flare-transition-refresh-loop) infinite;
 }
 .is-still .sk::after { display: none; }
 @media (prefers-reduced-motion: reduce) {

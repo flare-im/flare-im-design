@@ -221,7 +221,7 @@ watch(
   font-size: 13px;
   cursor: pointer;
   user-select: none;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition: background var(--flare-transition-fast), border-color var(--flare-transition-fast), color var(--flare-transition-fast);
 }
 .flare-admin-page-tabs__tab:hover {
   background: var(--flare-color-bg-secondary);

@@ -79,6 +79,12 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
    * a page that lands is anchored on it, and a resize does not pull the reader to the bottom.
    */
   let locatedRowId: string | null = null;
+  let locateRequest = 0;
+  function cancelLocate() {
+    prior.stopCenter();
+    locateRequest++;
+    locatedRowId = null;
+  }
   /** What the list tells the host about the reader being at the bottom (`atBottom`), for the conversation it last saw. */
   const bottomReport = new FlareMessageListBottomReport();
   let bottomConversationId = props.conversationId;
@@ -359,7 +365,8 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   function onReaderMoves(): void {
     awaitingInitialLatest = false;
     requestsHeld = false;
-    locatedRowId = null;
+    cancelLocate();
+    cancelPendingBottomScroll();
     anchor.cancel();
     tellBottom(bottomReport.readerMoved());
   }
@@ -413,7 +420,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   async function scrollToBottom(): Promise<void> {
     const generation = ++bottomScrollGeneration;
     // Going to the newest message leaves the located row: a page that lands later keeps the reader's own place.
-    locatedRowId = null;
+    cancelLocate();
     const scrollLast = () => {
       if (generation !== bottomScrollGeneration) return;
       updateShortTimelineSpacer();
@@ -459,7 +466,11 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     const id = String(messageId ?? "").trim();
     if (!id) return;
     if (findMessage(displayMessages.value, id)) void scrollToMessage(id);
-    else emit("locate-message", id);
+    else {
+      cancelLocate();
+      clearLocated();
+      emit("locate-message", id);
+    }
   }
 
   async function scrollToMessage(
@@ -469,6 +480,10 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   ): Promise<boolean> {
     const askedId = String(targetMessageId ?? "").trim();
     if (!askedId) return false;
+    cancelLocate();
+    clearLocated();
+    const request = locateRequest;
+    const current = () => request === locateRequest;
     awaitingInitialLatest = false;
     // A locate intent may name the row's own id or the core's id for it (a quote carries the latter),
     // so the row is found by either and then addressed by the id it is drawn with.
@@ -481,9 +496,11 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     // And it takes the reading position (`locateAfterReplace`): a restore anchored before it would pull the reader back
     // to rows they have left, so it is cancelled, and until the reader moves the located row is what the list keeps.
     anchor.cancel();
+    requestsHeld = true;
     locatedRowId = targetId;
     tellBottom(bottomReport.located());
     await nextTick();
+    if (!current()) return false;
     const targetIndex = virtualItems.value.findIndex(
       (item) => item.kind === "message" && resolveMessageId(item.message) === targetId,
     );
@@ -502,18 +519,19 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
       await nextTick();
     }
     await nextTick();
+    if (!current()) return false;
     const root = getScrollContainer();
     const el = root?.querySelector<HTMLElement>(
       `[data-message-id="${escapeSelectorValue(targetId)}"]`,
     );
-    if (!el) return false;
-    if (offset !== undefined && root) {
+    if (!el || !root) return false;
+    if (offset !== undefined) {
       root.scrollTop += el.getBoundingClientRect().top - root.getBoundingClientRect().top - offset;
       updateVirtualViewport(root);
       syncAtBottomState(root);
     } else {
-      el.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
-      markLocated(el, message);
+      prior.center(root, el, smooth);
+      markLocated(el, message, current);
     }
     return true;
   }
@@ -559,7 +577,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
       if (conversationId === previousConversationId) return;
       bottomForConversation();
       anchor.cancel();
-      locatedRowId = null;
+      clearLocated();
       loadOlderRequested = false;
       loadNewerRequested = false;
       jumpToLatestRequested = false;
@@ -567,7 +585,6 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
       enableTailFollow();
       hideHistoryStartHint();
       isAtBottom.value = true;
-      await nextTick();
       await scrollToBottom();
     },
     { flush: "post" },
@@ -615,7 +632,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
         jumpToLatestRequested = false;
         awaitingInitialLatest &&= initialSyncPending();
         anchor.cancel();
-        locatedRowId = null;
+        clearLocated();
         requestsHeld = true;
         loadOlderRequested = false;
         loadNewerRequested = false;
@@ -623,7 +640,6 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
         enableTailFollow();
         // The bottom of a detached window is not the latest message: nothing arrives there to follow.
         if (hasNewer) followTail.value = false;
-        await nextTick();
         // It opens at its newest row; a locate that follows takes the reader on from there.
         await scrollToBottom();
         return;
@@ -746,6 +762,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
 
   onBeforeUnmount(() => {
     anchor.cancel();
+    cancelLocate();
     cancelPendingBottomScroll();
     listResizeObserver?.disconnect();
     listResizeObserver = null;

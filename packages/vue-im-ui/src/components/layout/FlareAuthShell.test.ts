@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import { h } from "vue";
 import FlareInput from "../general/FlareInput.vue";
@@ -10,6 +10,35 @@ let host: ReturnType<typeof mount> | undefined;
 afterEach(() => { host?.unmount(); host = undefined; });
 
 describe("FlareAuthShell", () => {
+  it("only moves the live form on a mode change and keeps input focus on copy updates", async () => {
+    host = mount(FlareAuthShell, {
+      attachTo: document.body,
+      props: { product: "Flare", title: "Login", registering: false },
+      slots: { default: '<input name="account" />' },
+    });
+    const field = host.get("input").element as HTMLInputElement;
+    const form = host.get(".flare-auth-shell__content").element as HTMLElement;
+    const animate = vi.fn((_frames: Keyframe[]) => ({ cancel: vi.fn(), addEventListener: vi.fn() }));
+    Object.defineProperty(form, "animate", { value: animate });
+    form.style.setProperty("--flare-transition-normal", "200ms cubic-bezier(0.22, 1, 0.36, 1)");
+
+    await host.setProps({ title: "Register", registering: true });
+    expect(animate).toHaveBeenCalledTimes(1);
+    expect(animate.mock.calls[0]?.[0][0]).toMatchObject({
+      translate: "0 var(--flare-size-component-register-offset)", opacity: "var(--flare-opacity-form)",
+    });
+    field.focus();
+    await host.get("input").setValue("sample");
+    await host.setProps({ title: "注册", subtitle: "提示" });
+    expect(animate).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(field);
+    await host.setProps({ title: "登录", registering: false });
+    expect(animate).toHaveBeenCalledTimes(2);
+    expect(animate.mock.calls[1]?.[0][0]?.translate).toBe("0 calc(-1 * var(--flare-size-component-login-offset))");
+    expect(host.get("input").element).toBe(field);
+    expect(field.value).toBe("sample");
+  });
+
   it("keeps one task heading and exposes the product story", () => {
     host = mount(FlareAuthShell, {
       props: {

@@ -10,6 +10,7 @@ import {
   type FlareNavigationIntent,
 } from "../../shared/contracts/application";
 import { resolveDesktopShortcut, type DesktopShortcutAction } from "../../shared/contracts/interaction-state";
+import { vFlareMotion } from "../../composables/motion";
 import { provideFlareShell } from "../../composables/useFlareShell";
 import { hasFlareModalSurface } from "../../shared/useModalSurface";
 import FlareAdaptiveNavigation from "./FlareAdaptiveNavigation.vue";
@@ -23,6 +24,8 @@ import FlareShellDestination from "./FlareShellDestination.vue";
 const props = withDefaults(defineProps<{
   configuration: FlareIMAppConfiguration;
   activeNavigationId: string;
+  /** A persisted destination is the initial screen, not a navigation action. */
+  restoring?: boolean;
   label?: string;
   /** Give the workspace rail and active mobile icon their own surfaces. */
   appearance?: "default" | "workspace";
@@ -143,6 +146,10 @@ const mobile = computed(() => responsiveMode.value === "mobile");
 const navigationIds = computed(() => props.configuration.navigation.flatMap((group) =>
   group.items.filter((item) => item.visible !== false).map((item) => item.id)));
 const visited = ref<string[]>([]);
+const entered = ref("");
+watch(() => props.activeNavigationId, (id, previous) => {
+  entered.value = !props.restoring && navigationIds.value.includes(previous) ? id : "";
+});
 watch([() => props.activeNavigationId, navigationIds], ([id, items]) => {
   const visit = resolveNavigationVisit(items, id, visited.value);
   visited.value = visit.visited;
@@ -218,6 +225,7 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
       <FlareShellDestination
         v-for="id in mounted"
         :key="id"
+        v-flare-motion="id === entered ? { key: id, kind: 'peer', appear: true } : undefined"
         :data-destination="id"
         :active="id === activeNavigationId"
         @depth="onDepth(id, $event)"

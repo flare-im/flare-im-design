@@ -139,7 +139,7 @@ const { isH5 } = useFlareAdaptiveSafe();
   border: 2px solid var(--flare-color-bg-selected);
   border-top-color: var(--flare-color-primary);
   border-radius: 50%;
-  animation: flare-status-turn 1.1s linear infinite;
+  animation: flare-status-turn var(--flare-transition-refresh-loop) infinite;
 }
 @keyframes flare-status-turn { to { transform: rotate(360deg); } }
 
@@ -168,7 +168,7 @@ const { isH5 } = useFlareAdaptiveSafe();
 }
 
 .flare-status-banner__dot--pulse {
-  animation: flare-status-pulse 1.4s ease-in-out infinite;
+  animation: flare-status-pulse var(--flare-transition-refresh-loop) infinite;
 }
 
 .flare-status-banner__text {

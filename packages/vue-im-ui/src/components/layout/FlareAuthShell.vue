@@ -4,6 +4,7 @@ import FlareScreen from "./FlareScreen.vue";
 import FlareBrandLogo from "../general/FlareBrandLogo.vue";
 import { useFlareVisibleViewport } from "../../shared/useVisibleViewport";
 import { authShellKey } from "../../shared/auth-shell";
+import { vFlareMotion } from "../../composables/motion";
 import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 
 const { isH5 } = useFlareAdaptiveSafe();
@@ -60,7 +61,7 @@ function trackField(event: FocusEvent) {
 }
 onBeforeUnmount(() => observer?.disconnect());
 
-watch(() => props.title, () => {
+watch(() => props.registering, () => {
   heading.value?.focus({ preventScroll: true });
   region.value?.scrollTo?.(0, 0);
 }, { flush: "post" });
@@ -121,7 +122,10 @@ watch(() => props.title, () => {
               <p v-if="subtitle" class="flare-auth-shell__subtitle">{{ subtitle }}</p>
             </header>
             <slot name="notice" />
-            <div class="flare-auth-shell__content"><slot /></div>
+            <div
+              class="flare-auth-shell__content"
+              v-flare-motion="{ key: !!registering, kind: registering ? 'register' : 'login' }"
+            ><slot /></div>
             <footer v-if="footer || $slots.footer" class="flare-auth-shell__footer"><slot name="footer">{{ footer }}</slot></footer>
           </section>
         </main>

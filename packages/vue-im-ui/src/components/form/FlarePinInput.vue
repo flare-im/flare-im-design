@@ -3,7 +3,8 @@
 // the value stays one string and the keyboard, paste and autofill reach the input. Digits only; the cells show dots and
 // the next cell carries the focus ring, so typing advances by itself. The sixth digit (or Enter when full) emits
 // complete. A new error clears the digits and shakes the row once (no shake under reduced motion).
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { computed, onMounted, ref, useId, watch } from "vue";
+import { useReducedMotion } from "../../composables/motion";
 import { useFlareFormControl } from "../../shared/useFlareFormField";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 
@@ -28,7 +29,8 @@ const { t } = useFlareI18nOptional();
 const input = ref<HTMLInputElement | null>(null);
 const focused = ref(false);
 const shaking = ref(false);
-let shakeTimer: ReturnType<typeof setTimeout> | undefined;
+const reduced = useReducedMotion();
+watch(reduced, () => { shaking.value = false; }, { flush: "sync" });
 const digits = computed(() => (props.modelValue ?? "").replace(/\D/g, "").slice(0, LENGTH));
 const active = computed(() => Math.min(digits.value.length, LENGTH - 1));
 const progressId = `${useId()}-pin-progress`;
@@ -47,18 +49,15 @@ function onEnter(): void {
 watch(() => props.error, (error, before) => {
   if (!error || before) return;
   emit("update:modelValue", "");
-  shaking.value = true;
-  clearTimeout(shakeTimer);
-  shakeTimer = setTimeout(() => { shaking.value = false; }, 400);
+  shaking.value = !reduced.value;
   input.value?.focus({ preventScroll: true });
 });
 onMounted(() => { if (props.autoFocus && !props.disabled) input.value?.focus({ preventScroll: true }); });
-onBeforeUnmount(() => clearTimeout(shakeTimer));
 defineExpose({ focus: () => input.value?.focus({ preventScroll: true }) });
 </script>
 
 <template>
-  <div class="flare-pin" :class="{ 'is-shaking': shaking, 'is-invalid': error || control.invalid, 'is-disabled': disabled }" data-pin="true">
+  <div class="flare-pin" @animationend.self="shaking = false" @animationcancel.self="shaking = false" :class="{ 'is-shaking': shaking, 'is-invalid': error || control.invalid, 'is-disabled': disabled }" data-pin="true">
     <input
       :id="control.id"
       ref="input"
@@ -142,7 +141,7 @@ defineExpose({ focus: () => input.value?.focus({ preventScroll: true }) });
   background: var(--flare-color-text-primary);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .flare-pin.is-shaking { animation: flare-pin-shake 0.4s ease-in-out; }
+  .flare-pin.is-shaking { animation: flare-pin-shake var(--flare-transition-normal); }
 }
 @keyframes flare-pin-shake {
   20%, 60% { transform: translateX(calc(var(--flare-size-spacing-xs) * -1)); }

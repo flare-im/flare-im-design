@@ -75,7 +75,7 @@ const { isH5 } = useFlareAdaptiveSafe();
   border: 2px solid var(--flare-color-bg-selected);
   border-top-color: var(--flare-color-primary);
   border-radius: 50%;
-  animation: flare-screen-header-turn 1.1s linear infinite;
+  animation: flare-screen-header-turn var(--flare-transition-refresh-loop) infinite;
 }
 @keyframes flare-screen-header-turn { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) {

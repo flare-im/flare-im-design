@@ -26,7 +26,7 @@ const ROW_PX = 100;
 const VIEWPORT_PX = 400;
 
 /** Mounts a list whose scroller is ROW_PX per message tall and VIEWPORT_PX high. */
-function mountList(initial: { messages: MessageLike[]; hasNewer?: boolean; hasOlder?: boolean }, listeners: Record<string, unknown> = {}) {
+function mountList(initial: { messages: MessageLike[]; hasNewer?: boolean; hasOlder?: boolean; realTransition?: boolean }, listeners: Record<string, unknown> = {}) {
   const messages = ref(initial.messages);
   const hasNewer = ref(initial.hasNewer ?? false);
   const hasOlder = ref(initial.hasOlder ?? false);
@@ -35,6 +35,7 @@ function mountList(initial: { messages: MessageLike[]; hasNewer?: boolean; hasOl
   const loadingNewer = ref(false);
   const newerError = ref<string | undefined>(undefined);
   const host = mount(FlareUiProvider, {
+    global: initial.realTransition ? { stubs: { transition: false } } : {},
     props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
     slots: {
       default: () => h(MessageList as Component, {
@@ -63,6 +64,16 @@ async function scrollTo(scroller: HTMLElement, top: number): Promise<void> {
 }
 
 describe("MessageList newer end", () => {
+  it("takes the outgoing latest key out of focus and hit testing immediately", async () => {
+    const { host, hasNewer } = mountList(
+      { messages: range(1, 5), hasNewer: true, realTransition: true }, { onJumpToLatest: () => {} },
+    );
+    const key = host.get(".message-list-scroll-latest").element;
+    hasNewer.value = false;
+    await nextTick();
+    expect(key.parentElement === null || key.hasAttribute("inert")).toBe(true);
+    host.unmount();
+  });
   it("draws nothing new and never asks for newer when left at its defaults", async () => {
     const asked: string[] = [];
     const { host, scroller } = mountList({ messages: range(1, 20) }, { onLoadNewer: () => asked.push("newer") });

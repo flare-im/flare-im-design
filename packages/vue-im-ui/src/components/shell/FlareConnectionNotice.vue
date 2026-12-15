@@ -8,6 +8,7 @@
 // The countdown changes every second, so the banner itself is not a live region;
 // the message alone is announced (politely) when it changes.
 import { computed, getCurrentInstance, onBeforeUnmount, shallowRef, watch } from "vue";
+import { vFlareMotion } from "../../composables/motion";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import {
   FlareConnectionNoticeTracker,
@@ -102,7 +103,8 @@ function perform() {
 </script>
 
 <template>
-  <div class="flare-connection-notice" :data-flare-connection-phase="status?.phase ?? 'idle'">
+  <div class="flare-connection-notice" :data-flare-connection-phase="status?.phase ?? 'idle'"
+       v-flare-motion="model.visible ? { key: model.text ?? '', kind: 'peer' } : undefined">
     <span class="flare-connection-notice__spoken" role="status">{{ model.visible ? message : "" }}</span>
     <FlareTag
       v-if="model.badge"
