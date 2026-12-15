@@ -24,6 +24,24 @@ final class ServiceCenterTests: XCTestCase {
         return try XCTUnwrap(flareMePage(menu, layout: layout).services)
     }
 
+    func testRecentUsesVisibleRowsInOrderWithIndependentClearAndReadRetry() throws {
+        var actions: [String] = []
+        let center = ServiceCenterView(services: try services(pins: []), onOpen: { actions.append($0.key) },
+                                       recentIDs: ["c", "a", "h", "c", "gone"], recentFailed: true,
+                                       onClearRecent: { actions.append("clear") },
+                                       onRetryRecent: { actions.append("read") })
+        let view = try center.inspect()
+        _ = try view.find(text: strings.meRecentServices)
+        _ = try view.find(text: strings.meRecentFailed)
+        let lists = view.findAll(SettingsListView.self)
+        XCTAssertEqual(lists.count, 2)
+        let list = try XCTUnwrap(lists.first { $0.findAll(ViewType.Button.self).count == 2 })
+        for button in list.findAll(ViewType.Button.self) { try button.tap() }
+        try view.find(button: FlareStrings().clear).tap()
+        try view.find(button: FlareStrings().retry).tap()
+        XCTAssertEqual(actions, ["c", "a", "clear", "read"])
+    }
+
     func testCategoryOrderMatchesFirstOccurrenceAndSearchIgnoresCategory() throws {
         let services = try services(pins: ["b"])
         func directory(_ category: String, _ query: String) -> FlareServiceDirectory {

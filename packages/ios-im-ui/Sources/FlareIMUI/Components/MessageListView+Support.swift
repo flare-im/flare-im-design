@@ -25,7 +25,7 @@ extension MessageListView {
     /// Notices (system lines, recalled and deleted messages) carry no message actions:
     /// no long-press menu, no swipe-to-reply.
     static func isActionable(_ message: FlareMessageData) -> Bool {
-        !message.isSystem && !message.isRecalled && !message.isDeleted
+        !message.isSystem && !message.isRecalled && !message.isDeleted && !message.isEphemeral
     }
 
     /// Per-row selected flag derived from the host's id set.
@@ -146,6 +146,7 @@ extension MessageListView {
                                      resend: ((FlareMessageData) -> Void)?,
                                      conversationKind: FlareConversationKind = .single,
                                      readReceipt: ((FlareMessageData) -> Void)? = nil) -> [RowAction] {
+        guard !message.isEphemeral else { return [] }
         var actions: [RowAction] = []
         if let reply { actions.append(RowAction(kind: .reply, name: strings.messageActionReply) { reply(message) }) }
         if let menu { actions.append(RowAction(kind: .menu, name: strings.more) { menu(message) }) }
@@ -554,6 +555,22 @@ struct RowLongPress: ViewModifier {
 /// The bound scroll position keeps a message id, but can snap a partially visible row to an edge
 /// when older rows arrive. Keep the pixel offset as well. Updating the cache never invalidates a row.
 final class TimelineReadingPosition {
+    var viewportHeight: CGFloat = 0
+    var restoring: FlareReadingAnchor?
+
+    var anchor: FlareReadingAnchor? {
+        guard viewportHeight > 0 else { return nil }
+        return frames.filter { $0.value.maxY > 0 && $0.value.minY < viewportHeight && $0.value.minY.isFinite }
+            .min { $0.value.minY < $1.value.minY }
+            .map { FlareReadingAnchor(id: $0.key, offset: $0.value.minY) }
+    }
+
+    func alignment(for id: String) -> UnitPoint {
+        guard let restoring, restoring.id == id else { return .center }
+        guard let row = frames[id] else { return .top }
+        return restoring.alignment(height: row.height, viewport: viewportHeight)
+    }
+
     var frames: [String: CGRect] = [:]
     var jumpTail: String?
     var readerMoved = false
@@ -589,6 +606,8 @@ final class TimelineReadingPosition {
         jumpTail = nil
         readerMoved = false
         frames.removeAll()
+        restoring = nil
+        viewportHeight = 0
         generation += 1
     }
 

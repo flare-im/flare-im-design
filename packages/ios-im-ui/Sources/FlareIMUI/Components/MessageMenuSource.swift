@@ -44,7 +44,7 @@ public struct FlareMessageMenuSource {
     /// The menu's entries for `message` (``messageMenuEntries(_:strings:hidden:extra:content:)``), or nil while the
     /// host has no snapshot for it. The sheet and the pointer menu both draw these.
     public func entries(for message: FlareMessageData, strings: FlareStrings) -> [FlareMessageMenuEntry]? {
-        guard let snapshot = availability(message) else { return nil }
+        guard !message.isEphemeral, let snapshot = availability(message) else { return nil }
         return entries(for: message, snapshot: snapshot, strings: strings)
     }
 

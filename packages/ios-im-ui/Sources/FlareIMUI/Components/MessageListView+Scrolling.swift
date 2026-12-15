@@ -103,7 +103,7 @@ extension MessageListView {
                     DispatchQueue.main.async { scrollToLocated(proxy) }
                 }
                 .modifier(ReaderScrollWatch { readerMoved() })
-                .onPreferenceChange(TimelineRowFrames.self) { measureRows($0, proxy: proxy) }
+                .onPreferenceChange(TimelineRowFrames.self) { measureRows($0, height: height, proxy: proxy) }
         }
     }
 
@@ -140,7 +140,7 @@ extension MessageListView {
                     DispatchQueue.main.async { scrollToLocated(proxy) }
                 }
                 .modifier(ReaderScrollWatch { readerMoved() })
-                .onPreferenceChange(TimelineRowFrames.self) { measureRows($0, proxy: proxy) }
+                .onPreferenceChange(TimelineRowFrames.self) { measureRows($0, height: height, proxy: proxy) }
                 .onPreferenceChange(TimelineEnd.self) {
                     syncPosition($0)
                     pagingMoved(fromBottom: .some($0.map { max(0, $0.distanceToBottom) }))
@@ -252,13 +252,14 @@ extension MessageListView {
         if #unavailable(iOS 18.0, macOS 15.0) { measureBottom(end) }
     }
 
-    private func measureRows(_ frames: [String: CGRect], proxy: ScrollViewProxy) {
+    private func measureRows(_ frames: [String: CGRect], height: CGFloat, proxy: ScrollViewProxy) {
         // A prepend can briefly put all rows outside the viewport. Keep the last visible geometry.
         guard !frames.isEmpty else { return }
         // The proxy can finish while the lazy stack still estimates the target's position.
         // Centre it once when it first has a measured frame.
         keepLocatedRow(proxy) { readingPosition.frames[$0] == nil && frames[$0] != nil }
         readingPosition.frames = frames
+        readingPosition.viewportHeight = height
     }
 
     /// Under a locate the located row is what stays (`locateAfterReplace`): once this update is laid out it is put back
@@ -274,13 +275,14 @@ extension MessageListView {
         guard let id = paging.prependAnchor(readerRow: nil, loaded: loaded) else { return false }
         DispatchQueue.main.async {
             guard paging.locatedId == id else { return }
-            proxy.scrollTo(id, anchor: .center)
+            proxy.scrollTo(id, anchor: readingPosition.alignment(for: id))
         }
         return true
     }
 
     /// The reader moved the list themselves: written only when there is a hold to let go of.
     private func readerMoved() {
+        readingPosition.restoring = nil
         readingPosition.readerMoved = true
         readingPosition.jumpTail = nil
         if paging.awaitingInitialLatest || !paging.mayAsk || paging.locatedId != nil { paging.readerMoved() }
@@ -382,6 +384,10 @@ extension MessageListView {
     /// Scrolls the located row into view: animated, or at once under Reduce Motion.
     private func scrollToLocated(_ proxy: ScrollViewProxy) {
         guard let locatedId else { return }
+        if readingPosition.restoring?.id == locatedId {
+            proxy.scrollTo(locatedId, anchor: readingPosition.alignment(for: locatedId))
+            return
+        }
         if reduceMotion {
             proxy.scrollTo(locatedId, anchor: .center)
         } else if #available(iOS 17.0, macOS 14.0, *) {

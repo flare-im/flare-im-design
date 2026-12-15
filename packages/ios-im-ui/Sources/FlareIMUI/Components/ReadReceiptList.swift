@@ -90,6 +90,7 @@ public final class FlareReadReceiptListState: ObservableObject {
     public var page: FlareReadReceiptPageLoader
 
     private var key: String?
+    public private(set) var unreadOnly = false
     private var generation = 0
     private var tasks: [Task<Void, Never>] = []
     /// Columns whose next page is being read: the sheet shows one busy column, but neither asks twice.
@@ -103,10 +104,11 @@ public final class FlareReadReceiptListState: ObservableObject {
 
     /// Open the list of the message `key` names (nil or empty: close it). A new key reads both first pages again and
     /// drops whatever the previous one still had in flight; the same key again does nothing.
-    public func open(_ key: String?) {
+    public func open(_ key: String?, unreadOnly: Bool = false) {
         let opened = key.flatMap { $0.isEmpty ? nil : $0 }
-        guard opened != self.key else { return }
+        guard opened != self.key || unreadOnly != self.unreadOnly else { return }
         self.key = opened
+        self.unreadOnly = unreadOnly
         if opened == nil {
             drop()
             pages = nil
@@ -129,14 +131,15 @@ public final class FlareReadReceiptListState: ObservableObject {
         let mine = generation
         let loader = page
         reading.insert(column)
+        let restricted = unreadOnly
         pages = current.reading(column)
         tasks.append(Task { [weak self] in
             let settle: (FlareReadReceiptPages) -> FlareReadReceiptPages
             do {
                 let next = try await loader(column, cursor)
-                settle = { $0.appended(column, next) }
+                settle = { restricted && next == nil ? .init(state: .unavailable) : $0.appended(column, next) }
             } catch {
-                settle = { $0.failed(column) }
+                settle = { restricted ? .init(state: .error) : $0.failed(column) }
             }
             guard let self, mine == self.generation else { return }
             self.reading.remove(column)
@@ -151,7 +154,7 @@ public final class FlareReadReceiptListState: ObservableObject {
         let mine = generation
         let loader = page
         pages = FlareReadReceiptPages(state: .loading)
-        for column in FlareReadReceiptColumn.allCases {
+        for column in FlareReadReceiptColumn.allCases where !unreadOnly || column == .unread {
             tasks.append(Task { [weak self] in
                 let answer: Result<FlareReadReceiptMembers?, Error>
                 do { answer = .success(try await loader(column, nil)) } catch { answer = .failure(error) }
@@ -167,6 +170,10 @@ public final class FlareReadReceiptListState: ObservableObject {
         case .failure:
             pages = FlareReadReceiptPages(state: .error)
         case .success(let members):
+            if unreadOnly {
+                pages = members.map { .init(state: .ready, unread: $0) } ?? .init(state: .unavailable)
+                return
+            }
             firstPages[column] = .some(members)
             guard let readAnswer = firstPages[.read], let unreadAnswer = firstPages[.unread] else { return }
             if let read = readAnswer, let unread = unreadAnswer {
@@ -190,9 +197,9 @@ public final class FlareReadReceiptListState: ObservableObject {
 public extension View {
     /// Keeps `list` on the read list of the message `key` names (nil or empty: no list), read with `page`: a new key
     /// reads both first pages again, and the latest `page` is the one every read uses.
-    func flareReadReceiptList(_ list: FlareReadReceiptListState, key: String?,
+    func flareReadReceiptList(_ list: FlareReadReceiptListState, key: String?, unreadOnly: Bool = false,
                               page: @escaping FlareReadReceiptPageLoader) -> some View {
-        modifier(FlareReadReceiptListBinding(list: list, key: key, page: page))
+        modifier(FlareReadReceiptListBinding(list: list, key: key, unreadOnly: unreadOnly, page: page))
     }
 }
 
@@ -200,14 +207,16 @@ public extension View {
 private struct FlareReadReceiptListBinding: ViewModifier {
     let list: FlareReadReceiptListState
     let key: String?
+    let unreadOnly: Bool
     let page: FlareReadReceiptPageLoader
 
     func body(content: Content) -> some View {
         // The loader is not drawn: holding the newest one changes nothing on screen.
         list.page = page
         return content
-            .onAppear { list.open(key) }
-            .onChange(of: key) { list.open($0) }
+            .onAppear { list.open(key, unreadOnly: unreadOnly) }
+            .onChange(of: key) { list.open($0, unreadOnly: unreadOnly) }
+            .onChange(of: unreadOnly) { list.open(key, unreadOnly: $0) }
     }
 }
 
@@ -224,7 +233,8 @@ public extension ReadReceiptSheetView {
         self.init(readers: pages.read.people, unread: pages.unread.people, readCount: readCount,
                   unreadCount: unreadCount, state: pages.state, readHasMore: pages.read.hasMore,
                   unreadHasMore: pages.unread.hasMore, loadingMore: pages.loadingMore,
-                  loadMoreFailed: pages.loadMoreFailed, initialTab: initialTab, dismissible: dismissible,
+                  loadMoreFailed: pages.loadMoreFailed, initialTab: initialTab,
+                  unreadOnly: list.unreadOnly, dismissible: dismissible,
                   onSelect: onSelect, onClose: onClose,
                   onLoadMore: { [weak list] column in list?.loadMore(column) },
                   onRetry: { [weak list] in list?.retry() })

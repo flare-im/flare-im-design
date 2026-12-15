@@ -35,6 +35,7 @@ public struct MessageListView: View {
     let onVisibleTail: ((String) -> Void)?
     let conversationId: String?
     /// Whether the reader is at the bottom (`atBottom`), as last told to the host, for ``bottomConversationId``.
+    @Environment(\.imageRetry) var imageRetry
     @State var bottom = FlareMessageListPaging.BottomReport()
     @State var bottomConversationId: String?
     @State private var requested = false
@@ -532,7 +533,7 @@ public struct MessageListView: View {
         guard let controller else { return }
         let located = _locatedId
         let generation = _locateGeneration
-        controller.attach(controllerToken, rows: MessageRowIndex(messages)) { id in
+        controller.attach(controllerToken, rows: MessageRowIndex(messages), position: readingPosition) { id in
             located.wrappedValue = id
             generation.wrappedValue += 1
         }

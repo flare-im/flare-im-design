@@ -7,6 +7,30 @@ import XCTest
 /// sheet and view modifier that hand it to a host.
 @MainActor
 final class ReadReceiptListVectorsTests: XCTestCase {
+    @MainActor
+    func testP086ManagerNeverRequestsReadAndLosesRowsOnRefusal() async throws {
+        var columns = [FlareReadReceiptColumn]()
+        let list = FlareReadReceiptListState { column, cursor in
+            columns.append(column)
+            if cursor != nil { throw CancellationError() }
+            return .init(people: [.init(id: "u", name: "A")], nextCursor: "2")
+        }
+        list.open("message", unreadOnly: true)
+        await drain()
+        XCTAssertEqual(columns, [.unread])
+        XCTAssertEqual(list.pages?.unread.people.map(\.id), ["u"])
+        let layout = ReadReceiptSheetView(list: list).layout(.read)
+        XCTAssertEqual(layout.tabs?.map(\.column), [.unread])
+        XCTAssertEqual(layout.rows, 1)
+        list.loadMore(.unread)
+        await drain()
+        XCTAssertEqual(columns, [.unread, .unread])
+        XCTAssertEqual(list.pages?.state, .error)
+        XCTAssertEqual(list.pages?.unread.people.count, 0)
+        list.open(nil)
+        XCTAssertNil(list.pages)
+    }
+
     /// A loader whose calls stay in flight until a step settles them: the calls the step made, or a column's oldest.
     @MainActor
     private final class Loader {

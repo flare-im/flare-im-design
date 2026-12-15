@@ -117,6 +117,14 @@ public struct FlareStringsTable: Sendable {
     public var messagePinned: String = "已置顶"
     public var messageReadOnce: String = "仅可查看一次"
     public var messageBurnAfterRead: String = "阅后即焚"
+    public var messageOpenOnce: String = "打开查看"
+    public var messageOpenOnline: String = "联网后可查看"
+    public var messageReadOnceHint: String = "关闭后无法再次查看。"
+    public var messageBurnHint: String = "打开 10 秒后或关闭时销毁。"
+    public var messageBurnCountdown: String = "{seconds} 秒后销毁"
+    public var messageOpenFailed: String = "暂时无法查看，请检查网络后重试。"
+    public var messageBurnText: String = "阅后销毁文字"
+    public var messageBurnTooLong: String = "文字过长，请缩短至 8 KB 以内。"
     public var messageExpired: String = "已过期"
     public var search: String = "搜索"
     public var clearSearch: String = "清除搜索"
@@ -399,6 +407,12 @@ public struct FlareStringsTable: Sendable {
     // Notification delivery settings (`NotificationDeliverySettingsView`)
     public var notificationDeliveryTitle: String = "通知"
     public var notificationDeliveryNewMessages: String = "新消息通知"
+    public var notificationAlertsTitle: String = "提醒方式"
+    public var notificationForegroundAlerts: String = "前台提醒"
+    public var notificationSound: String = "声音"
+    public var notificationVibration: String = "振动"
+    public var notificationAlertsFooter: String = "正在查看的会话保持静默。声音使用系统默认提示音。"
+    public var notificationSettingsOpenFailed: String = "无法打开通知设置，请在系统设置中查看"
     public var notificationStatusOn: String = "已开启"
     public var notificationStatusOff: String = "已关闭"
     public var notificationStatusNotTurnedOn: String = "未开启"
@@ -1246,6 +1260,7 @@ public struct FlareStringsTable: Sendable {
     public var groupDetailNoMatchingMembers: String = "没有匹配的群成员"
     /// en: "\(name), edit profile" — the profile panel's identity row, which opens the profile editor.
     public var profilePanelEditProfile: @Sendable (String) -> String = { name in "\(name)，编辑资料" }
+    public var profilePanelMenuIncomplete: String = "部分入口暂时未能加载，请重试。"
     /// en: "Reply to \(name): \(text)" — a moment comment row that replies to its comment.
     public var momentReplyToComment: @Sendable (String, String) -> String = { name, text in "回复 \(name)：\(text)" }
     public var momentCommentsTitle: String = "评论"

@@ -109,7 +109,7 @@ public struct PluginDetailSheetView: View {
         switch state {
         case .hidden: EmptyView()
         case .ready(let cursor):
-            ButtonView(label: strings.pluginViewLoadMore, variant: .text, disabled: offline || onLoadMore == nil, block: true) {
+            ButtonView(label: strings.pluginViewLoadMore, variant: .text, disabled: offline || busyActionId != nil || onLoadMore == nil, block: true) {
                 if let asked = paging.tap(cursor: cursor, loadingMore: loadingMore) { onLoadMore?(asked) }
             }
         case .loading:

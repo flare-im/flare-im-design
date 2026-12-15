@@ -101,6 +101,9 @@ public struct FlareMessageData: Identifiable {
     /// A deleted message renders as the centred "消息已删除" notice in place of its content.
     public var isDeleted: Bool { lifecycle?.mutation == .deleted }
 
+    /// Retained messages have no directly actionable or previewable body, including after expiry.
+    public var isEphemeral: Bool { (lifecycle?.ephemeral ?? .none) != .none }
+
     /// The receipt status the row draws: the lifecycle's projection when there is one, else ``status``.
     public var receiptStatus: FlareMessageDeliveryStatus { lifecycle?.visualStatus ?? status }
 }

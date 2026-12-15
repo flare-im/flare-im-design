@@ -149,7 +149,7 @@ final class CapabilityComponentsTests: XCTestCase {
     }
 
     func testProtectedImageSessionKeepsNothingOnDisk() {
-        let configuration = PluginProtectedImage.session.configuration
+        let configuration = PrivateRemoteImageView.session.configuration
         XCTAssertNil(configuration.urlCache)
         XCTAssertNil(configuration.httpCookieStorage)
         XCTAssertEqual(configuration.requestCachePolicy, .reloadIgnoringLocalAndRemoteCacheData)

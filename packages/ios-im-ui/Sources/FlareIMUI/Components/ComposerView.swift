@@ -53,6 +53,7 @@ public struct ComposerView: View {
     private let draft: Binding<String>?
     private let onImage: (() -> Void)?
     private let onSendRich: ((String) -> Void)?
+    private let onBurnAfterRead: (() -> Void)?
     private let onUserInput: ((String) -> Void)?
     @State private var expanded = false
     @State private var formatMode = false
@@ -101,6 +102,7 @@ public struct ComposerView: View {
         onAttach: (() -> Void)? = nil,
         onImage: (() -> Void)? = nil,
         onSendRich: ((String) -> Void)? = nil,
+        onBurnAfterRead: (() -> Void)? = nil,
         onEmoji: (() -> Void)? = nil,
         /// Local history of the current app and account. The open picker keeps
         /// its snapshot while every insertion updates the host's stored list.
@@ -147,6 +149,7 @@ public struct ComposerView: View {
         onPasteImage: ((NSItemProvider) -> Void)? = nil
     ) {
         self.draft = text; self.onImage = onImage; self.onSendRich = onSendRich
+        self.onBurnAfterRead = onBurnAfterRead
         self.onUserInput = onUserInput
         self.rich = rich
         self.placeholder = placeholder
@@ -205,6 +208,9 @@ public struct ComposerView: View {
     func panelActions(_ strings: FlareStrings) -> [FlareComposerAction] {
         var items = resolveComposerActions(defaults: FlareComposerActionPanel.actions(for: strings),
                                            capabilities: capabilities, actions: actions)
+        if onBurnAfterRead != nil, !editing, !sendBlocked, actions != nil {
+            items.append(.init(id: "burnAfterRead", label: strings.messageBurnText, icon: "clock"))
+        }
         return sendBlocked ? items.map { $0.blocked(strings.composerOffline) } : items
     }
     private var hasActionPanel: Bool { onAction != nil && (actionsLoading || !panelActions(strings).isEmpty) }
@@ -434,7 +440,8 @@ public struct ComposerView: View {
             expanded = false
             return
         }
-        onAction?(action)
+        if action.id == "burnAfterRead" { onBurnAfterRead?() }
+        else { onAction?(action) }
     }
 
     /// Whether a "+" tile opens the composer's own recorder: the voice tile does whenever the voice key could, so

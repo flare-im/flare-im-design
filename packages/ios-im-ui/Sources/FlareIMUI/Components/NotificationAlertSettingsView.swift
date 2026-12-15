@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A person's notification preferences as settings sections.
+/// Foreground alerts and sound are independent. Pass vibrationSupported only on devices
+/// with haptics. Hiding the row preserves the person's vibration preference on other devices.
 /// Spec: Profile/NotificationAlertSettings (`NotificationAlertSettingsView`).
 ///
 /// Do not disturb: the Quiet hours switch and, while it is on, Starts, Ends (read as the next day when it is not after
@@ -23,6 +24,7 @@ import SwiftUI
 /// ```
 public struct NotificationAlertSettingsView<SectionContent: View>: View {
     private let value: FlareNotificationAlertPreferences
+    private let vibrationSupported: Bool
     private let disabled: Bool
     private let onChange: ((FlareNotificationAlertPreferences) -> Void)?
     private let sectionContent: ([FlareSettingsSection], @escaping (FlareSettingsItem) -> Bool,
@@ -52,21 +54,34 @@ public struct NotificationAlertSettingsView<SectionContent: View>: View {
         var id: String { rawValue }
     }
 
-    /// The section form: the host draws the list in `sectionContent` and gets the three sections with `select` and
+    /// The host draws the four sections with select and
     /// `toggle`, which run a row of the group (a picker, a switch) and return whether the row was one; the host
     /// handles the rows they return false for. Rows are keyed quietHours, quietHoursStart, quietHoursEnd,
     /// quietHoursRepeat, quietHoursAllowMentions, notificationPreview and multiDevice.
-    public init(value: FlareNotificationAlertPreferences, disabled: Bool = false,
+    public init(value: FlareNotificationAlertPreferences, vibrationSupported: Bool = false, disabled: Bool = false,
                 onChange: ((FlareNotificationAlertPreferences) -> Void)? = nil,
                 @ViewBuilder sectionContent: @escaping (_ sections: [FlareSettingsSection],
                                                         _ select: @escaping (FlareSettingsItem) -> Bool,
                                                         _ toggle: @escaping (FlareSettingsItem, Bool) -> Bool) -> SectionContent) {
         self.value = value; self.disabled = disabled; self.onChange = onChange
+        self.vibrationSupported = vibrationSupported
         self.sectionContent = sectionContent
     }
 
-    /// The three sections: quiet hours, preview, and the other-device behaviour, each with its footer; rows carry
-    /// Vue's icons (mute, clock, calendar, mention, eye, devices).
+    private var alerts: FlareSettingsSection {
+        func row(_ key: String, _ label: String, _ icon: String, _ isOn: Bool) -> FlareSettingsItem {
+            .init(key: key, label: label, icon: icon, kind: .toggle, value: isOn, disabled: disabled)
+        }
+        var items = [
+            row("foregroundAlerts", strings.notificationForegroundAlerts, "notification", value.foregroundAlerts),
+            row("sound", strings.notificationSound, "speaker", value.sound)
+        ]
+        if vibrationSupported {
+            items.append(row("vibration", strings.notificationVibration, "devices", value.vibration))
+        }
+        return .init(title: strings.notificationAlertsTitle, items: items, footer: strings.notificationAlertsFooter)
+    }
+
     var sections: [FlareSettingsSection] {
         let quiet = value.quietHours
         var quietRows = [FlareSettingsItem(key: Self.quietHoursRow, label: strings.quietHoursLabel, icon: "mute", kind: .toggle,
@@ -84,6 +99,7 @@ public struct NotificationAlertSettingsView<SectionContent: View>: View {
             ]
         }
         return [
+            alerts,
             FlareSettingsSection(title: strings.quietHoursTitle, items: quietRows, footer: strings.quietHoursFooter),
             FlareSettingsSection(
                 title: strings.notificationPreviewTitle,
@@ -148,11 +164,16 @@ public struct NotificationAlertSettingsView<SectionContent: View>: View {
 
     /// Runs a switch row of the group and says whether `item` was one.
     func toggle(_ item: FlareSettingsItem, _ on: Bool) -> Bool {
+        var next = value
         switch item.key {
-        case Self.quietHoursRow: whenEnabled { changeQuietHours { $0.enabled = on } }
-        case Self.allowMentionsRow: whenEnabled { changeQuietHours { $0.allowMentions = on } }
+        case "foregroundAlerts": next.foregroundAlerts = on
+        case "sound": next.sound = on
+        case "vibration" where vibrationSupported: next.vibration = on
+        case Self.quietHoursRow: next.quietHours.enabled = on
+        case Self.allowMentionsRow: next.quietHours.allowMentions = on
         default: return false
         }
+        whenEnabled { onChange?(next) }
         return true
     }
 
@@ -248,9 +269,9 @@ public struct NotificationAlertSettingsView<SectionContent: View>: View {
 
 public extension NotificationAlertSettingsView where SectionContent == SettingsListView {
     /// The sections as a list of their own that sizes to its content.
-    init(value: FlareNotificationAlertPreferences, disabled: Bool = false,
+    init(value: FlareNotificationAlertPreferences, vibrationSupported: Bool = false, disabled: Bool = false,
          onChange: ((FlareNotificationAlertPreferences) -> Void)? = nil) {
-        self.init(value: value, disabled: disabled, onChange: onChange) { sections, select, toggle in
+        self.init(value: value, vibrationSupported: vibrationSupported, disabled: disabled, onChange: onChange) { sections, select, toggle in
             SettingsListView(sections: sections, onToggle: { _ = toggle($0, $1) }, onSelect: { _ = select($0) },
                              scrollable: false)
         }

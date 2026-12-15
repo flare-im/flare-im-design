@@ -7,6 +7,8 @@ import XCTest
 /// same file.
 final class NotificationAlertSettingsTests: XCTestCase {
     private struct Table: Decodable {
+        struct Alerts: Decodable { let vibrationSupported: Bool; let keys: [String] }
+        let alertRows: [Alerts]
         struct Rows: Decodable { let quietHoursEnabled: Bool; let sections: [[String]] }
         struct Time: Decodable { let minute: Int; let text: String }
         struct End: Decodable { let start: Int; let end: Int; let nextDay: Bool; let zh: String; let en: String }
@@ -29,12 +31,28 @@ final class NotificationAlertSettingsTests: XCTestCase {
     }
 
     func testTheSectionsListTheRowsOfTheTable() throws {
-        for row in try table().rows {
-            let value = FlareNotificationAlertPreferences(quietHours: FlareQuietHours(enabled: row.quietHoursEnabled))
-            let sections = NotificationAlertSettingsView(value: value).sections
-            XCTAssertEqual(sections.map { $0.items.map(\.key) }, row.sections)
-            XCTAssertEqual(sections.filter { !($0.footer ?? "").isEmpty }.count, 3)
+        let rules = try table()
+        for alerts in rules.alertRows {
+            for row in rules.rows {
+                let value = FlareNotificationAlertPreferences(quietHours: FlareQuietHours(enabled: row.quietHoursEnabled))
+                let sections = NotificationAlertSettingsView(value: value, vibrationSupported: alerts.vibrationSupported).sections
+                XCTAssertEqual(sections.map { $0.items.map(\.key) }, [alerts.keys] + row.sections)
+                XCTAssertEqual(sections.filter { !($0.footer ?? "").isEmpty }.count, 4)
+            }
         }
+    }
+
+    func testAlertSwitchesAreIndependentAndHiddenVibrationSurvivesOtherEdits() {
+        var changes: [FlareNotificationAlertPreferences] = []
+        let view = NotificationAlertSettingsView(value: .init(), vibrationSupported: true,
+                                                 onChange: { changes.append($0) })
+        let rows = view.sections[0].items
+        for row in rows { XCTAssertTrue(view.toggle(row, false)) }
+        XCTAssertEqual(changes, [.init(foregroundAlerts: false), .init(sound: false), .init(vibration: false)])
+        let hidden = NotificationAlertSettingsView(value: .init(vibration: false), onChange: { changes.append($0) })
+        XCTAssertFalse(hidden.toggle(rows[2], true))
+        XCTAssertTrue(hidden.toggle(rows[1], false))
+        XCTAssertEqual(changes.last, .init(sound: false, vibration: false))
     }
 
     func testAMinuteReadsAsHoursAndMinutes() throws {
@@ -84,12 +102,12 @@ final class NotificationAlertSettingsTests: XCTestCase {
                                                  onChange: { changes.append($0) }) { sections, select, toggle in
             SettingsListView(sections: sections, onToggle: { _ = toggle($0, $1) }, onSelect: { _ = select($0) })
         }
-        let quietHours = view.sections[0].items[0]
+        let quietHours = view.sections[1].items[0]
         XCTAssertTrue(view.toggle(quietHours, true))
         XCTAssertEqual(changes.last?.quietHours.enabled, true)
-        XCTAssertTrue(view.select(view.sections[1].items[0]))
+        XCTAssertTrue(view.select(view.sections[2].items[0]))
         XCTAssertFalse(view.select(FlareSettingsItem(key: "language", label: "语言")))
-        XCTAssertFalse(view.toggle(FlareSettingsItem(key: "sound", label: "声音", kind: .toggle), true))
+        XCTAssertFalse(view.toggle(FlareSettingsItem(key: "calls", label: "来电", kind: .toggle), true))
         XCTAssertEqual(changes.count, 1)
     }
 

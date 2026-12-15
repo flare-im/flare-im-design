@@ -1,9 +1,12 @@
 import SwiftUI
 
 extension MomentsCoverHeaderView {
-    private var remoteImage: URL? {
-        guard let coverURL, !coverURL.isEmpty else { return nil }
-        return URL(string: coverURL)
+    /// Grants are short-lived. Reject local sources and embedded credentials before any read.
+    var remoteImage: URL? {
+        guard let coverURL, let url = URL(string: coverURL.trimmingCharacters(in: .whitespacesAndNewlines)),
+              url.scheme?.lowercased() == "https", url.host?.isEmpty == false,
+              url.user == nil, url.password == nil else { return nil }
+        return url
     }
 
     @ViewBuilder public var body: some View {
@@ -61,15 +64,9 @@ extension MomentsCoverHeaderView {
                 if let coverImage {
                     coverImage.resizable().scaledToFill()
                 } else if let remoteImage {
-                    AsyncImage(url: remoteImage) { phase in
-                        if let image = phase.image {
-                            image.resizable().scaledToFill()
-                        } else if phase.error != nil {
-                            Text(strings.imageLoadFailed).foregroundColor(colors.textSecondary)
-                        } else {
-                            colors.bgTertiary
-                        }
-                    }
+                    PrivateRemoteImageView(url: remoteImage, label: name, failure: strings.imageLoadFailed,
+                                           contentMode: .fill)
+                        .id(remoteImage)
                 }
             }
             .frame(maxWidth: .infinity)

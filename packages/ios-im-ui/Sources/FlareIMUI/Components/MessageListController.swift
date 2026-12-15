@@ -43,6 +43,22 @@ private extension String {
     var flareTrimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
+/// Stable row identifier and its signed distance from the viewport's top.
+public struct FlareReadingAnchor: Codable, Equatable, Sendable {
+    public let id: String
+    public let offset: CGFloat
+
+    public init(id: String, offset: CGFloat) {
+        self.id = id
+        self.offset = offset
+    }
+
+    func alignment(height: CGFloat, viewport: CGFloat) -> UnitPoint {
+        let travel = viewport - height
+        return UnitPoint(x: 0, y: abs(travel) > 1 ? offset / travel : 0)
+    }
+}
+
 /// The handle a host keeps to ask ``MessageListView`` to show a message.
 ///
 /// The host owns one (`@StateObject private var listController = FlareMessageListController()`) and hands
@@ -64,6 +80,17 @@ public final class FlareMessageListController: ObservableObject {
     /// list takes this controller, and again once that list goes away.
     private var scroll: ((String) -> Void)?
     private var attachment: UUID?
+    private weak var position: TimelineReadingPosition?
+
+    public var readingAnchor: FlareReadingAnchor? { position?.anchor }
+
+    @discardableResult
+    public func restoreReadingAnchor(_ anchor: FlareReadingAnchor) -> Bool {
+        guard anchor.offset.isFinite, let id = rows.rowId(for: anchor.id), let scroll, let position else { return false }
+        position.restoring = FlareReadingAnchor(id: id, offset: anchor.offset)
+        scroll(id)
+        return true
+    }
 
     public init() {}
 
@@ -80,6 +107,7 @@ public final class FlareMessageListController: ObservableObject {
     @discardableResult
     public func scrollToMessage(_ id: String) -> Bool {
         guard let rowId = rows.rowId(for: id), let scroll else { return false }
+        position?.restoring = nil
         scroll(rowId)
         return true
     }
@@ -87,7 +115,8 @@ public final class FlareMessageListController: ObservableObject {
     /// The list records the rows it is drawing and its way in. Called on every body evaluation, so the
     /// answer is never stale by a frame; the token is the list's identity, so a list that goes away
     /// after another one took the handle cannot clear the live attachment.
-    func attach(_ token: UUID, rows: MessageRowIndex, scroll: @escaping (String) -> Void) {
+    func attach(_ token: UUID, rows: MessageRowIndex, position: TimelineReadingPosition, scroll: @escaping (String) -> Void) {
+        self.position = position
         attachment = token
         self.rows = rows
         self.scroll = scroll
@@ -97,6 +126,7 @@ public final class FlareMessageListController: ObservableObject {
     func detach(_ token: UUID) {
         guard attachment == token else { return }
         attachment = nil
+        position = nil
         rows = MessageRowIndex()
         scroll = nil
     }

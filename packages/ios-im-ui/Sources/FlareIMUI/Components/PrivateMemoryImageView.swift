@@ -10,14 +10,16 @@ public struct PrivateMemoryImageView: View {
     private let data: Data
     private let alt: String
     private let maxPixelSize: Int
+    private let contentMode: ContentMode
     @State private var image: CGImage?
     @State private var failed = false
     @Environment(\.flareStrings) private var strings
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
 
-    public init(data: Data, alt: String, maxPixelSize: Int = 1024) {
+    public init(data: Data, alt: String, maxPixelSize: Int = 1024, contentMode: ContentMode = .fit) {
         precondition(maxPixelSize > 0)
+        self.contentMode = contentMode
         self.data = data; self.alt = alt; self.maxPixelSize = maxPixelSize
     }
 
@@ -29,7 +31,7 @@ public struct PrivateMemoryImageView: View {
     public var body: some View {
         Group {
             if let image {
-                Image(decorative: image, scale: 1).resizable().scaledToFit()
+                Image(decorative: image, scale: 1).resizable().aspectRatio(contentMode: contentMode)
                     .accessibilityLabel(alt)
             } else if failed {
                 let colors = FlareColors.of(scheme, brand: brand)

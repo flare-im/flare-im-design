@@ -294,6 +294,7 @@ public struct MessageBubbleView: View {
                                   strings: strings)
         }
         if message.isDeleted { return strings.messageDeleted }
+        if let notice = flareQuoteSourceNotice(message.lifecycle, strings: strings) { return notice }
         if let notice = message.content as? FlareNotificationContent { return notice.text }
         return flareMessagePreviewText(message.content, strings: strings)
     }
@@ -309,7 +310,7 @@ public struct MessageBubbleView: View {
     /// The quote a bubble shows: the reply target, except on notices (system lines, recalled and deleted
     /// messages quote nothing).
     static func quote(_ message: FlareMessageData) -> FlareReplyTarget? {
-        message.isSystem || message.isRecalled || message.isDeleted ? nil : message.replyTo
+        message.isSystem || message.isRecalled || message.isDeleted || message.isEphemeral ? nil : message.replyTo
     }
 
     /// Quote tap: asks `onLocateMessage` for the quoted message. Nil — a plain, unannounced
@@ -325,6 +326,7 @@ public struct MessageBubbleView: View {
     /// and the status or read summary of the viewer's own message.
     static func accessibilityLabel(_ message: FlareMessageData, isSelf: Bool, conversationKind: FlareConversationKind,
                                    strings: FlareStrings, locale: Locale, resendDisabledReason: String? = nil) -> String {
+        if message.isEphemeral { return flareQuoteSourceNotice(message.lifecycle, strings: strings) ?? strings.messageExpired }
         let label = flareMessageAccessibilityLabel(
             sender: message.senderName, preview: message.content is FlareRichTextContent
                 ? strings.previewRichText : flareMessagePreviewText(message.content, strings: strings),
@@ -341,7 +343,11 @@ public struct MessageBubbleView: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        if surface == .centered {
+        if message.lifecycle?.ephemeral == .expired {
+            noticeLine(strings.messageExpired, colors)
+        } else if message.isEphemeral, !message.isDeleted, !message.isRecalled {
+            EphemeralMessageRow(message: message, isSelf: isSelf, selecting: multiSelectMode)
+        } else if surface == .centered {
             // Notice only: no content, status, avatar, menu or selection.
             noticeLine(Self.noticeText(message, isSelf: isSelf, conversationKind: conversationKind, strings: strings),
                        colors)

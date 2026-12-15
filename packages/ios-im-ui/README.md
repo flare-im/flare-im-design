@@ -23,6 +23,17 @@ host owns its backend, persistence, permissions, and side effects.
 手机和侧栏菜单展开时，页面保持原有对比度，松开「＋」即结束按压反馈。
 透明层拦截菜单外的触控，点按只收起菜单，列表不会滚动。VoiceOver 焦点留在菜单内，可用退出手势收起。
 
+## 消息恢复、隐私和预览
+
+用 `FlareMessageListController.readingAnchor` 取得首个可见行及相对顶部偏移。窗口恢复时先确认账号、
+会话和消息仍可见，再调用 `restoreReadingAnchor(_:)`。行尚未加载时它返回 `false`，宿主可按消息 ID
+打开对应窗口后重试。在最新一条时继续跟随新消息。通讯录的 `ContactListView` 按联系人 ID 和实测行高保留位置。
+
+单图预览用 `ComposerMediaPreviewView.readOnce`，文字入口用 `ComposerView.onBurnAfterRead`
+和独立的 `EphemeralComposerView`。宿主通过 `.flareEphemeralMessages(onOpen:)` 授权一次打开，
+只在 `EphemeralMessageView` 展示正文，失活或关闭时清除。群回执列表可传 `unreadOnly` 限制可见分栏。
+iOS 的 `DocumentPreviewView` 只接收已核准的私有副本。展示失败回调返回 `false`，宿主回收副本并重新核权。
+
 ## 圈子
 
 时间线用 `MomentCardView(moment: post, appearance: .feed)`。正文通过 `onOpen` 打开详情，纯图片动态点时间打开详情。

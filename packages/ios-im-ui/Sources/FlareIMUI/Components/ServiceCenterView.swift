@@ -59,6 +59,12 @@ public struct ServiceCenterView: View {
     private let onDisplay: ((String) -> Void)?
     private let onOpen: (FlareSettingsItem) -> Void
     private let onPermissions: (() -> Void)?
+    private let recent: [FlareSettingsItem]
+    private let recentFailed: Bool
+    private let clearingRecent: Bool
+    private let onClearRecent: (() -> Void)?
+    private let onRetryRecent: (() -> Void)?
+    @State private var limit = FlareServiceDirectory.batch
     @State private var query = ""
     @State private var category = ""
     @State private var showCategories = false
@@ -69,7 +75,17 @@ public struct ServiceCenterView: View {
     @Environment(\.flareBrandTheme) private var brand
 
     public init(services: FlareMeServices, onOpen: @escaping (FlareSettingsItem) -> Void,
-                onPermissions: (() -> Void)? = nil) {
+                onPermissions: (() -> Void)? = nil, revision: Int = 0, onDisplay: ((String) -> Void)? = nil,
+                recentIDs: [String] = [], recentFailed: Bool = false, clearingRecent: Bool = false,
+                onClearRecent: (() -> Void)? = nil, onRetryRecent: (() -> Void)? = nil) {
+        var visible = Dictionary(uniqueKeysWithValues: services.catalog.map { ($0.key, $0) })
+        recent = recentIDs.compactMap { visible.removeValue(forKey: $0) }
+        self.recentFailed = recentFailed
+        self.clearingRecent = clearingRecent
+        self.onClearRecent = onClearRecent
+        self.onRetryRecent = onRetryRecent
+        self.revision = revision
+        self.onDisplay = onDisplay
         self.services = services
         self.onOpen = onOpen
         self.onPermissions = onPermissions
@@ -87,6 +103,7 @@ public struct ServiceCenterView: View {
                 FlareSectionTitle(title: strings.meFrequentServices)
                 QuickTilesView(items: services.items, onSelect: onOpen)
             }
+            if !directory.searching && directory.selected.isEmpty { recentSection }
             if !directory.options.isEmpty { tabs(directory) }
             if directory.sections.isEmpty {
                 EmptyStateView(title: directory.searching ? strings.meServicesNoMatch : strings.meServicesEmpty,
@@ -103,6 +120,36 @@ public struct ServiceCenterView: View {
                                              icon: "key", detail: strings.settingsServicePermissionsScope,
                                              tile: .forIcon("key"))
                 SettingsListView(sections: [.init(items: [item])], onSelect: { _ in onPermissions() }, scrollable: false)
+            }
+        }
+        .onChange(of: query) { _ in limit = FlareServiceDirectory.batch }
+        .onChange(of: category) { _ in limit = FlareServiceDirectory.batch }
+        .onChange(of: revision) { _ in
+            guard active, let onDisplay else { return }
+            page.groups.flatMap(\.items).forEach { onDisplay($0.key) }
+        }
+        .task(id: active ? page.groups.flatMap(\.items).map(\.key) : []) {
+            guard active, let onDisplay else { return }
+            for item in page.groups.flatMap(\.items) { onDisplay(item.key) }
+        }
+    }
+
+    @ViewBuilder private var recentSection: some View {
+        if !recent.isEmpty {
+            HStack {
+                FlareSectionTitle(title: strings.meRecentServices)
+                if let onClearRecent {
+                    ButtonView(label: kit.clear, variant: .text, disabled: clearingRecent) { onClearRecent() }
+                }
+            }
+            SettingsListView(sections: [.init(items: recent, separated: false)], onSelect: onOpen, scrollable: false)
+        }
+        if recentFailed {
+            HStack {
+                FlareSectionTitle(title: strings.meRecentFailed)
+                if let onRetryRecent {
+                    ButtonView(label: kit.retry, variant: .text) { onRetryRecent() }
+                }
             }
         }
     }

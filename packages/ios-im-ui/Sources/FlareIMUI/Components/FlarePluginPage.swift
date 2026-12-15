@@ -119,7 +119,10 @@ public struct FlarePluginPage: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
 
+    private var onRevealBalance: (@MainActor (PluginViewModel) async -> PluginViewModel?)?
+
     /// - Parameters:
+    ///   - onRevealBalance: Authenticate through the host and return a temporary account document for this display only.
     ///   - page: The page shown; every action run on it carries it.
     ///   - view: The core SDK's `pluginPage` result; nil while the first load runs. After `onLoadMore` pass the merged
     ///     view, after a refresh or a filter change the one read again.
@@ -146,6 +149,7 @@ public struct FlarePluginPage: View {
                 appearance: FlarePluginPageAppearance? = nil,
                 contentMaxWidth: CGFloat? = FlareSizes.directoryContentMaxWidth,
                 providerName: String? = nil, visible: Bool = true,
+                onRevealBalance: (@MainActor (PluginViewModel) async -> PluginViewModel?)? = nil,
                 encodeQr: (@Sendable (String) async throws -> String)? = nil,
                 onSurfaceHints: ((FlareScanSurfaceHints) -> Void)? = nil,
                 upgradeStatus: PluginUpgradeStatus? = nil, upgradeBusy: Bool = false, onUpdate: (() -> Void)? = nil,
@@ -162,6 +166,7 @@ public struct FlarePluginPage: View {
                   settleToken: settleToken, onBack: onBack, onRefresh: onRefresh, onRetry: onRetry,
                   onLoadMore: onLoadMore, onFilter: onFilter, fileStates: fileStates, onFileAction: onFileAction, onAction: onAction, clock: .system, contentMaxWidth: contentMaxWidth)
         self.appearance = appearance; self.memberCount = memberCount
+        self.onRevealBalance = onRevealBalance
         self.providerName = providerName; self.visible = visible; self.encodeQr = encodeQr; self.onSurfaceHints = onSurfaceHints
         self.upgradeStatus = upgradeStatus; self.upgradeBusy = upgradeBusy; self.onUpdate = onUpdate
         self.resolveImage = resolveImage; self.onQrRefresh = onQrRefresh
@@ -478,9 +483,12 @@ public struct FlarePluginPage: View {
                         FlareAccountView(view: view.view, busyActionId: busyActionId, error: actionError,
                                          formErrors: formErrors, members: members, membersLoading: membersLoading, membersRevision: membersRevision, membersError: membersError, onMemberSearch: onMemberSearch, onMembersRetry: onMembersRetry,  settleToken: settleToken,
                                          fileStates: fileStates, onFileAction: onFileAction, offline: offline,
-                                         resolveUser: resolveUser, viewerId: viewerId, onAction: pageAction(view))
+                                         resolveUser: resolveUser, viewerId: viewerId, onRevealBalance: onRevealBalance,
+                                         onAction: pageAction(view))
                             .accountContentWidth(contentMaxWidth)
                             .accountErrorShownAbove()
+                            .id(onRevealBalance == nil ? nil : view.data)
+                            .environment(\.flareDestinationActive, visible)
                             .environment(\.flarePluginClearFilters, clearFilters(view.view))
                     } else {
                     PluginView(view: view.view, icon: nil, viewerId: viewerId, busy: false, busyActionId: busyActionId,

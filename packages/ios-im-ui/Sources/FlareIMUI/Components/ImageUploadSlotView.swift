@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Controlled presentation only. Hosts retain picker bytes and own every transfer intent.
-public enum FlareImageUploadState: Sendable, Equatable { case empty, uploading, uploaded, failed }
+public enum FlareImageUploadState: Sendable, Equatable { case empty, selected, uploading, uploaded, failed }
 
 /// Rectangular image input shared by document, avatar and other image forms.
 /// A preview is transient host content, never a remote-read or persistence capability.

@@ -157,6 +157,18 @@ final class MomentsControlTests: XCTestCase {
     }
 
     @MainActor
+    func testP164RemoteCoverRequiresAnHTTPSGrantWithoutCredentials() {
+        func grant(_ value: String) -> URL? {
+            MomentsCoverHeaderView(userId: "peer", name: "Peer", coverURL: value).remoteImage
+        }
+        XCTAssertEqual(grant(" https://example.org/photo.jpg  ")?.absoluteString, "https://example.org/photo.jpg")
+        for invalid in ["  ", "file:///tmp/private.jpg", "https://user:secret@example.org/cover.jpg", "data:image/png,"] {
+            XCTAssertNil(grant(invalid))
+        }
+        XCTAssertNil(PrivateRemoteImageView.session.configuration.urlCredentialStorage)
+    }
+
+    @MainActor
     func testLocalCoverPhotoUsesThePhotoLayoutAndCanBeReplaced() throws {
         var changes = 0
         let photo = MomentsCoverHeaderView(userId: "me", name: "June", coverImage: Image(systemName: "photo"),

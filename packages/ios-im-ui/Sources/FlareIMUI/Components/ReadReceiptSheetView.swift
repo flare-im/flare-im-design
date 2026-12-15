@@ -30,6 +30,7 @@ public struct ReadReceiptSheetView: View {
     private let loadingMore: FlareReadReceiptColumn?
     private let loadMoreFailed: FlareReadReceiptColumn?
     private let dismissible: Bool
+    private let unreadOnly: Bool
     private let onSelect: ((String) -> Void)?
     private let onClose: (() -> Void)?
     private let onLoadMore: ((FlareReadReceiptColumn) -> Void)?
@@ -47,7 +48,7 @@ public struct ReadReceiptSheetView: View {
     public init(readers: [Contact], unread: [Contact], readCount: Int? = nil, unreadCount: Int? = nil,
                 state: FlareReadReceiptState = .ready, readHasMore: Bool = false, unreadHasMore: Bool = false,
                 loadingMore: FlareReadReceiptColumn? = nil, loadMoreFailed: FlareReadReceiptColumn? = nil,
-                initialTab: FlareReadReceiptColumn? = nil, dismissible: Bool = false,
+                initialTab: FlareReadReceiptColumn? = nil, unreadOnly: Bool = false, dismissible: Bool = false,
                 onSelect: ((String) -> Void)? = nil, onClose: (() -> Void)? = nil,
                 onLoadMore: ((FlareReadReceiptColumn) -> Void)? = nil, onRetry: (() -> Void)? = nil) {
         self.readers = readers; self.unread = unread; self.readCount = readCount; self.unreadCount = unreadCount
@@ -55,15 +56,16 @@ public struct ReadReceiptSheetView: View {
         self.loadingMore = loadingMore; self.loadMoreFailed = loadMoreFailed; self.dismissible = dismissible
         self.onSelect = onSelect; self.onClose = onClose; self.onLoadMore = onLoadMore; self.onRetry = onRetry
         let hasUnread = unreadCount.map { $0 > 0 } ?? !unread.isEmpty
+        self.unreadOnly = unreadOnly
         _active = State(initialValue: initialTab ?? (hasUnread ? .unread : .read))
     }
 
     /// The layout of the current inputs with `column` shown.
     func layout(_ column: FlareReadReceiptColumn) -> FlareReadReceiptLayout {
-        FlareReadReceiptLayout.of(state: state, active: column, readers: readers.count, unread: unread.count,
+        FlareReadReceiptLayout.of(state: state, active: unreadOnly ? .unread : column, readers: readers.count, unread: unread.count,
                                   readCount: readCount, unreadCount: unreadCount,
                                   readHasMore: readHasMore, unreadHasMore: unreadHasMore,
-                                  loadingMore: loadingMore, loadMoreFailed: loadMoreFailed)
+                                  loadingMore: loadingMore, loadMoreFailed: loadMoreFailed, unreadOnly: unreadOnly)
     }
 
     /// A tab's label: the counted copy with a summary count, the plain one without.
@@ -128,7 +130,7 @@ public struct ReadReceiptSheetView: View {
     }
 
     private func tab(_ colors: FlareColors, _ tab: FlareReadReceiptLayout.Tab) -> some View {
-        let selected = active == tab.column
+        let selected = unreadOnly || active == tab.column
         return Button { active = tab.column } label: {
             Text(Self.tabLabel(tab, strings))
                 .font(.system(size: FlareSizes.fontSizeMd, weight: selected ? .semibold : .regular))
@@ -162,7 +164,7 @@ public struct ReadReceiptSheetView: View {
         case .empty:
             notice(colors, layout.empty == .unread ? strings.everyoneHasRead : strings.noReadersYet) { EmptyView() }
         case .list:
-            let members = active == .read ? readers : unread
+            let members = !unreadOnly && active == .read ? readers : unread
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(members) { c in row(colors, c) }
@@ -197,7 +199,7 @@ public struct ReadReceiptSheetView: View {
                 .frame(maxWidth: .infinity, minHeight: FlareSizes.touchTarget)
                 .accessibilityLabel(strings.readReceiptLoadMore)
         case .loadMore, .retry:
-            let column = active
+            let column = unreadOnly ? FlareReadReceiptColumn.unread : active
             ButtonView(label: layout.tail == .retry ? strings.readReceiptLoadMoreFailed : strings.readReceiptLoadMore,
                        variant: .quiet, size: .sm, block: true) {
                 // The same column never asks twice while it is loading more.

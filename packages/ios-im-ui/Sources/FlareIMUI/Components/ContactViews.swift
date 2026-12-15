@@ -158,6 +158,8 @@ public struct ContactItemView: View {
 
 /// Directory grouped A-Z with a side index. Spec: Contacts/ContactList (`ContactListView`).
 public struct ContactListView: View {
+    @State private var anchor = ContactScrollAnchor()
+    @Namespace private var viewport
     @Environment(\.flareAppStrings) private var app
     private let matchingGroups: [GroupSummary]
     private let onSelectGroup: ((GroupSummary) -> Void)?
@@ -344,6 +346,11 @@ public struct ContactListView: View {
                                         // Keep independent trailing controls out of the jump targets.
                                         .padding(.trailing, showsIndex && control != nil ? FlareSizes.touchTargetMin : 0)
                                         .background(current ? colors.bgSelected : Color.clear)
+                                        .id(ContactScrollAnchor.Row(id: c.id))
+                                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(viewport)) } action: {
+                                            anchor.frames[c.id] = $0
+                                        }
+                                        .onDisappear { anchor.frames[c.id] = nil }
                                 }
                             } header: {
                                 FlareSectionTitle(title: g.letter)
@@ -361,6 +368,14 @@ public struct ContactListView: View {
                                     .background(group.id == activeGroupId ? colors.bgSelected : Color.clear)
                             }
                         }
+                    }
+                    .flareListProbe()
+                }
+                .coordinateSpace(name: viewport)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { anchor.height = $0 }
+                .onChange(of: groups.flatMap { $0.people.map(\.id) }) { ids in
+                    if indexed, let target = anchor.target(in: ids) {
+                        proxy.scrollTo(target.row, anchor: UnitPoint(x: 0.5, y: target.y))
                     }
                 }
                 .onChange(of: scrollToTop) { _ in

@@ -26,7 +26,7 @@ public struct FlareMessageMediaSaveHost {
 /// The key a saved picture, video, voice clip or file is recorded under: its address, else its local copy. Nil for
 /// anything else, and for a picture of an album — one key cannot stand for its pictures, so an album keeps its own save flow.
 public func flareMediaSaveKey(_ message: FlareMessageData, content: FlareMessageContent) -> String? {
-    if message.isRecalled || message.content is FlareImageGroupContent { return nil }
+    if message.isRecalled || message.isEphemeral || message.content is FlareImageGroupContent { return nil }
     let key: String
     switch content {
     case let image as FlareImageContent: key = image.url.isEmpty ? image.localPath ?? "" : image.url

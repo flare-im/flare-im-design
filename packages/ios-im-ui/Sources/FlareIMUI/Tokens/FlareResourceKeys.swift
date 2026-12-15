@@ -58,6 +58,14 @@ extension FlareStrings {
         case "messagePinned": return self.messagePinned
         case "messageReadOnce": return self.messageReadOnce
         case "messageBurnAfterRead": return self.messageBurnAfterRead
+        case "messageOpenOnce": return self.messageOpenOnce
+        case "messageOpenOnline": return self.messageOpenOnline
+        case "messageReadOnceHint": return self.messageReadOnceHint
+        case "messageBurnHint": return self.messageBurnHint
+        case "messageBurnCountdown": return self.messageBurnCountdown
+        case "messageOpenFailed": return self.messageOpenFailed
+        case "messageBurnText": return self.messageBurnText
+        case "messageBurnTooLong": return self.messageBurnTooLong
         case "messageExpired": return self.messageExpired
         case "search": return self.search
         case "clearSearch": return self.clearSearch
@@ -249,6 +257,12 @@ extension FlareStrings {
         case "notificationSettings": return self.notificationSettings
         case "notificationDeliveryTitle": return self.notificationDeliveryTitle
         case "notificationDeliveryNewMessages": return self.notificationDeliveryNewMessages
+        case "notificationAlertsTitle": return self.notificationAlertsTitle
+        case "notificationForegroundAlerts": return self.notificationForegroundAlerts
+        case "notificationSound": return self.notificationSound
+        case "notificationVibration": return self.notificationVibration
+        case "notificationAlertsFooter": return self.notificationAlertsFooter
+        case "notificationSettingsOpenFailed": return self.notificationSettingsOpenFailed
         case "notificationStatusOn": return self.notificationStatusOn
         case "notificationStatusOff": return self.notificationStatusOff
         case "notificationStatusNotTurnedOn": return self.notificationStatusNotTurnedOn
@@ -866,6 +880,7 @@ extension FlareStrings {
         case "activityListUnreadSuffix": return self.activityListUnreadSuffix
         case "groupDetailSearchMembers": return self.groupDetailSearchMembers
         case "groupDetailNoMatchingMembers": return self.groupDetailNoMatchingMembers
+        case "profilePanelMenuIncomplete": return self.profilePanelMenuIncomplete
         case "momentCommentsTitle": return self.momentCommentsTitle
         case "momentDetailTitle": return self.momentDetailTitle
         case "momentLocatedComment": return self.momentLocatedComment
@@ -1288,6 +1303,14 @@ extension FlareStrings {
         case "messagePinned": self.messagePinned = value
         case "messageReadOnce": self.messageReadOnce = value
         case "messageBurnAfterRead": self.messageBurnAfterRead = value
+        case "messageOpenOnce": self.messageOpenOnce = value
+        case "messageOpenOnline": self.messageOpenOnline = value
+        case "messageReadOnceHint": self.messageReadOnceHint = value
+        case "messageBurnHint": self.messageBurnHint = value
+        case "messageBurnCountdown": self.messageBurnCountdown = value
+        case "messageOpenFailed": self.messageOpenFailed = value
+        case "messageBurnText": self.messageBurnText = value
+        case "messageBurnTooLong": self.messageBurnTooLong = value
         case "messageExpired": self.messageExpired = value
         case "search": self.search = value
         case "clearSearch": self.clearSearch = value
@@ -1479,6 +1502,12 @@ extension FlareStrings {
         case "notificationSettings": self.notificationSettings = value
         case "notificationDeliveryTitle": self.notificationDeliveryTitle = value
         case "notificationDeliveryNewMessages": self.notificationDeliveryNewMessages = value
+        case "notificationAlertsTitle": self.notificationAlertsTitle = value
+        case "notificationForegroundAlerts": self.notificationForegroundAlerts = value
+        case "notificationSound": self.notificationSound = value
+        case "notificationVibration": self.notificationVibration = value
+        case "notificationAlertsFooter": self.notificationAlertsFooter = value
+        case "notificationSettingsOpenFailed": self.notificationSettingsOpenFailed = value
         case "notificationStatusOn": self.notificationStatusOn = value
         case "notificationStatusOff": self.notificationStatusOff = value
         case "notificationStatusNotTurnedOn": self.notificationStatusNotTurnedOn = value
@@ -2096,6 +2125,7 @@ extension FlareStrings {
         case "activityListUnreadSuffix": self.activityListUnreadSuffix = value
         case "groupDetailSearchMembers": self.groupDetailSearchMembers = value
         case "groupDetailNoMatchingMembers": self.groupDetailNoMatchingMembers = value
+        case "profilePanelMenuIncomplete": self.profilePanelMenuIncomplete = value
         case "momentCommentsTitle": self.momentCommentsTitle = value
         case "momentDetailTitle": self.momentDetailTitle = value
         case "momentLocatedComment": self.momentLocatedComment = value

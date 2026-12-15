@@ -31,6 +31,32 @@ final class MessageListControllerTests: XCTestCase {
     }
 
     private static let size = NSSize(width: 360, height: 480)
+
+    @MainActor func testReadingAnchorUsesFirstVisibleRowAndRestoresItsSignedOffset() {
+        let controller = FlareMessageListController()
+        let position = TimelineReadingPosition()
+        position.viewportHeight = 480
+        position.frames = [
+            "m2": CGRect(x: 0, y: -100, width: 320, height: 50),
+            "m3": CGRect(x: 0, y: -12, width: 320, height: 80),
+            "m4": CGRect(x: 0, y: 68, width: 320, height: 60)
+        ]
+        let token = UUID()
+        var scrolls: [String] = []
+        controller.attach(token, rows: MessageRowIndex(Self.timeline(own: 3)), position: position) { scrolls.append($0) }
+        let saved = FlareReadingAnchor(id: "m3", offset: -12)
+        XCTAssertEqual(controller.readingAnchor, saved)
+        XCTAssertFalse(controller.restoreReadingAnchor(.init(id: "absent", offset: 0)))
+        XCTAssertFalse(controller.restoreReadingAnchor(.init(id: "m3", offset: .infinity)))
+        XCTAssertTrue(controller.restoreReadingAnchor(saved))
+        XCTAssertEqual(position.alignment(for: "m3").y * 400, -12, accuracy: 0.01)
+        XCTAssertTrue(controller.scrollToMessage("m3"))
+        XCTAssertEqual(position.alignment(for: "m3"), .center)
+        controller.detach(token)
+        XCTAssertNil(controller.readingAnchor)
+        XCTAssertFalse(controller.restoreReadingAnchor(saved))
+        XCTAssertEqual(scrolls, ["m3", "m3"])
+    }
     private static let today = Int64(Date().timeIntervalSince1970 * 1000)
 
     /// 80 messages from the other side, except the one at `own`, which is the reader's: that is the
@@ -236,6 +262,21 @@ final class MessageListControllerTests: XCTestCase {
     }
 
     // MARK: - A message the list does not have
+
+    @MainActor func testRebuiltTimelinePlacesTheFirstVisibleMessageAtItsMeasuredOffset() throws {
+        for legacy in [false, true] {
+            let controller = FlareMessageListController()
+            let hosted = try host(Timeline(Self.timeline(own: 40)), controller, legacy: legacy)
+            defer { hosted.window.orderOut(nil) }
+            let saved = FlareReadingAnchor(id: "m40", offset: -10)
+            let before = hosted.offset
+            XCTAssertTrue(controller.restoreReadingAnchor(saved))
+            Self.spinUntilSettled(from: before) { hosted.offset }
+            let measured = try XCTUnwrap(controller.readingAnchor)
+            XCTAssertEqual(measured.id, saved.id)
+            XCTAssertEqual(measured.offset, saved.offset, accuracy: 2)
+        }
+    }
 
     @MainActor
     func testAMessageTheListDoesNotHaveIsAnsweredFalseAndNothingMoves() throws {

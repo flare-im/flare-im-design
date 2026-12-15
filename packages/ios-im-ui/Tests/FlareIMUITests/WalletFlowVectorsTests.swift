@@ -11,11 +11,28 @@ final class WalletFlowVectorsTests: XCTestCase {
         let data = try Data(contentsOf: root.appendingPathComponent("spec/wallet-flow-vectors.json"))
         let cases = try XCTUnwrap(try JSONDecoder().decode(PluginJSONValue.self, from: data)["cases"]?.arrayValue)
         XCTAssertFalse(cases.isEmpty)
+        var disclosures = Set<String>()
         for sample in cases {
             let id = [sample["id"], sample["variant"], sample["locale"]].compactMap { $0?.stringValue }.joined(separator: "/")
             let raw = try XCTUnwrap(sample["view"])
             let view = try PluginVectors.decode(PluginViewModel.self, raw)
             XCTAssertEqual(view.blocks.count, raw["blocks"]?.arrayValue?.count ?? 0, id)
+            if let reveal = view.actions.first(where: { $0.id == "revealBalance" }) {
+                let page = try XCTUnwrap(sample["page"]?.stringValue)
+                disclosures.insert(page)
+                XCTAssertEqual(reveal.target?.kind, "operation", id)
+                XCTAssertNil(reveal.confirm, id)
+                XCTAssertTrue(reveal.form?.isEmpty ?? true, id)
+                let document = flareAccountDocument(view)
+                XCTAssertEqual(document.presentation?.renderer, "account", id)
+                XCTAssertEqual(document.fields.first?.value, "••••", id)
+                XCTAssertFalse(FlareAccountPresentation.actions(in: document).contains(reveal), id)
+                let detail = page == "plugin.wallet.page.wallet"
+                XCTAssertGreaterThanOrEqual(document.fields.count, detail ? 4 : 1, id)
+                let entries = FlareAccountEntry.entries(document)
+                XCTAssertFalse(entries.isEmpty, id)
+                XCTAssertTrue(entries.allSatisfy { $0.row.cells.first?.text == "••••" && $0.row.cells.count >= (detail ? 5 : 1) }, id)
+            }
             let blocks = view.blocks.flatMap { block -> [PluginBlock] in
                 if case .section(let section) = block { return [block] + section.blocks }
                 return [block]
@@ -28,5 +45,6 @@ final class WalletFlowVectorsTests: XCTestCase {
                 }
             }
         }
+        XCTAssertEqual(disclosures, ["plugin.wallet.page.home", "plugin.wallet.page.wallet"])
     }
 }

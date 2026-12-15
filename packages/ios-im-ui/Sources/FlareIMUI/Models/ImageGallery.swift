@@ -2,7 +2,7 @@ import Foundation
 
 /// A single message or one *original* album position. Never infer an index from a URL.
 public func flareMediaDownloadStateKey(_ message: FlareMessageData, imageIndex: Int? = nil) -> String? {
-    guard !message.isDeleted, !message.isRecalled else { return nil }
+    guard !message.isDeleted, !message.isRecalled, !message.isEphemeral else { return nil }
     switch message.content {
     case let album as FlareImageGroupContent:
         guard let imageIndex, album.images.indices.contains(imageIndex) else { return nil }
@@ -42,7 +42,7 @@ public struct FlareImageGalleryItem: Equatable {
 /// messages and pictures with nothing to load.
 public func flareImageGalleryItems(_ messages: [FlareMessageData]) -> [FlareImageGalleryItem] {
     var items: [FlareImageGalleryItem] = []
-    for message in messages where !message.isRecalled && !message.isDeleted {
+    for message in messages where !message.isRecalled && !message.isDeleted && !message.isEphemeral {
         let images: [FlareImageContent]
         switch message.content {
         case let image as FlareImageContent: images = [image]
@@ -84,7 +84,7 @@ struct FlareImageGallerySource {
 
     private func action(_ action: FlareMediaSaveAction, owner: FlareMessageData, index: Int,
                         handler: ((FlareMessageData, FlareMessageContent) -> Void)?) -> (() -> Void)? {
-        guard !owner.isDeleted, !owner.isRecalled else { return nil }
+        guard !owner.isDeleted, !owner.isRecalled, !owner.isEphemeral else { return nil }
         if let album = owner.content as? FlareImageGroupContent {
             guard album.images.indices.contains(index) else { return nil }
             if let albumAction { return { albumAction(owner, index, action) } }

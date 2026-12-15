@@ -45,8 +45,10 @@ public struct FlareReadReceiptLayout: Equatable, Sendable {
     public static func of(state: FlareReadReceiptState, active: FlareReadReceiptColumn,
                           readers: Int, unread: Int, readCount: Int?, unreadCount: Int?,
                           readHasMore: Bool, unreadHasMore: Bool,
-                          loadingMore: FlareReadReceiptColumn?, loadMoreFailed: FlareReadReceiptColumn?) -> Self {
-        let tabs = [Tab(column: .read, count: readCount), Tab(column: .unread, count: unreadCount)]
+                          loadingMore: FlareReadReceiptColumn?, loadMoreFailed: FlareReadReceiptColumn?,
+                          unreadOnly: Bool = false) -> Self {
+        let active = unreadOnly ? .unread : active
+        let tabs = (unreadOnly ? [] : [Tab(column: .read, count: readCount)]) + [Tab(column: .unread, count: unreadCount)]
         switch state {
         case .loading: return Self(tabs: tabs, body: .spinner, rows: 0, tail: .none, empty: nil)
         case .error: return Self(tabs: nil, body: .error, rows: 0, tail: .none, empty: nil)

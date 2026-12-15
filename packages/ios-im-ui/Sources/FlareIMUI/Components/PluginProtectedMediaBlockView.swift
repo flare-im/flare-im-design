@@ -1,10 +1,4 @@
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#elseif canImport(AppKit)
-import AppKit
-#endif
-
 /// A protected media block (spec Message/PluginView, protected-media): private material read one item at a time.
 /// Nothing is fetched until the viewer asks; a block that declares a reason input first asks why, the owner's own
 /// page reads with one tap. The host runs the read (`onRead`) and hands the address back in `states`.
@@ -156,7 +150,7 @@ struct PluginProtectedMediaBlockView: View {
             .padding(.horizontal, FlareSizes.spacingLg)
             Spacer(minLength: 0)
             if let source = FlarePluginProtectedMedia.source(states[item.id]?.url), item.isImage {
-                PluginProtectedImage(url: source, label: item.label)
+                PrivateRemoteImageView(url: source, label: item.label, failure: strings.pluginProtectedMediaUnavailable)
             } else {
                 Text(strings.pluginProtectedMediaNotPreviewable)
                     .font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.mediaOnStage)
@@ -164,68 +158,5 @@ struct PluginProtectedMediaBlockView: View {
             Spacer(minLength: 0)
         }
         .padding(.vertical, FlareSizes.spacingMd)
-    }
-}
-
-/// Fetches into memory only and draws the picture with no way to save or share it.
-struct PluginProtectedImage: View {
-    let url: URL
-    let label: String
-    @State private var data: Data?
-    @State private var failed = false
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
-    @Environment(\.flareStrings) private var strings
-
-    /// An ephemeral session: no URL cache, no cookies, no credential store — nothing of the grant reaches a disk.
-    static let session: URLSession = {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.urlCache = nil
-        configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-        configuration.httpCookieStorage = nil
-        configuration.urlCredentialStorage = nil
-        return URLSession(configuration: configuration)
-    }()
-
-    static func load(_ url: URL) async -> Data? {
-        if url.scheme == "data" { return try? Data(contentsOf: url) }
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData)
-        request.httpShouldHandleCookies = false
-        guard let (data, response) = try? await session.data(for: request),
-              (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true else { return nil }
-        return data
-    }
-
-    var body: some View {
-        Group {
-            if let data, let image = Self.image(data) {
-                image.resizable().scaledToFit()
-                    .accessibilityLabel(label)
-                    .privacySensitive()
-                    // No touch reaches the picture: no long-press menu, no drag, no share or save.
-                    .allowsHitTesting(false)
-            } else if failed {
-                Text(strings.pluginProtectedMediaUnavailable)
-                    .font(.system(size: FlareSizes.fontSizeSm))
-                    .foregroundColor(FlareColors.of(scheme, brand: flareBrandTheme).errorText)
-            } else {
-                ProgressView()
-            }
-        }
-        .task(id: url) {
-            data = nil; failed = false
-            let loaded = await Self.load(url)
-            data = loaded; failed = loaded == nil
-        }
-    }
-
-    static func image(_ data: Data) -> Image? {
-        #if canImport(UIKit)
-        return UIImage(data: data).map(Image.init(uiImage:))
-        #elseif canImport(AppKit)
-        return NSImage(data: data).map(Image.init(nsImage:))
-        #else
-        return nil
-        #endif
     }
 }

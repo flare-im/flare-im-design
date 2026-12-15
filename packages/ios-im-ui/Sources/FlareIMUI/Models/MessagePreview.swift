@@ -165,7 +165,13 @@ public func flareQuoteSourceNotice(_ state: FlareMessageLifecycle?, strings: Fla
     switch state?.mutation {
     case .recalled: return strings.systemEventMessageRecalled
     case .deleted: return strings.messageDeleted
-    default: return state?.ephemeral == .expired ? strings.messageExpired : nil
+    default:
+        switch state?.ephemeral {
+        case .readOnce: return strings.messageReadOnce
+        case .burnAfterRead: return strings.messageBurnAfterRead
+        case .expired: return strings.messageExpired
+        default: return nil
+        }
     }
 }
 

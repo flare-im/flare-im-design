@@ -20,6 +20,7 @@ public struct ComposerMediaPreviewView: View {
     private let items: [FlareMediaUploadItem]
     private let kind: Kind
     @Binding private var caption: String
+    private let readOnce: Binding<Bool>?
     private let notice: String?
     private let error: String?
     private let sendBlocked: Bool
@@ -32,12 +33,14 @@ public struct ComposerMediaPreviewView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
 
-    public init(items: [FlareMediaUploadItem], kind: Kind, caption: Binding<String>, notice: String? = nil,
+    public init(items: [FlareMediaUploadItem], kind: Kind, caption: Binding<String>, readOnce: Binding<Bool>? = nil,
+                notice: String? = nil,
                 error: String? = nil, sendBlocked: Bool = false, onRemove: @escaping (String) -> Void,
                 onPreview: ((String) -> Void)? = nil, onCancel: @escaping () -> Void, onSend: @escaping () -> Void) {
         self.items = items
         self.kind = kind
         _caption = caption
+        self.readOnce = readOnce
         self.notice = notice
         self.error = error
         self.sendBlocked = sendBlocked
@@ -56,7 +59,13 @@ public struct ComposerMediaPreviewView: View {
                 MediaUploadView(title: kind == .images ? strings.composerImagePreview : nil, items: items,
                                 layout: kind == .images ? .images : .files, onRemove: onRemove, onPreview: onPreview)
             }
-            if kind != .file, !items.isEmpty {
+            if let readOnce, kind == .images, items.count == 1 {
+                Toggle(strings.messageReadOnce, isOn: readOnce)
+                    .toggleStyle(FlareSwitchStyle(size: .md, fillsRow: true))
+                    .disabled(!caption.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                if readOnce.wrappedValue { Text(strings.messageReadOnceHint) }
+            }
+            if kind != .file, !items.isEmpty, readOnce?.wrappedValue != true {
                 let prompt = kind == .images ? strings.composerImageCaption : strings.composerVideoCaption
                 InputView(text: $caption, placeholder: prompt, multiline: true)
                     .multilineLines(2...4)
