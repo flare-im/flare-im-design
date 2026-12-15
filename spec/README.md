@@ -48,21 +48,21 @@ Top-level tables shared by every component:
 <!-- CATALOG:START -->
 ## Component catalog
 
-**223 components / 23 categories** (source in [`components.json`](./components.json);
+**231 components / 23 categories** (source in [`components.json`](./components.json);
 props/events extracted and calibrated from the `@flareim/design-vue` source).
 
 > This section is generated from the contract by `gen-readme-catalog.mjs`; do not edit by hand — a hand-written catalog rots as the contract grows.
 
 - **Form** — 21
   `Checkbox` · `DatePicker` · `DynamicTags` · `FilterBar` · `FormField` · `Input` · `InputGroup` · `InviteCodeField` · `NumberInput` · `PinInput` · `RadioGroup` · `ReauthSheet` · `SchemaForm` · `SearchDateRangeFilter` · `Select` · `Slider` · `Stepper` · `Switch` · `Textarea` · `TimePicker` · `TreeSelect`
-- **Message** — 18
-  `AnnouncementBanner` · `ConversationHeader` · `DatePill` · `MessageActionSheet` · `MessageBatchToolbar` · `MessageBubble` · `MessageContentView` · `MessageList` · `MessageMeta` · `MessageStatus` · `PinnedMessageBar` · `ReactionSummary` · `ReadReceiptSheet` · `ScrollToLatest` · `TranslationView` · `TypingIndicator` · `UnreadDivider` · `VoicePlayer`
-- **Composer** — 17
-  `Composer` · `ComposerActionPanel` · `ComposerMediaPreview` · `ComposerReplyStrip` · `ComposerSendButton` · `ContactPicker` · `EmojiPicker` · `EmojiStickerPicker` · `LocationPicker` · `MentionPicker` · `PollComposer` · `QuickPhrases` · `RichMarkdownInput` · `SlashCommandMenu` · `StickerPanel` · `VoiceHoldButton` · `VoiceRecordingBar`
-- **Message content** — 17
-  `ContactMessage` · `EmojiMessage` · `FileMessage` · `ImageGrid` · `ImageGroupMessage` · `ImageMessage` · `LinkCardMessage` · `LocationMessage` · `RichTextMessage` · `StickerMessage` · `SystemMessage` · `TaskMessage` · `TextMessage` · `UnknownMessage` · `VideoMessage` · `VoiceMessage` · `VoteMessage`
-- **Profile** — 16
-  `DeviceSessions` · `MyInvitePanel` · `NotificationAlertSettings` · `NotificationDeliverySettings` · `NotificationPreferences` · `ProfileCard` · `ProfileEditor` · `ProfileOverview` · `ProfilePanel` · `QRCard` · `QuickTiles` · `SettingsList` · `SettingsNotice` · `SettingsRow` · `StorageUsage` · `VersionPanel`
+- **Message** — 20
+  `AnnouncementBanner` · `ConversationHeader` · `DatePill` · `EphemeralViewer` · `MessageActionSheet` · `MessageBatchToolbar` · `MessageBubble` · `MessageContentView` · `MessageList` · `MessageMeta` · `MessageSelectionSheet` · `MessageStatus` · `PinnedMessageBar` · `ReactionSummary` · `ReadReceiptSheet` · `ScrollToLatest` · `TranslationView` · `TypingIndicator` · `UnreadDivider` · `VoicePlayer`
+- **Message content** — 20
+  `ContactMessage` · `EmojiMessage` · `EphemeralMessageCard` · `FileMessage` · `ImageGrid` · `ImageGroupMessage` · `ImageMessage` · `LinkCardMessage` · `LinkCardMessageView` · `LocationMessage` · `RichTextMessage` · `StickerMessage` · `SystemMessage` · `TaskMessage` · `TextMessage` · `TextMessageView` · `UnknownMessage` · `VideoMessage` · `VoiceMessage` · `VoteMessage`
+- **Composer** — 18
+  `Composer` · `ComposerActionPanel` · `ComposerMediaPreview` · `ComposerReplyStrip` · `ComposerSendButton` · `ContactPicker` · `EmojiPicker` · `EmojiStickerPicker` · `EphemeralComposer` · `LocationPicker` · `MentionPicker` · `PollComposer` · `QuickPhrases` · `RichMarkdownInput` · `SlashCommandMenu` · `StickerPanel` · `VoiceHoldButton` · `VoiceRecordingBar`
+- **Profile** — 17
+  `DeviceSessions` · `MyInvitePanel` · `NotificationAlertSettings` · `NotificationDeliverySettings` · `NotificationPreferences` · `ProfileCard` · `ProfileEditor` · `ProfileOverview` · `ProfilePanel` · `QRCard` · `QuickTiles` · `ServiceCenter` · `SettingsList` · `SettingsNotice` · `SettingsRow` · `StorageUsage` · `VersionPanel`
 - **Feedback** — 14
   `AccessDiagnostics` · `AnnouncementReadBar` · `CapabilityBoundary` · `ConnectionNotice` · `EmptyState` · `InAppNotificationBanner` · `InAppNotificationHost` · `PermissionPrompt` · `ProgressBar` · `SearchResults` · `Skeleton` · `StatusBanner` · `Toast` · `UpdatePrompt`
 - **Conversation** — 12
@@ -71,10 +71,10 @@ props/events extracted and calibrated from the `@flareim/design-vue` source).
   `Avatar` · `ChartCard` · `CodeBlock` · `DataTable` · `DescriptionList` · `Icon` · `IconTile` · `MetricTile` · `PermissionTree` · `Rating` · `Tag` · `Tree`
 - **Layout** — 10
   `AppLayout` · `AuthShell` · `ChatWorkspace` · `ConversationWorkspace` · `DesktopAppShell` · `MobileAppShell` · `ResponsiveLayout` · `Screen` · `ScreenHeader` · `SectionTitle`
+- **Media & uploads** — 10
+  `DocumentPreview` · `FileUpload` · `ImagePreviewModal` · `ImageUploadSlot` · `MarkdownPreview` · `MediaCenter` · `MediaUpload` · `TransferProgress` · `TransferQueue` · `VideoPlayerModal`
 - **Call** — 9
   `CallControls` · `CallDevicePicker` · `CallDock` · `CallRecordCard` · `CallSurface` · `CallView` · `GroupCallView` · `IncomingCall` · `ScreenShare`
-- **Media & uploads** — 9
-  `FileUpload` · `ImagePreviewModal` · `ImageUploadSlot` · `MarkdownPreview` · `MediaCenter` · `MediaUpload` · `TransferProgress` · `TransferQueue` · `VideoPlayerModal`
 - **Moments** — 9
   `CommentComposer` · `CommentThread` · `MomentActionPopover` · `MomentAudienceSheet` · `MomentCard` · `MomentComposer` · `MomentsCoverHeader` · `MomentsVisibilityRuleList` · `TopicChip`
 - **Overlays** — 9

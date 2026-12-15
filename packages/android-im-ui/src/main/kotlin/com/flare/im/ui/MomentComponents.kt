@@ -201,7 +201,7 @@ fun MomentsCoverHeader(
                 .then(if (onEditCover != null) Modifier.clickable(onClickLabel = flareStrings().changeCover, onClick = onEditCover) else Modifier),
         ) {
             if (look.photo) {
-                AsyncImage(model = coverUrl, contentDescription = null,
+                AsyncImage(model = transientImageRequest(coverUrl), contentDescription = null,
                     modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
             if (look.scrim) {

@@ -225,3 +225,18 @@ Generated tokens live in `src/main/kotlin/com/flare/im/ui/FlareTokens.kt`. Edit 
 `ProfilePanel.identity` 只替换资料区域。加载时传入 `Skeleton(SkeletonVariant.Profile)`，失败时传入带重试的 `EmptyState`，其余入口保留。
 
 `AccessDiagnostics` 接受状态、线路和操作回调。切换与取消固定时传入 `switching`，更新、恢复、复制分别使用 `refreshing`、`importing`、`exporting`。任一操作执行期间锁定动作。被拒的恢复链接显示对应原因及拒绝码，链接文本仅留在当前页面。宿主负责页面生命周期、重试和写入剪贴板。
+
+线路页可在 `AccessDiagnostics.preferences` 中用 `AccessSection(collapsible = true)` 组合高级选项。宿主负责判断可用协议和保存偏好。需要绝对时间的历史记录用 `FlareTimeFormat.fullDateTime`，缺失或无效时省略时间行。
+
+## 会话、目录与服务
+
+- `IMAppKit` 按包含导航栏的可用宽度决定分栏。单栏下钻时侧栏让位，宿主保留选择、查找状态和列表位置。
+- `ContactList` 和 `GroupList` 将群行主操作与资料操作分开。`ForwardPicker.confirmEnabled` 控制确认按钮，宿主在提交时复核目标资格。
+- `Composer` 把粘贴图片与拖放的读取交给宿主。宿主核验临时授权、大小、类型与发送权限后再显示预览。录音试听支持定位，暂停时拖动不会自动播放。
+- 消息正文和合并记录的文本选择遵循复制权限。图片预览按图片独立管理缩放、旋转和原图加载，保存与取消由宿主执行。
+- `ServiceCenter` 保留隐藏服务的管理入口。账户余额默认遮挡，宿主负责授权。投票编辑保留空选项，提交时在表单内显示必填和重复错误。
+- `FlareMessageListState.readingAnchor()` 返回可恢复的消息 ID 和相对列表顶部的像素偏移。已在最新一条时返回空。宿主补齐历史后调用 `restoreReadingAnchor` 并复核消息可见性。
+- `BurnAfterReadPrompt` 收集一次性文本，`EphemeralViewer` 只显示本次授权的内存内容。宿主用 `FlareDocumentRules.imageOrientation` 读取图片方向后移除元数据，在关闭、进入后台或失权时结束查看，禁止保存正文、图片和临时地址。
+- `ReadReceiptSheet` 按权限开放已读、未读页。宿主负责翻页和失权清理。圈子封面用 `ImageUploadSlot` 预览，宿主确认后上传并提供可访问的图片。
+- `ServiceCenter.recentIds` 按当前可见目录解析最近使用的服务。清空与同步重试由宿主分别处理。插件投票先暂存选择，确认后才提交。钱包通过 `onRevealBalance` 请求授权，离开当前页即丢弃显示结果。
+- `NotificationAlertSettings` 使用完整偏好。宿主传入 `vibrationSupported`，没有振动能力时只隐藏开关，保存时仍保留该字段。

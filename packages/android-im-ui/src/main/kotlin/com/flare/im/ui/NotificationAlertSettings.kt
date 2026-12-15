@@ -40,6 +40,9 @@ data class FlareNotificationAlertPreferences(
     val quietHours: FlareQuietHours = FlareQuietHours(),
     val preview: FlareNotificationPreview = FlareNotificationPreview.Full,
     val multiDevice: FlareMultiDeviceAlert = FlareMultiDeviceAlert.Delay,
+    val foregroundAlerts: Boolean = true,
+    val sound: Boolean = true,
+    val vibration: Boolean = true,
 )
 
 /** Every day, as bits. 0 means the same. */
@@ -148,11 +151,22 @@ internal const val NOTIFICATION_PREVIEW_ROW = "notificationPreview"
 internal const val MULTI_DEVICE_ROW = "multiDevice"
 private const val WEEKDAY_ROW_PREFIX = "weekday:"
 
-/** The three sections for [value]: quiet hours, preview, and the other-device behaviour, each with its footer. */
+private const val FOREGROUND = "foregroundAlerts"
+private const val SOUND = "sound"
+private const val VIBRATION = "vibration"
+
+/** Hidden controls keep their stored value on every subsequent edit. */
+internal fun FlareNotificationAlertPreferences.toggleAlert(key: String, on: Boolean) = when (key) {
+    FOREGROUND -> copy(foregroundAlerts = on)
+    SOUND -> copy(sound = on)
+    VIBRATION -> copy(vibration = on)
+    else -> null
+}
 internal fun notificationAlertSections(
     value: FlareNotificationAlertPreferences,
     disabled: Boolean,
     strings: FlareStrings,
+    vibrationSupported: Boolean = false,
 ): List<SettingsSection> {
     val quiet = value.quietHours
     val quietRows = buildList {
@@ -164,7 +178,18 @@ internal fun notificationAlertSections(
             add(SettingsItem(key = QUIET_HOURS_ALLOW_MENTIONS_ROW, label = strings.quietHoursAllowMentions, icon = "mention", kind = FlareSettingKind.Toggle, value = quiet.allowMentions, disabled = disabled))
         }
     }
+    fun toggle(key: String, label: String, icon: String, on: Boolean) =
+        SettingsItem(key = key, label = label, icon = icon, kind = FlareSettingKind.Toggle, value = on, disabled = disabled)
     return listOf(
+        SettingsSection(
+            title = strings.notificationAlertsTitle,
+            items = buildList {
+                add(toggle(FOREGROUND, strings.notificationForegroundAlerts, "notification", value.foregroundAlerts))
+                add(toggle(SOUND, strings.notificationSound, "speaker", value.sound))
+                if (vibrationSupported) add(toggle(VIBRATION, strings.notificationVibration, "devices", value.vibration))
+            },
+            footer = strings.notificationAlertsFooter,
+        ),
         SettingsSection(title = strings.quietHoursTitle, items = quietRows, footer = strings.quietHoursFooter),
         SettingsSection(
             title = strings.notificationPreviewTitle,
@@ -186,6 +211,7 @@ private enum class AlertPicker { Start, End, Repeat, Preview, MultiDevice }
  * A person's notification preferences as settings sections. Spec: Profile/NotificationAlertSettings
  * (`NotificationAlertSettings`).
  *
+ * Foreground alerts and sound are independent. Vibration appears only on supported devices.
  * Do not disturb: the Quiet hours switch and, while it is on, Starts, Ends (read as the next day when it is not after
  * the start), Repeat and Alert me when mentioned. Notification content: Preview. Multiple devices: While active
  * elsewhere. Each section has its footer. Starts and Ends open the [TimePicker] sheet, Repeat a kit [BottomSheet] of
@@ -203,8 +229,9 @@ fun NotificationAlertSettings(
     disabled: Boolean = false,
     onChange: ((FlareNotificationAlertPreferences) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    vibrationSupported: Boolean = false,
 ) {
-    NotificationAlertSettings(value, disabled, onChange) { sections, select, toggle ->
+    NotificationAlertSettings(value, disabled, onChange, vibrationSupported) { sections, select, toggle ->
         Column(modifier.fillMaxWidth()) {
             SettingsList(sections = sections, onSelect = { select(it) }, onToggle = { item, on -> toggle(item, on) }, scrollable = false)
         }
@@ -213,7 +240,7 @@ fun NotificationAlertSettings(
 
 /**
  * The section form of [NotificationAlertSettings], for a settings page that is already one [SettingsList]: the host
- * draws the list in [sectionContent] and gets the three sections with `select` and `toggle`, which run a row of the
+ * draws the list in [sectionContent] and gets the four sections with `select` and `toggle`, which run a row of the
  * group (a picker, a switch) and return whether the row was one; the host handles the rows they return false for. Rows
  * are keyed quietHours, quietHoursStart, quietHoursEnd, quietHoursRepeat, quietHoursAllowMentions,
  * notificationPreview and multiDevice.
@@ -233,6 +260,7 @@ fun NotificationAlertSettings(
     value: FlareNotificationAlertPreferences,
     disabled: Boolean = false,
     onChange: ((FlareNotificationAlertPreferences) -> Unit)? = null,
+    vibrationSupported: Boolean = false,
     sectionContent: @Composable (
         sections: List<SettingsSection>,
         select: (SettingsItem) -> Boolean,
@@ -261,7 +289,7 @@ fun NotificationAlertSettings(
     }
 
     sectionContent(
-        notificationAlertSections(value, disabled, strings),
+        notificationAlertSections(value, disabled, strings, vibrationSupported),
         { item ->
             when (item.key) {
                 QUIET_HOURS_START_ROW -> { open(AlertPicker.Start); true }
@@ -274,6 +302,12 @@ fun NotificationAlertSettings(
         },
         { item, on ->
             when (item.key) {
+                FOREGROUND, SOUND, VIBRATION -> {
+                    if (enabled && (item.key != VIBRATION || vibrationSupported)) {
+                        current.toggleAlert(item.key, on)?.let(::change)
+                    }
+                    true
+                }
                 QUIET_HOURS_ROW -> { switchQuietHours(current.quietHours.copy(enabled = on)); true }
                 QUIET_HOURS_ALLOW_MENTIONS_ROW -> { switchQuietHours(current.quietHours.copy(allowMentions = on)); true }
                 else -> false

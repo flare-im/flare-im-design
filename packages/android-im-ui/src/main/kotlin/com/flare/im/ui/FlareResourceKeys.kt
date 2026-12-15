@@ -216,6 +216,14 @@ internal val flareStringKeys: Set<String> = setOf(
     "messageEdited",
     "messageReadOnce",
     "messageBurnAfterRead",
+    "messageOpenOnce",
+    "messageOpenOnline",
+    "messageReadOnceHint",
+    "messageBurnHint",
+    "messageBurnCountdown",
+    "messageOpenFailed",
+    "messageBurnText",
+    "messageBurnTooLong",
     "messageExpired",
     "select",
     "changeAvatar",
@@ -286,6 +294,12 @@ internal val flareStringKeys: Set<String> = setOf(
     "inAppNotificationOpenHint",
     "inAppNotificationMention",
     "inAppNotificationUrgent",
+    "notificationAlertsTitle",
+    "notificationForegroundAlerts",
+    "notificationSound",
+    "notificationVibration",
+    "notificationAlertsFooter",
+    "notificationSettingsOpenFailed",
     "quietHoursTitle",
     "quietHoursLabel",
     "quietHoursStart",
@@ -1463,6 +1477,14 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "messageEdited" -> this.messageEdited
     "messageReadOnce" -> this.messageReadOnce
     "messageBurnAfterRead" -> this.messageBurnAfterRead
+    "messageOpenOnce" -> this.messageOpenOnce
+    "messageOpenOnline" -> this.messageOpenOnline
+    "messageReadOnceHint" -> this.messageReadOnceHint
+    "messageBurnHint" -> this.messageBurnHint
+    "messageBurnCountdown" -> this.messageBurnCountdown
+    "messageOpenFailed" -> this.messageOpenFailed
+    "messageBurnText" -> this.messageBurnText
+    "messageBurnTooLong" -> this.messageBurnTooLong
     "messageExpired" -> this.messageExpired
     "select" -> this.select
     "changeAvatar" -> this.changeAvatar
@@ -1533,6 +1555,12 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "inAppNotificationOpenHint" -> this.inAppNotificationOpenHint
     "inAppNotificationMention" -> this.inAppNotificationMention
     "inAppNotificationUrgent" -> this.inAppNotificationUrgent
+    "notificationAlertsTitle" -> this.notificationAlertsTitle
+    "notificationForegroundAlerts" -> this.notificationForegroundAlerts
+    "notificationSound" -> this.notificationSound
+    "notificationVibration" -> this.notificationVibration
+    "notificationAlertsFooter" -> this.notificationAlertsFooter
+    "notificationSettingsOpenFailed" -> this.notificationSettingsOpenFailed
     "quietHoursTitle" -> this.quietHoursTitle
     "quietHoursLabel" -> this.quietHoursLabel
     "quietHoursStart" -> this.quietHoursStart

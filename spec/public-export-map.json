@@ -1051,6 +1051,21 @@
           "package": "@flareim/design-vue",
           "symbol": "FlareComposerMediaPreview",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareComposerMediaPreview.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareComposerMediaPreview",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_composer_media_preview.dart"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ComposerMediaPreview",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ComposerMediaPreview.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ComposerMediaPreviewView",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/ComposerMediaPreviewView.swift"
         }
       }
     },
@@ -5392,6 +5407,139 @@
           "package": "@flareim/design-vue",
           "symbol": "FlareInputGroup",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareInputGroup.vue"
+        }
+      }
+    },
+    {
+      "name": "EphemeralViewer",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareEphemeralViewer",
+          "sourcePath": "packages/vue-im-ui/src/components/messages/FlareEphemeralViewer.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareEphemeralViewer",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_ephemeral_message.dart"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "EphemeralViewer",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/EphemeralMessage.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "EphemeralMessageView",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/EphemeralMessageView.swift"
+        }
+      }
+    },
+    {
+      "name": "EphemeralComposer",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareEphemeralComposer",
+          "sourcePath": "packages/vue-im-ui/src/components/composer/FlareEphemeralComposer.vue"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "BurnAfterReadPrompt",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/EphemeralMessage.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "EphemeralComposerView",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/EphemeralMessageView.swift"
+        }
+      }
+    },
+    {
+      "name": "DocumentPreview",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareDocumentPreview",
+          "sourcePath": "packages/vue-im-ui/src/components/message-preview/FlareDocumentPreview.vue"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "DocumentPreviewView",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/DocumentPreviewView.swift"
+        }
+      }
+    },
+    {
+      "name": "ServiceCenter",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareServiceCenter",
+          "sourcePath": "packages/vue-im-ui/src/components/profile/FlareServiceCenter.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareServiceCenter",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_service_center.dart"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ServiceCenter",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ServiceCenter.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ServiceCenterView",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/ServiceCenterView.swift"
+        }
+      }
+    },
+    {
+      "name": "MessageSelectionSheet",
+      "status": "stable",
+      "platforms": {
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "MessageSelectionSheet",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MessageSelectionSheet.kt"
+        }
+      }
+    },
+    {
+      "name": "EphemeralMessageCard",
+      "status": "stable",
+      "platforms": {
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareEphemeralMessageCard",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_ephemeral_message.dart"
+        }
+      }
+    },
+    {
+      "name": "TextMessageView",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareTextMessageView",
+          "sourcePath": "packages/vue-im-ui/src/components/messages/MessagesView/views/TextView.vue"
+        }
+      }
+    },
+    {
+      "name": "LinkCardMessageView",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareLinkCardMessageView",
+          "sourcePath": "packages/vue-im-ui/src/components/messages/MessagesView/views/LinkCardView.vue"
         }
       }
     }

@@ -219,7 +219,10 @@ fun Composer(
     }
 
     val disabledReason = composerSendDisabledReason(disabled, statusHint, sendBlocked, strings)
-    val resolved = resolveComposerActions(defaultComposerActions(), capabilities, actions).withComposerRestriction(disabledReason)
+    val choices = if (actions != null && onBurnAfterRead != null && !editing && !sendBlocked) {
+        actions + FlareComposerAction("burnAfterRead", strings.messageBurnText, "clock")
+    } else actions
+    val resolved = resolveComposerActions(defaultComposerActions(), capabilities, choices).withComposerRestriction(disabledReason)
     val latestActions by rememberUpdatedState(resolved)
     val blocked by rememberUpdatedState(disabled || sendBlocked)
     val hasActions = onAction != null && resolved.isNotEmpty()
@@ -305,7 +308,9 @@ fun Composer(
             onAction = { action ->
                 if (blocked || !allows("attachments") || !action.enabled || action !in latestActions) return@ComposerPanelHost
                 panels.active = null
-                if (composerPanelTileOpensRecorder(action, offersVoice)) {
+                if (action.id == "burnAfterRead" && onBurnAfterRead != null) {
+                    onBurnAfterRead()
+                } else if (composerPanelTileOpensRecorder(action, offersVoice)) {
                     voiceMode = true
                     expanded = false
                 } else onAction?.invoke(action)

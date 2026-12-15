@@ -225,6 +225,8 @@ fun FlarePluginPage(
     encodePluginCode: (suspend (pluginId: String, token: String) -> String)? = null,
     onSurfaceHints: ((PluginSurfaceHints) -> Unit)? = null,
     visible: Boolean = true,
+    /** Return an authorized display for this account only. Omit to leave its balances masked. */
+    onRevealBalance: (suspend (PluginViewModel) -> PluginViewModel?)? = null,
     automaticRefreshing: Boolean = false,
     onAutoRefresh: (() -> Unit)? = null,
     onAction: ((String, PluginPageActionPayload) -> Unit)? = null,
@@ -475,7 +477,8 @@ fun FlarePluginPage(
                                 actions.members, actions.settleToken, onAction?.let { emit ->
                                     { id, payload -> emit(id, PluginPageActionPayload.of(page, loaded, payload)) }
                                 }, list, contentMaxWidth = null, membersLoading = membersLoading, membersError = membersError, onMemberSearch = onMemberSearch, onMembersRetry = onMembersRetry, membersRevision = membersRevision, fileStates = fileStates, onFileAction = onFileAction,
-                                offline = offline, resolveUser = resolveUser, viewerId = viewerId)
+                                offline = offline, resolveUser = resolveUser, viewerId = viewerId,
+                                visible = shownNow, revision = loaded.receivedAtNanos, onRevealBalance = onRevealBalance)
                         } else
                         PluginViewContent(
                             view = packet?.let { redPacketPageRemainder(loaded.view, it) } ?: redPacketPlainView(loaded.view),

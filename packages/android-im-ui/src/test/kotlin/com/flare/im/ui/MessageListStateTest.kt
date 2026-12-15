@@ -16,6 +16,17 @@ import kotlin.test.assertNull
 class MessageListStateTest {
     private val owner = Any()
 
+    @Test fun restorationRejectsAbsentRevokedAndDetachedMessages() = runBlocking {
+        val state = FlareMessageListState()
+        val anchor = FlareReadingAnchor("not-visible", -32)
+        assertNull(state.readingAnchor())
+        assertFalse(state.restoreReadingAnchor(anchor))
+        state.attach(owner, mapOf("other" to 1), false)
+        assertFalse(state.restoreReadingAnchor(anchor))
+        state.detach(owner)
+        assertFalse(state.restoreReadingAnchor(anchor.copy(messageId = "other")))
+    }
+
     @Test fun aHandleNoListHasComposedYetLocatesNothing() {
         assertNull(FlareMessageListState().rowIndexOf("m1"))
     }

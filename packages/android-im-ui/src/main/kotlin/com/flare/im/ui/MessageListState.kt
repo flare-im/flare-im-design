@@ -13,6 +13,9 @@ import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.isActive
 
+/** A visible, locatable message and its measured top relative to the list, in pixels. */
+data class FlareReadingAnchor(val messageId: String, val offsetPx: Int)
+
 /**
  * The host's handle on one [MessageList] (Vue `defineExpose`, Flutter/SwiftUI `FlareMessageListController`).
  *
@@ -43,6 +46,10 @@ class FlareMessageListState(
 ) {
     /** The composed list this handle is answering for, or null while none is. */
     private var owner: Any? = null
+    private var detachedAnchor: FlareReadingAnchor? = null
+    private var hasNewer = false
+    private var onRestore: (() -> Unit)? = null
+    private var serverId: ((Int) -> String?)? = null
 
     /** The recorder takes exclusive use of voice while capturing or playing its preview. */
     internal var voice: FlareVoicePlayback? by mutableStateOf(null)
@@ -67,7 +74,13 @@ class FlareMessageListState(
         reducedMotion: Boolean,
         onLocated: ((Int) -> Unit)? = null,
         voice: FlareVoicePlayback? = null,
+        hasNewer: Boolean = false,
+        serverId: ((Int) -> String?)? = null,
+        onRestore: (() -> Unit)? = null,
     ) {
+        this.hasNewer = hasNewer
+        this.serverId = serverId
+        this.onRestore = onRestore
         this.owner = owner
         this.rowIndexById = rowIndexById
         this.reducedMotion = reducedMotion
@@ -78,6 +91,9 @@ class FlareMessageListState(
     /** That list left composition. A list that replaced it already owns the handle and keeps it. */
     internal fun detach(owner: Any) {
         if (this.owner !== owner) return
+        detachedAnchor = readingAnchor()
+        this.serverId = null
+        this.onRestore = null
         this.owner = null
         this.rowIndexById = emptyMap()
         this.onLocated = null
@@ -91,6 +107,29 @@ class FlareMessageListState(
      * over both, so the host asks with whatever id it has.
      */
     internal fun rowIndexOf(messageId: String): Int? = if (owner == null) null else rowIndexById[messageId]
+
+    /** At the live tail there is no anchor. Reopening should follow new messages. */
+    fun readingAnchor(): FlareReadingAnchor? {
+        if (owner == null) return detachedAnchor
+        if (!hasNewer && !listState.canScrollForward) return null
+        for (item in listState.layoutInfo.visibleItemsInfo) {
+            val key = item.key as? String ?: continue
+            if (item.offset + item.size <= 0 || rowIndexOf(key) != item.index) continue
+            val id = serverId?.invoke(item.index)?.takeIf { rowIndexOf(it) == item.index } ?: key
+            return FlareReadingAnchor(id, item.offset)
+        }
+        return null
+    }
+
+    /** Restore without a locate highlight or announcement, rechecking the composed access filter. */
+    suspend fun restoreReadingAnchor(anchor: FlareReadingAnchor): Boolean {
+        coroutineContext[MonotonicFrameClock]?.withFrameNanos { }
+        val index = rowIndexOf(anchor.messageId) ?: return false
+        onRestore?.invoke()
+        listState.scrollToItem(index, -anchor.offsetPx)
+        return rowIndexOf(anchor.messageId) == index &&
+            listState.layoutInfo.visibleItemsInfo.any { it.index == index }
+    }
 
     /**
      * Shows the message [messageId]: the list scrolls to it exactly the way tapping a quote of a loaded

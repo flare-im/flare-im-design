@@ -21,6 +21,7 @@ fun PrivateMemoryImage(
     contentDescription: String,
     modifier: Modifier = Modifier,
     maxPixelSize: Int = 1024,
+    errorMessage: String? = null,
 ) {
     require(maxPixelSize > 0)
     val context = LocalContext.current
@@ -38,7 +39,8 @@ fun PrivateMemoryImage(
             BusySpinner(FlareSizes.iconSizeXl, colors.primaryText, flareStrings().loading)
         } },
         error = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            FlareIcon("image", size = FlareSizes.iconSizeXl, tint = colors.textTertiary)
+            if (errorMessage != null) androidx.compose.material3.Text(errorMessage, color = colors.textSecondary)
+            else FlareIcon("image", size = FlareSizes.iconSizeXl, tint = colors.textTertiary)
         } },
     )
 }

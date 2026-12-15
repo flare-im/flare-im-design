@@ -142,10 +142,10 @@
     "supportsDensity": "The component takes a density of its own (its prop says what the values mean); the kit has no global density scale."
   },
   "counts": {
-    "total": 223,
-    "stable": 221,
+    "total": 231,
+    "stable": 229,
     "general": 77,
-    "im": 141
+    "im": 149
   },
   "specializedMessageGroups": {
     "Text": [
@@ -373,7 +373,8 @@
         "tablet",
         "desktop",
         "wideDesktop",
-        "layoutChange"
+        "layoutChange",
+        "paneBack"
       ],
       "states": [
         "mobile",
@@ -382,7 +383,8 @@
         "wideDesktop"
       ],
       "interactions": [
-        "layoutChange"
+        "layoutChange",
+        "paneBack"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -424,7 +426,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#AppLayout",
-      "searchText": "applayout layout general-ui stable adaptive pane master content detail responsive workspace three pane 三栏 三栏布局 自适应工作台 layout layout 布局 mobile tablet desktop widedesktop layoutchange supportsconfiguration supportscustomcontent supportsslots supportsresponsive root application region composer for mobile, tablet, desktop, and wide desktop. 面向手机、平板、桌面与宽桌面的应用根区域编排器。"
+      "searchText": "applayout layout general-ui stable adaptive pane master content detail responsive workspace three pane 三栏 三栏布局 自适应工作台 layout layout 布局 mobile tablet desktop widedesktop layoutchange paneback supportsconfiguration supportscustomcontent supportsslots supportsresponsive root application region composer for mobile, tablet, desktop, and wide desktop. 面向手机、平板、桌面与宽桌面的应用根区域编排器。"
     },
     {
       "name": "AdaptiveNavigation",
@@ -1567,7 +1569,8 @@
         "loadMore",
         "action",
         "toggleSelect",
-        "contextMenu"
+        "contextMenu",
+        "update:scrollOffset"
       ],
       "states": [
         "loading",
@@ -1582,7 +1585,8 @@
         "loadMore",
         "action",
         "toggleSelect",
-        "contextMenu"
+        "contextMenu",
+        "update:scrollOffset"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -1624,7 +1628,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#ConversationList",
-      "searchText": "conversationlist conversation im-ui stable conversation conversation 会话 loading empty unread muted pinned select longpress loadmore action toggleselect contextmenu supportsconfiguration supportsslots supportscapabilities supportsresponsive the inbox — virtualised rows of conversations (avatar, title, preview, unread, timestamp). 会话收件箱 —— 虚拟化的会话行（头像、标题、预览、未读、时间）。"
+      "searchText": "conversationlist conversation im-ui stable conversation conversation 会话 loading empty unread muted pinned select longpress loadmore action toggleselect contextmenu update:scrolloffset supportsconfiguration supportsslots supportscapabilities supportsresponsive the inbox — virtualised rows of conversations (avatar, title, preview, unread, timestamp). 会话收件箱 —— 虚拟化的会话行（头像、标题、预览、未读、时间）。"
     },
     {
       "name": "ConversationRow",
@@ -2074,7 +2078,8 @@
         "cardOpen",
         "locationOpen",
         "readReceiptOpen",
-        "contextMenu"
+        "contextMenu",
+        "openEphemeral"
       ],
       "states": [
         "pending",
@@ -2113,7 +2118,8 @@
         "cardOpen",
         "locationOpen",
         "readReceiptOpen",
-        "contextMenu"
+        "contextMenu",
+        "openEphemeral"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -2155,7 +2161,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#MessageBubble",
-      "searchText": "messagebubble message im-ui stable message message 消息 pending sending sent read failed readsummary selecting react reply edit delete pin mark preview mediaaction resend toggleselect longpress avatartap forward multiselect recall locatemessage action copy openfile mediadownload mediareveal openlink vote tasktoggle cardopen locationopen readreceiptopen contextmenu supportsconfiguration supportscustomcontent supportsslots supportsresponsive one message in a thread — content, sender, grouping, delivery status. delegates body to a per-content-type view. 线程里的一条消息 —— 内容、发送者、分组、送达状态。正文按内容类型委派给对应视图。"
+      "searchText": "messagebubble message im-ui stable message message 消息 pending sending sent read failed readsummary selecting react reply edit delete pin mark preview mediaaction resend toggleselect longpress avatartap forward multiselect recall locatemessage action copy openfile mediadownload mediareveal openlink vote tasktoggle cardopen locationopen readreceiptopen contextmenu openephemeral supportsconfiguration supportscustomcontent supportsslots supportsresponsive one message in a thread — content, sender, grouping, delivery status. delegates body to a per-content-type view. 线程里的一条消息 —— 内容、发送者、分组、送达状态。正文按内容类型委派给对应视图。"
     },
     {
       "name": "MessageList",
@@ -2273,7 +2279,9 @@
         "taskToggle",
         "cardOpen",
         "locationOpen",
-        "readReceiptOpen"
+        "readReceiptOpen",
+        "openEphemeral",
+        "retryImage"
       ],
       "states": [
         "loading",
@@ -2319,7 +2327,9 @@
         "taskToggle",
         "cardOpen",
         "locationOpen",
-        "readReceiptOpen"
+        "readReceiptOpen",
+        "openEphemeral",
+        "retryImage"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -2361,7 +2371,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#MessageList",
-      "searchText": "messagelist message im-ui stable message message 消息 loading empty loadingolder loadingnewer atbottom multiselect oldererror newererror atbottomchange visibletail react reply edit delete recall forward pin mark preview resend mediaaction multiselect loadolder loadnewer jumptolatest toggleselect messagelongpress avatartap locatemessage swipereply action copy openfile mediadownload mediareveal openlink filesdrop vote tasktoggle cardopen locationopen readreceiptopen supportsconfiguration supportscustomcontent supportsslots supportsresponsive the virtualised message thread — grouping, load-older and load-newer, back to latest, multi-select, per-message actions, media state. 虚拟化消息线程 —— 分组、加载更早与更新、回到最新、多选、逐条操作、媒体状态。"
+      "searchText": "messagelist message im-ui stable message message 消息 loading empty loadingolder loadingnewer atbottom multiselect oldererror newererror atbottomchange visibletail react reply edit delete recall forward pin mark preview resend mediaaction multiselect loadolder loadnewer jumptolatest toggleselect messagelongpress avatartap locatemessage swipereply action copy openfile mediadownload mediareveal openlink filesdrop vote tasktoggle cardopen locationopen readreceiptopen openephemeral retryimage supportsconfiguration supportscustomcontent supportsslots supportsresponsive the virtualised message thread — grouping, load-older and load-newer, back to latest, multi-select, per-message actions, media state. 虚拟化消息线程 —— 分组、加载更早与更新、回到最新、多选、逐条操作、媒体状态。"
     },
     {
       "name": "ConversationHeader",
@@ -3810,11 +3820,13 @@
         "MessageContent",
         "Message content",
         "消息内容",
-        "open"
+        "open",
+        "preview"
       ],
       "states": [],
       "interactions": [
-        "open"
+        "open",
+        "preview"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -3856,7 +3868,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#LinkCardMessage",
-      "searchText": "linkcardmessage messagecontent im-ui stable messagecontent message content 消息内容 open supportsconfiguration link card — thumbnail + title + domain. 链接卡片 —— 缩略图 + 标题 + 域名。"
+      "searchText": "linkcardmessage messagecontent im-ui stable messagecontent message content 消息内容 open preview supportsconfiguration link card — thumbnail + title + domain. 链接卡片 —— 缩略图 + 标题 + 域名。"
     },
     {
       "name": "VoteMessage",
@@ -4461,7 +4473,10 @@
         "update:richTitle",
         "update:sendAsRichDoc",
         "actionsOpen",
-        "recentEmojiChange"
+        "recentEmojiChange",
+        "imagePaste",
+        "burnAfterRead",
+        "pickEveryone"
       ],
       "states": [
         "idle",
@@ -4496,7 +4511,10 @@
         "update:richTitle",
         "update:sendAsRichDoc",
         "actionsOpen",
-        "recentEmojiChange"
+        "recentEmojiChange",
+        "imagePaste",
+        "burnAfterRead",
+        "pickEveryone"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -4538,7 +4556,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#Composer",
-      "searchText": "composer composer im-ui stable message input send message 输入框 消息编辑器 composer composer 输入 idle replying editing uploading offline readonly sendblocked send sendrich attach image emoji sendsticker typing cancelreply action voicesend voicestart voiceend voicecancel togglepanel togglerichmode clearedit retryupload removeupload filesdrop cameraerror update:richtitle update:sendasrichdoc actionsopen recentemojichange supportsconfiguration supportscustomactions supportscustomcontent supportsslots supportscapabilities supportsresponsive the input — rich or plain text, emoji, format bar, attachments, reply strip. emits built content; send is optimistic. 输入框 —— 富文本 / 纯文本、表情、格式条、附件、回复条。产出内容；发送为乐观。"
+      "searchText": "composer composer im-ui stable message input send message 输入框 消息编辑器 composer composer 输入 idle replying editing uploading offline readonly sendblocked send sendrich attach image emoji sendsticker typing cancelreply action voicesend voicestart voiceend voicecancel togglepanel togglerichmode clearedit retryupload removeupload filesdrop cameraerror update:richtitle update:sendasrichdoc actionsopen recentemojichange imagepaste burnafterread pickeveryone supportsconfiguration supportscustomactions supportscustomcontent supportsslots supportscapabilities supportsresponsive the input — rich or plain text, emoji, format bar, attachments, reply strip. emits built content; send is optimistic. 输入框 —— 富文本 / 纯文本、表情、格式条、附件、回复条。产出内容；发送为乐观。"
     },
     {
       "name": "VoiceHoldButton",
@@ -4906,7 +4924,9 @@
         "variants": [],
         "states": [
           "default",
-          "loading"
+          "loading",
+          "readOnce",
+          "error"
         ]
       },
       "summary": {
@@ -4918,20 +4938,30 @@
         "输入",
         "default",
         "loading",
+        "readOnce",
+        "error",
         "update:show",
         "cancel",
         "submit",
-        "remove"
+        "remove",
+        "preview",
+        "captionChange",
+        "readOnceChange"
       ],
       "states": [
         "default",
-        "loading"
+        "loading",
+        "readOnce",
+        "error"
       ],
       "interactions": [
         "update:show",
         "cancel",
         "submit",
-        "remove"
+        "remove",
+        "preview",
+        "captionChange",
+        "readOnceChange"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -4942,17 +4972,26 @@
           "symbol": "FlareComposerMediaPreview"
         },
         "flutter": {
-          "support": "not-applicable"
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareComposerMediaPreview"
         },
         "compose": {
-          "support": "not-applicable"
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ComposerMediaPreview"
         },
         "ios": {
-          "support": "not-applicable"
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "ComposerMediaPreviewView"
         }
       },
       "sourcePaths": {
-        "vue": "packages/vue-im-ui/src/components/composer/FlareComposerMediaPreview.vue"
+        "vue": "packages/vue-im-ui/src/components/composer/FlareComposerMediaPreview.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_composer_media_preview.dart",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ComposerMediaPreview.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/ComposerMediaPreviewView.swift"
       },
       "docs": {
         "zh": "website/components/composer-media-preview.md",
@@ -4964,7 +5003,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ComposerMediaPreview",
-      "searchText": "composermediapreview composer im-ui stable composer composer 输入 default loading update:show cancel submit remove supportsconfiguration pre-send attachment preview: the picked images / videos / files with an optional caption, confirmed or cancelled before anything is uploaded. 发送前附件预览：已选图片 / 视频 / 文件加可选说明，上传前确认或取消。"
+      "searchText": "composermediapreview composer im-ui stable composer composer 输入 default loading readonce error update:show cancel submit remove preview captionchange readoncechange supportsconfiguration pre-send attachment preview: the picked images / videos / files with an optional caption, confirmed or cancelled before anything is uploaded. 发送前附件预览：已选图片 / 视频 / 文件加可选说明，上传前确认或取消。"
     },
     {
       "name": "ComposerSendButton",
@@ -5465,7 +5504,8 @@
         "loaded",
         "failed",
         "reveal",
-        "select"
+        "select",
+        "cancelSave"
       ],
       "states": [
         "loading",
@@ -5482,7 +5522,8 @@
         "loaded",
         "failed",
         "reveal",
-        "select"
+        "select",
+        "cancelSave"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -5524,7 +5565,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ImagePreviewModal",
-      "searchText": "imagepreviewmodal media im-ui stable media media & uploads 媒体与上传 loading ready zoomed downloading update:show primaryaction previous next retry loaded failed reveal select supportsconfiguration supportsresponsive full-screen image viewer — zoom/pan, download with progress. 全屏图片查看器 —— 缩放 / 拖动，带进度下载。"
+      "searchText": "imagepreviewmodal media im-ui stable media media & uploads 媒体与上传 loading ready zoomed downloading update:show primaryaction previous next retry loaded failed reveal select cancelsave supportsconfiguration supportsresponsive full-screen image viewer — zoom/pan, download with progress. 全屏图片查看器 —— 缩放 / 拖动，带进度下载。"
     },
     {
       "name": "VideoPlayerModal",
@@ -5584,7 +5625,8 @@
         "download",
         "reveal",
         "loadError",
-        "retry"
+        "retry",
+        "cancelSave"
       ],
       "states": [
         "loading",
@@ -5597,7 +5639,8 @@
         "download",
         "reveal",
         "loadError",
-        "retry"
+        "retry",
+        "cancelSave"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -5639,7 +5682,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#VideoPlayerModal",
-      "searchText": "videoplayermodal media im-ui stable media media & uploads 媒体与上传 loading playing paused update:show play download reveal loaderror retry supportsconfiguration supportsresponsive full-screen video player with poster and title. 全屏视频播放器，带封面与标题。"
+      "searchText": "videoplayermodal media im-ui stable media media & uploads 媒体与上传 loading playing paused update:show play download reveal loaderror retry cancelsave supportsconfiguration supportsresponsive full-screen video player with poster and title. 全屏视频播放器，带封面与标题。"
     },
     {
       "name": "MarkdownPreview",
@@ -5807,7 +5850,8 @@
         "clear",
         "activate",
         "search",
-        "cancel"
+        "cancel",
+        "composing"
       ],
       "states": [
         "idle",
@@ -5820,7 +5864,8 @@
         "clear",
         "activate",
         "search",
-        "cancel"
+        "cancel",
+        "composing"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -5862,7 +5907,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#SearchBar",
-      "searchText": "searchbar navigation general-ui stable navigation navigation 导航 idle typing loading update:modelvalue submit clear activate search cancel supportsconfiguration supportsdensity unified search field — the entry to conversation/contact/message search, with clear and submit. 统一搜索框 —— 会话 / 联系人 / 消息的入口，带清除与提交。"
+      "searchText": "searchbar navigation general-ui stable navigation navigation 导航 idle typing loading update:modelvalue submit clear activate search cancel composing supportsconfiguration supportsdensity unified search field — the entry to conversation/contact/message search, with clear and submit. 统一搜索框 —— 会话 / 联系人 / 消息的入口，带清除与提交。"
     },
     {
       "name": "Input",
@@ -7072,7 +7117,8 @@
         "unpin",
         "refresh",
         "importRecovery",
-        "exportDiagnostics"
+        "exportDiagnostics",
+        "retry"
       ],
       "states": [
         "normal",
@@ -7084,7 +7130,8 @@
         "unpin",
         "refresh",
         "importRecovery",
-        "exportDiagnostics"
+        "exportDiagnostics",
+        "retry"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -7126,7 +7173,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#AccessDiagnostics",
-      "searchText": "accessdiagnostics feedback im-ui stable feedback feedback 状态与反馈 normal recovering warning pin unpin refresh importrecovery exportdiagnostics supportsconfiguration the network and line diagnostics page's body — the access directory the host read in; the current line, the lines by region, the recovery tools and the kit's words out, decided the same way in every app. 网络与线路诊断页的主体 —— 输入宿主读到的接入目录，输出当前线路、按区域分组的线路、恢复工具与 kit 统一的文案，各应用判断方式一致。"
+      "searchText": "accessdiagnostics feedback im-ui stable feedback feedback 状态与反馈 normal recovering warning pin unpin refresh importrecovery exportdiagnostics retry supportsconfiguration the network and line diagnostics page's body — the access directory the host read in; the current line, the lines by region, the recovery tools and the kit's words out, decided the same way in every app. 网络与线路诊断页的主体 —— 输入宿主读到的接入目录，输出当前线路、按区域分组的线路、恢复工具与 kit 统一的文案，各应用判断方式一致。"
     },
     {
       "name": "UpdatePrompt",
@@ -7804,7 +7851,8 @@
         "select",
         "toggleSelect",
         "focusSearch",
-        "selectGroup"
+        "selectGroup",
+        "update:scrollOffset"
       ],
       "states": [
         "loading",
@@ -7815,7 +7863,8 @@
         "select",
         "toggleSelect",
         "focusSearch",
-        "selectGroup"
+        "selectGroup",
+        "update:scrollOffset"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -7857,7 +7906,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ContactList",
-      "searchText": "contactlist contacts im-ui stable contacts contacts 通讯录 loading empty indexed select toggleselect focussearch selectgroup supportsconfiguration supportsslots supportsresponsive the address book — contacts grouped a–z by pinyin/letter, with a side index bar and quick jump. 通讯录 —— 按拼音 / 字母 a–z 分组的联系人列表，带侧边索引条与快速跳转。"
+      "searchText": "contactlist contacts im-ui stable contacts contacts 通讯录 loading empty indexed select toggleselect focussearch selectgroup update:scrolloffset supportsconfiguration supportsslots supportsresponsive the address book — contacts grouped a–z by pinyin/letter, with a side index bar and quick jump. 通讯录 —— 按拼音 / 字母 a–z 分组的联系人列表，带侧边索引条与快速跳转。"
     },
     {
       "name": "ContactItem",
@@ -8018,7 +8067,8 @@
         "remarkAndTags",
         "moments",
         "permissions",
-        "back"
+        "back",
+        "searchHistory"
       ],
       "states": [
         "default"
@@ -8034,7 +8084,8 @@
         "remarkAndTags",
         "moments",
         "permissions",
-        "back"
+        "back",
+        "searchHistory"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -8076,7 +8127,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ContactDetail",
-      "searchText": "contactdetail contacts im-ui stable contacts contacts 通讯录 default message call video block remove extraaction primaryaction remarkandtags moments permissions back supportsconfiguration supportsresponsive contact card — avatar/name/signature + profile fields + message/voice/video/more actions. 联系人名片 —— 头像 / 名称 / 签名 + 资料字段 + 发消息 / 语音 / 视频 / 更多操作。"
+      "searchText": "contactdetail contacts im-ui stable contacts contacts 通讯录 default message call video block remove extraaction primaryaction remarkandtags moments permissions back searchhistory supportsconfiguration supportsresponsive contact card — avatar/name/signature + profile fields + message/voice/video/more actions. 联系人名片 —— 头像 / 名称 / 签名 + 资料字段 + 发消息 / 语音 / 视频 / 更多操作。"
     },
     {
       "name": "GroupDetail",
@@ -8146,7 +8197,7 @@
         "toggleDiscoverable",
         "toggleMuteAll",
         "setFlag",
-        "toggleMyMuted",
+        "setNotifyMode",
         "toggleMyPinned",
         "loadJoinRequests",
         "respondRequest",
@@ -8161,7 +8212,9 @@
         "searchMembers",
         "searchHistory",
         "extraAction",
-        "requestFriend"
+        "requestFriend",
+        "loadMoreMembers",
+        "loadMembers"
       ],
       "states": [
         "default",
@@ -8177,7 +8230,7 @@
         "toggleDiscoverable",
         "toggleMuteAll",
         "setFlag",
-        "toggleMyMuted",
+        "setNotifyMode",
         "toggleMyPinned",
         "loadJoinRequests",
         "respondRequest",
@@ -8192,7 +8245,9 @@
         "searchMembers",
         "searchHistory",
         "extraAction",
-        "requestFriend"
+        "requestFriend",
+        "loadMoreMembers",
+        "loadMembers"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -8234,7 +8289,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#GroupDetail",
-      "searchText": "groupdetail group im-ui stable group groups 群组 default manage back openchat updatename updateannouncement updatemynickname setjoinpolicy togglediscoverable togglemuteall setflag togglemymuted togglemypinned loadjoinrequests respondrequest ensureinvitelink promotemember mutemember transferowner removemember loadcontacts invitemembers leave searchmembers searchhistory extraaction requestfriend supportsconfiguration supportscapabilities supportsresponsive group detail/management — info / my settings / management / permissions, member grid, member actions, join approval, invite link. 群详情 / 管理 —— 群信息 / 我在本群 / 群管理 / 群权限 + 成员网格 + 成员操作 + 入群审批 + 邀请链接。"
+      "searchText": "groupdetail group im-ui stable group groups 群组 default manage back openchat updatename updateannouncement updatemynickname setjoinpolicy togglediscoverable togglemuteall setflag setnotifymode togglemypinned loadjoinrequests respondrequest ensureinvitelink promotemember mutemember transferowner removemember loadcontacts invitemembers leave searchmembers searchhistory extraaction requestfriend loadmoremembers loadmembers supportsconfiguration supportscapabilities supportsresponsive group detail/management — info / my settings / management / permissions, member grid, member actions, join approval, invite link. 群详情 / 管理 —— 群信息 / 我在本群 / 群管理 / 群权限 + 成员网格 + 成员操作 + 入群审批 + 邀请链接。"
     },
     {
       "name": "NewFriendRequests",
@@ -13062,7 +13117,8 @@
         "membersRetry",
         "fileAction",
         "locationAction",
-        "submitState"
+        "submitState",
+        "draftChange"
       ],
       "states": [
         "editing",
@@ -13081,7 +13137,8 @@
         "membersRetry",
         "fileAction",
         "locationAction",
-        "submitState"
+        "submitState",
+        "draftChange"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -13123,7 +13180,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#PluginForm",
-      "searchText": "pluginform plugin im-ui stable plugin plugin interfaces 插件界面 editing invalid busy error submit cancel selectionsearch selectionretry selectionmore referenceload membersearch membersretry fileaction locationaction submitstate supportsconfiguration plugin form — the resolved inputs of a plugin action (text, textarea, number, toggle, select, datetime, options, members) with light client checks and the host's errors; rendered in a kit sheet or embedded in a page. 插件表单 —— 插件动作的解析后输入（文本、多行、数字、开关、单选、日期时间、选项列表、成员），客户端轻校验加宿主错误；可放入 kit 底部面板或嵌入页面。"
+      "searchText": "pluginform plugin im-ui stable plugin plugin interfaces 插件界面 editing invalid busy error submit cancel selectionsearch selectionretry selectionmore referenceload membersearch membersretry fileaction locationaction submitstate draftchange supportsconfiguration plugin form — the resolved inputs of a plugin action (text, textarea, number, toggle, select, datetime, options, members) with light client checks and the host's errors; rendered in a kit sheet or embedded in a page. 插件表单 —— 插件动作的解析后输入（文本、多行、数字、开关、单选、日期时间、选项列表、成员），客户端轻校验加宿主错误；可放入 kit 底部面板或嵌入页面。"
     },
     {
       "name": "PluginDetailSheet",
@@ -13381,7 +13438,8 @@
         "locationAction",
         "protectedMediaRead",
         "done",
-        "tab"
+        "tab",
+        "revealBalance"
       ],
       "states": [
         "loading",
@@ -13409,7 +13467,8 @@
         "locationAction",
         "protectedMediaRead",
         "done",
-        "tab"
+        "tab",
+        "revealBalance"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -13451,7 +13510,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#PluginPage",
-      "searchText": "pluginpage plugin im-ui stable plugin page wallet plugin screen 钱包 插件页面 钱包页 plugin plugin interfaces 插件界面 loading error unavailable loaded refreshing loadingmore offline back refresh retry reconnect loadmore filter action membersearch membersretry surfacehints fileaction autorefresh qrrefresh locationaction protectedmediaread done tab supportsconfiguration plugin page host — a full-screen page for a plugin's page contribution (a wallet, a list): header with back, pull to refresh, the resolved view drawn by the pluginview document renderer, load more. 插件页面宿主 —— 插件 page 贡献（钱包、列表）的全屏页面：带返回的页头、下拉刷新、由 pluginview 文档渲染器画出的解析视图、加载更多。"
+      "searchText": "pluginpage plugin im-ui stable plugin page wallet plugin screen 钱包 插件页面 钱包页 plugin plugin interfaces 插件界面 loading error unavailable loaded refreshing loadingmore offline back refresh retry reconnect loadmore filter action membersearch membersretry surfacehints fileaction autorefresh qrrefresh locationaction protectedmediaread done tab revealbalance supportsconfiguration plugin page host — a full-screen page for a plugin's page contribution (a wallet, a list): header with back, pull to refresh, the resolved view drawn by the pluginview document renderer, load more. 插件页面宿主 —— 插件 page 贡献（钱包、列表）的全屏页面：带返回的页头、下拉刷新、由 pluginview 文档渲染器画出的解析视图、加载更多。"
     },
     {
       "name": "PluginUpgradeNotice",
@@ -13647,7 +13706,8 @@
         "action",
         "memberSearch",
         "membersRetry",
-        "fileAction"
+        "fileAction",
+        "revealBalance"
       ],
       "states": [
         "loaded",
@@ -13660,7 +13720,8 @@
         "action",
         "memberSearch",
         "membersRetry",
-        "fileAction"
+        "fileAction",
+        "revealBalance"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -13702,7 +13763,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#AccountView",
-      "searchText": "accountview account im-ui stable account accounts & verification 账户与认证 loaded empty hidden busy error action membersearch membersretry fileaction supportsconfiguration account presentation with real wallet cards, labeled financial flows or grouped ledger records; shared guarded actions and exact server-formatted values. 账户呈现：实际钱包卡片、带标签的资金流程或分组账单；复用受保护动作并原样显示服务端格式化值。"
+      "searchText": "accountview account im-ui stable account accounts & verification 账户与认证 loaded empty hidden busy error action membersearch membersretry fileaction revealbalance supportsconfiguration account presentation with real wallet cards, labeled financial flows or grouped ledger records; shared guarded actions and exact server-formatted values. 账户呈现：实际钱包卡片、带标签的资金流程或分组账单；复用受保护动作并原样显示服务端格式化值。"
     },
     {
       "name": "SlashCommandMenu",
@@ -14145,6 +14206,13 @@
               "ReferralStats",
               "null"
             ]
+          },
+          {
+            "name": "inviter",
+            "values": [
+              "FlareContact",
+              "null"
+            ]
           }
         ],
         "states": [
@@ -14177,7 +14245,9 @@
         "branchError",
         "copy",
         "loadMore",
-        "select"
+        "select",
+        "retryInviter",
+        "loadInviter"
       ],
       "states": [
         "loading",
@@ -14193,7 +14263,9 @@
       "interactions": [
         "copy",
         "loadMore",
-        "select"
+        "select",
+        "retryInviter",
+        "loadInviter"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -14235,7 +14307,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#MyInvitePanel",
-      "searchText": "myinvitepanel profile im-ui stable profile profile 个人中心 loading empty codeunavailable qrunavailable default countonly branchloading branchempty brancherror copy loadmore select supportsconfiguration registration qr, invite code copy, team counts, and an expandable invitation tree. 展示注册二维码、邀请码复制、团队统计和可逐级展开的邀请关系。"
+      "searchText": "myinvitepanel profile im-ui stable profile profile 个人中心 loading empty codeunavailable qrunavailable default countonly branchloading branchempty brancherror copy loadmore select retryinviter loadinviter supportsconfiguration registration qr, invite code copy, team counts, and an expandable invitation tree. 展示注册二维码、邀请码复制、团队统计和可逐级展开的邀请关系。"
     },
     {
       "name": "ImageGrid",
@@ -25565,6 +25637,854 @@
       },
       "sourceOfTruth": "spec/components.json#InputGroup",
       "searchText": "inputgroup form general-ui stable form form 表单 default supportsconfiguration input group — joins kit controls (input, button, select, date picker) into one row with shared outer corners. 输入组合 —— 把 kit 控件（输入框、按钮、选择器、日期）拼成一行，只保留外侧圆角。"
+    },
+    {
+      "name": "EphemeralViewer",
+      "slug": "ephemeral-viewer",
+      "category": "Message",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "overlay",
+      "previewOpener": "查看限时文字",
+      "docsSections": {
+        "configuration": true,
+        "variants": true,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [
+          {
+            "name": "consume",
+            "values": [
+              "() => Promise<FlareEphemeralContent",
+              "null>"
+            ]
+          }
+        ],
+        "states": [
+          "loading",
+          "photo",
+          "text",
+          "expired",
+          "failed"
+        ]
+      },
+      "summary": {
+        "en": "Open a single-view image or timed text and release it when viewing ends.",
+        "zh": "查看仅看一次的图片或限时文字，结束查看时释放内容。"
+      },
+      "aliases": [
+        "Message",
+        "消息",
+        "loading",
+        "photo",
+        "text",
+        "expired",
+        "failed",
+        "close"
+      ],
+      "states": [
+        "loading",
+        "photo",
+        "text",
+        "expired",
+        "failed"
+      ],
+      "interactions": [
+        "close"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareEphemeralViewer"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareEphemeralViewer"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "EphemeralViewer"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "EphemeralMessageView"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/messages/FlareEphemeralViewer.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_ephemeral_message.dart",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/EphemeralMessage.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/EphemeralMessageView.swift"
+      },
+      "docs": {
+        "zh": "website/components/ephemeral-viewer.md",
+        "en": "website/en/components/ephemeral-viewer.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#EphemeralViewer",
+      "searchText": "ephemeralviewer message im-ui stable message message 消息 loading photo text expired failed close supportsconfiguration open a single-view image or timed text and release it when viewing ends. 查看仅看一次的图片或限时文字，结束查看时释放内容。"
+    },
+    {
+      "name": "EphemeralComposer",
+      "slug": "ephemeral-composer",
+      "category": "Composer",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "overlay",
+      "previewOpener": "撰写阅后销毁文字",
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "empty",
+          "editing",
+          "sending",
+          "error",
+          "disabled"
+        ]
+      },
+      "summary": {
+        "en": "Write timed text in a separate editor.",
+        "zh": "在独立编辑器中撰写阅后销毁文字。"
+      },
+      "aliases": [
+        "Composer",
+        "输入",
+        "empty",
+        "editing",
+        "sending",
+        "error",
+        "disabled",
+        "close",
+        "submit"
+      ],
+      "states": [
+        "empty",
+        "editing",
+        "sending",
+        "error",
+        "disabled"
+      ],
+      "interactions": [
+        "close",
+        "submit"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareEphemeralComposer"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "BurnAfterReadPrompt"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "EphemeralComposerView"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/composer/FlareEphemeralComposer.vue",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/EphemeralMessage.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/EphemeralMessageView.swift"
+      },
+      "docs": {
+        "zh": "website/components/ephemeral-composer.md",
+        "en": "website/en/components/ephemeral-composer.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#EphemeralComposer",
+      "searchText": "ephemeralcomposer composer im-ui stable composer composer 输入 empty editing sending error disabled close submit supportsconfiguration write timed text in a separate editor. 在独立编辑器中撰写阅后销毁文字。"
+    },
+    {
+      "name": "DocumentPreview",
+      "slug": "document-preview",
+      "category": "Media",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "overlay",
+      "previewOpener": "预览工作表",
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "loading",
+          "page",
+          "table",
+          "error"
+        ]
+      },
+      "summary": {
+        "en": "Preview a permitted document, page or worksheet.",
+        "zh": "预览获准查看的文档、页面或工作表。"
+      },
+      "aliases": [
+        "Media",
+        "Media & uploads",
+        "媒体与上传",
+        "loading",
+        "page",
+        "table",
+        "error",
+        "close",
+        "navigate",
+        "failed"
+      ],
+      "states": [
+        "loading",
+        "page",
+        "table",
+        "error"
+      ],
+      "interactions": [
+        "close",
+        "navigate",
+        "failed"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareDocumentPreview"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "DocumentPreviewView"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/message-preview/FlareDocumentPreview.vue",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/DocumentPreviewView.swift"
+      },
+      "docs": {
+        "zh": "website/components/document-preview.md",
+        "en": "website/en/components/document-preview.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#DocumentPreview",
+      "searchText": "documentpreview media im-ui stable media media & uploads 媒体与上传 loading page table error close navigate failed supportsconfiguration preview a permitted document, page or worksheet. 预览获准查看的文档、页面或工作表。"
+    },
+    {
+      "name": "ServiceCenter",
+      "slug": "service-center",
+      "category": "Profile",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": true,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [
+          {
+            "name": "category",
+            "values": [
+              "FlareServiceGroup",
+              "null"
+            ]
+          },
+          {
+            "name": "summaries",
+            "values": [
+              "Record<string, () => Promise<string",
+              "null>>"
+            ]
+          }
+        ],
+        "states": [
+          "default",
+          "filtered",
+          "empty",
+          "clearing",
+          "error"
+        ]
+      },
+      "summary": {
+        "en": "Search the visible service directory and revisit recent entries.",
+        "zh": "搜索可见服务目录，重开最近访问的服务。"
+      },
+      "aliases": [
+        "Profile",
+        "个人中心",
+        "default",
+        "filtered",
+        "empty",
+        "clearing",
+        "error",
+        "open",
+        "permissions",
+        "clearRecent",
+        "retryRecent",
+        "display",
+        "query",
+        "category"
+      ],
+      "states": [
+        "default",
+        "filtered",
+        "empty",
+        "clearing",
+        "error"
+      ],
+      "interactions": [
+        "open",
+        "permissions",
+        "clearRecent",
+        "retryRecent",
+        "display",
+        "query",
+        "category"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareServiceCenter"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareServiceCenter"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ServiceCenter"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "ServiceCenterView"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/profile/FlareServiceCenter.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_service_center.dart",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ServiceCenter.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/ServiceCenterView.swift"
+      },
+      "docs": {
+        "zh": "website/components/service-center.md",
+        "en": "website/en/components/service-center.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#ServiceCenter",
+      "searchText": "servicecenter profile im-ui stable profile profile 个人中心 default filtered empty clearing error open permissions clearrecent retryrecent display query category supportsconfiguration search the visible service directory and revisit recent entries. 搜索可见服务目录，重开最近访问的服务。"
+    },
+    {
+      "name": "MessageSelectionSheet",
+      "slug": "message-selection-sheet",
+      "category": "Message",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "overlay",
+      "previewOpener": "选择消息文字",
+      "docsSections": {
+        "configuration": true,
+        "variants": true,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [
+          {
+            "name": "content",
+            "values": [
+              "FlareMessageContent",
+              "null"
+            ]
+          },
+          {
+            "name": "menu",
+            "values": [
+              "FlareMessageMenu",
+              "null"
+            ]
+          }
+        ],
+        "states": [
+          "available",
+          "unavailable"
+        ]
+      },
+      "summary": {
+        "en": "Select text from a message that allows copying.",
+        "zh": "从允许复制的消息中选择文字。"
+      },
+      "aliases": [
+        "Message",
+        "消息",
+        "available",
+        "unavailable",
+        "close"
+      ],
+      "states": [
+        "available",
+        "unavailable"
+      ],
+      "interactions": [
+        "close"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "not-applicable"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "MessageSelectionSheet"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MessageSelectionSheet.kt"
+      },
+      "docs": {
+        "zh": "website/components/message-selection-sheet.md",
+        "en": "website/en/components/message-selection-sheet.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#MessageSelectionSheet",
+      "searchText": "messageselectionsheet message im-ui stable message message 消息 available unavailable close supportsconfiguration select text from a message that allows copying. 从允许复制的消息中选择文字。"
+    },
+    {
+      "name": "EphemeralMessageCard",
+      "slug": "ephemeral-message-card",
+      "category": "MessageContent",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "readOnce",
+          "burnAfterRead",
+          "unavailable",
+          "selecting"
+        ]
+      },
+      "summary": {
+        "en": "Show a single-view placeholder without loading the private content.",
+        "zh": "以占位卡片表示仅看一次或阅后销毁消息，不加载私密正文。"
+      },
+      "aliases": [
+        "MessageContent",
+        "Message content",
+        "消息内容",
+        "readOnce",
+        "burnAfterRead",
+        "unavailable",
+        "selecting"
+      ],
+      "states": [
+        "readOnce",
+        "burnAfterRead",
+        "unavailable",
+        "selecting"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "not-applicable"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareEphemeralMessageCard"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_ephemeral_message.dart"
+      },
+      "docs": {
+        "zh": "website/components/ephemeral-message-card.md",
+        "en": "website/en/components/ephemeral-message-card.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#EphemeralMessageCard",
+      "searchText": "ephemeralmessagecard messagecontent im-ui stable messagecontent message content 消息内容 readonce burnafterread unavailable selecting supportsconfiguration show a single-view placeholder without loading the private content. 以占位卡片表示仅看一次或阅后销毁消息，不加载私密正文。"
+    },
+    {
+      "name": "TextMessageView",
+      "slug": "text-message-view",
+      "category": "MessageContent",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "text",
+          "mention"
+        ]
+      },
+      "summary": {
+        "en": "Render a timeline text payload through TextMessage with its mention spans.",
+        "zh": "由 TextMessage 渲染时间线文字与提及范围。"
+      },
+      "aliases": [
+        "MessageContent",
+        "Message content",
+        "消息内容",
+        "text",
+        "mention"
+      ],
+      "states": [
+        "text",
+        "mention"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareTextMessageView"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/messages/MessagesView/views/TextView.vue"
+      },
+      "docs": {
+        "zh": "website/components/text-message-view.md",
+        "en": "website/en/components/text-message-view.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#TextMessageView",
+      "searchText": "textmessageview messagecontent im-ui stable messagecontent message content 消息内容 text mention supportsconfiguration render a timeline text payload through textmessage with its mention spans. 由 textmessage 渲染时间线文字与提及范围。"
+    },
+    {
+      "name": "LinkCardMessageView",
+      "slug": "link-card-message-view",
+      "category": "MessageContent",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "link",
+          "unavailable",
+          "mismatch"
+        ]
+      },
+      "summary": {
+        "en": "Render a timeline link through LinkCardMessage with source and URL checks.",
+        "zh": "核对来源和网址后由 LinkCardMessage 渲染时间线链接。"
+      },
+      "aliases": [
+        "MessageContent",
+        "Message content",
+        "消息内容",
+        "link",
+        "unavailable",
+        "mismatch"
+      ],
+      "states": [
+        "link",
+        "unavailable",
+        "mismatch"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareLinkCardMessageView"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/messages/MessagesView/views/LinkCardView.vue"
+      },
+      "docs": {
+        "zh": "website/components/link-card-message-view.md",
+        "en": "website/en/components/link-card-message-view.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#LinkCardMessageView",
+      "searchText": "linkcardmessageview messagecontent im-ui stable messagecontent message content 消息内容 link unavailable mismatch supportsconfiguration render a timeline link through linkcardmessage with source and url checks. 核对来源和网址后由 linkcardmessage 渲染时间线链接。"
     }
   ]
 }

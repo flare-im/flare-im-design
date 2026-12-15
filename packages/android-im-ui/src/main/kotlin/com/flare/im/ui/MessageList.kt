@@ -211,6 +211,8 @@ fun MessageList(
     resendDisabledReason: String? = null,
     /** Fresh profile photos by sender id. Actions and media always receive the original message. */
     senderAvatars: Map<String, String> = emptyMap(),
+    /** Null while offline. Only an explicit tap on an incoming, active card can request the body. */
+    onOpenEphemeral: ((FlareMessageData) -> Unit)? = null,
 ) {
     val listState = state.listState
     // The `footer` slot is an item of its own, so every count that means "how many items does the list
@@ -287,7 +289,16 @@ fun MessageList(
         tellBottom(bottom.located())
     }
     val media = key(conversationId) { rememberFlareMediaHost() }
-    SideEffect { state.attach(handleOwner, locatable, reducedMotion, markLocatedRow, media.voice) }
+    SideEffect {
+        state.attach(handleOwner, locatable, reducedMotion, markLocatedRow, media.voice, hasNewer,
+            serverId = { index -> (rows.getOrNull(index) as? MessageTimelineRow.Message)?.let { messages[it.index].serverId } },
+            onRestore = {
+                tail.readerDragged()
+                tail.browse(messages.lastOrNull()?.id)
+                tellBottom(bottom.located())
+            },
+        )
+    }
     DisposableEffect(state, handleOwner) { onDispose { state.detach(handleOwner) } }
     var requested by remember(conversationId) { mutableStateOf(false) }
     var requestedNewer by remember(conversationId) { mutableStateOf(false) }
@@ -533,7 +544,7 @@ fun MessageList(
                                 )
                                 val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                                 // Notices (system lines, recalled and deleted messages) carry no message actions.
-                                val actionable = row.surface != FlareMessageSurface.Centered
+                                val actionable = row.surface != FlareMessageSurface.Centered && !msg.isEphemeral
                                 val swipeable = onSwipeReply != null && !multiSelectMode && actionable
                                 var dragging by remember(msg.id) { mutableStateOf(false) }
                                 var gesture by remember(msg.id) { mutableStateOf(SwipeReplyGesture.None) }
@@ -604,6 +615,7 @@ fun MessageList(
                                             onVote = onVote, onTaskToggle = onTaskToggle, onMediaDownload = onMediaDownload,
                                             onMediaReveal = onMediaReveal, onCardOpen = onCardOpen, onLocationOpen = onLocationOpen,
                                             onReadReceiptOpen = onReadReceiptOpen, onAvatarTap = onAvatarTap,
+                                            onOpenEphemeral = onOpenEphemeral,
                                             // The menu and the reply are row actions too, for a reader who cannot long-press or swipe.
                                             onLongPress = if (longPress && actionable) ({ index ->
                                                 onMessageLongPress?.invoke(FlareMessageMenuScope(index), msg)

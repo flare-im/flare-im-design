@@ -21,6 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import coil.request.CachePolicy
+import coil.request.ImageRequest
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -120,6 +124,18 @@ fun FlareImageUploadSlot(
     }
 }
 
+/** Neither the picked photo nor the resulting short-lived grant belongs in a shared image cache. */
+@Composable
+internal fun transientImageRequest(source: String?): ImageRequest {
+    val context = LocalContext.current
+    return remember(context, source) {
+        ImageRequest.Builder(context).data(source)
+            .diskCachePolicy(CachePolicy.DISABLED)
+            .memoryCachePolicy(CachePolicy.DISABLED)
+            .build()
+    }
+}
+
 /** A single local image awaiting confirmation. The picker and the lifetime of the URI belong to the host. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -128,16 +144,18 @@ fun ImageSelectionField(
     statusText: String,
     localPreview: String?,
     fileName: String?,
+    disabled: Boolean = false,
     onChoose: () -> Unit,
     onRemove: () -> Unit,
 ) {
     val strings = flareStrings()
     FlareImageUploadSlot(
-        title = title, state = FlareImageUploadState.Empty, statusText = statusText,
+        title = title, state = FlareImageUploadState.Empty, statusText = statusText, disabled = disabled,
         actionText = if (localPreview == null) strings.pluginFormChooseImage else strings.pluginFileReplace,
         retryText = strings.retry, onChoose = onChoose, previewHeight = FlareSizes.touchTargetMin * 2.5f,
         preview = if (localPreview == null) null else ({
-            AsyncImage(model = localPreview, contentDescription = fileName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            AsyncImage(model = transientImageRequest(localPreview), contentDescription = fileName,
+                contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }),
     )
     if (localPreview == null) return
@@ -151,8 +169,8 @@ fun ImageSelectionField(
         verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs),
     ) {
         Button(label = strings.pluginFileReplace, variant = FlareButtonVariant.Secondary, size = FlareControlSize.Sm,
-            maintainTouchTarget = true, onClick = onChoose)
+            maintainTouchTarget = true, disabled = disabled, onClick = onChoose)
         Button(label = strings.pluginFileRemove, variant = FlareButtonVariant.Text, size = FlareControlSize.Sm,
-            maintainTouchTarget = true, onClick = onRemove)
+            maintainTouchTarget = true, disabled = disabled, onClick = onRemove)
     }
 }

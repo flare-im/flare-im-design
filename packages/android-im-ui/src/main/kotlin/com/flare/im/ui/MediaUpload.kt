@@ -76,7 +76,7 @@ fun MediaUpload(
                 Box(Modifier.fillMaxWidth()) {
                     if (item.image) {
                         AsyncImage(
-                            model = item.previewUrl, contentDescription = item.name, contentScale = ContentScale.Fit,
+                            model = transientImageRequest(item.previewUrl), contentDescription = item.name, contentScale = ContentScale.Fit,
                             modifier = Modifier.fillMaxWidth().heightIn(
                                 min = FlareSizes.touchTarget, max = LocalConfiguration.current.screenHeightDp.dp * 0.37f,
                             ).padding(horizontal = FlareSizes.touchTarget)
@@ -104,7 +104,7 @@ fun MediaUpload(
                         Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(FlareSizes.radiusMd)).background(colors.bgSecondary)
                             .clickable(enabled = !disabled && onPreview != null, onClickLabel = strings.pluginFilePreview) { onPreview?.invoke(item.id) },
                     ) {
-                        AsyncImage(model = item.previewUrl, contentDescription = item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        AsyncImage(model = transientImageRequest(item.previewUrl), contentDescription = item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         item.status?.let {
                             Text(
                                 it, color = Color.White, fontSize = FlareSizes.fontSizeXs.value.sp, maxLines = 1,

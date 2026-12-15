@@ -49,6 +49,15 @@ class ServiceCenterTest {
         flareMePage(menu, layout = FlareServiceLayout(pins, categories, hidden)).services,
     )
 
+    @Test fun recentRowsResolveAgainstTheVisibleCatalogOutsideSearchAndCategoryFilters() {
+        val services = services(listOf("Reports"), listOf("Work wallet"))
+        val ids = listOf("Team space", "Work wallet", "Team space", "Revoked", "New")
+        val rows = ServiceSections(services, "", null).recent(ids)
+        assertEquals(listOf("Team space", "New"), rows.map { it.key })
+        assertTrue(ServiceSections(services, "Team", null).recent(ids).isEmpty())
+        assertTrue(ServiceSections(services, "", FlareServiceGroup.Collaboration).recent(ids).isEmpty())
+    }
+
     @Test fun onlyTheSdkProjectionDeterminesWhichItemsAndPinsRemain() {
         val next = categories - "Reports"
         val layout = FlareServiceLayout(

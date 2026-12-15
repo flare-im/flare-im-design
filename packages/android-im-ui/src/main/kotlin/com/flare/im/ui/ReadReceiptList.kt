@@ -1,7 +1,7 @@
 package com.flare.im.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +24,12 @@ import kotlinx.coroutines.launch
  */
 
 /** A column as far as it is read: its people in order, and the next page's cursor while there is one. */
-data class FlareReadReceiptMembers(val people: List<Contact> = emptyList(), val nextCursor: String? = null) {
+data class FlareReadReceiptMembers(
+    val people: List<Contact> = emptyList(),
+    val nextCursor: String? = null,
+    /** Authoritative column total when the message itself carries no live counts. */
+    val count: Int? = null,
+) {
     val hasMore: Boolean get() = nextCursor != null
 }
 
@@ -43,10 +48,10 @@ data class FlareReadReceiptPages(
     internal fun appended(column: FlareReadReceiptColumn, page: FlareReadReceiptMembers?): FlareReadReceiptPages {
         val shown = members(column)
         val next = if (page == null) {
-            FlareReadReceiptMembers(shown.people)
+            shown.copy(nextCursor = null)
         } else {
             val listed = shown.people.mapTo(HashSet()) { it.id }
-            FlareReadReceiptMembers(shown.people + page.people.filter { listed.add(it.id) }, page.nextCursor)
+            FlareReadReceiptMembers(shown.people + page.people.filter { listed.add(it.id) }, page.nextCursor, page.count ?: shown.count)
         }
         val settled = copy(loadingMore = loadingMore.takeIf { it != column })
         return if (column == FlareReadReceiptColumn.Read) settled.copy(read = next) else settled.copy(unread = next)
@@ -74,6 +79,8 @@ class FlareReadReceiptListState(private val scope: CoroutineScope, private val p
         private set
 
     private var key: String? = null
+    var unreadOnly by mutableStateOf(false)
+        private set
     private var generation = 0
     private val jobs = mutableListOf<Job>()
 
@@ -81,13 +88,13 @@ class FlareReadReceiptListState(private val scope: CoroutineScope, private val p
     private val reading = HashSet<FlareReadReceiptColumn>()
 
     /**
-     * Open the list of the message [key] names (empty or null: close it). A new key reads both first pages again and
-     * drops whatever the previous one still had in flight; the same key again does nothing.
+     * Changing the message or permitted columns discards all pages and in-flight requests. A null key closes the list.
      */
-    fun open(key: String?) {
+    fun open(key: String?, unreadOnly: Boolean = false) {
         val opened = key?.takeIf { it.isNotEmpty() }
-        if (opened == this.key) return
+        if (opened == this.key && unreadOnly == this.unreadOnly) return
         this.key = opened
+        this.unreadOnly = unreadOnly
         if (opened == null) {
             drop()
             pages = null
@@ -106,6 +113,7 @@ class FlareReadReceiptListState(private val scope: CoroutineScope, private val p
      * page and is not reading it already; the other column pages on its own meanwhile.
      */
     fun loadMore(column: FlareReadReceiptColumn) {
+        if (unreadOnly && column != FlareReadReceiptColumn.Unread) return
         val current = pages ?: return
         val cursor = current.members(column).nextCursor.takeIf { current.state == FlareReadReceiptState.Ready } ?: return
         if (column in reading) return
@@ -116,7 +124,10 @@ class FlareReadReceiptListState(private val scope: CoroutineScope, private val p
         jobs += scope.launch {
             val settle: (FlareReadReceiptPages) -> FlareReadReceiptPages = try {
                 val next = page(column, cursor)
-                ({ latest -> latest.appended(column, next) })
+                ({ latest ->
+                    if (unreadOnly && next == null) FlareReadReceiptPages(FlareReadReceiptState.Unavailable)
+                    else latest.appended(column, next)
+                })
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -135,10 +146,9 @@ class FlareReadReceiptListState(private val scope: CoroutineScope, private val p
         jobs += scope.launch {
             val next = try {
                 coroutineScope {
-                    // Both at once; either failing fails the pair, either not offered makes the list unavailable.
-                    val readPage = async { page(FlareReadReceiptColumn.Read, null) }
+                    val readPage = if (unreadOnly) null else async { page(FlareReadReceiptColumn.Read, null) }
                     val unreadPage = async { page(FlareReadReceiptColumn.Unread, null) }
-                    val read = readPage.await()
+                    val read = if (readPage == null) FlareReadReceiptMembers() else readPage.await()
                     val unread = unreadPage.await()
                     if (read != null && unread != null) {
                         FlareReadReceiptPages(FlareReadReceiptState.Ready, read, unread)
@@ -170,10 +180,15 @@ class FlareReadReceiptListState(private val scope: CoroutineScope, private val p
  * tab numbers — they follow the read receipts as they arrive, the pages do not carry them.
  */
 @Composable
-fun rememberFlareReadReceiptListState(key: String?, page: FlareReadReceiptPageLoader): FlareReadReceiptListState {
+fun rememberFlareReadReceiptListState(
+    key: String?, unreadOnly: Boolean = false, page: FlareReadReceiptPageLoader,
+): FlareReadReceiptListState {
     val scope = rememberCoroutineScope()
     val latest by rememberUpdatedState(page)
     val state = remember(scope) { FlareReadReceiptListState(scope) { column, cursor -> latest(column, cursor) } }
-    LaunchedEffect(state, key) { state.open(key) }
+    DisposableEffect(state, key, unreadOnly) {
+        state.open(key, unreadOnly)
+        onDispose { state.open(null) }
+    }
     return state
 }

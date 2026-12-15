@@ -34,6 +34,8 @@ fun ComposerMediaPreview(
     error: String? = null,
     sendBlocked: Boolean = false,
     selectionLocked: Boolean = false,
+    readOnce: Boolean = false,
+    onReadOnceChange: ((Boolean) -> Unit)? = null,
 ) {
     val strings = flareStrings()
     val title = if (kind == FlareMediaKind.Image) strings.composerImagePreview else strings.composerAttachmentPreview
@@ -45,8 +47,18 @@ fun ComposerMediaPreview(
         ) {
             notice?.let { StatusBanner(it) }
             if (items.isNotEmpty()) {
-                MediaUpload(items, onRemove = onRemove.takeUnless { selectionLocked }, onPreview = onPreview)
-                kind.captionPlaceholder(strings)?.let {
+                MediaUpload(items, onRemove = onRemove.takeUnless { selectionLocked }, onPreview = onPreview.takeUnless { readOnce })
+                if (kind == FlareMediaKind.Image && items.size == 1 && onReadOnceChange != null) {
+                    SettingsRow(
+                        SettingsItem(
+                            key = "readOnce", kind = FlareSettingKind.Toggle, label = strings.messageReadOnce,
+                            description = strings.messageReadOnceHint, value = readOnce,
+                            disabled = selectionLocked || caption.isNotBlank(),
+                        ),
+                        onToggle = { _, checked -> onReadOnceChange(checked) },
+                    )
+                }
+                if (!readOnce) kind.captionPlaceholder(strings)?.let {
                     Textarea(value = caption, placeholder = it, rows = 2, maxRows = 4, disabled = selectionLocked, onChange = onCaptionChange)
                 }
             }

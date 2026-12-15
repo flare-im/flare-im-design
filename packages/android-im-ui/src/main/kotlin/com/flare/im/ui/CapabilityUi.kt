@@ -6,6 +6,7 @@ import android.graphics.Matrix
 import android.media.ExifInterface
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.net.URI
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -139,8 +140,15 @@ object FlareDocumentRules {
         return out.toByteArray()
     }
 
+    /** Read orientation before discarding metadata. The caller owns the stream. */
+    fun imageOrientation(input: InputStream): Int = try {
+        ExifInterface(input).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+    } catch (_: java.io.IOException) {
+        ExifInterface.ORIENTATION_NORMAL
+    }
+
     /** The rotation an EXIF orientation asks for, and whether it mirrors. */
-    internal fun orientationMatrix(orientation: Int): Matrix = Matrix().apply {
+    fun orientationMatrix(orientation: Int): Matrix = Matrix().apply {
         when (orientation) {
             ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> postScale(-1f, 1f)
             ExifInterface.ORIENTATION_ROTATE_180 -> postRotate(180f)
@@ -169,9 +177,7 @@ object FlareDocumentRules {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(photo, 0, photo.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw FlareDocumentProcessException(FlareDocumentProcessError.Failed)
-        val orientation = runCatching {
-            ExifInterface(ByteArrayInputStream(photo)).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
-        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+        val orientation = imageOrientation(ByteArrayInputStream(photo))
         // Decode no larger than the first step needs (a power of two above it).
         val longest = maxOf(bounds.outWidth, bounds.outHeight)
         var sample = 1

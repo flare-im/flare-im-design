@@ -36,6 +36,17 @@ internal class ServiceSections(private val services: FlareMeServices, query: Str
         services.catalog.filter { it.label.contains(keyword, ignoreCase = true) }
     } else emptyList()
     val groups = if (selected == null) grouped else grouped.filterKeys { it == selected }
+    val ordered = if (searching) rows else groups.values.flatten()
+
+    fun shown(limit: Int) = ordered.take(limit)
+
+    val showRecent get() = !searching && selected == null
+
+    fun recent(ids: List<String>): List<SettingsItem> {
+        if (!showRecent || ids.isEmpty()) return emptyList()
+        val visible = services.catalog.associateBy { it.key }
+        return ids.distinct().mapNotNull(visible::get)
+    }
 }
 
 private const val SERVICE_BATCH = 20
@@ -50,6 +61,11 @@ fun ServiceCenter(
     onCategory: (FlareServiceGroup?) -> Unit,
     onOpen: (SettingsItem) -> Unit,
     onPermissions: (() -> Unit)? = null,
+    summaries: Map<String, suspend () -> String?> = emptyMap(),
+    recentIds: List<String> = emptyList(),
+    onClearRecent: (() -> Unit)? = null,
+    recentError: String? = null,
+    onRetryRecent: (() -> Unit)? = null,
 ) {
     val copy = LocalFlareAppStrings.current
     val sections = remember(services, query, category) { ServiceSections(services, query, category) }
@@ -61,6 +77,14 @@ fun ServiceCenter(
         if (sections.showTiles) {
             SettingsHeading(copy.meFrequentServices)
             ServiceTiles(services.items, current = null, onEntry = onOpen)
+        }
+        val recent = sections.recent(recentIds)
+        if (recent.isNotEmpty()) {
+            ServiceHeading(copy.meRecentServices, flareStrings().clear, onClearRecent)
+            recent.forEach { SettingsRow(it.withServiceTile(), onSelect = onOpen) }
+        }
+        if (sections.showRecent && recentError != null) {
+            ServiceHeading(recentError, flareStrings().retry, onRetryRecent)
         }
         if (!sections.searching && sections.categories.size > 1) {
             ServiceTabs(sections.categories, sections.selected, onCategory)
@@ -99,6 +123,17 @@ fun ServiceCenter(
                 onSelect = { onPermissions() },
             )
         }
+    }
+}
+
+@Composable
+private fun ServiceHeading(title: String, action: String, onClick: (() -> Unit)?) {
+    Row(Modifier.fillMaxWidth().padding(end = pageInset), verticalAlignment = Alignment.CenterVertically) {
+        SettingsHeading(title, Modifier.weight(1f))
+        Button(
+            label = action, variant = FlareButtonVariant.Text, appearance = FlareButtonAppearance.Text,
+            maintainTouchTarget = true, disabled = onClick == null, onClick = onClick,
+        )
     }
 }
 

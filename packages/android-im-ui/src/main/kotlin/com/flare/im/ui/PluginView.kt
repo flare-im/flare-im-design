@@ -326,6 +326,7 @@ internal fun PluginViewContent(
     }
 
     fun emit(request: PluginActionRun, payload: PluginActionPayload) {
+        if (!lifetime.isActive) return
         val selection = payload.selection
         if (request.block != null && selection != null) {
             if (request.action.id == "rsvp" && view.replyDeadline()?.let { FlareServerClock.nowMs() >= it } == true) return
@@ -440,6 +441,8 @@ internal fun PluginViewContent(
             is PluginChoicesBlock -> PluginChoicesBlockView(
                 index, block, choices, locked = pending || onAction == null,
                 offline = offline && onAction != null, busyActionId = busyActionId,
+                summarize = view.summarizeChoices,
+                replyDeadline = if (!block.multiple && block.action?.id == "rsvp") view.replyDeadline() else null,
             ) { action, selection -> run(action, PluginActionPayload(selection = selection), index) }
             is PluginEntriesBlock -> PluginEntriesBlockView(block, users, viewerId, onOpenDetail)
             is PluginPeopleBlock -> PluginPeopleBlockView(block, users)

@@ -77,6 +77,8 @@ fun flareMessageReplySummary(content: FlareMessageContent?, strings: FlareString
 fun flareQuoteSourceNotice(lifecycle: FlareMessageLifecycle?, strings: FlareStrings): String? = when {
     lifecycle?.mutation == FlareMessageMutationState.Recalled -> strings.systemEventMessageRecalled
     lifecycle?.mutation == FlareMessageMutationState.Deleted -> strings.messageDeleted
+    lifecycle?.ephemeral == FlareMessageEphemeralState.ReadOnce -> strings.messageReadOnce
+    lifecycle?.ephemeral == FlareMessageEphemeralState.BurnAfterRead -> strings.messageBurnAfterRead
     lifecycle?.ephemeral == FlareMessageEphemeralState.Expired -> strings.messageExpired
     else -> null
 }

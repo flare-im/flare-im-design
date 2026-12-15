@@ -88,26 +88,28 @@ fun flareReadReceiptPresentation(
     loadingMore: FlareReadReceiptColumn?,
     loadMoreFailed: FlareReadReceiptColumn?,
     tab: FlareReadReceiptColumn,
+    unreadOnly: Boolean = false,
 ): FlareReadReceiptPresentation {
-    val tabs = listOf(
-        FlareReadReceiptColumn.Read to readCount?.takeIf { it >= 0 },
-        FlareReadReceiptColumn.Unread to unreadCount?.takeIf { it >= 0 },
-    )
+    val tabs = buildList {
+        if (!unreadOnly) add(FlareReadReceiptColumn.Read to readCount?.takeIf { it >= 0 })
+        add(FlareReadReceiptColumn.Unread to unreadCount?.takeIf { it >= 0 })
+    }
     when (state) {
         FlareReadReceiptState.Error -> return FlareReadReceiptPresentation(null, Body.Error, 0, Tail.None)
         FlareReadReceiptState.Unavailable -> return FlareReadReceiptPresentation(null, Body.Unavailable, 0, Tail.None)
         FlareReadReceiptState.Loading -> return FlareReadReceiptPresentation(tabs, Body.Spinner, 0, Tail.None)
         FlareReadReceiptState.Ready -> Unit
     }
-    val rows = maxOf(0, if (tab == FlareReadReceiptColumn.Read) readers else unread)
-    val hasMore = if (tab == FlareReadReceiptColumn.Read) readHasMore else unreadHasMore
+    val active = if (unreadOnly) FlareReadReceiptColumn.Unread else tab
+    val rows = maxOf(0, if (active == FlareReadReceiptColumn.Read) readers else unread)
+    val hasMore = if (active == FlareReadReceiptColumn.Read) readHasMore else unreadHasMore
     val end = when {
-        loadingMore == tab -> Tail.Busy
-        loadMoreFailed == tab -> Tail.Retry
+        loadingMore == active -> Tail.Busy
+        loadMoreFailed == active -> Tail.Retry
         hasMore -> Tail.LoadMore
         else -> Tail.None
     }
-    if (rows == 0 && end == Tail.None) return FlareReadReceiptPresentation(tabs, Body.Empty, 0, end, empty = tab)
+    if (rows == 0 && end == Tail.None) return FlareReadReceiptPresentation(tabs, Body.Empty, 0, end, empty = active)
     return FlareReadReceiptPresentation(tabs, Body.List, rows, end)
 }
 
@@ -148,15 +150,17 @@ fun ReadReceiptSheet(
     onLoadMore: ((FlareReadReceiptColumn) -> Unit)? = null,
     onRetry: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    unreadOnly: Boolean = false,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
     val inSheet = LocalFlareSheetHeader.current != null
     val fills = flareSheetFills()
     FlareSheetOwnHeader()
-    var tab by rememberSaveable { mutableStateOf(initialTab) }
+    var selectedTab by rememberSaveable(unreadOnly) { mutableStateOf(initialTab) }
+    val tab = if (unreadOnly) FlareReadReceiptColumn.Unread else selectedTab
     val view = flareReadReceiptPresentation(
-        state, readers.size, unread.size, readCount, unreadCount, readHasMore, unreadHasMore, loadingMore, loadMoreFailed, tab,
+        state, readers.size, unread.size, readCount, unreadCount, readHasMore, unreadHasMore, loadingMore, loadMoreFailed, tab, unreadOnly,
     )
     val shape = RoundedCornerShape(FlareSizes.radiusXl)
     val shell = if (inSheet) modifier.fillMaxWidth()
@@ -198,7 +202,7 @@ fun ReadReceiptSheet(
                         FlareReadReceiptColumn.Read -> count?.let(strings.readTab) ?: strings.readReceiptRead
                         FlareReadReceiptColumn.Unread -> count?.let(strings.unreadTab) ?: strings.readReceiptUnread
                     }
-                    receiptTab(colors, label, tab == column) { tab = column }
+                    receiptTab(colors, label, tab == column) { selectedTab = column }
                 }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderPrimary))
@@ -336,8 +340,9 @@ fun ReadReceiptSheet(
         dismissible = dismissible,
         onSelect = onSelect,
         onClose = onClose,
-        readCount = readCount,
-        unreadCount = unreadCount,
+        readCount = readCount ?: pages.read.count,
+        unreadCount = unreadCount ?: pages.unread.count,
+        unreadOnly = list.unreadOnly,
         state = pages.state,
         readHasMore = pages.read.hasMore,
         unreadHasMore = pages.unread.hasMore,

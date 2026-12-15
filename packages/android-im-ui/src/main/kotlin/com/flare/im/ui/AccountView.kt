@@ -70,7 +70,9 @@ internal fun accountPresentation(view: PluginViewModel): AccountPresentation {
     val props = view.presentation?.get("props") as? Map<*, *>
     val layout = when (props?.get("layout")) { "wallet" -> AccountLayout.Wallet; "flow" -> AccountLayout.Flow; else -> AccountLayout.Ledger }
     val slots = view.presentation?.get("actions") as? Map<*, *>
-    val visible = if (view.available && !PluginViewFormat.readOnly(view)) view.actions + view.menuActions else emptyList()
+    val visible = if (view.available && !PluginViewFormat.readOnly(view)) {
+        (view.actions + view.menuActions).filterNot { it.id == ACCOUNT_REVEAL_BALANCE_ACTION }
+    } else emptyList()
     val ids = (if (layout == AccountLayout.Flow) listOf("submit") else listOf("primary", "secondary", "tertiary"))
         .mapNotNull { slots?.get(it) as? String }.distinct()
     val primary = (ids.mapNotNull { id -> visible.firstOrNull { it.id == id } } +
@@ -150,14 +152,17 @@ fun FlareAccountView(
     resolveUser: (suspend (String) -> PluginUser?)? = null,
     /** The viewer's user id: entries of that user carry the "me" tag. */
     viewerId: String? = null,
+    visible: Boolean = true,
+    /** Verify each reveal. Returning null or omitting this callback keeps every amount masked. */
+    onRevealBalance: (suspend (PluginViewModel) -> PluginViewModel?)? = null,
 ) = AccountViewContent(view, busyActionId, error, formErrors, members, settleToken, onAction, null,
     fileStates = fileStates, onFileAction = onFileAction, membersLoading = membersLoading, membersError = membersError, onMemberSearch = onMemberSearch, onMembersRetry = onMembersRetry, membersRevision = membersRevision,
-    resolveUser = resolveUser, viewerId = viewerId)
+    resolveUser = resolveUser, viewerId = viewerId, visible = visible, onRevealBalance = onRevealBalance)
 
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun AccountViewContent(
-    view: PluginViewModel, busyActionId: String?, error: String?, formErrors: List<PluginFormError>,
+    maskedView: PluginViewModel, busyActionId: String?, error: String?, formErrors: List<PluginFormError>,
     members: List<PluginMember>, settleToken: Int, onAction: ((String, PluginActionPayload) -> Unit)?, list: PluginViewList?,
     contentMaxWidth: Dp? = FlareSizes.directoryContentMaxWidth,
     fileStates: Map<String, PluginFileState> = emptyMap(),
@@ -171,14 +176,19 @@ internal fun AccountViewContent(
     offline: Boolean = false,
     resolveUser: (suspend (String) -> PluginUser?)? = null,
     viewerId: String? = null,
+    visible: Boolean = true,
+    revision: Long? = null,
+    onRevealBalance: (suspend (PluginViewModel) -> PluginViewModel?)? = null,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
     val locale = LocalConfiguration.current.locales[0]
     val phone = flareCompactOverlays()
-    var hidden by remember { mutableStateOf(false) }
+    val balance = rememberAccountBalance(maskedView, viewerId, revision, visible && !offline, busyActionId != null, onRevealBalance)
+    val view = balance.view
+    val hidden = balance.hidden
     // R8: an action's failure is a banner at the top the viewer can close; closed, it stays closed for that failure.
-    var dismissedError by remember { mutableStateOf<String?>(null) }
+    var dismissedError by remember(error) { mutableStateOf<String?>(null) }
     val failure = error?.takeIf { it.isNotEmpty() && it != dismissedError }
     var information by remember { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf<String?>(null) }
@@ -277,7 +287,7 @@ internal fun AccountViewContent(
                     if (!pc) AccountHeader {
                         PluginSectionTitle(title)
                         // 5.2: no wallet, no balance to hide.
-                        if (entries.isNotEmpty()) AccountMaskKey(hidden) { hidden = !hidden }
+                        if (entries.isNotEmpty()) AccountMaskKey(hidden, balance.enabled, balance.toggle)
                     }
                     if (urgent.isNotEmpty()) actions(projection(blocks = urgent), null, PluginViewActionLayout.Inline, false)
                     // 5.1: the primary keys close the overview card (phone: equal widths, 48 high), never the title row.
@@ -318,7 +328,7 @@ internal fun AccountViewContent(
                                 if (account.primary.isNotEmpty()) actions(projection(actions = account.primary), null, PluginViewActionLayout.Quick, false)
                             }
                             // The keys stand spacing.lg under the cards (PluginQuickKeys); the eye keeps their line.
-                            Box(Modifier.padding(top = FlareSizes.spacingLg)) { AccountMaskKey(hidden) { hidden = !hidden } }
+                            Box(Modifier.padding(top = FlareSizes.spacingLg)) { AccountMaskKey(hidden, balance.enabled, balance.toggle) }
                         }
                         if (offline && account.primary.isNotEmpty()) PluginCaption(strings.pluginViewAvailableOnline)
                     }
@@ -367,7 +377,7 @@ internal fun AccountViewContent(
                 verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(first.label, color = colors.textSecondary, modifier = Modifier.weight(1f))
-                    AccountMaskKey(hidden) { hidden = !hidden }
+                    AccountMaskKey(hidden, balance.enabled, balance.toggle)
                 }
                 Text(if (hidden) PLUGIN_HIDDEN_AMOUNT else first.value, color = colors.textPrimary,
                     fontSize = FlareSizes.componentAmountHeroFontSize.value.sp, fontWeight = FontWeight.Bold, style = FlareTabularFigures,
@@ -574,9 +584,9 @@ private fun AccountHeader(content: @Composable () -> Unit) {
 
 /** The eye key that hides the balances (R10): a switch read as hide / show balance. */
 @Composable
-private fun AccountMaskKey(hidden: Boolean, onToggle: () -> Unit) {
+private fun AccountMaskKey(hidden: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     val strings = flareStrings()
-    FlareIconControl(label = if (hidden) strings.accountShowBalance else strings.accountHideBalance, onClick = onToggle, checked = hidden) {
+    FlareIconControl(label = if (hidden) strings.accountShowBalance else strings.accountHideBalance, enabled = enabled, onClick = onToggle, checked = hidden) {
         FlareIcon(if (hidden) "eye-off" else "eye", size = FlareSizes.iconSizeMd, tint = flareColors().textSecondary)
     }
 }

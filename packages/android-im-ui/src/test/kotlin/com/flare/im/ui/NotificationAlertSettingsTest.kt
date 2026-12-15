@@ -15,8 +15,20 @@ class NotificationAlertSettingsTest {
             val value = FlareNotificationAlertPreferences(quietHours = FlareQuietHours(enabled = row.bool("quietHoursEnabled")!!))
             val sections = notificationAlertSections(value, disabled = false, strings = FlareStrings())
             val expected = (row["sections"] as List<*>).map { keys -> (keys as List<*>).map { it as String } }
-            assertEquals(expected, sections.map { section -> section.items.map { it.key } })
-            assertEquals(3, sections.count { !it.footer.isNullOrEmpty() })
+            assertEquals(expected, sections.drop(1).map { section -> section.items.map { it.key } })
+            assertEquals(4, sections.count { !it.footer.isNullOrEmpty() })
+        }
+    }
+
+    @Test fun alertSwitchesFollowDeviceCapabilityAndKeepIndependentValues() {
+        for (case in table.items("alertRows")) {
+            val value = FlareNotificationAlertPreferences()
+            val rows = notificationAlertSections(value, false, FlareStrings(), case.bool("vibrationSupported")!!).first().items
+            assertEquals(case["keys"], rows.map { it.key })
+            assertEquals(true, rows.all { it.value == true && it.kind == FlareSettingKind.Toggle })
+            val muted = value.toggleAlert("vibration", false)!!.toggleAlert("foregroundAlerts", false)!!
+            assertEquals(value.copy(vibration = false, foregroundAlerts = false), muted)
+            assertEquals(muted.copy(sound = false), muted.toggleAlert("sound", false))
         }
     }
 
@@ -68,7 +80,7 @@ class NotificationAlertSettingsTest {
             multiDevice = FlareMultiDeviceAlert.BadgeOnly,
         )
         val rows = notificationAlertSections(value, disabled = true, strings = flareStringsEnglish()).flatMap { it.items }
-        assertEquals(listOf(null, "22:00", "08:00 next day", "Weekdays", null, "Name only", "Badge only"), rows.map { it.detail })
+        assertEquals(listOf(null, null, null, "22:00", "08:00 next day", "Weekdays", null, "Name only", "Badge only"), rows.map { it.detail })
         assertEquals(true, rows.all { it.disabled })
         assertEquals(FlareNotificationAlertPreferences(), FlareNotificationAlertPreferences(quietHours = FlareQuietHours(startMinute = 1320, endMinute = 480)))
     }

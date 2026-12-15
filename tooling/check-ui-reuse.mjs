@@ -85,13 +85,23 @@ for (const [app, file] of [
 // an app that grows a sixth copy of the loop would pass every other gate. An app on the core timeline view
 // takes the kit's other form of the same trip, the one that opens a window around the message.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/components/ChatArea.vue', /flareLocateMessage(?:Around)?\(/],
+  ['flare-im-web-app', 'src/components/ChatArea.vue', /useChatPositionViewModel\(convId\)/],
   ['flare-im-flutter-app', 'lib/screens/chat_screen.dart', /flareLocateMessage(?:Around)?\(/],
   ['flare-im-ios-app', 'Sources/FlareIMApp/Features/Chat/ChatView+Timeline.swift', /FlareLocate\.run(?:Around)?\(/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ChatScreen.kt', /flareLocateMessage(?:Around)?\(/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ChatScreen.kt', /ChatMessageLocator\(session,/],
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
+// The split chat surfaces must forward taps to the same kit operation used for restoration.
+check(`${imApps}/flare-im-web-app/src/components/ChatArea.vue`, [/@locate-message="locate"/], /$^/);
+check(`${imApps}/flare-im-web-app/src/features/chat/useChatPositionViewModel.ts`, [
+  /from "@flareim\/design-vue\/utils"/, /await flareLocateMessageAround\(/, /openAround: anchor => openTimelineAround\(/,
+], /\bflareLocateMessage\(/);
+const androidChat = `${imApps}/flare-im-android-app/app/src/main/kotlin/com/flare/im/app`;
+check(`${androidChat}/ChatScreen.kt`, [/onLocateMessage = \{ locator\.locate\(it\) \}/], /$^/);
+check(`${androidChat}/ChatMessageLocator.kt`, [
+  /import com\.flare\.im\.ui\.flareLocateMessageAround\b/, /flareLocateMessageAround\(/, /openAround = /,
+], /\bflareLocateMessage\(/);
 
 // B5: the swipe that starts a reply. The kits raise it; an app that does not take it has a gesture
 // that does nothing, which looks exactly like a gesture that was never built. Only the Flutter app

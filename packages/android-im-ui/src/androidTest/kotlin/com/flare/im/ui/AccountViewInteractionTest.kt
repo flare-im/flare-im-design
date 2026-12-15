@@ -118,10 +118,11 @@ class AccountViewInteractionTest {
     """)
     @Test fun narrowDarkBalanceMaskAndRefreshFailureRetainLedger() {
         compose.setContent { FlareThemeProvider(mode = FlareThemeMode.Dark) { Box(Modifier.width(320.dp)) {
-            FlarePluginPage(page = ref, view = wallet(), appearance = FlarePluginPageAppearance.Account, error = "暂时无法更新")
+            FlarePluginPage(page = ref, view = wallet(), appearance = FlarePluginPageAppearance.Account,
+                error = "暂时无法更新", onRevealBalance = { it })
         } } }
         compose.onNodeWithText("暂时无法更新").assertExists()
-        compose.onNodeWithContentDescription("隐藏余额").performClick()
+        compose.onNodeWithContentDescription("显示余额").assertExists()
         // R11: the balance reads its currency by name ("1,288.66 人民币"), never the bare "¥".
         compose.onNode(hasContentDescription("1,288.66", substring = true)).assertDoesNotExist()
         compose.onNodeWithText("¥68.00").assertDoesNotExist()
@@ -238,7 +239,7 @@ class AccountViewInteractionTest {
                 LocalFlareShellResponsiveMode provides (if (wide.value) FlareApplicationResponsiveMode.Desktop else null)) {
                 FlareThemeProvider(mode = if (wide.value) FlareThemeMode.Dark else FlareThemeMode.Light) {
                     Box(Modifier.width(if (wide.value) 1100.dp else phoneWidth.value)) {
-                        FlarePluginPage(page = page, view = view, onAction = { _, payload -> sent += payload })
+                        FlarePluginPage(page = page, view = view, onRevealBalance = { it }, onAction = { _, payload -> sent += payload })
                     }
                 }
             }
@@ -246,6 +247,9 @@ class AccountViewInteractionTest {
         compose.onAllNodesWithText("我的钱包").assertCountEquals(1)
         compose.onAllNodesWithText("零钱钱包").assertCountEquals(1)
         compose.onNodeWithText("旅行钱包").assertIsDisplayed()
+        compose.onNodeWithContentDescription("1000.00").assertDoesNotExist()
+        compose.onNodeWithContentDescription("88.50").assertDoesNotExist()
+        compose.onNodeWithContentDescription("显示余额").performClick()
         compose.onNodeWithContentDescription("1000.00").assertExists()
         compose.onNodeWithContentDescription("88.50").assertExists()
         compose.onNodeWithText("900.00").assertDoesNotExist()

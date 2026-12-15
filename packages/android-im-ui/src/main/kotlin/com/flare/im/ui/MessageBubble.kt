@@ -178,6 +178,7 @@ fun MessageBubble(
     /** A tapped avatar: the host opens the sender's profile. */
     onAvatarTap: ((FlareMessageData) -> Unit)? = null,
     resendDisabledReason: String? = null,
+    onOpenEphemeral: ((FlareMessageData) -> Unit)? = null,
 ) {
     val row: @Composable () -> Unit = {
         MessageBubbleRow(
@@ -187,6 +188,7 @@ fun MessageBubble(
             onReact = onReact, onLocateMessage = onLocateMessage, onOpenFile = onOpenFile, onOpenLink = onOpenLink, onVote = onVote,
             onTaskToggle = onTaskToggle, onMediaDownload = onMediaDownload, onMediaReveal = onMediaReveal, onCardOpen = onCardOpen,
             onLocationOpen = onLocationOpen, onReadReceiptOpen = onReadReceiptOpen, onAvatarTap = onAvatarTap,
+            onOpenEphemeral = onOpenEphemeral,
             onLongPress = null, onReply = null, messageMenu = null, resendDisabledReason = resendDisabledReason,
         )
     }
@@ -230,11 +232,30 @@ internal fun MessageBubbleRow(
     onReply: (() -> Unit)?,
     messageMenu: (@Composable FlareMessageMenuScope.(FlareMessageData) -> FlareMessageMenu?)?,
     resendDisabledReason: String?,
+    onOpenEphemeral: ((FlareMessageData) -> Unit)?,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
     val locale = flareLocale()
     val self = message.senderId == currentUserId
+    if (message.isEphemeral && !message.isDeleted && !message.isRecalled) {
+        val label = requireNotNull(flareQuoteSourceNotice(message.lifecycle, strings))
+        if (message.lifecycle?.ephemeral == FlareMessageEphemeralState.Expired) {
+            SystemMessage(label)
+        } else {
+            MessageRowFrame(
+                message, self, rowPresentation ?: messageRowPresentation(
+                    message, currentUserId, conversationKind == FlareConversationKind.Group,
+                ),
+                multiSelectMode = false, selected = false, onToggleSelect = null, label = label, actions = emptyList(),
+                onLongPress = null, onAvatarTap = null, messageMenu = null, failed = false, retry = null,
+                resendDisabledReason = null,
+            ) {
+                EphemeralMessage(message, self, multiSelectMode, onOpenEphemeral)
+            }
+        }
+        return
+    }
     val resolved = surface ?: rememberFlareMessageSurface(message)
 
     if (resolved == FlareMessageSurface.Centered) {

@@ -560,6 +560,22 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["messageReadOnce"] as? String) ?: "仅可查看一次"
     val messageBurnAfterRead: String
         get() = (overrides["messageBurnAfterRead"] as? String) ?: "阅后即焚"
+    val messageOpenOnce: String
+        get() = (overrides["messageOpenOnce"] as? String) ?: "打开查看"
+    val messageOpenOnline: String
+        get() = (overrides["messageOpenOnline"] as? String) ?: "联网后可查看"
+    val messageReadOnceHint: String
+        get() = (overrides["messageReadOnceHint"] as? String) ?: "关闭后无法再次查看。"
+    val messageBurnHint: String
+        get() = (overrides["messageBurnHint"] as? String) ?: "打开 10 秒后或关闭时销毁。"
+    val messageBurnCountdown: String
+        get() = (overrides["messageBurnCountdown"] as? String) ?: "{seconds} 秒后销毁"
+    val messageOpenFailed: String
+        get() = (overrides["messageOpenFailed"] as? String) ?: "暂时无法查看，请检查网络后重试。"
+    val messageBurnText: String
+        get() = (overrides["messageBurnText"] as? String) ?: "阅后销毁文字"
+    val messageBurnTooLong: String
+        get() = (overrides["messageBurnTooLong"] as? String) ?: "文字过长，请缩短至 8 KB 以内。"
     val messageExpired: String
         get() = (overrides["messageExpired"] as? String) ?: "已过期"
     val select: String
@@ -717,6 +733,18 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["inAppNotificationMention"] as? String) ?: "[有人@我]"
     val inAppNotificationUrgent: String
         get() = (overrides["inAppNotificationUrgent"] as? String) ?: "[加急]"
+    val notificationAlertsTitle: String
+        get() = (overrides["notificationAlertsTitle"] as? String) ?: "提醒方式"
+    val notificationForegroundAlerts: String
+        get() = (overrides["notificationForegroundAlerts"] as? String) ?: "前台提醒"
+    val notificationSound: String
+        get() = (overrides["notificationSound"] as? String) ?: "声音"
+    val notificationVibration: String
+        get() = (overrides["notificationVibration"] as? String) ?: "振动"
+    val notificationAlertsFooter: String
+        get() = (overrides["notificationAlertsFooter"] as? String) ?: "正在查看的会话保持静默。声音使用系统默认提示音。"
+    val notificationSettingsOpenFailed: String
+        get() = (overrides["notificationSettingsOpenFailed"] as? String) ?: "无法打开通知设置，请在系统设置中查看"
     val quietHoursTitle: String
         get() = (overrides["quietHoursTitle"] as? String) ?: "勿扰"
     val quietHoursLabel: String
@@ -3645,6 +3673,30 @@ class FlareStringsBuilder internal constructor() {
     var messageBurnAfterRead: String
         get() = (values["messageBurnAfterRead"] as? String) ?: "阅后即焚"
         set(value) { values["messageBurnAfterRead"] = value }
+    var messageOpenOnce: String
+        get() = (values["messageOpenOnce"] as? String) ?: "打开查看"
+        set(value) { values["messageOpenOnce"] = value }
+    var messageOpenOnline: String
+        get() = (values["messageOpenOnline"] as? String) ?: "联网后可查看"
+        set(value) { values["messageOpenOnline"] = value }
+    var messageReadOnceHint: String
+        get() = (values["messageReadOnceHint"] as? String) ?: "关闭后无法再次查看。"
+        set(value) { values["messageReadOnceHint"] = value }
+    var messageBurnHint: String
+        get() = (values["messageBurnHint"] as? String) ?: "打开 10 秒后或关闭时销毁。"
+        set(value) { values["messageBurnHint"] = value }
+    var messageBurnCountdown: String
+        get() = (values["messageBurnCountdown"] as? String) ?: "{seconds} 秒后销毁"
+        set(value) { values["messageBurnCountdown"] = value }
+    var messageOpenFailed: String
+        get() = (values["messageOpenFailed"] as? String) ?: "暂时无法查看，请检查网络后重试。"
+        set(value) { values["messageOpenFailed"] = value }
+    var messageBurnText: String
+        get() = (values["messageBurnText"] as? String) ?: "阅后销毁文字"
+        set(value) { values["messageBurnText"] = value }
+    var messageBurnTooLong: String
+        get() = (values["messageBurnTooLong"] as? String) ?: "文字过长，请缩短至 8 KB 以内。"
+        set(value) { values["messageBurnTooLong"] = value }
     var messageExpired: String
         get() = (values["messageExpired"] as? String) ?: "已过期"
         set(value) { values["messageExpired"] = value }
@@ -3875,6 +3927,24 @@ class FlareStringsBuilder internal constructor() {
     var inAppNotificationUrgent: String
         get() = (values["inAppNotificationUrgent"] as? String) ?: "[加急]"
         set(value) { values["inAppNotificationUrgent"] = value }
+    var notificationAlertsTitle: String
+        get() = (values["notificationAlertsTitle"] as? String) ?: "提醒方式"
+        set(value) { values["notificationAlertsTitle"] = value }
+    var notificationForegroundAlerts: String
+        get() = (values["notificationForegroundAlerts"] as? String) ?: "前台提醒"
+        set(value) { values["notificationForegroundAlerts"] = value }
+    var notificationSound: String
+        get() = (values["notificationSound"] as? String) ?: "声音"
+        set(value) { values["notificationSound"] = value }
+    var notificationVibration: String
+        get() = (values["notificationVibration"] as? String) ?: "振动"
+        set(value) { values["notificationVibration"] = value }
+    var notificationAlertsFooter: String
+        get() = (values["notificationAlertsFooter"] as? String) ?: "正在查看的会话保持静默。声音使用系统默认提示音。"
+        set(value) { values["notificationAlertsFooter"] = value }
+    var notificationSettingsOpenFailed: String
+        get() = (values["notificationSettingsOpenFailed"] as? String) ?: "无法打开通知设置，请在系统设置中查看"
+        set(value) { values["notificationSettingsOpenFailed"] = value }
     var quietHoursTitle: String
         get() = (values["quietHoursTitle"] as? String) ?: "勿扰"
         set(value) { values["quietHoursTitle"] = value }

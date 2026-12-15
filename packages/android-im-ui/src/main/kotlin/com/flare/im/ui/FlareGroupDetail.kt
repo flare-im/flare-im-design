@@ -190,6 +190,7 @@ fun FlareGroupDetail(
     loading: Boolean = false,
     joinRequests: List<FlareGroupJoinRequestView> = emptyList(),
     loadingJoinRequests: Boolean = false,
+    joinRequestsFailed: Boolean = false,
     invite: FlareGroupInvite? = null,
     loadingInviteLink: Boolean = false,
     invitableContacts: List<Contact> = emptyList(),
@@ -494,7 +495,7 @@ fun FlareGroupDetail(
     }
 
     if (joinRequestsOpen) {
-        GroupJoinRequestsSheet(labels, joinRequests, loadingJoinRequests, onRespondRequest) { joinRequestsOpen = false }
+        GroupJoinRequestsSheet(labels, joinRequests, loadingJoinRequests, joinRequestsFailed, onLoadJoinRequests, onRespondRequest) { joinRequestsOpen = false }
     }
     if (inviteLinkOpen) {
         GroupInviteLinkSheet(labels, model, invite, loadingInviteLink) { inviteLinkOpen = false }

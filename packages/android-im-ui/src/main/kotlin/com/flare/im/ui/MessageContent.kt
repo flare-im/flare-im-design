@@ -274,4 +274,7 @@ data class FlareMessageData(
 
     /** A deleted message renders as the centred "Message deleted" notice. */
     val isDeleted: Boolean get() = lifecycle?.mutation == FlareMessageMutationState.Deleted
+
+    /** Includes expired envelopes. No ordinary message action may expose their original content. */
+    val isEphemeral: Boolean get() = (lifecycle?.ephemeral ?: FlareMessageEphemeralState.None) != FlareMessageEphemeralState.None
 }

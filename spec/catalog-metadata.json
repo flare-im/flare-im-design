@@ -430,6 +430,10 @@
         "SettingsList"
       ],
       "overlay": [
+        "DocumentPreview",
+        "EphemeralViewer",
+        "EphemeralComposer",
+        "MessageSelectionSheet",
         "StartConversationDialog",
         "ForwardPicker",
         "ConversationActionSheet",
@@ -457,6 +461,10 @@
       ]
     },
     "openers": {
+      "DocumentPreview": "预览工作表",
+      "EphemeralViewer": "查看限时文字",
+      "EphemeralComposer": "撰写阅后销毁文字",
+      "MessageSelectionSheet": "选择消息文字",
       "BottomSheet": "打开底部面板",
       "Drawer": "打开侧边抽屉",
       "Modal": "打开模态框",

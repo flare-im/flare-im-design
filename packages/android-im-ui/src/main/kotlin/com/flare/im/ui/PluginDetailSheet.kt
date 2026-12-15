@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -97,11 +98,16 @@ fun PluginDetailSheet(
                 }
                 PluginDetailPhase.Loaded -> view?.let {
                     val actions = pluginDetailActionState(busyActionId, actionError, formErrors, members, settleToken)
-                    PluginView(
-                        view = it, busyActionId = actions.busyActionId, error = actions.error, embedded = true,
-                        resolveUser = resolveUser, members = actions.members, membersLoading = membersLoading, membersError = membersError, onMemberSearch = onMemberSearch, onMembersRetry = onMembersRetry, membersRevision = membersRevision,  formErrors = actions.formErrors,
-                        settleToken = actions.settleToken, viewerId = viewerId, quote = null, onAction = onAction, offline = offline,
-                    )
+                    // Paging keeps an open edit. A new owner, edit baseline or authorization closes it.
+                    key(viewerId, it.available, it.unavailableReason, it.inputs, it.actions, it.menuActions) {
+                        PluginView(
+                            view = it, busyActionId = actions.busyActionId, error = actions.error, embedded = true,
+                            resolveUser = resolveUser, members = actions.members, membersLoading = membersLoading,
+                            membersError = membersError, onMemberSearch = onMemberSearch, onMembersRetry = onMembersRetry,
+                            membersRevision = membersRevision, formErrors = actions.formErrors, settleToken = actions.settleToken,
+                            viewerId = viewerId, quote = null, onAction = onAction, offline = offline,
+                        )
+                    }
                     PluginLoadMoreKey(paging.key(it.nextCursor, loadingMore), onLoadMore) { cursor ->
                         val (next, asked) = paging.tap(cursor, loadingMore)
                         paging = next
