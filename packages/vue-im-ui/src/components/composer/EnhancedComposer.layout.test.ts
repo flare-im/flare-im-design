@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, type Component } from "vue";
+import { compileStyle } from "vue/compiler-sfc";
 import { flushPromises, mount } from "@vue/test-utils";
 import Composer from "./EnhancedComposer.vue";
 import { composerNeedsTwoRows } from "./enhanced/useComposerRows";
@@ -33,6 +36,33 @@ beforeEach(() => {
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 1; });
 });
 afterEach(() => { wrappers.splice(0).forEach((w) => w.unmount()); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+it.each([
+  ["mobile", 320, "24px"],
+  ["desktop", 320, "20px"],
+  ["mobile", 1024, "20px"],
+  ["desktop", 1024, "20px"],
+] as const)("sizes the %s composer glyphs at %ipx", async (formFactor, width, glyph) => {
+  stubLayout(() => ({ width }));
+  const composer = setup({ formFactor, capabilities: { mentions: false }, sendVoiceHandler: vi.fn() });
+  await nextTick();
+  // Vitest omits SFC styles. Compile the actual :deep(svg) rule, including the send key.
+  const filename = resolve(__dirname, "composer-studio.css");
+  const style = document.createElement("style");
+  style.textContent = readFileSync(resolve(__dirname, "../../../../../tokens/dist/tokens.css"), "utf8")
+    + compileStyle({ filename, id: composer.vm.$options.__scopeId, scoped: true, source: readFileSync(filename, "utf8") }).code;
+  document.head.append(style);
+  try {
+    const buttons = composer.findAll(".composer-toolbar button");
+    expect(buttons).toHaveLength(6);
+    for (const button of buttons) {
+      const svg = getComputedStyle(button.get("svg").element);
+      expect([svg.width, svg.height]).toEqual([glyph, glyph]);
+    }
+  } finally {
+    style.remove();
+  }
+});
 
 describe("composer rows (P6-1)", () => {
   it("stays on one row while the text fits beside the buttons and breaks for a newline", () => {

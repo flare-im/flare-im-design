@@ -116,6 +116,7 @@ const { isH5 } = useFlareAdaptiveSafe();
   flex: 0 0 auto;
 }
 .flare-screen-header--compact { min-height: 56px; box-sizing: border-box; padding-block: 6px; }
+.flare-screen-header--compact.is-phone { padding-block: var(--flare-size-spacing-xs); }
 .flare-screen-header--compact .flare-screen-header__title { font-size: var(--flare-size-font-size-4xl); }
 /* A root page's header (消息, 通讯录, 圈子, 我): 60 tall with a 19/600 title on wide layouts, 56 with 24/600 on phones;
    the title starts on the rows' avatar edge (18 / 19). */
@@ -127,7 +128,7 @@ const { isH5 } = useFlareAdaptiveSafe();
 }
 .flare-screen-header--destination.is-phone:not(.flare-screen-header--embedded) {
   min-height: calc(var(--flare-size-layout-header-height-mobile) + env(safe-area-inset-top));
-  padding: calc(5px + env(safe-area-inset-top)) var(--flare-size-spacing-md) var(--flare-size-spacing-2xs) 19px;
+  padding: calc(var(--flare-size-spacing-xs) + env(safe-area-inset-top)) var(--flare-size-spacing-md) var(--flare-size-spacing-xs) 19px;
 }
 .flare-screen-header--destination .flare-screen-header__leading {
   justify-content: center;

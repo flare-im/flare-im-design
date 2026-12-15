@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, type Component } from "vue";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import ConversationHeader from "./ConversationHeader.vue";
+import { useFlareAdaptiveProvider } from "../../composables/useAdaptiveMode";
 
 let host: ReturnType<typeof mount>;
 afterEach(() => {
@@ -12,10 +15,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function mountHeader(props: Record<string, unknown>) {
+function mountHeader(props: Record<string, unknown>, mode?: "pc" | "h5") {
   host = mount(defineComponent({
     setup() {
       useFlareI18nProvider("en-US");
+      if (mode) useFlareAdaptiveProvider(mode);
       return () => h(ConversationHeader as Component, props);
     },
   }), { attachTo: document.body });
@@ -23,6 +27,29 @@ function mountHeader(props: Record<string, unknown>) {
 }
 
 describe("FlareConversationHeader", () => {
+  it.each([
+    ["h5", "24px", "48px", "48px"],
+    ["pc", "20px", "38px", "36px"],
+  ] as const)("sizes the %s back and action keys", (mode, glyph, width, height) => {
+    const style = document.createElement("style");
+    style.textContent = readFileSync(resolve(__dirname, "../../../../../tokens/dist/tokens.css"), "utf8")
+      + readFileSync(resolve(__dirname, "conversation-header.css"), "utf8");
+    document.head.append(style);
+    try {
+      const header = mountHeader({ identity: { id: "ivy", title: "Ivy", kind: "direct" }, showBack: true }, mode);
+      const keys = header.findAll(".flare-conversation-header__icon-button");
+      expect(keys[0].attributes("aria-label")).toBe("Back");
+      expect(keys.length).toBeGreaterThan(1);
+      for (const key of keys) {
+        const style = getComputedStyle(key.element);
+        expect([style.width, style.height]).toEqual([width, height]);
+        expect(getComputedStyle(key.get("i.flare-icon").element).fontSize).toBe(glyph);
+      }
+    } finally {
+      style.remove();
+    }
+  });
+
   it.each([true, false])("measures the stable outer width (borderBoxSize: %s)", async (hasBorderBoxSize) => {
     let notify: ResizeObserverCallback;
     const observe = vi.fn();

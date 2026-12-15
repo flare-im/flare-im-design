@@ -4,7 +4,9 @@ import FlareScreen from "./FlareScreen.vue";
 import FlareBrandLogo from "../general/FlareBrandLogo.vue";
 import { useFlareVisibleViewport } from "../../shared/useVisibleViewport";
 import { authShellKey } from "../../shared/auth-shell";
+import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 
+const { isH5 } = useFlareAdaptiveSafe();
 const props = defineProps<{
   product: string;
   title: string;
@@ -111,7 +113,7 @@ watch(() => props.title, () => {
               <div>{{ product }}<p v-if="tagline" class="flare-auth-shell__tagline">{{ tagline }}</p></div>
             </div>
             <button v-if="backLabel" type="button" class="flare-auth-shell__back" :aria-label="backLabel" @click="emit('back')">
-              <span aria-hidden="true">←</span><span>{{ backLabel }}</span>
+              <span aria-hidden="true" :class="{ 'is-phone': isH5 }">←</span><span>{{ backLabel }}</span>
             </button>
             <header class="flare-auth-shell__heading">
               <p v-if="eyebrow" class="flare-auth-shell__eyebrow">{{ eyebrow }}</p>
@@ -207,6 +209,7 @@ watch(() => props.title, () => {
   cursor: pointer;
   font: inherit;
 }
+.flare-auth-shell__back .is-phone { font-size: var(--flare-size-icon-size-lg); }
 .flare-auth-shell__title {
   margin: 0;
   color: inherit;

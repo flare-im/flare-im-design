@@ -86,7 +86,7 @@ const rsize = computed(() => props.size ?? config.size.value);
 .flare-button:active:not(:disabled) { transform: scale(var(--flare-size-component-press-scale)); }
 @media (prefers-reduced-motion: reduce) { .flare-button:active:not(:disabled) { transform: none; } }
 .flare-button:disabled { opacity: var(--flare-opacity-disabled); cursor: not-allowed; }
-.flare-button__icon { flex: none; font-size: var(--flare-size-icon-size-md); }
+.flare-button__icon { flex: none; font-size: var(--flare-header-labelled-action-glyph, var(--flare-size-icon-size-md)); }
 .flare-button--sm .flare-button__icon { font-size: var(--flare-header-labelled-action-glyph, var(--flare-size-icon-size-sm)); }
 .flare-button--lg .flare-button__icon { font-size: var(--flare-size-icon-size-lg); }
 
@@ -166,8 +166,7 @@ const rsize = computed(() => props.size ?? config.size.value);
 .flare-button--danger.is-text { color: var(--flare-color-error-text); }
 .flare-button--warning.is-text { color: var(--flare-color-warning-text); }
 .flare-button--secondary.is-text { color: var(--flare-color-text-secondary); }
-/* A text link among a page header's actions (圈子 发表): 15/500 in a radius-md key, 0 10 inside, 36 high on wide layouts
-   and 44 on a phone, a 20 glyph 6 before the label. */
+/* A text link among a page header's actions (圈子 发表). */
 .flare-header-actions .flare-button.is-text {
   gap: var(--flare-size-spacing-2xs);
   height: var(--flare-size-layout-control-height-md);
@@ -178,8 +177,8 @@ const rsize = computed(() => props.size ?? config.size.value);
   font-size: var(--flare-size-font-size-xl);
   font-weight: var(--flare-size-font-weight-medium);
 }
-.flare-header-actions.is-phone .flare-button.is-text { height: var(--flare-size-layout-touch-target-min); min-height: var(--flare-size-layout-touch-target-min); }
-.flare-header-actions .flare-button.is-text .flare-button__icon { font-size: var(--flare-size-icon-size-md); }
+.flare-header-actions.is-phone .flare-button.is-text { height: var(--flare-size-layout-touch-target); min-height: var(--flare-size-layout-touch-target); }
+.flare-header-actions .flare-button.is-text .flare-button__icon { font-size: var(--flare-header-labelled-action-glyph, var(--flare-size-icon-size-md)); }
 /* Hover fills only where hover exists: on touch screens :hover sticks after a tap. Text actions never inherit the
    filled secondary button's hover border. */
 @media (hover: hover) {

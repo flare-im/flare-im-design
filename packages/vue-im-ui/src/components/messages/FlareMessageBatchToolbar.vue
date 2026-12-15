@@ -13,6 +13,7 @@ import {
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import { useFlareContextualLayer } from "../../shared/useContextualLayer";
 import { useFlareScrollEdges } from "../../shared/useScrollEdges";
+import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 
 // Multi-select batch bar for the timeline. Same contract as FlareConversationBatchToolbar (FR-034):
 // the host declares what it can do over the selection, the toolbar reports one action with the ids.
@@ -46,6 +47,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useFlareI18n();
+const { isH5 } = useFlareAdaptiveSafe();
 const instance = getCurrentInstance();
 const root = ref<HTMLElement | null>(null);
 const actions = ref<HTMLElement | null>(null);
@@ -77,7 +79,7 @@ const edges = useFlareScrollEdges(actions, () => props.floating);
   <div
     ref="root"
     class="flare-batch-toolbar"
-    :class="{ 'flare-batch-toolbar--floating': floating }"
+    :class="{ 'flare-batch-toolbar--floating': floating, 'is-phone': isH5 }"
     role="toolbar"
     :aria-label="t('batch.title')"
   >
@@ -99,7 +101,7 @@ const edges = useFlareScrollEdges(actions, () => props.floating);
         :disabled="busy || total === 0"
         @click="emit('selectAll')"
       >
-        <n-icon aria-hidden="true" :size="16" :component="flareIcons.check" />
+        <n-icon aria-hidden="true" size="var(--flare-batch-glyph, var(--flare-size-icon-size-sm))" :component="flareIcons.check" />
         <span>{{ t("batch.selectAll") }}</span>
       </button>
       <button
@@ -123,7 +125,7 @@ const edges = useFlareScrollEdges(actions, () => props.floating);
         :disabled="!available.includes(action)"
         @click="emit('action', { action, ids: messageBatchActionIds(action, selectedIds, unforwardableIds) })"
       >
-        <n-icon aria-hidden="true" :size="16" :component="flareIcons[icons[action]]" />
+        <n-icon aria-hidden="true" size="var(--flare-batch-glyph, var(--flare-size-icon-size-sm))" :component="flareIcons[icons[action]]" />
         <span>{{ t(`batch.${action}`) }}</span>
       </button>
       <!-- 退出键是这一流里的最后一个(三端原生也是),在浮动的滚动条里由它的包裹层钉在末端。 -->
@@ -136,7 +138,7 @@ const edges = useFlareScrollEdges(actions, () => props.floating);
           aria-keyshortcuts="Escape"
           @click="emit('exit')"
         >
-          <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="flareIcons.close" />
+          <n-icon aria-hidden="true" size="var(--flare-batch-glyph, var(--flare-size-icon-size-md))" :component="flareIcons.close" />
         </button>
       </span>
     </div>
@@ -270,6 +272,11 @@ const edges = useFlareScrollEdges(actions, () => props.floating);
   font-size: 13px;
   cursor: pointer;
   transition: filter var(--flare-transition-fast), transform var(--flare-transition-fast);
+}
+.flare-batch-toolbar.is-phone .flare-batch-btn {
+  --flare-batch-glyph: var(--flare-size-icon-size-lg);
+  min-height: var(--flare-size-layout-touch-target-min);
+  min-width: var(--flare-size-layout-touch-target-min);
 }
 .flare-batch-btn:hover:not(:disabled) {
   filter: brightness(0.97);

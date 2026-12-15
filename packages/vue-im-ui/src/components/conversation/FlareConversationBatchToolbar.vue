@@ -20,6 +20,7 @@ import {
   type ConversationBatchResult,
 } from "../../shared/contracts/conversation-batch";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
+import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 
 // Multi-select batch bar for the conversation list. Same bar / count / actions / cancel
 // visual as FlareMessageBatchToolbar, plus a partial-failure strip with per-item recovery.
@@ -54,6 +55,7 @@ const props = withDefaults(
   },
 );
 const { t } = useFlareI18n();
+const { isH5 } = useFlareAdaptiveSafe();
 const strings = computed(() => ({
   selectedText: props.selectedText ?? t("conversationBatchToolbar.selected"),
   emptyText: props.emptyText ?? t("conversationBatchToolbar.empty"),
@@ -142,7 +144,7 @@ function dismiss() {
 </script>
 
 <template>
-  <div class="flare-conv-batch" :class="{ 'flare-conv-batch--busy': busy }" @keydown.esc.prevent="clear">
+  <div class="flare-conv-batch" :class="{ 'flare-conv-batch--busy': busy, 'is-phone': isH5 }" @keydown.esc.prevent="clear">
     <div class="flare-conv-batch__bar" role="toolbar" :aria-label="strings.selectedText" :aria-busy="busy">
       <div class="flare-conv-batch__meta">
         <strong>{{ count }}</strong>
@@ -166,7 +168,7 @@ function dismiss() {
           @click="trigger(action)"
         >
           <span v-if="isPending(action)" class="flare-conv-batch__spinner" aria-hidden="true" />
-          <n-icon aria-hidden="true" v-else :size="16" :component="actionMeta[action].icon" />
+          <n-icon aria-hidden="true" v-else size="var(--flare-batch-glyph, var(--flare-size-icon-size-sm))" :component="actionMeta[action].icon" />
           <span>{{ actionMeta[action].label() }}</span>
         </button>
         <button
@@ -177,7 +179,7 @@ function dismiss() {
           :title="strings.cancelText"
           @click="clear"
         >
-          <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="CloseOutline" />
+          <n-icon aria-hidden="true" size="var(--flare-batch-glyph, var(--flare-size-icon-size-md))" :component="CloseOutline" />
         </button>
       </div>
     </div>
@@ -209,7 +211,7 @@ function dismiss() {
             :aria-expanded="expanded"
             @click="expanded = !expanded"
           >
-            <n-icon aria-hidden="true" size="var(--flare-size-icon-size-sm)" :component="expanded ? ChevronUpOutline : ChevronDownOutline" />
+            <n-icon aria-hidden="true" size="var(--flare-batch-glyph, var(--flare-size-icon-size-sm))" :component="expanded ? ChevronUpOutline : ChevronDownOutline" />
             <span>{{ expanded ? strings.collapseText : strings.expandText }}</span>
           </button>
           <button
@@ -222,7 +224,7 @@ function dismiss() {
             @click="retry"
           >
             <span v-if="isPending('retry')" class="flare-conv-batch__spinner" aria-hidden="true" />
-            <n-icon aria-hidden="true" v-else size="var(--flare-size-icon-size-sm)" :component="RefreshOutline" />
+            <n-icon aria-hidden="true" v-else size="var(--flare-batch-glyph, var(--flare-size-icon-size-sm))" :component="RefreshOutline" />
             <span>{{ strings.retryFailedText }} ({{ summary.retryIds.length }})</span>
           </button>
           <button
@@ -233,7 +235,7 @@ function dismiss() {
             :title="strings.dismissText"
             @click="dismiss"
           >
-            <n-icon aria-hidden="true" :size="16" :component="CloseOutline" />
+            <n-icon aria-hidden="true" size="var(--flare-batch-glyph, var(--flare-size-icon-size-sm))" :component="CloseOutline" />
           </button>
         </div>
       </div>
@@ -314,6 +316,11 @@ function dismiss() {
   cursor: pointer;
   white-space: nowrap;
   transition: filter var(--flare-transition-fast), transform var(--flare-transition-fast);
+}
+.flare-conv-batch.is-phone .flare-conv-batch__btn {
+  --flare-batch-glyph: var(--flare-size-icon-size-lg);
+  min-height: var(--flare-size-layout-touch-target);
+  min-width: var(--flare-size-layout-touch-target);
 }
 @media (pointer: coarse) {
   .flare-conv-batch__btn { min-height: var(--flare-size-layout-touch-target); min-width: var(--flare-size-layout-touch-target); }

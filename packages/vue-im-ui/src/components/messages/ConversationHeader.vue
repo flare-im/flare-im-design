@@ -42,8 +42,7 @@ const emit = defineEmits<{
 
 const { t } = useFlareI18n();
 const { isH5 } = useFlareAdaptiveSafe();
-// The prototype's header keys carry 20 glyphs on every width: 44 keys on a phone, 38×36 keys under a pointer.
-const glyphSize = "md";
+const glyphSize = computed(() => isH5.value ? "lg" : "md");
 const instance = getCurrentInstance();
 const rootRef = ref<HTMLElement | null>(null);
 // 返回先退这一页里最上面的上下文层(多选),第二下才离开会话 —— 主流 IM 选择态下头部的前导

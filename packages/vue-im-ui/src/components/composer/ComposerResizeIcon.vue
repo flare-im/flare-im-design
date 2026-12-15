@@ -14,5 +14,10 @@ defineProps<{ expanded?: boolean }>();
 </template>
 
 <style scoped>
-.composer-resize-icon { display: block; flex: none; width: var(--flare-size-icon-size-md); height: var(--flare-size-icon-size-md); }
+.composer-resize-icon {
+  display: block;
+  flex: none;
+  width: var(--studio-action-glyph, var(--flare-size-icon-size-md));
+  height: var(--studio-action-glyph, var(--flare-size-icon-size-md));
+}
 </style>

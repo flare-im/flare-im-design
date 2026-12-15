@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, getCurrentInstance, onMounted, onUnmounted, watch } from "vue";
-import { NIcon } from "naive-ui";
+import FlareIcon from "../general/FlareIcon.vue";
 import { ChevronBackOutline } from "../../shared/icon-glyphs";
 import { flareLayout } from "../../design-system/theme/layout-tokens";
 import { resolvePaneMode, type FlareLayoutChange } from "../../shared/contracts/application";
@@ -8,6 +8,7 @@ import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import { useFlareNativeBack } from "../../shared/platform/useFlareNativeBack";
 import { dismissTopFlareContextualLayer } from "../../shared/useContextualLayer";
 import { useFlareDestinationDepth } from "../../composables/useFlareShell";
+import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 
 type Pane = "list" | "chat" | "detail";
 const props = withDefaults(
@@ -30,6 +31,7 @@ const props = withDefaults(
   { hasDetail: false, activePane: "list", hideMobileBar: false, listWidth: flareLayout.primaryPaneDefaultWidth, detailWidth: flareLayout.detailPaneDefaultWidth, textScale: 1},
 );
 const { t } = useFlareI18n();
+const { isH5 } = useFlareAdaptiveSafe();
 const strings = computed(() => ({
   backLabel: props.backLabel ?? t("responsiveLayout.back"),
 }));
@@ -82,7 +84,7 @@ const columns = computed(() => ({ '--list-width': `${Math.max(0, props.listWidth
   <div ref="root" class="flare-rl" :class="{ 'flare-rl--single': paneMode === 'singlePane' }" :data-pane-mode="paneMode" :style="columns">
       <div v-if="paneMode === 'singlePane' && activePane !== 'list' && !hideMobileBar" key="bar" class="flare-rl__bar">
         <button class="flare-rl__back" type="button" @click="goBack">
-          <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="ChevronBackOutline" /><span>{{ strings.backLabel }}</span>
+          <FlareIcon :glyph="ChevronBackOutline" :size="isH5 ? 'lg' : 'md'" /><span>{{ strings.backLabel }}</span>
         </button>
       </div>
     <div v-if="listVisible || preserveList" v-show="listVisible" key="list" class="flare-rl__list"><slot name="list" /></div>

@@ -207,7 +207,7 @@ const edges = useFlareScrollEdges(scroller, () => true);
           @keydown.enter.prevent.stop="apply(action.key)"
           @keydown.space.prevent.stop="apply(action.key)"
         >
-          <n-icon aria-hidden="true" v-if="action.icon" size="var(--flare-size-icon-size-sm)" :component="action.icon" />
+          <n-icon aria-hidden="true" v-if="action.icon" size="var(--studio-action-glyph, var(--flare-size-icon-size-sm))" :component="action.icon" />
           <span v-else class="composer-format-glyph" :class="`composer-format-glyph--${action.key}`" aria-hidden="true">{{ action.glyph }}</span>
         </button>
       </div>
@@ -285,7 +285,15 @@ const edges = useFlareScrollEdges(scroller, () => true);
 .composer-heading-select { display: inline-flex; align-items: center; gap: var(--flare-size-spacing-3xs); min-width: 48px; padding: 0 var(--flare-size-spacing-xs) 0 var(--flare-size-spacing-2xs); font-size: var(--flare-size-font-size-sm); font-weight: var(--flare-size-font-weight-semibold); }
 .composer-heading-select__value { min-width: 18px; text-align: center; }
 /* 字形键:粗体 / 删除线 / 斜体 / 下划线各自长成它代表的样子。斜体用同一族字体,不为一个键另立字体。 */
-.composer-format-glyph { display: inline-grid; place-items: center; width: 18px; height: 18px; line-height: 1; pointer-events: none; }
+.composer-format-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: var(--studio-action-glyph, var(--flare-size-font-size-3xl));
+  height: var(--studio-action-glyph, var(--flare-size-font-size-3xl));
+  font-size: var(--studio-action-glyph, inherit);
+  line-height: 1;
+  pointer-events: none;
+}
 .composer-format-button--level .composer-format-glyph { width: auto; padding-inline: var(--flare-size-spacing-3xs); font-size: var(--flare-size-font-size-sm); }
 .composer-format-glyph--strike { text-decoration: line-through; text-decoration-thickness: 2px; }
 .composer-format-glyph--italic { font-style: italic; }
@@ -309,6 +317,9 @@ const edges = useFlareScrollEdges(scroller, () => true);
    min-* 显式写上,accessibility.css 的 44 地板才不会把盒子顶回 44。 */
 .composer-format-strip[data-pointer="coarse"] .composer-format-button { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
 .composer-format-strip[data-pointer="coarse"] .composer-heading-select { height: 36px; min-height: 36px; }
+/* Leave the full 44px target clear of adjacent commands and the input's resize key. */
+.composer--phone .composer-format-strip[data-pointer="coarse"] .composer-format-group { gap: var(--flare-size-spacing-sm); }
+.composer--phone .composer-format-strip[data-pointer="coarse"] .composer-format-strip__scroller { margin-block-end: 0; }
 .composer-format-strip[data-pointer="coarse"] .composer-format-button::after,
 .composer-format-strip[data-pointer="coarse"] .composer-heading-select::after {
   content: "";

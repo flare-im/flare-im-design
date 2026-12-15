@@ -302,10 +302,16 @@
   background: transparent;
   box-shadow: none;
 }
-/* Phone: seven 44 keys spread edge to edge across the composer, 20 glyphs (prototype). */
+/* At 320px the 6px insets leave room for seven 44px keys, including optional mentions. */
 .composer-studio.composer--phone .composer-toolbar {
   --studio-action-height: var(--flare-size-layout-touch-target-min);
+  flex-wrap: wrap;
   padding: 0;
+}
+.composer-studio.composer--phone .composer-toolbar,
+.composer-studio.composer--phone .composer-field-expand,
+.composer-studio.composer--phone .composer-format-strip[data-pointer="coarse"] {
+  --studio-action-glyph: var(--flare-size-icon-size-lg);
 }
 /* Pointer layouts group the tools at the start with a fixed gap and keep send at the end: spreading
    seven keys across a wide row is the phone layout stretched, and it puts each tool far from the next. */
@@ -749,8 +755,7 @@
 }
 
 @container flare-composer (max-width: 340px) {
-  .composer.composer-studio .composer-toolbar > .composer-toolbar__image,
-  .composer.composer-studio .composer-toolbar > .composer-toolbar__rich {
+  .composer.composer-studio:not(.composer--phone) .composer-toolbar > :is(.composer-toolbar__image, .composer-toolbar__rich) {
     display: none;
   }
 }

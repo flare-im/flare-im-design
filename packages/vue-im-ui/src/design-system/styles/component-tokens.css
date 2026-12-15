@@ -1,6 +1,4 @@
-/* A page header's icon keys (the prototype's `.icon`): an ink 20 glyph in a radius-md key, 38x36 on wide layouts and the
-   44 hit area on a phone (FlareIconButton's phone floor). The root header's ＋ disc keeps its own drawing; an open key
-   keeps its selected colours. A labelled key's glyph is 20 on a phone. */
+/* Header keys use 20px glyphs on desktop and 24px in 48px phone targets, including the ＋ disc. */
 .flare-header-actions .flare-icon-button:not(.flare-icon-button--disc) { border-radius: var(--flare-size-radius-md); }
 .flare-header-actions .flare-icon-button:not(.flare-icon-button--disc):not(.is-active) { color: var(--flare-color-text-primary); }
 .flare-header-actions:not(.is-phone) .flare-icon-button:not(.flare-icon-button--disc) {
@@ -10,7 +8,14 @@
   min-height: max(var(--flare-size-layout-control-height-md), var(--flare-icon-button-target-min, 0px));
   font-size: var(--flare-size-component-icon-button-glyph-md);
 }
-.flare-header-actions.is-phone { --flare-header-labelled-action-glyph: var(--flare-size-icon-size-md); }
+.flare-header-actions.is-phone { --flare-header-labelled-action-glyph: var(--flare-size-icon-size-lg); }
+:is(.flare-header-actions.is-phone, .flare-screen-header__leading, .flare-moment-composer__head, .flare-rp-detail__bar) .flare-icon-button.is-phone {
+  --flare-icon-button-target-min: var(--flare-size-layout-touch-target);
+  --flare-icon-button-glyph-min: var(--flare-size-icon-size-lg);
+}
+:is(.flare-screen__toolbar, .flare-chat-workspace__toolbar, .flare-data-table__batch) .flare-icon-button.is-phone {
+  font-size: var(--flare-size-icon-size-lg);
+}
 
 :root {
   --flare-component-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Inter, "Segoe UI", sans-serif;

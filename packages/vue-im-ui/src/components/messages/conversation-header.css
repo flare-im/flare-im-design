@@ -1,6 +1,4 @@
-/* The chat header (prototype #phone-chat / #desktop): no avatar, the title with an inline note ("5 人"), and
-   ink keys with 20 glyphs. Desktop: 60 high, padding 6 10 6 18, 38×36 keys. Phone width: 56 high, padding
-   5 12 5 5, 44 keys. Fixed height, primary surface and a solid hairline, as on the three native kits. */
+/* Desktop uses 38×36 keys in a 60px header. Phone uses 48px keys in a 56px header. */
 .flare-conversation-header {
   display: flex;
   align-items: center;
@@ -181,12 +179,11 @@
   line-height: var(--flare-text-sub-page-title-mobile-line-height);
 }
 
-/* A touch screen keeps 44 keys. */
 .flare-conversation-header--phone .flare-conversation-header__icon-button {
-  width: var(--flare-size-layout-touch-target-min);
-  height: var(--flare-size-layout-touch-target-min);
+  width: var(--flare-size-layout-touch-target);
+  height: var(--flare-size-layout-touch-target);
 }
-/* Keep the full 44 × 44 hit area through the rounded corners, as on FlareIconButton. */
+/* Keep the full hit area through the rounded corners, as on FlareIconButton. */
 .flare-conversation-header--phone .flare-conversation-header__icon-button::after {
   content: "";
   position: absolute;

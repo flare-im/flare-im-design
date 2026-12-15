@@ -17,8 +17,7 @@
  */
 import { computed, getCurrentInstance, provide, ref, useSlots } from "vue";
 import { screenLayoutKey } from "../../shared/screenLayout";
-import { NIcon } from "naive-ui";
-import { ArrowBackOutline } from "../../shared/icon-glyphs";
+import FlareIcon from "../general/FlareIcon.vue";
 import { useFlareNativeBack } from "../../shared/platform/useFlareNativeBack";
 import { dismissTopFlareContextualLayer } from "../../shared/useContextualLayer";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
@@ -114,7 +113,7 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
           :aria-label="t('common.back')"
           @click="goBack"
         >
-          <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="ArrowBackOutline" />
+          <FlareIcon name="back" :size="isH5 ? 'lg' : 'md'" />
         </button>
         <h1 v-if="title" class="flare-screen__title">{{ title }}</h1>
         <div class="flare-screen__actions flare-header-actions" :class="{ 'is-phone': isH5 }"><slot name="actions" /></div>
@@ -181,8 +180,8 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
 }
 .flare-screen__header.is-phone {
   min-height: calc(var(--flare-size-layout-header-height-mobile) + var(--flare-screen-safe-top, env(safe-area-inset-top, 0px)));
-  padding-top: calc(5px + var(--flare-screen-safe-top, env(safe-area-inset-top, 0px)));
-  padding-bottom: var(--flare-size-spacing-2xs);
+  padding-top: calc(var(--flare-size-spacing-xs) + var(--flare-screen-safe-top, env(safe-area-inset-top, 0px)));
+  padding-bottom: var(--flare-size-spacing-xs);
   padding-left: max(19px, var(--flare-screen-safe-left, env(safe-area-inset-left)));
   padding-right: max(var(--flare-size-spacing-md), var(--flare-screen-safe-right, env(safe-area-inset-right)));
 }
@@ -190,7 +189,10 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
   border-bottom: 1px solid var(--flare-color-border-primary);
   padding-left: max(var(--flare-size-spacing-xs), var(--flare-screen-safe-left, env(safe-area-inset-left)));
 }
-.flare-screen__header.has-back.is-phone { padding-bottom: 5px; padding-left: max(5px, var(--flare-screen-safe-left, env(safe-area-inset-left))); }
+.flare-screen__header.has-back.is-phone {
+  padding-bottom: calc(var(--flare-size-spacing-xs) - 1px); /* Leave room for the hairline. */
+  padding-left: max(5px, var(--flare-screen-safe-left, env(safe-area-inset-left)));
+}
 .flare-screen__back {
   flex: none;
   display: inline-flex;
@@ -207,10 +209,10 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
 }
 .is-phone .flare-screen__back {
   position: relative;
-  width: var(--flare-size-layout-touch-target-min);
-  height: var(--flare-size-layout-touch-target-min);
+  width: var(--flare-size-layout-touch-target);
+  height: var(--flare-size-layout-touch-target);
 }
-/* Keep the full 44 × 44 hit area through the rounded corners, as on FlareIconButton. */
+/* Keep the full hit area through the rounded corners, as on FlareIconButton. */
 .is-phone .flare-screen__back::after { content: ""; position: absolute; inset: 0; }
 .flare-screen__back:hover { background: var(--flare-color-bg-hover); }
 .flare-screen__back:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
@@ -250,7 +252,7 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
   align-items: center;
   gap: 6px;
 }
-/* A phone keeps the phone header's 5 / 12 / 6 / 19 (the title on x19). */
+/* A phone keeps the title on x19. */
 .flare-screen__header.is-destination:not(.is-phone) {
   padding-block: var(--flare-size-spacing-2xs);
   padding-block-start: calc(var(--flare-size-spacing-2xs) + env(safe-area-inset-top));
