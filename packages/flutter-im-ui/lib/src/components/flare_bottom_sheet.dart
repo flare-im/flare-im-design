@@ -305,12 +305,14 @@ class FlareBottomSheet extends StatelessWidget {
   /// clear key.
   static Future<String?> prompt(
     BuildContext context, {
+    FlareRouteScope? scope,
     required String title,
     String? message,
     String initialValue = '',
     String? placeholder,
     int? maxLength,
     bool multiline = false,
+    bool ephemeral = false,
     bool allowEmpty = false,
     String? confirmText,
     String? cancelText,
@@ -326,6 +328,7 @@ class FlareBottomSheet extends StatelessWidget {
     try {
       return await show<String>(
         context,
+        scope: scope,
         title: title,
         busy: busy,
         presentation: presentation,
@@ -336,6 +339,7 @@ class FlareBottomSheet extends StatelessWidget {
           placeholder: placeholder,
           maxLength: maxLength,
           multiline: multiline,
+          ephemeral: ephemeral,
           allowEmpty: allowEmpty,
           confirmText: confirmText,
           cancelText: cancelText,
@@ -593,6 +597,7 @@ class _FlarePrompt extends StatefulWidget {
     required this.placeholder,
     required this.maxLength,
     required this.multiline,
+    required this.ephemeral,
     required this.allowEmpty,
     required this.confirmText,
     required this.cancelText,
@@ -610,6 +615,7 @@ class _FlarePrompt extends StatefulWidget {
   final String? placeholder;
   final int? maxLength;
   final bool multiline;
+  final bool ephemeral;
   final bool allowEmpty;
   final String? confirmText;
   final String? cancelText;
@@ -660,11 +666,11 @@ class _FlarePromptState extends State<_FlarePrompt> {
     });
     try {
       await submit(value);
-      if (!mounted) return;
+      if (!mounted || ModalRoute.of(context)?.isActive == false) return;
       _setBusy(false);
       Navigator.of(context).pop(value);
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || ModalRoute.of(context)?.isActive == false) return;
       setState(() {
         _setBusy(false);
         _error = '$error';
@@ -714,6 +720,7 @@ class _FlarePromptState extends State<_FlarePrompt> {
               placeholder: widget.placeholder,
               maxLength: widget.maxLength,
               multiline: widget.multiline,
+              ephemeral: widget.ephemeral,
               autofocus: true,
               disabled: _busy,
               clearable: widget.clearable,

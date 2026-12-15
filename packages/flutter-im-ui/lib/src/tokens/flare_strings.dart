@@ -125,6 +125,14 @@ class FlareStrings {
     this.messageEdited = '已编辑',
     this.messageReadOnce = '仅可查看一次',
     this.messageBurnAfterRead = '阅后即焚',
+    this.messageOpenOnce = '打开查看',
+    this.messageOpenOnline = '联网后可查看',
+    this.messageReadOnceHint = '关闭后无法再次查看。',
+    this.messageBurnHint = '打开 10 秒后或关闭时销毁。',
+    this.messageBurnCountdown = '{seconds} 秒后销毁',
+    this.messageOpenFailed = '暂时无法查看，请检查网络后重试。',
+    this.messageBurnText = '阅后销毁文字',
+    this.messageBurnTooLong = '文字过长，请缩短至 8 KB 以内。',
     this.messageExpired = '已过期',
     // 消息操作
     this.addReaction = '添加表情回复',
@@ -1777,6 +1785,14 @@ class FlareStrings {
   final String messageEdited;
   final String messageReadOnce;
   final String messageBurnAfterRead;
+  final String messageOpenOnce;
+  final String messageOpenOnline;
+  final String messageReadOnceHint;
+  final String messageBurnHint;
+  final String messageBurnCountdown;
+  final String messageOpenFailed;
+  final String messageBurnText;
+  final String messageBurnTooLong;
   final String messageExpired;
   // 消息操作
   final String addReaction;
@@ -3512,6 +3528,14 @@ class FlareStrings {
     String? messageEdited,
     String? messageReadOnce,
     String? messageBurnAfterRead,
+    String? messageOpenOnce,
+    String? messageOpenOnline,
+    String? messageReadOnceHint,
+    String? messageBurnHint,
+    String? messageBurnCountdown,
+    String? messageOpenFailed,
+    String? messageBurnText,
+    String? messageBurnTooLong,
     String? messageExpired,
     String? addReaction,
     String? readReceipt,
@@ -4792,6 +4816,14 @@ class FlareStrings {
       messageEdited: messageEdited ?? this.messageEdited,
       messageReadOnce: messageReadOnce ?? this.messageReadOnce,
       messageBurnAfterRead: messageBurnAfterRead ?? this.messageBurnAfterRead,
+      messageOpenOnce: messageOpenOnce ?? this.messageOpenOnce,
+      messageOpenOnline: messageOpenOnline ?? this.messageOpenOnline,
+      messageReadOnceHint: messageReadOnceHint ?? this.messageReadOnceHint,
+      messageBurnHint: messageBurnHint ?? this.messageBurnHint,
+      messageBurnCountdown: messageBurnCountdown ?? this.messageBurnCountdown,
+      messageOpenFailed: messageOpenFailed ?? this.messageOpenFailed,
+      messageBurnText: messageBurnText ?? this.messageBurnText,
+      messageBurnTooLong: messageBurnTooLong ?? this.messageBurnTooLong,
       messageExpired: messageExpired ?? this.messageExpired,
       addReaction: addReaction ?? this.addReaction,
       readReceipt: readReceipt ?? this.readReceipt,

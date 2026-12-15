@@ -17,6 +17,7 @@ import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
+import 'flare_ephemeral_message.dart';
 import 'flare_hit_slop.dart';
 import 'flare_icon_button.dart';
 import 'flare_message_reaction_picker.dart';
@@ -228,6 +229,12 @@ class FlareMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (message.lifecycle?.ephemeral == FlareMessageEphemeralState.expired) {
+      return _NoticeLine(FlareStrings.of(context).messageExpired);
+    }
+    if (message.isEphemeral && !message.isDeleted && !message.isRecalled) {
+      return _FlareMessageRow(bubble: this, surface: FlareMessageSurface.card);
+    }
     final surface =
         this.surface ?? FlareContentScope.surfaceOf(context, message);
     if (surface == FlareMessageSurface.centered) {
@@ -311,9 +318,12 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     final capabilities = flareCapabilitiesOf(context);
     final self = _self;
     final presentation = b.rowPresentation;
-    final selecting = b.multiSelectMode;
+    final selecting = b.multiSelectMode && !message.isEphemeral;
     final toolbarAvailable =
-        capabilities.hover && !selecting && _toolbarCount > 0;
+        !message.isEphemeral &&
+        capabilities.hover &&
+        !selecting &&
+        _toolbarCount > 0;
     final toolbar = !toolbarAvailable
         ? null
         : SizedBox.fromSize(
@@ -394,6 +404,9 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
       child: content,
     );
 
+    if (message.isEphemeral) {
+      return Semantics(container: true, label: message.senderName, child: body);
+    }
     Widget gestures = InkWell(
       // The hover affordance belongs to the compact actions, not a full-width
       // timeline highlight. Selection keeps its explicit background above.
@@ -526,8 +539,14 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     Widget? toolbar,
   }) {
     final self = _self;
-    final surface = _surface(context, colors, pane, toolbar: toolbar);
-    final content = !_hasReactions
+    final surface = message.isEphemeral
+        ? FlareEphemeralMessageCard(
+            message: message,
+            self: self,
+            selecting: b.multiSelectMode,
+          )
+        : _surface(context, colors, pane, toolbar: toolbar);
+    final content = !_hasReactions || message.isEphemeral
         ? surface
         : ConstrainedBox(
             constraints: BoxConstraints(

@@ -12,6 +12,7 @@ String? flareMediaDownloadStateKey(
   FlareMessageData message,
   FlareMessageContent content,
 ) {
+  if (message.isEphemeral) return null;
   if (message.content case FlareImageGroupContent(:final images)) {
     if (content is! FlareImageContent) return null;
     final index = images.indexOf(content);
@@ -76,7 +77,8 @@ List<FlareImageGalleryItem> flareImageGalleryItems(
 ) {
   final items = <FlareImageGalleryItem>[];
   for (final message in messages) {
-    if (message.isRecalled) continue;
+    if (message.isRecalled || message.isDeleted || message.isEphemeral)
+      continue;
     final images = switch (message.content) {
       FlareImageContent image => [image],
       FlareImageGroupContent album => album.images,

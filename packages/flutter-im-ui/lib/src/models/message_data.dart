@@ -98,6 +98,11 @@ class FlareMessageData {
   /// System/notification lines render centred, without a bubble.
   bool get isSystem => content is FlareNotificationContent;
 
+  /// Only the protected viewer may access these messages, even before expiry.
+  bool get isEphemeral =>
+      (lifecycle?.ephemeral ?? FlareMessageEphemeralState.none) !=
+      FlareMessageEphemeralState.none;
+
   /// A recalled message renders as a notice in place of its content (lifecycle
   /// mutation outranks everything).
   bool get isRecalled =>

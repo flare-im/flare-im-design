@@ -8,6 +8,33 @@ part of 'flare_composer.dart';
 enum _FocusEdge { idle, pointer, keyboard }
 
 extension _FlareComposerPanels on FlareComposerState {
+  List<FlareComposerAction> get _resolvedActions {
+    final actions = widget.actions;
+    return resolveFlareComposerActions(
+      actions:
+          actions == null || widget.onBurnAfterRead == null || widget.editing
+          ? actions
+          : [
+              ...actions,
+              FlareComposerAction(
+                id: 'burnAfterRead',
+                label: FlareStrings.of(context).messageBurnText,
+                icon: 'clock',
+              ),
+            ],
+      capabilities: widget.capabilities,
+    );
+  }
+
+  bool get _hasActionPanel =>
+      _resolvedActions.isNotEmpty &&
+      (widget.actions != null || widget.onAttach == null);
+
+  /// "+" with nothing to open or attach is hidden, not drawn disabled.
+  bool get _plusShown =>
+      _allowsTool('attachments') &&
+      (_hasActionPanel || widget.onAttach != null);
+
   FocusNode _triggerOf(_ComposerPanel panel) =>
       panel == _ComposerPanel.emoji ? _emojiTrigger : _moreTrigger;
 

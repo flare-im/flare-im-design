@@ -53,6 +53,16 @@ Group and contact details use small buttons with the shared minimum touch target
 let a host resolve local files, authenticated media, or cached images while the
 package continues to own the full-screen viewer, zoom gestures, and controls.
 
+## 临时消息
+
+宿主用 `FlareMessageLifecycle.ephemeral` 标记仅看一次、阅后销毁和已过期，行内容只传占位。
+仅接收方可以通过 `FlareContentScope.onOpenEphemeral` 打开有效消息，离线时传空。
+`FlareEphemeralViewer.show` 在用户点击后请求一次授权，文字按宿主提供的剩余时长倒计时，最长 10 秒。
+宿主用 `FlareRouteScope` 管理查看器和输入框，会话或访问权限变化时调用 `revoke()`。
+照片交给 `FlarePrivateMemoryImage`，关闭、退后台或会话失效时释放内容。宿主须同步服务端过期状态。
+临时消息不进入菜单、多选或媒体预览。发送端通过 `FlareComposer.onBurnAfterRead` 打开独立输入框，
+单张无说明的图片用 `FlareComposerMediaPreview.onReadOnceChanged` 选择仅看一次。
+
 ## Desktop message actions
 
 `FlareMessageBubble` keeps its react, reply, and more controls beside the

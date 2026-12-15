@@ -66,6 +66,7 @@ class FlareComposer extends StatefulWidget {
     this.replyTo,
     this.maxLength,
     this.onSend,
+    this.onBurnAfterRead,
     this.onAttach,
     this.onEmoji,
     this.onSendSticker,
@@ -103,6 +104,7 @@ class FlareComposer extends StatefulWidget {
   final FocusNode? focusNode;
   final ValueChanged<String>? onSendRich;
   final VoidCallback? onImage;
+
   /// Read an image only on explicit paste. Return false for normal text paste.
   final Future<bool> Function()? onPasteImage;
   final bool rich;
@@ -123,6 +125,10 @@ class FlareComposer extends StatefulWidget {
   /// is pending the send key shows busy and repeat sends are ignored; false
   /// or a thrown error keeps the text for another try.
   final FutureOr<bool> Function(String text)? onSend;
+
+  /// A separate, ephemeral text entry in the attachment panel. An ordinary
+  /// draft is never copied into it or changed by it.
+  final VoidCallback? onBurnAfterRead;
   final VoidCallback? onAttach;
   final VoidCallback? onEmoji;
   final void Function(String packageId, String stickerId)? onSendSticker;
@@ -202,18 +208,6 @@ class FlareComposerState extends State<FlareComposer> {
   bool get _voiceTool =>
       widget.enableVoice && _allowsTool('voice') && !widget.editing;
   bool get _effectiveRich => _richTool && (_richMode || widget.rich);
-  List<FlareComposerAction> get _resolvedActions => resolveFlareComposerActions(
-    actions: widget.actions,
-    capabilities: widget.capabilities,
-  );
-  bool get _hasActionPanel =>
-      _resolvedActions.isNotEmpty &&
-      (widget.actions != null || widget.onAttach == null);
-
-  /// "+" with nothing to open or attach is hidden, not drawn disabled.
-  bool get _plusShown =>
-      _allowsTool('attachments') &&
-      (_hasActionPanel || widget.onAttach != null);
   String get _placeholder =>
       widget.placeholder ??
       (widget.editing
@@ -439,7 +433,8 @@ class FlareComposerState extends State<FlareComposer> {
     } else {
       _insert(mention);
     }
-    if (_controller case FlareComposerController controller when current.isEveryone) {
+    if (_controller case FlareComposerController controller
+        when current.isEveryone) {
       controller._pickedEveryone(mention);
     }
     // The mention tool closed the keyboard on a phone; the pick hands the
@@ -633,7 +628,11 @@ class FlareComposerState extends State<FlareComposer> {
       });
       return;
     }
-    widget.onAction?.call(action);
+    if (action.id == 'burnAfterRead' && widget.onBurnAfterRead != null) {
+      widget.onBurnAfterRead!();
+    } else {
+      widget.onAction?.call(action);
+    }
     dismissPanel();
   }
 

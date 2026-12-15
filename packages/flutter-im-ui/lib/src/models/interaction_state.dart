@@ -234,10 +234,10 @@ Set<FlareMessageCapability> resolveMessageCapabilities(
   FlareMessageCapabilityInput input,
 ) {
   final lifecycle = input.lifecycle;
+  if (lifecycle.ephemeral != FlareMessageEphemeralState.none) return {};
   final terminal =
       lifecycle.mutation == FlareMessageMutationState.deleted ||
-      lifecycle.mutation == FlareMessageMutationState.recalled ||
-      lifecycle.ephemeral == FlareMessageEphemeralState.expired;
+      lifecycle.mutation == FlareMessageMutationState.recalled;
   final failed =
       lifecycle.send == FlareMessageSendState.failed ||
       lifecycle.transfer == FlareTransferState.failed;

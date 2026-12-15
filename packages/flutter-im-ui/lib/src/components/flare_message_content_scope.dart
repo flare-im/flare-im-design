@@ -83,10 +83,14 @@ class FlareContentScope extends InheritedWidget {
   const FlareContentScope({
     super.key,
     required this.builders,
+    this.onOpenEphemeral,
     this.surfaces = const <String, FlareMessageSurface>{},
     required super.child,
   });
   final Map<String, FlareContentBuilder> builders;
+
+  /// Only an incoming, active card offers this explicit action. Null offline.
+  final ValueChanged<FlareMessageData>? onOpenEphemeral;
   final Map<String, FlareMessageSurface> surfaces;
   static FlareContentBuilder? lookup(BuildContext context, String type) =>
       context
@@ -140,5 +144,6 @@ class FlareContentScope extends InheritedWidget {
   @override
   bool updateShouldNotify(FlareContentScope oldWidget) =>
       builders != oldWidget.builders ||
+      onOpenEphemeral != oldWidget.onOpenEphemeral ||
       !mapEquals(surfaces, oldWidget.surfaces);
 }

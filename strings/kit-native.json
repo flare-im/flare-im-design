@@ -1658,6 +1658,14 @@
       "messageEdited",
       "messageReadOnce",
       "messageBurnAfterRead",
+      "messageOpenOnce",
+      "messageOpenOnline",
+      "messageReadOnceHint",
+      "messageBurnHint",
+      "messageBurnCountdown",
+      "messageOpenFailed",
+      "messageBurnText",
+      "messageBurnTooLong",
       "messageExpired",
       "// 消息操作",
       "addReaction",
@@ -10982,6 +10990,86 @@
         "android",
         "flutter",
         "ios"
+      ]
+    },
+    "messageOpenOnce": {
+      "zh": "打开查看",
+      "en": "Open",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
+      ]
+    },
+    "messageOpenOnline": {
+      "zh": "联网后可查看",
+      "en": "Connect to open",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
+      ]
+    },
+    "messageReadOnceHint": {
+      "zh": "关闭后无法再次查看。",
+      "en": "You can’t reopen this photo after closing it.",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
+      ]
+    },
+    "messageBurnHint": {
+      "zh": "打开 10 秒后或关闭时销毁。",
+      "en": "Disappears 10 seconds after opening or when closed.",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
+      ]
+    },
+    "messageBurnCountdown": {
+      "zh": "{seconds} 秒后销毁",
+      "en": "Disappears in {seconds}s",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
+      ]
+    },
+    "messageOpenFailed": {
+      "zh": "暂时无法查看，请检查网络后重试。",
+      "en": "Unable to open. Check your connection and try again.",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
+      ]
+    },
+    "messageBurnText": {
+      "zh": "阅后销毁文字",
+      "en": "Disappearing text",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
+      ]
+    },
+    "messageBurnTooLong": {
+      "zh": "文字过长，请缩短至 8 KB 以内。",
+      "en": "Shorten the message to 8 KB or less.",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
       ]
     },
     "messageExpired": {

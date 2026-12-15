@@ -170,10 +170,12 @@ String? flareQuoteSourceNotice(
 ) => switch (lifecycle?.mutation) {
   FlareMessageMutationState.recalled => strings.systemEventMessageRecalled,
   FlareMessageMutationState.deleted => strings.messageDeleted,
-  _ =>
-    lifecycle?.ephemeral == FlareMessageEphemeralState.expired
-        ? strings.messageExpired
-        : null,
+  _ => switch (lifecycle?.ephemeral) {
+    FlareMessageEphemeralState.expired => strings.messageExpired,
+    FlareMessageEphemeralState.burnAfterRead => strings.messageBurnAfterRead,
+    FlareMessageEphemeralState.readOnce => strings.messageReadOnce,
+    _ => null,
+  },
 };
 
 /// What a reply strip, a bubble's quote or a screen-reader announcement says about [content]: its

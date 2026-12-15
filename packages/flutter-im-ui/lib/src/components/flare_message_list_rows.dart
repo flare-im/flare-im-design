@@ -608,7 +608,7 @@ extension _FlareMessageListRows on _FlareMessageListState {
       showSelfAvatar: widget.showSelfAvatar,
       showGroupSenderName: widget.showGroupSenderName,
     );
-    final menu = widget.menu;
+    final menu = msg.isEphemeral ? null : widget.menu;
     final availability = menu?.availability(msg);
     Widget bubble = FlareMessageBubble(
       message: msg,
@@ -657,7 +657,8 @@ extension _FlareMessageListRows on _FlareMessageListState {
     );
     // Notices (system lines, recalled messages) carry no message actions; the
     // bubble itself wires no long-press for them.
-    if (widget.onSwipeReply != null &&
+    if (!msg.isEphemeral &&
+        widget.onSwipeReply != null &&
         !widget.multiSelectMode &&
         surface != FlareMessageSurface.centered) {
       bubble = _SwipeReplyRow(
@@ -669,8 +670,7 @@ extension _FlareMessageListRows on _FlareMessageListState {
     // The day comes first, then where the unread messages start inside it.
     // Both belong to the message's row, so a row stays one message for
     // scrolling and anchoring.
-    if (widget.menu?.prefetch != null &&
-        surface != FlareMessageSurface.centered) {
+    if (menu?.prefetch != null && surface != FlareMessageSurface.centered) {
       bubble = _OnScreen(
         onMounted: () => _requestPrefetch(msg.id),
         child: bubble,
@@ -726,7 +726,8 @@ extension _FlareMessageListRows on _FlareMessageListState {
     final index = _indexes[item.messageId];
     if (!mounted || index == null) return null;
     final message = widget.messages[index];
-    if (message.isRecalled || message.isDeleted) return null;
+    if (message.isRecalled || message.isDeleted || message.isEphemeral)
+      return null;
     final image = switch (message.content) {
       FlareImageContent single when item.index == 0 => single,
       FlareImageGroupContent(:final images) when item.index < images.length =>

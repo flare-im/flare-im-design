@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../models/directory_data.dart' show FlareButtonVariant;
+import '../models/directory_data.dart'
+    show FlareButtonVariant, FlareSettingsItem, FlareSettingKind;
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_button.dart';
 import 'flare_icon_button.dart';
 import 'flare_media_upload.dart';
+import 'flare_settings_list.dart';
 import 'flare_storage_usage.dart';
 import 'flare_textarea.dart';
 
@@ -21,6 +23,8 @@ class FlareComposerMediaPreview extends StatelessWidget {
     this.captionPlaceholder,
     this.caption = '',
     this.onCaptionChanged,
+    this.readOnce = false,
+    this.onReadOnceChanged,
     this.notice,
     this.error,
     this.sendKey,
@@ -34,6 +38,8 @@ class FlareComposerMediaPreview extends StatelessWidget {
   final String? captionPlaceholder;
   final String caption;
   final ValueChanged<String>? onCaptionChanged;
+  final bool readOnce;
+  final ValueChanged<bool>? onReadOnceChanged;
   final Widget? notice;
   final Widget? error;
   final Key? sendKey;
@@ -62,7 +68,19 @@ class FlareComposerMediaPreview extends StatelessWidget {
             onRemove: onRemove,
             onPreview: onPreview,
           ),
-        if (captionPlaceholder != null && items.isNotEmpty) ...[
+        if (onReadOnceChanged != null && items.length == 1)
+          FlareSettingsRow(
+            item: FlareSettingsItem(
+              key: 'readOnce',
+              kind: FlareSettingKind.toggle,
+              label: strings.messageReadOnce,
+              sub: strings.messageReadOnceHint,
+              value: readOnce,
+              disabled: caption.trim().isNotEmpty,
+            ),
+            onToggle: (_, value) => onReadOnceChanged!(value),
+          ),
+        if (!readOnce && captionPlaceholder != null && items.isNotEmpty) ...[
           const SizedBox(height: FlareSizes.spacingMd),
           FlareTextarea(
             value: caption,
