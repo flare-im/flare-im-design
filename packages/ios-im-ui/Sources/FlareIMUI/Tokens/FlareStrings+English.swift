@@ -369,7 +369,6 @@ public extension FlareStrings {
             copy.emojiAll = "All emoji"
             copy.emojiPanelCollapse = "Collapse panel"
             copy.emojiRecent = "Recently used"
-            copy.emojiSearchResults = "Results"
             copy.emptyStickerPack = "This pack has no stickers"
             copy.everyone = "Everyone"
             copy.everyoneHasRead = "Everyone has read this"

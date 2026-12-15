@@ -198,7 +198,8 @@ ordered menu to `actions`. Arrow keys navigate enabled tiles, Return invokes
 the highlighted item and Escape returns focus to the opener.
 
 表情选择器和桌面浮层共用 `FlareSizes.componentEmojiPanelHeight`。宿主自行安排面板时也用这个高度。
-搜索命中后，选择器用 `emojiSearchResults` 标记结果，关闭按钮的读屏文案为 `emojiPanelCollapse`。
+表情页先显示「最近使用」（有记录时），再显示「全部表情」。关闭按钮的读屏文案为 `emojiPanelCollapse`。
+手机上的「+」面板为读屏保留「聊天工具」标题，桌面仍显示标题。
 
 ### 账号恢复
 

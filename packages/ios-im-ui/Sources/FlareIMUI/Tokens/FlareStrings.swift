@@ -275,7 +275,6 @@ public struct FlareStringsTable: Sendable {
     public var emojiRecent: String = "最近使用"
     public var emojiAll: String = "全部表情"
     public var emojiPanelCollapse: String = "收起面板"
-    public var emojiSearchResults: String = "搜索结果"
     public var stickerTapToSend: String = "点按即发送"
     public var noMatchingEmoji: String = "没有匹配的表情"
     public var emptyStickerPack: String = "该表情包暂无贴纸"

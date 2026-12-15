@@ -343,11 +343,9 @@ public struct FlareEmojiStickerPicker: View {
     private let onInsertEmoji: ((String) -> Void)?
     private let onSendSticker: ((_ packageId: String, _ stickerId: String) -> Void)?
     private let stickerDisabledReason: String?
-    private let keyboard: FlareSearchKeyboard?
     private let emojiLabel: String?
     private let height: CGFloat?
     @State private var openedRecents: [String]
-    @State private var query = ""
     @State private var stickers = false
     @State private var tab = 0
     @Environment(\.flareStrings) private var strings
@@ -355,10 +353,9 @@ public struct FlareEmojiStickerPicker: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @ObservedObject private var catalog = FlareEmojiStickerCatalog.shared
 
-    /// Pass nil for height in a constrained overlay. While search owns the
-    /// keyboard it forwards Escape only after the input method is finished.
+    /// Pass nil for height in a constrained overlay.
     public init(emojiLabel: String? = nil, height: CGFloat? = FlareSizes.componentEmojiPanelHeight,
-                recentEmojiKeys: [String] = [], keyboard: FlareSearchKeyboard? = nil,
+                recentEmojiKeys: [String] = [],
                 stickerDisabledReason: String? = nil,
                 onClose: (() -> Void)? = nil,
                 onInsertEmoji: ((String) -> Void)? = nil,
@@ -366,7 +363,6 @@ public struct FlareEmojiStickerPicker: View {
         self.emojiLabel = emojiLabel
         self.height = height
         _openedRecents = State(initialValue: recentEmojiKeys)
-        self.keyboard = keyboard
         self.onClose = onClose
         self.onInsertEmoji = onInsertEmoji
         self.onSendSticker = onSendSticker
@@ -387,9 +383,7 @@ public struct FlareEmojiStickerPicker: View {
                 }
             }
             if !stickers {
-                SearchBarView(text: $query, placeholder: strings.searchEmoji, appearance: .compact,
-                              dismissesKeyboardOnOutsideTap: true, committedOnly: true, keyboard: keyboard)
-                EmojiResults(query: query, recent: openedRecents, catalog: catalog, onInsert: onInsertEmoji)
+                EmojiResults(recent: openedRecents, catalog: catalog, onInsert: onInsertEmoji)
             } else if packs.isEmpty {
                 Text(strings.emptyStickerPack)
                     .foregroundColor(colors.textSecondary)
@@ -438,7 +432,6 @@ public struct FlareEmojiStickerPicker: View {
     }
 
     struct EmojiResults: View {
-        let query: String
         let recent: [String]
         let catalog: FlareEmojiStickerCatalog
         let onInsert: ((String) -> Void)?
@@ -464,52 +457,49 @@ public struct FlareEmojiStickerPicker: View {
         @Environment(\.colorScheme) private var scheme
         @Environment(\.flareBrandTheme) private var flareBrandTheme
 
+        private let captionHeight = FlareTextRoles.caption.fontSize * FlareTextRoles.caption.lineHeight
+
         var body: some View {
             let colors = FlareColors.of(scheme, brand: flareBrandTheme)
             let keys = Self.orderedKeys(catalog.loadedEmojiKeys())
-            let term = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            let matches = term.isEmpty ? keys : keys.filter {
-                $0.contains(term) || catalog.emojiLabel($0, locale: "zh-Hans").contains(term)
-            }
-            ScrollView {
-                VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
-                    if term.isEmpty { recentRow(available: keys, colors: colors) }
-                    if matches.isEmpty {
-                        Text(strings.noMatchingEmoji)
-                            .font(.system(size: FlareSizes.fontSizeLg))
-                            .foregroundColor(colors.textSecondary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, FlareSizes.spacingLg)
-                    } else {
-                        Text(term.isEmpty ? strings.emojiAll : strings.emojiSearchResults)
-                            .font(.system(size: FlareTextRoles.caption.fontSize, weight: .medium))
-                            .foregroundColor(colors.textSecondary)
-                            .accessibilityAddTraits(.isHeader)
-                        grid(matches)
+            let visible = Array(flareVisibleRecentEmoji(recent, available: keys).prefix(flareEmojiRecentMax))
+            let gap = FlareSizes.spacingXs
+            let heading = captionHeight + gap
+            let labels = visible.isEmpty ? heading : 2 * heading + 2 * gap + 1
+            GeometryReader { viewport in
+                // Share the spare height between complete rows so the next glyph never peeks in on open.
+                let space = max(FlareSizes.touchTargetMin, viewport.size.height - labels)
+                let rowHeight = space / floor(space / FlareSizes.touchTargetMin)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: gap) {
+                        if !visible.isEmpty {
+                            recentRow(visible, colors, rowHeight: rowHeight)
+                            Divider().frame(height: 1)
+                        }
+                        caption(strings.emojiAll, colors).accessibilityAddTraits(.isHeader)
+                        grid(keys, rowHeight: rowHeight)
                     }
                 }
             }
-            .id(term)
         }
 
-        @ViewBuilder
-        private func recentRow(available: [String], colors: FlareColors) -> some View {
-            let visible = flareVisibleRecentEmoji(recent, available: available)
-            if !visible.isEmpty {
-                VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
-                    Text(strings.emojiRecent)
-                        .font(.system(size: FlareTextRoles.caption.fontSize, weight: .medium))
-                        .foregroundColor(colors.textSecondary)
-                        .accessibilityHidden(true)
-                    grid(Array(visible.prefix(flareEmojiRecentMax)))
-                }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(strings.emojiRecent)
-                Divider()
+        private func recentRow(_ keys: [String], _ colors: FlareColors, rowHeight: CGFloat) -> some View {
+            VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
+                caption(strings.emojiRecent, colors).accessibilityHidden(true)
+                grid(keys, rowHeight: rowHeight)
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(strings.emojiRecent)
         }
 
-        private func grid(_ keys: [String]) -> some View {
+        private func caption(_ title: String, _ colors: FlareColors) -> some View {
+            Text(title)
+                .font(.system(size: FlareTextRoles.caption.fontSize, weight: .medium))
+                .foregroundColor(colors.textSecondary)
+                .frame(height: captionHeight)
+        }
+
+        private func grid(_ keys: [String], rowHeight: CGFloat) -> some View {
             let columns = Array(repeating: GridItem(.flexible(minimum: 0), spacing: 0), count: 8)
             return LazyVGrid(columns: columns, spacing: 0) {
                 ForEach(keys, id: \.self) { key in
@@ -519,9 +509,9 @@ public struct FlareEmojiStickerPicker: View {
                             url: catalog.emojiImageURL(key),
                             data: catalog.emojiStaticPreviewData(key)
                         ) { Text(label) }
-                            .frame(width: FlareSizes.iconSizeXl, height: FlareSizes.iconSizeXl)
+                            .frame(maxWidth: FlareSizes.iconSizeXl, maxHeight: FlareSizes.iconSizeXl)
                             .frame(maxWidth: .infinity)
-                            .frame(height: FlareSizes.touchTargetMin)
+                            .frame(height: rowHeight)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

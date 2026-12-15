@@ -77,7 +77,6 @@ public struct ComposerView: View {
     }
     @State private var insertion = ComposerInsertion()
     @State private var focus = ComposerFocus.idle
-    @State private var searchingMarkedText = false
     @FocusState private var triggerFocus: ComposerPanel?
     @AccessibilityFocusState private var accessibleTrigger: ComposerPanel?
     @ScaledMetric(relativeTo: .body) private var bodySize = FlareSizes.fontSize2xl
@@ -380,15 +379,12 @@ public struct ComposerView: View {
                 emojiLabel: strings.composerEmoji,
                 height: nil,
                 recentEmojiKeys: recentEmojiKeys?.wrappedValue ?? [],
-                keyboard: FlareSearchKeyboard(
-                    onEscape: { dismissPanel(.emoji) }, onCompositionChange: { searchingMarkedText = $0 }),
                 stickerDisabledReason: sendDisabledReason,
                 onClose: { dismissPanel(.emoji) },
                 onInsertEmoji: insertEmoji,
                 onSendSticker: stickerAction
             )
-            .modifier(ComposerPanelEscape(composing: searchingMarkedText) { dismissPanel(.emoji) })
-            .onDisappear { searchingMarkedText = false }
+            .modifier(ComposerPanelEscape { dismissPanel(.emoji) })
         case .mention where hasMentionPicker:
             let query = panelFlow.mentionQuery(in: text)
             if m.band {

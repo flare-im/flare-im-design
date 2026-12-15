@@ -209,6 +209,7 @@ public struct FlareComposerActionPanel: View {
     private let capabilities: FlareComposerCapabilities
     private let columns: Int
     private let formFactor: FlareComposerPanelFormFactor
+    @Environment(\.flareControlMetrics) private var controls
     private let rows: Int?
     private let loading: Bool
     private let onAction: ((FlareComposerAction) -> Void)?
@@ -304,11 +305,14 @@ public struct FlareComposerActionPanel: View {
         } : [])
         let keyboard = ComposerPanelKeyboard(actions: actions, columns: columns, rowsPerPage: paged ? rowCount : nil)
         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
-            Text(strings.composerToolsTitle)
-                .font(.system(size: FlareTextRoles.section.fontSize, weight: .medium))
-                .foregroundColor(colors.textSecondary)
-                .frame(height: FlareSizes.spacingXl)
-                .padding(.horizontal, FlareSizes.spacing2xs)
+            if !controls.phone {
+                Text(strings.composerToolsTitle)
+                    .font(.system(size: FlareTextRoles.section.fontSize, weight: .medium))
+                    .foregroundColor(colors.textSecondary)
+                    .frame(height: FlareSizes.spacingXl)
+                    .padding(.horizontal, FlareSizes.spacing2xs)
+                    .accessibilityHidden(true)
+            }
             if filters {
                 FilterTabsView(options: [
                     .init(value: "all", label: strings.composerFilterAll),
@@ -332,6 +336,9 @@ public struct FlareComposerActionPanel: View {
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: FlareMotion.fast), value: actions.map(\.id))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(strings.composerToolsTitle)
+        .accessibilityAddTraits(.isHeader)
         .padding(FlareSizes.spacing2sm)
         .frame(maxWidth: .infinity)
         .background(colors.bgPrimary)

@@ -45,7 +45,6 @@ final class ComposerActionPanelPagingTests: XCTestCase {
         let phone = FlareComposerActionPanel(actions: actions(13))
         XCTAssertEqual(phone.rowCount, 2)
         XCTAssertEqual(composerPanelPages(actions(17), rows: phone.rowCount, columns: 4).map(\.count), [8, 8, 1])
-        XCTAssertNoThrow(try phone.inspect().find(text: FlareStrings().composerToolsTitle))
         XCTAssertNoThrow(try phone.inspect().find(ViewType.GeometryReader.self))
         XCTAssertThrowsError(try phone.inspect().find(ViewType.ScrollView.self))
         let desktop = FlareComposerActionPanel(actions: actions(17), formFactor: .desktop)
@@ -55,6 +54,22 @@ final class ComposerActionPanelPagingTests: XCTestCase {
         XCTAssertEqual(try desktop.inspect().findAll(ViewType.Button.self).count, 17)
         XCTAssertEqual(try desktop.inspect().findAll(FlareIconTile.self).count, 17)
         XCTAssertEqual(FlareComposerActionPanel.rowHeight, 81)
+    }
+
+    @MainActor
+    func testPhoneKeepsTheAccessibleTitleWithoutSpendingARowEvenWithTheSamePaging() throws {
+        let panel = FlareComposerActionPanel(actions: actions(7))
+        let title = FlareStrings().composerToolsTitle
+        XCTAssertEqual(try panel.inspect().vStack().accessibilityLabel().string(), title)
+        #if os(macOS)
+        XCTAssertNoThrow(try panel.inspect().find(text: title))
+        func height(_ mode: FlareApplicationResponsiveMode) -> CGFloat {
+            let view = panel.environment(\.flareShellResponsiveMode, mode).frame(width: 390)
+            return NSHostingView(rootView: view).fittingSize.height
+        }
+        XCTAssertEqual(height(.tablet), height(.desktop))
+        XCTAssertEqual(height(.desktop) - height(.mobile), FlareSizes.spacingXl + FlareSizes.spacingSm)
+        #endif
     }
 
     @MainActor

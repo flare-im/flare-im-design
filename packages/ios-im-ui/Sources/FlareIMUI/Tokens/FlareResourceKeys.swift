@@ -180,7 +180,6 @@ extension FlareStrings {
         case "emojiRecent": return self.emojiRecent
         case "emojiAll": return self.emojiAll
         case "emojiPanelCollapse": return self.emojiPanelCollapse
-        case "emojiSearchResults": return self.emojiSearchResults
         case "stickerTapToSend": return self.stickerTapToSend
         case "noMatchingEmoji": return self.noMatchingEmoji
         case "emptyStickerPack": return self.emptyStickerPack
@@ -1425,7 +1424,6 @@ extension FlareStrings {
         case "emojiRecent": self.emojiRecent = value
         case "emojiAll": self.emojiAll = value
         case "emojiPanelCollapse": self.emojiPanelCollapse = value
-        case "emojiSearchResults": self.emojiSearchResults = value
         case "stickerTapToSend": self.stickerTapToSend = value
         case "noMatchingEmoji": self.noMatchingEmoji = value
         case "emptyStickerPack": self.emptyStickerPack = value

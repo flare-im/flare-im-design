@@ -306,13 +306,13 @@ final class ComposerHostedTests: XCTestCase {
             let root = try XCTUnwrap(window.contentView)
             let input = try XCTUnwrap(fields(in: root).first)
             try click(NSPoint(x: 24, y: 22), in: window)
-            let emoji = try XCTUnwrap(fields(in: root).first { $0 !== input })
-            let searchFrame = emoji.convert(emoji.bounds, to: nil)
+            XCTAssertEqual(fields(in: root).count, 1)
             let editorFrame = input.convert(input.bounds, to: nil)
+            XCTAssertGreaterThanOrEqual(editorFrame.minY, FlareSizes.componentEmojiPanelHeight)
             try click(NSPoint(x: 90, y: FlareSizes.componentEmojiPanelHeight + 22), in: window)
             let search = try XCTUnwrap(fields(in: root).first { $0 !== input })
             XCTAssertTrue(model.dockedMentionPresented)
-            XCTAssertEqual(search.convert(search.bounds, to: nil), searchFrame)
+            XCTAssertLessThan(search.convert(search.bounds, to: nil).maxY, editorFrame.minY)
             XCTAssertEqual(input.convert(input.bounds, to: nil), editorFrame)
             XCTAssertTrue(window.makeFirstResponder(search))
             try press("z", code: 6, in: window)
@@ -325,7 +325,7 @@ final class ComposerHostedTests: XCTestCase {
         }
     }
 
-    func testFocusedDockedPickersKeepResultsAboveTheKeyboardWithPaging() throws {
+    func testDockedPickersKeepResultsAboveTheKeyboardWithPaging() throws {
         for x in [90, 24] {
             try withWindow { window, model, _ in
                 model.width = 402
@@ -337,23 +337,55 @@ final class ComposerHostedTests: XCTestCase {
                 let root = try XCTUnwrap(window.contentView)
                 let input = try XCTUnwrap(fields(in: root).first)
                 try click(NSPoint(x: x, y: 22), in: window)
-                let search = try XCTUnwrap(fields(in: root).first { $0 !== input })
-                XCTAssertTrue(window.makeFirstResponder(search))
+                let search = fields(in: root).first { $0 !== input }
+                if x == 90 {
+                    XCTAssertTrue(window.makeFirstResponder(try XCTUnwrap(search)))
+                } else {
+                    XCTAssertNil(search)
+                }
                 model.height = 422 + FlareSizes.headerHeightMobile
                 settle(window)
                 for draft in ["", String(repeating: "line\n", count: 16)] {
                     model.draft = draft
                     settle(window)
-                    let searchFrame = search.convert(search.bounds, to: nil)
                     let editor = input.convert(input.bounds, to: nil)
                     XCTAssertLessThan(editor.maxY, 422)
-                    XCTAssertLessThan(searchFrame.maxY + FlareSizes.componentComposerToolbarIcon, editor.minY)
+                    let controlsTop = editor.minY - FlareSizes.componentComposerToolbarIcon
+                    let searchFrame = search.map { $0.convert($0.bounds, to: nil) }
+                    if let searchFrame { XCTAssertLessThan(searchFrame.maxY, controlsTop) }
                     let frames = scrollViews(in: root).map { $0.convert($0.bounds, to: nil) }
-                    let results = try XCTUnwrap(frames.first { $0.maxY < searchFrame.minY })
+                    let results = try XCTUnwrap(frames.first { $0.maxY < (searchFrame?.minY ?? controlsTop) })
                     XCTAssertGreaterThanOrEqual(results.minY, FlareSizes.spacing2md)
                     // Three padded avatars also fit two 44 pt emoji rows, both captions, gaps and divider.
                     XCTAssertGreaterThanOrEqual(results.height, 3 * (40 + 2 * FlareSizes.spacingSm))
                 }
+            }
+        }
+    }
+
+    func testEmojiViewportOpensOnWholeRowsWithAndWithoutRecents() throws {
+        _ = NSApplication.shared
+        let catalogRows = (FlareEmojiStickerCatalog.shared.loadedEmojiKeys().count + 7) / 8
+        for width in [CGFloat(320), FlareSizes.componentEmojiPanelWidth] {
+            for recent in [[], ["two_hearts"]] {
+                let picker = FlareEmojiStickerPicker(recentEmojiKeys: recent)
+                let host = NSHostingView(rootView: picker.frame(width: width))
+                let window = NSWindow(contentRect: NSRect(origin: .zero, size: host.fittingSize),
+                                      styleMask: .borderless, backing: .buffered, defer: false)
+                window.contentView = host
+                host.layoutSubtreeIfNeeded()
+                let scroll = try XCTUnwrap(scrollViews(in: host).first)
+                let content = try XCTUnwrap(scroll.documentView).bounds.height
+                let viewport = scroll.contentView.bounds.height
+                let caption = FlareTextRoles.caption
+                let heading = caption.fontSize * caption.lineHeight + FlareSizes.spacingXs
+                let labels = recent.isEmpty ? heading : 2 * heading + 2 * FlareSizes.spacingXs + 1
+                let rows = catalogRows + (recent.isEmpty ? 0 : 1)
+                let rowHeight = (content - labels) / CGFloat(rows)
+                XCTAssertGreaterThanOrEqual(rowHeight, FlareSizes.touchTargetMin - 0.1)
+                let hiddenRows = (content - viewport) / rowHeight
+                XCTAssertGreaterThan(hiddenRows, 0)
+                XCTAssertEqual(hiddenRows, hiddenRows.rounded(), accuracy: 0.03)
             }
         }
     }

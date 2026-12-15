@@ -13,7 +13,7 @@ enum SearchBarRole: Equatable {
     case display
 }
 
-/// `compact` is the emoji picker field. `palette` is the wide, borderless search surface.
+/// `compact` fits the docked mention picker. `palette` is the wide, borderless search surface.
 public enum FlareSearchBarAppearance: Sendable {
     case filled, quiet, compact, palette
 
