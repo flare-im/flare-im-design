@@ -60,7 +60,9 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxSize
 import coil.ImageLoader
+import coil.compose.AsyncImagePainter
 import coil.compose.SubcomposeAsyncImage
+import coil.compose.SubcomposeAsyncImageContent
 import coil.request.ImageRequest
 import coil.size.Precision
 import coil.size.Size
@@ -189,10 +191,43 @@ private fun currentLocaleTag(): String =
     LocalConfiguration.current.locales.get(0)?.toLanguageTag() ?: "en"
 
 internal fun stickerMessageSize(width: Int? = null, height: Int? = null): DpSize {
-    val side = FlareSizes.componentMessageStickerSize
+    val side = FlareSizes.componentMessageStickerPlaceholderSize
     if (width == null || width <= 0 || height == null || height <= 0) return DpSize(side, side)
-    val scale = minOf(1f, side.value / maxOf(width, height))
+    val scale = minOf(
+        FlareSizes.componentMessageStickerPixelScale,
+        FlareSizes.componentMessageStickerSize.value / maxOf(width, height),
+    )
     return DpSize((width * scale).dp, (height * scale).dp)
+}
+
+@Composable
+private fun StickerMessageImage(
+    source: String,
+    description: String,
+    loading: @Composable () -> Unit,
+    error: @Composable () -> Unit = loading,
+    onError: ((AsyncImagePainter.State.Error) -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    SubcomposeAsyncImage(
+        model = remember(context, source) {
+            // Keep pack pixels intact. Bound remote decodes without enlarging small images.
+            val size = if (source.startsWith("http", ignoreCase = true)) {
+                Size(REMOTE_STICKER_MAX_PX, REMOTE_STICKER_MAX_PX)
+            } else Size.ORIGINAL
+            ImageRequest.Builder(context).data(source).size(size).precision(Precision.INEXACT).build()
+        },
+        imageLoader = rememberFlareEmojiStickerLoader(),
+        contentDescription = description,
+        loading = { loading() },
+        error = { error() },
+        onError = onError,
+        success = {
+            val image = it.result.drawable
+            val size = stickerMessageSize(image.intrinsicWidth, image.intrinsicHeight)
+            SubcomposeAsyncImageContent(modifier = Modifier.size(size))
+        },
+    )
 }
 
 /**
@@ -205,17 +240,15 @@ fun FlareEmojiPackMessage(emoji: String, isSelf: Boolean = false) {
     val colors = flareColors()
     val loaded = rememberCatalogLoaded()
     val locale = currentLocaleTag()
-    val loader = rememberFlareEmojiStickerLoader()
     val packKey = resolvePackKey(emoji)
 
     if (packKey != null) {
         val size = stickerMessageSize()
         val label = if (loaded) FlareEmojiStickerCatalog.emojiBracketLabel(packKey, locale) else "[$packKey]"
-        SubcomposeAsyncImage(
-            model = FlareEmojiStickerCatalog.emojiAssetUri(packKey),
-            imageLoader = loader,
-            contentDescription = label,
-            modifier = Modifier.size(size),
+        StickerMessageImage(
+            source = FlareEmojiStickerCatalog.emojiAssetUri(packKey),
+            description = label,
+            loading = { Box(Modifier.size(size)) },
             error = {
                 Box(Modifier.size(size), contentAlignment = Alignment.Center) {
                     Text(label, color = colors.textSecondary, fontSize = 20.sp, fontWeight = FontWeight.Medium)
@@ -263,7 +296,6 @@ fun FlareStickerPackMessage(
     val colors = flareColors()
     val boxSize = stickerMessageSize(width, height)
 
-    val context = LocalContext.current
     val revision by FlareEmojiStickerCatalog.revision.collectAsState()
     val sources = remember(stickerId, packageId, url, revision) { flareStickerSources(stickerId, packageId, url) }
     // The next source once one fails to load; past the last, the placeholder.
@@ -285,18 +317,10 @@ fun FlareStickerPackMessage(
         placeholder()
         return
     }
-    SubcomposeAsyncImage(
-        // A URL the message carries is someone else's file: decoded no larger than [REMOTE_STICKER_MAX_PX] a side (smaller
-        // ones at their own size), so one huge image cannot exhaust memory. The pack's own stickers decode at their size.
-        model = remember(source) {
-            val size = if (source.startsWith("http")) Size(REMOTE_STICKER_MAX_PX, REMOTE_STICKER_MAX_PX) else Size.ORIGINAL
-            ImageRequest.Builder(context).data(source).size(size).precision(Precision.INEXACT).build()
-        },
-        imageLoader = rememberFlareEmojiStickerLoader(),
-        contentDescription = flareStrings().sticker,
-        modifier = Modifier.size(boxSize),
-        loading = { placeholder() },
-        error = { placeholder() },
+    StickerMessageImage(
+        source = source,
+        description = flareStrings().sticker,
+        loading = placeholder,
         onError = { failed += 1 },
     )
 }

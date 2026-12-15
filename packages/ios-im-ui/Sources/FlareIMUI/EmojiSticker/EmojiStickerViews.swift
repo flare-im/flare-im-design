@@ -107,26 +107,38 @@ func flareInlineEmojiImage(key: String, side: CGFloat) -> FlarePlatformImage? {
     return resized
 }
 
+func stickerMessageSize(_ pixels: CGSize) -> CGSize {
+    guard pixels.width > 0, pixels.height > 0, pixels.width.isFinite, pixels.height.isFinite else {
+        let side = FlareSizes.componentMessageStickerPlaceholderSize
+        return CGSize(width: side, height: side)
+    }
+    let scale = min(FlareSizes.componentMessageStickerPixelScale,
+                    FlareSizes.componentMessageStickerSize / max(pixels.width, pixels.height))
+    return CGSize(width: pixels.width * scale, height: pixels.height * scale)
+}
+
 /// An animated (or static) webp from the bundled resource, with a fallback view.
 /// Decodes every frame via ImageIO and cycles them at each frame's own duration.
 struct FlareAnimatedBundleImage<Fallback: View>: View {
     private let url: URL?
+    private let pixels: CGSize
     private let fallback: () -> Fallback
-    @State private var frames: [FlarePlatformImage] = []
-    @State private var durations: [Double] = []
+    @State private var animation: FlareAnimatedFrames?
     @State private var index = 0
     @State private var decoded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(url: URL?, @ViewBuilder fallback: @escaping () -> Fallback) {
+    public init(url: URL?, pixels: CGSize = .zero, @ViewBuilder fallback: @escaping () -> Fallback) {
         self.url = url
+        self.pixels = pixels
         self.fallback = fallback
     }
 
     public var body: some View {
+        let size = stickerMessageSize(animation?.frames.first?.size ?? pixels)
         Group {
-            if !frames.isEmpty {
-                Image(flarePlatformImage: frames[min(index, frames.count - 1)])
+            if let animation {
+                Image(flarePlatformImage: animation.frames[min(index, animation.frames.count - 1)])
                     .resizable().scaledToFit()
             } else if decoded {
                 fallback()
@@ -134,32 +146,39 @@ struct FlareAnimatedBundleImage<Fallback: View>: View {
                 Color.clear
             }
         }
+        .frame(width: size.width, height: size.height)
         .task(id: "\(url?.absoluteString ?? ""):\(reduceMotion)") {
             index = 0
-            frames = []
-            durations = []
+            animation = nil
             decoded = false
-            let result: FlareAnimatedFrames?
+            let source: FlareAnimatedImageSource
             if let url, ["https", "http"].contains(url.scheme?.lowercased() ?? "") {
-                do {
-                    let data = try await flareLoadAnimatedData(from: url)
-                    guard !Task.isCancelled else { return }
-                    result = await flareDecodeAnimatedDataAsync(data, firstFrameOnly: reduceMotion)
-                } catch { result = nil }
+                do { source = .data(try await flareLoadAnimatedData(from: url)) }
+                catch {
+                    if !Task.isCancelled { decoded = true }
+                    return
+                }
             } else {
-                result = await flareDecodeAnimatedFileAsync(url: url, firstFrameOnly: reduceMotion)
+                source = .file(url)
             }
-            guard !Task.isCancelled else { return }
-            frames = result?.frames ?? []
-            durations = result?.durations ?? []
-            decoded = true
-            guard frames.count > 1, !reduceMotion else { return }
-            while !Task.isCancelled {
-                let delay = durations.indices.contains(index) ? durations[index] : 0.1
-                try? await Task.sleep(nanoseconds: UInt64(max(0.02, delay) * 1_000_000_000))
-                if Task.isCancelled { break }
-                index = (index + 1) % frames.count
+            await play(source)
+        }
+    }
+
+    @MainActor
+    private func play(_ source: FlareAnimatedImageSource) async {
+        var batch = await source.frames(firstFrameOnly: reduceMotion, messageStart: 0)
+        guard !Task.isCancelled else { return }
+        decoded = true
+        while let current = batch, !Task.isCancelled {
+            animation = current
+            guard current.isAnimated || current.nextFrame != nil else { return }
+            async let next = source.nextMessageFrames(after: current)
+            for (i, delay) in current.durations.enumerated() {
+                index = i
+                do { try await Task.sleep(for: .seconds(delay)) } catch { return }
             }
+            if current.nextFrame != nil { batch = await next }
         }
     }
 }
@@ -245,7 +264,6 @@ public struct FlareEmojiPackMessage: View {
                     .foregroundColor(colors.textSecondary)
                     .multilineTextAlignment(.center)
             }
-            .frame(width: FlareSizes.componentMessageStickerSize, height: FlareSizes.componentMessageStickerSize)
         } else {
             Text(emoji).font(.system(size: 48))
         }
@@ -276,14 +294,7 @@ public struct FlareStickerPackMessage: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let maxSide = FlareSizes.componentMessageStickerSize
-        var w = maxSide
-        var h = maxSide
-        if let width, let height, width > 0, height > 0 {
-            let scale = min(1, maxSide / CGFloat(max(width, height)))
-            w = CGFloat(width) * scale
-            h = CGFloat(height) * scale
-        }
+        let pixels = CGSize(width: width ?? 0, height: height ?? 0)
         let bundleURL = stickerId.trimmingCharacters(in: .whitespaces).isEmpty
             ? nil
             : catalog.stickerImageURL(stickerId: stickerId, packageId: packageId)
@@ -291,13 +302,12 @@ public struct FlareStickerPackMessage: View {
             ["https", "http"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil
         }
         // The message plays the sticker (a GIF / animated WebP); the picker and previews keep the first frame.
-        return FlareAnimatedBundleImage(url: bundleURL ?? remoteURL) {
+        return FlareAnimatedBundleImage(url: bundleURL ?? remoteURL, pixels: pixels) {
             RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
                 .fill(colors.bgHover)
                 .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).stroke(colors.borderPrimary))
                 .overlay(Image(systemName: "face.smiling").foregroundColor(colors.textSecondary))
         }
-        .frame(width: w, height: h)
     }
 }
 

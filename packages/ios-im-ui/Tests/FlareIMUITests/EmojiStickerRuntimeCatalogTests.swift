@@ -53,11 +53,15 @@ final class EmojiStickerRuntimeCatalogTests: XCTestCase {
             #endif
         }
         let side = FlareSizes.componentMessageStickerSize
-        let box = CGSize(width: side, height: side)
+        let box = CGSize(width: 120, height: 120)
         XCTAssertEqual(size(FlareEmojiPackMessage(emoji: "[grinning_face]")), box)
         XCTAssertEqual(size(FlareStickerPackMessage(stickerId: "party")), box)
         XCTAssertEqual(size(FlareStickerPackMessage(stickerId: "party", width: 400, height: 200)),
                        CGSize(width: side, height: side / 2))
+        XCTAssertEqual(size(FlareStickerPackMessage(stickerId: "party", width: 240, height: 240)), box)
+        XCTAssertEqual(size(FlareStickerPackMessage(stickerId: "party", width: 198, height: 150)),
+                       CGSize(width: 99, height: 75))
+        XCTAssertEqual(size(FlareStickerPackMessage(stickerId: "party", width: 80, height: 0)), box)
     }
 
     /// A sticker message plays its animation; the picker and previews keep the first frame.

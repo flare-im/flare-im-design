@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, onBeforeUnmount, ref, watch } from "vue";
-import { flareDesignTokens } from "@flareim/design-tokens";
+import { useStickerMessageSize } from "./use-sticker-message-size";
 
 type AssetUrlLoader = () => Promise<string | undefined>;
 
@@ -15,7 +15,7 @@ const emit = defineEmits<{ (e: "click"): void }>();
 const instance = getCurrentInstance();
 const interactive = computed(() => Boolean(instance?.vnode.props?.onClick));
 const resolvedSrc = ref("");
-const side = flareDesignTokens.sizes.component.messageStickerSize;
+const { sizeStyle, measure } = useStickerMessageSize(props);
 let generation = 0;
 watch(() => props.loadSrc, async (loader) => {
   const current = ++generation;
@@ -27,7 +27,7 @@ onBeforeUnmount(() => { generation += 1; });
 </script>
 <template>
   <component :is="interactive ? 'button' : 'div'" class="fm-emoji" :type="interactive ? 'button' : undefined" @click="interactive && emit('click')">
-    <img v-if="loadSrc && animated && resolvedSrc" class="fm-emoji__thumb" :style="{ width: side, height: side }" :src="resolvedSrc" :alt="alt" loading="lazy" decoding="async" />
+    <img v-if="loadSrc && animated && resolvedSrc" class="fm-emoji__thumb" :style="sizeStyle" :src="resolvedSrc" :alt="alt" loading="lazy" decoding="async" @load="measure" />
     <span v-else-if="fallbackText" class="fm-emoji__fallback">{{ fallbackText }}</span>
     <span v-else>{{ emoji }}</span>
   </component>

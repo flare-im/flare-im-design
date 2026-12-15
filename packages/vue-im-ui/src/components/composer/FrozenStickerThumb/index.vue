@@ -11,6 +11,7 @@ const props = withDefaults(
     alt?: string;
     emSize?: number;
     playAnimatedOnHover?: boolean;
+    messageSize?: boolean;
     objectFit?: "contain" | "cover";
     lazy?: boolean;
   }>(),
@@ -52,7 +53,7 @@ async function load(): Promise<void> {
   }
   if (props.lazy && !visible.value) {
     const direct = props.src?.trim() ?? "";
-    displaySrc.value = direct ? (peekFrozenStickerDataUrl(direct) ?? "") : "";
+    displaySrc.value = direct ? (peekFrozenStickerDataUrl(direct, props.messageSize) ?? "") : "";
     return;
   }
   const my = ++gen;
@@ -64,7 +65,7 @@ async function load(): Promise<void> {
     return;
   }
   resolvedSrc.value = u;
-  const next = await freezeStickerToStaticDataUrl(u);
+  const next = await freezeStickerToStaticDataUrl(u, props.messageSize);
   if (my !== gen) return;
   displaySrc.value = next;
 }

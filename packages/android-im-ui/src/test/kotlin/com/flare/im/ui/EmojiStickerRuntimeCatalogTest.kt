@@ -62,13 +62,21 @@ class EmojiStickerRuntimeCatalogTest {
     }
 
     @Test
-    fun packEmojiAndStickersShareTheMessageSizeLimit() {
-        val side = FlareSizes.componentMessageStickerSize
-        assertEquals(DpSize(side, side), stickerMessageSize())
-        assertEquals(DpSize(side, side), stickerMessageSize(80, null))
-        assertEquals(DpSize(side, side), stickerMessageSize(0, 80))
-        assertEquals(DpSize(side, side / 2), stickerMessageSize(512, 256))
-        assertEquals(DpSize(48.dp, 96.dp), stickerMessageSize(48, 96))
+    fun unknownStickerSizeReservesTheStandardPackEmojiBox() {
+        val placeholder = DpSize(120.dp, 120.dp)
+        assertEquals(placeholder, stickerMessageSize())
+        assertEquals(placeholder, stickerMessageSize(80, null))
+        assertEquals(placeholder, stickerMessageSize(0, 80))
+        assertEquals(placeholder, stickerMessageSize(-1, -1))
+    }
+
+    @Test
+    fun packEmojiAndStickersUseHalfTheirPixelsCappedAt160Dp() {
+        assertEquals(DpSize(120.dp, 120.dp), stickerMessageSize(240, 240))
+        assertEquals(DpSize(99.dp, 76.5.dp), stickerMessageSize(198, 153))
+        assertEquals(DpSize(24.dp, 48.dp), stickerMessageSize(48, 96))
+        assertEquals(DpSize(160.dp, 90.dp), stickerMessageSize(480, 270))
+        assertEquals(DpSize(80.dp, 160.dp), stickerMessageSize(256, 512))
     }
 
     @Test

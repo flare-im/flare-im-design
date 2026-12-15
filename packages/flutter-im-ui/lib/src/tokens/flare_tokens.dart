@@ -2330,6 +2330,8 @@ abstract final class FlareSizes {
   static const double componentMessageSheetMaxHeightRatio = 0.72;
   static const double componentMessageSheetMaxWidth = 520.0;
   static const double componentMessageStickerSize = 160.0;
+  static const double componentMessageStickerPixelScale = 0.5;
+  static const double componentMessageStickerPlaceholderSize = 120.0;
   static const double componentMessageReactionSize = 27.0;
   static const double componentMessageReactionHitHeight = 46.0;
   static const double componentMessageQuickBlockSize = 46.0;

@@ -4,6 +4,41 @@ import XCTest
 
 final class AnimatedImageBudgetTests: XCTestCase {
     @MainActor
+    func testMessageDecodeKeepsTwoPixelsPerPointWithoutUpscalingSmallPacks() async throws {
+        let catalog = FlareEmojiStickerCatalog.shared
+        for (url, pixels) in [
+            (catalog.emojiImageURL("grinning_face"), CGSize(width: 240, height: 240)),
+            (catalog.stickerImageURL(stickerId: "014", packageId: "gifs"), CGSize(width: 200, height: 158)),
+            (catalog.stickerImageURL(stickerId: "001", packageId: "classic"), CGSize(width: 320, height: 320)),
+            (catalog.stickerImageURL(stickerId: "016", packageId: "classic"), CGSize(width: 320, height: 320))
+        ] {
+            let result = await FlareAnimatedImageSource.file(url).frames(firstFrameOnly: false, messageStart: 0)
+            let animation = try XCTUnwrap(result)
+            XCTAssertEqual(animation.frames.first?.size, pixels)
+            XCTAssertEqual(stickerMessageSize(try XCTUnwrap(animation.frames.first).size),
+                           CGSize(width: pixels.width / 2, height: pixels.height / 2))
+            XCTAssertTrue(animation.isAnimated)
+        }
+    }
+
+    @MainActor
+    func testLongStickerKeepsAllFramesInBoundedBatches() async throws {
+        let url = FlareEmojiStickerCatalog.shared.stickerImageURL(stickerId: "016", packageId: "classic")
+        let source = FlareAnimatedImageSource.file(url)
+        var batch = await source.frames(firstFrameOnly: false, messageStart: 0)
+        var count = 0
+        while let current = batch, count < 126 {
+            XCTAssertEqual(current.frames.count, current.durations.count)
+            XCTAssertLessThanOrEqual(current.frames.count * 320 * 320 * 4, FlareAnimatedImageBudget.decodedBytes / 2)
+            count += current.frames.count
+            XCTAssertEqual(current.nextFrame, count % 126)
+            batch = await source.nextMessageFrames(after: current)
+        }
+        XCTAssertEqual(count, 126)
+        XCTAssertEqual(batch?.frames.first?.size, CGSize(width: 320, height: 320))
+    }
+
+    @MainActor
     func testAsyncDecodePreservesBudgetAndCancelsBeforePublishing() async throws {
         let url = try XCTUnwrap(FlareEmojiStickerCatalog.shared.emojiImageURL("grinning_face"))
         let data = try Data(contentsOf: url)

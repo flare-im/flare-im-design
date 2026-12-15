@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, ref, watch } from "vue";
-import { flareDesignTokens } from "@flareim/design-tokens";
+import { useStickerMessageSize } from "./use-sticker-message-size";
 import FrozenStickerThumb from "../../composer/FrozenStickerThumb/index.vue";
 
 type AssetUrlLoader = () => Promise<string | undefined>;
@@ -26,13 +26,7 @@ const instance = getCurrentInstance();
 // Only a body the host listens to is a button; a sticker in the timeline is plain content.
 const interactive = computed(() => Boolean(instance?.vnode.props?.onClick));
 const hasImage = computed(() => Boolean(props.src || props.loadSrc));
-const sizeStyle = computed(() => {
-  const side = flareDesignTokens.sizes.component.messageStickerSize;
-  const { width = 0, height = 0 } = props;
-  if (width <= 0 || height <= 0) return { width: side, height: side };
-  const scale = Math.min(1, parseFloat(side) / Math.max(width, height));
-  return { width: `${width * scale}px`, height: `${height * scale}px` };
-});
+const { sizeStyle, measure } = useStickerMessageSize(props);
 // An animated sticker known only by its pack and id plays once its address comes back; until then, or if it never
 // does, the frozen first frame stands in.
 const loaded = ref("");
@@ -52,8 +46,8 @@ const playing = computed(() => (props.animated ? props.src || loaded.value : "")
 </script>
 <template>
   <component :is="interactive ? 'button' : 'div'" class="fm-sticker" :type="interactive ? 'button' : undefined" @click="interactive && emit('click')">
-    <img v-if="playing" :style="sizeStyle" :src="playing" :alt="alt" loading="lazy" decoding="async" />
-    <FrozenStickerThumb v-else-if="hasImage" :style="sizeStyle" class="fm-sticker__thumb" :src="src" :load-src="loadSrc" :alt="alt" object-fit="contain" />
+    <img v-if="playing" :style="sizeStyle" :src="playing" :alt="alt" loading="lazy" decoding="async" @load="measure" />
+    <FrozenStickerThumb v-else-if="hasImage" message-size :style="sizeStyle" class="fm-sticker__thumb" :src="src" :load-src="loadSrc" :alt="alt" object-fit="contain" @load.capture="measure" />
     <span v-else-if="fallbackText" class="fm-sticker__fallback">{{ fallbackText }}</span>
     <span v-else>{{ emoji }}</span>
   </component>

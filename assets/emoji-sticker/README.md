@@ -31,6 +31,17 @@ assets/emoji-sticker/
 `/flare-im-ui-assets` is the runtime base path each platform serves this directory
 under (Vue: the SDK devtools vite plugin; natives: bundle these files).
 
+### Sent image size
+
+Standalone pack emoji and stickers use the decoded image's pixel dimensions.
+Multiply both edges by the smaller of `messageStickerPixelScale` (0.5) and
+`messageStickerSize` (160 logical pixels) divided by the longer edge. A
+240 × 240 image displays at 120 × 120, and 480 × 270 displays at 160 × 90.
+Before decode, use the message dimensions when both are positive. Otherwise
+reserve a square of `messageStickerPlaceholderSize` (120). These tokens live in
+`tokens/tokens.json` under `sizes.component`. Inline emoji, Unicode glyphs
+and picker cells keep their own sizes.
+
 ### Playback policy
 
 The playback rule is part of the shared UI contract, not an app-level option:

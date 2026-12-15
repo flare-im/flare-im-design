@@ -50,7 +50,7 @@ void main() {
 
       expect(find.byType(FlareEmojiMessage), findsOneWidget);
       final box = tester.getSize(find.byType(FlareEmojiPackMessage));
-      expect(box, const Size.square(FlareSizes.componentMessageStickerSize));
+      expect(box, const Size.square(120));
     });
 
     testWidgets('rich text containing only an emoji uses the same large body', (
@@ -70,13 +70,13 @@ void main() {
       expect(find.byType(FlareEmojiMessage), findsOneWidget);
       expect(
         tester.getSize(find.byType(FlareEmojiPackMessage)),
-        const Size.square(FlareSizes.componentMessageStickerSize),
+        const Size.square(120),
       );
     });
   });
 
   group('standalone message bodies', () {
-    testWidgets('stickers use the pack box or fit their known dimensions', (
+    testWidgets('stickers use half the pixels up to the message limit', (
       tester,
     ) async {
       const side = FlareSizes.componentMessageStickerSize;
@@ -89,13 +89,60 @@ void main() {
         return tester.getSize(find.byType(FlareStickerPackMessage));
       }
 
-      expect(await measure(), const Size.square(side));
-      expect(await measure(width: 80, height: 0), const Size.square(side));
+      expect(await measure(), const Size.square(120));
+      expect(await measure(width: 80, height: 0), const Size.square(120));
+      expect(await measure(width: 240, height: 240), const Size.square(120));
       expect(
         await measure(width: 400, height: 200),
         const Size(side, side / 2),
       );
-      expect(await measure(width: 60, height: 90), const Size(60, 90));
+      expect(await measure(width: 60, height: 90), const Size(30, 45));
+    });
+
+    testWidgets('decoded pixels size pack emoji, ID-only and URL stickers', (
+      tester,
+    ) async {
+      const source = NetworkImage('https://example.test/party.webp');
+      final frame = await tester.runAsync(
+        () => createTestImage(width: 198, height: 105),
+      );
+      imageCache.putIfAbsent(
+        source,
+        () => OneFrameImageStreamCompleter(
+          Future.value(ImageInfo(image: frame!)),
+        ),
+      );
+      addTearDown(() => imageCache.evict(source));
+      final catalog = FlareEmojiStickerCatalog.instance;
+      catalog.registerEmojiAssets(const [
+        FlareEmojiAssetRegistration(key: 'party', image: source),
+      ]);
+      catalog.registerStickerPacks(const [
+        FlareStickerPackRegistration(
+          id: 'party_pack',
+          title: 'Party',
+          stickers: [
+            FlareStickerAssetRegistration(stickerId: 'party', image: source),
+          ],
+        ),
+      ]);
+      addTearDown(catalog.clearRegisteredEmojiAssets);
+      addTearDown(catalog.clearRegisteredStickerPacks);
+      for (final body in [
+        const FlareEmojiPackMessage(emoji: '[party]'),
+        const FlareStickerPackMessage(
+          stickerId: 'party',
+          packageId: 'party_pack',
+        ),
+        SizedBox.square(
+          dimension: 300,
+          child: FlareStickerMessage(src: source.url, width: 480, height: 480),
+        ),
+      ]) {
+        await tester.pumpWidget(_host(body));
+        await tester.pumpAndSettle();
+        expect(tester.getSize(find.byType(RawImage)), const Size(99, 52.5));
+      }
     });
 
     testWidgets('text renders its body', (tester) async {

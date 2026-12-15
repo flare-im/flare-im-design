@@ -15,6 +15,7 @@ public struct FlareAnimatedFrames {
     public let frames: [FlarePlatformImage]
     public let durations: [Double]
     public var isAnimated: Bool { frames.count > 1 }
+    var nextFrame: Int?
 }
 
 enum FlareAnimatedImageBudget {
@@ -22,6 +23,7 @@ enum FlareAnimatedImageBudget {
     static let decodedBytes = 32 * 1024 * 1024
     static let sourceDimension = 4096
     static let thumbnailDimension = 256
+    static let messageDimension = Int(ceil(FlareSizes.componentMessageStickerSize / FlareSizes.componentMessageStickerPixelScale))
     static let frameCount = 180
 }
 
@@ -32,31 +34,52 @@ public func flareDecodeAnimatedWebp(url: URL?) -> FlareAnimatedFrames? {
 }
 
 func flareDecodeAnimatedFile(url: URL?, firstFrameOnly: Bool = false) -> FlareAnimatedFrames? {
-    flareDecodeFileFrames(url: url, firstFrameOnly: firstFrameOnly)?.platformFrames
-}
-
-private func flareDecodeFileFrames(url: URL?, firstFrameOnly: Bool) -> FlareDecodedFrames? {
-    guard let url, url.isFileURL,
-          let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
-          size <= FlareAnimatedImageBudget.encodedBytes,
-          let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-    return flareDecodeAnimatedSource(source, firstFrameOnly: firstFrameOnly)
+    FlareAnimatedImageSource.file(url).decode(firstFrameOnly: firstFrameOnly)?.platformFrames
 }
 
 func flareDecodeAnimatedData(_ data: Data, firstFrameOnly: Bool = false) -> FlareAnimatedFrames? {
-    flareDecodeDataFrames(data, firstFrameOnly: firstFrameOnly)?.platformFrames
+    FlareAnimatedImageSource.data(data).decode(firstFrameOnly: firstFrameOnly)?.platformFrames
 }
 
-private func flareDecodeDataFrames(_ data: Data, firstFrameOnly: Bool) -> FlareDecodedFrames? {
-    guard data.count <= FlareAnimatedImageBudget.encodedBytes,
-          let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-    return flareDecodeAnimatedSource(source, firstFrameOnly: firstFrameOnly)
+enum FlareAnimatedImageSource: Sendable {
+    case file(URL?)
+    case data(Data)
+
+    fileprivate func decode(firstFrameOnly: Bool, messageStart: Int? = nil) -> FlareDecodedFrames? {
+        let source: CGImageSource?
+        switch self {
+        case .file(let url):
+            guard let url, url.isFileURL,
+                  let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+                  size <= FlareAnimatedImageBudget.encodedBytes else { return nil }
+            source = CGImageSourceCreateWithURL(url as CFURL, nil)
+        case .data(let data):
+            guard data.count <= FlareAnimatedImageBudget.encodedBytes else { return nil }
+            source = CGImageSourceCreateWithData(data as CFData, nil)
+        }
+        guard let source else { return nil }
+        return flareDecodeAnimatedSource(source, firstFrameOnly: firstFrameOnly, messageStart: messageStart)
+    }
+
+    @MainActor
+    func nextMessageFrames(after current: FlareAnimatedFrames) async -> FlareAnimatedFrames? {
+        guard let start = current.nextFrame else { return nil }
+        return await frames(firstFrameOnly: false, messageStart: start)
+    }
+
+    @MainActor
+    func frames(firstFrameOnly: Bool, messageStart: Int? = nil) async -> FlareAnimatedFrames? {
+        let result = await FlareAnimatedDecoder.shared.decode(self, firstFrameOnly: firstFrameOnly, messageStart: messageStart)
+        guard !Task.isCancelled else { return nil }
+        return result?.platformFrames
+    }
 }
 
 // ImageIO work is serialized off the UI actor; platform wrappers stay on the caller.
 private struct FlareDecodedFrames: Sendable {
     let frames: [CGImage]
     let durations: [Double]
+    var nextFrame: Int?
 
     var platformFrames: FlareAnimatedFrames {
         FlareAnimatedFrames(frames: frames.map { image in
@@ -65,46 +88,41 @@ private struct FlareDecodedFrames: Sendable {
             #else
             NSImage(cgImage: image, size: CGSize(width: image.width, height: image.height))
             #endif
-        }, durations: durations)
+        }, durations: durations, nextFrame: nextFrame)
     }
 }
 
 private actor FlareAnimatedDecoder {
     static let shared = FlareAnimatedDecoder()
 
-    func decode(url: URL?, firstFrameOnly: Bool) -> FlareDecodedFrames? {
+    func decode(_ source: FlareAnimatedImageSource, firstFrameOnly: Bool, messageStart: Int?) -> FlareDecodedFrames? {
         guard !Task.isCancelled else { return nil }
-        return flareDecodeFileFrames(url: url, firstFrameOnly: firstFrameOnly)
-    }
-
-    func decode(data: Data, firstFrameOnly: Bool) -> FlareDecodedFrames? {
-        guard !Task.isCancelled else { return nil }
-        return flareDecodeDataFrames(data, firstFrameOnly: firstFrameOnly)
+        return source.decode(firstFrameOnly: firstFrameOnly, messageStart: messageStart)
     }
 }
 
 @MainActor
 func flareDecodeAnimatedFileAsync(url: URL?, firstFrameOnly: Bool = false) async -> FlareAnimatedFrames? {
-    let result = await FlareAnimatedDecoder.shared.decode(url: url, firstFrameOnly: firstFrameOnly)
-    guard !Task.isCancelled else { return nil }
-    return result?.platformFrames
+    await FlareAnimatedImageSource.file(url).frames(firstFrameOnly: firstFrameOnly)
 }
 
 @MainActor
 func flareDecodeAnimatedDataAsync(_ data: Data, firstFrameOnly: Bool = false) async -> FlareAnimatedFrames? {
-    let result = await FlareAnimatedDecoder.shared.decode(data: data, firstFrameOnly: firstFrameOnly)
-    guard !Task.isCancelled else { return nil }
-    return result?.platformFrames
+    await FlareAnimatedImageSource.data(data).frames(firstFrameOnly: firstFrameOnly)
 }
 
-private func flareDecodeAnimatedSource(_ source: CGImageSource, firstFrameOnly: Bool = false) -> FlareDecodedFrames? {
+private func flareDecodeAnimatedSource(_ source: CGImageSource, firstFrameOnly: Bool, messageStart: Int?) -> FlareDecodedFrames? {
     let count = CGImageSourceGetCount(source)
     guard count > 0 else { return nil }
     var frames: [CGImage] = []
     var durations: [Double] = []
     var decodedBytes = 0
     let limit = firstFrameOnly || count > FlareAnimatedImageBudget.frameCount ? 1 : count
-    for i in 0..<limit {
+    let start = messageStart ?? 0
+    guard (0..<limit).contains(start) else { return nil }
+    let dimension = messageStart == nil ? FlareAnimatedImageBudget.thumbnailDimension : FlareAnimatedImageBudget.messageDimension
+    var nextFrame: Int? = start == 0 ? nil : 0
+    for i in start..<limit {
         guard !Task.isCancelled else { return nil }
         guard let properties = CGImageSourceCopyPropertiesAtIndex(source, i, nil) as? [CFString: Any],
               let width = properties[kCGImagePropertyPixelWidth] as? Int,
@@ -115,11 +133,12 @@ private func flareDecodeAnimatedSource(_ source: CGImageSource, firstFrameOnly: 
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: FlareAnimatedImageBudget.thumbnailDimension,
+            kCGImageSourceThumbnailMaxPixelSize: min(dimension, max(width, height)),
             kCGImageSourceShouldCacheImmediately: true,
         ]
         guard let cg = CGImageSourceCreateThumbnailAtIndex(source, i, options as CFDictionary) else { continue }
-        decodedBytes += cg.bytesPerRow * cg.height
+        let bytes = cg.bytesPerRow * cg.height
+        decodedBytes += bytes
         if decodedBytes > FlareAnimatedImageBudget.decodedBytes {
             return frames.first.map { FlareDecodedFrames(frames: [$0], durations: [0.1]) }
         }
@@ -137,8 +156,14 @@ private func flareDecodeAnimatedSource(_ source: CGImageSource, firstFrameOnly: 
             }
         }
         durations.append(delay)
+        // Long messages play in two alternating buffers within the same decoded byte budget.
+        if messageStart != nil, bytes > FlareAnimatedImageBudget.decodedBytes / limit,
+           decodedBytes + bytes > FlareAnimatedImageBudget.decodedBytes / 2, i + 1 < limit {
+            nextFrame = i + 1
+            break
+        }
     }
-    return frames.isEmpty ? nil : FlareDecodedFrames(frames: frames, durations: durations)
+    return frames.isEmpty ? nil : FlareDecodedFrames(frames: frames, durations: durations, nextFrame: nextFrame)
 }
 
 /// One sticker pack from the manifest.

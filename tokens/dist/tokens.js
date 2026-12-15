@@ -505,6 +505,8 @@ export const flareDesignTokens = {
       "messageSheetMaxHeightRatio": "0.72",
       "messageSheetMaxWidth": "520px",
       "messageStickerSize": "160px",
+      "messageStickerPixelScale": "0.5",
+      "messageStickerPlaceholderSize": "120px",
       "messageReactionSize": "27px",
       "messageReactionHitHeight": "46px",
       "messageQuickBlockSize": "46px",

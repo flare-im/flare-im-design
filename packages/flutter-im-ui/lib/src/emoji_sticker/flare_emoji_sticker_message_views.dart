@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
@@ -14,6 +16,49 @@ String? _resolvePackKey(String raw) {
   if (n != null) return n.group(1);
   return null;
 }
+
+const _placeholderSize = Size.square(
+  FlareSizes.componentMessageStickerPlaceholderSize,
+);
+
+Size _stickerMessageSize(Size pixels) {
+  if (!pixels.isFinite || pixels.isEmpty) return _placeholderSize;
+  return pixels *
+      math.min(
+        FlareSizes.componentMessageStickerPixelScale,
+        FlareSizes.componentMessageStickerSize / pixels.longestSide,
+      );
+}
+
+// Read the frame Image already decoded. ID-only stickers have no wire dimensions,
+// and a scaled decode can break animations that depend on previous frames.
+Widget _messageImage({
+  required ImageProvider<Object> image,
+  required Widget fallback,
+  Size initialSize = _placeholderSize,
+}) => Image(
+  image: image,
+  fit: BoxFit.contain,
+  gaplessPlayback: true,
+  excludeFromSemantics: true,
+  frameBuilder: (context, child, frame, synchronous) {
+    final decoded = child is RawImage ? child.image : null;
+    final size = decoded == null
+        ? initialSize
+        : _stickerMessageSize(
+            Size(decoded.width.toDouble(), decoded.height.toDouble()),
+          );
+    return Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: Semantics(
+        image: true,
+        child: SizedBox.fromSize(size: size, child: child),
+      ),
+    );
+  },
+  errorBuilder: (_, _, _) => fallback,
+);
 
 /// Emoji-pack message body (`[key]` / bare key / a raw unicode emoji). A known
 /// pack key renders the animated webp; otherwise the localized `[label]` or a
@@ -64,13 +109,11 @@ class _FlareEmojiPackMessageState extends State<FlareEmojiPackMessage> {
         packKey,
         locale: locale,
       );
-      return SizedBox.square(
-        dimension: FlareSizes.componentMessageStickerSize,
-        child: Image(
-          image: FlareEmojiStickerCatalog.instance.emojiImageProvider(packKey),
-          fit: BoxFit.contain,
-          gaplessPlayback: true,
-          errorBuilder: (context, error, stackTrace) => Center(
+      return _messageImage(
+        image: FlareEmojiStickerCatalog.instance.emojiImageProvider(packKey),
+        fallback: SizedBox.fromSize(
+          size: _placeholderSize,
+          child: Center(
             child: Text(
               label,
               textAlign: TextAlign.center,
@@ -119,44 +162,26 @@ class FlareStickerPackMessage extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final colors = FlareColors.of(context);
-    const side = FlareSizes.componentMessageStickerSize;
-    var size = Size(width ?? 0, height ?? 0);
-    if (!size.isFinite || size.isEmpty) {
-      size = const Size.square(side);
-    } else if (size.longestSide > side) {
-      size *= side / size.longestSide;
-    }
-    final w = size.width;
-    final h = size.height;
-
+    final size = _stickerMessageSize(Size(width ?? 0, height ?? 0));
     final net = url?.trim() ?? '';
     final hasNet = net.startsWith('http://') || net.startsWith('https://');
-    // A sent sticker plays (the Vue kit's rule); pickers and previews keep
-    // the frozen first frame. Decoded at full size: a scaled decode cannot
-    // build a GIF frame that draws over the one before it, and the sticker
-    // then fell back to its placeholder after the first frame.
-    Widget animated(ImageProvider<Object> image, Widget error) => Image(
-      image: image,
-      width: w,
-      height: h,
-      fit: BoxFit.contain,
-      gaplessPlayback: true,
-      errorBuilder: (_, _, _) => error,
+    final placeholder = _placeholder(colors, size.width, size.height);
+    final fallback = hasNet
+        ? _messageImage(
+            image: NetworkImage(net),
+            initialSize: size,
+            fallback: placeholder,
+          )
+        : placeholder;
+    if (stickerId.trim().isEmpty) return fallback;
+    return _messageImage(
+      image: FlareEmojiStickerCatalog.instance.stickerImageProvider(
+        stickerId: stickerId,
+        packageId: packageId,
+      ),
+      initialSize: size,
+      fallback: fallback,
     );
-
-    if (stickerId.trim().isNotEmpty) {
-      return animated(
-        FlareEmojiStickerCatalog.instance.stickerImageProvider(
-          stickerId: stickerId,
-          packageId: packageId,
-        ),
-        hasNet
-            ? animated(NetworkImage(net), _placeholder(colors, w, h))
-            : _placeholder(colors, w, h),
-      );
-    }
-    if (hasNet) return animated(NetworkImage(net), _placeholder(colors, w, h));
-    return _placeholder(colors, w, h);
   }
 
   Widget _placeholder(FlareColors colors, double w, double h) => Container(

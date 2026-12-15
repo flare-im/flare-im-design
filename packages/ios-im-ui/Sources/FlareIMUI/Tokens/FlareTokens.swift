@@ -2483,6 +2483,8 @@ public enum FlareSizes {
     public static let componentMessageSheetMaxHeightRatio: CGFloat = 0.72
     public static let componentMessageSheetMaxWidth: CGFloat = 520.0
     public static let componentMessageStickerSize: CGFloat = 160.0
+    public static let componentMessageStickerPixelScale: CGFloat = 0.5
+    public static let componentMessageStickerPlaceholderSize: CGFloat = 120.0
     public static let componentMessageReactionSize: CGFloat = 27.0
     public static let componentMessageReactionHitHeight: CGFloat = 46.0
     public static let componentMessageQuickBlockSize: CGFloat = 46.0

@@ -1,5 +1,9 @@
+import { flareDesignTokens } from "@flareim/design-tokens";
+
 const MAX_CACHE_ITEMS = 96;
 const MAX_FROZEN_SIDE = 96;
+const { messageStickerSize, messageStickerPixelScale } = flareDesignTokens.sizes.component;
+const MAX_MESSAGE_SIDE = parseFloat(messageStickerSize) / Number(messageStickerPixelScale);
 const MAX_SOURCE_SIDE = 4096;
 const MAX_ENCODED_BYTES = 8 * 1024 * 1024;
 const MAX_ACTIVE_FREEZES = 2;
@@ -37,23 +41,29 @@ function runLimited<T>(job: () => Promise<T>): Promise<T> {
   });
 }
 
-export function peekFrozenStickerDataUrl(url: string): string | undefined {
-  const hit = cache.get(url);
+function cacheKey(url: string, messageSize: boolean) {
+  return `${messageSize ? MAX_MESSAGE_SIDE : MAX_FROZEN_SIDE}:${url}`;
+}
+
+export function peekFrozenStickerDataUrl(url: string, messageSize = false): string | undefined {
+  const key = cacheKey(url, messageSize);
+  const hit = cache.get(key);
   if (!hit) return undefined;
-  cache.delete(url);
-  cache.set(url, hit);
+  cache.delete(key);
+  cache.set(key, hit);
   return hit;
 }
 
-export async function freezeStickerToStaticDataUrl(url: string): Promise<string> {
+export async function freezeStickerToStaticDataUrl(url: string, messageSize = false): Promise<string> {
   if (!url) return url;
-  const hit = cache.get(url);
+  const key = cacheKey(url, messageSize);
+  const hit = cache.get(key);
   if (hit) return hit;
-  const running = inflight.get(url);
+  const running = inflight.get(key);
   if (running) return running;
 
   const promise = runLimited(async () => {
-    const secondHit = peekFrozenStickerDataUrl(url);
+    const secondHit = peekFrozenStickerDataUrl(url, messageSize);
     if (secondHit) return secondHit;
 
     const res = await fetch(url);
@@ -65,7 +75,8 @@ export async function freezeStickerToStaticDataUrl(url: string): Promise<string>
       bmp.close();
       throw new Error("static preview exceeds dimension budget");
     }
-    const scale = Math.min(1, MAX_FROZEN_SIDE / Math.max(bmp.width, bmp.height));
+    const maxSide = messageSize ? MAX_MESSAGE_SIDE : MAX_FROZEN_SIDE;
+    const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
     const width = Math.max(1, Math.round(bmp.width * scale));
     const height = Math.max(1, Math.round(bmp.height * scale));
     const canvas = document.createElement("canvas");
@@ -78,15 +89,15 @@ export async function freezeStickerToStaticDataUrl(url: string): Promise<string>
     }
     ctx.drawImage(bmp, 0, 0, width, height);
     bmp.close();
-    return remember(url, canvas.toDataURL("image/png"));
+    return remember(key, canvas.toDataURL("image/png"));
   // Never fall back to the animated source in a static surface. A broken
   // thumbnail is safer than silently starting animation inside the composer.
   }).catch(() => "");
 
-  inflight.set(url, promise);
+  inflight.set(key, promise);
   try {
     return await promise;
   } finally {
-    inflight.delete(url);
+    inflight.delete(key);
   }
 }
