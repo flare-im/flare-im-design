@@ -258,8 +258,9 @@ public struct ConversationHeaderView: View {
     /// The icon name a header action draws: its own `icon`, else its id, through the action aliases
     /// (`audioCall` → `phone`, `videoCall` → `video`, `addMember` → `person-add`, `details` → `info`).
     /// An id that names no icon draws the kit's unknown glyph, never `more`.
-    static func symbol(_ action: ConversationHeaderAction) -> String {
-        flareActionSymbol(action.icon ?? action.id)
+    static func iconName(_ action: ConversationHeaderAction) -> String {
+        let name = action.icon ?? action.id
+        return flareIconNameOrFallback(flareActionIconAliases[name] ?? name) ?? "plugin"
     }
 
     /// A header action as a menu item, field by field (a header action is never destructive). Without
@@ -369,7 +370,7 @@ public struct ConversationHeaderView: View {
             Group {
                 if let glyph { FlareIconImage(name: glyph, size: controls.glyph) }
                 else if let actionIcon { actionIcon(action) }
-                else { Image(systemName: Self.symbol(action)).font(.system(size: controls.glyph)) }
+                else { FlareIconImage(name: Self.iconName(action), size: controls.glyph) }
             }
             .frame(minWidth: controls.headerKey.width, minHeight: controls.headerKey.height).contentShape(Rectangle())
         }

@@ -62,7 +62,7 @@ final class ConversationHeaderIdentityTests: XCTestCase {
         XCTAssertEqual(dispatched, ["details"])
         // The back button stays its own control, with the 44pt compact-header target on its label.
         let back = try header.inspect().find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == FlareStrings().back })
-        XCTAssertEqual(try back.labelView().find(ViewType.Image.self).actualImage().name(), flareIconMap["back"])
+        XCTAssertEqual(try back.labelView().find(StrokeGlyphView.self).actualView().path, StrokeGlyphs.paths["back"])
         let glyph = try back.labelView().find(FlareIconImage.self)
         XCTAssertEqual(try glyph.actualView().size, FlareSizes.iconSizeMd)
         let target = try glyph.flexFrame()

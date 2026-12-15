@@ -91,24 +91,26 @@ public struct ResponsiveLayoutView: View {
             list
         } else {
             VStack(spacing: 0) {
-                if !hideMobileBar && onPaneChange != nil { HStack {
-                    Button { onPaneChange?(activePane == .detail ? .chat : .list) } label: {
-                        let side = controls.phone ? FlareSizes.touchTarget : FlareSizes.touchTargetMin
-                        Label {
-                            Text(backLabel ?? strings.back)
-                        } icon: {
-                            if controls.phone { FlareIconImage(name: "back", size: controls.glyph) }
-                            else { Image(systemName: flareIconSymbol("back")) }
+                if !hideMobileBar && onPaneChange != nil {
+                    HStack {
+                        Button { onPaneChange?(activePane == .detail ? .chat : .list) } label: {
+                            let side = controls.phone ? FlareSizes.touchTarget : FlareSizes.touchTargetMin
+                            Label {
+                                Text(backLabel ?? strings.back)
+                            } icon: {
+                                FlareIconImage(name: "back", size: controls.glyph)
+                                    .flipsForRightToLeftLayoutDirection(true)
+                            }
+                            .foregroundColor(FlareColors.of(scheme, brand: flareBrandTheme).primary)
+                            .frame(minWidth: side, minHeight: side, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
-                        .foregroundColor(FlareColors.of(scheme, brand: flareBrandTheme).primary)
-                        .frame(minWidth: side, minHeight: side, alignment: .leading)
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        Spacer()
                     }
-                    .buttonStyle(.plain)
-                    Spacer()
+                    .padding(FlareSizes.spacingSm)
+                    .overlay(FlareHairline(), alignment: .bottom)
                 }
-                .padding(FlareSizes.spacingSm)
-                .overlay(FlareHairline(), alignment: .bottom) }
                 if activePane == .detail, let detail { detail } else { chat }
             }
         }

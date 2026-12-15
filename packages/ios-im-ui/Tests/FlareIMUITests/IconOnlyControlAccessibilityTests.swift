@@ -65,12 +65,14 @@ final class IconOnlyControlAccessibilityTests: XCTestCase {
                                     enableVoice: true, onVoiceSend: { _, _ in true })
         try assertNamedTarget(composer, [s.composerExpandInput, s.composerEmoji, s.composerMention, s.composerVoice,
                                          s.composerImage, s.composerRichText, s.composerMore])
-        XCTAssertEqual(try symbol(control(composer, s.composerEmoji)), flareIconMap["emoji"])
-        XCTAssertEqual(try symbol(control(composer, s.composerMention)), flareIconMap["mention"])
-        // The format key is the kit's own "T" (ComposerToolsTests), not a symbol.
-        XCTAssertNoThrow(try control(composer, s.composerRichText).labelView().find(FlareRichTextIcon.self))
-        XCTAssertEqual(try symbol(control(composer, s.composerExpandInput)), flareIconMap["expand"])
-        XCTAssertEqual(try symbol(control(composer, s.composerMore)), flareIconMap["add"])
+        for (label, name) in [
+            (s.composerEmoji, "emoji"), (s.composerMention, "mention"), (s.composerVoice, "mic"),
+            (s.composerImage, "image"), (s.composerRichText, "rich-text"), (s.composerExpandInput, "expand"),
+            (s.composerMore, "add"),
+        ] {
+            let glyph = try control(composer, label).labelView().find(StrokeGlyphView.self)
+            XCTAssertEqual(try glyph.actualView().path, StrokeGlyphs.paths[name], label)
+        }
         try control(composer, s.composerEmoji).tap()
         try control(composer, s.composerImage).tap()
         try control(composer, s.composerMore).tap()

@@ -640,7 +640,7 @@ public struct ComposerView: View {
             }
             Spacer()
             Button { onCancelReply?() } label: {
-                Image(systemName: flareIconSymbol("close")).font(.system(size: 14)).foregroundColor(colors.textTertiary)
+                FlareIconImage(name: "close", size: 14).foregroundColor(colors.textTertiary)
                     .flareTouchTarget()
             }
             .buttonStyle(.plain)
@@ -669,7 +669,7 @@ public struct ComposerView: View {
             }
             Spacer()
             Button { onClearEdit?() } label: {
-                Image(systemName: flareIconSymbol("close")).font(.system(size: 14)).foregroundColor(colors.textTertiary)
+                FlareIconImage(name: "close", size: 14).foregroundColor(colors.textTertiary)
                     .flareTouchTarget()
             }
             .buttonStyle(.plain)

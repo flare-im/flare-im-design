@@ -36,6 +36,7 @@ final class BackAndMenuLabelTests: XCTestCase {
                                           list: AnyView(Text("list")), chat: AnyView(Text("chat")))
         let back = try layout.inspect().find(ViewType.Button.self, where: { try $0.labelView().find(text: self.s.back) != nil })
         let label = try back.labelView().find(ViewType.Label.self)
+        XCTAssertEqual(try label.find(StrokeGlyphView.self).actualView().path, StrokeGlyphs.paths["back"])
         XCTAssertEqual(try label.flexFrame().minWidth, FlareSizes.touchTargetMin)
         XCTAssertEqual(try label.flexFrame().minHeight, FlareSizes.touchTargetMin)
         XCTAssertThrowsError(try back.flexFrame(), "no frame outside the label, where it would not be hit")

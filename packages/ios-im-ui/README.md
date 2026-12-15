@@ -110,8 +110,16 @@ The current symbols and their Vue/Flutter/Compose equivalents are generated in
 includes General, Conversation, Message, Composer, Media, Contacts, Call,
 Profile, Form, Layout, and Pattern components.
 
-Use `IconView("send")` for the horizontal send glyph. It follows the reading
-direction. Use `reports` for the report history and `report` for a report action.
+The conversation header, composer and `IconView` share Lucide paths for
+`back`, `search`, `more`, `phone`, `video`, `expand`, `collapse`, `emoji`,
+`mention`, `mic`, `image`, `rich-text`, `add`, `send` and `close`.
+The stroke scales from 1.75 on a 24-point grid and inherits the foreground colour.
+The horizontal send glyph follows the reading direction.
+From the repository root, the [shared generator](../../tooling/generate-icon-glyphs.mjs) writes the Swift paths
+from [glyphs.json](../../tokens/icons/glyphs.json); add `--check` to verify the output.
+See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+Use `reports` for the report history and `report` for a report action.
 Pass the latter as the `icon` of a `FlareDetailExtraAction` to align it with
 the group settings above the leave row. Members can read announcements,
 and the edit action follows the supplied group capabilities.

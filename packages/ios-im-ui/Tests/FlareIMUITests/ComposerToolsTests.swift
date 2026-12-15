@@ -130,20 +130,20 @@ final class ComposerToolsTests: XCTestCase {
         let key = try composer(tools: nil).inspect().find(ViewType.Button.self, where: {
             try $0.accessibilityLabel().string() == self.s.composerRichText
         })
-        XCTAssertNoThrow(try key.labelView().find(FlareRichTextIcon.self), "the kit draws the T")
+        let glyph = try key.labelView().find(StrokeGlyphView.self)
+        XCTAssertEqual(try glyph.actualView().path, StrokeGlyphs.paths["rich-text"])
         XCTAssertThrowsError(try key.labelView().find(ViewType.Image.self), "no SF Symbol: textformat reads 格式 in Chinese")
         XCTAssertTrue(flareKitGlyphNames.contains("rich-text"))
         XCTAssertNotEqual(flareIconMap["rich-text"], "textformat")
-        XCTAssertNoThrow(try IconView("rich-text").inspect().find(FlareRichTextIcon.self))
+        XCTAssertNoThrow(try IconView("rich-text").inspect().find(StrokeGlyphView.self))
     }
 
     /// Lucide `Type` on the 24 grid: the bar spans 4 to 20, the stem 4 to 20, the foot 9 to 15.
-    func testTheTFollowsLucideTypeOnThe24Grid() {
-        typealias G = FlareRichTextIcon.Grid
-        XCTAssertEqual([G.left, G.right, G.top, G.bottom, G.drop, G.corner, G.footLeft, G.footRight],
-                       [4, 20, 4, 20, 7, 1, 9, 15])
+    func testTheTFollowsLucideTypeOnThe24Grid() throws {
+        let path = try XCTUnwrap(StrokeGlyphs.paths["rich-text"])
+        XCTAssertEqual(path.boundingRect, CGRect(x: 4, y: 4, width: 16, height: 16))
         // The stroked outline covers the bar's turned-down ends, the stem and the foot, and nothing beside them.
-        let lines = FlareRichTextIconLines().path(in: CGRect(x: 0, y: 0, width: 24, height: 24))
+        let lines = path.strokedPath(StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
         XCTAssertTrue(lines.contains(CGPoint(x: 4, y: 6)), "the bar's left end turns down")
         XCTAssertTrue(lines.contains(CGPoint(x: 20, y: 6)), "the bar's right end turns down")
         XCTAssertTrue(lines.contains(CGPoint(x: 12, y: 12)), "the stem")

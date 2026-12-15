@@ -562,7 +562,7 @@ public struct FlareComposerReplyStrip: View {
             }
             Spacer(minLength: 0)
             Button { onCancel?() } label: {
-                Image(systemName: flareIconSymbol("close")).font(.system(size: 18)).foregroundColor(colors.textTertiary)
+                FlareIconImage(name: "close", size: 18).foregroundColor(colors.textTertiary)
                     .flareTouchTarget()
             }
             .buttonStyle(.plain)

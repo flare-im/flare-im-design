@@ -139,8 +139,7 @@ public let flareIconMap: [String: String] = [
     // The kit draws the bookmark with a plus (``FlareBookmarkAddIcon``), as the other kits do; SF Symbols has none,
     // so the stand-in for a raw `Image(systemName:)` is the filled bookmark, unlike `pin-self`'s outline.
     "mark": "bookmark.fill",
-    // The kit draws the "T" (``FlareRichTextIcon``); `textformat` is a localized glyph, so the stand-in for a raw
-    // `Image(systemName:)` is the plain letter in a square.
+    // The fallback for a raw SF Symbol consumer stays a literal T in every locale.
     "rich-text": "t.square",
     "attachment": "paperclip",
     "mark-unread": "message.badge",
@@ -198,12 +197,10 @@ let flareIconFloorSymbols: [String: String] = [
     "wallet": "creditcard",
 ]
 
-/// Names with custom drawing or transforms owned by ``FlareIconImage``.
-let flareKitGlyphNames: Set<String> = ["send", "share", "red-packet", "rich-text", "mark"]
+/// Names drawn by the kit in the caller's foreground colour.
+let flareKitGlyphNames = Set(StrokeGlyphs.paths.keys).union(["share", "red-packet", "mark"])
 
-/// A semantic icon at `size`: the registry's SF Symbol, or for a kit-drawn name (``flareKitGlyphNames``) the kit's
-/// own line glyph in a `size` square. Either takes the foreground colour, as a symbol does. Controls that draw a
-/// host's icon name (``IconView``, buttons, the composer's action panel, menus) draw through this.
+/// Shared drawing for semantic icons, buttons and menus.
 struct FlareIconImage: View {
     let name: String
     let size: CGFloat
@@ -215,7 +212,6 @@ struct FlareIconImage: View {
         let fraction: CGFloat
         switch name {
         case "chevron-right", "chevron-left", "chevron-down", "chevron-up": fraction = 0.5
-        case "close", "add", "more": fraction = 0.67
         default: fraction = 20 / 24
         }
         let ink = size * fraction
@@ -229,19 +225,16 @@ struct FlareIconImage: View {
     }
 
     var body: some View {
-        switch name {
-        case "send":
-            // Rotate the northeast-pointing symbol first, then mirror the horizontal plane for RTL.
-            Self.symbol(name, size: size, weight: weight)
-                .rotationEffect(.degrees(45))
-                .environment(\.layoutDirection, .leftToRight)
-                .flipsForRightToLeftLayoutDirection(true)
-        case "share": share.frame(width: size, height: size)
-        case "red-packet": FlareRedPacketIcon().frame(width: size, height: size)
-        case "rich-text": FlareRichTextIcon().frame(width: size, height: size)
-        case "mark": FlareBookmarkAddIcon(size: size, weight: weight)
-        default:
-            Self.symbol(name, size: size, weight: weight)
+        if let path = StrokeGlyphs.paths[name] {
+            StrokeGlyphView(path: path, size: size)
+                .flipsForRightToLeftLayoutDirection(name == "send")
+        } else {
+            switch name {
+            case "share": share.frame(width: size, height: size)
+            case "red-packet": FlareRedPacketIcon().frame(width: size, height: size)
+            case "mark": FlareBookmarkAddIcon(size: size, weight: weight)
+            default: Self.symbol(name, size: size, weight: weight)
+            }
         }
     }
 
@@ -270,48 +263,6 @@ struct FlareBookmarkAddIcon: View {
             .font(.system(size: size, weight: weight))
             .overlay(Image(systemName: "plus").font(.system(size: size * 0.4, weight: weight)).offset(y: -size * 0.06))
             .accessibilityHidden(true)
-    }
-}
-
-/// `rich-text`: the "T" every kit draws for the format key — Lucide's `Type` on the 24 grid: a bar across the top
-/// from 4 to 20 whose ends turn down to 7 over corners of 1, a stem from 4 to 20 down the middle and a foot from 9
-/// to 15. SF Symbols' `textformat` is not used: it is a localized glyph (it reads 格式 in Chinese) and is not the
-/// letter the other kits show. Lines follow SF Symbols' regular weight, as ``FlareRedPacketIcon``'s do.
-struct FlareRichTextIcon: View {
-    var body: some View {
-        FlareRichTextIconLines().fill()
-            .aspectRatio(1, contentMode: .fit)
-            .accessibilityHidden(true)
-    }
-
-    /// The glyph's geometry on the 24 grid.
-    enum Grid {
-        static let left: CGFloat = 4, right: CGFloat = 20, top: CGFloat = 4, bottom: CGFloat = 20
-        /// How far the bar's ends turn down, and the corners they turn over.
-        static let drop: CGFloat = 7, corner: CGFloat = 1
-        static let footLeft: CGFloat = 9, footRight: CGFloat = 15
-        static let line: CGFloat = 1.8
-    }
-}
-
-/// The "T"'s stroked outline; internal so the tests can read the geometry.
-struct FlareRichTextIconLines: Shape {
-    func path(in rect: CGRect) -> Path {
-        typealias G = FlareRichTextIcon.Grid
-        let u = min(rect.width, rect.height) / 24
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * u, y: rect.minY + y * u) }
-        var path = Path()
-        path.move(to: p(12, G.top))
-        path.addLine(to: p(12, G.bottom))
-        path.move(to: p(G.left, G.drop))
-        path.addLine(to: p(G.left, G.top + G.corner))
-        path.addArc(tangent1End: p(G.left, G.top), tangent2End: p(G.left + G.corner, G.top), radius: G.corner * u)
-        path.addLine(to: p(G.right - G.corner, G.top))
-        path.addArc(tangent1End: p(G.right, G.top), tangent2End: p(G.right, G.top + G.corner), radius: G.corner * u)
-        path.addLine(to: p(G.right, G.drop))
-        path.move(to: p(G.footLeft, G.bottom))
-        path.addLine(to: p(G.footRight, G.bottom))
-        return path.strokedPath(StrokeStyle(lineWidth: G.line * u, lineCap: .round, lineJoin: .round))
     }
 }
 
@@ -380,10 +331,7 @@ public func flareIconNameOrFallback(_ name: String?) -> String? {
     return "plugin"
 }
 
-/// The SF Symbol drawn for a semantic icon name, through ``flareIconNameOrFallback(_:)``: an unknown name draws the
-/// `plugin` glyph. The one resolution every kit icon name goes through (``IconView``, header actions,
-/// ``ActionMenuView`` items, and every `icon:` the kit's models take). A caller that may hold an empty name
-/// checks ``flareIconNameOrFallback(_:)`` first; here an empty name draws the fallback too.
+/// Resolves a semantic name for controls that require an SF Symbol. Empty and unknown names draw `plugin`.
 ///
 /// A name that is not in the registry says so once in a debug build — an SF Symbol name passed where a kit name
 /// belongs (`"person.2"` for `people`) is not a compile error and would otherwise be a silent wrong glyph.
@@ -419,18 +367,12 @@ let flareActionIconAliases: [String: String] = [
     "details": "info",
 ]
 
-/// The SF Symbol for an action's icon name: an alias in ``flareActionIconAliases`` first, then the
-/// kit vocabulary; an unknown name draws the `plugin` glyph, never `more`.
-func flareActionSymbol(_ name: String) -> String {
-    flareIconSymbol(flareActionIconAliases[name] ?? name)
-}
-
 /// Whether an action id names an icon by itself: an alias or a kit icon name.
 func flareActionIdNamesIcon(_ id: String) -> Bool {
     flareActionIconAliases[id] != nil || flareIconMap[id] != nil
 }
 
-/// Renders a Flare semantic icon as an SF Symbol.
+/// Renders a Flare semantic icon, using the shared stroke paths for chat controls.
 ///
 /// A name outside the registry draws the `plugin` glyph and an empty name draws
 /// nothing (``flareIconNameOrFallback(_:)``). The default colour is the

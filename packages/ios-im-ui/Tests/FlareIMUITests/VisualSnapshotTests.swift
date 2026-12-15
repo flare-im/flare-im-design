@@ -206,19 +206,19 @@ final class VisualSnapshotTests: XCTestCase {
             .environment(\.layoutDirection, .leftToRight)
             let png = try nativeSnapshot(view, size: size, name: "controls-\(mode)")
             let bitmap = try XCTUnwrap(NSBitmapImageRep(data: png))
-            // The SF symbols for back and emoji occupy 20/24 of the kit's square canvas.
             let glyph: CGFloat = phone ? 24 : 20
-            let expectedInk = glyph * 20 / 24 * Self.snapshotScale
-            func checkInk(_ x: Range<Int>, _ y: Range<Int>, _ key: String) {
+            func checkInk(_ x: Range<Int>, _ y: Range<Int>, _ key: String, pathWidth: CGFloat) {
+                // The stroke extends half its width beyond each end of the Lucide centreline.
+                let expectedInk = glyph * (pathWidth + 1.75) / 24 * Self.snapshotScale
                 let columns = x.filter { col in
                     y.contains { row in (bitmap.colorAt(x: col, y: row)?.greenComponent ?? 1) < 0.7 }
                 }
                 XCTAssertEqual(CGFloat(columns.count), expectedInk, accuracy: 1, "\(mode) \(key)")
             }
-            checkInk(0..<108, 20..<90, "page back")
-            checkInk(0..<108, 140..<200, "chat back")
+            checkInk(0..<108, 20..<90, "page back", pathWidth: 14)
+            checkInk(0..<108, 140..<200, "chat back", pathWidth: 14)
             let center = phone ? 56 : bitmap.pixelsWide - 126
-            checkInk((center - 30)..<(center + 30), 400..<470, "composer emoji")
+            checkInk((center - 30)..<(center + 30), 400..<470, "composer emoji", pathWidth: 20)
         }
     }
 

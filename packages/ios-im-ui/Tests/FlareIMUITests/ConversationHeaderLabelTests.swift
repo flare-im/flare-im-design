@@ -88,8 +88,7 @@ final class ConversationHeaderLabelTests: XCTestCase {
             try view.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == self.s.conversationHeaderMoreActions }),
             "one action dispatches directly; it is not behind a menu trigger")
         let more = try view.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == self.s.conversationHeaderDetails })
-        XCTAssertEqual(try more.labelView().find(ViewType.Image.self).actualImage().name(), flareIconMap["more"],
-                       "the glyph stays more")
+        XCTAssertEqual(try more.labelView().find(StrokeGlyphView.self).actualView().path, StrokeGlyphs.paths["more"])
         try more.tap()
         XCTAssertEqual(dispatched, ["details"])
 

@@ -166,18 +166,18 @@ final class IconRegistryTests: XCTestCase {
     // MARK: Header action aliases
 
     func testAHeaderActionWithoutAnIconDrawsItsAliasNeverMore() {
-        func symbol(_ id: String, icon: String? = nil) -> String {
-            ConversationHeaderView.symbol(ConversationHeaderAction(id: id, label: id, icon: icon))
+        func iconName(_ id: String, icon: String? = nil) -> String {
+            ConversationHeaderView.iconName(ConversationHeaderAction(id: id, label: id, icon: icon))
         }
-        XCTAssertEqual(symbol("audioCall"), flareIconMap["phone"])
-        XCTAssertEqual(symbol("videoCall"), flareIconMap["video"])
-        XCTAssertEqual(symbol("addMember"), flareIconMap["person-add"])
-        XCTAssertEqual(symbol("details"), flareIconMap["info"])
-        XCTAssertEqual(symbol("search"), flareIconMap["search"], "an id that is a kit name draws that name")
-        XCTAssertEqual(symbol("videoCall", icon: "share"), flareIconMap["share"], "an explicit icon wins")
-        XCTAssertEqual(symbol("export"), flareIconMap["plugin"], "an unknown id draws the plugin glyph")
+        XCTAssertEqual(iconName("audioCall"), "phone")
+        XCTAssertEqual(iconName("videoCall"), "video")
+        XCTAssertEqual(iconName("addMember"), "person-add")
+        XCTAssertEqual(iconName("details"), "info")
+        XCTAssertEqual(iconName("search"), "search", "an id that is a kit name draws that name")
+        XCTAssertEqual(iconName("videoCall", icon: "share"), "share", "an explicit icon wins")
+        XCTAssertEqual(iconName("export"), "plugin", "an unknown id draws the plugin glyph")
         for id in ["audioCall", "videoCall", "addMember", "details", "export"] {
-            XCTAssertNotEqual(symbol(id), flareIconMap["more"], "\(id) never draws more")
+            XCTAssertNotEqual(iconName(id), "more", "\(id) never draws more")
         }
     }
 
@@ -205,7 +205,7 @@ final class IconRegistryTests: XCTestCase {
         let button = try header.inspect().find(ViewType.Button.self, where: {
             try $0.accessibilityLabel().string() == FlareStrings().conversationHeaderAudioCall
         })
-        XCTAssertEqual(try button.labelView().find(ViewType.Image.self).actualImage().name(), flareIconMap["phone"])
+        XCTAssertEqual(try button.labelView().find(StrokeGlyphView.self).actualView().path, StrokeGlyphs.paths["phone"])
         // The target is the label's own frame; a frame set on a borderless button from outside is not hit.
         XCTAssertGreaterThanOrEqual(try button.labelView().flexFrame().minWidth, FlareSizes.touchTargetMin)
         XCTAssertGreaterThanOrEqual(try button.labelView().flexFrame().minHeight, FlareSizes.touchTargetMin)

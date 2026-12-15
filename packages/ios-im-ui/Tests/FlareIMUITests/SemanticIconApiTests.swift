@@ -54,7 +54,7 @@ final class SemanticIconApiTests: XCTestCase {
             try $0.actualImage().name() == flareIconMap["forward"]
         }))
         let button = IconButtonView(icon: "close", accessibilityLabel: "关闭") {}
-        XCTAssertEqual(try button.inspect().find(ViewType.Image.self).actualImage().name(), flareIconMap["close"])
+        XCTAssertEqual(try button.inspect().find(StrokeGlyphView.self).actualView().path, StrokeGlyphs.paths["close"])
     }
 
     @MainActor
