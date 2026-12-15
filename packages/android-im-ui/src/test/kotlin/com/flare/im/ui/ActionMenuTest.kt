@@ -1,9 +1,7 @@
 package com.flare.im.ui
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.unit.IntOffset
@@ -169,12 +167,12 @@ class ActionMenuTest {
     }
 
     @Test fun iconNamesResolveThroughTheHeaderMappingThenTheLibrary() {
-        assertEquals(Icons.Outlined.Call, flareActionIcon("audioCall"))
-        assertEquals(Icons.Outlined.Call, flareActionIcon("phone"))
+        assertEquals(flareIconVector("phone"), flareActionIcon("audioCall"))
+        assertEquals(flareIconVector("phone"), flareActionIcon("phone"))
         assertEquals(Icons.Outlined.Info, flareActionIcon("details"))
         assertEquals(flareIconVector("mute"), flareActionIcon("mute"))
         assertEquals(flareIconVector("block"), flareActionIcon("block"))
-        assertEquals(Icons.Rounded.MoreHoriz, flareActionIcon("no-such-icon"))
+        assertEquals(flareIconVector("more"), flareActionIcon("no-such-icon"))
     }
 
     @Test fun headerActionIdsAliasRegistryNames() {

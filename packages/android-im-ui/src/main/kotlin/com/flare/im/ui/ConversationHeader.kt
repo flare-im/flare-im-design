@@ -15,10 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -239,7 +235,7 @@ fun ConversationHeader(
                     label = flareStrings().back, onClick = onBack,
                     minSize = 0.dp, shape = RoundedCornerShape(FlareSizes.radiusMd), modifier = Modifier.size(pageIconSize(compact)),
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(controlIconSize(compact)), tint = colors.textPrimary)
+                    FlareIcon("back", controlIconSize(compact), colors.textPrimary)
                 }
             }
             val strings = flareStrings()
@@ -251,10 +247,10 @@ fun ConversationHeader(
                 }
             }
             layout.primary.forEach { HeaderActionButton(it, labelOf(it), onAction, actionIcon, colors) }
-            if (layout.add.isNotEmpty()) HeaderActionMenu(layout.add, labelOf, Icons.Rounded.Add, strings.conversationHeaderAddActions, onAction, colors)
+            if (layout.add.isNotEmpty()) HeaderActionMenu(layout.add, labelOf, flareIconVector("add"), strings.conversationHeaderAddActions, onAction, colors)
             val sole = layout.soleOverflow
-            if (sole != null) HeaderActionButton(sole, labelOf(sole), onAction, actionIcon = null, colors, glyph = Icons.Rounded.MoreHoriz)
-            else if (layout.overflow.isNotEmpty()) HeaderActionMenu(layout.overflow, labelOf, Icons.Rounded.MoreHoriz, strings.conversationHeaderMoreActions, onAction, colors)
+            if (sole != null) HeaderActionButton(sole, labelOf(sole), onAction, actionIcon = null, colors, glyph = flareIconVector("more"))
+            else if (layout.overflow.isNotEmpty()) HeaderActionMenu(layout.overflow, labelOf, flareIconVector("more"), strings.conversationHeaderMoreActions, onAction, colors)
             if (trailing != null) CompositionLocalProvider(LocalFlareHeaderIcons provides compact) { trailing() }
         }
         HorizontalDivider(Modifier.align(Alignment.BottomCenter), color = colors.borderPrimary)

@@ -127,6 +127,9 @@ tasks.withType<Test>().configureEach {
     inputs.dir(rootProject.layout.projectDirectory.dir("../../strings"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("flareStringTables")
+    inputs.file(rootProject.layout.projectDirectory.file("../../tokens/icons/glyphs.json"))
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("flareIconGlyphs")
 }
 
 dependencies {

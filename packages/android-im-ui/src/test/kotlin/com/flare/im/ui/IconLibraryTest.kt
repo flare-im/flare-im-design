@@ -14,7 +14,6 @@ import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
 import androidx.compose.material.icons.automirrored.outlined.ScreenShare
-import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.PeopleOutline
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.BookmarkAdd
@@ -33,7 +31,6 @@ import androidx.compose.material.icons.outlined.CallEnd
 import androidx.compose.material.icons.outlined.Cameraswitch
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.CloseFullscreen
 import androidx.compose.material.icons.outlined.CommentsDisabled
 import androidx.compose.material.icons.outlined.ContactPage
 import androidx.compose.material.icons.outlined.DeleteSweep
@@ -49,17 +46,14 @@ import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.MarkChatUnread
 import androidx.compose.material.icons.outlined.Merge
 import androidx.compose.material.icons.outlined.MicOff
-import androidx.compose.material.icons.outlined.MicNone
 import androidx.compose.material.icons.outlined.MoveToInbox
 import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PersonRemove
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Report
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Tag
-import androidx.compose.material.icons.outlined.TextFormat
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.material.icons.outlined.Unarchive
@@ -101,7 +95,7 @@ class IconLibraryTest {
     }
 
     @Test fun theComposerUsesAnOutlineMicrophone() {
-        assertEquals(Icons.Outlined.MicNone, flareIconVector("mic"))
+        assertEquals(FlareGlyphs.mic, flareIconVector("mic"))
     }
 
     @Test fun bothContactsAreOutlined() {
@@ -116,20 +110,12 @@ class IconLibraryTest {
     }
 
     @Test fun theComposerUsesPairedOutlineResizeArrows() {
-        for (name in listOf("expand", "collapse")) {
-            val glyph = composerToolIcon(name)
-            val path = glyph.root.iterator().asSequence().filterIsInstance<androidx.compose.ui.graphics.vector.VectorPath>().single()
-            assertNull(path.fill)
-            assertEquals(1.7f, path.strokeLineWidth)
-            val tips = if (name == "expand") listOf(PathNode.LineTo(13f, 11f), PathNode.LineTo(11f, 13f))
-                else listOf(PathNode.LineTo(21f, 3f), PathNode.LineTo(3f, 21f))
-            assertEquals(tips, path.pathData.filterIsInstance<PathNode.LineTo>())
-        }
-        assertEquals(flareIconVector("mic"), composerToolIcon("mic"))
+        assertEquals(FlareGlyphs.expand, flareIconVector("expand"))
+        assertEquals(FlareGlyphs.collapse, flareIconVector("collapse"))
     }
 
     @Test fun prototypeGlyphs() {
-        assertEquals(Icons.AutoMirrored.Outlined.Send, flareIconVector("send"))
+        assertEquals(FlareGlyphs.send, flareIconVector("send"))
         assertTrue(flareIconVector("send").autoMirror)
         val expected = mapOf(
             "images" to Icons.Outlined.Collections,
@@ -169,31 +155,6 @@ class IconLibraryTest {
         assertEquals(24f, glyph.viewportHeight)
     }
 
-    /**
-     * `rich-text` is the kit's own "T", Lucide `Type` on the 24 grid: a bar from 4 to 20 whose ends turn down to 7, a
-     * stem from 4 to 20 and a foot from 9 to 15 — not Material's TextFormat, an underlined A.
-     */
-    @Test fun richTextIsTheKitsOwnT() {
-        val glyph = flareIconVector("rich-text")
-        assertEquals(FlareRichTextGlyph, glyph)
-        assertTrue(glyph != Icons.Outlined.TextFormat)
-        assertEquals(24f, glyph.viewportWidth)
-        val path = glyph.root.iterator().asSequence().filterIsInstance<androidx.compose.ui.graphics.vector.VectorPath>().single()
-        assertEquals(2f, path.strokeLineWidth)
-        assertNull(path.fill, "a line glyph, tinted by its stroke")
-        val nodes = path.pathData
-        assertEquals(
-            listOf(
-                PathNode.MoveTo(12f, 4f), PathNode.VerticalTo(20f),
-                PathNode.MoveTo(4f, 7f), PathNode.VerticalTo(5f),
-                PathNode.ArcTo(1f, 1f, 0f, false, true, 5f, 4f), PathNode.HorizontalTo(19f),
-                PathNode.ArcTo(1f, 1f, 0f, false, true, 20f, 5f), PathNode.VerticalTo(7f),
-                PathNode.MoveTo(9f, 20f), PathNode.HorizontalTo(15f),
-            ),
-            nodes,
-        )
-    }
-
     /** `plugin` is the generic plugin glyph a plugin's "+" tile draws when its icon is not a registry name. */
     @Test fun pluginIsAPuzzlePiece() {
         assertEquals("plugin", flareIconNames[107])
@@ -226,10 +187,10 @@ class IconLibraryTest {
             "quote" to Icons.Outlined.FormatQuote,
             "reaction" to Icons.Outlined.SentimentSatisfiedAlt,
             "translate" to Icons.Outlined.Translate,
-            "mention" to Icons.Outlined.AlternateEmail,
+            "mention" to FlareGlyphs.mention,
             "read" to Icons.Outlined.DoneAll,
             "mark" to Icons.Outlined.BookmarkAdd,
-            "rich-text" to FlareRichTextGlyph,
+            "rich-text" to FlareGlyphs.richText,
             "attachment" to Icons.Outlined.AttachFile,
             "mark-unread" to Icons.Outlined.MarkChatUnread,
             "archive" to Icons.Outlined.Archive,
@@ -244,8 +205,8 @@ class IconLibraryTest {
             "screen-share" to Icons.AutoMirrored.Outlined.ScreenShare,
             "play" to Icons.Outlined.PlayArrow,
             "pause" to Icons.Outlined.Pause,
-            "expand" to Icons.Outlined.OpenInFull,
-            "collapse" to Icons.Outlined.CloseFullscreen,
+            "expand" to FlareGlyphs.expand,
+            "collapse" to FlareGlyphs.collapse,
             "zoom-in" to Icons.Outlined.ZoomIn,
             "zoom-out" to Icons.Outlined.ZoomOut,
             "rotate" to Icons.AutoMirrored.Outlined.RotateRight,

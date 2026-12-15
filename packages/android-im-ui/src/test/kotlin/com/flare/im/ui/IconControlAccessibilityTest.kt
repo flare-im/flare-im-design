@@ -111,7 +111,7 @@ class IconControlAccessibilityTest {
     @Test fun theFormatKeyIsTheKitsT() {
         val key = composer().single { it.id == "richText" }
         assertEquals("rich-text", key.icon)
-        assertEquals(FlareRichTextGlyph, flareIconVector(key.icon))
+        assertEquals(FlareGlyphs.richText, flareIconVector(key.icon))
     }
 
     @Test fun composerExpandKeySaysWhatHappensNext() {

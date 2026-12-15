@@ -30,7 +30,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -178,7 +177,7 @@ internal fun flareActionIconName(name: String): String = flareActionIconAliases[
  * "more" for a name neither knows.
  */
 internal fun flareActionIcon(name: String): ImageVector =
-    flareIconVectorOrNull(flareActionIconName(name)) ?: Icons.Rounded.MoreHoriz
+    flareIconVectorOrNull(flareActionIconName(name)) ?: flareIconVector("more")
 
 /** Open below a toolbar button or alongside a rail, toward the content area. */
 enum class FlareActionMenuPlacement { Below, End }

@@ -89,7 +89,7 @@ internal fun ComposerFormatting(
             key(Icons.Outlined.FormatQuote, strings.composerFormatQuote) { prefix("> ") }
             key(Icons.Outlined.Link, strings.composerFormatLink) { wrap("[", "](https://)", strings.composerSampleLink) }
             if (offerImage) key(
-                Icons.Outlined.Image, strings.composerFormatImage, reason = disabledReason.takeIf { onImage != null },
+                flareIconVector("image"), strings.composerFormatImage, reason = disabledReason.takeIf { onImage != null },
             ) {
                 if (onImage == null) wrap("![", "](https://)", strings.composerSampleImage)
                 else if (!imageBlocked) onImage()

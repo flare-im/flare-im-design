@@ -219,6 +219,12 @@ The package owns native rendering, focus, semantics, adaptive composition, and d
 
 Generated tokens live in `src/main/kotlin/com/flare/im/ui/FlareTokens.kt`. Edit `../../tokens/tokens.json` or `../../tokens/themes.json` and run the repository generator instead of editing that file.
 
+The chat header and composer use shared Lucide paths from `../../tokens/icons/glyphs.json`.
+From the repository root, `node tooling/generate-icon-glyphs.mjs` refreshes `generated/FlareGlyphs.kt`;
+add `--check` to verify it.
+Each icon uses the control's tint and a round stroke of 1.75 units on a 24-unit grid.
+The AAR includes the [Lucide and Feather notices](src/main/resources/META-INF/flare-im-ui/THIRD-PARTY-NOTICES.txt).
+
 
 ## 资料和线路诊断
 

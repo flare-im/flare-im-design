@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.runtime.Composable
@@ -50,7 +48,7 @@ internal fun ComposerTool(
 ) {
     val colors = composerToolColors(key, compact, flareColors())
     val glyph: @Composable () -> Unit = {
-        Icon(composerToolIcon(key.icon), key.label, Modifier.size(controlIconSize(compact)), tint = colors.glyph)
+        FlareIcon(key.icon, controlIconSize(compact), colors.glyph, contentDescription = key.label)
     }
     val button = modifier.composerKeySize().background(colors.fill, RoundedCornerShape(FlareSizes.radiusSm))
     val checked = key.checked

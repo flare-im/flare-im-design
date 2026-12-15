@@ -11,22 +11,18 @@ import androidx.compose.material.icons.outlined.AddComment
 import androidx.compose.material.icons.outlined.SentimentSatisfiedAlt
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.BorderColor
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Forward
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
 import androidx.compose.material.icons.automirrored.outlined.ScreenShare
-import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.MoveToInbox
@@ -40,7 +36,6 @@ import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.CallEnd
 import androidx.compose.material.icons.outlined.Cameraswitch
 import androidx.compose.material.icons.outlined.Campaign
@@ -50,8 +45,6 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CloseFullscreen
 import androidx.compose.material.icons.outlined.CommentsDisabled
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DarkMode
@@ -62,7 +55,6 @@ import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -74,7 +66,6 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Keyboard
@@ -84,13 +75,10 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MarkChatUnread
 import androidx.compose.material.icons.outlined.Merge
-import androidx.compose.material.icons.outlined.MicNone
 import androidx.compose.material.icons.outlined.MicOff
-import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.filled.PeopleOutline
 import androidx.compose.material.icons.outlined.Person
@@ -108,13 +96,11 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Report
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Unarchive
-import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.VideocamOff
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -175,28 +161,6 @@ internal val FlareRedPacketGlyph: ImageVector = run {
         .build()
 }
 
-/**
- * `rich-text`: the "T" every kit draws for the format key — Lucide's `Type` on the 24 grid: a bar across the top from
- * 4 to 20 whose ends turn down to 7 over corners of 1, a stem from 4 to 20 down the middle and a foot from 9 to 15.
- * Material's TextFormat (an underlined A) is not the letter the other kits show. Lines are Material's 2 units, as the
- * red packet's are. Declared before the registry, which reads it while the file initialises.
- */
-internal val FlareRichTextGlyph: ImageVector =
-    ImageVector.Builder(name = "FlareRichText", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-        .path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
-            moveTo(12f, 4f)
-            verticalLineTo(20f)
-            moveTo(4f, 7f)
-            verticalLineTo(5f)
-            arcTo(1f, 1f, 0f, false, true, 5f, 4f)
-            horizontalLineTo(19f)
-            arcTo(1f, 1f, 0f, false, true, 20f, 5f)
-            verticalLineTo(7f)
-            moveTo(9f, 20f)
-            horizontalLineTo(15f)
-        }
-        .build()
-
 /** Material edit_square from Flutter's icon registry. Compose's icon set omits this glyph. */
 internal val FlareEditSquareGlyph = ImageVector.Builder("FlareEditSquare", 24.dp, 24.dp, 24f, 24f)
     .addPath(
@@ -208,11 +172,11 @@ internal val FlareEditSquareGlyph = ImageVector.Builder("FlareEditSquare", 24.dp
         fill = SolidColor(Color.Black),
     ).build()
 
-private fun outlineGlyph(name: String, path: String, width: Float = 1.85f) =
+private fun outlineGlyph(name: String, path: String) =
     ImageVector.Builder(name, FlareSizes.iconSizeMd, FlareSizes.iconSizeMd, 24f, 24f)
         .addPath(
             pathData = PathParser().parsePathString(path).toNodes(),
-            stroke = SolidColor(Color.Black), strokeLineWidth = width,
+            stroke = SolidColor(Color.Black), strokeLineWidth = 1.85f,
             strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
         ).build()
 
@@ -229,16 +193,6 @@ private val menuOutlines by lazy {
 }
 
 internal fun quickMenuIcon(name: String): ImageVector = menuOutlines[name] ?: flareActionIcon(name)
-
-/** Flutter's composer uses the Web resize paths. Calls retain the registry's Material glyphs. */
-private val composerOutlines by lazy {
-    mapOf(
-        "expand" to outlineGlyph("FlareComposerExpand", "M14 4H20V10M20 4L13 11M4 14V20H10M4 20L11 13", 1.7f),
-        "collapse" to outlineGlyph("FlareComposerCollapse", "M20 9H15V4M15 9L21 3M4 15H9V20M9 15L3 21", 1.7f),
-    )
-}
-
-internal fun composerToolIcon(name: String): ImageVector = composerOutlines[name] ?: flareIconVector(name)
 
 /** The rail uses a heavier version of the add glyph inside its small solid disc. */
 private val railAddGlyph = ImageVector.Builder("FlareRailAdd", 24.dp, 24.dp, 24f, 24f)
@@ -271,23 +225,17 @@ internal val FlarePinGlyph: ImageVector =
             lineTo(3f, 21f)
         }.build()
 
-/**
- * Cross-platform icon-library composable. Maps a fixed set of 128 semantic
- * names to the closest Material [ImageVector]s so every Flare platform can
- * share one naming contract. Outlined where Material has an outlined glyph;
- * the auto-mirrored variant wherever Material ships one, so the glyph follows
- * the layout direction and no deprecated vector is referenced.
- */
+/** Chat controls use the shared Lucide paths. Other entries keep their kit or Material vectors. */
 private val flareIconMap: Map<String, ImageVector> = mapOf(
-    "search" to Icons.Rounded.Search,
+    "search" to FlareGlyphs.search,
     "scan" to Icons.Filled.QrCodeScanner,
     "flashlight" to Icons.Outlined.FlashlightOn,
-    "send" to Icons.AutoMirrored.Outlined.Send,
-    "more" to Icons.Outlined.MoreHoriz,
-    "back" to Icons.AutoMirrored.Outlined.ArrowBack,
-    "close" to Icons.Outlined.Close,
+    "send" to FlareGlyphs.send,
+    "more" to FlareGlyphs.more,
+    "back" to FlareGlyphs.back,
+    "close" to FlareGlyphs.close,
     "check" to Icons.Outlined.Check,
-    "add" to Icons.Outlined.Add,
+    "add" to FlareGlyphs.add,
     "remove" to Icons.Outlined.Remove,
     "edit" to Icons.Outlined.Edit,
     "delete" to Icons.Outlined.Delete,
@@ -297,11 +245,11 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "moments" to Icons.Outlined.Explore,
     "share" to Icons.Outlined.Share,
     "camera" to Icons.Outlined.PhotoCamera,
-    "image" to Icons.Outlined.Image,
+    "image" to FlareGlyphs.image,
     "location" to Icons.Outlined.LocationOn,
-    "mic" to Icons.Outlined.MicNone,
-    "phone" to Icons.Outlined.Call,
-    "video" to Icons.Outlined.Videocam,
+    "mic" to FlareGlyphs.mic,
+    "phone" to FlareGlyphs.phone,
+    "video" to FlareGlyphs.video,
     "settings" to Icons.Outlined.Settings,
     "person" to Icons.Outlined.Person,
     "people" to Icons.Filled.PeopleOutline,
@@ -309,7 +257,7 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "star" to Icons.Outlined.StarBorder,
     "download" to Icons.Outlined.Download,
     "link" to Icons.Outlined.Link,
-    "emoji" to Icons.Outlined.EmojiEmotions,
+    "emoji" to FlareGlyphs.emoji,
     "file" to Icons.Outlined.Description,
     "folder" to Icons.Outlined.Folder,
     "notification" to Icons.Outlined.Notifications,
@@ -348,11 +296,10 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "quote" to Icons.Outlined.FormatQuote,
     "reaction" to Icons.Outlined.SentimentSatisfiedAlt,
     "translate" to Icons.Outlined.Translate,
-    "mention" to Icons.Outlined.AlternateEmail,
+    "mention" to FlareGlyphs.mention,
     "read" to Icons.Outlined.DoneAll,
     "mark" to Icons.Outlined.BookmarkAdd,
-    // The kit's own "T", the same letter as the other kits; Material's TextFormat is an underlined A.
-    "rich-text" to FlareRichTextGlyph,
+    "rich-text" to FlareGlyphs.richText,
     "attachment" to Icons.Outlined.AttachFile,
     "mark-unread" to Icons.Outlined.MarkChatUnread,
     "archive" to Icons.Outlined.Archive,
@@ -367,8 +314,8 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "screen-share" to Icons.AutoMirrored.Outlined.ScreenShare,
     "play" to Icons.Outlined.PlayArrow,
     "pause" to Icons.Outlined.Pause,
-    "expand" to Icons.Outlined.OpenInFull,
-    "collapse" to Icons.Outlined.CloseFullscreen,
+    "expand" to FlareGlyphs.expand,
+    "collapse" to FlareGlyphs.collapse,
     "zoom-in" to Icons.Outlined.ZoomIn,
     "zoom-out" to Icons.Outlined.ZoomOut,
     "rotate" to Icons.AutoMirrored.Outlined.RotateRight,
@@ -458,7 +405,7 @@ fun flareIconNameOrFallback(name: String?): String? {
 }
 
 /**
- * Resolve a semantic icon [name] to a Material [ImageVector]; a name the registry does not have draws the shared
+ * Resolve a semantic icon [name] to an [ImageVector]; a name the registry does not have draws the shared
  * fallback glyph (`plugin`, as on every kit) — visible, never blank, never the word itself — and is reported once in
  * the log so the typo is findable. A component never crashes over an icon name.
  */
