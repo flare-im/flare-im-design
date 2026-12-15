@@ -9,6 +9,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
       surface: surface,
       failed: self && _status == FlareMessageDeliveryStatus.failed,
       selectionMode: b.multiSelectMode,
+      canCopy: b.canCopy,
       uploading: message.uploadProgress != null,
       senderId: message.senderId,
       senderName: message.senderName,

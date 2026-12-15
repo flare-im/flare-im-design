@@ -96,6 +96,7 @@ class FlareMessageBubble extends StatelessWidget {
     this.onToggleSelect,
     this.onReact,
     this.canReact = true,
+    this.canCopy = false,
     this.onReply,
     this.onReadReceiptOpen,
     this.onLocateMessage,
@@ -170,6 +171,9 @@ class FlareMessageBubble extends StatelessWidget {
   /// The message can take a reaction now (the core's `canReact`): without it
   /// the hover toolbar has no react key. The pills follow [onReact] alone.
   final bool canReact;
+
+  /// The host allows copying this message, including its code blocks.
+  final bool canCopy;
 
   /// The hover toolbar's reply key and the row's reply action for screen
   /// readers; without it neither is offered.
@@ -430,11 +434,10 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
         b.locale ?? Localizations.maybeLocaleOf(context)?.toLanguageTag();
     final label = flareMessageAccessibilityLabel(
       sender: message.senderName,
-      preview: flareMessageReplySummary(
-        message.content,
-        strings,
-        locale: locale,
-      ),
+      // Rich body nodes announce visible runs. Flat text can expose spoilers.
+      preview: message.content is FlareRichTextContent
+          ? strings.previewRichText
+          : flareMessageReplySummary(message.content, strings, locale: locale),
       time: message.timeLabel,
       self: _self,
       status: _status,

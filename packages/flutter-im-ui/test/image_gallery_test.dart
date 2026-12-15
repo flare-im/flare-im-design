@@ -454,6 +454,59 @@ void main() {
     },
   );
 
+  testWidgets('preview double tap and zoom control respect the limit, '
+      'allow panning and reset without closing', (tester) async {
+    var closed = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FlareImagePreview(
+          show: true,
+          imageSrc: 'photo',
+          zoomMax: 1.5,
+          imageBuilder: (_, _) => const SizedBox.square(dimension: 300),
+          onClose: () => closed++,
+        ),
+      ),
+    );
+    final viewer = find.byType(InteractiveViewer);
+    final transform = tester
+        .widget<InteractiveViewer>(viewer)
+        .transformationController!;
+    await tester.tap(viewer);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(viewer);
+    await tester.pumpAndSettle();
+    expect(transform.value.getMaxScaleOnAxis(), 1.5);
+    final before = transform.value.getTranslation().y;
+    await tester.drag(viewer, const Offset(0, 100));
+    await tester.pumpAndSettle();
+    expect(transform.value.getTranslation().y, greaterThan(before));
+    await tester.tap(find.bySemanticsLabel('恢复原始大小'));
+    await tester.pump();
+    expect(transform.value, Matrix4.identity());
+    final center = tester.getCenter(viewer);
+    final left = await tester.startGesture(center - const Offset(30, 0));
+    final right = await tester.startGesture(center + const Offset(30, 0));
+    for (var i = 0; i < 3; i++) {
+      await left.moveBy(const Offset(-20, 0));
+      await right.moveBy(const Offset(20, 0));
+      await tester.pump();
+    }
+    await left.up();
+    await right.up();
+    await tester.pumpAndSettle();
+    expect(
+      transform.value.getMaxScaleOnAxis(),
+      allOf(greaterThan(1), lessThanOrEqualTo(1.5)),
+    );
+    await tester.tap(find.bySemanticsLabel('恢复原始大小'));
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('放大图片'));
+    await tester.pump();
+    expect(transform.value.getMaxScaleOnAxis(), 1.5);
+    expect(closed, 0);
+  });
+
   test('a picture with only its local copy is still in the gallery', () {
     final items = flareImageGalleryItems([
       const FlareMessageData(

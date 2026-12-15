@@ -240,6 +240,10 @@ internal val flareStringKeys: Set<String> = setOf(
     "mediaUnavailableVideo",
     "mediaUnavailableAudio",
     "imageLoadFailed",
+    "imageAnimated",
+    "imageZoomIn",
+    "imageZoomReset",
+    "stickerLoadFailed",
     "search",
     "reload",
     "today",
@@ -506,6 +510,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "messageActionSheetLabel",
     "messageActionSheetEmpty",
     "messageSpoilerReveal",
+    "messageSpoilerHide",
+    "messageSelectCode",
     "messageActionReply",
     "messageActionForward",
     "messageActionRecall",
@@ -516,6 +522,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "messageActionPinSelf",
     "messageActionUnpin",
     "messageActionCopy",
+    "messageActionCopyTitle",
     "messageActionPreview",
     "messageActionSave",
     "messageActionEdit",
@@ -589,6 +596,11 @@ internal val flareStringKeys: Set<String> = setOf(
     "previewAnnouncement",
     "previewCustom",
     "previewPlaceholder",
+    "placeholderEncrypted",
+    "placeholderDecryptFailed",
+    "placeholderExternal",
+    "placeholderImported",
+    "placeholderMigration",
     "previewUnknown",
     "systemEventMessageRecalled",
     "systemEventGroupCreated",
@@ -1124,6 +1136,10 @@ internal val flareStringKeys: Set<String> = setOf(
     "packetDurationDays",
     "callRecordVoice",
     "callRecordVideo",
+    "callRecordDirectionIncoming",
+    "callRecordDirectionOutgoing",
+    "callRecordDetails",
+    "callRecordJoinCall",
     "callRecordWaitingAnswer",
     "callRecordIncoming",
     "callRecordGroupRinging",
@@ -1453,6 +1469,10 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "mediaUnavailableVideo" -> this.mediaUnavailableVideo
     "mediaUnavailableAudio" -> this.mediaUnavailableAudio
     "imageLoadFailed" -> this.imageLoadFailed
+    "imageAnimated" -> this.imageAnimated
+    "imageZoomIn" -> this.imageZoomIn
+    "imageZoomReset" -> this.imageZoomReset
+    "stickerLoadFailed" -> this.stickerLoadFailed
     "search" -> this.search
     "reload" -> this.reload
     "today" -> this.today
@@ -1719,6 +1739,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "messageActionSheetLabel" -> this.messageActionSheetLabel
     "messageActionSheetEmpty" -> this.messageActionSheetEmpty
     "messageSpoilerReveal" -> this.messageSpoilerReveal
+    "messageSpoilerHide" -> this.messageSpoilerHide
+    "messageSelectCode" -> this.messageSelectCode
     "messageActionReply" -> this.messageActionReply
     "messageActionForward" -> this.messageActionForward
     "messageActionRecall" -> this.messageActionRecall
@@ -1729,6 +1751,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "messageActionPinSelf" -> this.messageActionPinSelf
     "messageActionUnpin" -> this.messageActionUnpin
     "messageActionCopy" -> this.messageActionCopy
+    "messageActionCopyTitle" -> this.messageActionCopyTitle
     "messageActionPreview" -> this.messageActionPreview
     "messageActionSave" -> this.messageActionSave
     "messageActionEdit" -> this.messageActionEdit
@@ -1802,6 +1825,11 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "previewAnnouncement" -> this.previewAnnouncement
     "previewCustom" -> this.previewCustom
     "previewPlaceholder" -> this.previewPlaceholder
+    "placeholderEncrypted" -> this.placeholderEncrypted
+    "placeholderDecryptFailed" -> this.placeholderDecryptFailed
+    "placeholderExternal" -> this.placeholderExternal
+    "placeholderImported" -> this.placeholderImported
+    "placeholderMigration" -> this.placeholderMigration
     "previewUnknown" -> this.previewUnknown
     "systemEventMessageRecalled" -> this.systemEventMessageRecalled
     "systemEventGroupCreated" -> this.systemEventGroupCreated
@@ -2337,6 +2365,10 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "packetDurationDays" -> this.packetDurationDays
     "callRecordVoice" -> this.callRecordVoice
     "callRecordVideo" -> this.callRecordVideo
+    "callRecordDirectionIncoming" -> this.callRecordDirectionIncoming
+    "callRecordDirectionOutgoing" -> this.callRecordDirectionOutgoing
+    "callRecordDetails" -> this.callRecordDetails
+    "callRecordJoinCall" -> this.callRecordJoinCall
     "callRecordWaitingAnswer" -> this.callRecordWaitingAnswer
     "callRecordIncoming" -> this.callRecordIncoming
     "callRecordGroupRinging" -> this.callRecordGroupRinging

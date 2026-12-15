@@ -126,6 +126,23 @@ void main() {
     );
     expect(find.text('加入'), findsOneWidget);
     await tester.tap(find.byKey(FlareCallRecordCard.actionKey));
+    await tester.pumpAndSettle();
+    expect((joins, callBacks), (0, 0));
+    expect(find.text('通话详情 · 视频通话'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(FlareModal),
+        matching: find.text('群通话进行中 · 4 人'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(joins, 0);
+    await tester.tap(find.byKey(FlareCallRecordCard.actionKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('加入通话'));
+    await tester.pumpAndSettle();
     expect((joins, callBacks), (1, 0));
 
     await tester.pumpWidget(
@@ -347,7 +364,57 @@ void main() {
     }
   });
 
-  testWidgets('an actionable call record announces its callback affordance', (
+  testWidgets('group join checks availability again after confirmation', (
+    tester,
+  ) async {
+    for (final change in [
+      'busy',
+      'canJoin',
+      'disabled',
+      'ended',
+      'no-handler',
+    ]) {
+      var changed = false;
+      var joins = 0;
+      late StateSetter update;
+      await tester.pumpWidget(
+        host(
+          StatefulBuilder(
+            builder: (context, setState) {
+              update = setState;
+              return FlareCallRecordCard(
+                media: FlareCallMode.audio,
+                scope: FlareCallRecordScope.group,
+                state: changed && change == 'ended'
+                    ? FlareCallRecordState.ended
+                    : FlareCallRecordState.ongoing,
+                viewerIsInitiator: false,
+                canJoin: !changed || change != 'canJoin',
+                canCallBack: false,
+                busy: changed && change == 'busy',
+                disabled: changed && change == 'disabled',
+                onJoin: changed && change == 'no-handler'
+                    ? null
+                    : () => joins++,
+              );
+            },
+          ),
+          strings: flareStringsEnglish,
+        ),
+      );
+      await tester.tap(find.byKey(FlareCallRecordCard.actionKey));
+      await tester.pumpAndSettle();
+      expect(joins, 0);
+      update(() => changed = true);
+      await tester.pump();
+      await tester.tap(find.text('Join call'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(joins, 0, reason: change);
+    }
+  });
+
+  testWidgets('completed calls show and announce direction with the media', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -365,9 +432,26 @@ void main() {
         ),
       ),
     );
-    final node = tester.getSemantics(find.bySemanticsLabel('语音通话'));
+    expect(find.text('语音通话 · 呼出'), findsOneWidget);
+    final node = tester.getSemantics(find.bySemanticsLabel('语音通话 · 呼出'));
     expect(node.value, '通话时长 00:30');
     expect(node.hint, const FlareStrings().callRecordCallBack);
+    await tester.pumpWidget(
+      host(
+        const FlareCallRecordCard(
+          media: FlareCallMode.video,
+          scope: FlareCallRecordScope.single,
+          state: FlareCallRecordState.ended,
+          durationSeconds: 15,
+          viewerIsInitiator: false,
+          canJoin: false,
+          canCallBack: false,
+        ),
+        strings: flareStringsEnglish,
+      ),
+    );
+    expect(find.text('Video call · Incoming'), findsOneWidget);
+    expect(find.bySemanticsLabel('Video call · Incoming'), findsOneWidget);
     semantics.dispose();
   });
 

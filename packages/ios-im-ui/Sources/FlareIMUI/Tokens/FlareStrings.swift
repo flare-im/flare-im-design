@@ -614,6 +614,8 @@ public struct FlareStringsTable: Sendable {
     public var messageActionSheetEmpty: String = "暂无可用操作"
     /// A covered spoiler in a rich-text body, as assistive technology names it (en: "Spoiler, select to reveal").
     public var messageSpoilerReveal: String = "剧透内容，点按显示"
+    public var messageSpoilerHide: String = "收起隐藏内容"
+    public var messageSelectCode: String = "选择整段代码"
     /// An album body and its tiles, as VoiceOver names them (en: "{count} images", "Image {index} of {count}",
     /// "Image {index} of {count}, {more} more not shown").
     public var messageImageGroupLabel: @Sendable (Int) -> String = { count in "\(count) 张图片" }
@@ -629,6 +631,7 @@ public struct FlareStringsTable: Sendable {
     public var messageActionPinSelf: String = "仅自己置顶"
     public var messageActionUnpin: String = "取消置顶"
     public var messageActionCopy: String = "复制"
+    public var messageActionCopyTitle: String = "复制标题"
     public var messageActionPreview: String = "预览"
     public var messageActionSave: String = "保存"
     public var messageActionEdit: String = "编辑"
@@ -940,6 +943,10 @@ public struct FlareStringsTable: Sendable {
     public var voicePlaybackFailed: String = "播放失败"
     /// en: "Image failed to load" — the image preview when the image cannot load.
     public var imageLoadFailed: String = "图片加载失败"
+    public var imageAnimated: String = "动图"
+    public var imageZoomIn: String = "放大图片"
+    public var imageZoomReset: String = "恢复原始大小"
+    public var stickerLoadFailed: String = "贴纸加载失败"
     /// en: "Video failed to load" — the video player when the video cannot load.
     public var videoLoadFailed: String = "视频无法播放"
     /// en: "Image isn't available right now"
@@ -1299,6 +1306,11 @@ public struct FlareStringsTable: Sendable {
     public var previewCustom: String = "[自定义]"
     /// en: "[Placeholder]"
     public var previewPlaceholder: String = "[占位]"
+    public var placeholderEncrypted: String = "加密消息，暂时无法查看"
+    public var placeholderDecryptFailed: String = "消息解密失败"
+    public var placeholderExternal: String = "来自外部的消息，无法查看"
+    public var placeholderImported: String = "导入的消息，无法查看"
+    public var placeholderMigration: String = "迁移的消息，无法查看"
     /// en: "[Unknown]"
     public var previewUnknown: String = "[未知]"
     /// en: "Message recalled"
@@ -1571,6 +1583,10 @@ public struct FlareStringsTable: Sendable {
     // Call record card (CallRecordCardView)
     public var callRecordVoice: String = "语音通话"
     public var callRecordVideo: String = "视频通话"
+    public var callRecordDirectionIncoming: String = "呼入"
+    public var callRecordDirectionOutgoing: String = "呼出"
+    public var callRecordDetails: String = "通话详情"
+    public var callRecordJoinCall: String = "加入通话"
     public var callRecordWaitingAnswer: String = "等待对方接听"
     public var callRecordIncoming: String = "邀请你通话"
     public var callRecordGroupRinging: String = "群通话呼叫中"

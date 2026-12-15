@@ -14,7 +14,8 @@ import 'media_issue.dart' show flareMediaIssueLabel;
 /// Media/ImagePreviewModal (`FlareImagePreview`). Renders nothing when [show]
 /// is false, so it can sit in a `Stack`; or use [present] for a route.
 ///
-/// Pinch zooms between [zoomMin] and [zoomMax]; a tap or, at normal size, a
+/// Pinch zooms between [zoomMin] and [zoomMax]. The zoom key or a double tap
+/// toggles between fit and 2× within those limits. A tap or, at normal size, a
 /// swipe down closes it, and so does the platform back gesture when it is a
 /// route. The key at the top right is a download ([onDownload]) until the
 /// picture is [saved], then a folder that shows it in its folder ([onReveal]);
@@ -40,6 +41,7 @@ class FlareImagePreview extends StatefulWidget {
     this.saved = false,
     this.zoomMin = 1.0,
     this.zoomMax = 4.0,
+    this.showZoomButton = true,
     this.onClose,
     this.onDownload,
     this.onReveal,
@@ -70,6 +72,9 @@ class FlareImagePreview extends StatefulWidget {
   final bool saved;
   final double zoomMin;
   final double zoomMax;
+
+  /// Protected previews keep only the close button and use gestures to zoom.
+  final bool showZoomButton;
   final VoidCallback? onClose;
   final VoidCallback? onDownload;
 
@@ -180,6 +185,7 @@ class FlareImagePreview extends StatefulWidget {
 
 class _FlareImagePreviewState extends State<FlareImagePreview> {
   final _transform = TransformationController();
+  final _viewer = GlobalKey();
 
   /// How far a one-finger swipe at normal size has pulled the image down, and
   /// how far it has moved sideways (a sideways swipe pages a gallery).
@@ -196,6 +202,20 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
   }
 
   bool get _atNormalSize => _transform.value.getMaxScaleOnAxis() <= 1.01;
+
+  bool get _canZoom => !widget.loading && widget.zoomMax > 1;
+
+  void _toggleZoom() {
+    final size = _viewer.currentContext?.size;
+    if (size == null) return;
+    final scale = (_atNormalSize ? 2.0 : 1.0).clamp(
+      widget.zoomMin,
+      widget.zoomMax,
+    );
+    final offset = size.center(Offset.zero) * (1 - scale);
+    _transform.value = Matrix4.diagonal3Values(scale, scale, 1)
+      ..setTranslationRaw(offset.dx, offset.dy, 0);
+  }
 
   void _onStart(ScaleStartDetails details) {
     _dragging = details.pointerCount == 1 && _atNormalSize;
@@ -249,10 +269,6 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
     // The backdrop fades as the image is pulled down.
     final fade = height <= 0 ? 0.0 : (_drag / height).clamp(0.0, 0.6);
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final mediaKey = _mediaKey(strings);
-    final colors = FlareColors.of(context);
-    final author = widget.author ?? '';
-    final time = widget.timeLabel ?? '';
     final close = widget.onClose;
     final previous = widget.onPrevious;
     final next = widget.onNext;
@@ -261,73 +277,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
       child: SafeArea(
         child: Column(
           children: [
-            ColoredBox(
-              color: Colors.black,
-              child: Padding(
-                padding: const EdgeInsets.all(FlareSizes.spacingSm),
-                child: SizedBox(
-                  height: FlareSizes.touchTarget,
-                  child: Row(
-                    children: [
-                      _circleButton('close', strings.closePreview, close),
-                      const SizedBox(width: FlareSizes.spacingSm),
-                      Expanded(
-                        child: Semantics(
-                          container: true,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (author.isNotEmpty)
-                                Text(
-                                  author,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: colors.mediaOnStage,
-                                    fontSize: FlareSizes.fontSizeLg,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              if (time.isNotEmpty)
-                                Text(
-                                  time,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: colors.mediaOnStage,
-                                    fontSize: FlareSizes.fontSizeSm,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (_pages)
-                        Semantics(
-                          container: true,
-                          label: strings.imagePreviewPosition(
-                            widget.galleryIndex! + 1,
-                            widget.galleryCount!,
-                          ),
-                          excludeSemantics: true,
-                          child: Text(
-                            '${widget.galleryIndex! + 1} / ${widget.galleryCount}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: FlareSizes.fontSizeLg,
-                            ),
-                          ),
-                        ),
-                      if (mediaKey != null) ...[
-                        const SizedBox(width: FlareSizes.spacingSm),
-                        mediaKey,
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            _header(strings),
             Expanded(
               child: ClipRect(
                 child: Stack(
@@ -335,6 +285,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
                     Positioned.fill(
                       child: GestureDetector(
                         onTap: widget.onClose,
+                        onDoubleTap: _canZoom ? _toggleZoom : null,
                         child: AnimatedContainer(
                           duration: _dragging || reduceMotion
                               ? Duration.zero
@@ -346,54 +297,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
                                 ? const CircularProgressIndicator(
                                     color: Colors.white,
                                   )
-                                : InteractiveViewer(
-                                    transformationController: _transform,
-                                    minScale: widget.zoomMin,
-                                    maxScale: widget.zoomMax,
-                                    onInteractionStart: _onStart,
-                                    onInteractionUpdate: _onUpdate,
-                                    onInteractionEnd: _onEnd,
-                                    child:
-                                        widget.imageBuilder?.call(
-                                          context,
-                                          widget.imageSrc,
-                                        ) ??
-                                        Image(
-                                          image:
-                                              flareMediaImageProvider(
-                                                widget.imageSrc,
-                                                allowLocalFile:
-                                                    widget.allowLocalFile,
-                                              ) ??
-                                              NetworkImage(widget.imageSrc),
-                                          fit: BoxFit.contain,
-                                          // A picture that cannot load says so, instead
-                                          // of leaving a dark screen with a glyph.
-                                          errorBuilder: (_, __, ___) => Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.broken_image_outlined,
-                                                color: Colors.white54,
-                                                size: 64,
-                                                semanticLabel: widget.alt,
-                                              ),
-                                              const SizedBox(
-                                                height: FlareSizes.spacingSm,
-                                              ),
-                                              Text(
-                                                strings.imageLoadFailed,
-                                                textAlign: TextAlign.center,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize:
-                                                      FlareSizes.fontSizeLg,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                  ),
+                                : _zoomableImage(strings),
                           ),
                         ),
                       ),
@@ -448,6 +352,136 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
       child: Focus(autofocus: true, includeSemantics: false, child: view),
     );
   }
+
+  Widget _header(FlareStrings strings) {
+    final mediaKey = _mediaKey(strings);
+    final colors = FlareColors.of(context);
+    final author = widget.author ?? '';
+    final time = widget.timeLabel ?? '';
+    return ColoredBox(
+      color: Colors.black,
+      child: Padding(
+        padding: const EdgeInsets.all(FlareSizes.spacingSm),
+        child: SizedBox(
+          height: FlareSizes.touchTarget,
+          child: Row(
+            children: [
+              _circleButton('close', strings.closePreview, widget.onClose),
+              const SizedBox(width: FlareSizes.spacingSm),
+              Expanded(
+                child: Semantics(
+                  container: true,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (author.isNotEmpty)
+                        Text(
+                          author,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: colors.mediaOnStage,
+                            fontSize: FlareSizes.fontSizeLg,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      if (time.isNotEmpty)
+                        Text(
+                          time,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: colors.mediaOnStage,
+                            fontSize: FlareSizes.fontSizeSm,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_pages)
+                Semantics(
+                  container: true,
+                  label: strings.imagePreviewPosition(
+                    widget.galleryIndex! + 1,
+                    widget.galleryCount!,
+                  ),
+                  excludeSemantics: true,
+                  child: Text(
+                    '${widget.galleryIndex! + 1} / ${widget.galleryCount}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: FlareSizes.fontSizeLg,
+                    ),
+                  ),
+                ),
+              if (widget.showZoomButton && _canZoom) ...[
+                const SizedBox(width: FlareSizes.spacingSm),
+                ListenableBuilder(
+                  listenable: _transform,
+                  builder: (_, _) => _circleButton(
+                    _atNormalSize ? 'add' : 'remove',
+                    _atNormalSize
+                        ? strings.imageZoomIn
+                        : strings.imageZoomReset,
+                    _toggleZoom,
+                  ),
+                ),
+              ],
+              if (mediaKey != null) ...[
+                const SizedBox(width: FlareSizes.spacingSm),
+                mediaKey,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _zoomableImage(FlareStrings strings) => InteractiveViewer(
+    key: _viewer,
+    transformationController: _transform,
+    minScale: widget.zoomMin,
+    maxScale: widget.zoomMax,
+    onInteractionStart: _onStart,
+    onInteractionUpdate: _onUpdate,
+    onInteractionEnd: _onEnd,
+    child:
+        widget.imageBuilder?.call(context, widget.imageSrc) ??
+        Image(
+          image:
+              flareMediaImageProvider(
+                widget.imageSrc,
+                allowLocalFile: widget.allowLocalFile,
+              ) ??
+              NetworkImage(widget.imageSrc),
+          fit: BoxFit.contain,
+          // A picture that cannot load says so, instead
+          // of leaving a dark screen with a glyph.
+          errorBuilder: (_, __, ___) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.broken_image_outlined,
+                color: Colors.white54,
+                size: 64,
+                semanticLabel: widget.alt,
+              ),
+              const SizedBox(height: FlareSizes.spacingSm),
+              Text(
+                strings.imageLoadFailed,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: FlareSizes.fontSizeLg,
+                ),
+              ),
+            ],
+          ),
+        ),
+  );
 
   /// The key at the top right: progress while downloading, the folder once
   /// saved, else the download — or nothing when there is nothing to call.

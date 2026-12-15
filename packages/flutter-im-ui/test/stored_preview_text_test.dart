@@ -15,6 +15,13 @@ void main() {
   String read(String raw, {String Function(String)? events}) =>
       flareStoredPreviewText(raw, s, locale: 'zh-CN', systemEventText: events);
 
+  test('C121 a placeholder token never displays the supplied fallback', () {
+    expect(
+      read('{"k":"im.preview.placeholder","a":{"t":"private fallback"}}'),
+      s.previewPlaceholder,
+    );
+  });
+
   /// The shared table's `stored` list: each token exactly as the core writes it
   /// and the line it reads as — the same file Vue and the other two kits read.
   group('shared stored preview vectors', () {

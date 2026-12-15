@@ -26,7 +26,7 @@ enum FlareMessageMetaDensity { compact, normal }
 /// ring (`sizes.component.readReceiptRingSize`) after the time — an empty ring,
 /// a sector growing clockwise from 12 o'clock, a solid circle with a check —
 /// in [tint] on a bubble and the read colour elsewhere, its summary ("2 人已读，
-/// 3 人未读") on hover. With [onReadReceiptOpen] it is a button (click, Enter or
+/// 3 人未读") on hover or keyboard focus. With [onReadReceiptOpen] it is a button (click, Enter or
 /// Space) that answers a tap anywhere in its `layout.touchTarget` square
 /// ([FlareHitSlop]). A group message without a ring shows a single check.
 class FlareMessageMeta extends StatelessWidget {
@@ -176,8 +176,9 @@ class FlareMessageMeta extends StatelessWidget {
     Color color,
   ) {
     final label = ring.label(strings);
-    // Hover only: a long press on the ring still opens the message menu.
-    final glyph = Tooltip(
+    // A long press on the ring still opens the message menu.
+    Widget glyph([Key? key]) => Tooltip(
+      key: key,
       message: label,
       triggerMode: TooltipTriggerMode.manual,
       excludeFromSemantics: true,
@@ -196,7 +197,7 @@ class FlareMessageMeta extends StatelessWidget {
         image: true,
         label: label,
         excludeSemantics: true,
-        child: KeyedSubtree(key: readRingKey, child: glyph),
+        child: KeyedSubtree(key: readRingKey, child: glyph()),
       );
     }
     final locale = Localizations.maybeLocaleOf(context)?.toLanguageTag();
@@ -207,7 +208,7 @@ class FlareMessageMeta extends StatelessWidget {
       child: _action(
         readRingKey,
         open,
-        _FocusRing(onActivate: open, child: glyph),
+        _FocusRing(onActivate: open, glyph: glyph),
       ),
     );
   }
@@ -243,10 +244,10 @@ class FlareMessageMeta extends StatelessWidget {
 /// A keyboard stop around the read ring: Enter or Space opens the read list,
 /// with the focus ring drawn while the keyboard is in use.
 class _FocusRing extends StatefulWidget {
-  const _FocusRing({required this.onActivate, required this.child});
+  const _FocusRing({required this.onActivate, required this.glyph});
 
   final VoidCallback onActivate;
-  final Widget child;
+  final Widget Function(Key) glyph;
 
   @override
   State<_FocusRing> createState() => _FocusRingState();
@@ -254,10 +255,19 @@ class _FocusRing extends StatefulWidget {
 
 class _FocusRingState extends State<_FocusRing> {
   bool _focused = false;
+  var _tooltip = GlobalKey<TooltipState>();
 
   @override
   Widget build(BuildContext context) => FocusableActionDetector(
     onShowFocusHighlight: (value) => setState(() => _focused = value),
+    onFocusChange: (focused) {
+      if (focused) {
+        _tooltip.currentState?.ensureTooltipVisible();
+      } else {
+        // Retire this tooltip only. Another ring may already have focus.
+        setState(() => _tooltip = GlobalKey<TooltipState>());
+      }
+    },
     actions: {
       ActivateIntent: CallbackAction<ActivateIntent>(
         onInvoke: (_) {
@@ -273,7 +283,7 @@ class _FocusRingState extends State<_FocusRing> {
             ? Border.all(color: FlareColors.of(context).focusRing, width: 2)
             : null,
       ),
-      child: widget.child,
+      child: widget.glyph(_tooltip),
     ),
   );
 }

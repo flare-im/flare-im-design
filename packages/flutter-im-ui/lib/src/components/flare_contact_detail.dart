@@ -21,7 +21,7 @@ import 'flare_settings_list.dart';
 ///
 /// An intent appears only when the host handles it: an action shows only with
 /// its callback, each row only with its callback ([onRemarkAndTags],
-/// [onMoments], [onPermissions]), and the footer holds only the handled
+/// [onMoments], [onPermissions], [onSearchHistory]), and the footer holds only the handled
 /// [extraActions], [onBlock] / [onRemove]. A stranger's profile therefore gets
 /// no friend-only rows.
 ///
@@ -52,6 +52,7 @@ class FlareContactDetail extends StatelessWidget {
     this.onRemarkAndTags,
     this.onMoments,
     this.onPermissions,
+    this.onSearchHistory,
     this.onBlock,
     this.onRemove,
     this.extraActions = const [],
@@ -89,6 +90,9 @@ class FlareContactDetail extends StatelessWidget {
   /// Opens the friend's 朋友权限.
   final VoidCallback? onPermissions;
 
+  /// Offered when the profile is the detail page of an open conversation.
+  final VoidCallback? onSearchHistory;
+
   /// Host actions the kit cannot know about (report, share, an admin tool), drawn with the
   /// kit's own footer buttons; the kit reports the id back and nothing else (FR-046).
   final List<FlareDetailExtraAction> extraActions;
@@ -104,16 +108,7 @@ class FlareContactDetail extends StatelessWidget {
   /// The identity's avatar (prototype 86).
   static const double avatarSize = 86;
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
-    final labels =
-        this.labels ??
-        FlareContactDetailLabels.of(
-          FlareStrings.of(context),
-          FlareAppStrings.of(context),
-        );
-    final flareId = contact.flareId ?? '';
+  Widget? _settings(BuildContext context, FlareContactDetailLabels labels) {
     final rows = [
       if (onRemarkAndTags != null)
         FlareSettingsItem(
@@ -136,7 +131,38 @@ class FlareContactDetail extends StatelessWidget {
           icon: 'admin',
           disabled: busy,
         ),
+      if (onSearchHistory != null)
+        FlareSettingsItem(
+          key: 'searchHistory',
+          label: FlareStrings.of(context).conversationHeaderSearch,
+          icon: 'search',
+          disabled: busy,
+        ),
     ];
+    if (rows.isEmpty) return null;
+    return FlareSettingsList(
+      shrinkWrap: true,
+      sections: [FlareSettingsSection(items: rows)],
+      onSelect: (item) => switch (item.key) {
+        'remarkAndTags' => onRemarkAndTags?.call(),
+        'moments' => onMoments?.call(),
+        'permissions' => onPermissions?.call(),
+        'searchHistory' => onSearchHistory?.call(),
+        _ => null,
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    final labels =
+        this.labels ??
+        FlareContactDetailLabels.of(
+          FlareStrings.of(context),
+          FlareAppStrings.of(context),
+        );
+    final flareId = contact.flareId ?? '';
     final primaryLabel = primaryActionLabel ?? '';
     // The host's primary action leads the row; Message is then a secondary
     // key, so the row has one primary.
@@ -219,17 +245,7 @@ class FlareContactDetail extends StatelessWidget {
             ],
           ),
         ),
-        if (rows.isNotEmpty)
-          FlareSettingsList(
-            shrinkWrap: true,
-            sections: [FlareSettingsSection(items: rows)],
-            onSelect: (item) => switch (item.key) {
-              'remarkAndTags' => onRemarkAndTags?.call(),
-              'moments' => onMoments?.call(),
-              'permissions' => onPermissions?.call(),
-              _ => null,
-            },
-          ),
+        ?_settings(context, labels),
         // The main keys follow the rows, full width (F7/F9).
         for (final action in actions)
           Padding(

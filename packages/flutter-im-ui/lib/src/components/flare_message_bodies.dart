@@ -10,6 +10,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import '../emoji_sticker/emoji_sticker.dart';
 import 'action_icon.dart';
+import 'flare_animated_image_badge.dart';
 import 'flare_media_image.dart';
 import 'flare_icon.dart';
 import 'flare_location_map.dart';

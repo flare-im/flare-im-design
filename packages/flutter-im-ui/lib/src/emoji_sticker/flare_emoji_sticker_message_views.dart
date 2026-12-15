@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_emoji_sticker_catalog.dart';
 
@@ -165,7 +166,11 @@ class FlareStickerPackMessage extends StatelessWidget {
     final size = _stickerMessageSize(Size(width ?? 0, height ?? 0));
     final net = url?.trim() ?? '';
     final hasNet = net.startsWith('http://') || net.startsWith('https://');
-    final placeholder = _placeholder(colors, size.width, size.height);
+    final placeholder = _placeholder(
+      colors,
+      size,
+      FlareStrings.of(context).stickerLoadFailed,
+    );
     final fallback = hasNet
         ? _messageImage(
             image: NetworkImage(net),
@@ -184,19 +189,39 @@ class FlareStickerPackMessage extends StatelessWidget {
     );
   }
 
-  Widget _placeholder(FlareColors colors, double w, double h) => Container(
-    width: w,
-    height: h,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: colors.bgHover,
-      borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-      border: Border.all(color: colors.borderPrimary),
-    ),
-    child: Icon(
-      Icons.insert_emoticon_outlined,
-      size: 32,
-      color: colors.textSecondary,
+  Widget _placeholder(FlareColors colors, Size size, String label) => Semantics(
+    image: true,
+    label: label,
+    excludeSemantics: true,
+    child: Container(
+      width: math.max(size.width, _placeholderSize.width),
+      constraints: BoxConstraints(minHeight: size.height),
+      padding: const EdgeInsets.all(FlareSizes.spacingXs),
+      decoration: BoxDecoration(
+        color: colors.bgHover,
+        borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+        border: Border.all(color: colors.borderPrimary),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: FlareSizes.spacingXs,
+        children: [
+          Icon(
+            Icons.insert_emoticon_outlined,
+            size: 32,
+            color: colors.textSecondary,
+          ),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: colors.textSecondary,
+              fontSize: FlareSizes.fontSizeSm,
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }

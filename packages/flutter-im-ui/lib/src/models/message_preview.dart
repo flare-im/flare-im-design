@@ -499,7 +499,8 @@ String _storedPreviewTokenText(
         _or(_arg(args, const ['d']), strings.previewCustom),
       );
     case 'im.preview.placeholder':
-      return _or(_arg(args, const ['t']), strings.previewPlaceholder);
+      // Stored tokens contain sender-supplied fallback text, not the reason.
+      return strings.previewPlaceholder;
     case 'im.preview.unknown':
       return strings.previewUnknown;
     default:

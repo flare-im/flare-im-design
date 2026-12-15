@@ -330,6 +330,10 @@
       "mediaUnavailableVideo",
       "mediaUnavailableAudio",
       "imageLoadFailed",
+      "imageAnimated",
+      "imageZoomIn",
+      "imageZoomReset",
+      "stickerLoadFailed",
       "",
       "// 通用（与 iOS FlareStrings 同名）",
       "search",
@@ -639,6 +643,8 @@
       "messageActionSheetEmpty",
       "/** A covered spoiler in a rich-text body, as TalkBack names it (en: \"Spoiler, select to reveal\"). */",
       "messageSpoilerReveal",
+      "messageSpoilerHide",
+      "messageSelectCode",
       "/** An album body and its tiles, as TalkBack names them (en: \"{count} images\", \"Image {index} of {count}\", \"…, {more} more not shown\"). */",
       "messageImageGroupLabel",
       "messageImageGroupItem",
@@ -653,6 +659,7 @@
       "messageActionPinSelf",
       "messageActionUnpin",
       "messageActionCopy",
+      "messageActionCopyTitle",
       "messageActionPreview",
       "messageActionSave",
       "messageActionEdit",
@@ -757,6 +764,11 @@
       "previewAnnouncement",
       "previewCustom",
       "previewPlaceholder",
+      "placeholderEncrypted",
+      "placeholderDecryptFailed",
+      "placeholderExternal",
+      "placeholderImported",
+      "placeholderMigration",
       "previewUnknown",
       "systemEventMessageRecalled",
       "systemEventGroupCreated",
@@ -1371,6 +1383,10 @@
       "// Call record card (CallRecordCard)",
       "callRecordVoice",
       "callRecordVideo",
+      "callRecordDirectionIncoming",
+      "callRecordDirectionOutgoing",
+      "callRecordDetails",
+      "callRecordJoinCall",
       "callRecordWaitingAnswer",
       "callRecordIncoming",
       "callRecordGroupRinging",
@@ -1735,6 +1751,10 @@
       "// 通话记录卡片（FlareCallRecordCard）",
       "callRecordVoice",
       "callRecordVideo",
+      "callRecordDirectionIncoming",
+      "callRecordDirectionOutgoing",
+      "callRecordDetails",
+      "callRecordJoinCall",
       "callRecordWaitingAnswer",
       "callRecordIncoming",
       "callRecordGroupRinging",
@@ -2431,6 +2451,11 @@
       "previewCustom",
       "// en: [Placeholder]",
       "previewPlaceholder",
+      "placeholderEncrypted",
+      "placeholderDecryptFailed",
+      "placeholderExternal",
+      "placeholderImported",
+      "placeholderMigration",
       "// en: [Unknown]",
       "previewUnknown",
       "// en: Message recalled",
@@ -2660,6 +2685,8 @@
       "// en: Spoiler, select to reveal",
       "/// A covered spoiler in a rich-text body, as assistive technology names it.",
       "messageSpoilerReveal",
+      "messageSpoilerHide",
+      "messageSelectCode",
       "",
       "// en: {count} images",
       "/// An album body and its tiles, as assistive technology names them.",
@@ -2678,6 +2705,7 @@
       "messageActionPinSelf",
       "messageActionUnpin",
       "messageActionCopy",
+      "messageActionCopyTitle",
       "messageActionPreview",
       "messageActionSave",
       "messageActionEdit",
@@ -2840,6 +2868,10 @@
       "presenceAway",
       "// en: Image failed to load",
       "imageLoadFailed",
+      "imageAnimated",
+      "imageZoomIn",
+      "imageZoomReset",
+      "stickerLoadFailed",
       "// en: Connecting…",
       "connectionConnecting",
       "// en: Syncing messages…",
@@ -3779,6 +3811,8 @@
       "messageActionSheetEmpty",
       "/// A covered spoiler in a rich-text body, as assistive technology names it (en: \"Spoiler, select to reveal\").",
       "messageSpoilerReveal",
+      "messageSpoilerHide",
+      "messageSelectCode",
       "/// An album body and its tiles, as VoiceOver names them (en: \"{count} images\", \"Image {index} of {count}\",",
       "/// \"Image {index} of {count}, {more} more not shown\").",
       "messageImageGroupLabel",
@@ -3794,6 +3828,7 @@
       "messageActionPinSelf",
       "messageActionUnpin",
       "messageActionCopy",
+      "messageActionCopyTitle",
       "messageActionPreview",
       "messageActionSave",
       "messageActionEdit",
@@ -4105,6 +4140,10 @@
       "voicePlaybackFailed",
       "/// en: \"Image failed to load\" — the image preview when the image cannot load.",
       "imageLoadFailed",
+      "imageAnimated",
+      "imageZoomIn",
+      "imageZoomReset",
+      "stickerLoadFailed",
       "/// en: \"Video failed to load\" — the video player when the video cannot load.",
       "videoLoadFailed",
       "/// en: \"Image isn't available right now\"",
@@ -4464,6 +4503,11 @@
       "previewCustom",
       "/// en: \"[Placeholder]\"",
       "previewPlaceholder",
+      "placeholderEncrypted",
+      "placeholderDecryptFailed",
+      "placeholderExternal",
+      "placeholderImported",
+      "placeholderMigration",
       "/// en: \"[Unknown]\"",
       "previewUnknown",
       "/// en: \"Message recalled\"",
@@ -4736,6 +4780,10 @@
       "// Call record card (CallRecordCardView)",
       "callRecordVoice",
       "callRecordVideo",
+      "callRecordDirectionIncoming",
+      "callRecordDirectionOutgoing",
+      "callRecordDetails",
+      "callRecordJoinCall",
       "callRecordWaitingAnswer",
       "callRecordIncoming",
       "callRecordGroupRinging",
@@ -6254,6 +6302,26 @@
         "flutter",
         "ios"
       ]
+    },
+    "callRecordDirectionIncoming": {
+      "zh": "呼入",
+      "en": "Incoming",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "callRecordDirectionOutgoing": {
+      "zh": "呼出",
+      "en": "Outgoing",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "callRecordDetails": {
+      "zh": "通话详情",
+      "en": "Call details",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "callRecordJoinCall": {
+      "zh": "加入通话",
+      "en": "Join call",
+      "kits": ["android", "flutter", "ios", "vue"]
     },
     "callRecordVideo": {
       "zh": "视频通话",
@@ -9652,6 +9720,26 @@
         "ios"
       ]
     },
+    "imageAnimated": {
+      "zh": "动图",
+      "en": "Animated",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "imageZoomIn": {
+      "zh": "放大图片",
+      "en": "Zoom in",
+      "kits": ["android", "flutter", "ios"]
+    },
+    "imageZoomReset": {
+      "zh": "恢复原始大小",
+      "en": "Reset zoom",
+      "kits": ["android", "flutter", "ios"]
+    },
+    "stickerLoadFailed": {
+      "zh": "贴纸加载失败",
+      "en": "Sticker failed to load",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
     "imageLoadFailed": {
       "zh": "图片加载失败",
       "en": "Image didn't load",
@@ -10488,6 +10576,11 @@
         "ios"
       ]
     },
+    "messageActionCopyTitle": {
+      "zh": "复制标题",
+      "en": "Copy title",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
     "messageActionDelete": {
       "zh": "删除",
       "en": "Delete",
@@ -11020,6 +11113,16 @@
         "flutter",
         "ios"
       ]
+    },
+    "messageSelectCode": {
+      "zh": "选择整段代码",
+      "en": "Select code block",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "messageSpoilerHide": {
+      "zh": "收起隐藏内容",
+      "en": "Hide spoiler",
+      "kits": ["android", "flutter", "ios", "vue"]
     },
     "messageSpoilerReveal": {
       "zh": "剧透内容，点按显示",
@@ -14743,6 +14846,31 @@
         "flutter",
         "ios"
       ]
+    },
+    "placeholderEncrypted": {
+      "zh": "加密消息，暂时无法查看",
+      "en": "Encrypted message. Currently unavailable.",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "placeholderDecryptFailed": {
+      "zh": "消息解密失败",
+      "en": "Could not decrypt this message.",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "placeholderExternal": {
+      "zh": "来自外部的消息，无法查看",
+      "en": "This external message is unavailable.",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "placeholderImported": {
+      "zh": "导入的消息，无法查看",
+      "en": "This imported message is unavailable.",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "placeholderMigration": {
+      "zh": "迁移的消息，无法查看",
+      "en": "This migrated message is unavailable.",
+      "kits": ["android", "flutter", "ios", "vue"]
     },
     "previewPlaceholder": {
       "zh": "[占位]",

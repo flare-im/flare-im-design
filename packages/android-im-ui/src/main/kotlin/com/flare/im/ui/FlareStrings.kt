@@ -619,6 +619,14 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["mediaUnavailableAudio"] as? String) ?: "语音暂时无法加载"
     val imageLoadFailed: String
         get() = (overrides["imageLoadFailed"] as? String) ?: "图片加载失败"
+    val imageAnimated: String
+        get() = (overrides["imageAnimated"] as? String) ?: "动图"
+    val imageZoomIn: String
+        get() = (overrides["imageZoomIn"] as? String) ?: "放大图片"
+    val imageZoomReset: String
+        get() = (overrides["imageZoomReset"] as? String) ?: "恢复原始大小"
+    val stickerLoadFailed: String
+        get() = (overrides["stickerLoadFailed"] as? String) ?: "贴纸加载失败"
 
     // 通用（与 iOS FlareStrings 同名）
     val search: String
@@ -1234,6 +1242,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     /** A covered spoiler in a rich-text body, as TalkBack names it (en: "Spoiler, select to reveal"). */
     val messageSpoilerReveal: String
         get() = (overrides["messageSpoilerReveal"] as? String) ?: "剧透内容，点按显示"
+    val messageSpoilerHide: String
+        get() = (overrides["messageSpoilerHide"] as? String) ?: "收起隐藏内容"
+    val messageSelectCode: String
+        get() = (overrides["messageSelectCode"] as? String) ?: "选择整段代码"
     /** An album body and its tiles, as TalkBack names them (en: "{count} images", "Image {index} of {count}", "…, {more} more not shown"). */
     val messageImageGroupLabel: (Int) -> String
         get() = (overrides["messageImageGroupLabel"] as? ((Int) -> String)) ?: { count -> "$count 张图片" }
@@ -1261,6 +1273,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["messageActionUnpin"] as? String) ?: "取消置顶"
     val messageActionCopy: String
         get() = (overrides["messageActionCopy"] as? String) ?: "复制"
+    val messageActionCopyTitle: String
+        get() = (overrides["messageActionCopyTitle"] as? String) ?: "复制标题"
     val messageActionPreview: String
         get() = (overrides["messageActionPreview"] as? String) ?: "预览"
     val messageActionSave: String
@@ -1447,6 +1461,16 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["previewCustom"] as? String) ?: "[自定义]"
     val previewPlaceholder: String
         get() = (overrides["previewPlaceholder"] as? String) ?: "[占位]"
+    val placeholderEncrypted: String
+        get() = (overrides["placeholderEncrypted"] as? String) ?: "加密消息，暂时无法查看"
+    val placeholderDecryptFailed: String
+        get() = (overrides["placeholderDecryptFailed"] as? String) ?: "消息解密失败"
+    val placeholderExternal: String
+        get() = (overrides["placeholderExternal"] as? String) ?: "来自外部的消息，无法查看"
+    val placeholderImported: String
+        get() = (overrides["placeholderImported"] as? String) ?: "导入的消息，无法查看"
+    val placeholderMigration: String
+        get() = (overrides["placeholderMigration"] as? String) ?: "迁移的消息，无法查看"
     val previewUnknown: String
         get() = (overrides["previewUnknown"] as? String) ?: "[未知]"
     val systemEventMessageRecalled: String
@@ -2608,6 +2632,14 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["callRecordVoice"] as? String) ?: "语音通话"
     val callRecordVideo: String
         get() = (overrides["callRecordVideo"] as? String) ?: "视频通话"
+    val callRecordDirectionIncoming: String
+        get() = (overrides["callRecordDirectionIncoming"] as? String) ?: "呼入"
+    val callRecordDirectionOutgoing: String
+        get() = (overrides["callRecordDirectionOutgoing"] as? String) ?: "呼出"
+    val callRecordDetails: String
+        get() = (overrides["callRecordDetails"] as? String) ?: "通话详情"
+    val callRecordJoinCall: String
+        get() = (overrides["callRecordJoinCall"] as? String) ?: "加入通话"
     val callRecordWaitingAnswer: String
         get() = (overrides["callRecordWaitingAnswer"] as? String) ?: "等待对方接听"
     val callRecordIncoming: String
@@ -3663,6 +3695,18 @@ class FlareStringsBuilder internal constructor() {
     var imageLoadFailed: String
         get() = (values["imageLoadFailed"] as? String) ?: "图片加载失败"
         set(value) { values["imageLoadFailed"] = value }
+    var imageAnimated: String
+        get() = (values["imageAnimated"] as? String) ?: "动图"
+        set(value) { values["imageAnimated"] = value }
+    var imageZoomIn: String
+        get() = (values["imageZoomIn"] as? String) ?: "放大图片"
+        set(value) { values["imageZoomIn"] = value }
+    var imageZoomReset: String
+        get() = (values["imageZoomReset"] as? String) ?: "恢复原始大小"
+        set(value) { values["imageZoomReset"] = value }
+    var stickerLoadFailed: String
+        get() = (values["stickerLoadFailed"] as? String) ?: "贴纸加载失败"
+        set(value) { values["stickerLoadFailed"] = value }
 
     // 通用（与 iOS FlareStrings 同名）
     var search: String
@@ -4554,6 +4598,12 @@ class FlareStringsBuilder internal constructor() {
     var messageSpoilerReveal: String
         get() = (values["messageSpoilerReveal"] as? String) ?: "剧透内容，点按显示"
         set(value) { values["messageSpoilerReveal"] = value }
+    var messageSpoilerHide: String
+        get() = (values["messageSpoilerHide"] as? String) ?: "收起隐藏内容"
+        set(value) { values["messageSpoilerHide"] = value }
+    var messageSelectCode: String
+        get() = (values["messageSelectCode"] as? String) ?: "选择整段代码"
+        set(value) { values["messageSelectCode"] = value }
     /** An album body and its tiles, as TalkBack names them (en: "{count} images", "Image {index} of {count}", "…, {more} more not shown"). */
     var messageImageGroupLabel: (Int) -> String
         get() = (values["messageImageGroupLabel"] as? ((Int) -> String)) ?: { count -> "$count 张图片" }
@@ -4594,6 +4644,9 @@ class FlareStringsBuilder internal constructor() {
     var messageActionCopy: String
         get() = (values["messageActionCopy"] as? String) ?: "复制"
         set(value) { values["messageActionCopy"] = value }
+    var messageActionCopyTitle: String
+        get() = (values["messageActionCopyTitle"] as? String) ?: "复制标题"
+        set(value) { values["messageActionCopyTitle"] = value }
     var messageActionPreview: String
         get() = (values["messageActionPreview"] as? String) ?: "预览"
         set(value) { values["messageActionPreview"] = value }
@@ -4862,6 +4915,21 @@ class FlareStringsBuilder internal constructor() {
     var previewPlaceholder: String
         get() = (values["previewPlaceholder"] as? String) ?: "[占位]"
         set(value) { values["previewPlaceholder"] = value }
+    var placeholderEncrypted: String
+        get() = (values["placeholderEncrypted"] as? String) ?: "加密消息，暂时无法查看"
+        set(value) { values["placeholderEncrypted"] = value }
+    var placeholderDecryptFailed: String
+        get() = (values["placeholderDecryptFailed"] as? String) ?: "消息解密失败"
+        set(value) { values["placeholderDecryptFailed"] = value }
+    var placeholderExternal: String
+        get() = (values["placeholderExternal"] as? String) ?: "来自外部的消息，无法查看"
+        set(value) { values["placeholderExternal"] = value }
+    var placeholderImported: String
+        get() = (values["placeholderImported"] as? String) ?: "导入的消息，无法查看"
+        set(value) { values["placeholderImported"] = value }
+    var placeholderMigration: String
+        get() = (values["placeholderMigration"] as? String) ?: "迁移的消息，无法查看"
+        set(value) { values["placeholderMigration"] = value }
     var previewUnknown: String
         get() = (values["previewUnknown"] as? String) ?: "[未知]"
         set(value) { values["previewUnknown"] = value }
@@ -6570,6 +6638,18 @@ class FlareStringsBuilder internal constructor() {
     var callRecordVideo: String
         get() = (values["callRecordVideo"] as? String) ?: "视频通话"
         set(value) { values["callRecordVideo"] = value }
+    var callRecordDirectionIncoming: String
+        get() = (values["callRecordDirectionIncoming"] as? String) ?: "呼入"
+        set(value) { values["callRecordDirectionIncoming"] = value }
+    var callRecordDirectionOutgoing: String
+        get() = (values["callRecordDirectionOutgoing"] as? String) ?: "呼出"
+        set(value) { values["callRecordDirectionOutgoing"] = value }
+    var callRecordDetails: String
+        get() = (values["callRecordDetails"] as? String) ?: "通话详情"
+        set(value) { values["callRecordDetails"] = value }
+    var callRecordJoinCall: String
+        get() = (values["callRecordJoinCall"] as? String) ?: "加入通话"
+        set(value) { values["callRecordJoinCall"] = value }
     var callRecordWaitingAnswer: String
         get() = (values["callRecordWaitingAnswer"] as? String) ?: "等待对方接听"
         set(value) { values["callRecordWaitingAnswer"] = value }

@@ -385,6 +385,9 @@ class FlareAppStrings {
   /// 此消息将从所有群成员的聊天记录中移除。 · This message will be removed from every group member’s chat history.
   String get chatDeleteForGroupDescription => _text('chat.deleteForGroupDescription');
 
+  /// {group} · {sender}：{preview} · {group} · {sender}: {preview}
+  String chatDeleteForGroupTarget({required Object group, required Object sender, required Object preview}) => _format('chat.deleteForGroupTarget', {'group': group, 'sender': sender, 'preview': preview});
+
   /// 删除全员消息 · Delete message for everyone
   String get chatDeleteForGroupTitle => _text('chat.deleteForGroupTitle');
 
@@ -1897,6 +1900,9 @@ class FlareAppStrings {
   /// 暂时无法加载，请重试 · Couldn't load this. Try again.
   String get pluginDetailLoadFailed => _text('plugin.detailLoadFailed');
 
+  /// 修改我的接龙 · Edit my entry
+  String get pluginSolitaireEditMine => _text('plugin.solitaireEditMine');
+
   /// 仅语音通话 · Audio calls only
   String get pluginCapabilityCallAudio => _text('pluginCapability.callAudio');
 
@@ -2987,6 +2993,7 @@ const Map<String, String> _zhCN = {
   'chat.deleteDescription': '从你的所有设备上删除这条消息，对方仍能看到。',
   'chat.deleteFailed': '删除失败，请重试。',
   'chat.deleteForGroupDescription': '此消息将从所有群成员的聊天记录中移除。',
+  'chat.deleteForGroupTarget': '{group} · {sender}：{preview}',
   'chat.deleteForGroupTitle': '删除全员消息',
   'chat.deleteManyDescription': '从你的所有设备上删除这些消息，对方仍能看到。',
   'chat.deleteSomeFailed': '有 {count} 条消息未删除，请重试',
@@ -3491,6 +3498,7 @@ const Map<String, String> _zhCN = {
   'nav.contacts': '通讯录',
   'nav.me': '我',
   'plugin.detailLoadFailed': '暂时无法加载，请重试',
+  'plugin.solitaireEditMine': '修改我的接龙',
   'pluginCapability.callAudio': '仅语音通话',
   'pluginCapability.callScreen': '语音、视频和屏幕共享',
   'pluginCapability.callUnknown': '通话（范围未知）',
@@ -3928,6 +3936,7 @@ const Map<String, String> _enUS = {
   'chat.deleteDescription': 'Deletes this message from all your devices. The other person still sees it.',
   'chat.deleteFailed': 'Couldn\'t delete the message. Try again.',
   'chat.deleteForGroupDescription': 'This message will be removed from every group member’s chat history.',
+  'chat.deleteForGroupTarget': '{group} · {sender}: {preview}',
   'chat.deleteForGroupTitle': 'Delete message for everyone',
   'chat.deleteManyDescription': 'Deletes these messages from all your devices. The other person still sees them.',
   'chat.deleteSomeFailed': '{count} messages were not deleted. Try again.',
@@ -4432,6 +4441,7 @@ const Map<String, String> _enUS = {
   'nav.contacts': 'Contacts',
   'nav.me': 'Me',
   'plugin.detailLoadFailed': 'Couldn\'t load this. Try again.',
+  'plugin.solitaireEditMine': 'Edit my entry',
   'pluginCapability.callAudio': 'Audio calls only',
   'pluginCapability.callScreen': 'Audio, video and screen sharing',
   'pluginCapability.callUnknown': 'Calls (scope unknown)',

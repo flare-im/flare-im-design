@@ -12,6 +12,8 @@ import 'flare_modal.dart';
 
 /// The call record in the chat timeline — the media icon, one
 /// viewer-relative status line, the media name and at most one action.
+/// Completed direct calls include direction. Joining and calling back both
+/// require confirmation while the same action remains available.
 /// Spec: Call/CallRecordCard (`FlareCallRecordCard`); the rules are the shared
 /// table `spec/call-record-vectors.json` ([flareCallRecordStatus],
 /// [flareCallRecordTone], [flareCallRecordAction]).
@@ -101,15 +103,26 @@ class FlareCallRecordCard extends StatefulWidget {
   @override
   State<FlareCallRecordCard> createState() => _FlareCallRecordCardState();
 
+  String _mediaName(FlareStrings strings) => media == FlareCallMode.video
+      ? strings.callRecordVideo
+      : strings.callRecordVoice;
+
+  String _mediaLabel(FlareStrings strings) {
+    final name = _mediaName(strings);
+    if (status != FlareCallRecordStatus.duration) return name;
+    final direction = viewerIsInitiator
+        ? strings.callRecordDirectionOutgoing
+        : strings.callRecordDirectionIncoming;
+    return '$name · $direction';
+  }
+
   Widget _buildCard(BuildContext context, VoidCallback? activate) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
     final text = statusFor(strings);
     final danger = flareCallRecordTone(status) == FlareCallRecordTone.danger;
     final action = this.action;
-    final mediaText = media == FlareCallMode.video
-        ? strings.callRecordVideo
-        : strings.callRecordVoice;
+    final mediaText = _mediaLabel(strings);
     final accent = danger ? colors.error : colors.primary;
     final ink = danger ? colors.errorText : colors.primaryText;
 
@@ -177,8 +190,6 @@ class FlareCallRecordCard extends StatefulWidget {
                         const SizedBox(height: FlareSizes.spacing3xs),
                         Text(
                           mediaText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: colors.textTertiary,
                             fontSize: FlareSizes.fontSizeSm,
@@ -193,9 +204,7 @@ class FlareCallRecordCard extends StatefulWidget {
                   const SizedBox(width: FlareSizes.spacingSm),
                   FlareButton(
                     key: actionKey,
-                    label: action == FlareCallRecordAction.join
-                        ? strings.callRecordJoin
-                        : strings.callRecordCallBack,
+                    label: strings.callRecordJoin,
                     variant: FlareButtonVariant.secondary,
                     size: FlareControlSize.sm,
                     loading: busy,
@@ -222,24 +231,31 @@ class FlareCallRecordCard extends StatefulWidget {
 class _FlareCallRecordCardState extends State<FlareCallRecordCard> {
   bool _confirming = false;
 
+  VoidCallback? get _handler => widget.busy
+      ? null
+      : switch (widget.action) {
+          FlareCallRecordAction.join => widget.onJoin,
+          FlareCallRecordAction.callBack => widget.onCallBack,
+          null => null,
+        };
+
   Future<void> _activate() async {
-    if (widget.busy || _confirming) return;
-    if (widget.action == FlareCallRecordAction.join) {
-      widget.onJoin?.call();
-      return;
-    }
-    if (widget.action != FlareCallRecordAction.callBack ||
-        widget.onCallBack == null)
-      return;
+    if (_confirming || _handler == null) return;
     _confirming = true;
     final strings = FlareStrings.of(context);
+    final action = widget.action;
+    final join = action == FlareCallRecordAction.join;
+    final title = join ? strings.callRecordDetails : strings.callRecordCallBack;
+    final media = widget._mediaName(strings);
+    final detail = join
+        ? widget.statusFor(strings)
+        : strings.callRecordConfirmCallBack;
     try {
       final confirmed = await FlareModal.show<bool>(
         context,
         builder: (routeContext) => FlareModal(
-          title:
-              '${strings.callRecordCallBack} · ${widget.media == FlareCallMode.video ? strings.callRecordVideo : strings.callRecordVoice}',
-          child: Text(strings.callRecordConfirmCallBack),
+          title: '$title · $media',
+          child: Text(detail),
           footer: [
             FlareButton(
               label: strings.cancel,
@@ -247,31 +263,21 @@ class _FlareCallRecordCardState extends State<FlareCallRecordCard> {
               onPressed: () => Navigator.of(routeContext).pop(false),
             ),
             FlareButton(
-              label: strings.confirm,
+              label: join ? strings.callRecordJoinCall : strings.confirm,
               onPressed: () => Navigator.of(routeContext).pop(true),
             ),
           ],
         ),
       );
-      if (confirmed == true &&
-          mounted &&
-          !widget.busy &&
-          widget.action == FlareCallRecordAction.callBack)
-        widget.onCallBack?.call();
+      if (confirmed == true && mounted && widget.action == action) {
+        _handler?.call();
+      }
     } finally {
       _confirming = false;
     }
   }
 
   @override
-  Widget build(BuildContext context) => widget._buildCard(
-    context,
-    widget.busy ||
-            widget.action == null ||
-            (widget.action == FlareCallRecordAction.join
-                ? widget.onJoin == null
-                : widget.onCallBack == null)
-        ? null
-        : _activate,
-  );
+  Widget build(BuildContext context) =>
+      widget._buildCard(context, _handler == null ? null : _activate);
 }

@@ -22,6 +22,7 @@ abstract final class FlareProtectedImageViewer {
         pageBuilder: (inner, _, _) => FlareImagePreview(
           show: true,
           imageSrc: '',
+          showZoomButton: false,
           onClose: () => Navigator.of(inner).maybePop(),
           imageBuilder: (_, _) => RawImage(image: image, fit: BoxFit.contain),
         ),

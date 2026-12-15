@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import '../emoji_sticker/flare_emoji_sticker_catalog.dart';
 import '../emoji_sticker/flare_emoji_sticker_message_views.dart';
 import '../emoji_sticker/flare_static_asset_image.dart';
+import '../models/directory_data.dart';
 import '../models/rich_doc.dart';
 import '../models/url_safety.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_button.dart';
 import 'flare_link_mismatch.dart';
 
 /// rich text — the RichDoc v2 document the core stores for a rich-text message
@@ -19,7 +21,8 @@ import 'flare_link_mismatch.dart';
 ///
 /// A link reaches [onLinkTap] only when `safeExternalUrl` accepts it; a
 /// refused link keeps its words. A spoiler stays covered — named for assistive
-/// technology — until the reader taps it. Colours follow [FlareTextMessage]:
+/// technology — until the reader taps it, and can be covered again.
+/// Colours follow [FlareTextMessage]:
 /// the bubble's foreground, links in the brand colour when incoming, mentions
 /// at weight 500 in the brand text colour (600 in the bubble colour when
 /// outgoing).
@@ -31,6 +34,7 @@ class FlareRichTextMessage extends StatefulWidget {
     this.title = '',
     this.self = false,
     this.selectable = false,
+    this.canCopy = false,
     this.onLinkTap,
   });
 
@@ -39,6 +43,9 @@ class FlareRichTextMessage extends StatefulWidget {
   final String title;
   final bool self;
   final bool selectable;
+
+  /// Enable independent selection of code blocks when copying is allowed.
+  final bool canCopy;
   final ValueChanged<String>? onLinkTap;
 
   @override
@@ -141,6 +148,11 @@ class _FlareRichTextMessageState extends State<FlareRichTextMessage> {
     return _column([
       if (title.isNotEmpty) _title(title, base),
       for (final block in blocks) _block(block, base, paint),
+      if (_revealed)
+        _richAction(
+          strings.messageSpoilerHide,
+          () => setState(() => _revealed = false),
+        ),
     ]);
   }
 
@@ -204,25 +216,12 @@ class _FlareRichTextMessageState extends State<FlareRichTextMessage> {
           ),
         );
       case FlareRichCode(:final text):
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: paint.foreground.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
-          ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: FlareSizes.spacingSm,
-              vertical: FlareSizes.spacingXs,
-            ),
-            child: Text(
-              text,
-              softWrap: false,
-              style: base.copyWith(
-                fontFamily: 'monospace',
-                fontSize: FlareSizes.fontSizeXl * 0.92,
-              ),
-            ),
+        return _CodeBlock(
+          text: text,
+          canCopy: widget.canCopy && text.trim().isNotEmpty,
+          style: base.copyWith(
+            fontFamily: 'monospace',
+            fontSize: FlareSizes.fontSizeXl * 0.92,
           ),
         );
       case FlareRichList(:final ordered, :final items):
@@ -400,6 +399,80 @@ class _FlareRichTextMessageState extends State<FlareRichTextMessage> {
       ),
     );
   }
+}
+
+// Keep each button a distinct reading stop inside the message.
+Widget _richAction(String label, VoidCallback onPressed) => Semantics(
+  container: true,
+  child: FlareButton(
+    label: label,
+    appearance: FlareButtonAppearance.text,
+    variant: FlareButtonVariant.secondary,
+    size: FlareControlSize.sm,
+    onPressed: onPressed,
+  ),
+);
+
+class _CodeBlock extends StatefulWidget {
+  const _CodeBlock({
+    required this.text,
+    required this.canCopy,
+    required this.style,
+  });
+
+  final String text;
+  final bool canCopy;
+  final TextStyle style;
+
+  @override
+  State<_CodeBlock> createState() => _CodeBlockState();
+}
+
+class _CodeBlockState extends State<_CodeBlock> {
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _selectAll() {
+    _focus.requestFocus();
+    final editor = _focus.context?.findAncestorStateOfType<EditableTextState>();
+    editor?.selectAll(SelectionChangedCause.toolbar);
+    editor?.showToolbar();
+  }
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: widget.style.color!.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.canCopy)
+          _richAction(FlareStrings.of(context).messageSelectCode, _selectAll),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(
+            horizontal: FlareSizes.spacingSm,
+            vertical: FlareSizes.spacingXs,
+          ),
+          child: widget.canCopy
+              ? SelectableText(
+                  widget.text,
+                  style: widget.style,
+                  focusNode: _focus,
+                )
+              : Text(widget.text, softWrap: false, style: widget.style),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Paint {

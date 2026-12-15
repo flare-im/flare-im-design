@@ -419,6 +419,7 @@ enum FlareCardKind { personal, group, generic }
 class FlareCardContent extends FlareMessageContent {
   const FlareCardContent({
     required this.title,
+    this.titleIsFallback = false,
     this.subtitle,
     this.imageUrl,
     this.sourceLabel,
@@ -430,6 +431,9 @@ class FlareCardContent extends FlareMessageContent {
   /// "user" card). A personal card with one reports it to the host on a tap.
   final String? userId;
   final String title;
+
+  /// A localized placeholder is displayed instead of a real, copyable title.
+  final bool titleIsFallback;
 
   /// A generic card's second line. Personal and group cards never show it:
   /// what they may say beside the name is [sourceLabel].

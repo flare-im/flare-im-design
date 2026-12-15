@@ -108,6 +108,7 @@ class FlareMessageContentView extends StatelessWidget {
     this.surface,
     this.failed = false,
     this.selectionMode = false,
+    this.canCopy = false,
   });
 
   final FlareMessageContent content;
@@ -125,6 +126,7 @@ class FlareMessageContentView extends StatelessWidget {
   /// The row is in multi-select: the content is inert and a tap goes to the
   /// row, which toggles its selection.
   final bool selectionMode;
+  final bool canCopy;
 
   /// This device's own message whose media is still uploading
   /// (`FlareMessageData.uploadProgress`). Its pictures may then come from the
@@ -351,7 +353,9 @@ class FlareMessageContentView extends StatelessWidget {
       if (open != null && mismatch != null) open = () => mismatch.show(context);
     }
     return FlareLinkCardMessage(
-      title: card.title,
+      title: card.title.trim().isEmpty
+          ? url ?? FlareStrings.of(context).previewLink
+          : card.title,
       description: card.description,
       thumb: card.imageUrl,
       domain: mismatch == null
@@ -367,6 +371,7 @@ class FlareMessageContentView extends StatelessWidget {
     FlareImageContent c => FlareImageMessage(
       src: c.thumbnailUrl ?? c.url,
       alt: c.alt,
+      animated: c.animated,
       width: 290,
       height: c.width != null && c.height != null && c.width! > 0
           ? (290 * c.height! / c.width!).clamp(48, 290)
@@ -435,6 +440,8 @@ class FlareMessageContentView extends StatelessWidget {
               flareIsStandaloneEmojiMessage(c.plainText) =>
         FlareEmojiMessage(emoji: c.plainText.trim()),
       FlareRichTextContent c => FlareRichTextMessage(
+        key: ValueKey(messageId),
+        canCopy: canCopy && !selectionMode && !previewMode,
         docJson: c.docJson,
         plainText: c.plainText,
         title: c.title,
@@ -454,6 +461,7 @@ class FlareMessageContentView extends StatelessWidget {
         src: flarePictureSource(c).src,
         allowLocalFile: flarePictureSource(c).local,
         alt: c.alt,
+        animated: c.animated,
         width: 290,
         height: c.width != null && c.height != null && c.width! > 0
             ? (290 * c.height! / c.width!).clamp(48, 290)
@@ -601,9 +609,7 @@ class FlareMessageContentView extends StatelessWidget {
         self: self,
         selectionMode: selectionMode,
       ),
-      // A picture, a video or a voice message whose address is missing is
-      // still that kind of message: it says it cannot be loaded right now,
-      // never "unsupported" (the same in all four kits).
+      // Missing media is unavailable, never an unsupported message.
       FlareGenericContent c
           when _mediaUnavailableLine(c.contentType, FlareStrings.of(context)) !=
               null =>

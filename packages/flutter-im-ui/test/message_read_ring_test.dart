@@ -1,4 +1,5 @@
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +47,40 @@ void main() {
       '2 人已读，3 人未读',
     );
     semantics.dispose();
+  });
+
+  testWidgets('C242 hover and focus share the read counts until exit', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        FlareMessageMeta(
+          status: FlareMessageDeliveryStatus.sent,
+          group: true,
+          readSummary: _partial,
+          onReadReceiptOpen: () {},
+        ),
+      ),
+    );
+    final counts = find.text('2 人已读，3 人未读', findRichText: true);
+    final center = tester.getCenter(ring);
+    final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await pointer.addPointer();
+    await pointer.moveTo(center);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(counts, findsOneWidget);
+    await pointer.removePointer();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(counts, findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(counts, findsOneWidget);
+    expect(tester.getCenter(ring), center);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pumpAndSettle();
+    expect(counts, findsNothing);
   });
 
   testWidgets('with a listener it is a button: tap, Enter and Space open', (

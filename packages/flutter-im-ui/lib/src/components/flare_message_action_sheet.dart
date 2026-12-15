@@ -95,7 +95,7 @@ String? flareCopyableText(FlareMessageContent? content) {
   final text = switch (content) {
     FlareTextContent(:final text) => text,
     FlareRichTextContent(:final plainText) => plainText,
-    FlareCardContent(:final title) => title,
+    FlareCardContent(:final title, titleIsFallback: false) => title,
     FlareLinkCardContent(:final title) => title,
     FlareAnnouncementContent(:final title) => title,
     _ => null,
@@ -144,7 +144,12 @@ List<FlareMessageMenuEntry> messageMenuActions(
     (
       a.canCopy && flareCopyableText(content) != null,
       'copy',
-      strings.messageActionCopy,
+      switch (content) {
+        FlareCardContent() ||
+        FlareLinkCardContent() ||
+        FlareAnnouncementContent() => strings.messageActionCopyTitle,
+        _ => strings.messageActionCopy,
+      },
       'copy',
     ),
     (a.canMultiSelect, 'preview', strings.messageActionPreview, 'eye'),
@@ -156,7 +161,8 @@ List<FlareMessageMenuEntry> messageMenuActions(
       'folder',
     ),
     (
-      a.canEdit && (content is! FlareRichTextContent || content.hasEditableSource),
+      a.canEdit &&
+          (content is! FlareRichTextContent || content.hasEditableSource),
       'edit',
       strings.messageActionEdit,
       'edit',

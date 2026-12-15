@@ -579,6 +579,8 @@ extension _FlareMessageListRows on _FlareMessageListState {
       showSelfAvatar: widget.showSelfAvatar,
       showGroupSenderName: widget.showGroupSenderName,
     );
+    final menu = widget.menu;
+    final availability = menu?.availability(msg);
     Widget bubble = FlareMessageBubble(
       message: msg,
       currentUserId: widget.currentUserId,
@@ -610,9 +612,10 @@ extension _FlareMessageListRows on _FlareMessageListState {
       onReact: widget.onReact,
       // The hover toolbar's ☺ follows the core's answer when the list owns
       // the menus.
-      canReact:
-          widget.menu == null ||
-          widget.menu!.availability(msg)?.canReact == true,
+      canReact: menu == null || availability?.canReact == true,
+      canCopy:
+          availability?.canCopy == true &&
+          !menu!.hiddenActions.contains('copy'),
       onReply: widget.onReply ?? widget.onSwipeReply,
       onReadReceiptOpen: widget.onReadReceiptOpen,
       // Loaded quotes scroll here; others go to the host when it can load them.

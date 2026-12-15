@@ -129,6 +129,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "copyLink": "复制链接",
       "deleteDescription": "从你的所有设备上删除这条消息，对方仍能看到。",
       "deleteForGroupDescription": "此消息将从所有群成员的聊天记录中移除。",
+      "deleteForGroupTarget": "{group} · {sender}：{preview}",
       "deleteForGroupTitle": "删除全员消息",
       "deleteManyDescription": "从你的所有设备上删除这些消息，对方仍能看到。",
       "deleteSomeFailed": "有 {count} 条消息未删除，请重试",
@@ -579,6 +580,9 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "contacts": "通讯录",
       "me": "我"
     },
+    "plugin": {
+      "solitaireEditMine": "修改我的接龙"
+    },
     "pluginCapability": {
       "callAudio": "仅语音通话",
       "callScreen": "语音、视频和屏幕共享",
@@ -964,6 +968,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "copyLink": "Copy link",
       "deleteDescription": "Deletes this message from all your devices. The other person still sees it.",
       "deleteForGroupDescription": "This message will be removed from every group member’s chat history.",
+      "deleteForGroupTarget": "{group} · {sender}: {preview}",
       "deleteForGroupTitle": "Delete message for everyone",
       "deleteManyDescription": "Deletes these messages from all your devices. The other person still sees them.",
       "deleteSomeFailed": "{count} messages were not deleted. Try again.",
@@ -1413,6 +1418,9 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "chats": "Chats",
       "contacts": "Contacts",
       "me": "Me"
+    },
+    "plugin": {
+      "solitaireEditMine": "Edit my entry"
     },
     "pluginCapability": {
       "callAudio": "Audio calls only",

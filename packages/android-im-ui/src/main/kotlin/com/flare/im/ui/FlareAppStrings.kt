@@ -368,6 +368,9 @@ class FlareAppStrings private constructor(
     /** 此消息将从所有群成员的聊天记录中移除。 · This message will be removed from every group member’s chat history. */
     val chatDeleteForGroupDescription: String get() = text("chat.deleteForGroupDescription")
 
+    /** {group} · {sender}：{preview} · {group} · {sender}: {preview} */
+    fun chatDeleteForGroupTarget(group: Any, sender: Any, preview: Any): String = format("chat.deleteForGroupTarget", "group" to group, "sender" to sender, "preview" to preview)
+
     /** 删除全员消息 · Delete message for everyone */
     val chatDeleteForGroupTitle: String get() = text("chat.deleteForGroupTitle")
 
@@ -1880,6 +1883,9 @@ class FlareAppStrings private constructor(
     /** 暂时无法加载，请重试 · Couldn't load this. Try again. */
     val pluginDetailLoadFailed: String get() = text("plugin.detailLoadFailed")
 
+    /** 修改我的接龙 · Edit my entry */
+    val pluginSolitaireEditMine: String get() = text("plugin.solitaireEditMine")
+
     /** 仅语音通话 · Audio calls only */
     val pluginCapabilityCallAudio: String get() = text("pluginCapability.callAudio")
 
@@ -2971,6 +2977,7 @@ private fun flareAppStringsZhCNPart0(table: MutableMap<String, String>) {
     table["chat.deleteDescription"] = "从你的所有设备上删除这条消息，对方仍能看到。"
     table["chat.deleteFailed"] = "删除失败，请重试。"
     table["chat.deleteForGroupDescription"] = "此消息将从所有群成员的聊天记录中移除。"
+    table["chat.deleteForGroupTarget"] = "{group} · {sender}：{preview}"
     table["chat.deleteForGroupTitle"] = "删除全员消息"
     table["chat.deleteManyDescription"] = "从你的所有设备上删除这些消息，对方仍能看到。"
     table["chat.deleteSomeFailed"] = "有 {count} 条消息未删除，请重试"
@@ -3008,10 +3015,10 @@ private fun flareAppStringsZhCNPart0(table: MutableMap<String, String>) {
     table["chat.imageNoneSelected"] = "没有选中图片"
     table["chat.imageSendFailed"] = "图片未能发送，请重试"
     table["chat.imageUploadFailed"] = "图片上传失败，没有发送"
-    table["chat.imageUploadFailedAlbum"] = "有图片上传失败，这组图片没有发送"
 }
 
 private fun flareAppStringsZhCNPart1(table: MutableMap<String, String>) {
+    table["chat.imageUploadFailedAlbum"] = "有图片上传失败，这组图片没有发送"
     table["chat.inboxEmptyDescription"] = "添加第一位好友，开始一段对话。"
     table["chat.inboxEmptyTitle"] = "还没有会话"
     table["chat.linkCopied"] = "链接已复制"
@@ -3161,10 +3168,10 @@ private fun flareAppStringsZhCNPart1(table: MutableMap<String, String>) {
     table["contactDetail.saveFailed"] = "保存失败，请重试。"
     table["contactDetail.sendRequest"] = "发送申请"
     table["contactDetail.staleProfile"] = "资料没有刷新"
-    table["contactDetail.starFailed"] = "设为星标好友失败，请重试"
 }
 
 private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
+    table["contactDetail.starFailed"] = "设为星标好友失败，请重试"
     table["contactDetail.title"] = "个人资料"
     table["contactDetail.unblockDescription"] = "移出后对方可以再次向你发送消息和好友申请。"
     table["contactDetail.unblockFailed"] = "移出黑名单失败，请重试。"
@@ -3314,10 +3321,10 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["groupDetail.permissionUpdateFailed"] = "群权限没有更新，请重试"
     table["groupDetail.pinFailed"] = "置顶没有成功，请重试"
     table["groupDetail.promoteFailed"] = "设为管理员失败，请重试"
-    table["groupDetail.rejectRequestFailed"] = "拒绝入群申请失败，请重试"
 }
 
 private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
+    table["groupDetail.rejectRequestFailed"] = "拒绝入群申请失败，请重试"
     table["groupDetail.removeMemberAction"] = "移出"
     table["groupDetail.removeMemberDescription"] = "被移出的成员不再接收这个群的消息。"
     table["groupDetail.removeMemberFailed"] = "移出成员失败，请重试。"
@@ -3467,10 +3474,10 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["moments.imageUploadFailed"] = "图片没有上传，请重试"
     table["moments.likeFailed"] = "点赞没有成功，请重试"
     table["moments.loadFailedDescription"] = "请检查网络后重试。"
-    table["moments.loadFailedTitle"] = "圈子加载失败"
 }
 
 private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
+    table["moments.loadFailedTitle"] = "圈子加载失败"
     table["moments.loadMoreFailed"] = "更多动态没有加载出来，请重试"
     table["moments.locationHint"] = "留空即清除位置。"
     table["moments.locationPlaceholder"] = "所在位置"
@@ -3487,6 +3494,7 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["nav.contacts"] = "通讯录"
     table["nav.me"] = "我"
     table["plugin.detailLoadFailed"] = "暂时无法加载，请重试"
+    table["plugin.solitaireEditMine"] = "修改我的接龙"
     table["pluginCapability.callAudio"] = "仅语音通话"
     table["pluginCapability.callScreen"] = "语音、视频和屏幕共享"
     table["pluginCapability.callUnknown"] = "通话（范围未知）"
@@ -3619,11 +3627,11 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["report.submitted"] = "举报已提交，我们会尽快处理。"
     table["report.targetComment"] = "评论"
     table["report.targetGeneric"] = "对象"
-    table["report.targetGroup"] = "群聊"
-    table["report.targetMessage"] = "消息"
 }
 
 private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
+    table["report.targetGroup"] = "群聊"
+    table["report.targetMessage"] = "消息"
     table["report.targetMoment"] = "动态"
     table["report.targetTitle"] = "举报{target}"
     table["report.targetUser"] = "用户"
@@ -3772,11 +3780,11 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["shell.logoutConfirmDescription"] = "将断开 IM 连接并清除本地会话状态"
     table["shell.logoutDescription"] = "退出后需要重新输入账号密码才能收发消息。"
     table["shell.logoutFailed"] = "未能退出登录，请重试"
-    table["shell.logoutJoinRequests"] = "{count} 条入群申请"
-    table["shell.logoutPending"] = "待处理事项"
 }
 
 private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
+    table["shell.logoutJoinRequests"] = "{count} 条入群申请"
+    table["shell.logoutPending"] = "待处理事项"
     table["shell.logoutService"] = "服务请求仍在处理中，退出可能中断操作。"
     table["shell.logoutShort"] = "退出"
     table["shell.memberCount"] = "{count} 人"
@@ -3818,7 +3826,7 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(1876)
+    val table = HashMap<String, String>(1880)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -3942,6 +3950,7 @@ private fun flareAppStringsEnUSPart0(table: MutableMap<String, String>) {
     table["chat.deleteDescription"] = "Deletes this message from all your devices. The other person still sees it."
     table["chat.deleteFailed"] = "Couldn't delete the message. Try again."
     table["chat.deleteForGroupDescription"] = "This message will be removed from every group member’s chat history."
+    table["chat.deleteForGroupTarget"] = "{group} · {sender}: {preview}"
     table["chat.deleteForGroupTitle"] = "Delete message for everyone"
     table["chat.deleteManyDescription"] = "Deletes these messages from all your devices. The other person still sees them."
     table["chat.deleteSomeFailed"] = "{count} messages were not deleted. Try again."
@@ -3979,10 +3988,10 @@ private fun flareAppStringsEnUSPart0(table: MutableMap<String, String>) {
     table["chat.imageNoneSelected"] = "No image was selected"
     table["chat.imageSendFailed"] = "Could not send the image. Try again."
     table["chat.imageUploadFailed"] = "The picture failed to upload and was not sent"
-    table["chat.imageUploadFailedAlbum"] = "A picture failed to upload, so none of them were sent"
 }
 
 private fun flareAppStringsEnUSPart1(table: MutableMap<String, String>) {
+    table["chat.imageUploadFailedAlbum"] = "A picture failed to upload, so none of them were sent"
     table["chat.inboxEmptyDescription"] = "Add your first friend to start a conversation."
     table["chat.inboxEmptyTitle"] = "No conversations yet"
     table["chat.linkCopied"] = "Link copied"
@@ -4132,10 +4141,10 @@ private fun flareAppStringsEnUSPart1(table: MutableMap<String, String>) {
     table["contactDetail.saveFailed"] = "Couldn't save. Try again."
     table["contactDetail.sendRequest"] = "Send request"
     table["contactDetail.staleProfile"] = "Profile didn't refresh"
-    table["contactDetail.starFailed"] = "Couldn't add to favorites. Try again."
 }
 
 private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
+    table["contactDetail.starFailed"] = "Couldn't add to favorites. Try again."
     table["contactDetail.title"] = "Profile"
     table["contactDetail.unblockDescription"] = "They'll be able to message you and send friend requests again."
     table["contactDetail.unblockFailed"] = "Couldn't unblock this person. Try again."
@@ -4285,10 +4294,10 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["groupDetail.permissionUpdateFailed"] = "Group permissions were not updated. Try again."
     table["groupDetail.pinFailed"] = "Could not pin the group. Try again."
     table["groupDetail.promoteFailed"] = "Could not make this member an admin. Try again."
-    table["groupDetail.rejectRequestFailed"] = "Could not reject the request. Try again."
 }
 
 private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
+    table["groupDetail.rejectRequestFailed"] = "Could not reject the request. Try again."
     table["groupDetail.removeMemberAction"] = "Remove"
     table["groupDetail.removeMemberDescription"] = "The member will stop receiving messages from this group."
     table["groupDetail.removeMemberFailed"] = "Could not remove the member. Try again."
@@ -4438,10 +4447,10 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["moments.imageUploadFailed"] = "Couldn't upload the image. Try again."
     table["moments.likeFailed"] = "Couldn't like it. Try again."
     table["moments.loadFailedDescription"] = "Check your connection and try again."
-    table["moments.loadFailedTitle"] = "Couldn't load Moments"
 }
 
 private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
+    table["moments.loadFailedTitle"] = "Couldn't load Moments"
     table["moments.loadMoreFailed"] = "Couldn't load more moments. Try again."
     table["moments.locationHint"] = "Leave empty to clear the location."
     table["moments.locationPlaceholder"] = "Where are you?"
@@ -4458,6 +4467,7 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["nav.contacts"] = "Contacts"
     table["nav.me"] = "Me"
     table["plugin.detailLoadFailed"] = "Couldn't load this. Try again."
+    table["plugin.solitaireEditMine"] = "Edit my entry"
     table["pluginCapability.callAudio"] = "Audio calls only"
     table["pluginCapability.callScreen"] = "Audio, video and screen sharing"
     table["pluginCapability.callUnknown"] = "Calls (scope unknown)"
@@ -4590,11 +4600,11 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["report.submitted"] = "Report submitted. We'll look into it soon."
     table["report.targetComment"] = "Comment"
     table["report.targetGeneric"] = "Item"
-    table["report.targetGroup"] = "Group"
-    table["report.targetMessage"] = "Message"
 }
 
 private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
+    table["report.targetGroup"] = "Group"
+    table["report.targetMessage"] = "Message"
     table["report.targetMoment"] = "Moment"
     table["report.targetTitle"] = "Report {target}"
     table["report.targetUser"] = "User"
@@ -4743,11 +4753,11 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["shell.logoutConfirmDescription"] = "This disconnects IM and clears the local session."
     table["shell.logoutDescription"] = "You'll need to sign in again to send and receive messages."
     table["shell.logoutFailed"] = "Could not sign out. Try again."
-    table["shell.logoutJoinRequests"] = "Group join requests ({count})"
-    table["shell.logoutPending"] = "Pending items"
 }
 
 private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
+    table["shell.logoutJoinRequests"] = "Group join requests ({count})"
+    table["shell.logoutPending"] = "Pending items"
     table["shell.logoutService"] = "Signing out may interrupt a service request in progress."
     table["shell.logoutShort"] = "Sign out"
     table["shell.memberCount"] = "{count} members"
@@ -4789,7 +4799,7 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(1876)
+    val table = HashMap<String, String>(1880)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

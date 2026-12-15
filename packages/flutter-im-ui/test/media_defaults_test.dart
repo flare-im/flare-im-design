@@ -223,6 +223,48 @@ void main() {
   });
 
   group('image', () {
+    testWidgets('only animated pictures carry the badge and spoken label, '
+        'and a tap opens the original', (tester) async {
+      const animated = FlareImageContent(
+        url: 'https://media.example/full.webp',
+        thumbnailUrl: 'https://media.example/thumb.jpg',
+        alt: '海边',
+        animated: true,
+      );
+      const still = FlareImageContent(url: 'https://media.example/still.png');
+      await tester.pumpWidget(
+        _chat([_message('motion', animated), _message('still', still)]),
+      );
+      expect(find.text('动图'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('海边.*动图', dotAll: true)),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('动图'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<FlareImagePreview>(find.byType(FlareImagePreview))
+            .imageSrc,
+        animated.url,
+      );
+      await tester.tap(find.bySemanticsLabel(_strings.closePreview));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _chat([
+          _message(
+            'album',
+            const FlareImageGroupContent(images: [animated, still]),
+          ),
+        ]),
+      );
+      expect(find.text('动图'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('第 1 张图片.*动图', dotAll: true)),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a tap opens the preview on the full-size address; closing '
         'and back both leave it', (tester) async {
       await tester.pumpWidget(

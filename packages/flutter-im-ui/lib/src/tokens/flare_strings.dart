@@ -228,6 +228,10 @@ class FlareStrings {
     // 通话记录卡片（FlareCallRecordCard）
     this.callRecordVoice = '语音通话',
     this.callRecordVideo = '视频通话',
+    this.callRecordDirectionIncoming = '呼入',
+    this.callRecordDirectionOutgoing = '呼出',
+    this.callRecordDetails = '通话详情',
+    this.callRecordJoinCall = '加入通话',
     this.callRecordWaitingAnswer = '等待对方接听',
     this.callRecordIncoming = '邀请你通话',
     this.callRecordGroupRinging = '群通话呼叫中',
@@ -860,6 +864,11 @@ class FlareStrings {
     this.previewCustom = '[自定义]',
     // en: [Placeholder]
     this.previewPlaceholder = '[占位]',
+    this.placeholderEncrypted = '加密消息，暂时无法查看',
+    this.placeholderDecryptFailed = '消息解密失败',
+    this.placeholderExternal = '来自外部的消息，无法查看',
+    this.placeholderImported = '导入的消息，无法查看',
+    this.placeholderMigration = '迁移的消息，无法查看',
     // en: [Unknown]
     this.previewUnknown = '[未知]',
     // en: Message recalled
@@ -1076,6 +1085,8 @@ class FlareStrings {
     this.messageActionSheetEmpty = '暂无可用操作',
     // en: Spoiler, select to reveal
     this.messageSpoilerReveal = '剧透内容，点按显示',
+    this.messageSpoilerHide = '收起隐藏内容',
+    this.messageSelectCode = '选择整段代码',
     // en: {count} images
     this.messageImageGroupLabel = _messageImageGroupLabel,
     // en: Image {index} of {count}
@@ -1092,6 +1103,7 @@ class FlareStrings {
     this.messageActionPinSelf = '仅自己置顶',
     this.messageActionUnpin = '取消置顶',
     this.messageActionCopy = '复制',
+    this.messageActionCopyTitle = '复制标题',
     this.messageActionPreview = '预览',
     this.messageActionSave = '保存',
     this.messageActionEdit = '编辑',
@@ -1252,6 +1264,10 @@ class FlareStrings {
     this.presenceAway = '离开',
     // en: Image failed to load
     this.imageLoadFailed = '图片加载失败',
+    this.imageAnimated = '动图',
+    this.imageZoomIn = '放大图片',
+    this.imageZoomReset = '恢复原始大小',
+    this.stickerLoadFailed = '贴纸加载失败',
     // en: Connecting…
     this.connectionConnecting = '正在连接…',
     // en: Syncing messages…
@@ -1854,6 +1870,10 @@ class FlareStrings {
   // 通话记录卡片（FlareCallRecordCard）
   final String callRecordVoice;
   final String callRecordVideo;
+  final String callRecordDirectionIncoming;
+  final String callRecordDirectionOutgoing;
+  final String callRecordDetails;
+  final String callRecordJoinCall;
   final String callRecordWaitingAnswer;
   final String callRecordIncoming;
   final String callRecordGroupRinging;
@@ -2550,6 +2570,11 @@ class FlareStrings {
   final String previewCustom;
   // en: [Placeholder]
   final String previewPlaceholder;
+  final String placeholderEncrypted;
+  final String placeholderDecryptFailed;
+  final String placeholderExternal;
+  final String placeholderImported;
+  final String placeholderMigration;
   // en: [Unknown]
   final String previewUnknown;
   // en: Message recalled
@@ -2779,6 +2804,8 @@ class FlareStrings {
   // en: Spoiler, select to reveal
   /// A covered spoiler in a rich-text body, as assistive technology names it.
   final String messageSpoilerReveal;
+  final String messageSpoilerHide;
+  final String messageSelectCode;
 
   // en: {count} images
   /// An album body and its tiles, as assistive technology names them.
@@ -2797,6 +2824,7 @@ class FlareStrings {
   final String messageActionPinSelf;
   final String messageActionUnpin;
   final String messageActionCopy;
+  final String messageActionCopyTitle;
   final String messageActionPreview;
   final String messageActionSave;
   final String messageActionEdit;
@@ -2959,6 +2987,10 @@ class FlareStrings {
   final String presenceAway;
   // en: Image failed to load
   final String imageLoadFailed;
+  final String imageAnimated;
+  final String imageZoomIn;
+  final String imageZoomReset;
+  final String stickerLoadFailed;
   // en: Connecting…
   final String connectionConnecting;
   // en: Syncing messages…
@@ -3531,6 +3563,10 @@ class FlareStrings {
     String? packetDurationDays,
     String? callRecordVoice,
     String? callRecordVideo,
+    String? callRecordDirectionIncoming,
+    String? callRecordDirectionOutgoing,
+    String? callRecordDetails,
+    String? callRecordJoinCall,
     String? callRecordWaitingAnswer,
     String? callRecordIncoming,
     String? callRecordGroupRinging,
@@ -4082,6 +4118,11 @@ class FlareStrings {
     String? previewAnnouncement,
     String? previewCustom,
     String? previewPlaceholder,
+    String? placeholderEncrypted,
+    String? placeholderDecryptFailed,
+    String? placeholderExternal,
+    String? placeholderImported,
+    String? placeholderMigration,
     String? previewUnknown,
     String? systemEventMessageRecalled,
     String? systemEventGroupCreated,
@@ -4253,6 +4294,8 @@ class FlareStrings {
     String? messageActionSheetLabel,
     String? messageActionSheetEmpty,
     String? messageSpoilerReveal,
+    String? messageSpoilerHide,
+    String? messageSelectCode,
     String Function(int count)? messageImageGroupLabel,
     String Function(int index, int count)? messageImageGroupItem,
     String Function(int index, int count, int more)? messageImageGroupItemMore,
@@ -4266,6 +4309,7 @@ class FlareStrings {
     String? messageActionPinSelf,
     String? messageActionUnpin,
     String? messageActionCopy,
+    String? messageActionCopyTitle,
     String? messageActionPreview,
     String? messageActionSave,
     String? messageActionEdit,
@@ -4410,6 +4454,10 @@ class FlareStrings {
     String? presenceBusy,
     String? presenceAway,
     String? imageLoadFailed,
+    String? imageAnimated,
+    String? imageZoomIn,
+    String? imageZoomReset,
+    String? stickerLoadFailed,
     String? connectionConnecting,
     String? connectionSyncing,
     String? connectionSwitching,
@@ -4777,6 +4825,10 @@ class FlareStrings {
       packetDurationDays: packetDurationDays ?? this.packetDurationDays,
       callRecordVoice: callRecordVoice ?? this.callRecordVoice,
       callRecordVideo: callRecordVideo ?? this.callRecordVideo,
+      callRecordDirectionIncoming: callRecordDirectionIncoming ?? this.callRecordDirectionIncoming,
+      callRecordDirectionOutgoing: callRecordDirectionOutgoing ?? this.callRecordDirectionOutgoing,
+      callRecordDetails: callRecordDetails ?? this.callRecordDetails,
+      callRecordJoinCall: callRecordJoinCall ?? this.callRecordJoinCall,
       callRecordWaitingAnswer: callRecordWaitingAnswer ?? this.callRecordWaitingAnswer,
       callRecordIncoming: callRecordIncoming ?? this.callRecordIncoming,
       callRecordGroupRinging: callRecordGroupRinging ?? this.callRecordGroupRinging,
@@ -5328,6 +5380,11 @@ class FlareStrings {
       previewAnnouncement: previewAnnouncement ?? this.previewAnnouncement,
       previewCustom: previewCustom ?? this.previewCustom,
       previewPlaceholder: previewPlaceholder ?? this.previewPlaceholder,
+      placeholderEncrypted: placeholderEncrypted ?? this.placeholderEncrypted,
+      placeholderDecryptFailed: placeholderDecryptFailed ?? this.placeholderDecryptFailed,
+      placeholderExternal: placeholderExternal ?? this.placeholderExternal,
+      placeholderImported: placeholderImported ?? this.placeholderImported,
+      placeholderMigration: placeholderMigration ?? this.placeholderMigration,
       previewUnknown: previewUnknown ?? this.previewUnknown,
       systemEventMessageRecalled: systemEventMessageRecalled ?? this.systemEventMessageRecalled,
       systemEventGroupCreated: systemEventGroupCreated ?? this.systemEventGroupCreated,
@@ -5499,6 +5556,8 @@ class FlareStrings {
       messageActionSheetLabel: messageActionSheetLabel ?? this.messageActionSheetLabel,
       messageActionSheetEmpty: messageActionSheetEmpty ?? this.messageActionSheetEmpty,
       messageSpoilerReveal: messageSpoilerReveal ?? this.messageSpoilerReveal,
+      messageSpoilerHide: messageSpoilerHide ?? this.messageSpoilerHide,
+      messageSelectCode: messageSelectCode ?? this.messageSelectCode,
       messageImageGroupLabel: messageImageGroupLabel ?? this.messageImageGroupLabel,
       messageImageGroupItem: messageImageGroupItem ?? this.messageImageGroupItem,
       messageImageGroupItemMore: messageImageGroupItemMore ?? this.messageImageGroupItemMore,
@@ -5512,6 +5571,7 @@ class FlareStrings {
       messageActionPinSelf: messageActionPinSelf ?? this.messageActionPinSelf,
       messageActionUnpin: messageActionUnpin ?? this.messageActionUnpin,
       messageActionCopy: messageActionCopy ?? this.messageActionCopy,
+      messageActionCopyTitle: messageActionCopyTitle ?? this.messageActionCopyTitle,
       messageActionPreview: messageActionPreview ?? this.messageActionPreview,
       messageActionSave: messageActionSave ?? this.messageActionSave,
       messageActionEdit: messageActionEdit ?? this.messageActionEdit,
@@ -5656,6 +5716,10 @@ class FlareStrings {
       presenceBusy: presenceBusy ?? this.presenceBusy,
       presenceAway: presenceAway ?? this.presenceAway,
       imageLoadFailed: imageLoadFailed ?? this.imageLoadFailed,
+      imageAnimated: imageAnimated ?? this.imageAnimated,
+      imageZoomIn: imageZoomIn ?? this.imageZoomIn,
+      imageZoomReset: imageZoomReset ?? this.imageZoomReset,
+      stickerLoadFailed: stickerLoadFailed ?? this.stickerLoadFailed,
       connectionConnecting: connectionConnecting ?? this.connectionConnecting,
       connectionSyncing: connectionSyncing ?? this.connectionSyncing,
       connectionSwitching: connectionSwitching ?? this.connectionSwitching,

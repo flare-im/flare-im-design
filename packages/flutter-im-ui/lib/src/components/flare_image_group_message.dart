@@ -6,6 +6,7 @@ import '../models/image_group_layout.dart';
 import '../models/message_content.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_animated_image_badge.dart';
 import 'flare_icon.dart';
 import 'flare_media_controller.dart' show FlareAlbumPressScope;
 import 'flare_media_image.dart';
@@ -118,19 +119,20 @@ class FlareImageGroupMessage extends StatelessWidget {
     );
     final covered = layout.covers(index);
     final open = onOpen;
+    final label = covered
+        ? strings.messageImageGroupItemMore(
+            index + 1,
+            images.length,
+            layout.more,
+          )
+        : strings.messageImageGroupItem(index + 1, images.length);
     return SizedBox(
       width: side,
       height: side,
       child: Semantics(
         container: true,
         button: open != null,
-        label: covered
-            ? strings.messageImageGroupItemMore(
-                index + 1,
-                images.length,
-                layout.more,
-              )
-            : strings.messageImageGroupItem(index + 1, images.length),
+        label: image.animated ? '$label\n${strings.imageAnimated}' : label,
         excludeSemantics: true,
         onTap: open == null ? null : () => open(index),
         child: GestureDetector(
@@ -148,6 +150,7 @@ class FlareImageGroupMessage extends StatelessWidget {
                   gaplessPlayback: true,
                   allowLocalFile: allowLocalFile || picture.local,
                 ),
+                if (image.animated) const FlareAnimatedImageBadge(),
                 if (covered)
                   ColoredBox(
                     color: const Color(0x73000000),

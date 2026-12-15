@@ -443,6 +443,8 @@ extension FlareStrings {
         case "messageActionSheetLabel": return self.messageActionSheetLabel
         case "messageActionSheetEmpty": return self.messageActionSheetEmpty
         case "messageSpoilerReveal": return self.messageSpoilerReveal
+        case "messageSpoilerHide": return self.messageSpoilerHide
+        case "messageSelectCode": return self.messageSelectCode
         case "messageActionReply": return self.messageActionReply
         case "messageActionForward": return self.messageActionForward
         case "messageActionRecall": return self.messageActionRecall
@@ -453,6 +455,7 @@ extension FlareStrings {
         case "messageActionPinSelf": return self.messageActionPinSelf
         case "messageActionUnpin": return self.messageActionUnpin
         case "messageActionCopy": return self.messageActionCopy
+        case "messageActionCopyTitle": return self.messageActionCopyTitle
         case "messageActionPreview": return self.messageActionPreview
         case "messageActionSave": return self.messageActionSave
         case "messageActionEdit": return self.messageActionEdit
@@ -672,6 +675,10 @@ extension FlareStrings {
         case "messageVoice": return self.messageVoice
         case "voicePlaybackFailed": return self.voicePlaybackFailed
         case "imageLoadFailed": return self.imageLoadFailed
+        case "imageAnimated": return self.imageAnimated
+        case "imageZoomIn": return self.imageZoomIn
+        case "imageZoomReset": return self.imageZoomReset
+        case "stickerLoadFailed": return self.stickerLoadFailed
         case "videoLoadFailed": return self.videoLoadFailed
         case "mediaUnavailableImage": return self.mediaUnavailableImage
         case "mediaUnavailableVideo": return self.mediaUnavailableVideo
@@ -875,6 +882,11 @@ extension FlareStrings {
         case "previewAnnouncement": return self.previewAnnouncement
         case "previewCustom": return self.previewCustom
         case "previewPlaceholder": return self.previewPlaceholder
+        case "placeholderEncrypted": return self.placeholderEncrypted
+        case "placeholderDecryptFailed": return self.placeholderDecryptFailed
+        case "placeholderExternal": return self.placeholderExternal
+        case "placeholderImported": return self.placeholderImported
+        case "placeholderMigration": return self.placeholderMigration
         case "previewUnknown": return self.previewUnknown
         case "systemEventMessageRecalled": return self.systemEventMessageRecalled
         case "systemEventGroupCreated": return self.systemEventGroupCreated
@@ -1103,6 +1115,10 @@ extension FlareStrings {
         case "packetDurationDays": return self.packetDurationDays
         case "callRecordVoice": return self.callRecordVoice
         case "callRecordVideo": return self.callRecordVideo
+        case "callRecordDirectionIncoming": return self.callRecordDirectionIncoming
+        case "callRecordDirectionOutgoing": return self.callRecordDirectionOutgoing
+        case "callRecordDetails": return self.callRecordDetails
+        case "callRecordJoinCall": return self.callRecordJoinCall
         case "callRecordWaitingAnswer": return self.callRecordWaitingAnswer
         case "callRecordIncoming": return self.callRecordIncoming
         case "callRecordGroupRinging": return self.callRecordGroupRinging
@@ -1639,6 +1655,8 @@ extension FlareStrings {
         case "messageActionSheetLabel": self.messageActionSheetLabel = value
         case "messageActionSheetEmpty": self.messageActionSheetEmpty = value
         case "messageSpoilerReveal": self.messageSpoilerReveal = value
+        case "messageSpoilerHide": self.messageSpoilerHide = value
+        case "messageSelectCode": self.messageSelectCode = value
         case "messageActionReply": self.messageActionReply = value
         case "messageActionForward": self.messageActionForward = value
         case "messageActionRecall": self.messageActionRecall = value
@@ -1649,6 +1667,7 @@ extension FlareStrings {
         case "messageActionPinSelf": self.messageActionPinSelf = value
         case "messageActionUnpin": self.messageActionUnpin = value
         case "messageActionCopy": self.messageActionCopy = value
+        case "messageActionCopyTitle": self.messageActionCopyTitle = value
         case "messageActionPreview": self.messageActionPreview = value
         case "messageActionSave": self.messageActionSave = value
         case "messageActionEdit": self.messageActionEdit = value
@@ -1868,6 +1887,10 @@ extension FlareStrings {
         case "messageVoice": self.messageVoice = value
         case "voicePlaybackFailed": self.voicePlaybackFailed = value
         case "imageLoadFailed": self.imageLoadFailed = value
+        case "imageAnimated": self.imageAnimated = value
+        case "imageZoomIn": self.imageZoomIn = value
+        case "imageZoomReset": self.imageZoomReset = value
+        case "stickerLoadFailed": self.stickerLoadFailed = value
         case "videoLoadFailed": self.videoLoadFailed = value
         case "mediaUnavailableImage": self.mediaUnavailableImage = value
         case "mediaUnavailableVideo": self.mediaUnavailableVideo = value
@@ -2071,6 +2094,11 @@ extension FlareStrings {
         case "previewAnnouncement": self.previewAnnouncement = value
         case "previewCustom": self.previewCustom = value
         case "previewPlaceholder": self.previewPlaceholder = value
+        case "placeholderEncrypted": self.placeholderEncrypted = value
+        case "placeholderDecryptFailed": self.placeholderDecryptFailed = value
+        case "placeholderExternal": self.placeholderExternal = value
+        case "placeholderImported": self.placeholderImported = value
+        case "placeholderMigration": self.placeholderMigration = value
         case "previewUnknown": self.previewUnknown = value
         case "systemEventMessageRecalled": self.systemEventMessageRecalled = value
         case "systemEventGroupCreated": self.systemEventGroupCreated = value
@@ -2299,6 +2327,10 @@ extension FlareStrings {
         case "packetDurationDays": self.packetDurationDays = value
         case "callRecordVoice": self.callRecordVoice = value
         case "callRecordVideo": self.callRecordVideo = value
+        case "callRecordDirectionIncoming": self.callRecordDirectionIncoming = value
+        case "callRecordDirectionOutgoing": self.callRecordDirectionOutgoing = value
+        case "callRecordDetails": self.callRecordDetails = value
+        case "callRecordJoinCall": self.callRecordJoinCall = value
         case "callRecordWaitingAnswer": self.callRecordWaitingAnswer = value
         case "callRecordIncoming": self.callRecordIncoming = value
         case "callRecordGroupRinging": self.callRecordGroupRinging = value

@@ -76,6 +76,26 @@ void main() {
   });
 
   group('standalone message bodies', () {
+    testWidgets('missing pack and remote sticker show one readable fallback', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          const FlareStickerMessage(
+            packageId: 'missing_pack',
+            stickerId: 'missing',
+            src: 'https://example.test/missing.webp',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('贴纸加载失败'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('贴纸加载失败')),
+        isSemantics(isImage: true),
+      );
+    });
+
     testWidgets('stickers use half the pixels up to the message limit', (
       tester,
     ) async {

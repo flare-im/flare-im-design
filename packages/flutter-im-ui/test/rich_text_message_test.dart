@@ -205,6 +205,64 @@ void main() {
       return out;
     }
 
+    testWidgets('C085 selects a whole code block only with copy permission', (
+      tester,
+    ) async {
+      const code = 'x = 1\nprint(x)';
+      final doc = jsonEncode({
+        'type': 'doc',
+        'version': 2,
+        'children': [
+          for (final text in [code, 'y = 2'])
+            {
+              'type': 'code_block',
+              'children': [t(text)],
+            },
+        ],
+      });
+      Future<void> render(bool? allowed, {bool hidden = false}) => pump(
+        tester,
+        FlareMessageList(
+          currentUserId: 'me',
+          messages: [
+            FlareMessageData(
+              id: 'code',
+              senderId: 'bob',
+              senderName: 'Bob',
+              content: FlareRichTextContent(docJson: doc, plainText: code),
+              timeLabel: '10:00',
+            ),
+          ],
+          menu: FlareMessageMenuSource(
+            availability: (_) => allowed == null
+                ? null
+                : FlareMessageActionAvailability(canCopy: allowed),
+            hiddenActions: {if (hidden) 'copy'},
+            perform: (_, _) {},
+          ),
+        ),
+      );
+      final select = find.text('选择整段代码');
+      await render(null);
+      expect(select, findsNothing);
+      await render(true, hidden: true);
+      expect(find.byType(SelectableText), findsNothing);
+      await render(true);
+      expect(select, findsNWidgets(2));
+      await tester.tap(select.first);
+      await tester.pumpAndSettle();
+      final editors = tester.widgetList<EditableText>(
+        find.byType(EditableText),
+      );
+      expect(editors.first.controller.selection.textInside(code), code);
+      expect(editors.first.focusNode.hasFocus, isTrue);
+      expect(editors.last.controller.selection.isCollapsed, isTrue);
+      await render(false);
+      expect(select, findsNothing);
+      expect(find.byType(SelectableText), findsNothing);
+      expect(find.text(code), findsOneWidget);
+    });
+
     testWidgets('draws headings, marks, lists and code', (tester) async {
       await pump(tester, FlareRichTextMessage(docJson: docJson));
       expect(find.text('周会纪要'), findsOneWidget);
@@ -313,6 +371,49 @@ void main() {
       final words = spansOf(tester, '高峰').map((span) => span.text).toList();
       // The unknown key stays the words it is; the code run keeps `[alien]`.
       expect(words, [' 高峰 ', '[not_a_key]', '[alien]']);
+    });
+
+    testWidgets('C086 collapse conceals the text and a new row resets it', (
+      tester,
+    ) async {
+      Future<void> render(String id) => pump(
+        tester,
+        FlareMessageBubble(
+          currentUserId: 'me',
+          message: FlareMessageData(
+            id: id,
+            senderId: 'bob',
+            senderName: 'Bob',
+            timeLabel: '10:00',
+            content: FlareRichTextContent(
+              docJson: docJson,
+              plainText: '谜底是 42',
+            ),
+          ),
+        ),
+      );
+      Future<void> reveal() async {
+        final cover = spansOf(tester, '谜底').firstWhere(
+          (s) => s.semanticsLabel == const FlareStrings().messageSpoilerReveal,
+        );
+        (cover.recognizer! as TapGestureRecognizer).onTap!();
+        await tester.pump();
+      }
+
+      final hide = find.text('收起隐藏内容');
+      await render('one');
+      expect(hide, findsNothing);
+      await reveal();
+      expect(hide, findsOneWidget);
+      expect(find.bySemanticsLabel('收起隐藏内容'), findsOneWidget);
+      await tester.tap(hide);
+      await tester.pumpAndSettle();
+      expect(hide, findsNothing);
+      expect(find.bySemanticsLabel(RegExp('42')), findsNothing);
+      await reveal();
+      await render('two');
+      expect(hide, findsNothing);
+      expect(find.bySemanticsLabel(RegExp('42')), findsNothing);
     });
 
     testWidgets('covers a spoiler, names it, and reveals it on tap', (

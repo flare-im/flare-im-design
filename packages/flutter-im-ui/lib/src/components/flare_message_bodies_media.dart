@@ -15,6 +15,7 @@ class FlareImageMessage extends StatefulWidget {
     this.width = 132,
     this.height = 92,
     this.alt,
+    this.animated = false,
     this.onTap,
     this.allowLocalFile = false,
   });
@@ -23,6 +24,9 @@ class FlareImageMessage extends StatefulWidget {
   final double width;
   final double height;
   final String? alt;
+
+  /// Show a motion badge even when [src] is a static thumbnail.
+  final bool animated;
   final VoidCallback? onTap;
 
   /// [src] may be a file on this device: only for the sender's own picture
@@ -120,13 +124,24 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
     return _tap(
       provider == null || _failed ? null : widget.onTap,
       Semantics(
-        label: widget.alt,
+        image: true,
+        label: widget.animated
+            ? [
+                if (widget.alt?.isNotEmpty == true) widget.alt,
+                strings.imageAnimated,
+              ].join('\n')
+            : widget.alt,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(FlareSizes.radiusCard),
           child: SizedBox(
             width: widget.width,
             height: widget.height,
-            child: picture,
+            child: widget.animated && !_failed
+                ? Stack(
+                    fit: StackFit.expand,
+                    children: [picture, const FlareAnimatedImageBadge()],
+                  )
+                : picture,
           ),
         ),
       ),

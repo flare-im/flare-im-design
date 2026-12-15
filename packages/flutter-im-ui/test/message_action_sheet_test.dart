@@ -138,6 +138,48 @@ void main() {
     );
   });
 
+  test('C040 copy names a visible title only when permitted', () {
+    String? copyLabel(FlareMessageContent content, {bool allowed = true}) =>
+        messageMenuActions(
+          FlareMessageActionAvailability(canCopy: allowed),
+          const FlareStrings(),
+          content: content,
+        ).where((entry) => entry.id == 'copy').firstOrNull?.label;
+
+    for (final content in const [
+      FlareCardContent(title: 'Title', userId: 'private'),
+      FlareLinkCardContent(url: 'https://example.org', title: 'Title'),
+      FlareAnnouncementContent(id: 'a', title: 'Title', body: 'Body'),
+    ]) {
+      expect(copyLabel(content), '复制标题');
+      expect(flareCopyableText(content), 'Title');
+      expect(copyLabel(content, allowed: false), isNull);
+    }
+    expect(copyLabel(const FlareCardContent(title: ' ')), isNull);
+    expect(
+      copyLabel(const FlareCardContent(title: '名片', titleIsFallback: true)),
+      isNull,
+    );
+    expect(copyLabel(const FlareTextContent('正文')), '复制');
+  });
+
+  testWidgets(
+    'C040 an untitled link shows its URL without offering to copy it',
+    (tester) async {
+      const link = FlareLinkCardContent(
+        url: 'https://example.org/doc',
+        title: ' ',
+      );
+      expect(flareCopyableText(link), isNull);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: FlareMessageContentView(content: link)),
+        ),
+      );
+      expect(find.text(link.url), findsOneWidget);
+    },
+  );
+
   testWidgets('an image message has no Copy in the sheet', (tester) async {
     const strings = FlareStrings();
     await tester.pumpWidget(
