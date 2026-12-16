@@ -2,17 +2,18 @@
 /**
  * A person's notification preferences as settings sections. Spec: Profile/NotificationAlertSettings.
  *
- * Do not disturb: the Quiet hours switch and, while it is on, Starts, Ends (read as the next day when it is not after
- * the start), Repeat and Alert me when mentioned. Notification content: Preview. Multiple devices: While active
+ * Alerts: Foreground alerts, Sound (the system default sound) and, where the host can vibrate, Vibration. Do not
+ * disturb: the Quiet hours switch and, while it is on, Starts, Ends (read as the next day when it is not after the
+ * start), Repeat and Alert me when mentioned. Notification content: Preview. Multiple devices: While active
  * elsewhere. Each section has its footer. Starts and Ends open the TimePicker's columns in the kit sheet, Repeat a sheet
  * of seven day switches that never empties, Preview and While active elsewhere a sheet with a vertical RadioGroup that
  * applies the pick and closes. Every row reports the whole next value through `change`; the host saves it. The value
  * is the protocol's shape (spec/notification-alert-vectors.json).
  *
- * On its own it draws a list of the three sections. A settings page that is already one FlareSettingsList fills the
+ * On its own it draws a list of the four sections. A settings page that is already one FlareSettingsList fills the
  * `sections` slot instead: it gets the sections, `select` and `toggle`, which run a row of the group and return whether
- * it was one (`select(item) || open(item)`). Row keys: quietHours, quietHoursStart, quietHoursEnd, quietHoursRepeat,
- * quietHoursAllowMentions, notificationPreview, multiDevice.
+ * it was one (`select(item) || open(item)`). Row keys: foregroundAlerts, sound, vibration, quietHours, quietHoursStart,
+ * quietHoursEnd, quietHoursRepeat, quietHoursAllowMentions, notificationPreview, multiDevice.
  */
 import { computed, ref, watch } from "vue";
 import FlareSettingsList from "./FlareSettingsList.vue";
@@ -21,6 +22,9 @@ import FlareRadioGroup from "../form/FlareRadioGroup.vue";
 import FlareTimeChoice from "../form/FlareTimeChoice.vue";
 import type { FlareSelectOption, FlareSettingsItem, FlareSettingsSection } from "../../shared/contracts";
 import {
+  FOREGROUND_ALERTS_ROW,
+  SOUND_ROW,
+  VIBRATION_ROW,
   MULTI_DEVICE_ROW,
   NOTIFICATION_PREVIEW_ROW,
   QUIET_HOURS_ALLOW_MENTIONS_ROW,
@@ -52,10 +56,12 @@ const props = withDefaults(defineProps<{
    * and its pick still goes through `change`.
    */
   disabled?: boolean;
-}>(), { disabled: false });
+  /** The host can vibrate on its own (not only with sound): only then is there a Vibration row. */
+  vibrationSupported?: boolean;
+}>(), { disabled: false, vibrationSupported: false });
 const emit = defineEmits<{ change: [value: FlareNotificationAlertPreferences] }>();
 defineSlots<{
-  /** The three sections in the host's own settings list; `select` and `toggle` run a row of the group. */
+  /** The four sections in the host's own settings list; `select` and `toggle` run a row of the group. */
   sections?(props: {
     sections: FlareSettingsSection[];
     select: (item: FlareSettingsItem) => boolean;
@@ -124,7 +130,15 @@ function sections(): FlareSettingsSection[] {
       { key: QUIET_HOURS_ALLOW_MENTIONS_ROW, label: t("notificationAlertSettings.allowMentions"), icon: "mention", kind: "toggle", value: quietHours.allowMentions, disabled },
     );
   }
+  const alerts: FlareSettingsItem[] = [
+    { key: FOREGROUND_ALERTS_ROW, label: t("notificationAlertSettings.foregroundAlerts"), icon: "notification", kind: "toggle", value: props.value.foregroundAlerts, disabled },
+    { key: SOUND_ROW, label: t("notificationAlertSettings.sound"), icon: "speaker", kind: "toggle", value: props.value.sound, disabled },
+  ];
+  if (props.vibrationSupported) {
+    alerts.push({ key: VIBRATION_ROW, label: t("notificationAlertSettings.vibration"), icon: "devices", kind: "toggle", value: props.value.vibration, disabled });
+  }
   return [
+    { title: t("notificationAlertSettings.alertsTitle"), items: alerts, footer: t("notificationAlertSettings.alertsFooter") },
     { title: t("notificationAlertSettings.quietTitle"), items: quiet, footer: t("notificationAlertSettings.quietFooter") },
     {
       title: t("notificationAlertSettings.previewTitle"),
@@ -156,6 +170,12 @@ function select(item: FlareSettingsItem): boolean {
 }
 /** Runs a switch row of the group and says whether `item` was one. */
 function toggle(item: FlareSettingsItem, on: boolean): boolean {
+  const alert = item.key === FOREGROUND_ALERTS_ROW ? "foregroundAlerts" : item.key === SOUND_ROW ? "sound"
+    : item.key === VIBRATION_ROW && props.vibrationSupported ? "vibration" : null;
+  if (alert) {
+    if (!props.disabled) emit("change", { ...props.value, [alert]: on });
+    return true;
+  }
   if (item.key === QUIET_HOURS_ROW) {
     if (!props.disabled) changeQuietHours({ enabled: on });
     return true;

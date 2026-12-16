@@ -6460,6 +6460,26 @@
     "inAppNotification.count": {
       "zh-CN": "[{count}条]"
     },
+    "notificationAlertSettings.alertsTitle": {
+      "zh-CN": "提醒方式",
+      "en-US": "Alerts"
+    },
+    "notificationAlertSettings.foregroundAlerts": {
+      "zh-CN": "前台提醒",
+      "en-US": "Foreground alerts"
+    },
+    "notificationAlertSettings.sound": {
+      "zh-CN": "声音",
+      "en-US": "Sound"
+    },
+    "notificationAlertSettings.vibration": {
+      "zh-CN": "振动",
+      "en-US": "Vibration"
+    },
+    "notificationAlertSettings.alertsFooter": {
+      "zh-CN": "正在查看的会话保持静默。声音使用系统默认提示音。",
+      "en-US": "The conversation you’re viewing stays silent. Alerts use the default system sound."
+    },
     "notificationAlertSettings.quietTitle": {
       "zh-CN": "勿扰",
       "en-US": "Do not disturb"

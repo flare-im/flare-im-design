@@ -12,6 +12,7 @@ import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import { useFlarePlatformProvider } from "../../shared/platform/useFlarePlatform";
 
 const table = JSON.parse(readFileSync(resolve(__dirname, "../../../../../spec/notification-alert-vectors.json"), "utf8")) as {
+  alertRows: { vibrationSupported: boolean; keys: string[] }[];
   rows: { quietHoursEnabled: boolean; sections: string[][] }[];
   end: { start: number; end: number; zh: string; en: string }[];
   summary: { mask: number; zh: string; en: string }[];
@@ -53,7 +54,34 @@ describe("FlareNotificationAlertSettings", () => {
         return h("div");
       },
     });
-    expect(seen).toEqual(sections);
+    expect(seen).toEqual([["foregroundAlerts", "sound"], ...sections]);
+  });
+
+  it.each(table.alertRows)("leads with the alert switches, vibration only where supported ($vibrationSupported)", ({ vibrationSupported, keys }) => {
+    const onChange = vi.fn();
+    const seen: string[] = [];
+    setup({ value: value(), vibrationSupported, onChange }, "en-US", {
+      sections: ({ sections: groups }: { sections: FlareSettingsSection[] }) => {
+        seen.splice(0, seen.length, ...groups[0].items.map((item) => item.key));
+        return h("div");
+      },
+    });
+    expect(seen).toEqual(keys);
+  });
+
+  it("writes the whole value when an alert switch changes, and keeps vibration where it has no row", () => {
+    const onChange = vi.fn();
+    setup({ value: value({}, { vibration: false }), onChange });
+    expect(row("Vibration")).toBeUndefined();
+    row("Sound")?.click();
+    expect(onChange).toHaveBeenLastCalledWith(value({}, { vibration: false, sound: false }));
+    row("Foreground alerts")?.click();
+    expect(onChange).toHaveBeenLastCalledWith(value({}, { vibration: false, foregroundAlerts: false }));
+    wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
+    setup({ value: value(), vibrationSupported: true, onChange }, "zh-CN");
+    expect(row("振动")).toBeDefined();
+    row("振动")?.click();
+    expect(onChange).toHaveBeenLastCalledWith(value({}, { vibration: false }));
   });
 
   it("reads each row's value with a footer under each section", () => {
@@ -63,7 +91,7 @@ describe("FlareNotificationAlertSettings", () => {
     expect(detail("Repeat")).toBe("Weekdays");
     expect(detail("Preview")).toBe("Name only");
     expect(detail("While active elsewhere")).toBe("Badge only");
-    expect(document.body.querySelectorAll(".flare-settings__footer")).toHaveLength(3);
+    expect(document.body.querySelectorAll(".flare-settings__footer")).toHaveLength(4);
   });
 
   it.each(table.end)("reads the end from $start to $end in both languages", ({ start, end, zh, en }) => {

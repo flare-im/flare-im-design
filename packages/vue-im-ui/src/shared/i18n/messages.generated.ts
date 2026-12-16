@@ -1898,6 +1898,11 @@ export const flareMessagesZhCN: FlareMessageTree = {
     count: "[{count}条]",
   },
   notificationAlertSettings: {
+    alertsTitle: "提醒方式",
+    foregroundAlerts: "前台提醒",
+    sound: "声音",
+    vibration: "振动",
+    alertsFooter: "正在查看的会话保持静默。声音使用系统默认提示音。",
     quietTitle: "勿扰",
     quietHours: "勿扰时段",
     start: "开始时间",
@@ -4081,6 +4086,11 @@ export const flareMessagesEnUS: FlareMessageTree = {
     },
   },
   notificationAlertSettings: {
+    alertsTitle: "Alerts",
+    foregroundAlerts: "Foreground alerts",
+    sound: "Sound",
+    vibration: "Vibration",
+    alertsFooter: "The conversation you’re viewing stays silent. Alerts use the default system sound.",
     quietTitle: "Do not disturb",
     quietHours: "Quiet hours",
     start: "Starts",
