@@ -18333,6 +18333,12 @@
           "symbol": "MessageBatchToolbar"
         }
       },
+      "eventPlatforms": {
+        "remove": [
+          "vue",
+          "flutter"
+        ]
+      },
       "accessibility": {
         "role": "group",
         "labelRequired": true,
