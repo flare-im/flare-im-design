@@ -130,7 +130,7 @@ class FlareSyncIndicator extends StatelessWidget {
               ? FlareIcon(
                   'refresh',
                   size: FlareSizes.iconSizeXs,
-                  color: colors.primary,
+                  color: colors.primaryText,
                 )
               : CircularProgressIndicator(
                   strokeWidth: 2,
