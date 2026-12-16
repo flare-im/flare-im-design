@@ -177,11 +177,14 @@ async function onKeydown(event: KeyboardEvent): Promise<void> {
 
 let held = false;
 let scrolling = false;
+let atEnd = false;
 function release() { held = false; }
 function scrollList() {
   scrolling = true;
   onScroll();
   rememberOffset();
+  const list = root.value;
+  atEnd = !!list && list.scrollTop > 0 && list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
 }
 
 watch([entries, entryOffsets, () => props.filterKey], async ([next, after, filter], [previous, before, oldFilter], cleanup) => {
@@ -197,7 +200,8 @@ watch([entries, entryOffsets, () => props.filterKey], async ([next, after, filte
   if (top > 0 || held || scrolling) {
     const target = preservedTop(top, previous, before, next, after);
     await nextTick();
-    if (!cancelled) measure(target);
+    // Rows entering the window replace estimates, which can clamp a list read at its end: hold the end there.
+    if (!cancelled) measure(atEnd ? list.scrollHeight - list.clientHeight : target);
     return;
   }
   if (filter !== oldFilter || previous === next) return;

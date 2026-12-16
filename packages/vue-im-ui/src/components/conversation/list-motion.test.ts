@@ -54,7 +54,9 @@ function list() {
   render(FlareConversationList, () => ({ items: items.value, estimatedRowHeight: 60, filterKey: filterKey.value }));
   const root = host.get(".im-conv-list").element as HTMLElement;
   Object.defineProperty(root, "clientHeight", { value: 300 });
-  return { root, items, filterKey };
+  const geometry = { scrollHeight: 1200 };
+  Object.defineProperty(root, "scrollHeight", { get: () => geometry.scrollHeight });
+  return { root, items, filterKey, geometry };
 }
 
 describe("List motion", () => {
@@ -123,6 +125,25 @@ describe("List motion", () => {
     observers[1]([change], {} as ResizeObserver);
     await update();
     expect(root.scrollTop).toBe(182);
+  });
+
+  it("holds a list read at its end there when a row in the window is measured taller", async () => {
+    const observers: ResizeObserverCallback[] = [];
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(callback: ResizeObserverCallback) { observers.push(callback); }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    const { root, geometry } = list();
+    observers[0]([], {} as ResizeObserver);
+    root.scrollTop = 900;
+    await host.get(".im-conv-list").trigger("scroll");
+    geometry.scrollHeight = 1232;
+    const row = host.get('[data-conversation-id="19"]').element;
+    observers[1]([{ target: row, borderBoxSize: [{ blockSize: 92 }] } as unknown as ResizeObserverEntry], {} as ResizeObserver);
+    await update();
+    expect(root.scrollTop).toBe(932);
   });
 
   it("only cues a single new first row at rest and a single new badge", async () => {
