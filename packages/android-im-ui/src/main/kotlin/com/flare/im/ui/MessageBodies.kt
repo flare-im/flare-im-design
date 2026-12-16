@@ -104,12 +104,14 @@ internal fun NetImage(
     model: Any?,
     modifier: Modifier,
     contentDescription: String? = null,
+    blurhash: String? = null,
     placeholder: @Composable () -> Unit,
 ) {
     if (model != null && model != "") {
-        AsyncImage(model = model, contentDescription = contentDescription, modifier = modifier, contentScale = ContentScale.Crop)
+        FlarePicture(model, blurhash, modifier, contentDescription)
     } else {
-        Box(modifier, contentAlignment = Alignment.Center) { placeholder() }
+        val image = flareBlurhashImage(blurhash)
+        Box(modifier.blurhashBehind(image), contentAlignment = Alignment.Center) { if (image == null) placeholder() }
     }
 }
 
@@ -316,7 +318,7 @@ fun ImageMessage(
 
 /**
  * [ImageMessage] drawing [model], what the image loader takes: an address, or the file of a picture's local copy
- * ([flarePictureModel]). Null draws the placeholder.
+ * ([flarePictureModel]), over its [blurhash] ([FlarePicture]). Null draws the placeholder.
  */
 @Composable
 internal fun ImageMessageBody(
@@ -328,6 +330,7 @@ internal fun ImageMessageBody(
     alt: String? = null,
     onTap: (() -> Unit)? = null,
     animated: Boolean = false,
+    blurhash: String? = null,
 ) {
     val colors = flareColors()
     // Flexible mode: given maxWidth/maxHeight, size within bounds preserving aspect
@@ -344,10 +347,9 @@ internal fun ImageMessageBody(
     if (model != null && !failed) {
         key(attempt) {
             Box {
-                AsyncImage(
-                    model = model,
+                FlarePicture(
+                    model, blurhash, ground.onClickIf(onTap, strings.imagePreviewOpen),
                     contentDescription = imageMotionLabel(alt, animated, strings),
-                    modifier = ground.onClickIf(onTap, strings.imagePreviewOpen),
                     contentScale = if (flexible) ContentScale.Fit else ContentScale.Crop,
                     onError = { failed = true },
                 )
@@ -375,8 +377,9 @@ internal fun ImageMessageBody(
             Text(strings.retry, color = colors.primaryText, fontSize = FlareSizes.fontSizeXs, fontWeight = FontWeight.Medium, maxLines = 1)
         }
     } else {
-        Box(ground.onClickIf(onTap, strings.imagePreviewOpen), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Image, null, Modifier.size(26.dp), tint = colors.textTertiary)
+        val placeholder = flareBlurhashImage(blurhash)
+        Box(ground.blurhashBehind(placeholder).onClickIf(onTap, strings.imagePreviewOpen), contentAlignment = Alignment.Center) {
+            if (placeholder == null) Icon(Icons.Outlined.Image, null, Modifier.size(26.dp), tint = colors.textTertiary)
         }
     }
 }

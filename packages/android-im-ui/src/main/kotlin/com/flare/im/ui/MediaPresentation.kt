@@ -150,17 +150,19 @@ internal fun flareLocalVideoFile(path: String?): File? = path
 internal data class FlarePictureSource(val src: String, val local: Boolean)
 
 /**
- * Where to draw [image] from: its local copy ([FlareImageContent.localPath], resolved by the host through the SDK
- * cache) when there is one, otherwise its thumbnail then full-size address ([preferThumbnail]) or the reverse. Every
- * message picture is chosen here: the image body and an album's tiles prefer the thumbnail, the preview and the
- * gallery the full size.
+ * Where to draw [image] from, local copies (resolved by the host through the SDK cache) before addresses. Preferring
+ * the thumbnail: [FlareImageContent.thumbnailLocalPath], [FlareImageContent.localPath], the thumbnail address, the
+ * full-size address; else the full size first: the local copy, the address, then the thumbnail's copy and address.
+ * Every message picture is chosen here: the image body and an album's tiles prefer the thumbnail, the preview and
+ * the gallery the full size.
  */
 internal fun flarePictureSource(image: FlareImageContent, preferThumbnail: Boolean = true): FlarePictureSource {
-    val local = image.localPath?.trim().orEmpty()
-    if (local.isNotEmpty()) return FlarePictureSource(local, local = true)
-    val thumb = image.thumbnailUrl?.trim().orEmpty()
-    val full = image.url.trim()
-    return FlarePictureSource(if (preferThumbnail) thumb.ifEmpty { full } else full.ifEmpty { thumb }, local = false)
+    val thumbLocal = FlarePictureSource(image.thumbnailLocalPath?.trim().orEmpty(), local = true)
+    val local = FlarePictureSource(image.localPath?.trim().orEmpty(), local = true)
+    val thumb = FlarePictureSource(image.thumbnailUrl?.trim().orEmpty(), local = false)
+    val full = FlarePictureSource(image.url.trim(), local = false)
+    val order = if (preferThumbnail) listOf(thumbLocal, local, thumb, full) else listOf(local, full, thumbLocal, thumb)
+    return order.firstOrNull { it.src.isNotEmpty() } ?: FlarePictureSource("", local = false)
 }
 
 /**

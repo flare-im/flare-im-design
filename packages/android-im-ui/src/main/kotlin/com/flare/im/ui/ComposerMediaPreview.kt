@@ -16,9 +16,15 @@ internal fun FlareMediaKind.captionPlaceholder(strings: FlareStrings): String? =
     FlareMediaKind.File, FlareMediaKind.Audio -> null
 }
 
+/** The 「原图」 row of an image selection: off sends the core's compressed copy; null when the host takes no choice. */
+internal fun composerOriginalItem(kind: FlareMediaKind, original: Boolean, locked: Boolean, available: Boolean, strings: FlareStrings): SettingsItem? =
+    if (kind != FlareMediaKind.Image || !available) null
+    else SettingsItem(key = "original", kind = FlareSettingKind.Toggle, label = strings.composerOriginalImage, value = original, disabled = locked)
+
 /**
  * Confirmation for picked attachments. The host owns the selection and caption so both survive preview and retry.
- * An empty selection can only be cancelled. File sends never carry captions.
+ * An empty selection can only be cancelled. File sends never carry captions. An image selection offers 「原图」 when
+ * the host passes [onOriginalChange]: off by default, and the host sends with [original].
  */
 @Composable
 fun ComposerMediaPreview(
@@ -36,6 +42,8 @@ fun ComposerMediaPreview(
     selectionLocked: Boolean = false,
     readOnce: Boolean = false,
     onReadOnceChange: ((Boolean) -> Unit)? = null,
+    original: Boolean = false,
+    onOriginalChange: ((Boolean) -> Unit)? = null,
 ) {
     val strings = flareStrings()
     val title = if (kind == FlareMediaKind.Image) strings.composerImagePreview else strings.composerAttachmentPreview
@@ -57,6 +65,9 @@ fun ComposerMediaPreview(
                         ),
                         onToggle = { _, checked -> onReadOnceChange(checked) },
                     )
+                }
+                composerOriginalItem(kind, original, selectionLocked, onOriginalChange != null, strings)?.let { item ->
+                    SettingsRow(item, onToggle = { _, checked -> onOriginalChange?.invoke(checked) })
                 }
                 if (!readOnce) kind.captionPlaceholder(strings)?.let {
                     Textarea(value = caption, placeholder = it, rows = 2, maxRows = 4, disabled = selectionLocked, onChange = onCaptionChange)

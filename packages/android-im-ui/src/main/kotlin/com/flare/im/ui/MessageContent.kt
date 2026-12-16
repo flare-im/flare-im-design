@@ -37,11 +37,18 @@ data class FlareImageContent(
     val alt: String? = null,
     val animated: Boolean = false,
     /**
-     * A copy of the picture on this device that the host resolved through the SDK media cache — never an
-     * address taken from message content. Drawn in place of [url] and [thumbnailUrl] when present
-     * ([flarePictureSource]).
+     * A copy of the full-size picture on this device that the host resolved through the SDK media cache — never an
+     * address taken from message content. The preview and the gallery draw it before [url]; the bubble draws it
+     * when there is no [thumbnailLocalPath] ([flarePictureSource]).
      */
     val localPath: String? = null,
+    /** The picture's pixel size when known: the timeline reserves its frame from them before it loads (`spec/image-frame-vectors.json`). */
+    val width: Double? = null,
+    val height: Double? = null,
+    /** The picture's blurhash: drawn stretched over the frame until a picture has loaded (`spec/blurhash-vectors.json`). */
+    val blurhash: String? = null,
+    /** A copy of the thumbnail on this device, resolved like [localPath]: what the bubble and an album tile draw first. */
+    val thumbnailLocalPath: String? = null,
 ) : FlareMessageContent {
     override val type get() = "image"
 }

@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Context passed to every content renderer. [messageId] is the message's id in the core (its server id, else the
@@ -381,12 +382,16 @@ fun MessageContentView(
 private fun SingleMediaMessage(content: FlareMessageContent, action: (() -> Unit)?) {
     val image = (content as? FlareImageContent)?.let { flarePictureModel(flarePictureSource(it)) }
     when (content) {
-        is FlareImageContent -> ImageMessageBody(
-            model = image,
-            animated = content.animated,
-            maxWidth = timelineImageWidth(LocalFlareTimelinePaneWidth.current).value.toInt(),
-            maxHeight = 290, alt = content.alt, onTap = action,
-        )
+        is FlareImageContent -> {
+            // The frame is reserved from the picture's size before it loads, so the row never jumps.
+            val frame = timelineImageWidth(LocalFlareTimelinePaneWidth.current).value.toDouble()
+            ImageMessageBody(
+                model = image,
+                width = frame.roundToInt(),
+                height = flareImageFrameHeight(frame, content.width, content.height).roundToInt(),
+                animated = content.animated, alt = content.alt, onTap = action, blurhash = content.blurhash,
+            )
+        }
         is FlareVideoContent -> VideoMessage(
             poster = content.poster, duration = videoDurationLabel(content.durationSec),
             localVideoPath = content.localPath, onPlay = action,

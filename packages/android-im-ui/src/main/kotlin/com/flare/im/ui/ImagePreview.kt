@@ -2,6 +2,7 @@ package com.flare.im.ui
 
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.outlined.BrokenImage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -36,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +46,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -357,8 +361,17 @@ internal class PreviewTransform {
             var source by remember(imageSrc) { mutableStateOf(flarePlayableMediaUrl(imageSrc)) }
             var refreshing by remember { mutableStateOf(false) }
             val fallback = flarePlayableMediaUrl(thumbnail)?.takeIf { it != source }
-            if (fallback != null && state !is AsyncImagePainter.State.Success) {
-                AsyncImage(fallback, null, modifier = Modifier.fillMaxSize().then(transform), contentScale = ContentScale.Fit)
+            // Until the full size loads: the page's blurhash, then its thumbnail over it.
+            if (state !is AsyncImagePainter.State.Success) {
+                LocalFlarePreviewPicture.current?.let { picture ->
+                    flareBlurhashImage(picture.blurhash)?.let { image ->
+                        val aspect = Size((picture.width ?: 4.0).toFloat(), (picture.height ?: 3.0).toFloat())
+                        Image(FlareStretchedPainter(image, aspect), null, Modifier.fillMaxSize().then(transform), contentScale = ContentScale.Fit)
+                    }
+                }
+                if (fallback != null) {
+                    AsyncImage(fallback, null, modifier = Modifier.fillMaxSize().then(transform), contentScale = ContentScale.Fit)
+                }
             }
             when {
                 loading || refreshing -> BusySpinner(FlareSizes.iconSizeXl, tint, strings.loading)
@@ -493,10 +506,17 @@ internal fun ImageGalleryPreview(
     val state = stateOf(page.stateKey)
     val items = gallery.items
     fun select(index: Int) { selection = items[index].selection }
-    ImagePreview(
+    val context = LocalContext.current
+    LaunchedEffect(page.index, items) {
+        for (index in flareGalleryPrefetch(items.size, page.index)) {
+            val source = flarePlayableMediaUrl(items[index].source) ?: continue
+            context.imageLoader.enqueue(ImageRequest.Builder(context).data(source).decoderFactory(flareMotionDecoder()).build())
+        }
+    }
+    CompositionLocalProvider(LocalFlarePreviewPicture provides page.item.image) { ImagePreview(
         show = true,
         imageSrc = page.item.source,
-        thumbnail = page.item.image.thumbnailUrl,
+        thumbnail = page.item.thumbnailSource,
         retryImage = gallery.retry?.let { retry -> suspend { retry(page.item) } },
         onCancelSave = state?.onCancel,
         downloading = state?.isDownloading == true,
@@ -517,5 +537,8 @@ internal fun ImageGalleryPreview(
             }
             ImageGalleryStrip(items, page.index, ::select)
         },
-    )
+    ) }
 }
+
+/** The gallery page's picture, for its blurhash and aspect while nothing of it has loaded; null outside a gallery. */
+internal val LocalFlarePreviewPicture = staticCompositionLocalOf<FlareImageContent?> { null }
