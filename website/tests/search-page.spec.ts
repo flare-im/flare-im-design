@@ -56,7 +56,7 @@ test("recent chats open from a full-width row and each search scope is tappable"
     await tab.tap();
     await expect(tab).toHaveAttribute("aria-selected", "true");
     const underline = await tab.evaluate(node => {
-      const line = getComputedStyle(node, "::after");
+      const line = getComputedStyle(node.querySelector(".flare-filter-tab__line")!);
       return { height: line.height, spansLabel: line.width === getComputedStyle(node).width };
     });
     expect(underline).toEqual({ height: "2px", spansLabel: true });

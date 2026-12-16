@@ -30,7 +30,8 @@ for (const viewport of vectors.viewports) for (const mode of ["light", "dark"] a
       const phone = viewport.width < 600;
       const gutter = phone ? vectors.metrics.pageGutter : desktopGutter;
       const back = (await page.locator(".flare-screen__back").boundingBox())!;
-      expect([back.width, back.height]).toEqual(phone ? [44, 44] : [38, 36]);
+      // A phone back key is the full touch target (as Flutter on touch); the header keeps 56 with 4px above and below.
+      expect([back.width, back.height]).toEqual(phone ? [48, 48] : [38, 36]);
       expect(headerBox.height).toBe(phone ? 56 : 60);
       const padding = await page.locator(".flare-plugin-page__scroll").evaluate(node => {
         const style = getComputedStyle(node);
@@ -123,5 +124,5 @@ test("safe areas add to the normal header and page spacing", async ({ page, cont
   await expect.poll(() => page.evaluate(() => ({
     top: getComputedStyle(document.querySelector(".flare-screen__header")!).paddingTop,
     bottom: getComputedStyle(document.querySelector(".flare-plugin-page__scroll")!).paddingBottom,
-  }))).toEqual({ top: "39px", bottom: "54px" });
+  }))).toEqual({ top: "38px", bottom: "54px" });
 });

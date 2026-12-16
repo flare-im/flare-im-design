@@ -28,7 +28,7 @@ async function openStrip(page: Page) {
 test.describe("keys on a coarse pointer", () => {
   test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
 
-  test("draw 36px and hit 44px; the strip is 36px and scrolls with honest fades", async ({ page }) => {
+  test("draw 36px and hit 44px; the strip is 40px and scrolls with honest fades", async ({ page }) => {
     const { strip } = await openStrip(page);
     const m = await strip.evaluate((node) => {
       const key = node.querySelector<HTMLElement>(".composer-format-button")!;
@@ -43,7 +43,8 @@ test.describe("keys on a coarse pointer", () => {
       };
     });
     expect(m.coarse, "viewport must emulate a coarse pointer").toBe(true);
-    expect(m.strip).toBe(36);
+    // 手机上滚动口不收回下沿 4px:键 44 命中区的下半截留在条里,不压到输入行和它的缩放键上。
+    expect(m.strip).toBe(40);
     // 条与输入框之间一条 1px 的分隔线,贴在条的底边、通到两边(它分的是两行,不是插进来的内容)。
     const divider = await strip.evaluate((node) => {
       const after = getComputedStyle(node, "::after");
