@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 import { useFlareI18nProvider } from "../../../../shared/i18n/useFlareI18n";
 import { useFlarePlatformProvider } from "../../../../shared/platform/useFlarePlatform";
+import { provideFlareMessageRenderers } from "../../../../shared/message-renderers";
 import type { ContentElem } from "../../../../utils/contentElem";
 import FlareDrawer from "../../../general/FlareDrawer.vue";
 import ForwardView from "./ForwardView.vue";
@@ -114,6 +115,23 @@ describe("ForwardView merged record", () => {
 // are never drawn as the viewer's own.
 describe("ForwardView items", () => {
   const rich = { contentType: "rich_text", rich_text: { plainText: "周报", docJson: "" } };
+  it("C248 hands a card in a single forward to its renderer as a preview, never a live card", () => {
+    const seen: Array<Record<string, unknown>> = [];
+    const Card = defineComponent({ inheritAttrs: false, setup(_, { attrs }) { seen.push({ ...attrs }); return () => h("i", "card"); } });
+    host = mount(defineComponent({
+      setup() {
+        useFlareI18nProvider("zh-CN");
+        provideFlareMessageRenderers({ "custom:packet": Card });
+        return () => h(ForwardView, {
+          content: { contentType: "forward", forward: { mode: 1, items: [{ sourceSenderName: "林夏", content: { contentType: "custom", type: "packet" } }] } } as unknown as ContentElem,
+          isSelf: false,
+        });
+      },
+    }));
+    expect(host.text()).toContain("card");
+    expect(seen.at(-1)?.previewMode).toBe(true);
+  });
+
   it("draws the one inline item of a record the viewer forwarded as someone else's message", () => {
     host = mount(defineComponent({
       setup() {

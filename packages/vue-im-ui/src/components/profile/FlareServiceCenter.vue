@@ -52,7 +52,7 @@ const selected = computed(() => groups.value.size > 1 && tabs.value.some(tab => 
 const shown = 4;
 const overflow = computed(() => tabs.value.slice(shown).find(tab => tab.value === selected.value));
 const choices = computed<FlareSettingsSection[]>(() => [{
-  items: tabs.value.map(tab => ({ key: tab.value, label: tab.label, kind: "action", current: tab.value === selected.value })),
+  items: tabs.value.map(tab => ({ key: tab.value, label: tab.label, kind: "select", value: tab.value === selected.value, current: tab.value === selected.value })),
 }]);
 const matches = computed<FlareSettingsSection[]>(() => {
   if (query.value) {

@@ -81,6 +81,8 @@ const props = withDefaults(
     onRevealBalance?: FlareAccountReveal;
     /** The host is offline (R8): a warning banner, the view as last loaded, every action disabled. */
     offline?: boolean;
+    /** Reconnects now: the offline banner's and the offline state's retry key. Without it they have none. */
+    onReconnect?: () => void;
     /** Actions owned by trusted content; remaining actions keep the shared guarded renderer. */
     contentActionIds?: readonly string[];
     /** UI memory of the shown page (the host drops it on close or reopen): the red packet composer keeps its draft. */
@@ -260,6 +262,10 @@ const headerActions = computed(() => {
 const headerLocked = computed(() => Boolean(props.busyActionId) || props.offline || props.refreshing || props.loadingMore);
 const upgradeRequired = computed(() => props.view?.unavailableReason === "upgrade_required");
 const state = computed(() => flarePluginPageState(props.view, props.loading, props.error));
+// Offline with no readable view, or one whose content must not read as current (balance, red packet, live QR code):
+// the page says it is offline instead, with the reconnect key.
+const offlineShown = computed(() => props.offline && (state.value !== "loaded" || isAccount.value || Boolean(packetPlan.value)
+  || props.view?.presentation?.renderer === "flare.qr"));
 // An unavailable page (spec rules.page) says why; only an unreachable catalog is worth asking again.
 const unavailableText = computed(() => {
   const reason = props.view?.unavailableReason;
@@ -541,7 +547,12 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
         @update:model-value="chooseTab"
       />
       <!-- R8: nothing for 300 ms, then the records skeleton (the archetype is unknown before a view). -->
-      <div v-if="state === 'loading'" class="flare-plugin-page__loading" role="status" :aria-label="t('pluginView.loading')" data-page-loading="true">
+      <FlareEmptyState v-if="offlineShown" icon="cloud-off" :title="t('state.offline')" :description="t('pluginView.availableOnline')" data-page-offline-state="true">
+        <template v-if="onReconnect" #actions>
+          <FlareButton :label="t('connection.retry')" data-page-reconnect="true" @click="onReconnect" />
+        </template>
+      </FlareEmptyState>
+      <div v-else-if="state === 'loading'" class="flare-plugin-page__loading" role="status" :aria-label="t('pluginView.loading')" data-page-loading="true">
         <FlareSkeleton v-if="skeletonShown" variant="list" :rows="6" data-page-skeleton="records" />
       </div>
       <FlareEmptyState
@@ -572,7 +583,8 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
         </template>
       </FlareEmptyState>
       <template v-else-if="view">
-        <FlareStatusBanner v-if="offline" class="flare-plugin-page__banner" :text="t('pluginView.offline')" tone="warning" data-page-offline="true" />
+        <FlareStatusBanner v-if="offline" class="flare-plugin-page__banner" :text="t('pluginView.offline')" tone="warning" data-page-offline="true"
+          :action-text="onReconnect ? t('connection.retry') : undefined" @action="onReconnect?.()" />
         <!-- The account view draws the action error itself; the page does not repeat it above. -->
         <FlareStatusBanner
           v-if="actionError && dismissedError !== actionError && !packetPlan && !(isAccount && !hasContent)"

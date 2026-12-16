@@ -7,6 +7,7 @@
 import { computed, inject, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import {
   FlareBottomSheet, FlareButton, FlareDangerConfirm, FlareDrawer, FlareEmptyState, FlareScreen, FlarePluginForm, FlarePluginView, useFlareI18n,
+  useFlareContentOffline,
   type FlarePluginAction, type FlarePluginActionPayload, type FlarePluginFormError, type FlarePluginInput,
   type FlarePluginMember, type FlarePluginResolveUser, type FlarePluginViewModel,
   type FlarePluginBundleNavigation,
@@ -41,6 +42,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useFlareI18n();
+const offline = useFlareContentOffline();
 const session = inject(pluginUiSessionKey, ref(null));
 const directory = inject(pluginUiDirectoryKey, {});
 const errorText = inject(pluginUiErrorTextKey, () => undefined);
@@ -157,7 +159,7 @@ async function load(): Promise<void> {
 /** Runs a key of the drawn view; true when the action finished and the sheet asked to close. */
 async function invoke(id: string, payload: FlarePluginActionPayload): Promise<boolean> {
   const host = session.value, item = props.item, mine = generation;
-  if (!host || !item || busyActionId.value || !view.value.available) return false;
+  if (!host || !item || offline() || busyActionId.value || !view.value.available) return false;
   const poll = draft, submitted = poll?.values, conversationId = props.conversationId;
   if (isPoll.value && id === "create" && (!poll || formAction.value?.id !== id ||
     (payload.formValues?.anonymous === true && !canBeAnonymous.value))) return false;
@@ -250,6 +252,7 @@ watch(() => [props.item, props.conversationId, session.value], () => { void load
         :errors="formErrors"
         :submit-label="formAction.label"
         :busy="Boolean(busyActionId)"
+        :offline="offline()"
         :error="error || undefined"
         :members="members"
         :layout="pageMode ? 'page' : 'content'"

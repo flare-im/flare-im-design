@@ -565,3 +565,39 @@ describe("money with its currency drawn (R10)", () => {
     expect(wrapper.get('[data-row-key="w1"] [data-row-primary]').text()).toBe("1,234 LABPOINT");
   });
 });
+
+describe("X128 offline service page", () => {
+  it("says it is offline with a reconnect key when nothing readable loaded, and the banner reconnects too", async () => {
+    let reconnects = 0;
+    const onReconnect = () => { reconnects += 1; };
+    const { wrapper, state } = renderPage({ loading: true, offline: true, onReconnect });
+    await flushPromises();
+    const offline = wrapper.get("[data-page-offline-state]");
+    expect(offline.get(".flare-empty__title").text()).toBe("离线");
+    expect(offline.text()).toContain("联网后可用");
+    expect(wrapper.find("[data-page-skeleton]").exists()).toBe(false);
+    await wrapper.get("[data-page-reconnect]").trigger("click");
+    expect(reconnects).toBe(1);
+    state.loading = false;
+    state.error = "读取失败";
+    await flushPromises();
+    expect(wrapper.find("[data-page-error]").exists()).toBe(false);
+    expect(wrapper.find("[data-page-offline-state]").exists()).toBe(true);
+    state.view = viewOf({ fields: [{ label: "状态", value: "进行中" }] });
+    await flushPromises();
+    expect(wrapper.find("[data-page-offline-state]").exists()).toBe(false);
+    const banner = wrapper.get("[data-page-offline]");
+    await banner.get("button").trigger("click");
+    expect(reconnects).toBe(2);
+    state.offline = false;
+    await flushPromises();
+    expect(wrapper.find("[data-page-offline]").exists()).toBe(false);
+  });
+
+  it("hides a live QR code offline and keeps the banner without a reconnect key when the host gives none", async () => {
+    const { wrapper } = renderPage({ offline: true, view: viewOf({ presentation: { renderer: "flare.qr", props: {}, actions: {} } }) });
+    await flushPromises();
+    expect(wrapper.find("[data-page-offline-state]").exists()).toBe(true);
+    expect(wrapper.find("[data-page-reconnect]").exists()).toBe(false);
+  });
+});

@@ -7,7 +7,7 @@
 // detail sheet over `session.detail` with its own action state and its pages.
 import { computed, inject, onBeforeUnmount, ref, shallowReactive, shallowRef, watch } from "vue";
 import {
-  FlareBottomSheet, FlarePluginDetailSheet, FlarePluginView, useFlareI18n, useFlareContentOffline,
+  FlareBottomSheet, FlarePluginDetailSheet, FlarePluginView, flarePluginReadOnlyCopy, useFlareI18n, useFlareContentOffline,
   type FlarePluginActionPayload, type FlarePluginFormError, type FlarePluginMember, type FlarePluginQrRefresh,
   type FlarePluginResolveUser, type FlarePluginViewModel,
   type FlarePluginBundleNavigation,
@@ -35,6 +35,8 @@ const props = defineProps<{
   resolveUser?: FlarePluginResolveUser;
   /** Overrides the provided directory's conversation members for this card. */
   members?: FlarePluginMember[];
+  /** A forwarded preview (the kit sets it): the card reads as a copy and runs nothing. */
+  previewMode?: boolean;
 }>();
 const session = inject(pluginUiSessionKey, ref(null));
 const hostConversation = inject(pluginUiConversationKey, () => undefined);
@@ -57,6 +59,7 @@ const placeholder = (): FlarePluginViewModel => ({
 });
 const view = shallowRef<FlarePluginViewModel>(placeholder());
 const card = computed(() => solitairePresentation(envelope.value, view.value, t("app.plugin.solitaireEditMine")));
+const shownView = computed(() => (props.previewMode ? flarePluginReadOnlyCopy(card.value.view) : card.value.view));
 let viewGeneration = 0;
 /**
  * Core merges the stored card state before it resolves the view; nothing is merged here. A view
@@ -82,7 +85,7 @@ const upgrade = useCorePluginUpgrade(() => view.value, () => pluginHost);
  */
 async function refreshQr(request: FlarePluginQrRefresh): Promise<void> {
   const host = session.value;
-  if (!host || !view.value.available) return;
+  if (!host || !view.value.available || props.previewMode) return;
   try { await host.query(request.operation, conversation()); } catch { return; }
   if (host === session.value) void refresh(false);
 }
@@ -107,7 +110,7 @@ let actionScope = 0;
 /** One action per card at a time, from either surface. */
 async function runAction(surface: ActionSurface, id: string, payload: FlarePluginActionPayload): Promise<void> {
   const host = session.value, scope = actionScope, message = host?.envelope(props.content);
-  if (!host || !message || offline() || onCard.busyActionId || inDetail.busyActionId || !view.value.available) return;
+  if (!host || !message || props.previewMode || offline() || onCard.busyActionId || inDetail.busyActionId || !view.value.available) return;
   if (surface === inDetail && (!detailOpen.value || !detailView.value?.available || detailLoading.value || detailLoadingMore.value)) return;
   surface.busyActionId = id; surface.error = ""; surface.formErrors = [];
   try {
@@ -214,7 +217,7 @@ function bundleDetailFallback(): void {
   openDeclarativeDetail();
 }
 function openDetail(): void {
-  if (!view.value.available || !view.value.detail || offline() || inDetail.busyActionId || onCard.busyActionId) return;
+  if (!view.value.available || !view.value.detail || props.previewMode || offline() || inDetail.busyActionId || onCard.busyActionId) return;
   const message = session.value?.envelope(props.content);
   const offered = (view.value as { bundle?: unknown }).bundle === true;
   if (pluginHost.bundles && message && offered && !pluginHost.declarativeDetail?.(message.pluginId, message.contributionId)) {
@@ -275,7 +278,11 @@ const stopStateChanges = stateChanges?.((change) => {
   if (detailOpen.value && detailView.value && !offline() && !inDetail.busyActionId && !onCard.busyActionId) void loadDetail(true);
 });
 watch(offline, disconnected => {
-  if (!disconnected && detailOpen.value && !inDetail.busyActionId && !onCard.busyActionId) void loadDetail(true);
+  if (disconnected) return;
+  // Back online: present again only a card that never loaded or could not reach the catalog; a loaded card keeps its draft.
+  const reason = view.value.unavailableReason;
+  if ((!view.value.available && !reason) || reason === "catalog_unreachable") void refresh(false);
+  if (detailOpen.value && !inDetail.busyActionId && !onCard.busyActionId) void loadDetail(true);
 });
 onBeforeUnmount(() => { viewGeneration++; actionScope++; detailGeneration++; stopStateChanges?.(); });
 </script>
@@ -296,8 +303,8 @@ onBeforeUnmount(() => { viewGeneration++; actionScope++; detailGeneration++; sto
     />
   </FlareBottomSheet>
   <FlarePluginView
-    :view="card.view"
-    v-bind="solitaireEditFields(card.editText)"
+    :view="shownView"
+    v-bind="previewMode ? {} : solitaireEditFields(card.editText)"
     :summarize-choices="poll"
     :display-name="displayName"
     :busy-action-id="onCard.busyActionId"
@@ -308,7 +315,7 @@ onBeforeUnmount(() => { viewGeneration++; actionScope++; detailGeneration++; sto
     :members="members"
     :resolve-image="pluginHost.resolveImage"
     :upgrade-status="upgrade.status.value"
-    :on-update="upgrade.update.value"
+    :on-update="previewMode ? undefined : upgrade.update.value"
     :upgrade-busy="upgrade.busy.value"
     @action="cardAction"
     @open-detail="openDetail"

@@ -77,7 +77,10 @@ export function usePluginViewActions(
     const current = declared(view);
     const revoked = viewer !== oldViewer || !view.available || view.unavailableReason === "unbound_copy"
       || current?.disabledReason || (!current && declared(previous));
-    if (revoked || confirming.value?.choice) confirming.value = null;
+    // A card's confirmation names what was drawn when it opened: a card whose content changed asks again (an equal
+    // refresh keeps it; an embedded page may rebuild its projection while the dialog is up, so only choices drop there).
+    const changed = () => !props.embedded && JSON.stringify(view) !== JSON.stringify(previous);
+    if (revoked || confirming.value?.choice || (confirming.value && changed())) confirming.value = null;
     if (revoked || formCarry.value?.payload.selection) clearForm();
   });
   const inlineAttempted = ref(false),
@@ -213,7 +216,7 @@ export function usePluginViewActions(
   function submitForm(values: Record<string, unknown>): void {
     const action = formAction.value;
     const carry = formCarry.value;
-    if (!action || locked.value || action.disabledReason || (carry?.payload.selection && !instance?.vnode.props?.onAction)) return;
+    if (!action || locked.value || state.offline.value || action.disabledReason || (carry?.payload.selection && !instance?.vnode.props?.onAction)) return;
     if (action.id === "rsvp" && carry?.payload.selection && choices.replyEnded()) return;
     formSubmitted.value = true;
     dispatchForm(action, carry?.payload ?? {}, values, carry?.before);

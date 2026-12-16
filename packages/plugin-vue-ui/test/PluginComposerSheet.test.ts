@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick, reactive } from "vue";
 import { flushPromises } from "@vue/test-utils";
 import { flareAppMessagesEnUS, registerFlareMessages } from "@flareim/design-vue/i18n";
-import { FlareButton, FlareDangerConfirm, FlareEmptyState, FlarePluginForm, FlarePluginView } from "@flareim/design-vue";
+import { FlareButton, FlareDangerConfirm, FlareEmptyState, FlarePluginForm, FlarePluginView, provideFlareContentOffline } from "@flareim/design-vue";
 import {
   CLOSED_COMPOSER_MENU, PluginComposerSheet, composerDirectPage, composerPanelActions, parseComposerMenu, pluginPostedCard,
   routeComposerAction, useComposerMenu, type ComposerPluginItem,
@@ -36,6 +36,29 @@ function render(port = fakePort(), props: Record<string, unknown> = {}, director
 }
 
 describe("PluginComposerSheet", () => {
+  it("X273 holds a form left open when the connection drops and submits it once it is back", async () => {
+    const port = fakePort({ presentMessage: vi.fn(async () => formView()) });
+    const live = reactive({ offline: false });
+    const { wrapper } = mountWithSession(port, () => h({ setup() {
+      provideFlareContentOffline(() => live.offline);
+      return () => h(PluginComposerSheet, { item, conversationId: "group-1" });
+    } }));
+    await flushPromises();
+    const form = () => wrapper.getComponent(FlarePluginForm);
+    live.offline = true;
+    await nextTick();
+    expect(form().props("offline")).toBe(true);
+    form().vm.$emit("submit", { title: "Ship it" });
+    await flushPromises();
+    expect(port.invokeAction).not.toHaveBeenCalled();
+    live.offline = false;
+    await nextTick();
+    expect(form().props("offline")).toBe(false);
+    form().vm.$emit("submit", { title: "Ship it" });
+    await flushPromises();
+    expect(port.invokeAction).toHaveBeenCalledWith(expect.objectContaining({ formValues: { title: "Ship it" } }));
+  });
+
   it("X160 X169 shows the destination and rechecks anonymity at submit", async () => {
     const poll = { ...item, pluginId: "plugin.poll", contributionId: "plugin.poll.compose", label: "Poll" };
     const port = fakePort({ presentMessage: vi.fn(async () => formView()) });

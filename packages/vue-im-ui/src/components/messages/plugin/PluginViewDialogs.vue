@@ -114,6 +114,7 @@ const {
       "
       :errors="formSubmitted ? formErrors : []"
       :busy="formBusy"
+      :offline="offline"
       :error="
         formSubmitted && errorPresentation === 'inline' ? error : undefined
       "

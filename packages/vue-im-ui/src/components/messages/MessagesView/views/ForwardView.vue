@@ -11,7 +11,7 @@
     role="article"
     :aria-label="ariaSingleLabel"
   >
-    <ContentView :content="singleItemContent" :is-self="false" class="im-fwd-single__body" />
+    <ContentView :content="singleItemContent" :is-self="false" preview-mode class="im-fwd-single__body" />
   </div>
 
   <!-- Merged forward: compact card in the thread + drawer with the full nested list -->

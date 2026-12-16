@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
-import { defineComponent, h, nextTick } from "vue";
+import { defineComponent, h, nextTick, reactive } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import { useFlareI18nProvider } from "../../../shared/i18n/useFlareI18n";
 import { setFlareServerClockOffset } from "../../../shared/server-clock";
@@ -95,4 +95,54 @@ it("X281 requires a changed, trimmed entry for button and Enter", async () => {
   expect(submit.disabled).toBe(false);
   form.dispatchEvent(new Event("submit", { cancelable: true }));
   expect(onAction).toHaveBeenCalledWith("join", { formValues: { text: "Ada  2" } });
+});
+
+it("X287 holds an open entry form when the connection drops and sends it once it is back", async () => {
+  const onAction = vi.fn();
+  const live = reactive({ offline: false });
+  const view: FlarePluginViewModel = { available: true, title: "Card", fields: [],
+    inputs: [{ id: "text", kind: "text", required: true, label: "Text" }],
+    actions: [{ id: "join", label: "Join", form: ["text"] }] };
+  const wrapper = mount(defineComponent({ setup() {
+    useFlareI18nProvider("en-US");
+    return () => h(FlarePluginView, { view, offline: live.offline, onAction });
+  } }), { attachTo: document.body });
+  await wrapper.get('[data-action-id="join"]').trigger("click");
+  await flushPromises();
+  const form = document.querySelector("form")!;
+  const input = form.querySelector("input")!;
+  input.value = "Ada"; input.dispatchEvent(new Event("input", { bubbles: true }));
+  live.offline = true;
+  await flushPromises();
+  const submit = form.querySelector<HTMLButtonElement>("[data-form-submit]")!;
+  expect(submit.disabled).toBe(true);
+  expect(form.querySelector("[data-form-offline]")?.textContent).toBe("Available when you're online");
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+  expect(onAction).not.toHaveBeenCalled();
+  live.offline = false;
+  await flushPromises();
+  expect(submit.disabled).toBe(false);
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+  expect(onAction).toHaveBeenCalledWith("join", { formValues: { text: "Ada" } });
+});
+
+it("X227 drops an open withdraw confirmation when the card changes, so a stale entry is never withdrawn", async () => {
+  const onAction = vi.fn();
+  const withdraw = { id: "withdraw", label: "Withdraw", style: "danger" as const, confirm: "Withdraw “Ada”?" };
+  const live = reactive<{ view: FlarePluginViewModel }>({ view: { available: true, title: "Sign-up", fields: [], actions: [withdraw] } });
+  const wrapper = mount(defineComponent({ setup() {
+    useFlareI18nProvider("en-US");
+    return () => h(FlarePluginView, { view: live.view, onAction });
+  } }), { attachTo: document.body });
+  const dialog = () => document.querySelector("[role=dialog], [role=alertdialog]");
+  await wrapper.get('[data-action-id="withdraw"]').trigger("click");
+  await flushPromises();
+  expect(dialog()?.textContent).toContain("Withdraw “Ada”?");
+  live.view = { ...live.view, actions: [{ ...withdraw, confirm: "Withdraw “Ada Lovelace”?" }] };
+  await flushPromises();
+  expect(dialog()?.textContent ?? "").not.toContain("Withdraw “Ada”?");
+  expect(onAction).not.toHaveBeenCalled();
+  await wrapper.get('[data-action-id="withdraw"]').trigger("click");
+  await flushPromises();
+  expect(dialog()?.textContent).toContain("Withdraw “Ada Lovelace”?");
 });

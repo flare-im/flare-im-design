@@ -121,6 +121,8 @@ describe("service center", () => {
     const modal = document.querySelector('[role="dialog"]')!;
     const options = Array.from(modal.querySelectorAll<HTMLButtonElement>(".flare-settings__row"));
     expect(options.map(row => row.textContent?.trim())).toEqual(["全部", "资产与记录", "协作", "个人活动", "身份与安全", "其他"]);
+    // X098: the current category carries the check, as Flutter's select rows do.
+    expect(options.map(row => Boolean(row.querySelector(".flare-icon, svg")))).toEqual([true, false, false, false, false, false]);
     options[5].click();
     await nextTick();
     expect(host.findAll("h2").map(row => row.text())).toEqual(["其他"]);

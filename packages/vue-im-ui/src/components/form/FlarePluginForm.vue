@@ -83,6 +83,8 @@ const props = withDefaults(
     layout?: "content" | "page";
     autofocus?: boolean;
     busy?: boolean;
+    /** Keeps local edits and cancel while online actions wait: submit, uploads and locating are off, and submit says why. */
+    offline?: boolean;
     /** Editing an existing record may require an actual typed value change. */
     requireChange?: boolean;
     /** A failure line above the keys. */
@@ -115,6 +117,7 @@ const props = withDefaults(
     layout: "content",
     autofocus: false,
     busy: false,
+    offline: false,
     error: undefined,
     members: () => [],
   },
@@ -223,6 +226,7 @@ const photosMissing = computed(() => props.presentation === "filters" ? 0 : visi
 /** A run of ordinary fields, drawn in place (no wrapper), so the fieldset keeps its single column. */
 const FieldRun: FunctionalComponent = (_, { slots: children }) => children.default?.();
 const photosId = `${useId()}-photos`;
+const offlineId = `${useId()}-offline`;
 const platform = useFlarePlatformSafe();
 /** The phone form factor: an inline form's submit is pinned to the bottom (R2.2). */
 const phone = computed(() => platform.capabilities.value.bottomSheet);
@@ -240,7 +244,7 @@ const filesPending = computed(() => visibleInputs.value.some((input) => {
   return state.phase !== "empty" && (state.phase !== "uploaded" || !flarePluginFileValue(state.value ?? draft[input.id]));
 }));
 function fileAction(input: FlarePluginInput, action: FlarePluginFileActionKind): void {
-  if (!flarePluginIsUpload(input.kind) || (action !== "invalidate" && (props.busy || !visibleInputs.value.includes(input)))) return;
+  if (!flarePluginIsUpload(input.kind) || (action !== "invalidate" && (props.busy || props.offline || !visibleInputs.value.includes(input)))) return;
   if (action !== "preview") {
     fileGenerations[input.id] = (fileGenerations[input.id] ?? 0) + 1;
     draft[input.id] = null;
@@ -259,7 +263,7 @@ function locationAction(input: FlarePluginInput, action: "locate" | "clear"): vo
   if (action === "clear") {
     draft[input.id] = null;
     editedSinceErrors.add(input.id);
-  } else if (locationState(input).locating) return;
+  } else if (props.offline || locationState(input).locating) return;
   emit("location-action", { action, inputId: input.id, input, formValues: flarePluginFormValues(props.inputs, draft) });
 }
 // The host's fix, once it arrives, is the input's value; a fix of another precision is never taken. The host drops
@@ -434,7 +438,7 @@ async function focusField(id: string): Promise<void> {
 }
 
 function submit(): void {
-  if (props.busy || unchanged.value || filesPending.value || noChoices.value) return;
+  if (props.busy || props.offline || unchanged.value || filesPending.value || noChoices.value) return;
   attempted.value = true;
   const firstInvalid = visibleInputs.value.find(
       (input) =>
@@ -600,7 +604,7 @@ defineOptions({ inheritAttrs: false });
  * takes it (or the host has no handler for that key): the action then goes out as itself.
  */
 function nativeInto(target: FlarePluginActionTarget | undefined): boolean {
-  if (props.busy) return false;
+  if (props.busy || props.offline) return false;
   const input = visibleInputs.value.find((candidate) => flarePluginNativeIntoKey(target, candidate));
   if (!input) return false;
   if (flarePluginNativeIntoKey(target, input) === "location") {
@@ -680,14 +684,15 @@ defineExpose({ submit, nativeInto });
         :size="presentation === 'filters' ? 'sm' : undefined"
         :label="submitLabel ?? t('pluginView.submit')"
         :loading="busy"
-        :disabled="busy || unchanged || filesPending || noChoices || photosMissing > 0"
-        :aria-describedby="photosMissing ? photosId : undefined"
+        :disabled="busy || offline || unchanged || filesPending || noChoices || photosMissing > 0"
+        :aria-describedby="offline ? offlineId : photosMissing ? photosId : undefined"
         data-form-submit="true"
         @click="submit"
       />
       <slot name="actions" />
     </footer>
-    <p v-if="photosMissing" :id="photosId" class="flare-plugin-form__photos" data-form-photos-needed="true">{{ t("realname.photosNeeded", { count: photosMissing }) }}</p>
+    <p v-if="offline" :id="offlineId" class="flare-plugin-form__photos" data-form-offline="true">{{ t("pluginView.availableOnline") }}</p>
+    <p v-else-if="photosMissing" :id="photosId" class="flare-plugin-form__photos" data-form-photos-needed="true">{{ t("realname.photosNeeded", { count: photosMissing }) }}</p>
     <p v-if="uploads" class="flare-plugin-form__uploading" role="status" data-form-uploading="true">
       {{ t("pluginView.uploading", uploads) }}
     </p>

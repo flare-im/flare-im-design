@@ -394,4 +394,28 @@ describe("FlarePluginForm (spec/plugin-view-vectors.json → form)", () => {
     await idle.wrapper.get("[data-form-cancel]").trigger("click");
     expect(idle.cancels()).toBe(1);
   });
+
+  it("X273 X287 keeps edits and cancel offline but holds submit and says why until the connection is back", async () => {
+    const { wrapper, state, submits, cancels } = render({
+      inputs: [{ id: "title", kind: "text", label: "Title", required: true }],
+      values: { title: "Lunch" },
+      offline: true,
+    });
+    const submit = wrapper.get("[data-form-submit]");
+    expect(submit.attributes("disabled")).toBeDefined();
+    expect(wrapper.get("[data-form-offline]").text()).toBe("联网后可用");
+    expect(submit.attributes("aria-describedby")).toBe(wrapper.get("[data-form-offline]").attributes("id"));
+    const title = field(wrapper, "title").get("input");
+    expect(title.attributes("disabled")).toBeUndefined();
+    await title.setValue("Dinner");
+    await wrapper.get("form").trigger("submit");
+    expect(submits).toEqual([]);
+    await wrapper.get("[data-form-cancel]").trigger("click");
+    expect(cancels()).toBe(1);
+    state.offline = false;
+    await flushPromises();
+    expect(wrapper.find("[data-form-offline]").exists()).toBe(false);
+    await wrapper.get("[data-form-submit]").trigger("click");
+    expect(submits).toEqual([{ title: "Dinner" }]);
+  });
 });

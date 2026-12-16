@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick, reactive, watch } from "vue";
 import { flushPromises } from "@vue/test-utils";
-import { FlarePluginDetailSheet, FlarePluginView } from "@flareim/design-vue";
+import { FlarePluginDetailSheet, FlarePluginView, provideFlareContentOffline } from "@flareim/design-vue";
 import { CorePluginMessage } from "../src/index";
 import { cardContent, deferred, fakePort, mountWithSession, unmountAll } from "./support";
 
@@ -28,6 +28,41 @@ function renderCard(port = fakePort({ presentMessage: vi.fn(async () => card()) 
 }
 
 describe("CorePluginMessage", () => {
+  it("C168 presents a card that could not reach the catalog again once back online, never a loaded one", async () => {
+    const live = reactive({ offline: true });
+    const presentMessage = vi.fn(async () => card({ available: false, unavailableReason: "catalog_unreachable" }));
+    const port = fakePort({ presentMessage });
+    const { wrapper } = mountWithSession(port, () => h({ setup() {
+      provideFlareContentOffline(() => live.offline);
+      return () => h(CorePluginMessage, { content, messageId: "srv-1" });
+    } }));
+    await flushPromises();
+    expect(presentMessage).toHaveBeenCalledTimes(1);
+    presentMessage.mockImplementation(async () => card());
+    live.offline = false;
+    await flushPromises();
+    expect(presentMessage).toHaveBeenCalledTimes(2);
+    expect(wrapper.getComponent(FlarePluginView).props("view")).toMatchObject({ available: true });
+    live.offline = true; await flushPromises();
+    live.offline = false; await flushPromises();
+    expect(presentMessage).toHaveBeenCalledTimes(2);
+  });
+
+  it("C248 draws a forwarded preview as a read-only copy that runs nothing", async () => {
+    const { port, view } = renderCard(fakePort({ presentMessage: vi.fn(async () => card({ detail: true, menuActions: [{ id: "end", label: "End" }] })) }), { previewMode: true });
+    await flushPromises();
+    expect(view().props("view")).toMatchObject({ available: true, title: "Lunch?", actions: [], blocks: [choices], unavailableReason: "unbound_copy" });
+    expect(view().props("view")).not.toHaveProperty("menuActions");
+    expect(view().props("view")).not.toHaveProperty("detail");
+    expect(view().props("view")).not.toHaveProperty("inputs");
+    expect(view().props("onUpdate")).toBeUndefined();
+    view().vm.$emit("action", "vote", { selection: [1] });
+    view().vm.$emit("open-detail");
+    await flushPromises();
+    expect(port.invokeAction).not.toHaveBeenCalled();
+    expect(port.pluginDetail).not.toHaveBeenCalled();
+  });
+
   it("draws Core's v2 view for the stored message", async () => {
     const { port, view } = renderCard();
     await flushPromises();

@@ -672,6 +672,23 @@ export interface FlarePluginViewModel {
   nextCursor?: string;
 }
 
+/**
+ * A forwarded preview of a card: readable, with every action binding stripped (unbound_copy), even when the host
+ * resolves a live view for it. Text blocks lose their expand key. An unavailable view stays as it is.
+ */
+export function flarePluginReadOnlyCopy(view: FlarePluginViewModel): FlarePluginViewModel {
+  if (!view.available) return view;
+  return {
+    available: true,
+    title: view.title,
+    fields: view.fields,
+    actions: [],
+    ...(view.blocks ? { blocks: view.blocks.map((block) => (block.kind === "text" ? { kind: "text", text: block.text, ...(block.style ? { style: block.style } : {}) } : block)) } : {}),
+    ...(view.presentation ? { presentation: view.presentation } : {}),
+    unavailableReason: "unbound_copy",
+  };
+}
+
 /** Page data-entry only. Passwords, confirmations and incomplete bindings retain their guarded sheet. */
 export function flarePluginInlineFormAction(
   view: FlarePluginViewModel,

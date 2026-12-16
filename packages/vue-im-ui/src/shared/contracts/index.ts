@@ -399,6 +399,7 @@ export {
   flarePluginPageFilterValues,
   flarePluginPagePayload,
   flarePluginPageState,
+  flarePluginReadOnlyCopy,
   flarePluginReasonLine,
   flarePluginRowLines,
   flarePluginRecordLine,
