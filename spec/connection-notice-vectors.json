@@ -1,149 +1,148 @@
 {
-  "version": 1,
-  "note": "What the connection notice shows for the core SDK's connection status (the `connection://status` event) over time. The four kits run this table against their own tracker (Vue FlareConnectionNoticeTracker, Flutter FlareConnectionNoticeTracker, SwiftUI FlareConnectionNoticeTracker, Compose FlareConnectionNoticeTracker); the ConnectionNotice component of each kit draws what the tracker presents and wakes at `next`. Apps do not decide any of it.",
+  "version": 2,
+  "note": "What the connection notice shows for the core SDK's connection status (the `connection://status` event) over time, in levels: L0 nothing; L1 a label in the title slot (ConnectionLabel: the conversation list header, the chat title's second line); L2 a neutral strip at the top of the conversation list (ConnectionNotice); L3 a danger strip that needs the person. The four kits run this table against their own tracker (Vue, Flutter, SwiftUI and Compose FlareConnectionNoticeTracker); ConnectionLabel and ConnectionNotice draw what it presents and wake at `next`. Apps do not decide any of it.",
   "thresholds": {
-    "switchingDelayMs": 2000,
-    "reconnectingMinShownMs": 1500
+    "labelDelayMs": 2000,
+    "labelMinShownMs": 1000,
+    "offlineStripDelayMs": 5000,
+    "unstableStripAttempt": 2
   },
   "rules": {
-    "phases": "Before the first status, idle and online (good or poor quality) show nothing. connecting shows at once. syncing shows nothing: the shell's compact syncing label (`shell.syncing`) is the only sync status on every app (five-app alignment P2-5), and a banner that was up gives way at once unless a reconnecting hold keeps it. switching shows once it has lasted switchingDelayMs. reconnecting shows at once with a countdown and the retry action. waitingForNetwork shows at once, without an action. serviceUnavailable shows at once with the diagnose action (drawn only when the host handles it). actionRequired shows its reason: kicked and expired offer signIn, upgradeRequired offers update, appUnavailable offers nothing; a missing reason, or any other string, reads as expired. `reason` is the SDK's string as it arrives (switching carries failure, drain, failback, manual or manifest): any value is taken, and only actionRequired reads it.",
-    "tone": "neutral for every state the app recovers from on its own (connecting, switching, reconnecting, waitingForNetwork, serviceUnavailable): a calm grey strip, as the design prototype draws the offline notice; danger for actionRequired, which needs the person.",
-    "pulse": "Every visible phase pulses except waitingForNetwork and actionRequired.",
-    "countdown": "Whole seconds to nextRetryAt, rounded up: ceil((nextRetryAt - now) / 1000) while that is above 0; none without nextRetryAt or once it has passed.",
-    "carry": "A phase change remembers what the banner showed at that moment (text, tone, pulse). While switching has not reached its delay, the banner keeps showing that, without countdown or action, so a delayed phase never opens a gap in a banner that was already up.",
-    "hold": "Entering reconnecting starts a hold of reconnectingMinShownMs. When the phase then moves on to something that shows nothing, the banner keeps what it showed at that phase change (without countdown or action) until the hold ends. Entering idle or actionRequired ends the hold; idle always shows nothing.",
+    "spans": "An outage is an unbroken run of connecting, switching, reconnecting, waitingForNetwork and serviceUnavailable; moving between them does not restart its clock. A catch-up is a run of syncing. Before the first status, idle, online (good or poor quality) and actionRequired are neither.",
+    "label": "The title slot says connecting for connecting, switching, reconnecting and serviceUnavailable, waitingForNetwork for waitingForNetwork and syncing for syncing, once the outage or the catch-up has lasted labelDelayMs. A label already showing when an outage turns into a catch-up, or back, goes straight on with the new words. Once it shows it stays at least labelMinShownMs: back online, it keeps its last words until then. idle and actionRequired clear it at once.",
+    "strip": "The strip shows waitingForNetwork, without an action, once the phase is waitingForNetwork and the outage has lasted offlineStripDelayMs; reconnecting with the retry action once a reconnecting status says attempt is unstableStripAttempt or more; serviceUnavailable (the server said so) with the diagnose action at once; actionRequired at once: kicked and expired offer signIn, upgradeRequired offers update, appUnavailable offers nothing, and a missing reason or any other string reads as expired. Once up during an outage, a phase with nothing of its own to say keeps what the strip showed at that phase change, action included, so the strip comes and goes once per outage; syncing, online and idle put it away.",
+    "tone": "neutral for every strip the app recovers from on its own; danger for actionRequired.",
+    "reason": "`reason` is the SDK's string as it arrives; only actionRequired reads it.",
     "badge": "The development mode badge follows the current status's developmentMode, whatever the phase.",
-    "next": "The earliest moment after now at which the presentation can change without a new status: the delay of a switching phase that has not reached it, the next whole second of the countdown (nextRetryAt - (countdown - 1) * 1000), and the end of a hold while the banner is held. null when there is none.",
-    "phaseChange": "A status with the same phase as the last one replaces its fields (nextRetryAt, reason, developmentMode) without restarting the phase's clock."
+    "next": "The earliest moment after now at which the presentation can change without a new status: the end of labelDelayMs for a run whose label is not up yet, the end of offlineStripDelayMs while waiting for the network, and the end of a label hold. null when there is none.",
+    "phaseChange": "A status with the same phase as the last one replaces its fields (attempt, nextRetryAt, reason, developmentMode) without restarting any clock."
   },
-  "driver": "Run the steps in order on a fresh tracker. A step with `status` first observes it at `at`; every step then reads the presentation and `next` at `at`. Missing expect fields take their defaults: text, tone, countdown, action and next null; pulse and badge false.",
+  "driver": "Run the steps in order on a fresh tracker. A step with `status` first observes it at `at`; every step then reads the presentation and `next` at `at`. Missing expect fields take their defaults: label, text, tone, action and next null; visible (the strip) and badge false.",
   "cases": [
     {
       "name": "nothing shows before the first status",
       "steps": [
-        { "at": 0, "expect": { "visible": false } }
+        { "at": 0, "expect": {} }
       ]
     },
     {
       "name": "idle and online show nothing, whatever the quality",
       "steps": [
-        { "at": 0, "status": { "phase": "idle" }, "expect": { "visible": false } },
-        { "at": 10, "status": { "phase": "online", "quality": "good" }, "expect": { "visible": false } },
-        { "at": 20, "status": { "phase": "online", "quality": "poor" }, "expect": { "visible": false } }
+        { "at": 0, "status": { "phase": "idle" }, "expect": {} },
+        { "at": 10, "status": { "phase": "online", "quality": "good" }, "expect": {} },
+        { "at": 20, "status": { "phase": "online", "quality": "poor" }, "expect": {} }
       ]
     },
     {
-      "name": "connecting shows at once",
+      "name": "a dropped link that is back at once stays quiet",
       "steps": [
-        { "at": 0, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } },
-        { "at": 5000, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } }
+        { "at": 0, "status": { "phase": "online" }, "expect": {} },
+        { "at": 1000, "status": { "phase": "switching", "reason": "failure", "attempt": 1 }, "expect": { "next": 3000 } },
+        { "at": 1300, "status": { "phase": "syncing" }, "expect": { "next": 3300 } },
+        { "at": 1600, "status": { "phase": "online" }, "expect": {} }
       ]
     },
     {
-      "name": "a sync never shows, however long it lasts",
+      "name": "a 2.2 s drop with a backoff stays quiet: neither its outage nor its catch-up reaches the label delay",
       "steps": [
-        { "at": 0, "status": { "phase": "syncing", "progress": 0.2 }, "expect": { "visible": false } },
-        { "at": 5000, "status": { "phase": "syncing", "progress": 0.65 }, "expect": { "visible": false } },
-        { "at": 6000, "status": { "phase": "online" }, "expect": { "visible": false } }
+        { "at": 0, "status": { "phase": "online", "quality": "good" }, "expect": {} },
+        { "at": 1000, "status": { "phase": "reconnecting", "attempt": 0, "nextRetryAt": 2200 }, "expect": { "next": 3000 } },
+        { "at": 2200, "status": { "phase": "switching", "attempt": 1 }, "expect": { "next": 3000 } },
+        { "at": 2600, "status": { "phase": "syncing" }, "expect": { "next": 4600 } },
+        { "at": 3200, "status": { "phase": "online", "quality": "good" }, "expect": {} }
       ]
     },
     {
-      "name": "a status that keeps its phase keeps its clock",
+      "name": "a 300 ms network drop while the link holds stays quiet",
       "steps": [
-        { "at": 0, "status": { "phase": "switching", "reason": "failure" }, "expect": { "visible": false, "next": 2000 } },
-        { "at": 1200, "status": { "phase": "switching", "reason": "drain" }, "expect": { "visible": false, "next": 2000 } },
-        { "at": 2000, "expect": { "visible": true, "text": "switching", "tone": "neutral", "pulse": true } }
+        { "at": 0, "status": { "phase": "online", "quality": "good" }, "expect": {} },
+        { "at": 1000, "status": { "phase": "waitingForNetwork" }, "expect": { "next": 3000 } },
+        { "at": 1300, "status": { "phase": "online", "quality": "poor" }, "expect": {} },
+        { "at": 7300, "status": { "phase": "online", "quality": "good" }, "expect": {} }
       ]
     },
     {
-      "name": "connecting gives way to a sync at once",
+      "name": "a cold start on a working network stays quiet",
       "steps": [
-        { "at": 0, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } },
-        { "at": 300, "status": { "phase": "syncing", "progress": 0.3 }, "expect": { "visible": false } },
-        { "at": 1800, "status": { "phase": "online" }, "expect": { "visible": false } }
+        { "at": 0, "status": { "phase": "connecting", "attempt": 1 }, "expect": { "next": 2000 } },
+        { "at": 400, "status": { "phase": "syncing" }, "expect": { "next": 2400 } },
+        { "at": 1200, "status": { "phase": "online", "quality": "good" }, "expect": {} }
       ]
     },
     {
-      "name": "a quick line switch stays quiet",
+      "name": "a slow connection says connecting after the label delay and keeps it for the minimum",
       "steps": [
-        { "at": 0, "status": { "phase": "online" }, "expect": { "visible": false } },
-        { "at": 100, "status": { "phase": "switching" }, "expect": { "visible": false, "next": 2100 } },
-        { "at": 1500, "status": { "phase": "online" }, "expect": { "visible": false } }
+        { "at": 0, "status": { "phase": "connecting" }, "expect": { "next": 2000 } },
+        { "at": 1999, "expect": { "next": 2000 } },
+        { "at": 2000, "expect": { "label": "connecting" } },
+        { "at": 2300, "status": { "phase": "online" }, "expect": { "label": "connecting", "next": 3000 } },
+        { "at": 2999, "expect": { "label": "connecting", "next": 3000 } },
+        { "at": 3000, "expect": {} }
       ]
     },
     {
-      "name": "a slow line switch shows once it has lasted its delay",
+      "name": "a label that is up goes straight on into the catch-up with its words",
       "steps": [
-        { "at": 0, "status": { "phase": "online" }, "expect": { "visible": false } },
-        { "at": 100, "status": { "phase": "switching" }, "expect": { "visible": false, "next": 2100 } },
-        { "at": 2099, "expect": { "visible": false, "next": 2100 } },
-        { "at": 2100, "expect": { "visible": true, "text": "switching", "tone": "neutral", "pulse": true } },
-        { "at": 2600, "status": { "phase": "online" }, "expect": { "visible": false } }
+        { "at": 0, "status": { "phase": "reconnecting", "attempt": 1 }, "expect": { "next": 2000 } },
+        { "at": 2000, "expect": { "label": "connecting" } },
+        { "at": 2500, "status": { "phase": "syncing", "progress": 0.3 }, "expect": { "label": "syncing" } },
+        { "at": 4000, "status": { "phase": "online" }, "expect": {} }
       ]
     },
     {
-      "name": "reconnecting counts down to the next attempt and offers a retry",
+      "name": "a long catch-up says syncing after the label delay",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting", "nextRetryAt": 5000, "attempt": 2 }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 5, "action": "retry", "next": 1000 } },
-        { "at": 400, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 5, "action": "retry", "next": 1000 } },
-        { "at": 1000, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 4, "action": "retry", "next": 2000 } },
-        { "at": 4999, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 1, "action": "retry", "next": 5000 } },
-        { "at": 5000, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
-        { "at": 6000, "status": { "phase": "reconnecting", "nextRetryAt": 9500, "attempt": 3 }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 4, "action": "retry", "next": 6500 } }
+        { "at": 0, "status": { "phase": "online" }, "expect": {} },
+        { "at": 100, "status": { "phase": "syncing", "progress": 0.2 }, "expect": { "next": 2100 } },
+        { "at": 2100, "status": { "phase": "syncing", "progress": 0.6 }, "expect": { "label": "syncing" } },
+        { "at": 2500, "status": { "phase": "online" }, "expect": { "label": "syncing", "next": 3100 } },
+        { "at": 3100, "expect": {} }
       ]
     },
     {
-      "name": "reconnecting without a next attempt time shows no countdown",
+      "name": "no network: the label after 2 s, the strip after 5 s, and both gone once it is back",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } }
+        { "at": 0, "status": { "phase": "waitingForNetwork" }, "expect": { "next": 2000 } },
+        { "at": 2000, "expect": { "label": "waitingForNetwork", "next": 5000 } },
+        { "at": 4999, "expect": { "label": "waitingForNetwork", "next": 5000 } },
+        { "at": 5000, "expect": { "label": "waitingForNetwork", "visible": true, "text": "waitingForNetwork", "tone": "neutral" } },
+        { "at": 8000, "status": { "phase": "connecting", "attempt": 1 }, "expect": { "label": "connecting", "visible": true, "text": "waitingForNetwork", "tone": "neutral" } },
+        { "at": 8300, "status": { "phase": "syncing" }, "expect": { "label": "syncing" } },
+        { "at": 8600, "status": { "phase": "online" }, "expect": {} }
       ]
     },
     {
-      "name": "a reconnect that succeeds quickly keeps the banner up for the hold",
+      "name": "rounds that keep failing on a working network raise the strip at the second and keep it up, once, for the whole outage",
       "steps": [
-        { "at": 0, "status": { "phase": "online" }, "expect": { "visible": false } },
-        { "at": 1000, "status": { "phase": "reconnecting", "nextRetryAt": 1500, "attempt": 1 }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 1, "action": "retry", "next": 1500 } },
-        { "at": 1300, "status": { "phase": "online" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "next": 2500 } },
-        { "at": 2499, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "next": 2500 } },
-        { "at": 2500, "expect": { "visible": false } }
+        { "at": 0, "status": { "phase": "online" }, "expect": {} },
+        { "at": 100, "status": { "phase": "switching", "reason": "failure", "attempt": 1 }, "expect": { "next": 2100 } },
+        { "at": 400, "status": { "phase": "reconnecting", "attempt": 1, "nextRetryAt": 1400 }, "expect": { "next": 2100 } },
+        { "at": 1400, "status": { "phase": "switching", "attempt": 2 }, "expect": { "next": 2100 } },
+        { "at": 1700, "status": { "phase": "reconnecting", "attempt": 2, "nextRetryAt": 3000 }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "action": "retry", "next": 2100 } },
+        { "at": 2100, "expect": { "label": "connecting", "visible": true, "text": "reconnecting", "tone": "neutral", "action": "retry" } },
+        { "at": 3000, "status": { "phase": "switching", "attempt": 3 }, "expect": { "label": "connecting", "visible": true, "text": "reconnecting", "tone": "neutral", "action": "retry" } },
+        { "at": 3300, "status": { "phase": "reconnecting", "attempt": 3, "nextRetryAt": 9000 }, "expect": { "label": "connecting", "visible": true, "text": "reconnecting", "tone": "neutral", "action": "retry" } },
+        { "at": 4000, "status": { "phase": "waitingForNetwork" }, "expect": { "label": "waitingForNetwork", "visible": true, "text": "reconnecting", "tone": "neutral", "action": "retry", "next": 5100 } },
+        { "at": 5100, "expect": { "label": "waitingForNetwork", "visible": true, "text": "waitingForNetwork", "tone": "neutral" } },
+        { "at": 6000, "status": { "phase": "connecting", "attempt": 1 }, "expect": { "label": "connecting", "visible": true, "text": "waitingForNetwork", "tone": "neutral" } },
+        { "at": 6200, "status": { "phase": "syncing" }, "expect": { "label": "syncing" } },
+        { "at": 6500, "status": { "phase": "online" }, "expect": {} }
       ]
     },
     {
-      "name": "the held banner keeps what it showed last",
+      "name": "a status that keeps its phase keeps its clock, and its attempt can raise the strip",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
-        { "at": 200, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } },
-        { "at": 500, "status": { "phase": "syncing" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true, "next": 1500 } },
-        { "at": 900, "status": { "phase": "online" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true, "next": 1500 } },
-        { "at": 1500, "expect": { "visible": false } }
+        { "at": 0, "status": { "phase": "reconnecting", "attempt": 1 }, "expect": { "next": 2000 } },
+        { "at": 1500, "status": { "phase": "reconnecting", "attempt": 1, "nextRetryAt": 9000 }, "expect": { "next": 2000 } },
+        { "at": 2000, "expect": { "label": "connecting" } },
+        { "at": 2500, "status": { "phase": "reconnecting", "attempt": 2, "nextRetryAt": 9000 }, "expect": { "label": "connecting", "visible": true, "text": "reconnecting", "tone": "neutral", "action": "retry" } }
       ]
     },
     {
-      "name": "a reconnect that outlasted the hold ends at once",
+      "name": "a service the server reports down shows its strip at once and offers diagnostics",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
-        { "at": 2000, "status": { "phase": "online" }, "expect": { "visible": false } }
-      ]
-    },
-    {
-      "name": "a switch after a drop keeps the banner it found until the switch shows",
-      "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
-        { "at": 500, "status": { "phase": "switching" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "next": 1500 } },
-        { "at": 1500, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "next": 2500 } },
-        { "at": 2500, "expect": { "visible": true, "text": "switching", "tone": "neutral", "pulse": true } }
-      ]
-    },
-    {
-      "name": "waiting for the network shows without an action",
-      "steps": [
-        { "at": 0, "status": { "phase": "waitingForNetwork" }, "expect": { "visible": true, "text": "waitingForNetwork", "tone": "neutral" } }
-      ]
-    },
-    {
-      "name": "an unavailable service recovers on its own and offers diagnostics",
-      "steps": [
-        { "at": 0, "status": { "phase": "serviceUnavailable" }, "expect": { "visible": true, "text": "serviceUnavailable", "tone": "neutral", "pulse": true, "action": "diagnose" } }
+        { "at": 0, "status": { "phase": "serviceUnavailable" }, "expect": { "visible": true, "text": "serviceUnavailable", "tone": "neutral", "action": "diagnose", "next": 2000 } },
+        { "at": 2000, "expect": { "label": "connecting", "visible": true, "text": "serviceUnavailable", "tone": "neutral", "action": "diagnose" } }
       ]
     },
     {
@@ -159,37 +158,44 @@
     {
       "name": "a reason is the SDK's string: switching carries its own, and one without words reads as expired",
       "steps": [
-        { "at": 0, "status": { "phase": "online" }, "expect": { "visible": false } },
-        { "at": 100, "status": { "phase": "switching", "reason": "drain" }, "expect": { "visible": false, "next": 2100 } },
-        { "at": 2100, "expect": { "visible": true, "text": "switching", "tone": "neutral", "pulse": true } },
+        { "at": 0, "status": { "phase": "online" }, "expect": {} },
+        { "at": 100, "status": { "phase": "switching", "reason": "drain" }, "expect": { "next": 2100 } },
+        { "at": 2100, "expect": { "label": "connecting" } },
         { "at": 2200, "status": { "phase": "actionRequired", "reason": "accountSuspended" }, "expect": { "visible": true, "text": "expired", "tone": "danger", "action": "signIn" } }
       ]
     },
     {
-      "name": "an action required ends the hold",
+      "name": "an action required clears the label at once, and idle clears everything",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
-        { "at": 200, "status": { "phase": "actionRequired", "reason": "kicked" }, "expect": { "visible": true, "text": "kicked", "tone": "danger", "action": "signIn" } },
-        { "at": 300, "status": { "phase": "idle" }, "expect": { "visible": false } },
-        { "at": 400, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } },
-        { "at": 600, "status": { "phase": "online" }, "expect": { "visible": false } }
+        { "at": 0, "status": { "phase": "reconnecting", "attempt": 2 }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "action": "retry", "next": 2000 } },
+        { "at": 2000, "expect": { "label": "connecting", "visible": true, "text": "reconnecting", "tone": "neutral", "action": "retry" } },
+        { "at": 2500, "status": { "phase": "actionRequired", "reason": "kicked" }, "expect": { "visible": true, "text": "kicked", "tone": "danger", "action": "signIn" } },
+        { "at": 2600, "status": { "phase": "idle" }, "expect": {} },
+        { "at": 2700, "status": { "phase": "connecting" }, "expect": { "next": 4700 } }
       ]
     },
     {
-      "name": "idle shows nothing at once, even during a hold",
+      "name": "a danger strip never carries into the next session",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
-        { "at": 300, "status": { "phase": "idle" }, "expect": { "visible": false } },
-        { "at": 400, "status": { "phase": "online" }, "expect": { "visible": false } }
+        { "at": 0, "status": { "phase": "actionRequired", "reason": "kicked" }, "expect": { "visible": true, "text": "kicked", "tone": "danger", "action": "signIn" } },
+        { "at": 100, "status": { "phase": "connecting" }, "expect": { "next": 2100 } }
+      ]
+    },
+    {
+      "name": "idle ends a label hold at once",
+      "steps": [
+        { "at": 0, "status": { "phase": "connecting" }, "expect": { "next": 2000 } },
+        { "at": 2000, "expect": { "label": "connecting" } },
+        { "at": 2100, "status": { "phase": "idle" }, "expect": {} }
       ]
     },
     {
       "name": "development mode shows its badge whatever the phase",
       "steps": [
-        { "at": 0, "status": { "phase": "online", "developmentMode": true }, "expect": { "visible": false, "badge": true } },
-        { "at": 100, "status": { "phase": "reconnecting", "nextRetryAt": 3100, "developmentMode": true }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 3, "action": "retry", "badge": true, "next": 1100 } },
-        { "at": 200, "status": { "phase": "idle", "developmentMode": true }, "expect": { "visible": false, "badge": true } },
-        { "at": 300, "status": { "phase": "connecting", "developmentMode": false }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } }
+        { "at": 0, "status": { "phase": "online", "developmentMode": true }, "expect": { "badge": true } },
+        { "at": 100, "status": { "phase": "reconnecting", "attempt": 2, "developmentMode": true }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "action": "retry", "badge": true, "next": 2100 } },
+        { "at": 200, "status": { "phase": "idle", "developmentMode": true }, "expect": { "badge": true } },
+        { "at": 300, "status": { "phase": "connecting", "developmentMode": false }, "expect": { "next": 2300 } }
       ]
     }
   ]

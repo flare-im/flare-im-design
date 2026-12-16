@@ -1308,18 +1308,18 @@ class FlareStrings {
     this.imageZoomIn = '放大图片',
     this.imageZoomReset = '恢复原始大小',
     this.stickerLoadFailed = '贴纸加载失败',
-    // en: Connecting…
-    this.connectionConnecting = '正在连接…',
-    // en: Syncing messages…
-    this.connectionSyncing = '正在同步消息…',
-    // en: Switching connection…
-    this.connectionSwitching = '正在切换线路…',
-    // en: Connection lost. Reconnecting…
-    this.connectionReconnecting = '连接已断开，正在重连…',
-    // en: No network. Reconnects when it is back.
-    this.connectionWaitingForNetwork = '离线中 · 显示本机消息',
-    // en: Service temporarily unavailable. Recovering…
-    this.connectionServiceUnavailable = '服务暂时不可用，正在自动恢复…',
+    // en: Connecting… — the title slot while connecting.
+    this.connectionConnecting = '连接中…',
+    // en: Updating… — the title slot while catching up.
+    this.connectionSyncing = '收取中…',
+    // en: Waiting for network… — the title slot without a network.
+    this.connectionWaiting = '等待网络…',
+    // en: The network is unstable. Retrying; messages send once it recovers.
+    this.connectionReconnecting = '网络不太稳定，正在重试，消息会在恢复后发出',
+    // en: No network. Messages here stay readable; new ones send once you're online.
+    this.connectionWaitingForNetwork = '网络不可用，可查看本机消息，新消息会在联网后发出',
+    // en: Service temporarily unavailable. Recovering automatically.
+    this.connectionServiceUnavailable = '服务暂时不可用，正在自动恢复',
     // en: Signed in on another device
     this.connectionKicked = '已在其他设备登录',
     // en: Your sign-in has expired
@@ -1328,10 +1328,8 @@ class FlareStrings {
     this.connectionUpgradeRequired = '需要更新后才能继续使用',
     // en: Service suspended
     this.connectionAppUnavailable = '服务已暂停',
-    // en: Retrying in {seconds}s
-    this.connectionRetryIn = _connectionRetryIn,
-    // en: Retry now
-    this.connectionRetry = '重连',
+    // en: Retry
+    this.connectionRetry = '重试',
     // en: Sign in again
     this.connectionSignIn = '重新登录',
     // en: Update now
@@ -3071,17 +3069,17 @@ class FlareStrings {
   final String imageZoomIn;
   final String imageZoomReset;
   final String stickerLoadFailed;
-  // en: Connecting…
+  // en: Connecting… — the title slot while connecting.
   final String connectionConnecting;
-  // en: Syncing messages…
+  // en: Updating… — the title slot while catching up.
   final String connectionSyncing;
-  // en: Switching connection…
-  final String connectionSwitching;
-  // en: Connection lost. Reconnecting…
+  // en: Waiting for network… — the title slot without a network.
+  final String connectionWaiting;
+  // en: The network is unstable. Retrying; messages send once it recovers.
   final String connectionReconnecting;
-  // en: No network. Reconnects when it is back.
+  // en: No network. Messages here stay readable; new ones send once you're online.
   final String connectionWaitingForNetwork;
-  // en: Service temporarily unavailable. Recovering…
+  // en: Service temporarily unavailable. Recovering automatically.
   final String connectionServiceUnavailable;
   // en: Signed in on another device
   final String connectionKicked;
@@ -3091,9 +3089,7 @@ class FlareStrings {
   final String connectionUpgradeRequired;
   // en: Service suspended
   final String connectionAppUnavailable;
-  // en: Retrying in {seconds}s
-  final String Function(int seconds) connectionRetryIn;
-  // en: Retry now
+  // en: Retry
   final String connectionRetry;
   // en: Sign in again
   final String connectionSignIn;
@@ -4580,7 +4576,7 @@ class FlareStrings {
     String? stickerLoadFailed,
     String? connectionConnecting,
     String? connectionSyncing,
-    String? connectionSwitching,
+    String? connectionWaiting,
     String? connectionReconnecting,
     String? connectionWaitingForNetwork,
     String? connectionServiceUnavailable,
@@ -4588,7 +4584,6 @@ class FlareStrings {
     String? connectionExpired,
     String? connectionUpgradeRequired,
     String? connectionAppUnavailable,
-    String Function(int seconds)? connectionRetryIn,
     String? connectionRetry,
     String? connectionSignIn,
     String? connectionUpdate,
@@ -5882,7 +5877,7 @@ class FlareStrings {
       stickerLoadFailed: stickerLoadFailed ?? this.stickerLoadFailed,
       connectionConnecting: connectionConnecting ?? this.connectionConnecting,
       connectionSyncing: connectionSyncing ?? this.connectionSyncing,
-      connectionSwitching: connectionSwitching ?? this.connectionSwitching,
+      connectionWaiting: connectionWaiting ?? this.connectionWaiting,
       connectionReconnecting: connectionReconnecting ?? this.connectionReconnecting,
       connectionWaitingForNetwork: connectionWaitingForNetwork ?? this.connectionWaitingForNetwork,
       connectionServiceUnavailable: connectionServiceUnavailable ?? this.connectionServiceUnavailable,
@@ -5890,7 +5885,6 @@ class FlareStrings {
       connectionExpired: connectionExpired ?? this.connectionExpired,
       connectionUpgradeRequired: connectionUpgradeRequired ?? this.connectionUpgradeRequired,
       connectionAppUnavailable: connectionAppUnavailable ?? this.connectionAppUnavailable,
-      connectionRetryIn: connectionRetryIn ?? this.connectionRetryIn,
       connectionRetry: connectionRetry ?? this.connectionRetry,
       connectionSignIn: connectionSignIn ?? this.connectionSignIn,
       connectionUpdate: connectionUpdate ?? this.connectionUpdate,
@@ -6142,7 +6136,6 @@ class FlareStrings {
   static String _storageUsageFileCount(int count) => '$count 个文件';
   static String _momentAudienceSheetSelected(int count) => '已选 $count 人';
   static String _conversationHeaderMemberCount(int count) => '$count 位成员';
-  static String _connectionRetryIn(int seconds) => '$seconds 秒后重试';
   static String _groupDetailMembersTitle(int count) => '群成员（$count）';
   static String _profilePanelEditProfile(String name) => '$name，编辑资料';
   static String _momentReplyToComment(String name, String text) => '回复 $name：$text';

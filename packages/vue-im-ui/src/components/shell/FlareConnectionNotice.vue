@@ -1,21 +1,17 @@
 <script setup lang="ts">
-// The connection notice an app shell places once, above every tab: the core SDK's connection status in
-// (the `connection://status` event, as it arrives), the kit's words, tone, countdown and way back out.
-// What shows when is the tracker's call (utils/connectionNotice.ts, spec/connection-notice-vectors.json);
-// this component feeds it the status, wakes when the presentation can next change and draws the banner
-// with FlareStatusBanner. An action is drawn only while the host listens for it.
+// The connection strip (L2, L3) an app places once, at the top of the conversation list: the core SDK's
+// connection status in (the `connection://status` event, as it arrives), the kit's words, tone and way back out.
+// What shows when is the tracker's call (utils/connectionNotice.ts, spec/connection-notice-vectors.json); the
+// title slot's label (L1) is FlareConnectionLabel. An action is drawn only while the host listens for it.
 //
-// The countdown changes every second, so the banner itself is not a live region;
-// the message alone is announced (politely) when it changes.
-import { computed, getCurrentInstance, onBeforeUnmount, shallowRef, watch } from "vue";
+// The strip is one line of fixed height whatever its words and action, and it opens and closes with a height
+// transition (no motion under reduced motion), so it moves the list once per outage and never jumps.
+import { computed, getCurrentInstance } from "vue";
 import { vFlareMotion } from "../../composables/motion";
+import { useStripMotion } from "../../composables/strip-motion";
+import { useConnectionNotice } from "../../composables/useConnectionNotice";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
-import {
-  FlareConnectionNoticeTracker,
-  type FlareConnectionNoticeAction,
-  type FlareConnectionNoticeModel,
-  type FlareConnectionStatus,
-} from "../../utils/connectionNotice";
+import type { FlareConnectionNoticeAction, FlareConnectionStatus } from "../../utils/connectionNotice";
 import FlareStatusBanner from "../general/FlareStatusBanner.vue";
 import FlareTag from "../general/FlareTag.vue";
 
@@ -23,7 +19,7 @@ const props = withDefaults(
   defineProps<{
     /** The latest `connection://status`; null before the SDK has reported one. */
     status?: FlareConnectionStatus | null;
-    /** Hang the banner over the content (FlareStatusBanner `floating`). */
+    /** Hang the strip over the content (FlareStatusBanner `floating`). */
     floating?: boolean;
   }>(),
   { status: null, floating: false },
@@ -36,43 +32,9 @@ const emit = defineEmits<{
 }>();
 const instance = getCurrentInstance();
 const { t } = useFlareI18nOptional();
+const model = useConnectionNotice(() => props.status);
+const slot = useStripMotion(computed(() => (model.value.visible ? "open" : "")), () => undefined);
 
-const tracker = new FlareConnectionNoticeTracker();
-const model = shallowRef<FlareConnectionNoticeModel>(tracker.present(Date.now()));
-let timer: ReturnType<typeof setTimeout> | undefined;
-
-function refresh() {
-  if (timer !== undefined) clearTimeout(timer);
-  timer = undefined;
-  const now = Date.now();
-  model.value = tracker.present(now);
-  const next = tracker.nextChangeAt(now);
-  if (next !== null) timer = setTimeout(refresh, Math.max(0, next - now));
-}
-
-watch(
-  () => props.status,
-  (status) => {
-    tracker.observe(status ?? { phase: "idle" }, Date.now());
-    refresh();
-  },
-  { immediate: true, deep: true },
-);
-onBeforeUnmount(() => {
-  if (timer !== undefined) clearTimeout(timer);
-});
-
-const TEXT_KEYS = {
-  connecting: "connection.connecting",
-  switching: "connection.switching",
-  reconnecting: "connection.reconnecting",
-  waitingForNetwork: "connection.waitingForNetwork",
-  serviceUnavailable: "connection.serviceUnavailable",
-  kicked: "connection.kicked",
-  expired: "connection.expired",
-  upgradeRequired: "connection.upgradeRequired",
-  appUnavailable: "connection.appUnavailable",
-} as const;
 const ACTIONS: Record<FlareConnectionNoticeAction, { key: string; listener: string }> = {
   retry: { key: "connection.retry", listener: "onRetry" },
   signIn: { key: "connection.signIn", listener: "onSignIn" },
@@ -80,12 +42,7 @@ const ACTIONS: Record<FlareConnectionNoticeAction, { key: string; listener: stri
   diagnose: { key: "connection.diagnose", listener: "onDiagnose" },
 };
 
-const message = computed(() => (model.value.text ? t(TEXT_KEYS[model.value.text]) : ""));
-const detail = computed(() => {
-  if (model.value.countdown !== null) return t("connection.retryIn", { seconds: model.value.countdown });
-  return "";
-});
-const bannerText = computed(() => (detail.value ? `${message.value} ${detail.value}` : message.value));
+const message = computed(() => (model.value.text ? t(`connection.${model.value.text}`) : ""));
 const action = computed(() => {
   const offered = model.value.action;
   return offered && instance?.vnode.props?.[ACTIONS[offered].listener] ? offered : null;
@@ -103,8 +60,7 @@ function perform() {
 </script>
 
 <template>
-  <div class="flare-connection-notice" :data-flare-connection-phase="status?.phase ?? 'idle'"
-       v-flare-motion="model.visible ? { key: model.text ?? '', kind: 'peer' } : undefined">
+  <div class="flare-connection-notice" :data-flare-connection-phase="status?.phase ?? 'idle'">
     <span class="flare-connection-notice__spoken" role="status">{{ model.visible ? message : "" }}</span>
     <FlareTag
       v-if="model.badge"
@@ -112,17 +68,20 @@ function perform() {
       :label="t('connection.developmentMode')"
       tone="warning"
     />
-    <FlareStatusBanner
-      v-if="model.visible"
-      :text="bannerText"
-      :tone="model.tone ?? 'neutral'"
-      :pulse="model.pulse"
-      :action-text="actionText"
-      :floating="floating"
-      :strip="!floating"
-      aria-live="off"
-      @action="perform"
-    />
+    <div ref="slot" class="flare-connection-notice__slot">
+      <FlareStatusBanner
+        v-if="model.visible"
+        v-flare-motion="{ key: model.text ?? '', kind: 'peer' }"
+        :text="message"
+        :tone="model.tone ?? 'neutral'"
+        :pulse="model.tone === 'neutral'"
+        :action-text="actionText"
+        :floating="floating"
+        :strip="!floating"
+        :announce="false"
+        @action="perform"
+      />
+    </div>
   </div>
 </template>
 
@@ -134,6 +93,23 @@ function perform() {
 }
 .flare-connection-notice__badge {
   align-self: flex-end;
+}
+.flare-connection-notice__slot {
+  overflow: hidden;
+}
+/* One line whatever the words and action: the height of the strip's action key, the words cut short. */
+.flare-connection-notice__slot :deep(.flare-status-banner.is-strip) {
+  box-sizing: border-box;
+  min-height: calc(var(--flare-size-layout-control-height-md) + 2 * var(--flare-size-spacing-sm));
+  padding-block: 0;
+}
+.flare-connection-notice__slot :deep(.flare-status-banner.is-strip.is-phone) {
+  min-height: calc(var(--flare-size-layout-touch-target-min) + 2 * var(--flare-size-spacing-sm));
+}
+.flare-connection-notice__slot :deep(.is-strip .flare-status-banner__text) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .flare-connection-notice__spoken {
   position: absolute;

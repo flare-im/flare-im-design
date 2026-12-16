@@ -198,8 +198,13 @@ class FlareComposer extends StatefulWidget {
   /// `statusHint`). Pair it with [disabled]; empty or null draws nothing.
   final String? statusHint;
 
-  /// Offline, keep editing, emoji, mentions and local voice recording available.
-  /// Explain why sending, attachments, stickers and "+" actions have to wait.
+  /// What is about to be sent cannot be queued for the network (§3.5 of the
+  /// network experience: money, plugin commands, calls, forms that need the
+  /// server's answer at once) and the connection is not online. The host
+  /// decides by the action, never by the connection phase alone: ordinary
+  /// messages go to the outbox in any state, so they leave this false. While
+  /// true, editing, emoji, mentions and local voice recording stay available,
+  /// and sending, attachments, stickers and "+" actions say 联网后可用.
   final bool sendBlocked;
 
   /// The person's recently used emoji keys, most recent first (P6-3). The host

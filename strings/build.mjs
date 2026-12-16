@@ -85,6 +85,22 @@ for (const [name, field] of Object.entries(native.fields)) {
     }
   }
 }
+// The connection notice's words are written twice, as native `connection<Word>` and Vue `connection.<word>`
+// (spec/connection-notice-vectors.json): every kit must say the same, so the two copies are held equal.
+{
+  const vueKey = (name) => `connection.${name[10].toLowerCase()}${name.slice(11)}`;
+  const nativeNames = Object.keys(native.fields).filter((name) => /^connection[A-Z]/.test(name) && native.fields[name].kits.includes("flutter"));
+  for (const name of nativeNames) {
+    const field = native.fields[name];
+    const copy = vue.messages[vueKey(name)];
+    if (!copy) fail(`fields.${name}: the Vue catalog has no ${vueKey(name)}`);
+    if (copy["zh-CN"] !== field.zh || copy["en-US"] !== field.en) fail(`fields.${name} and Vue ${vueKey(name)} say different things`);
+  }
+  for (const key of Object.keys(vue.messages).filter((key) => key.startsWith("connection."))) {
+    if (!nativeNames.some((name) => vueKey(name) === key)) fail(`Vue ${key} has no native connection field the Flutter kit declares`);
+  }
+}
+
 // A plural's singular form is a field of its own (`<field>One`, marked `pluralOf: "<field>"`): every kit that
 // declares it must declare the field it is the `one` form of (spec/plural-vectors.json).
 for (const [name, field] of Object.entries(native.fields)) {

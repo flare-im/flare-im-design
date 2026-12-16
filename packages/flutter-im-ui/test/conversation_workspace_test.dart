@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flare_im_design/src/components/flare_conversation_workspace.dart';
 import 'package:flare_im_design/src/components/flare_responsive_layout.dart';
 import 'package:flare_im_design/src/components/flare_skeleton.dart';
-import 'package:flare_im_design/src/components/flare_status_banner.dart';
 
 void main() {
   group('paneRender', () {
@@ -112,76 +111,6 @@ void main() {
     });
   });
 
-  group('workspaceBannerVisible', () {
-    test('hides a missing, blank or whitespace-only banner', () {
-      expect(workspaceBannerVisible(null), isFalse);
-      expect(
-        workspaceBannerVisible(const FlareWorkspaceBanner(message: '')),
-        isFalse,
-      );
-      expect(
-        workspaceBannerVisible(const FlareWorkspaceBanner(message: '   ')),
-        isFalse,
-      );
-      expect(
-        workspaceBannerVisible(const FlareWorkspaceBanner(message: '\n\t ')),
-        isFalse,
-      );
-    });
-
-    test('shows a banner with a real message and coexists with pane state', () {
-      const banner = FlareWorkspaceBanner(
-        message: '离线，显示的是缓存内容',
-        tone: FlareWorkspaceBannerTone.warning,
-      );
-      expect(workspaceBannerVisible(banner), isTrue);
-      expect(
-        paneRender(const FlareWorkspacePaneState()),
-        FlareWorkspacePaneRender.content,
-      );
-    });
-  });
-
-  group('workspaceBannerActionVisible', () {
-    test('needs a visible banner + non-blank label + host handler', () {
-      const withLabel = FlareWorkspaceBanner(message: '离线', actionLabel: '重连');
-      expect(workspaceBannerActionVisible(withLabel, true), isTrue);
-      expect(workspaceBannerActionVisible(withLabel, false), isFalse);
-      expect(
-        workspaceBannerActionVisible(
-          const FlareWorkspaceBanner(message: '离线', actionLabel: '  '),
-          true,
-        ),
-        isFalse,
-      );
-      expect(
-        workspaceBannerActionVisible(
-          const FlareWorkspaceBanner(message: '离线'),
-          true,
-        ),
-        isFalse,
-      );
-      expect(
-        workspaceBannerActionVisible(
-          const FlareWorkspaceBanner(message: '  ', actionLabel: '重连'),
-          true,
-        ),
-        isFalse,
-      );
-      expect(workspaceBannerActionVisible(null, true), isFalse);
-    });
-  });
-
-  test('workspaceBannerTone maps error onto danger and defaults to info', () {
-    expect(FlareWorkspaceBannerTone.values.map(workspaceBannerTone).toList(), [
-      FlareStatusTone.info,
-      FlareStatusTone.warning,
-      FlareStatusTone.danger,
-      FlareStatusTone.success,
-    ]);
-    expect(workspaceBannerTone(null), FlareStatusTone.info);
-  });
-
   test('paneSkeletonVariant gives rows / bubbles / card per pane', () {
     expect(FlareWorkspacePaneKey.values.map(paneSkeletonVariant).toList(), [
       FlareSkeletonVariant.conversation,
@@ -193,9 +122,7 @@ void main() {
   Widget host({
     FlareWorkspacePaneState listState = const FlareWorkspacePaneState(),
     FlareWorkspacePaneState chatState = const FlareWorkspacePaneState(),
-    FlareWorkspaceBanner? banner,
     ValueChanged<FlareWorkspacePaneKey>? onRetry,
-    VoidCallback? onBannerAction,
     Size size = const Size(1000, 700),
   }) => MaterialApp(
     home: MediaQuery(
@@ -209,9 +136,7 @@ void main() {
             chat: const Text('时间线内容'),
             listState: listState,
             chatState: chatState,
-            banner: banner,
             onRetry: onRetry,
-            onBannerAction: onBannerAction,
           ),
         ),
       ),
@@ -282,33 +207,6 @@ void main() {
     expect(find.text('会话列表内容'), findsOneWidget);
     expect(find.text('时间线内容'), findsNothing);
     expect(find.text('消息加载失败'), findsOneWidget);
-  });
-
-  testWidgets('banner coexists with readable pane content', (tester) async {
-    var actions = 0;
-    await tester.pumpWidget(
-      host(
-        banner: const FlareWorkspaceBanner(
-          message: '离线，显示的是缓存内容',
-          tone: FlareWorkspaceBannerTone.warning,
-          actionLabel: '重连',
-        ),
-        onBannerAction: () => actions++,
-      ),
-    );
-    await tester.pump();
-    expect(find.text('离线，显示的是缓存内容'), findsOneWidget);
-    expect(find.text('会话列表内容'), findsOneWidget);
-    await tester.tap(find.text('重连'));
-    expect(actions, 1);
-  });
-
-  testWidgets('a blank banner message renders no banner strip', (tester) async {
-    await tester.pumpWidget(
-      host(banner: const FlareWorkspaceBanner(message: '   ')),
-    );
-    await tester.pump();
-    expect(find.byType(FlareStatusBanner), findsNothing);
   });
 
   testWidgets('empty renders the message as the empty title', (tester) async {

@@ -181,10 +181,10 @@ describe("List motion", () => {
   });
 
   it("cues changed connection copy once and leaves its live region in place", async () => {
-    const phase = ref("online");
-    render(FlareConnectionNotice, () => ({ status: { phase: phase.value } }));
+    const reason = ref("kicked");
+    render(FlareConnectionNotice, () => ({ status: { phase: "actionRequired", reason: reason.value } }));
     const spoken = host.get('[role="status"]').element;
-    phase.value = "connecting";
+    reason.value = "expired";
     await update();
     expect(animations.map(a => a.timing.duration)).toEqual([150]);
     expect(host.get('[role="status"]').element).toBe(spoken);

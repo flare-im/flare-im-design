@@ -1,17 +1,16 @@
 part of 'application_composition.dart';
 
-/// One host state per pane, plus the cross-pane banner. Contacts, settings,
-/// search and media all come through here, so the fallback text stays generic
-/// and the panes resolve through the same [FlareWorkspacePaneView] the inbox
-/// uses. `offline` is not a pane status: a connection condition belongs to the
-/// banner, above panes that may still read fine from cache.
+/// One host state per pane. Contacts, settings, search and media all come
+/// through here, so the fallback text stays generic and the panes resolve
+/// through the same [FlareWorkspacePaneView] the inbox uses. `offline` is not a
+/// pane status: the connection has one place, [FlareConnectionNotice] at the top
+/// of the conversation list and [FlareConnectionLabel] in the title slot.
 class FlareWorkspaceState {
   const FlareWorkspaceState({
     FlareWorkspacePane? activePane,
     this.primary = const FlareWorkspacePaneState(),
     this.content = const FlareWorkspacePaneState(),
     this.detail = const FlareWorkspacePaneState(),
-    this.banner,
   }) : _selectedPane = activePane;
 
   // Preserve the absence of a selection through to FlareAppLayout. A sidebar
@@ -23,7 +22,6 @@ class FlareWorkspaceState {
   FlareWorkspacePane get activePane =>
       _selectedPane ?? FlareWorkspacePane.content;
   final FlareWorkspacePaneState primary, content, detail;
-  final FlareWorkspaceBanner? banner;
 }
 
 class FlareWorkspaceFrame extends StatelessWidget {
@@ -36,7 +34,6 @@ class FlareWorkspaceFrame extends StatelessWidget {
     this.hasDetail = false,
     this.onRetry,
     this.onEmptyAction,
-    this.onBannerAction,
     this.onLayoutChange,
     this.label,
     this.loadingText,
@@ -49,7 +46,6 @@ class FlareWorkspaceFrame extends StatelessWidget {
   final bool hasDetail;
   final ValueChanged<FlareWorkspacePane>? onRetry;
   final ValueChanged<FlareWorkspacePane>? onEmptyAction;
-  final VoidCallback? onBannerAction;
 
   /// See [FlareAppLayout.onLayoutChange].
   final ValueChanged<FlareWorkspacePresentation>? onLayoutChange;
@@ -118,48 +114,19 @@ class FlareWorkspaceFrame extends StatelessWidget {
       return _pane(context, child ?? const SizedBox.shrink(), paneState, pane);
     }
 
-    final banner = state.banner;
-    final bannerAction = workspaceBannerActionVisible(
-      banner,
-      onBannerAction != null,
-    );
-    return Column(
-      children: [
-        if (banner != null && workspaceBannerVisible(banner))
-          Padding(
-            padding: const EdgeInsets.all(FlareSizes.spacingSm),
-            child: FlareStatusBanner(
-              text: banner.message,
-              tone: workspaceBannerTone(banner.tone),
-              actionText: bannerAction ? banner.actionLabel : null,
-              onAction: bannerAction ? onBannerAction : null,
-            ),
-          ),
-        Expanded(
-          child: FlareAppLayout(
-            activePane: state._selectedPane,
-            hasDetail: hasDetail,
-            primary: optionalPane(
-              primary,
-              state.primary,
-              FlareWorkspacePane.primary,
-            ),
-            content: _pane(
-              context,
-              content,
-              state.content,
-              FlareWorkspacePane.content,
-            ),
-            detail: optionalPane(
-              detail,
-              state.detail,
-              FlareWorkspacePane.detail,
-            ),
-            onLayoutChange: onLayoutChange,
-            label: label,
-          ),
-        ),
-      ],
+    return FlareAppLayout(
+      activePane: state._selectedPane,
+      hasDetail: hasDetail,
+      primary: optionalPane(primary, state.primary, FlareWorkspacePane.primary),
+      content: _pane(
+        context,
+        content,
+        state.content,
+        FlareWorkspacePane.content,
+      ),
+      detail: optionalPane(detail, state.detail, FlareWorkspacePane.detail),
+      onLayoutChange: onLayoutChange,
+      label: label,
     );
   }
 }

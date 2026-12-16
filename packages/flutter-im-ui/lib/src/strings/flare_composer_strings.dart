@@ -4,7 +4,7 @@ import '../tokens/flare_app_strings.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_strings_english.dart';
 
-/// Offline copy follows the app language, including when a resource overlay
+/// The copy for a send that cannot wait for the network follows the app language, including when a resource overlay
 /// replaces the kit preset. Standalone composers can use the kit preset alone.
 class FlareComposerStrings {
   const FlareComposerStrings._(
@@ -39,8 +39,8 @@ class FlareComposerStrings {
       countdown.replaceAll('{seconds}', '$seconds');
 
   static const _zh = FlareComposerStrings._(
-    '网络已断开，恢复连接后可发送',
-    '离线时录音会保留，恢复连接后可发送',
+    '联网后可用',
+    '录音已保留，联网后可用',
     touchTip: '按住说话，松开发送',
     mouseTip: '按住鼠标左键说话',
     releaseSend: '松开发送',
@@ -58,8 +58,8 @@ class FlareComposerStrings {
     countdown: '{seconds} 秒后自动发送',
   );
   static const _en = FlareComposerStrings._(
-    'Offline. Reconnect to send.',
-    'Your recording stays here. Reconnect to send.',
+    'Available once you\'re online.',
+    'Your recording stays here. Available once you\'re online.',
     touchTip: 'Hold to talk, release to send',
     mouseTip: 'Hold the left mouse button to talk',
     releaseSend: 'Release to send',

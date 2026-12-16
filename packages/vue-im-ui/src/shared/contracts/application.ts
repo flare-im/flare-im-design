@@ -1,6 +1,6 @@
 import { flareLayout } from "../../design-system/theme/layout-tokens";
 import type { FlareActionItem } from "./action-menu";
-import type { WorkspaceBanner, WorkspacePaneState } from "./conversation-workspace";
+import type { WorkspacePaneState } from "./conversation-workspace";
 import {
   FLARE_BREAKPOINT_DESKTOP_MIN,
   FLARE_BREAKPOINT_TABLET_MIN,
@@ -83,7 +83,6 @@ export interface FlareWorkspaceState {
   primary?: WorkspacePaneState;
   content?: WorkspacePaneState;
   detail?: WorkspacePaneState;
-  banner?: WorkspaceBanner;
 }
 
 /** How many panes a layout shows side by side: one vocabulary for every layout in the kit. */

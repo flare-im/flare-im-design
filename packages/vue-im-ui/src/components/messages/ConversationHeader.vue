@@ -19,6 +19,8 @@ import { flareIcons, type FlareIconName } from "../../shared/icons";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import FlareIcon from "../general/FlareIcon.vue";
 import FlareActionMenu from "../general/FlareActionMenu.vue";
+import FlareConnectionLabel from "../shell/FlareConnectionLabel.vue";
+import type { FlareConnectionStatus } from "../../utils/connectionNotice";
 import type { FlareActionItem } from "../../shared/contracts/action-menu";
 import { useFlareNativeBack } from "../../shared/platform/useFlareNativeBack";
 import { dismissTopFlareContextualLayer } from "../../shared/useContextualLayer";
@@ -33,6 +35,11 @@ const props = defineProps<{
   actions?: readonly HeaderAction[];
   showBack?: boolean;
   label?: string;
+  /**
+   * The latest `connection://status`: a FlareConnectionLabel in place of the note after the title (连接中… /
+   * 等待网络… / 收取中… once an outage or a catch-up lasts 2 s). It never moves the header.
+   */
+  connection?: FlareConnectionStatus | null;
 }>();
 
 const emit = defineEmits<{
@@ -238,8 +245,11 @@ onBeforeUnmount(() => observer?.disconnect());
         >
           <span class="flare-conversation-header__copy">
             <span class="flare-conversation-header__title">{{ identity.title }}</span>
+            <FlareConnectionLabel v-if="connection !== undefined" class="flare-conversation-header__subtitle" :status="connection">
+              <span v-if="subtitle" :class="{ 'is-typing': Boolean(identity.typingText) }">{{ subtitle }}</span>
+            </FlareConnectionLabel>
             <span
-              v-if="subtitle"
+              v-else-if="subtitle"
               class="flare-conversation-header__subtitle"
               :class="{ 'is-typing': Boolean(identity.typingText) }"
             >{{ subtitle }}</span>
@@ -249,8 +259,11 @@ onBeforeUnmount(() => observer?.disconnect());
           <div class="flare-conversation-header__copy">
             <!-- The heading names the conversation; the member count or typing line sits beside it, not in it. -->
             <h2 class="flare-conversation-header__title">{{ identity.title }}</h2>
+            <FlareConnectionLabel v-if="connection !== undefined" class="flare-conversation-header__subtitle" :status="connection">
+              <span v-if="subtitle" :class="{ 'is-typing': Boolean(identity.typingText) }">{{ subtitle }}</span>
+            </FlareConnectionLabel>
             <span
-              v-if="subtitle"
+              v-else-if="subtitle"
               class="flare-conversation-header__subtitle"
               :class="{ 'is-typing': Boolean(identity.typingText) }"
             >{{ subtitle }}</span>

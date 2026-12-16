@@ -223,7 +223,7 @@ void main() {
       final tile = find
           .descendant(of: find.byType(GridView), matching: find.byType(InkWell))
           .first;
-      const reason = '网络已断开，恢复连接后可发送';
+      const reason = '联网后可用';
       expect(find.text(reason), findsOneWidget);
       expect(
         tester.getSemantics(tile),
@@ -330,7 +330,7 @@ void main() {
   testWidgets('disabled sticker tiles explain why and stay browsable', (
     tester,
   ) async {
-    const reason = 'Reconnect to send';
+    const reason = 'Available once you\'re online';
     const strings = FlareStrings();
     final pack = FlareEmojiStickerCatalog.instance.stickerPacks.last;
     await cacheFirstSticker(tester, pack);

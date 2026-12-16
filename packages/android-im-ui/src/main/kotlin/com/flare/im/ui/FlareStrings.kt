@@ -1844,19 +1844,21 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val searchViewMore: String
         get() = (overrides["searchViewMore"] as? String) ?: "查看更多"
 
-    // 连接提示（ConnectionNotice）; en: "Connecting…" / "Syncing messages…" / "Switching connection…" / "Connection lost. Reconnecting…" / "No network. Reconnects when it is back." / "Service temporarily unavailable. Recovering…" / "Signed in on another device" / "Your sign-in has expired" / "Update the app to keep using it" / "Service suspended" / "Retrying in {n}s" / "Retry now" / "Sign in again" / "Update" / "Diagnose" / "Development mode"
+    // 连接提示（ConnectionLabel 标题位 / ConnectionNotice 状态条）; en: "Connecting…" / "Updating…" / "Waiting for network…" / "Switching connection…" / "The network is unstable…" / "No network…" / "Service temporarily unavailable…" / "Signed in on another device" / "Your sign-in has expired" / "Update the app to keep using it" / "Service suspended" / "Retrying in {n}s" / "Retry" / "Sign in again" / "Update" / "Diagnose" / "Development mode"
     val connectionConnecting: String
-        get() = (overrides["connectionConnecting"] as? String) ?: "正在连接…"
+        get() = (overrides["connectionConnecting"] as? String) ?: "连接中…"
     val connectionSyncing: String
-        get() = (overrides["connectionSyncing"] as? String) ?: "正在同步消息…"
+        get() = (overrides["connectionSyncing"] as? String) ?: "收取中…"
+    val connectionWaiting: String
+        get() = (overrides["connectionWaiting"] as? String) ?: "等待网络…"
     val connectionSwitching: String
         get() = (overrides["connectionSwitching"] as? String) ?: "正在切换线路…"
     val connectionReconnecting: String
-        get() = (overrides["connectionReconnecting"] as? String) ?: "连接已断开，正在重连…"
+        get() = (overrides["connectionReconnecting"] as? String) ?: "网络不太稳定，正在重试，消息会在恢复后发出"
     val connectionWaitingForNetwork: String
-        get() = (overrides["connectionWaitingForNetwork"] as? String) ?: "离线中 · 显示本机消息"
+        get() = (overrides["connectionWaitingForNetwork"] as? String) ?: "网络不可用，可查看本机消息，新消息会在联网后发出"
     val connectionServiceUnavailable: String
-        get() = (overrides["connectionServiceUnavailable"] as? String) ?: "服务暂时不可用，正在自动恢复…"
+        get() = (overrides["connectionServiceUnavailable"] as? String) ?: "服务暂时不可用，正在自动恢复"
     val connectionKicked: String
         get() = (overrides["connectionKicked"] as? String) ?: "已在其他设备登录"
     val connectionExpired: String
@@ -1868,7 +1870,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val connectionRetryIn: (Int) -> String
         get() = (overrides["connectionRetryIn"] as? ((Int) -> String)) ?: { seconds -> "$seconds 秒后重试" }
     val connectionRetry: String
-        get() = (overrides["connectionRetry"] as? String) ?: "重连"
+        get() = (overrides["connectionRetry"] as? String) ?: "重试"
     val connectionSignIn: String
         get() = (overrides["connectionSignIn"] as? String) ?: "重新登录"
     val connectionUpdate: String
@@ -5541,24 +5543,27 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["searchViewMore"] as? String) ?: "查看更多"
         set(value) { values["searchViewMore"] = value }
 
-    // 连接提示（ConnectionNotice）; en: "Connecting…" / "Syncing messages…" / "Switching connection…" / "Connection lost. Reconnecting…" / "No network. Reconnects when it is back." / "Service temporarily unavailable. Recovering…" / "Signed in on another device" / "Your sign-in has expired" / "Update the app to keep using it" / "Service suspended" / "Retrying in {n}s" / "Retry now" / "Sign in again" / "Update" / "Diagnose" / "Development mode"
+    // 连接提示（ConnectionLabel 标题位 / ConnectionNotice 状态条）; en: "Connecting…" / "Updating…" / "Waiting for network…" / "Switching connection…" / "The network is unstable…" / "No network…" / "Service temporarily unavailable…" / "Signed in on another device" / "Your sign-in has expired" / "Update the app to keep using it" / "Service suspended" / "Retrying in {n}s" / "Retry" / "Sign in again" / "Update" / "Diagnose" / "Development mode"
     var connectionConnecting: String
-        get() = (values["connectionConnecting"] as? String) ?: "正在连接…"
+        get() = (values["connectionConnecting"] as? String) ?: "连接中…"
         set(value) { values["connectionConnecting"] = value }
     var connectionSyncing: String
-        get() = (values["connectionSyncing"] as? String) ?: "正在同步消息…"
+        get() = (values["connectionSyncing"] as? String) ?: "收取中…"
         set(value) { values["connectionSyncing"] = value }
+    var connectionWaiting: String
+        get() = (values["connectionWaiting"] as? String) ?: "等待网络…"
+        set(value) { values["connectionWaiting"] = value }
     var connectionSwitching: String
         get() = (values["connectionSwitching"] as? String) ?: "正在切换线路…"
         set(value) { values["connectionSwitching"] = value }
     var connectionReconnecting: String
-        get() = (values["connectionReconnecting"] as? String) ?: "连接已断开，正在重连…"
+        get() = (values["connectionReconnecting"] as? String) ?: "网络不太稳定，正在重试，消息会在恢复后发出"
         set(value) { values["connectionReconnecting"] = value }
     var connectionWaitingForNetwork: String
-        get() = (values["connectionWaitingForNetwork"] as? String) ?: "离线中 · 显示本机消息"
+        get() = (values["connectionWaitingForNetwork"] as? String) ?: "网络不可用，可查看本机消息，新消息会在联网后发出"
         set(value) { values["connectionWaitingForNetwork"] = value }
     var connectionServiceUnavailable: String
-        get() = (values["connectionServiceUnavailable"] as? String) ?: "服务暂时不可用，正在自动恢复…"
+        get() = (values["connectionServiceUnavailable"] as? String) ?: "服务暂时不可用，正在自动恢复"
         set(value) { values["connectionServiceUnavailable"] = value }
     var connectionKicked: String
         get() = (values["connectionKicked"] as? String) ?: "已在其他设备登录"
@@ -5576,7 +5581,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["connectionRetryIn"] as? ((Int) -> String)) ?: { seconds -> "$seconds 秒后重试" }
         set(value) { values["connectionRetryIn"] = value }
     var connectionRetry: String
-        get() = (values["connectionRetry"] as? String) ?: "重连"
+        get() = (values["connectionRetry"] as? String) ?: "重试"
         set(value) { values["connectionRetry"] = value }
     var connectionSignIn: String
         get() = (values["connectionSignIn"] as? String) ?: "重新登录"

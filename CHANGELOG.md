@@ -6,6 +6,8 @@ This is the target Stable release, not a published version. Package metadata rem
 
 ### Design System And Packages
 
+- **Connection notice levels (Vue and Flutter; SwiftUI and Compose follow):** `spec/connection-notice-vectors.json` v2. A drop that heals within 2 s shows nothing. An outage or catch-up that lasts 2 s puts 连接中… / 等待网络… / 收取中… in the title slot through the new ConnectionLabel (ScreenHeader and ConversationHeader `connection`), kept at least 1 s and never moving the page. The ConnectionNotice strip only appears after 5 s offline, after two failed rounds (with Retry), on an explicit server outage (with Diagnose) or when action is required (danger). It is one fixed-height line with a 200 ms height transition, and the countdown is gone. The workspace banner (`ConversationWorkspace.banner`, `WorkspaceFrame` `bannerAction`) is removed, so the connection has one place. `strings/build.mjs` holds the native and Vue connection words equal. Composer `sendBlocked` now means the send cannot be queued for the network, and it says 联网后可用.
+
 - `@flareim/design-plugin-vue`: `CorePluginConsentList` texts gain a required `revokeShort`, the trailing word of each granted row (撤销); `revoke` still confirms the revoke.
 
 - All four kits read a plugin card's `pv` in a stored conversation preview (one line per language tag of the card's document, written by Core, `""` for the declared text): the reader's exact tag, else the same language, else `""`, else `d` as before. `spec/message-preview-vectors.json` gains the matching stored case.

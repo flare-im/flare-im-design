@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flare_im_design/src/components/connection_follower.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,11 +38,12 @@ void main() {
   test('the thresholds are the shared ones', () {
     final thresholds = table['thresholds'] as Map<String, dynamic>;
     expect(thresholds, {
-      'switchingDelayMs': FlareConnectionNoticeTracker.switchingDelayMs,
-      'reconnectingMinShownMs':
-          FlareConnectionNoticeTracker.reconnectingMinShownMs,
+      'labelDelayMs': FlareConnectionNoticeTracker.labelDelayMs,
+      'labelMinShownMs': FlareConnectionNoticeTracker.labelMinShownMs,
+      'offlineStripDelayMs': FlareConnectionNoticeTracker.offlineStripDelayMs,
+      'unstableStripAttempt': FlareConnectionNoticeTracker.unstableStripAttempt,
     });
-    expect(cases.length, greaterThanOrEqualTo(21));
+    expect(cases.length, greaterThanOrEqualTo(18));
   });
 
   for (final vector in cases) {
@@ -57,21 +59,19 @@ void main() {
         final model = tracker.present(at);
         final want = step['expect'] as Map<String, dynamic>;
         final seen = {
+          'label': model.label?.name,
           'visible': model.visible,
           'text': model.text?.name,
           'tone': model.tone?.name,
-          'pulse': model.pulse,
-          'countdown': model.countdown,
           'action': model.action?.name,
           'badge': model.badge,
           'next': tracker.nextChangeAt(at),
         };
         final expected = {
-          'visible': want['visible'],
+          'label': want['label'],
+          'visible': want['visible'] ?? false,
           'text': want['text'],
           'tone': want['tone'],
-          'pulse': want['pulse'] ?? false,
-          'countdown': want['countdown'],
           'action': want['action'],
           'badge': want['badge'] ?? false,
           'next': want['next'],
@@ -123,44 +123,29 @@ void main() {
     expect(FlareConnectionActionReason.parse('drain'), isNull);
   });
 
-  test('the banner says the message and the reconnection countdown', () {
+  test('every label, strip and action has its words in both languages', () {
     const zh = FlareStrings();
-    expect(
-      const FlareConnectionNoticeModel(
-        visible: true,
-        text: FlareConnectionNoticeText.reconnecting,
-        countdown: 5,
-      ).bannerText(zh),
-      '连接已断开，正在重连… 5 秒后重试',
-    );
-    // What a screen reader is told leaves the countdown out.
-    expect(
-      const FlareConnectionNoticeModel(
-        visible: true,
-        text: FlareConnectionNoticeText.reconnecting,
-        countdown: 5,
-      ).message(zh),
-      '连接已断开，正在重连…',
-    );
-    expect(FlareConnectionNoticeModel.hidden.bannerText(zh), '');
-    expect(
-      const FlareConnectionNoticeModel(
-        visible: true,
-        text: FlareConnectionNoticeText.reconnecting,
-        countdown: 1,
-      ).bannerText(flareStringsEnglish),
-      'Connection lost. Reconnecting… Retrying in 1s',
-    );
     final han = RegExp(r'\p{Script=Han}', unicode: true);
+    for (final label in FlareConnectionLabelText.values) {
+      final model = FlareConnectionNoticeModel(label: label);
+      expect(han.hasMatch(model.labelText(zh)!), isTrue, reason: '$label zh');
+      expect(
+        han.hasMatch(model.labelText(flareStringsEnglish)!),
+        isFalse,
+        reason: '$label en',
+      );
+    }
     for (final text in FlareConnectionNoticeText.values) {
       final model = FlareConnectionNoticeModel(visible: true, text: text);
-      expect(han.hasMatch(model.bannerText(zh)), isTrue, reason: '$text zh');
+      expect(han.hasMatch(model.message(zh)!), isTrue, reason: '$text zh');
       expect(
-        han.hasMatch(model.bannerText(flareStringsEnglish)),
+        han.hasMatch(model.message(flareStringsEnglish)!),
         isFalse,
         reason: '$text en',
       );
     }
+    expect(FlareConnectionNoticeModel.hidden.message(zh), isNull);
+    expect(FlareConnectionNoticeModel.hidden.labelText(zh), isNull);
     for (final action in FlareConnectionNoticeAction.values) {
       expect(
         flareConnectionActionLabel(action, zh),
@@ -172,46 +157,168 @@ void main() {
 
   Widget host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
-  testWidgets('syncing replaces connecting without a banner or progress', (
+  // The trackers read the binding's fake clock, so pumping time moves them.
+  setUp(() {
+    FlareConnectionFollower.debugNow = () =>
+        TestWidgetsFlutterBinding.instance.clock.now().millisecondsSinceEpoch;
+  });
+
+  // The neutral strip's dot pulses for as long as it is up, so it never
+  // settles; one strip transition is over well within this.
+  const settle = Duration(milliseconds: 300);
+  const offline = FlareConnectionStatus(
+    phase: FlareConnectionPhase.waitingForNetwork,
+  );
+  const unstable = FlareConnectionStatus(
+    phase: FlareConnectionPhase.reconnecting,
+    attempt: 2,
+  );
+
+  testWidgets('a short drop draws nothing; a long one raises the strip', (
     tester,
   ) async {
-    const connecting = FlareConnectionStatus(
-      phase: FlareConnectionPhase.connecting,
+    await tester.pumpWidget(host(const FlareConnectionNotice(status: offline)));
+    expect(find.byType(FlareStatusBanner), findsNothing);
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.byType(FlareStatusBanner), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(settle);
+    expect(
+      find.text(const FlareStrings().connectionWaitingForNetwork),
+      findsOneWidget,
     );
     await tester.pumpWidget(
-      host(const FlareConnectionNotice(status: connecting)),
+      host(
+        const FlareConnectionNotice(
+          status: FlareConnectionStatus(phase: FlareConnectionPhase.syncing),
+        ),
+      ),
     );
-    expect(find.byType(FlareStatusBanner), findsOneWidget);
-    for (final progress in [0.42, 1.0]) {
-      final status = FlareConnectionStatus(
-        phase: FlareConnectionPhase.syncing,
-        progress: progress,
-      );
-      await tester.pumpWidget(host(FlareConnectionNotice(status: status)));
-      expect(find.byType(FlareStatusBanner), findsNothing);
-      await tester.pump(const Duration(seconds: 5));
-      expect(find.byType(Text), findsNothing);
-    }
+    await tester.pump(settle);
+    expect(find.byType(FlareStatusBanner), findsNothing);
   });
 
   testWidgets(
-    'draws the banner with its action only while the host handles it',
+    'draws the strip with its action only while the host handles it',
     (tester) async {
       var retried = 0;
-      final status = FlareConnectionStatus(
-        phase: FlareConnectionPhase.reconnecting,
-        nextRetryAt: DateTime.now().millisecondsSinceEpoch + 60000,
-      );
       await tester.pumpWidget(
-        host(FlareConnectionNotice(status: status, onRetry: () => retried++)),
+        host(FlareConnectionNotice(status: unstable, onRetry: () => retried++)),
       );
-      expect(find.textContaining('连接已断开，正在重连…'), findsOneWidget);
-      expect(find.textContaining('秒后重试'), findsOneWidget);
+      await tester.pump(settle);
+      expect(
+        find.text(const FlareStrings().connectionReconnecting),
+        findsOneWidget,
+      );
       await tester.tap(find.text(const FlareStrings().connectionRetry));
       expect(retried, 1);
 
-      await tester.pumpWidget(host(FlareConnectionNotice(status: status)));
+      await tester.pumpWidget(
+        host(const FlareConnectionNotice(status: unstable)),
+      );
+      await tester.pump(settle);
       expect(find.text(const FlareStrings().connectionRetry), findsNothing);
+    },
+  );
+
+  testWidgets('the strip keeps one height whatever its words and action, '
+      'and opens within 200 ms', (tester) async {
+    final strip = find.byKey(const ValueKey('flare-connection-notice-strip'));
+    final pane = find.byType(AnimatedSize);
+    Widget at(FlareConnectionStatus status, {VoidCallback? retry}) => host(
+      SizedBox(
+        width: 360,
+        child: FlareConnectionNotice(status: status, onRetry: retry),
+      ),
+    );
+    await tester.pumpWidget(
+      at(const FlareConnectionStatus(phase: FlareConnectionPhase.online)),
+    );
+    expect(tester.getSize(pane).height, 0);
+    await tester.pumpWidget(at(unstable, retry: () {}));
+    await tester.pump(const Duration(milliseconds: 100));
+    final opening = tester.getSize(pane).height;
+    await tester.pump(const Duration(milliseconds: 100));
+    final open = tester.getSize(strip).height;
+    expect(opening, greaterThan(0));
+    expect(opening, lessThan(open));
+    expect(tester.getSize(pane).height, open);
+    // Same outage, different words, no action: the height does not move.
+    await tester.pumpWidget(
+      at(
+        const FlareConnectionStatus(
+          phase: FlareConnectionPhase.serviceUnavailable,
+        ),
+      ),
+    );
+    await tester.pump(settle);
+    expect(tester.getSize(strip).height, open);
+    await tester.pumpWidget(
+      at(
+        const FlareConnectionStatus(phase: FlareConnectionPhase.actionRequired),
+      ),
+    );
+    await tester.pump(settle);
+    expect(tester.getSize(strip).height, open);
+  });
+
+  testWidgets('the title-slot label never moves the content under the header', (
+    tester,
+  ) async {
+    const below = ValueKey('below');
+    Widget page(FlareConnectionStatus status) => host(
+      Column(
+        children: [
+          FlareScreenHeader(title: '消息', connection: status),
+          const SizedBox(key: below, height: 10),
+        ],
+      ),
+    );
+    await tester.pumpWidget(page(offline));
+    final quiet = tester.getTopLeft(find.byKey(below));
+    expect(find.byKey(const ValueKey('flare-connection-label')), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text(const FlareStrings().connectionWaiting), findsOneWidget);
+    expect(tester.getTopLeft(find.byKey(below)), quiet);
+    await tester.pumpWidget(
+      page(const FlareConnectionStatus(phase: FlareConnectionPhase.syncing)),
+    );
+    expect(find.text(const FlareStrings().connectionSyncing), findsOneWidget);
+    expect(tester.getTopLeft(find.byKey(below)), quiet);
+    await tester.pumpWidget(
+      page(const FlareConnectionStatus(phase: FlareConnectionPhase.online)),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const ValueKey('flare-connection-label')), findsNothing);
+    expect(tester.getTopLeft(find.byKey(below)), quiet);
+  });
+
+  testWidgets(
+    'the chat header label takes the note\'s place, then gives it back',
+    (tester) async {
+      Widget header(FlareConnectionStatus status) => host(
+        FlareConversationHeader(
+          identity: const FlareConversationIdentity(
+            id: 'c1',
+            title: '小林',
+            subtitle: '在线',
+          ),
+          connection: status,
+        ),
+      );
+      await tester.pumpWidget(header(unstable));
+      expect(find.text('在线'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      expect(
+        find.text(const FlareStrings().connectionConnecting),
+        findsOneWidget,
+      );
+      expect(find.text('在线'), findsNothing);
+      await tester.pumpWidget(
+        header(const FlareConnectionStatus(phase: FlareConnectionPhase.online)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('在线'), findsOneWidget);
     },
   );
 
@@ -244,6 +351,7 @@ void main() {
         ),
       ),
     );
+    await tester.pump(settle);
     expect(find.text('已在其他设备登录'), findsOneWidget);
     expect(find.text('开发模式'), findsOneWidget);
     await tester.tap(find.text('重新登录'));

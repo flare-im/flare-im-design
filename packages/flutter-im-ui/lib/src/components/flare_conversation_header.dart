@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../models/connection_notice.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'flare_connection_label.dart';
 import 'flare_icon.dart';
 import 'flare_action_menu.dart';
 import 'flare_icon_button.dart' show FlareHeaderIconScope;
@@ -204,9 +206,15 @@ class FlareConversationHeader extends StatelessWidget
     this.identityBuilder,
     this.actionIconBuilder,
     this.trailing,
+    this.connection,
   });
 
   final FlareConversationIdentity identity;
+
+  /// The latest `connection://status`: a [FlareConnectionLabel] in place of the
+  /// note after the title (连接中… / 等待网络… / 收取中… once an outage or a
+  /// catch-up lasts two seconds). It never moves the header.
+  final FlareConnectionStatus? connection;
   final FlareConversationHeaderCapabilities? capabilities;
   final FlareConversationHeaderConfiguration configuration;
   final List<FlareConversationHeaderAction> actions;
@@ -412,20 +420,25 @@ class FlareConversationHeader extends StatelessWidget
             ),
           ),
         ),
-        if (note.isNotEmpty)
+        if (note.isNotEmpty || connection != null)
           Flexible(
             child: Padding(
               padding: const EdgeInsetsDirectional.only(
                 start: FlareSizes.spacingSm,
               ),
-              child: Text(
-                note,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: colors.messageMetaForeground,
-                  fontSize: FlareSizes.fontSizeMd,
-                ),
+              child: FlareConnectionLabel(
+                status: connection,
+                child: note.isEmpty
+                    ? null
+                    : Text(
+                        note,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.messageMetaForeground,
+                          fontSize: FlareSizes.fontSizeMd,
+                        ),
+                      ),
               ),
             ),
           ),

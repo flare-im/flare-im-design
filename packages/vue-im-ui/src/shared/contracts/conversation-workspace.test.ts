@@ -3,9 +3,6 @@ import {
   paneRender,
   paneRetryVisible,
   paneSkeletonVariant,
-  workspaceBannerActionVisible,
-  workspaceBannerTone,
-  workspaceBannerVisible,
   workspacePaneKeys,
   workspacePaneStatuses,
   type WorkspacePaneState,
@@ -91,53 +88,6 @@ describe("pane independence", () => {
       expect(paneRender({ status: "ready" })).toBe("content");
       expect(paneRender(state)).not.toBe("content");
     }
-  });
-});
-
-describe("workspaceBannerVisible", () => {
-  it("hides a missing, blank or whitespace-only banner", () => {
-    expect(workspaceBannerVisible(undefined)).toBe(false);
-    expect(workspaceBannerVisible(null)).toBe(false);
-    expect(workspaceBannerVisible({ message: "" })).toBe(false);
-    expect(workspaceBannerVisible({ message: "   " })).toBe(false);
-    expect(workspaceBannerVisible({ message: "\n\t " })).toBe(false);
-    expect(workspaceBannerVisible({ message: undefined as unknown as string })).toBe(false);
-  });
-
-  it("shows a banner with a real message, tone or not", () => {
-    expect(workspaceBannerVisible({ message: "网络已断开" })).toBe(true);
-    expect(workspaceBannerVisible({ tone: "error", message: "会话已过期" })).toBe(true);
-  });
-
-  it("is independent of pane state (offline banner over a readable cached list)", () => {
-    const banner = { tone: "warning" as const, message: "离线，显示的是缓存内容" };
-    expect(workspaceBannerVisible(banner)).toBe(true);
-    expect(paneRender({ status: "ready" })).toBe("content");
-  });
-});
-
-describe("workspaceBannerActionVisible", () => {
-  it("needs a visible banner + non-blank label + host handler", () => {
-    expect(workspaceBannerActionVisible({ message: "离线", actionLabel: "重连" }, true)).toBe(true);
-    expect(workspaceBannerActionVisible({ message: "离线", actionLabel: "重连" }, false)).toBe(false);
-    expect(workspaceBannerActionVisible({ message: "离线", actionLabel: "  " }, true)).toBe(false);
-    expect(workspaceBannerActionVisible({ message: "离线" }, true)).toBe(false);
-    expect(workspaceBannerActionVisible({ message: "  ", actionLabel: "重连" }, true)).toBe(false);
-    expect(workspaceBannerActionVisible(undefined, true)).toBe(false);
-  });
-});
-
-describe("workspaceBannerTone", () => {
-  it("maps every tone onto a StatusBanner tone, error becoming danger", () => {
-    expect(workspaceBannerTone("info")).toBe("info");
-    expect(workspaceBannerTone("warning")).toBe("warning");
-    expect(workspaceBannerTone("error")).toBe("danger");
-    expect(workspaceBannerTone("success")).toBe("success");
-  });
-
-  it("defaults to info for a missing or unknown tone", () => {
-    expect(workspaceBannerTone(undefined)).toBe("info");
-    expect(workspaceBannerTone("magenta" as never)).toBe("info");
   });
 });
 

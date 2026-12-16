@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  FLARE_CONNECTION_RECONNECTING_MIN_SHOWN_MS,
-  FLARE_CONNECTION_SWITCHING_DELAY_MS,
+  FLARE_CONNECTION_LABEL_DELAY_MS,
+  FLARE_CONNECTION_LABEL_MIN_SHOWN_MS,
+  FLARE_CONNECTION_OFFLINE_STRIP_DELAY_MS,
+  FLARE_CONNECTION_UNSTABLE_STRIP_ATTEMPT,
   FlareConnectionNoticeTracker,
   flareConnectionActionReason,
   type FlareConnectionStatus,
@@ -14,26 +16,29 @@ import {
  * the notice shows at each moment out. The Flutter, SwiftUI and Compose kits run the same file.
  */
 type Expect = {
-  visible: boolean;
+  label?: string | null;
+  visible?: boolean;
   text?: string | null;
   tone?: string | null;
-  pulse?: boolean;
-  countdown?: number | null;
   action?: string | null;
   badge?: boolean;
   next?: number | null;
 };
 type Step = { at: number; status?: FlareConnectionStatus; expect: Expect };
 const table = JSON.parse(readFileSync(resolve(__dirname, "../../../../spec/connection-notice-vectors.json"), "utf8")) as {
-  thresholds: { switchingDelayMs: number; reconnectingMinShownMs: number };
+  thresholds: Record<string, number>;
   cases: { name: string; steps: Step[] }[];
 };
 
 describe("what the connection notice shows over time", () => {
   it("uses the shared thresholds", () => {
-    expect(FLARE_CONNECTION_SWITCHING_DELAY_MS).toBe(table.thresholds.switchingDelayMs);
-    expect(FLARE_CONNECTION_RECONNECTING_MIN_SHOWN_MS).toBe(table.thresholds.reconnectingMinShownMs);
-    expect(table.cases.length).toBeGreaterThanOrEqual(21);
+    expect(table.thresholds).toEqual({
+      labelDelayMs: FLARE_CONNECTION_LABEL_DELAY_MS,
+      labelMinShownMs: FLARE_CONNECTION_LABEL_MIN_SHOWN_MS,
+      offlineStripDelayMs: FLARE_CONNECTION_OFFLINE_STRIP_DELAY_MS,
+      unstableStripAttempt: FLARE_CONNECTION_UNSTABLE_STRIP_ATTEMPT,
+    });
+    expect(table.cases.length).toBeGreaterThanOrEqual(18);
   });
 
   for (const vector of table.cases) {
@@ -43,17 +48,16 @@ describe("what the connection notice shows over time", () => {
         if (step.status) tracker.observe(step.status, step.at);
         const model = tracker.present(step.at);
         const seen = {
+          label: model.label,
           visible: model.visible,
           text: model.text,
           tone: model.tone,
-          pulse: model.pulse,
-          countdown: model.countdown,
           action: model.action,
           badge: model.badge,
           next: tracker.nextChangeAt(step.at),
         };
         const want = {
-          text: null, tone: null, pulse: false, countdown: null, action: null, badge: false, next: null,
+          label: null, visible: false, text: null, tone: null, action: null, badge: false, next: null,
           ...step.expect,
         };
         expect(seen, `${vector.name} — step ${index} at ${step.at}`).toEqual(want);
@@ -70,9 +74,9 @@ describe("the reason a status carries", () => {
     const status: FlareConnectionStatus = fromSdk;
     const tracker = new FlareConnectionNoticeTracker();
     tracker.observe(status, 0);
-    expect(tracker.present(FLARE_CONNECTION_SWITCHING_DELAY_MS).text).toBe("switching");
-    tracker.observe({ ...fromSdk, phase: "actionRequired", reason: "accountSuspended" }, FLARE_CONNECTION_SWITCHING_DELAY_MS + 1);
-    const model = tracker.present(FLARE_CONNECTION_SWITCHING_DELAY_MS + 1);
+    expect(tracker.present(FLARE_CONNECTION_LABEL_DELAY_MS).label).toBe("connecting");
+    tracker.observe({ ...fromSdk, phase: "actionRequired", reason: "accountSuspended" }, FLARE_CONNECTION_LABEL_DELAY_MS + 1);
+    const model = tracker.present(FLARE_CONNECTION_LABEL_DELAY_MS + 1);
     expect([model.text, model.action]).toEqual(["expired", "signIn"]);
   });
 

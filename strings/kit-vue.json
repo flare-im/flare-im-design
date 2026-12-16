@@ -4616,12 +4616,12 @@
       "en-US": "Permission denied"
     },
     "composer.offlineHint": {
-      "zh-CN": "网络已断开，恢复连接后可发送",
-      "en-US": "Offline. Reconnect to send."
+      "zh-CN": "联网后可用",
+      "en-US": "Available once you're online."
     },
     "composer.voiceOfflineHint": {
-      "zh-CN": "离线时录音会保留，恢复连接后可发送",
-      "en-US": "Your recording stays here. Reconnect to send."
+      "zh-CN": "录音已保留，联网后可用",
+      "en-US": "Your recording stays here. Available once you're online."
     },
     "composer.offline": {
       "zh-CN": "离线，暂不可发送",
@@ -5063,28 +5063,28 @@
       "en-US": "Collapse"
     },
     "connection.connecting": {
-      "zh-CN": "正在连接…",
+      "zh-CN": "连接中…",
       "en-US": "Connecting…"
     },
     "connection.syncing": {
-      "zh-CN": "正在同步消息…",
-      "en-US": "Syncing messages…"
+      "zh-CN": "收取中…",
+      "en-US": "Updating…"
     },
-    "connection.switching": {
-      "zh-CN": "正在切换线路…",
-      "en-US": "Switching connection…"
+    "connection.waiting": {
+      "zh-CN": "等待网络…",
+      "en-US": "Waiting for network…"
     },
     "connection.reconnecting": {
-      "zh-CN": "连接已断开，正在重连…",
-      "en-US": "Connection lost. Reconnecting…"
+      "zh-CN": "网络不太稳定，正在重试，消息会在恢复后发出",
+      "en-US": "The network is unstable. Retrying; messages send once it recovers."
     },
     "connection.waitingForNetwork": {
-      "zh-CN": "离线中 · 显示本机消息",
-      "en-US": "Offline · showing messages on this device"
+      "zh-CN": "网络不可用，可查看本机消息，新消息会在联网后发出",
+      "en-US": "No network. Messages here stay readable; new ones send once you're online."
     },
     "connection.serviceUnavailable": {
-      "zh-CN": "服务暂时不可用，正在自动恢复…",
-      "en-US": "Service temporarily unavailable. Recovering…"
+      "zh-CN": "服务暂时不可用，正在自动恢复",
+      "en-US": "Service temporarily unavailable. Recovering automatically."
     },
     "connection.kicked": {
       "zh-CN": "已在其他设备登录",
@@ -5102,13 +5102,9 @@
       "zh-CN": "服务已暂停",
       "en-US": "Service suspended"
     },
-    "connection.retryIn": {
-      "zh-CN": "{seconds} 秒后重试",
-      "en-US": "Retrying in {seconds}s"
-    },
     "connection.retry": {
-      "zh-CN": "重连",
-      "en-US": "Reconnect"
+      "zh-CN": "重试",
+      "en-US": "Retry"
     },
     "connection.signIn": {
       "zh-CN": "重新登录",

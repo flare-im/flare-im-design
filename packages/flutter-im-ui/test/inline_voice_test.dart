@@ -505,7 +505,7 @@ void main() {
   testWidgets(
     'composer keeps a clip offline at the limit and blocks manual send',
     (tester) async {
-      const reason = '离线时录音会保留，恢复连接后可发送';
+      const reason = '录音已保留，联网后可用';
       final sent = <int>[];
       Widget host(bool blocked) => MaterialApp(
         home: Scaffold(
@@ -558,7 +558,8 @@ void main() {
   testWidgets(
     'offline mic starts locally and explains when the clip can send',
     (tester) async {
-      const reason = 'Your recording stays here. Reconnect to send.';
+      const reason =
+          'Your recording stays here. Available once you\'re online.';
       final sent = <int>[];
       Widget host(bool blocked) => MaterialApp(
         home: FlareStringsScope(

@@ -74,7 +74,7 @@ it("keeps offline review, discard and local recording available while blocking s
   expect(panel.get('[aria-label="删除录音"]').attributes('disabled')).toBeUndefined();
   expect(panel.get('[aria-label="继续录音"]').attributes('disabled')).toBeUndefined();
   expect(panel.get('[aria-label="发送"]').attributes('disabled')).toBeDefined();
-  expect(panel.get('[role="status"]').text()).toBe("离线时录音会保留，恢复连接后可发送");
+  expect(panel.get('[role="status"]').text()).toBe("录音已保留，联网后可用");
   expect(panel.get('[aria-label="发送"]').attributes("aria-description")).toBe(panel.get('[role="status"]').text());
   expect(panel.get('input[type="range"]').attributes('aria-valuetext')).toBe('已播放 0:00.0，剩余 0:05.0');
 });

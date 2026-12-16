@@ -101,6 +101,7 @@
     "EmptyState": "general-ui",
     "StatusBanner": "general-ui",
     "ConnectionNotice": "im-ui",
+    "ConnectionLabel": "general-ui",
     "SyncIndicator": "im-ui",
     "ConversationScopeMenu": "im-ui",
     "ConversationLoadingHeader": "im-ui",

@@ -6051,6 +6051,10 @@
       "eventPlatforms": {
         "paneChange": [
           "vue"
+        ],
+        "bannerAction": [
+          "ios",
+          "compose"
         ]
       },
       "platforms": {
@@ -7919,6 +7923,18 @@
           "platforms": [
             "vue"
           ]
+        },
+        {
+          "name": "connection",
+          "type": "FlareConnectionStatus | null",
+          "platforms": [
+            "vue",
+            "flutter"
+          ],
+          "description": {
+            "en": "The latest `connection://status`: a ConnectionLabel in this slot (连接中… / 等待网络… / 收取中… once an outage or a catch-up has lasted 2 s, kept at least 1 s), showing the slot's own content while quiet. It never changes the header's height. It takes the place of the note after the title (typing, subtitle, member count).",
+            "zh": "最新的 `connection://status`：在此位置放 ConnectionLabel（断线或补收持续满 2 秒显示 连接中… / 等待网络… / 收取中…，至少保留 1 秒），安静时显示原有内容。不改变页头高度。 它替换标题后的附注（正在输入、副标题、成员数）。"
+          }
         }
       ],
       "states": [
@@ -10257,8 +10273,8 @@
           "name": "sendBlocked",
           "type": "boolean",
           "description": {
-            "en": "Send is blocked (e.g. offline); the button explains instead of firing.",
-            "zh": "发送被阻断（如离线）；按钮改为说明而不派发。"
+            "en": "What is about to be sent cannot be queued for the network (money, plugin commands, calls, forms that need the server's answer at once) and the connection is not online; the button explains (联网后可用 / Available once you're online) instead of firing. The host decides by the action, never by the connection phase alone: ordinary messages go to the outbox in any state, so they leave it false.",
+            "zh": "要发送的内容不能排队等网络（资金、插件命令、通话、需要服务端即时答复的表单）且连接未 online；按钮改为说明（联网后可用）而不派发。由宿主按动作判断，不只看连接阶段：普通消息任何状态都进发件箱，保持 false。"
           },
           "platforms": [
             "vue"
@@ -11266,8 +11282,8 @@
           "type": "boolean",
           "required": false,
           "description": {
-            "en": "Prevent submission until the host allows it.",
-            "zh": "宿主允许后才能提交。"
+            "en": "Prevent submission until the host allows it: what is about to be sent cannot be queued for the network and the connection is not online (联网后可用). Ordinary media goes to the outbox in any state.",
+            "zh": "宿主允许后才能提交：要发送的内容不能排队等网络且连接未 online（联网后可用）。普通媒体任何状态都进发件箱。"
           },
           "platforms": [
             "vue",
@@ -13485,8 +13501,8 @@
       "name": "ConnectionNotice",
       "category": "Feedback",
       "summary": {
-        "en": "The app shell's connection notice — the core SDK's connection status in; the kit's words, tone, countdown, development mode badge and way back out, decided the same way in every app.",
-        "zh": "应用外壳的连接提示 —— 输入核心 SDK 的连接状态，输出 kit 统一的文案、语气、倒计时、开发模式角标与恢复动作，各应用判断方式一致。"
+        "en": "The connection strip (L2, L3) an app places once, at the top of the conversation list — the core SDK's connection status in; the kit's words, tone, development mode badge and way back out, decided the same way in every app. The title slot's label (L1) is ConnectionLabel.",
+        "zh": "应用在会话列表顶部放置一次的连接状态条（L2、L3）—— 输入核心 SDK 的连接状态，输出 kit 统一的文案、语气、开发模式角标与恢复动作，各应用判断方式一致。标题位的标签（L1）是 ConnectionLabel。"
       },
       "dataSource": {
         "en": "The host passes the latest `connection://status` event as `status`; the kit's tracker decides what shows over time (spec/connection-notice-vectors.json). The host performs the actions: retry calls the SDK's `connection.reconnectNow`.",
@@ -13498,8 +13514,8 @@
           "type": "FlareConnectionStatus | null",
           "required": true,
           "description": {
-            "en": "The latest connection status, passed through as the SDK reports it: phase, plus quality (online), progress 0–1 (syncing), nextRetryAt epoch ms and attempt (reconnecting), reason (actionRequired) and developmentMode. null before the SDK has reported one; it reads as idle.",
-            "zh": "最新的连接状态，按 SDK 上报原样传入：phase，以及 quality（online）、progress 0–1（syncing）、nextRetryAt 毫秒时间戳与 attempt（reconnecting）、reason（actionRequired）和 developmentMode。SDK 尚未上报时为 null，按 idle 处理。"
+            "en": "The latest connection status, passed through as the SDK reports it: phase, plus quality (online), progress 0–1 (syncing), attempt (which round of the current recovery) and nextRetryAt epoch ms, reason (actionRequired) and developmentMode. null before the SDK has reported one; it reads as idle.",
+            "zh": "最新的连接状态，按 SDK 上报原样传入：phase，以及 quality（online）、progress 0–1（syncing）、attempt（本轮恢复的第几轮）与 nextRetryAt 毫秒时间戳、reason（actionRequired）和 developmentMode。SDK 尚未上报时为 null，按 idle 处理。"
           }
         },
         {
@@ -13507,8 +13523,8 @@
           "type": "boolean",
           "default": "false",
           "description": {
-            "en": "Hang the banner over the content (StatusBanner `floating`).",
-            "zh": "横幅悬浮在内容之上（StatusBanner 的 `floating`）。"
+            "en": "Hang the strip over the content (StatusBanner `floating`).",
+            "zh": "状态条悬浮在内容之上（StatusBanner 的 `floating`）。"
           }
         }
       ],
@@ -13561,12 +13577,81 @@
           "unit": "logicalPx",
           "appliesTo": "interactiveTargets"
         },
-        "reducedMotionBehavior": "The pulsing dot stays still; the banner appears and changes without motion.",
-        "screenReaderSemantics": "The message is announced politely when it changes (a live region on the web, an announcement on the natives); the countdown and the sync progress are on screen but not re-announced every second. The action is a button named by its text; the development mode badge is plain text."
+        "reducedMotionBehavior": "The pulsing dot stays still; the strip opens, closes and changes without motion.",
+        "screenReaderSemantics": "The words are announced politely when they change (a live region on the web, an announcement on the natives); the strip itself is not a second live region. The action is a button named by its text; the development mode badge is plain text."
       },
       "notes": {
-        "en": "Rules: spec/connection-notice-vectors.json, run by all four kits against their tracker (FlareConnectionNoticeTracker). idle and online show nothing (a poor-quality line shows no banner); connecting \"Connecting…\", reconnecting \"Connection lost. Reconnecting…\" with \"Retrying in Ns\" and Retry now, waitingForNetwork \"No network. Reconnects when it is back.\", serviceUnavailable \"Service temporarily unavailable. Recovering…\" with Diagnose, and actionRequired by reason (kicked \"Signed in on another device\" and expired \"Your sign-in has expired\" with Sign in again, upgradeRequired \"Update the app to keep using it\" with Update now, appUnavailable \"Service suspended\" with no action; a missing reason reads expired) show at once. syncing \"Syncing messages…\" (with its progress) shows once it has lasted 1 s, switching \"Switching connection…\" once it has lasted 2 s; until then a banner that was already up keeps what it showed. A reconnecting banner stays up at least 1.5 s. Tones: info for connecting, syncing, switching; warning for reconnecting, waitingForNetwork, serviceUnavailable; danger for actionRequired. An action is drawn only while the host handles it. developmentMode draws a 开发模式 / Development mode badge in every phase. The banner is the kit StatusBanner (48 logical px action target). Flutter keeps a single active action during text changes and respects reduced motion.",
-        "zh": "规则：spec/connection-notice-vectors.json，四端各用自己的跟踪器（FlareConnectionNoticeTracker）共跑。idle 与 online 不显示（线路质量差也不显示横幅）；connecting「正在连接…」、reconnecting「连接已断开，正在重连…」加「N 秒后重试」与「立即重试」、waitingForNetwork「网络不可用，恢复后会自动重连」、serviceUnavailable「服务暂时不可用，正在自动恢复…」加「诊断」、actionRequired 按原因（kicked「已在其他设备登录」与 expired「登录已过期」配「重新登录」，upgradeRequired「需要更新后才能继续使用」配「立即更新」，appUnavailable「服务已暂停」无动作；缺少原因按 expired）立即显示。syncing「正在同步消息…」（带进度）持续满 1 秒才显示，switching「正在切换线路…」持续满 2 秒才显示；在此之前，已经显示的横幅保持原内容。reconnecting 横幅至少显示 1.5 秒。语气：connecting、syncing、switching 为 info；reconnecting、waitingForNetwork、serviceUnavailable 为 warning；actionRequired 为 danger。宿主处理对应动作时才画出按钮。developmentMode 在任何阶段都显示「开发模式」角标。横幅就是 kit 的 StatusBanner（操作触控区 48 逻辑像素）。 Flutter 切换提示时只有当前操作可用，禁动时直接显示结果。"
+        "en": "Rules: spec/connection-notice-vectors.json (v2, levels), run by all four kits against their tracker (FlareConnectionNoticeTracker). L0: a drop that heals within 2 s shows nothing, and online shows nothing whatever its quality. L1 is ConnectionLabel's. L2, a neutral strip, once up for the rest of the outage (its words and action carried through phases that have nothing of their own to say): waitingForNetwork after 5 s of outage \"No network. Messages here stay readable; new ones send once you're online.\"; reconnecting with attempt ≥ 2 \"The network is unstable. Retrying; messages send once it recovers.\" with Retry; serviceUnavailable, only on an explicit server signal, \"Service temporarily unavailable. Recovering automatically.\" with Diagnose. L3, a danger strip at once, actionRequired by reason (kicked \"Signed in on another device\" and expired \"Your sign-in has expired\" with Sign in again, upgradeRequired \"Update the app to keep using it\" with Update now, appUnavailable \"Service suspended\" with no action; a missing reason reads expired); it never carries into the next session. syncing, online and idle put the strip away. There is no countdown. The strip is one line of fixed height (the action key plus the strip padding) whatever its words and action, and opens and closes with a height transition of motion.normal (200 ms), none under reduced motion, so it moves the list once per outage. An action is drawn only while the host handles it. developmentMode draws a 开发模式 / Development mode badge in every phase. The strip is the kit StatusBanner (48 logical px action target). The words come from one source per kit family and are held equal by strings/build.mjs (native `connection<Word>` = Vue `connection.<word>`).",
+        "zh": "规则：spec/connection-notice-vectors.json（v2，分级），四端各用自己的跟踪器（FlareConnectionNoticeTracker）共跑。L0：2 秒内恢复的断线不显示，online 无论线路质量都不显示。L1 归 ConnectionLabel。L2 为中性状态条，一旦出现保持到本次断线结束（在自身无话可说的阶段沿用原文案与动作）：waitingForNetwork 断线满 5 秒「网络不可用，可查看本机消息，新消息会在联网后发出」；reconnecting 且 attempt ≥ 2「网络不太稳定，正在重试，消息会在恢复后发出」配「重试」；serviceUnavailable 仅在服务端明确报告时出现「服务暂时不可用，正在自动恢复」配「诊断」。L3 为立即出现的危险状态条，actionRequired 按原因（kicked「已在其他设备登录」与 expired「登录已过期」配「重新登录」，upgradeRequired「需要更新后才能继续使用」配「立即更新」，appUnavailable「服务已暂停」无动作；缺少原因按 expired），不会沿用到下一次会话。syncing、online、idle 收起状态条。没有倒计时。状态条固定一行高（操作键加状态条内边距），与文案和动作无关，展开与收起用 motion.normal（200 ms）高度过渡，禁动时无动画，因此每次断线只移动列表一次。宿主处理对应动作时才画出按钮。developmentMode 在任何阶段都显示「开发模式」角标。状态条就是 kit 的 StatusBanner（操作触控区 48 逻辑像素）。文案每个 kit 家族只有一个来源，由 strings/build.mjs 保持一致（原生 `connection<Word>` = Vue `connection.<word>`）。"
+      }
+    },
+    {
+      "name": "ConnectionLabel",
+      "category": "Feedback",
+      "summary": {
+        "en": "The connection label (L1) for a title slot — the conversation list header beside its title, the chat header in place of its note: 连接中… / 等待网络… / 收取中… with a 14px turning ring, without moving the page.",
+        "zh": "标题位的连接标签（L1）—— 会话列表页头标题旁、聊天页头附注的位置：连接中… / 等待网络… / 收取中… 加 14px 转动圆环，不移动页面。"
+      },
+      "dataSource": {
+        "en": "The host passes the latest `connection://status` event as `status` (or through the header's `connection`); the kit's tracker decides what shows over time (spec/connection-notice-vectors.json), the same as ConnectionNotice.",
+        "zh": "宿主把最新的 `connection://status` 事件作为 `status` 传入（或经页头的 `connection` 传入）；何时显示什么由 kit 的跟踪器决定（spec/connection-notice-vectors.json），与 ConnectionNotice 相同。"
+      },
+      "props": [
+        {
+          "name": "status",
+          "type": "FlareConnectionStatus | null",
+          "required": true,
+          "description": {
+            "en": "The latest connection status, passed through as the SDK reports it. null before the SDK has reported one; it reads as idle.",
+            "zh": "最新的连接状态，按 SDK 上报原样传入。SDK 尚未上报时为 null，按 idle 处理。"
+          }
+        },
+        {
+          "name": "child",
+          "type": "Widget",
+          "platforms": [
+            "flutter"
+          ],
+          "description": {
+            "en": "What the slot shows while the connection is quiet (Vue: the default slot).",
+            "zh": "连接安静时此位置显示的内容（Vue 用默认插槽）。"
+          }
+        }
+      ],
+      "states": [
+        "quiet",
+        "connecting",
+        "waitingForNetwork",
+        "syncing"
+      ],
+      "events": [],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareConnectionLabel"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareConnectionLabel"
+        }
+      },
+      "accessibility": {
+        "role": "status",
+        "labelRequired": false,
+        "focusable": "none",
+        "keyboardBehavior": [],
+        "touchTarget": {
+          "minWidth": 0,
+          "minHeight": 0,
+          "unit": "logicalPx",
+          "appliesTo": "none"
+        },
+        "reducedMotionBehavior": "The ring stands still.",
+        "screenReaderSemantics": "The words are announced politely when they change; the ring is decorative."
+      },
+      "notes": {
+        "en": "Rules: spec/connection-notice-vectors.json `label`. An outage (connecting, switching, reconnecting, waitingForNetwork, serviceUnavailable — one span, one clock) or a catch-up (syncing, its own clock) that has lasted 2 s shows 连接中… (waitingForNetwork 等待网络…, syncing 收取中…); a label already showing when the span changes goes straight on; once online it stays until it has been up 1 s; actionRequired and idle clear it. While quiet the slot shows its own content (the header's sync status, presence, typing, member count), and the swap keeps the slot's height, so the list under the header moves 0 px. The headers take it through `connection`. Natives follow in their kit step.",
+        "zh": "规则：spec/connection-notice-vectors.json 的 `label`。断线（connecting、switching、reconnecting、waitingForNetwork、serviceUnavailable 为同一段、同一时钟）或补收（syncing，单独计时）持续满 2 秒显示 连接中…（waitingForNetwork 为 等待网络…，syncing 为 收取中…）；段切换时已显示的标签直接延续；online 后保持到显示满 1 秒；actionRequired 与 idle 立即清除。安静时显示此位置原有内容（页头同步状态、在线状态、正在输入、成员数），替换时高度不变，页头下的列表移动 0 px。页头经 `connection` 使用它。原生端随其 kit 步骤补齐。"
       }
     },
     {
@@ -24700,6 +24785,18 @@
             "zh": "Vue 列表首页的紧凑顶栏：56px 高，20px 标题，保留操作按钮触达区域。",
             "en": "Compact Vue list header: 56px minimum height, 20px title, with full action targets."
           }
+        },
+        {
+          "name": "connection",
+          "type": "FlareConnectionStatus | null",
+          "platforms": [
+            "vue",
+            "flutter"
+          ],
+          "description": {
+            "en": "The latest `connection://status`: a ConnectionLabel in this slot (连接中… / 等待网络… / 收取中… once an outage or a catch-up has lasted 2 s, kept at least 1 s), showing the slot's own content while quiet. It never changes the header's height. It sits where the sync status sits, which it shows while quiet.",
+            "zh": "最新的 `connection://status`：在此位置放 ConnectionLabel（断线或补收持续满 2 秒显示 连接中… / 等待网络… / 收取中…，至少保留 1 秒），安静时显示原有内容。不改变页头高度。 它占用同步状态的位置，安静时显示同步状态。"
+          }
         }
       ],
       "states": [],
@@ -27788,6 +27885,10 @@
         {
           "name": "banner",
           "type": "{ tone?: 'info'|'warning'|'error'|'success'; message: string; actionLabel?: string }",
+          "platforms": [
+            "ios",
+            "compose"
+          ],
           "description": {
             "en": "Cross-pane notice (offline / reconnecting / session expired) rendered above all three panes. Blank or whitespace-only messages render nothing; it can coexist with any pane state.",
             "zh": "跨栏全局提示（断网 / 重连 / 会话过期），渲染在三栏之上。message 为空或纯空白则不渲染；可与任意栏内状态并存。"
@@ -27881,6 +27982,12 @@
         "bannerAction",
         "layoutChange"
       ],
+      "eventPlatforms": {
+        "bannerAction": [
+          "ios",
+          "compose"
+        ]
+      },
       "platforms": {
         "vue": {
           "package": "@flareim/design-vue",

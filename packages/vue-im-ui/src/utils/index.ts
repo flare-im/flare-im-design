@@ -65,13 +65,15 @@ export {
 } from "../components/composer/ComposerEmojiStickerPopover/composerEmojiAssets";
 export {
   FlareConnectionNoticeTracker,
-  flareConnectionCountdown,
-  FLARE_CONNECTION_SWITCHING_DELAY_MS,
-  FLARE_CONNECTION_RECONNECTING_MIN_SHOWN_MS,
+  FLARE_CONNECTION_LABEL_DELAY_MS,
+  FLARE_CONNECTION_LABEL_MIN_SHOWN_MS,
+  FLARE_CONNECTION_OFFLINE_STRIP_DELAY_MS,
+  FLARE_CONNECTION_UNSTABLE_STRIP_ATTEMPT,
   type FlareConnectionPhase,
   type FlareConnectionQuality,
   type FlareConnectionActionReason,
   type FlareConnectionStatus,
+  type FlareConnectionLabelText,
   type FlareConnectionNoticeText,
   type FlareConnectionNoticeAction,
   type FlareConnectionNoticeTone,

@@ -966,9 +966,10 @@
       "searchSearching",
       "searchViewMore",
       "",
-      "// 连接提示（ConnectionNotice）; en: \"Connecting…\" / \"Syncing messages…\" / \"Switching connection…\" / \"Connection lost. Reconnecting…\" / \"No network. Reconnects when it is back.\" / \"Service temporarily unavailable. Recovering…\" / \"Signed in on another device\" / \"Your sign-in has expired\" / \"Update the app to keep using it\" / \"Service suspended\" / \"Retrying in {n}s\" / \"Retry now\" / \"Sign in again\" / \"Update\" / \"Diagnose\" / \"Development mode\"",
+      "// 连接提示（ConnectionLabel 标题位 / ConnectionNotice 状态条）; en: \"Connecting…\" / \"Updating…\" / \"Waiting for network…\" / \"Switching connection…\" / \"The network is unstable…\" / \"No network…\" / \"Service temporarily unavailable…\" / \"Signed in on another device\" / \"Your sign-in has expired\" / \"Update the app to keep using it\" / \"Service suspended\" / \"Retrying in {n}s\" / \"Retry\" / \"Sign in again\" / \"Update\" / \"Diagnose\" / \"Development mode\"",
       "connectionConnecting",
       "connectionSyncing",
+      "connectionWaiting",
       "connectionSwitching",
       "connectionReconnecting",
       "connectionWaitingForNetwork",
@@ -2943,17 +2944,17 @@
       "imageZoomIn",
       "imageZoomReset",
       "stickerLoadFailed",
-      "// en: Connecting…",
+      "// en: Connecting… — the title slot while connecting.",
       "connectionConnecting",
-      "// en: Syncing messages…",
+      "// en: Updating… — the title slot while catching up.",
       "connectionSyncing",
-      "// en: Switching connection…",
-      "connectionSwitching",
-      "// en: Connection lost. Reconnecting…",
+      "// en: Waiting for network… — the title slot without a network.",
+      "connectionWaiting",
+      "// en: The network is unstable. Retrying; messages send once it recovers.",
       "connectionReconnecting",
-      "// en: No network. Reconnects when it is back.",
+      "// en: No network. Messages here stay readable; new ones send once you're online.",
       "connectionWaitingForNetwork",
-      "// en: Service temporarily unavailable. Recovering…",
+      "// en: Service temporarily unavailable. Recovering automatically.",
       "connectionServiceUnavailable",
       "// en: Signed in on another device",
       "connectionKicked",
@@ -2963,9 +2964,7 @@
       "connectionUpgradeRequired",
       "// en: Service suspended",
       "connectionAppUnavailable",
-      "// en: Retrying in {seconds}s",
-      "connectionRetryIn",
-      "// en: Retry now",
+      "// en: Retry",
       "connectionRetry",
       "// en: Sign in again",
       "connectionSignIn",
@@ -4296,17 +4295,19 @@
       "presenceBusy",
       "/// en: \"Away\"",
       "presenceAway",
-      "/// en: \"Connecting…\" — the connection notice while a connection is made.",
+      "/// en: \"Connecting…\" — the title slot once an outage has lasted two seconds.",
       "connectionConnecting",
-      "/// en: \"Syncing messages…\" — once a catch-up sync has lasted a second.",
+      "/// en: \"Updating…\" — the title slot once a catch-up has lasted two seconds.",
       "connectionSyncing",
+      "/// en: \"Waiting for network…\" — the title slot without a network.",
+      "connectionWaiting",
       "/// en: \"Switching connection…\" — once a line switch has lasted two seconds.",
       "connectionSwitching",
-      "/// en: \"Connection lost. Reconnecting…\"",
+      "/// en: \"The network is unstable. Retrying; messages send once it recovers.\" — the strip after two failed rounds.",
       "connectionReconnecting",
-      "/// en: \"No network. Reconnects when it is back.\"",
+      "/// en: \"No network. Messages here stay readable; new ones send once you're online.\" — the strip after five seconds offline.",
       "connectionWaitingForNetwork",
-      "/// en: \"Service temporarily unavailable. Recovering…\"",
+      "/// en: \"Service temporarily unavailable. Recovering automatically.\" — the strip when the server says so.",
       "connectionServiceUnavailable",
       "/// en: \"Signed in on another device\"",
       "connectionKicked",
@@ -4318,7 +4319,7 @@
       "connectionAppUnavailable",
       "/// en: \"Retrying in \\(n)s\" — the reconnect countdown.",
       "connectionRetryIn",
-      "/// en: \"Retry now\" — reconnect without waiting for the countdown.",
+      "/// en: \"Retry\" — start a round now.",
       "connectionRetry",
       "/// en: \"Sign in again\" — the way back after being signed out by the server.",
       "connectionSignIn",
@@ -7339,7 +7340,7 @@
       }
     },
     "connectionConnecting": {
-      "zh": "正在连接…",
+      "zh": "连接中…",
       "en": "Connecting…",
       "kits": [
         "android",
@@ -7384,8 +7385,8 @@
       ]
     },
     "connectionReconnecting": {
-      "zh": "连接已断开，正在重连…",
-      "en": "Connection lost. Reconnecting…",
+      "zh": "网络不太稳定，正在重试，消息会在恢复后发出",
+      "en": "The network is unstable. Retrying; messages send once it recovers.",
       "kits": [
         "android",
         "flutter",
@@ -7393,8 +7394,8 @@
       ]
     },
     "connectionRetry": {
-      "zh": "重连",
-      "en": "Reconnect",
+      "zh": "重试",
+      "en": "Retry",
       "kits": [
         "android",
         "flutter",
@@ -7405,7 +7406,6 @@
       "zh": "{seconds} 秒后重试",
       "kits": [
         "android",
-        "flutter",
         "ios"
       ],
       "params": [
@@ -7415,17 +7415,14 @@
         "android": {
           "type": "(Int) -> String"
         },
-        "flutter": {
-          "type": "String Function(int seconds)"
-        },
         "ios": {
           "type": "@Sendable (Int) -> String"
         }
       }
     },
     "connectionServiceUnavailable": {
-      "zh": "服务暂时不可用，正在自动恢复…",
-      "en": "Service temporarily unavailable. Recovering…",
+      "zh": "服务暂时不可用，正在自动恢复",
+      "en": "Service temporarily unavailable. Recovering automatically.",
       "kits": [
         "android",
         "flutter",
@@ -7446,13 +7443,12 @@
       "en": "Switching connection…",
       "kits": [
         "android",
-        "flutter",
         "ios"
       ]
     },
     "connectionSyncing": {
-      "zh": "正在同步消息…",
-      "en": "Syncing messages…",
+      "zh": "收取中…",
+      "en": "Updating…",
       "kits": [
         "android",
         "flutter",
@@ -7486,9 +7482,18 @@
         "ios"
       ]
     },
+    "connectionWaiting": {
+      "zh": "等待网络…",
+      "en": "Waiting for network…",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
     "connectionWaitingForNetwork": {
-      "zh": "离线中 · 显示本机消息",
-      "en": "Offline · showing messages on this device",
+      "zh": "网络不可用，可查看本机消息，新消息会在联网后发出",
+      "en": "No network. Messages here stay readable; new ones send once you're online.",
       "kits": [
         "android",
         "flutter",

@@ -6,14 +6,8 @@ import type {
   FlareWorkspacePane,
   FlareWorkspaceState,
 } from "../../shared/contracts/application";
-import {
-  workspaceBannerActionVisible,
-  workspaceBannerTone,
-  workspaceBannerVisible,
-  type WorkspacePaneState,
-} from "../../shared/contracts/conversation-workspace";
+import type { WorkspacePaneState } from "../../shared/contracts/conversation-workspace";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
-import FlareStatusBanner from "../general/FlareStatusBanner.vue";
 import FlareAppLayout from "./FlareAppLayout.vue";
 import WorkspacePane from "./WorkspacePane.vue";
 
@@ -39,13 +33,11 @@ const emit = defineEmits<{
   (event: "paneChange", pane: FlareWorkspacePane): void;
   (event: "retry", pane: FlareWorkspacePane): void;
   (event: "emptyAction", pane: FlareWorkspacePane): void;
-  (event: "bannerAction"): void;
   /** Forwarded from the layout: the presentation actually in use. See FlareAppLayout. */
   (event: "layoutChange", layout: FlareLayoutChange): void;
 }>();
 const instance = getCurrentInstance();
 const hasRetry = computed(() => Boolean(instance?.vnode.props?.onRetry));
-const hasBannerAction = computed(() => Boolean(instance?.vnode.props?.onBannerAction));
 const hasEmptyAction = computed(() => Boolean(instance?.vnode.props?.onEmptyAction));
 
 // Generic defaults: this frame carries contacts, settings, search and media, so
@@ -59,8 +51,6 @@ const defaults = computed(() => ({
   failure: t("workspaceFrame.failure"),
 }));
 const activePane = computed(() => props.state.activePane ?? "content");
-const bannerVisible = computed(() => workspaceBannerVisible(props.state.banner));
-const bannerActionVisible = computed(() => workspaceBannerActionVisible(props.state.banner, hasBannerAction.value));
 
 function stateFor(pane: FlareWorkspacePane): WorkspacePaneState {
   return props.state[pane] ?? { status: "ready" };
@@ -73,14 +63,6 @@ function activate(pane: FlareWorkspacePane): void {
 
 <template>
   <section class="flare-workspace-frame" :aria-label="label || undefined">
-    <FlareStatusBanner
-      v-if="bannerVisible"
-      class="flare-workspace-frame__banner"
-      :text="state.banner?.message || ''"
-      :tone="workspaceBannerTone(state.banner?.tone)"
-      :action-text="bannerActionVisible ? state.banner?.actionLabel : undefined"
-      @action="emit('bannerAction')"
-    />
     <FlareAppLayout
       class="flare-workspace-frame__layout"
       :active-pane="activePane"
@@ -161,7 +143,6 @@ function activate(pane: FlareWorkspacePane): void {
 
 <style scoped>
 .flare-workspace-frame { display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; background: var(--flare-color-bg-primary); }
-.flare-workspace-frame__banner { flex: none; border-bottom: 1px solid var(--flare-color-border-primary); }
 .flare-workspace-frame__layout { flex: 1; }
 .flare-workspace-frame__pane { width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: auto; }
 .flare-workspace-frame__pane > :deep(.flare-skeleton),

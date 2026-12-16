@@ -57,6 +57,7 @@ export { default as FlareEmojiStickerPicker } from "./composer/EmojiStickerPicke
 export { default as FlareComposerRichInput } from "./composer/ComposerRichMarkdownInput.vue";
 export { default as FlareMessageActionSheet } from "./messages/MessageActionSheet.vue";
 export { default as FlareStartConversationDialog } from "./shell/FlareStartConversationDialog.vue";
+export { default as FlareConnectionLabel } from "./shell/FlareConnectionLabel.vue";
 export { default as FlareConnectionNotice } from "./shell/FlareConnectionNotice.vue";
 export { default as FlareAccessDiagnostics } from "./shell/FlareAccessDiagnostics.vue";
 export { default as FlareUpdatePrompt } from "./shell/FlareUpdatePrompt.vue";

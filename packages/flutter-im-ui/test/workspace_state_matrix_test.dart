@@ -9,7 +9,6 @@ Future<void> pumpFrame(
   required FlareWorkspaceState state,
   ValueChanged<FlareWorkspacePane>? onRetry,
   ValueChanged<FlareWorkspacePane>? onEmptyAction,
-  VoidCallback? onBannerAction,
 }) async {
   tester.view.physicalSize = const Size(1600, 900);
   tester.view.devicePixelRatio = 1;
@@ -24,7 +23,6 @@ Future<void> pumpFrame(
           hasDetail: true,
           onRetry: onRetry,
           onEmptyAction: onEmptyAction,
-          onBannerAction: onBannerAction,
           primary: const Text('primary content'),
           content: const Text('content pane'),
           detail: const Text('detail content'),
@@ -119,27 +117,6 @@ void main() {
     );
     expect(find.text('网络不可用'), findsOneWidget);
     expect(find.text('重试'), findsNothing);
-  });
-
-  testWidgets('the banner sits above panes that still read fine', (
-    tester,
-  ) async {
-    var acted = 0;
-    await pumpFrame(
-      tester,
-      state: const FlareWorkspaceState(
-        banner: FlareWorkspaceBanner(
-          message: '当前处于离线状态',
-          tone: FlareWorkspaceBannerTone.warning,
-          actionLabel: '重新连接',
-        ),
-      ),
-      onBannerAction: () => acted++,
-    );
-    expect(find.text('当前处于离线状态'), findsOneWidget);
-    expect(find.text('content pane'), findsOneWidget);
-    await tester.tap(find.text('重新连接'));
-    expect(acted, 1);
   });
 
   testWidgets('panes are independent: one failure never blanks the others', (

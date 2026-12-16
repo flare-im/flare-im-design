@@ -44,9 +44,14 @@ class FlareStatusBanner extends StatefulWidget {
     this.strip = false,
     this.dismissible = false,
     this.onDismiss,
+    this.maxLines,
   });
 
   final String text;
+
+  /// Cut the words short after this many lines (the connection strip keeps to
+  /// one); null lets them wrap.
+  final int? maxLines;
 
   /// A close key that reports [onDismiss]; the host removes the banner (R8
   /// action failure). Drawn only with [onDismiss].
@@ -168,6 +173,8 @@ class _FlareStatusBannerState extends State<FlareStatusBanner>
           Expanded(
             child: Text(
               widget.text,
+              maxLines: widget.maxLines,
+              overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.textPrimary,
                 fontSize: notice

@@ -85,7 +85,12 @@ const props = withDefaults(defineProps<{
   fileDropBlocked?: boolean;
   /** Forward clipboard images only for a user paste. Text stays with the active editor. */
   imagePasteEnabled?: boolean;
-  /** Offline. Keep local editing and recording available while blocking network actions. */
+  /**
+   * What is about to be sent cannot be queued for the network (money, plugin commands, calls, forms that need the
+   * server's answer at once) and the connection is not online. Decide by the action, never by the connection phase
+   * alone: ordinary messages go to the outbox in any state. Local editing and recording stay available; network
+   * actions say 联网后可用.
+   */
   sendBlocked?: boolean;
   /** Muted, removed or read-only conversation; explain through statusHint. */
   readOnly?: boolean;

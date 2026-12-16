@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _strings = FlareStrings();
-const _reason = '网络已断开，恢复连接后可发送';
+const _reason = '联网后可用';
 final _hint = find.byKey(const ValueKey('composer-status-hint'));
 
 Widget _host(FlareComposer composer, {FlareStrings strings = _strings}) =>
@@ -116,7 +116,7 @@ void main() {
         strings: flareStringsEnglish,
       ),
     );
-    const offline = 'Offline. Reconnect to send.';
+    const offline = 'Available once you\'re online.';
     expect(find.text(offline), findsOneWidget);
     _expectDisabled(tester, find.byTooltip(flareStringsEnglish.send), offline);
     await tester.pumpWidget(

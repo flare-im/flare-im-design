@@ -772,6 +772,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "searchViewMore",
     "connectionConnecting",
     "connectionSyncing",
+    "connectionWaiting",
     "connectionSwitching",
     "connectionReconnecting",
     "connectionWaitingForNetwork",
@@ -2032,6 +2033,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "searchViewMore" -> this.searchViewMore
     "connectionConnecting" -> this.connectionConnecting
     "connectionSyncing" -> this.connectionSyncing
+    "connectionWaiting" -> this.connectionWaiting
     "connectionSwitching" -> this.connectionSwitching
     "connectionReconnecting" -> this.connectionReconnecting
     "connectionWaitingForNetwork" -> this.connectionWaitingForNetwork

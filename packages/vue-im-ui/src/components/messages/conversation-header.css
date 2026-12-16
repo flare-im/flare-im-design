@@ -91,7 +91,8 @@
   line-height: 1.48;
 }
 
-.flare-conversation-header__subtitle.is-typing {
+.flare-conversation-header__subtitle.is-typing,
+.flare-conversation-header__subtitle .is-typing {
   color: var(--flare-component-chat-hdr-typing);
 }
 

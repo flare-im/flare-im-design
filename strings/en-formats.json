@@ -777,7 +777,6 @@
       "zh": "5 秒后重试",
       "kits": [
         "android",
-        "flutter",
         "ios"
       ]
     },

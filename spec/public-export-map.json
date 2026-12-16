@@ -1434,6 +1434,22 @@
       }
     },
     {
+      "name": "ConnectionLabel",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareConnectionLabel",
+          "sourcePath": "packages/vue-im-ui/src/components/shell/FlareConnectionLabel.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareConnectionLabel",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_connection_label.dart"
+        }
+      }
+    },
+    {
       "name": "SyncIndicator",
       "status": "stable",
       "platforms": {

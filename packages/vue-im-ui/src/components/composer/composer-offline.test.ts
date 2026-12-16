@@ -8,7 +8,7 @@ import { platformOk, type FlarePlatformAdapter } from "../../shared/platform/con
 import Composer from "./EnhancedComposer.vue";
 import ComposerMoreSurface from "./ComposerMoreSurface.vue";
 
-const offline = "网络已断开，恢复连接后可发送";
+const offline = "联网后可用";
 const hosts: ReturnType<typeof mount>[] = [];
 function setup(props: Record<string, unknown>, adapter: FlarePlatformAdapter = {}, locale = "zh-CN") {
   const host = mount(defineComponent({
@@ -71,8 +71,8 @@ it("preserves the host read-only reason and reports a disconnect during submissi
   props.readOnly = false;
   props.statusHint = "";
   await nextTick();
-  expect(wrapper.get(".composer-status-hint").text()).toBe("Offline. Reconnect to send.");
-  expect(wrapper.get(".composer-toolbar__send").attributes("aria-description")).toBe("Offline. Reconnect to send.");
+  expect(wrapper.get(".composer-status-hint").text()).toBe("Available once you're online.");
+  expect(wrapper.get(".composer-toolbar__send").attributes("aria-description")).toBe("Available once you're online.");
 });
 
 it("ignores a picker result if the connection was lost while the picker was open", async () => {

@@ -740,6 +740,7 @@ extension FlareStrings {
         case "presenceAway": return self.presenceAway
         case "connectionConnecting": return self.connectionConnecting
         case "connectionSyncing": return self.connectionSyncing
+        case "connectionWaiting": return self.connectionWaiting
         case "connectionSwitching": return self.connectionSwitching
         case "connectionReconnecting": return self.connectionReconnecting
         case "connectionWaitingForNetwork": return self.connectionWaitingForNetwork
@@ -1984,6 +1985,7 @@ extension FlareStrings {
         case "presenceAway": self.presenceAway = value
         case "connectionConnecting": self.connectionConnecting = value
         case "connectionSyncing": self.connectionSyncing = value
+        case "connectionWaiting": self.connectionWaiting = value
         case "connectionSwitching": self.connectionSwitching = value
         case "connectionReconnecting": self.connectionReconnecting = value
         case "connectionWaitingForNetwork": self.connectionWaitingForNetwork = value

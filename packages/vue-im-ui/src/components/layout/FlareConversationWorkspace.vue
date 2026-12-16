@@ -9,15 +9,10 @@
 import { computed, getCurrentInstance } from "vue";
 import FlareResponsiveLayout from "./FlareResponsiveLayout.vue";
 import WorkspacePane from "./WorkspacePane.vue";
-import FlareStatusBanner from "../general/FlareStatusBanner.vue";
 import { flareLayout } from "../../design-system/theme/layout-tokens";
 import type { FlareLayoutChange } from "../../shared/contracts/application";
 import {
   paneSkeletonVariant,
-  workspaceBannerActionVisible,
-  workspaceBannerTone,
-  workspaceBannerVisible,
-  type WorkspaceBanner,
   type WorkspacePaneKey,
   type WorkspacePaneState,
 } from "../../shared/contracts/conversation-workspace";
@@ -37,8 +32,6 @@ const props = withDefaults(
     listState?: WorkspacePaneState;
     chatState?: WorkspacePaneState;
     detailState?: WorkspacePaneState;
-    /** Cross-pane notice (offline / reconnecting / session expired), above all three panes. */
-    banner?: WorkspaceBanner;
     listEmptyText?: string;
     chatEmptyText?: string;
     detailEmptyText?: string;
@@ -79,7 +72,6 @@ const emit = defineEmits<{
   (e: "paneChange", pane: WorkspacePaneKey): void;
   (e: "retry", pane: WorkspacePaneKey): void;
   (e: "emptyAction", pane: WorkspacePaneKey): void;
-  (e: "bannerAction"): void;
   /** Forwarded from FlareResponsiveLayout: the panes in use once the width is known. */
   (e: "layoutChange", layout: FlareLayoutChange): void;
 }>();
@@ -87,14 +79,7 @@ const emit = defineEmits<{
 // A recovery button appears only when the host bound the matching listener.
 const instance = getCurrentInstance();
 const hasRetry = computed(() => !!instance?.vnode.props?.onRetry);
-const hasBannerAction = computed(() => !!instance?.vnode.props?.onBannerAction);
 const hasEmptyAction = computed(() => !!instance?.vnode.props?.onEmptyAction);
-
-const bannerVisible = computed(() => workspaceBannerVisible(props.banner));
-const bannerActionVisible = computed(() => workspaceBannerActionVisible(props.banner, hasBannerAction.value));
-const bannerText = computed(() => props.banner?.message ?? "");
-const bannerTone = computed(() => workspaceBannerTone(props.banner?.tone));
-const bannerActionLabel = computed(() => props.banner?.actionLabel);
 
 const listSkeleton = paneSkeletonVariant("list");
 const chatSkeleton = paneSkeletonVariant("chat");
@@ -103,15 +88,6 @@ const detailSkeleton = paneSkeletonVariant("detail");
 
 <template>
   <div class="flare-workspace">
-    <div v-if="bannerVisible" class="flare-workspace__banner">
-      <FlareStatusBanner
-        :text="bannerText"
-        :tone="bannerTone"
-        :action-text="bannerActionVisible ? bannerActionLabel : undefined"
-        @action="emit('bannerAction')"
-      />
-    </div>
-
     <div class="flare-workspace__body">
       <FlareResponsiveLayout
         :has-detail="hasDetail"
@@ -194,11 +170,6 @@ const detailSkeleton = paneSkeletonVariant("detail");
   min-height: 0;
   color: var(--flare-color-text-primary);
   background: var(--flare-color-bg-primary);
-}
-.flare-workspace__banner {
-  flex: none;
-  padding: var(--flare-size-spacing-sm);
-  border-bottom: 1px solid var(--flare-color-border-primary);
 }
 .flare-workspace__body {
   flex: 1;

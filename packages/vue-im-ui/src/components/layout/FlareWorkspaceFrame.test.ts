@@ -61,17 +61,6 @@ describe("FlareWorkspaceFrame", () => {
     expect(wrapper.emitted("retry")?.[0]).toEqual(["content"]);
   });
 
-  it("keeps the banner above panes that still read fine", async () => {
-    const wrapper = setup(
-      { banner: { tone: "warning", message: "当前处于离线状态", actionLabel: "重新连接" } },
-      { onBannerAction: () => {} },
-    );
-    expect(wrapper.text()).toContain("当前处于离线状态");
-    expect(wrapper.find(".content").exists()).toBe(true);
-    await wrapper.get(".flare-workspace-frame__banner button").trigger("click");
-    expect(wrapper.emitted("bannerAction")).toHaveLength(1);
-  });
-
   it("keeps panes independent: one failure never blanks the others", () => {
     const wrapper = setup({ primary: { status: "failure", message: "列表加载失败" }, detail: { status: "empty" } });
     expect(wrapper.text()).toContain("列表加载失败");

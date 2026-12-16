@@ -17,9 +17,6 @@ enum FlareWorkspacePaneStatus { ready, loading, empty, failure }
 /// What a pane actually renders.
 enum FlareWorkspacePaneRender { content, skeleton, empty, failure }
 
-/// Tone of the workspace-wide banner (offline / reconnecting / session expired).
-enum FlareWorkspaceBannerTone { info, warning, error, success }
-
 /// One pane's host-reported state.
 @immutable
 class FlareWorkspacePaneState {
@@ -59,30 +56,6 @@ class FlareWorkspacePaneState {
       'FlareWorkspacePaneState(status: $status, message: $message, description: $description, actionLabel: $actionLabel)';
 }
 
-/// Cross-pane notice rendered above all three panes.
-@immutable
-class FlareWorkspaceBanner {
-  const FlareWorkspaceBanner({
-    required this.message,
-    this.tone = FlareWorkspaceBannerTone.info,
-    this.actionLabel,
-  });
-
-  final String message;
-  final FlareWorkspaceBannerTone tone;
-  final String? actionLabel;
-
-  @override
-  bool operator ==(Object other) =>
-      other is FlareWorkspaceBanner &&
-      other.message == message &&
-      other.tone == tone &&
-      other.actionLabel == actionLabel;
-
-  @override
-  int get hashCode => Object.hash(message, tone, actionLabel);
-}
-
 /// Map a host pane state onto what to render. A missing state and
 /// [FlareWorkspacePaneStatus.ready] both fall back to the host content: an
 /// unresolved status must never blank a pane or fake an empty list.
@@ -113,31 +86,6 @@ bool paneEmptyActionVisible(FlareWorkspacePaneState? state, bool hasAction) {
   final label = state?.actionLabel;
   return label != null && label.trim().isNotEmpty;
 }
-
-/// Whether the cross-pane banner shows at all. Blank or whitespace-only messages
-/// are not a banner. Independent of pane state: an offline banner can sit above
-/// a list that still reads fine from cache.
-bool workspaceBannerVisible(FlareWorkspaceBanner? banner) =>
-    banner != null && banner.message.trim().isNotEmpty;
-
-/// Whether the banner's inline action renders (non-blank label + host handler).
-bool workspaceBannerActionVisible(
-  FlareWorkspaceBanner? banner,
-  bool hasAction,
-) {
-  if (!hasAction || !workspaceBannerVisible(banner)) return false;
-  final label = banner?.actionLabel;
-  return label != null && label.trim().isNotEmpty;
-}
-
-/// StatusBanner tone for a workspace tone; `error` is StatusBanner's `danger`.
-FlareStatusTone workspaceBannerTone(FlareWorkspaceBannerTone? tone) =>
-    switch (tone) {
-      FlareWorkspaceBannerTone.warning => FlareStatusTone.warning,
-      FlareWorkspaceBannerTone.error => FlareStatusTone.danger,
-      FlareWorkspaceBannerTone.success => FlareStatusTone.success,
-      _ => FlareStatusTone.info,
-    };
 
 /// One pane's four outcomes, in one place: host content, a skeleton while it
 /// loads, an explanation when it is empty, a reason plus recovery when it failed.
@@ -261,10 +209,8 @@ class FlareConversationWorkspace extends StatelessWidget {
     this.listState = const FlareWorkspacePaneState(),
     this.chatState = const FlareWorkspacePaneState(),
     this.detailState = const FlareWorkspacePaneState(),
-    this.banner,
     this.onRetry,
     this.onEmptyAction,
-    this.onBannerAction,
     this.listEmptyText = '暂无会话',
     this.chatEmptyText = '选择一个会话开始聊天',
     this.detailEmptyText = '暂无详情',
@@ -295,15 +241,11 @@ class FlareConversationWorkspace extends StatelessWidget {
   final FlareWorkspacePaneState chatState;
   final FlareWorkspacePaneState detailState;
 
-  /// Cross-pane notice; can coexist with any pane state.
-  final FlareWorkspaceBanner? banner;
-
   /// Recovery for one pane. Without it a failure shows the reason only.
   final ValueChanged<FlareWorkspacePaneKey>? onRetry;
 
   /// The next step an empty pane offers. Without it no button is shown.
   final ValueChanged<FlareWorkspacePaneKey>? onEmptyAction;
-  final VoidCallback? onBannerAction;
 
   final String listEmptyText;
   final String chatEmptyText;
@@ -348,71 +290,47 @@ class FlareConversationWorkspace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showBanner = workspaceBannerVisible(banner);
-    final bannerAction = workspaceBannerActionVisible(
-      banner,
-      onBannerAction != null,
-    );
-    return Column(
-      children: [
-        if (showBanner) ...[
-          Padding(
-            padding: const EdgeInsets.all(FlareSizes.spacingSm),
-            child: FlareStatusBanner(
-              text: banner!.message,
-              tone: workspaceBannerTone(banner!.tone),
-              actionText: bannerAction ? banner!.actionLabel : null,
-              onAction: bannerAction ? onBannerAction : null,
+    return FlareResponsiveLayout(
+      activePane: activePane,
+      onPaneChange: onPaneChange,
+      listWidth: listWidth,
+      detailWidth: detailWidth,
+      hideMobileBar: hideMobileBar,
+      backLabel: backLabel,
+      onLayoutChange: onLayoutChange,
+      list: _pane(
+        key: FlareWorkspacePaneKey.list,
+        content: list,
+        state: listState,
+        emptyText: listEmptyText,
+        failureText: listFailureText,
+        loadingText: listLoadingText,
+        skeletonRows: 6,
+      ),
+      chat: _pane(
+        key: FlareWorkspacePaneKey.chat,
+        content: chat,
+        state: chatState,
+        emptyText: chatEmptyText,
+        failureText: chatFailureText,
+        loadingText: chatLoadingText,
+        skeletonRows: 5,
+      ),
+      // The detail pane must exist whenever it has something to say: with a
+      // null slot but a non-ready state the host has no content yet — which is
+      // exactly when the loading / empty / failure panel is the point.
+      detail:
+          detail == null && detailState.status == FlareWorkspacePaneStatus.ready
+          ? null
+          : _pane(
+              key: FlareWorkspacePaneKey.detail,
+              content: detail ?? const SizedBox.shrink(),
+              state: detailState,
+              emptyText: detailEmptyText,
+              failureText: detailFailureText,
+              loadingText: detailLoadingText,
+              skeletonRows: 1,
             ),
-          ),
-          const Divider(height: 1),
-        ],
-        Expanded(
-          child: FlareResponsiveLayout(
-            activePane: activePane,
-            onPaneChange: onPaneChange,
-            listWidth: listWidth,
-            detailWidth: detailWidth,
-            hideMobileBar: hideMobileBar,
-            backLabel: backLabel,
-            onLayoutChange: onLayoutChange,
-            list: _pane(
-              key: FlareWorkspacePaneKey.list,
-              content: list,
-              state: listState,
-              emptyText: listEmptyText,
-              failureText: listFailureText,
-              loadingText: listLoadingText,
-              skeletonRows: 6,
-            ),
-            chat: _pane(
-              key: FlareWorkspacePaneKey.chat,
-              content: chat,
-              state: chatState,
-              emptyText: chatEmptyText,
-              failureText: chatFailureText,
-              loadingText: chatLoadingText,
-              skeletonRows: 5,
-            ),
-            // The detail pane must exist whenever it has something to say: with a
-            // null slot but a non-ready state the host has no content yet — which is
-            // exactly when the loading / empty / failure panel is the point.
-            detail:
-                detail == null &&
-                    detailState.status == FlareWorkspacePaneStatus.ready
-                ? null
-                : _pane(
-                    key: FlareWorkspacePaneKey.detail,
-                    content: detail ?? const SizedBox.shrink(),
-                    state: detailState,
-                    emptyText: detailEmptyText,
-                    failureText: detailFailureText,
-                    loadingText: detailLoadingText,
-                    skeletonRows: 1,
-                  ),
-          ),
-        ),
-      ],
     );
   }
 }

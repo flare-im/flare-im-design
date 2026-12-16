@@ -142,9 +142,9 @@
     "supportsDensity": "The component takes a density of its own (its prop says what the values mean); the kit has no global density scale."
   },
   "counts": {
-    "total": 231,
-    "stable": 229,
-    "general": 77,
+    "total": 232,
+    "stable": 230,
+    "general": 78,
     "im": 149
   },
   "specializedMessageGroups": {
@@ -2405,7 +2405,7 @@
       "previewOpener": null,
       "docsSections": {
         "configuration": true,
-        "variants": false,
+        "variants": true,
         "states": true,
         "interaction": true,
         "responsive": true,
@@ -2415,7 +2415,15 @@
         "customization": true
       },
       "docExamples": {
-        "variants": [],
+        "variants": [
+          {
+            "name": "connection",
+            "values": [
+              "FlareConnectionStatus",
+              "null"
+            ]
+          }
+        ],
         "states": [
           "direct",
           "group",
@@ -6598,8 +6606,8 @@
         ]
       },
       "summary": {
-        "en": "The app shell's connection notice — the core SDK's connection status in; the kit's words, tone, countdown, development mode badge and way back out, decided the same way in every app.",
-        "zh": "应用外壳的连接提示 —— 输入核心 SDK 的连接状态，输出 kit 统一的文案、语气、倒计时、开发模式角标与恢复动作，各应用判断方式一致。"
+        "en": "The connection strip (L2, L3) an app places once, at the top of the conversation list — the core SDK's connection status in; the kit's words, tone, development mode badge and way back out, decided the same way in every app. The title slot's label (L1) is ConnectionLabel.",
+        "zh": "应用在会话列表顶部放置一次的连接状态条（L2、L3）—— 输入核心 SDK 的连接状态，输出 kit 统一的文案、语气、开发模式角标与恢复动作，各应用判断方式一致。标题位的标签（L1）是 ConnectionLabel。"
       },
       "aliases": [
         "Feedback",
@@ -6675,7 +6683,112 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ConnectionNotice",
-      "searchText": "connectionnotice feedback im-ui stable feedback feedback 状态与反馈 idle connecting syncing online switching reconnecting waitingfornetwork serviceunavailable actionrequired retry signin update diagnose supportsconfiguration the app shell's connection notice — the core sdk's connection status in; the kit's words, tone, countdown, development mode badge and way back out, decided the same way in every app. 应用外壳的连接提示 —— 输入核心 sdk 的连接状态，输出 kit 统一的文案、语气、倒计时、开发模式角标与恢复动作，各应用判断方式一致。"
+      "searchText": "connectionnotice feedback im-ui stable feedback feedback 状态与反馈 idle connecting syncing online switching reconnecting waitingfornetwork serviceunavailable actionrequired retry signin update diagnose supportsconfiguration the connection strip (l2, l3) an app places once, at the top of the conversation list — the core sdk's connection status in; the kit's words, tone, development mode badge and way back out, decided the same way in every app. the title slot's label (l1) is connectionlabel. 应用在会话列表顶部放置一次的连接状态条（l2、l3）—— 输入核心 sdk 的连接状态，输出 kit 统一的文案、语气、开发模式角标与恢复动作，各应用判断方式一致。标题位的标签（l1）是 connectionlabel。"
+    },
+    {
+      "name": "ConnectionLabel",
+      "slug": "connection-label",
+      "category": "Feedback",
+      "layer": "general-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": true,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": false,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [
+          {
+            "name": "status",
+            "values": [
+              "FlareConnectionStatus",
+              "null"
+            ]
+          }
+        ],
+        "states": [
+          "quiet",
+          "connecting",
+          "waitingForNetwork",
+          "syncing"
+        ]
+      },
+      "summary": {
+        "en": "The connection label (L1) for a title slot — the conversation list header beside its title, the chat header in place of its note: 连接中… / 等待网络… / 收取中… with a 14px turning ring, without moving the page.",
+        "zh": "标题位的连接标签（L1）—— 会话列表页头标题旁、聊天页头附注的位置：连接中… / 等待网络… / 收取中… 加 14px 转动圆环，不移动页面。"
+      },
+      "aliases": [
+        "Feedback",
+        "状态与反馈",
+        "quiet",
+        "connecting",
+        "waitingForNetwork",
+        "syncing"
+      ],
+      "states": [
+        "quiet",
+        "connecting",
+        "waitingForNetwork",
+        "syncing"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareConnectionLabel"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareConnectionLabel"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/shell/FlareConnectionLabel.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_connection_label.dart"
+      },
+      "docs": {
+        "zh": "website/components/connection-label.md",
+        "en": "website/en/components/connection-label.md"
+      },
+      "examples": {
+        "live": false,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#ConnectionLabel",
+      "searchText": "connectionlabel feedback general-ui stable feedback feedback 状态与反馈 quiet connecting waitingfornetwork syncing supportsconfiguration the connection label (l1) for a title slot — the conversation list header beside its title, the chat header in place of its note: 连接中… / 等待网络… / 收取中… with a 14px turning ring, without moving the page. 标题位的连接标签（l1）—— 会话列表页头标题旁、聊天页头附注的位置：连接中… / 等待网络… / 收取中… 加 14px 转动圆环，不移动页面。"
     },
     {
       "name": "SyncIndicator",
@@ -15685,7 +15798,7 @@
       "previewOpener": null,
       "docsSections": {
         "configuration": true,
-        "variants": false,
+        "variants": true,
         "states": false,
         "interaction": false,
         "responsive": true,
@@ -15695,7 +15808,15 @@
         "customization": false
       },
       "docExamples": {
-        "variants": [],
+        "variants": [
+          {
+            "name": "connection",
+            "values": [
+              "FlareConnectionStatus",
+              "null"
+            ]
+          }
+        ],
         "states": []
       },
       "summary": {

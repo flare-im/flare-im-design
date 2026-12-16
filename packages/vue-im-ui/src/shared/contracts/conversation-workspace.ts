@@ -1,4 +1,3 @@
-import type { FlareTone } from "./tone";
 /**
  * ConversationWorkspace — the one place where the inbox / timeline / detail panes
  * decide between host content, a skeleton, an empty explanation and a failure with
@@ -75,47 +74,6 @@ export function paneEmptyActionVisible(state: WorkspacePaneState | null | undefi
   if (paneRender(state) !== "empty") return false;
   const label = state?.actionLabel;
   return typeof label === "string" && label.trim().length > 0;
-}
-
-/** Tone of the workspace-wide banner (offline / reconnecting / session expired). */
-export type WorkspaceBannerTone = "info" | "warning" | "error" | "success";
-
-export interface WorkspaceBanner {
-  tone?: WorkspaceBannerTone;
-  message: string;
-  actionLabel?: string;
-}
-
-/**
- * Whether the cross-pane banner shows at all. Blank or whitespace-only messages
- * are not a banner — they would render an empty coloured strip above the panes.
- * The banner is independent of pane state: an offline banner can sit above a
- * list that still reads fine from cache.
- */
-export function workspaceBannerVisible(banner?: WorkspaceBanner | null): boolean {
-  const message = banner?.message;
-  return typeof message === "string" && message.trim().length > 0;
-}
-
-/** Whether the banner's inline action renders (non-blank label + host handler). */
-export function workspaceBannerActionVisible(banner: WorkspaceBanner | null | undefined, hasAction: boolean): boolean {
-  if (!hasAction || !workspaceBannerVisible(banner)) return false;
-  const label = banner?.actionLabel;
-  return typeof label === "string" && label.trim().length > 0;
-}
-
-/** StatusBanner tone for a workspace tone; "error" is StatusBanner's "danger". */
-export function workspaceBannerTone(tone?: WorkspaceBannerTone): FlareTone {
-  switch (tone) {
-    case "warning":
-      return "warning";
-    case "error":
-      return "danger";
-    case "success":
-      return "success";
-    default:
-      return "info";
-  }
 }
 
 /** Skeleton shape per pane: rows for the inbox, bubbles for the timeline, a card for details. */

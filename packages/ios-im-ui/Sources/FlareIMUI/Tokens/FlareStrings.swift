@@ -1028,18 +1028,20 @@ public struct FlareStringsTable: Sendable {
     public var presenceBusy: String = "忙碌"
     /// en: "Away"
     public var presenceAway: String = "离开"
-    /// en: "Connecting…" — the connection notice while a connection is made.
-    public var connectionConnecting: String = "正在连接…"
-    /// en: "Syncing messages…" — once a catch-up sync has lasted a second.
-    public var connectionSyncing: String = "正在同步消息…"
+    /// en: "Connecting…" — the title slot once an outage has lasted two seconds.
+    public var connectionConnecting: String = "连接中…"
+    /// en: "Updating…" — the title slot once a catch-up has lasted two seconds.
+    public var connectionSyncing: String = "收取中…"
+    /// en: "Waiting for network…" — the title slot without a network.
+    public var connectionWaiting: String = "等待网络…"
     /// en: "Switching connection…" — once a line switch has lasted two seconds.
     public var connectionSwitching: String = "正在切换线路…"
-    /// en: "Connection lost. Reconnecting…"
-    public var connectionReconnecting: String = "连接已断开，正在重连…"
-    /// en: "No network. Reconnects when it is back."
-    public var connectionWaitingForNetwork: String = "离线中 · 显示本机消息"
-    /// en: "Service temporarily unavailable. Recovering…"
-    public var connectionServiceUnavailable: String = "服务暂时不可用，正在自动恢复…"
+    /// en: "The network is unstable. Retrying; messages send once it recovers." — the strip after two failed rounds.
+    public var connectionReconnecting: String = "网络不太稳定，正在重试，消息会在恢复后发出"
+    /// en: "No network. Messages here stay readable; new ones send once you're online." — the strip after five seconds offline.
+    public var connectionWaitingForNetwork: String = "网络不可用，可查看本机消息，新消息会在联网后发出"
+    /// en: "Service temporarily unavailable. Recovering automatically." — the strip when the server says so.
+    public var connectionServiceUnavailable: String = "服务暂时不可用，正在自动恢复"
     /// en: "Signed in on another device"
     public var connectionKicked: String = "已在其他设备登录"
     /// en: "Your sign-in has expired"
@@ -1050,8 +1052,8 @@ public struct FlareStringsTable: Sendable {
     public var connectionAppUnavailable: String = "服务已暂停"
     /// en: "Retrying in \(n)s" — the reconnect countdown.
     public var connectionRetryIn: @Sendable (Int) -> String = { seconds in "\(seconds) 秒后重试" }
-    /// en: "Retry now" — reconnect without waiting for the countdown.
-    public var connectionRetry: String = "重连"
+    /// en: "Retry" — start a round now.
+    public var connectionRetry: String = "重试"
     /// en: "Sign in again" — the way back after being signed out by the server.
     public var connectionSignIn: String = "重新登录"
     /// en: "Update" — the way back when the server requires a newer app.

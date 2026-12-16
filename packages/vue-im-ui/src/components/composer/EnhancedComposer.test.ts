@@ -695,7 +695,7 @@ describe("FlareComposer interaction boundaries", () => {
     await flushPromises();
     expect(state).toBe("paused");
     expect(wrapper.get("audio").attributes("src")).toBe("blob:offline-draft");
-    expect(wrapper.get('[role="status"]').text()).toBe("离线时录音会保留，恢复连接后可发送");
+    expect(wrapper.get('[role="status"]').text()).toBe("录音已保留，联网后可用");
     expect(wrapper.get('.composer-voice-inline [aria-label="发送"]').attributes("disabled")).toBeDefined();
     expect(send).not.toHaveBeenCalled();
     props.sendBlocked = false; await nextTick();

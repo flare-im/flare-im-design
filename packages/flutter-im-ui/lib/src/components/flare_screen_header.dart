@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../models/connection_notice.dart';
 import '../models/workspace_layout.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_connection_label.dart';
 import 'flare_icon_button.dart';
 import 'flare_shell_scope.dart';
 import 'flare_overlay.dart' show flareReduceMotion;
@@ -13,7 +15,7 @@ import 'flare_icon.dart';
 ///
 /// The prototype's `.head`: on a phone 56 high with the 24/600 title, in a
 /// pane 60 high with the 19/600 title. [syncLabel] puts the sync ring and its
-/// words before the actions.
+/// words before the actions; [connection] puts the connection label there.
 class FlareScreenHeader extends StatelessWidget {
   const FlareScreenHeader({
     super.key,
@@ -21,6 +23,7 @@ class FlareScreenHeader extends StatelessWidget {
     this.leading,
     this.actions = const [],
     this.syncLabel,
+    this.connection,
   });
 
   final String title;
@@ -32,6 +35,11 @@ class FlareScreenHeader extends StatelessWidget {
 
   /// While the first sync runs: a [FlareSyncIndicator] with these words.
   final String? syncLabel;
+
+  /// The latest `connection://status`: a [FlareConnectionLabel] in the same
+  /// place (连接中… / 等待网络… / 收取中… once an outage or a catch-up lasts two
+  /// seconds), showing [syncLabel] while quiet. It never moves the header.
+  final FlareConnectionStatus? connection;
 
   @override
   Widget build(BuildContext context) {
@@ -74,12 +82,17 @@ class FlareScreenHeader extends StatelessWidget {
               ),
             ),
           ),
-          if (syncLabel case final label?)
+          if (syncLabel != null || connection != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(
                 end: FlareSizes.spacing2xs,
               ),
-              child: FlareSyncIndicator(label: label),
+              child: FlareConnectionLabel(
+                status: connection,
+                child: syncLabel == null
+                    ? null
+                    : FlareSyncIndicator(label: syncLabel!),
+              ),
             ),
           for (final action in actions) ...[
             const SizedBox(width: 3),

@@ -59,7 +59,7 @@ describe("shared media composer preview", () => {
     input.vm.$emit("update:modelValue", "caption");
     props.sendBlocked = true;
     await flushPromises();
-    expect(document.body.textContent).toContain("网络已断开，恢复连接后可发送");
+    expect(document.body.textContent).toContain("联网后可用");
     const send = wrapper.findAllComponents(NButton).at(-1)!;
     expect(send.props("disabled")).toBe(true);
     send.vm.$emit("click");

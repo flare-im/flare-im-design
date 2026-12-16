@@ -33,18 +33,25 @@ const banner = () => host!.find(".flare-status-banner");
 const spoken = () => host!.find(".flare-connection-notice__spoken").text();
 
 describe("FlareConnectionNotice", () => {
-  it("shows nothing while online and says the kit's words once connecting", async () => {
+  it("draws nothing for a short drop and raises the offline strip after five seconds", async () => {
     const { current } = mountNotice({ phase: "online", quality: "poor" });
     expect(banner().exists()).toBe(false);
-    current.value = { phase: "connecting" };
+    current.value = { phase: "waitingForNetwork" };
     await nextTick();
-    expect(bannerText()).toBe("正在连接…");
-    expect(spoken()).toBe("正在连接…");
+    await vi.advanceTimersByTimeAsync(4900);
+    expect(banner().exists()).toBe(false);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(bannerText()).toBe("网络不可用，可查看本机消息，新消息会在联网后发出");
+    expect(spoken()).toBe("网络不可用，可查看本机消息，新消息会在联网后发出");
+    // Only the notice's own live region speaks; the strip is not a second one.
+    expect(banner().attributes("role")).toBeUndefined();
+    current.value = { phase: "syncing" };
+    await nextTick();
+    expect(banner().exists()).toBe(false);
   });
 
-  it("never draws a banner for a sync: the shell's compact label says it", async () => {
+  it("never draws a strip for a sync: the title slot's label says it", async () => {
     const { current } = mountNotice({ phase: "syncing", progress: 0.42 });
-    expect(banner().exists()).toBe(false);
     await vi.advanceTimersByTimeAsync(5000);
     expect(banner().exists()).toBe(false);
     current.value = { phase: "online" };
@@ -52,38 +59,30 @@ describe("FlareConnectionNotice", () => {
     expect(banner().exists()).toBe(false);
   });
 
-  it("counts down to the next attempt and retries through the host", async () => {
+  it("raises the unstable strip at the second failed round and retries through the host", async () => {
     const retry = vi.fn();
-    mountNotice({ phase: "reconnecting", nextRetryAt: Date.now() + 3000, attempt: 2 }, { onRetry: retry });
-    expect(bannerText()).toBe("连接已断开，正在重连… 3 秒后重试");
-    // The countdown is not announced every second: only the message is.
-    expect(banner().attributes("aria-live")).toBe("off");
-    expect(spoken()).toBe("连接已断开，正在重连…");
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(bannerText()).toBe("连接已断开，正在重连… 2 秒后重试");
-    await vi.advanceTimersByTimeAsync(2000);
-    expect(bannerText()).toBe("连接已断开，正在重连…");
+    const { current } = mountNotice({ phase: "reconnecting", attempt: 1 }, { onRetry: retry });
+    expect(banner().exists()).toBe(false);
+    current.value = { phase: "reconnecting", attempt: 2, nextRetryAt: Date.now() + 3000 };
+    await nextTick();
+    expect(bannerText()).toBe("网络不太稳定，正在重试，消息会在恢复后发出");
     const button = host!.find(".flare-status-banner__action");
-    expect(button.text()).toBe("重连");
+    expect(button.text()).toBe("重试");
     await button.trigger("click");
     expect(retry).toHaveBeenCalledTimes(1);
+    // Once up it stays for the rest of the outage, words and action included.
+    current.value = { phase: "switching" };
+    await nextTick();
+    expect(bannerText()).toBe("网络不太稳定，正在重试，消息会在恢复后发出");
+    current.value = { phase: "online" };
+    await nextTick();
+    expect(banner().exists()).toBe(false);
   });
 
   it("draws an action only while the host listens for it", () => {
-    mountNotice({ phase: "reconnecting" });
+    mountNotice({ phase: "serviceUnavailable" });
+    expect(bannerText()).toBe("服务暂时不可用，正在自动恢复");
     expect(host!.find(".flare-status-banner__action").exists()).toBe(false);
-  });
-
-  it("keeps a quick reconnect up for the hold, then lets go", async () => {
-    const { current } = mountNotice({ phase: "online" });
-    current.value = { phase: "reconnecting" };
-    await nextTick();
-    await vi.advanceTimersByTimeAsync(300);
-    current.value = { phase: "online" };
-    await nextTick();
-    expect(bannerText()).toBe("连接已断开，正在重连…");
-    await vi.advanceTimersByTimeAsync(1200);
-    expect(banner().exists()).toBe(false);
   });
 
   it("offers the way back each action required needs", async () => {
@@ -91,6 +90,7 @@ describe("FlareConnectionNotice", () => {
     const update = vi.fn();
     const { current } = mountNotice({ phase: "actionRequired", reason: "kicked" }, { onSignIn: signIn, onUpdate: update });
     expect(bannerText()).toBe("已在其他设备登录");
+    expect(banner().classes()).toContain("flare-status-banner--danger");
     await host!.find(".flare-status-banner__action").trigger("click");
     expect(signIn).toHaveBeenCalledTimes(1);
     current.value = { phase: "actionRequired", reason: "upgradeRequired" };
@@ -109,9 +109,9 @@ describe("FlareConnectionNotice", () => {
     const { current } = mountNotice({ phase: "online", developmentMode: true }, {}, "en-US");
     expect(banner().exists()).toBe(false);
     expect(host!.find(".flare-connection-notice__badge").text()).toBe("Development mode");
-    current.value = { phase: "waitingForNetwork", developmentMode: true };
+    current.value = { phase: "serviceUnavailable", developmentMode: true };
     await nextTick();
-    expect(bannerText()).toBe("Offline · showing messages on this device");
+    expect(bannerText()).toBe("Service temporarily unavailable. Recovering automatically.");
     current.value = { phase: "serviceUnavailable" };
     await nextTick();
     expect(host!.find(".flare-connection-notice__badge").exists()).toBe(false);

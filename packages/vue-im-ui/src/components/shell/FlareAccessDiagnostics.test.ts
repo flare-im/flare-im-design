@@ -116,8 +116,8 @@ describe("FlareAccessDiagnostics", () => {
   it("puts recovery first while recovering, and says the kit's words", () => {
     mountPage({ status: { loaded: true, serial: 7, recovering: { rounds: 2, nextRoundAtMs: 91_000 } }, accessPoints: [] });
     expect(page().attributes("data-flare-access-state")).toBe("recovering");
-    expect(banners()).toEqual(["服务暂时不可用，正在自动恢复…"]);
-    expect(spoken()).toBe("服务暂时不可用，正在自动恢复…");
+    expect(banners()).toEqual(["服务暂时不可用，正在自动恢复"]);
+    expect(spoken()).toBe("服务暂时不可用，正在自动恢复");
     expect(titles()).toEqual(["恢复工具", "当前线路", "全部线路"]);
     expect(fact("已尝试恢复轮数")).toBe("2");
   });

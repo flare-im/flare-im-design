@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
+import type { FlareConnectionStatus } from "../../utils/connectionNotice";
+import FlareConnectionLabel from "../shell/FlareConnectionLabel.vue";
 // Screen-level large-title header — the quiet top bar for a tab surface
 // (inbox / directory / me). Distinct from ChatHeader (conversation chrome).
 withDefaults(defineProps<{
@@ -15,7 +17,12 @@ withDefaults(defineProps<{
    * before the actions when there are any, else beside the title — never a banner that pushes the content down.
    */
   status?: string;
-}>(), { as: "header" });
+  /**
+   * The latest `connection://status`: a FlareConnectionLabel in the status's place (连接中… / 等待网络… / 收取中…
+   * once an outage or a catch-up lasts 2 s), showing `status` while quiet. It never moves the header.
+   */
+  connection?: FlareConnectionStatus | null;
+}>(), { as: "header", connection: undefined });
 const { isH5 } = useFlareAdaptiveSafe();
 </script>
 
@@ -23,12 +30,15 @@ const { isH5 } = useFlareAdaptiveSafe();
   <component :is="as" class="flare-screen-header" :class="{ 'flare-screen-header--compact': compact, 'flare-screen-header--destination': appearance === 'destination', 'flare-screen-header--embedded': as === 'div', 'flare-screen-header--wrap': wrap, 'is-phone': isH5 }">
     <!-- Back, a profile avatar, a picker: what the screen is reached through, before its title. -->
     <div v-if="$slots.leading" class="flare-screen-header__leading"><slot name="leading" /></div>
-    <div class="flare-screen-header__heading" :class="{ 'is-hugging': status && !$slots.actions }">
+    <div class="flare-screen-header__heading" :class="{ 'is-hugging': (status || connection !== undefined) && !$slots.actions }">
       <span v-if="eyebrow" class="flare-screen-header__eyebrow">{{ eyebrow }}</span>
       <h1 class="flare-screen-header__title">{{ title }}</h1>
       <span v-if="meta" class="flare-screen-header__meta">{{ meta }}</span>
     </div>
-    <span v-if="status" class="flare-screen-header__status" role="status"><i class="flare-screen-header__ring" aria-hidden="true" />{{ status }}</span>
+    <FlareConnectionLabel v-if="connection !== undefined" class="flare-screen-header__connection" :status="connection">
+      <span v-if="status" class="flare-screen-header__status" role="status"><i class="flare-screen-header__ring" aria-hidden="true" />{{ status }}</span>
+    </FlareConnectionLabel>
+    <span v-else-if="status" class="flare-screen-header__status" role="status"><i class="flare-screen-header__ring" aria-hidden="true" />{{ status }}</span>
     <div class="flare-screen-header__actions flare-header-actions" :class="{ 'is-phone': isH5 }">
       <slot name="actions" />
     </div>

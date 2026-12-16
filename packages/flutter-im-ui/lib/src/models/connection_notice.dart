@@ -18,7 +18,7 @@ enum FlareConnectionPhase {
   actionRequired,
 }
 
-/// The line's quality while online. Neither value shows a banner.
+/// The line's quality while online. Neither value shows anything.
 enum FlareConnectionQuality { good, poor }
 
 /// Why the core stopped and waits for the user (actionRequired): the four
@@ -60,11 +60,13 @@ class FlareConnectionStatus {
   /// The SDK's sync progress. The notice never displays it.
   final double? progress;
 
-  /// reconnecting: when the next attempt starts, epoch milliseconds on the
-  /// device clock.
+  /// When the next round starts, epoch milliseconds on the device clock. Not
+  /// shown (the diagnostics page's).
   final int? nextRetryAt;
 
-  /// reconnecting: which attempt this is. Not shown.
+  /// Which round of the current recovery this is: a reconnecting status at
+  /// [FlareConnectionNoticeTracker.unstableStripAttempt] or more raises the
+  /// strip.
   final int? attempt;
 
   /// The engine's reason as it arrives: actionRequired carries kicked,
@@ -105,12 +107,14 @@ class FlareConnectionStatus {
   );
 }
 
-/// The message a visible connection notice says.
+/// What the title slot says (L1): connecting, waiting for the network,
+/// catching up.
+enum FlareConnectionLabelText { connecting, waitingForNetwork, syncing }
+
+/// What a visible connection strip says (L2, L3).
 enum FlareConnectionNoticeText {
-  connecting,
-  switching,
-  reconnecting,
   waitingForNetwork,
+  reconnecting,
   serviceUnavailable,
   kicked,
   expired,
@@ -118,63 +122,54 @@ enum FlareConnectionNoticeText {
   appUnavailable,
 }
 
-/// How a visible connection notice reads (Vue `FlareConnectionNoticeTone`):
-/// every state that recovers on its own is the calm grey strip; only a state
-/// that needs the person (actionRequired) is danger.
+/// How a visible strip reads (Vue `FlareConnectionNoticeTone`): every state
+/// that recovers on its own is the calm grey strip; only a state that needs
+/// the person (actionRequired) is danger.
 enum FlareConnectionNoticeTone { neutral, danger }
 
-/// The action a visible connection notice offers; the host performs it.
+/// The action a visible strip offers; the host performs it.
 enum FlareConnectionNoticeAction { retry, signIn, update, diagnose }
 
-/// What the connection notice shows at one moment.
+/// What the connection notice shows at one moment: the title slot's [label]
+/// and the strip.
 @immutable
 class FlareConnectionNoticeModel {
   const FlareConnectionNoticeModel({
-    required this.visible,
+    this.label,
+    this.visible = false,
     this.text,
     this.tone,
-    this.pulse = false,
-    this.countdown,
     this.action,
     this.badge = false,
   });
 
-  static const hidden = FlareConnectionNoticeModel(visible: false);
+  static const hidden = FlareConnectionNoticeModel();
 
+  /// L1: the title slot's words; null while it is quiet.
+  final FlareConnectionLabelText? label;
+
+  /// The strip (L2, L3) is up.
   final bool visible;
   final FlareConnectionNoticeText? text;
   final FlareConnectionNoticeTone? tone;
-
-  /// An attempt or a recovery is under way.
-  final bool pulse;
-
-  /// reconnecting: whole seconds to the next attempt, rounded up.
-  final int? countdown;
-
   final FlareConnectionNoticeAction? action;
 
   /// Draw the development mode badge.
   final bool badge;
 
-  FlareConnectionNoticeModel withBadge(bool badge) =>
-      FlareConnectionNoticeModel(
-        visible: visible,
-        text: text,
-        tone: tone,
-        pulse: pulse,
-        countdown: countdown,
-        action: action,
-        badge: badge,
-      );
+  /// The title slot's words in [strings]; null while it is quiet.
+  String? labelText(FlareStrings strings) => switch (label) {
+    FlareConnectionLabelText.connecting => strings.connectionConnecting,
+    FlareConnectionLabelText.waitingForNetwork => strings.connectionWaiting,
+    FlareConnectionLabelText.syncing => strings.connectionSyncing,
+    null => null,
+  };
 
-  /// The message alone, as a screen reader is told it (the countdown is not
-  /// re-announced every second).
+  /// What the strip says in [strings]; null while it is down.
   String? message(FlareStrings strings) => switch (text) {
-    FlareConnectionNoticeText.connecting => strings.connectionConnecting,
-    FlareConnectionNoticeText.switching => strings.connectionSwitching,
-    FlareConnectionNoticeText.reconnecting => strings.connectionReconnecting,
     FlareConnectionNoticeText.waitingForNetwork =>
       strings.connectionWaitingForNetwork,
+    FlareConnectionNoticeText.reconnecting => strings.connectionReconnecting,
     FlareConnectionNoticeText.serviceUnavailable =>
       strings.connectionServiceUnavailable,
     FlareConnectionNoticeText.kicked => strings.connectionKicked,
@@ -186,30 +181,18 @@ class FlareConnectionNoticeModel {
     null => null,
   };
 
-  /// The banner's message and optional reconnection countdown.
-  String bannerText(FlareStrings strings) {
-    final said = message(strings);
-    if (said == null) return '';
-    if (countdown != null) {
-      return '$said ${strings.connectionRetryIn(countdown!)}';
-    }
-    return said;
-  }
-
   @override
   bool operator ==(Object other) =>
       other is FlareConnectionNoticeModel &&
+      other.label == label &&
       other.visible == visible &&
       other.text == text &&
       other.tone == tone &&
-      other.pulse == pulse &&
-      other.countdown == countdown &&
       other.action == action &&
       other.badge == badge;
 
   @override
-  int get hashCode =>
-      Object.hash(visible, text, tone, pulse, countdown, action, badge);
+  int get hashCode => Object.hash(label, visible, text, tone, action, badge);
 }
 
 /// The action's label in [strings].
@@ -223,56 +206,84 @@ String flareConnectionActionLabel(
   FlareConnectionNoticeAction.diagnose => strings.connectionDiagnose,
 };
 
-/// Whole seconds to [nextRetryAt], rounded up; null once it has passed.
-int? flareConnectionCountdown(int nextRetryAt, int nowMs) {
-  final remaining = nextRetryAt - nowMs;
-  return remaining > 0 ? (remaining + 999) ~/ 1000 : null;
-}
+typedef _Strip = ({
+  FlareConnectionNoticeText text,
+  FlareConnectionNoticeTone tone,
+  FlareConnectionNoticeAction? action,
+});
+
+enum _Span { outage, catchUp }
+
+const _outage = {
+  FlareConnectionPhase.connecting,
+  FlareConnectionPhase.switching,
+  FlareConnectionPhase.reconnecting,
+  FlareConnectionPhase.waitingForNetwork,
+  FlareConnectionPhase.serviceUnavailable,
+};
+
+_Span? _spanOf(FlareConnectionPhase? phase) =>
+    phase == FlareConnectionPhase.syncing
+    ? _Span.catchUp
+    : _outage.contains(phase)
+    ? _Span.outage
+    : null;
 
 /// Tracks the connection status over time and answers what the notice shows,
 /// the same as the Vue, SwiftUI and Compose kits
-/// (`spec/connection-notice-vectors.json`):
+/// (`spec/connection-notice-vectors.json`), in levels:
 ///
-/// - idle and online show nothing; connecting, reconnecting,
-///   waitingForNetwork, serviceUnavailable and actionRequired show at once;
-/// - only the shell indicates syncing, using its compact label;
-/// - switching keeps any previous banner until [switchingDelayMs] elapses;
-/// - a reconnecting banner stays up at least [reconnectingMinShownMs];
-/// - reconnecting counts down and offers retry, serviceUnavailable offers
-///   diagnose, actionRequired offers sign in (kicked, expired) or update
-///   (upgradeRequired).
+/// - L0: a drop that heals within [labelDelayMs] shows nothing; online shows
+///   nothing whatever its quality;
+/// - L1: an outage or a catch-up that lasts [labelDelayMs] puts a label in the
+///   title slot ([FlareConnectionLabel]), kept at least [labelMinShownMs];
+/// - L2: a strip at the top of the conversation list once the network has been
+///   gone [offlineStripDelayMs], once [unstableStripAttempt] rounds have failed
+///   on a working network (with retry), or at once when the server reports
+///   itself down (with diagnose); once up it stays until the outage ends;
+/// - L3: actionRequired, a danger strip at once with the way back.
 class FlareConnectionNoticeTracker {
-  static const switchingDelayMs = 2000;
-  static const reconnectingMinShownMs = 1500;
+  static const labelDelayMs = 2000;
+  static const labelMinShownMs = 1000;
+  static const offlineStripDelayMs = 5000;
+  static const unstableStripAttempt = 2;
 
   FlareConnectionStatus? _status;
-  int _phaseSince = 0;
-  ({
-    FlareConnectionNoticeText? text,
-    FlareConnectionNoticeTone? tone,
-    bool pulse,
-  })?
-  _lastShown;
+  int _spanSince = 0;
+  bool _labelCarried = false;
+  int? _labelSince;
+  FlareConnectionLabelText? _heldLabel;
   int? _holdUntil;
+  _Strip? _carriedStrip;
 
   /// A status arrived at [nowMs]. The same phase again replaces its fields
-  /// without restarting its clock.
+  /// without restarting any clock.
   void observe(FlareConnectionStatus status, int nowMs) {
-    if (_status?.phase != status.phase) {
+    final previous = _status;
+    if (previous == null || previous.phase != status.phase) {
       final outgoing = present(nowMs);
-      _lastShown = outgoing.visible
-          ? (text: outgoing.text, tone: outgoing.tone, pulse: outgoing.pulse)
-          : null;
-      _phaseSince = nowMs;
-      switch (status.phase) {
-        case FlareConnectionPhase.reconnecting:
-          _holdUntil = nowMs + reconnectingMinShownMs;
-        case FlareConnectionPhase.idle:
-        case FlareConnectionPhase.actionRequired:
-          _holdUntil = null;
-        default:
-          break;
+      _labelSince = outgoing.label == null
+          ? null
+          : _labelSince ?? _spanSince + labelDelayMs;
+      final span = _spanOf(status.phase);
+      if (span != _spanOf(previous?.phase)) {
+        _spanSince = nowMs;
+        _labelCarried = span != null && outgoing.label != null;
       }
+      // Only an outage's own strip carries on; a danger strip never outlives
+      // its actionRequired.
+      final fromOutage = previous != null && _outage.contains(previous.phase);
+      _carriedStrip = outgoing.visible && fromOutage
+          ? (
+              text: outgoing.text!,
+              tone: outgoing.tone!,
+              action: outgoing.action,
+            )
+          : null;
+      final hold =
+          status.phase == FlareConnectionPhase.online && outgoing.label != null;
+      _heldLabel = hold ? outgoing.label : null;
+      _holdUntil = hold ? _labelSince! + labelMinShownMs : null;
     }
     _status = status;
   }
@@ -281,109 +292,77 @@ class FlareConnectionNoticeTracker {
   FlareConnectionNoticeModel present(int nowMs) {
     final status = _status;
     if (status == null) return FlareConnectionNoticeModel.hidden;
-    final badge = status.developmentMode;
-    if (status.phase == FlareConnectionPhase.idle) {
-      return FlareConnectionNoticeModel(visible: false, badge: badge);
-    }
-    final base = _base(status, nowMs);
-    if (base.visible) return base.withBadge(badge);
-    final shown = _lastShown;
-    if (shown != null && (_belowDelay(status, nowMs) || _held(nowMs))) {
-      return FlareConnectionNoticeModel(
-        visible: true,
-        text: shown.text,
-        tone: shown.tone,
-        pulse: shown.pulse,
-        badge: badge,
-      );
-    }
-    return FlareConnectionNoticeModel(visible: false, badge: badge);
+    final strip = _strip(status, nowMs);
+    return FlareConnectionNoticeModel(
+      label: _label(status, nowMs),
+      visible: strip != null,
+      text: strip?.text,
+      tone: strip?.tone,
+      action: strip?.action,
+      badge: status.developmentMode,
+    );
   }
 
   /// The next moment the presentation can change without a new status; null
   /// when it cannot.
   int? nextChangeAt(int nowMs) {
     final status = _status;
-    if (status == null || status.phase == FlareConnectionPhase.idle) {
-      return null;
-    }
+    if (status == null) return null;
     final candidates = <int>[];
-    if (_belowDelay(status, nowMs)) {
-      candidates.add(_phaseSince + switchingDelayMs);
+    final labelAt = _spanSince + labelDelayMs;
+    if (_spanOf(status.phase) != null && !_labelCarried && nowMs < labelAt) {
+      candidates.add(labelAt);
     }
-    final at = status.nextRetryAt;
-    if (status.phase == FlareConnectionPhase.reconnecting && at != null) {
-      final countdown = flareConnectionCountdown(at, nowMs);
-      if (countdown != null) candidates.add(at - (countdown - 1) * 1000);
+    final offlineAt = _spanSince + offlineStripDelayMs;
+    if (status.phase == FlareConnectionPhase.waitingForNetwork &&
+        nowMs < offlineAt) {
+      candidates.add(offlineAt);
     }
     final hold = _holdUntil;
-    if (_lastShown != null &&
-        hold != null &&
-        nowMs < hold &&
-        !_base(status, nowMs).visible) {
-      candidates.add(hold);
-    }
+    if (hold != null && nowMs < hold) candidates.add(hold);
     return candidates.isEmpty ? null : candidates.reduce(math.min);
   }
 
-  bool _belowDelay(FlareConnectionStatus status, int nowMs) =>
-      status.phase == FlareConnectionPhase.switching &&
-      nowMs - _phaseSince < switchingDelayMs;
+  FlareConnectionLabelText? _label(FlareConnectionStatus status, int nowMs) {
+    if (_spanOf(status.phase) != null) {
+      if (!_labelCarried && nowMs - _spanSince < labelDelayMs) return null;
+      return switch (status.phase) {
+        FlareConnectionPhase.syncing => FlareConnectionLabelText.syncing,
+        FlareConnectionPhase.waitingForNetwork =>
+          FlareConnectionLabelText.waitingForNetwork,
+        _ => FlareConnectionLabelText.connecting,
+      };
+    }
+    final hold = _holdUntil;
+    return hold != null && nowMs < hold ? _heldLabel : null;
+  }
 
-  bool _held(int nowMs) => _holdUntil != null && nowMs < _holdUntil!;
-
-  FlareConnectionNoticeModel _base(FlareConnectionStatus status, int nowMs) {
+  _Strip? _strip(FlareConnectionStatus status, int nowMs) {
     switch (status.phase) {
-      case FlareConnectionPhase.idle:
-      case FlareConnectionPhase.online:
-      case FlareConnectionPhase.syncing:
-        return FlareConnectionNoticeModel.hidden;
-      case FlareConnectionPhase.connecting:
-        return const FlareConnectionNoticeModel(
-          visible: true,
-          text: FlareConnectionNoticeText.connecting,
-          tone: FlareConnectionNoticeTone.neutral,
-          pulse: true,
-        );
-      case FlareConnectionPhase.switching:
-        if (_belowDelay(status, nowMs)) {
-          return FlareConnectionNoticeModel.hidden;
-        }
-        return const FlareConnectionNoticeModel(
-          visible: true,
-          text: FlareConnectionNoticeText.switching,
-          tone: FlareConnectionNoticeTone.neutral,
-          pulse: true,
-        );
-      case FlareConnectionPhase.reconnecting:
-        final at = status.nextRetryAt;
-        return FlareConnectionNoticeModel(
-          visible: true,
-          text: FlareConnectionNoticeText.reconnecting,
-          tone: FlareConnectionNoticeTone.neutral,
-          pulse: true,
-          countdown: at == null ? null : flareConnectionCountdown(at, nowMs),
-          action: FlareConnectionNoticeAction.retry,
-        );
-      case FlareConnectionPhase.waitingForNetwork:
-        return const FlareConnectionNoticeModel(
-          visible: true,
+      case FlareConnectionPhase.waitingForNetwork
+          when nowMs - _spanSince >= offlineStripDelayMs:
+        return (
           text: FlareConnectionNoticeText.waitingForNetwork,
           tone: FlareConnectionNoticeTone.neutral,
+          action: null,
+        );
+      case FlareConnectionPhase.reconnecting
+          when (status.attempt ?? 0) >= unstableStripAttempt:
+        return (
+          text: FlareConnectionNoticeText.reconnecting,
+          tone: FlareConnectionNoticeTone.neutral,
+          action: FlareConnectionNoticeAction.retry,
         );
       case FlareConnectionPhase.serviceUnavailable:
-        return const FlareConnectionNoticeModel(
-          visible: true,
+        return (
           text: FlareConnectionNoticeText.serviceUnavailable,
           tone: FlareConnectionNoticeTone.neutral,
-          pulse: true,
           action: FlareConnectionNoticeAction.diagnose,
         );
       case FlareConnectionPhase.actionRequired:
         final reason =
             status.actionReason ?? FlareConnectionActionReason.expired;
-        return FlareConnectionNoticeModel(
-          visible: true,
+        return (
           text: switch (reason) {
             FlareConnectionActionReason.kicked =>
               FlareConnectionNoticeText.kicked,
@@ -404,6 +383,9 @@ class FlareConnectionNoticeTracker {
             FlareConnectionActionReason.appUnavailable => null,
           },
         );
+      default:
+        break;
     }
+    return _outage.contains(status.phase) ? _carriedStrip : null;
   }
 }
