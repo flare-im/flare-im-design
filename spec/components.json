@@ -7924,7 +7924,9 @@
           "type": "FlareConnectionStatus | null",
           "platforms": [
             "vue",
-            "flutter"
+            "flutter",
+            "ios",
+            "compose"
           ],
           "description": {
             "en": "The latest `connection://status`: a ConnectionLabel in this slot (连接中… / 等待网络… / 收取中… once an outage or a catch-up has lasted 2 s, kept at least 1 s), showing the slot's own content while quiet. It never changes the header's height. It takes the place of the note after the title (typing, subtitle, member count).",
@@ -13653,8 +13655,8 @@
         "screenReaderSemantics": "The words are announced politely when they change; the ring is decorative."
       },
       "notes": {
-        "en": "Rules: spec/connection-notice-vectors.json `label`. An outage (connecting, switching, reconnecting, waitingForNetwork, serviceUnavailable — one span, one clock) or a catch-up (syncing, its own clock) that has lasted 2 s shows 连接中… (waitingForNetwork 等待网络…, syncing 收取中…); a label already showing when the span changes goes straight on; once online it stays until it has been up 1 s; actionRequired and idle clear it. While quiet the slot shows its own content (the header's sync status, presence, typing, member count), and the swap keeps the slot's height, so the list under the header moves 0 px. The Vue and Flutter headers take it through `connection`; on the natives the host places it in the header's title slot.",
-        "zh": "规则：spec/connection-notice-vectors.json 的 `label`。断线（connecting、switching、reconnecting、waitingForNetwork、serviceUnavailable 为同一段、同一时钟）或补收（syncing，单独计时）持续满 2 秒显示 连接中…（waitingForNetwork 为 等待网络…，syncing 为 收取中…）；段切换时已显示的标签直接延续；online 后保持到显示满 1 秒；actionRequired 与 idle 立即清除。安静时显示此位置原有内容（页头同步状态、在线状态、正在输入、成员数），替换时高度不变，页头下的列表移动 0 px。Vue 与 Flutter 页头经 `connection` 使用它；原生端由宿主放进页头的标题位。"
+        "en": "Rules: spec/connection-notice-vectors.json `label`. An outage (connecting, switching, reconnecting, waitingForNetwork, serviceUnavailable — one span, one clock) or a catch-up (syncing, its own clock) that has lasted 2 s shows 连接中… (waitingForNetwork 等待网络…, syncing 收取中…); a label already showing when the span changes goes straight on; once online it stays until it has been up 1 s; actionRequired and idle clear it. While quiet the slot shows its own content (the header's sync status, presence, typing, member count), and the swap keeps the slot's height, so the list under the header moves 0 px. ConversationHeader takes it through `connection` in all four kits, ScreenHeader in Vue and Flutter; elsewhere on the natives the host places it in the title slot.",
+        "zh": "规则：spec/connection-notice-vectors.json 的 `label`。断线（connecting、switching、reconnecting、waitingForNetwork、serviceUnavailable 为同一段、同一时钟）或补收（syncing，单独计时）持续满 2 秒显示 连接中…（waitingForNetwork 为 等待网络…，syncing 为 收取中…）；段切换时已显示的标签直接延续；online 后保持到显示满 1 秒；actionRequired 与 idle 立即清除。安静时显示此位置原有内容（页头同步状态、在线状态、正在输入、成员数），替换时高度不变，页头下的列表移动 0 px。四端 ConversationHeader 都经 `connection` 使用它，ScreenHeader 限 Vue 与 Flutter；原生端其他位置由宿主放进标题位。"
       }
     },
     {

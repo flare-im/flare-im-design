@@ -165,6 +165,9 @@ public struct ConversationHeaderView: View {
     private let identityContent: ((ConversationIdentity) -> AnyView)?
     private let actionIcon: ((ConversationHeaderAction) -> AnyView)?
     private let trailing: AnyView?
+    /// The latest `connection://status`: a ``ConnectionLabel`` in place of the subtitle after the title
+    /// (连接中… / 等待网络… / 收取中… once an outage or a catch-up lasts two seconds). It never moves the header.
+    private let connection: FlareConnectionStatus?
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -180,11 +183,13 @@ public struct ConversationHeaderView: View {
         onAction: ((ConversationHeaderAction) -> Void)? = nil,
         identityContent: ((ConversationIdentity) -> AnyView)? = nil,
         actionIcon: ((ConversationHeaderAction) -> AnyView)? = nil,
-        trailing: AnyView? = nil
+        trailing: AnyView? = nil,
+        connection: FlareConnectionStatus? = nil
     ) {
         self.identity = identity; self.capabilities = capabilities; self.configuration = configuration
         self.actions = actions; self.showBack = showBack; self.onBack = onBack; self.onAction = onAction
         self.identityContent = identityContent; self.actionIcon = actionIcon; self.trailing = trailing
+        self.connection = connection
     }
 
     /// The identity's action when it survives the header's filtering (visible, not removed,
@@ -354,9 +359,13 @@ public struct ConversationHeaderView: View {
                 .foregroundColor(colors.textPrimary)
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
-            if !subtitle.isEmpty {
-                Text(subtitle).font(.system(size: FlareSizes.fontSizeMd))
-                    .foregroundColor(colors.messageMetaForeground).lineLimit(1)
+            if !subtitle.isEmpty || connection != nil {
+                ConnectionLabel(status: connection) {
+                    if !subtitle.isEmpty {
+                        Text(subtitle).font(.system(size: FlareSizes.fontSizeMd))
+                            .foregroundColor(colors.messageMetaForeground).lineLimit(1)
+                    }
+                }
             }
         }
     }

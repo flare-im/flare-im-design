@@ -87,4 +87,17 @@ final class ConversationHeaderIdentityTests: XCTestCase {
         XCTAssertThrowsError(try disabled.inspect().find(button: "Design"))
         XCTAssertNoThrow(try disabled.inspect().find(text: "Design"), "the identity still shows")
     }
+
+    /// The connection label takes the subtitle's place after the title; while the connection is quiet it draws the
+    /// subtitle itself, and with no subtitle nothing but the title.
+    @MainActor
+    func testTheConnectionLabelKeepsTheSubtitleWhileQuiet() throws {
+        let identity = ConversationIdentity(id: "c1", title: "Design", subtitle: "12 members")
+        let quiet = try ConversationHeaderView(identity: identity, connection: FlareConnectionStatus(phase: .online)).inspect()
+        XCTAssertNoThrow(try quiet.find(text: "Design"))
+        XCTAssertNoThrow(try quiet.find(text: "12 members"))
+        XCTAssertNoThrow(try quiet.find(ConnectionLabel<Optional<Text>>.self))
+        let bare = try ConversationHeaderView(identity: ConversationIdentity(id: "c1", title: "Design")).inspect()
+        XCTAssertThrowsError(try bare.find(ConnectionLabel<Optional<Text>>.self), "no subtitle and no connection, no slot")
+    }
 }

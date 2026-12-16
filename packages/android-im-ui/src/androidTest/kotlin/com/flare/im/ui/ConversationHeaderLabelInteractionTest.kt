@@ -1,6 +1,9 @@
 package com.flare.im.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
@@ -48,6 +51,18 @@ class ConversationHeaderLabelInteractionTest {
         compose.onNodeWithText(s.conversationHeaderAddMember).assertIsDisplayed()
         compose.onNodeWithText(s.conversationHeaderShare).assertIsDisplayed()
         english.forEach { compose.onAllNodesWithText(it).assertCountEquals(0) }
+    }
+
+    @Test fun theConnectionLabelTakesTheSubtitlesPlaceOnceAnOutageLastsTwoSeconds() {
+        var status by mutableStateOf(FlareConnectionStatus(FlareConnectionPhase.Online))
+        compose.setContent { MaterialTheme {
+            ConversationHeader(identity = ConversationIdentity("g1", "设计评审组", ConversationHeaderKind.Group, memberCount = 8), connection = status)
+        } }
+        compose.onNodeWithText(s.conversationHeaderMemberCount(8)).assertIsDisplayed()
+        status = FlareConnectionStatus(FlareConnectionPhase.Connecting)
+        compose.waitUntil(4_000) { compose.onAllNodesWithText(s.connectionConnecting).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithText(s.conversationHeaderMemberCount(8)).assertCountEquals(0)
+        compose.onNodeWithText("设计评审组").assertIsDisplayed()
     }
 
     @Test fun aDirectHeaderShowsTheTitleWithoutPresence() {

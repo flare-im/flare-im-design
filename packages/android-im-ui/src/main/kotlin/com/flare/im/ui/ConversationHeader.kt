@@ -194,7 +194,9 @@ internal fun conversationHeaderLayout(resolved: List<ConversationHeaderAction>, 
  * Opinionated conversation identity plus capability-aware host actions. Actions past the primary limit go to
  * the More menu; when only one action overflows, the More button (still drawn with the `more` glyph) performs it
  * and is named by it. Default actions, the member count speak the strings table
- * ([conversationHeaderActionLabel], [conversationHeaderSubtitle]); host labels show as given.
+ * ([conversationHeaderActionLabel], [conversationHeaderSubtitle]); host labels show as given. [connection], the latest
+ * `connection://status`, puts a [ConnectionLabel] in place of the subtitle after the title (连接中… / 等待网络… /
+ * 收取中… once an outage or a catch-up lasts two seconds); it never moves the header.
  */
 @Composable
 fun ConversationHeader(
@@ -209,6 +211,7 @@ fun ConversationHeader(
     /** Draws the glyph of a primary action button; the add and more menus draw each action's `icon` name. */
     actionIcon: (@Composable (ConversationHeaderAction) -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
+    connection: FlareConnectionStatus? = null,
 ) {
     val colors = flareColors()
     FlareNativeBackEffect(enabled = showBack && onBack != null) { onBack?.invoke() }
@@ -243,7 +246,7 @@ fun ConversationHeader(
             Box(Modifier.weight(1f)) {
                 IdentityTarget(identity, identityAction, identityAction?.let(labelOf).orEmpty(), onAction, colors) {
                     if (identityContent != null) identityContent(identity)
-                    else HeaderIdentity(identity, compact, colors)
+                    else HeaderIdentity(identity, compact, colors, connection)
                 }
             }
             layout.primary.forEach { HeaderActionButton(it, labelOf(it), onAction, actionIcon, colors) }
@@ -294,6 +297,7 @@ private fun HeaderIdentity(
     identity: ConversationIdentity,
     compact: Boolean,
     colors: FlareColors,
+    connection: FlareConnectionStatus?,
 ) {
     val subtitle = conversationHeaderSubtitle(identity, flareStrings())
     val role = if (compact) FlareTextRoles.SubPageTitleMobile else FlareTextRoles.ScreenTitle
@@ -303,10 +307,14 @@ private fun HeaderIdentity(
             fontSize = role.fontSize, lineHeight = role.fontSize * role.lineHeight, fontWeight = role.fontWeight,
             letterSpacing = 0.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        if (subtitle.isNotEmpty()) Text(
-            subtitle, modifier = Modifier.weight(1f, fill = false), color = colors.messageMetaForeground, fontSize = FlareSizes.fontSizeMd,
-            fontWeight = FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
+        if (subtitle.isNotEmpty() || connection != null) Box(Modifier.weight(1f, fill = false)) {
+            ConnectionLabel(connection) {
+                if (subtitle.isNotEmpty()) Text(
+                    subtitle, color = colors.messageMetaForeground, fontSize = FlareSizes.fontSizeMd,
+                    fontWeight = FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }
 
