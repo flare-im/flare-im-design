@@ -85,7 +85,7 @@ for (const [app, file] of [
 // an app that grows a sixth copy of the loop would pass every other gate. An app on the core timeline view
 // takes the kit's other form of the same trip, the one that opens a window around the message.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/components/ChatArea.vue', /useChatPositionViewModel\(convId\)/],
+  ['flare-im-web-app', 'src/components/ChatArea.vue', /useChatPositionViewModel\(convId[,)]/],
   ['flare-im-flutter-app', 'lib/screens/chat_screen.dart', /flareLocateMessage(?:Around)?\(/],
   ['flare-im-ios-app', 'Sources/FlareIMApp/Features/Chat/ChatView+Timeline.swift', /FlareLocate\.run(?:Around)?\(/],
   ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ChatScreen.kt', /ChatMessageLocator\(session,/],
