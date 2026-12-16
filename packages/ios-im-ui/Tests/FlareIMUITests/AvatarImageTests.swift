@@ -81,6 +81,8 @@ extension AvatarImageTests {
         }
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 48, height: 48), styleMask: [.borderless],
                               backing: .buffered, defer: false)
+        // A wide-gamut display would map the sRGB test red off the pure-red probe.
+        window.colorSpace = .sRGB
         let host = NSHostingView(rootView: avatar("Ann", url: address))
         window.contentView = host
         window.orderFront(nil)
