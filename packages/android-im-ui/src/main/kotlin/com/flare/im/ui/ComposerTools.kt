@@ -50,7 +50,7 @@ internal fun ComposerTool(
     val glyph: @Composable () -> Unit = {
         FlareIcon(key.icon, controlIconSize(compact), colors.glyph, contentDescription = key.label)
     }
-    val button = modifier.composerKeySize().background(colors.fill, RoundedCornerShape(FlareSizes.radiusSm))
+    val button = modifier.composerKeySize(compact, hold = key.id == "voice").background(colors.fill, RoundedCornerShape(FlareSizes.radiusSm))
     val checked = key.checked
     if (checked == null) IconButton(onClick = action, enabled = key.enabled, modifier = button, content = glyph)
     else IconToggleButton(checked, { action() }, modifier = button, enabled = key.enabled, content = glyph)

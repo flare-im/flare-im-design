@@ -355,7 +355,14 @@ private fun ComposerPanelTile(
     }
 }
 
-internal fun Modifier.composerKeySize(): Modifier = size(FlareSizes.touchTarget)
+/**
+ * As Flutter: a phone key is the composer action square and the hold-to-talk mic the full touch target; a desktop key
+ * follows the tool row.
+ */
+internal fun Modifier.composerKeySize(compact: Boolean, hold: Boolean = false): Modifier =
+    if (compact && hold) size(FlareSizes.touchTarget)
+    else if (compact) size(FlareSizes.componentComposerActionWidth)
+    else size(FlareSizes.componentComposerToolbarIcon, FlareSizes.controlHeightMd)
 
 /** The visible status line doubles as the reason announced on affected controls. */
 internal fun Modifier.composerDisabledReason(reason: String?): Modifier =
@@ -381,7 +388,7 @@ fun FlareComposerSendButton(
     val colors = flareColors()
     val compact = flareCompactOverlays()
     Box(
-        Modifier.composerKeySize()
+        Modifier.composerKeySize(compact)
             .composerDisabledReason(disabledReason.takeUnless { active })
             .clickable(enabled = active) { onSend?.invoke() },
         contentAlignment = Alignment.Center,

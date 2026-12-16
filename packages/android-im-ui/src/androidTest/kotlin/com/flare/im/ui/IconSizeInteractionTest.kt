@@ -60,8 +60,10 @@ class IconSizeInteractionTest {
         for (label in labels) assertGlyph(label, glyph)
         if (mode == FlareApplicationResponsiveMode.Mobile) {
             val keys = labels.map { label ->
+                // The hold-to-talk mic takes the full touch target, as in the Flutter kit on Android.
+                val side = if (label == strings.composerVoice) 48.dp else 44.dp
                 compose.onNodeWithContentDescription(label)
-                    .assertWidthIsEqualTo(48.dp).assertHeightIsEqualTo(48.dp).getUnclippedBoundsInRoot()
+                    .assertWidthIsEqualTo(side).assertHeightIsEqualTo(side).getUnclippedBoundsInRoot()
             }.sortedBy { it.left }
             val row = compose.onNodeWithTag("composer").assertWidthIsEqualTo(320.dp).getUnclippedBoundsInRoot()
             assertTrue(keys.zipWithNext().all { (a, b) -> a.right < b.left && a.top == b.top })

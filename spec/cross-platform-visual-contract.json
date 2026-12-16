@@ -641,7 +641,7 @@
             "FlareSizes.componentComposerActionHeight",
             "FlareSizes.componentComposerActionWidth",
             "if \\(compact\\) size\\(FlareSizes\\.componentComposerActionWidth\\)",
-            "Modifier\\.composerKeySize\\(flareCompactOverlays\\(\\)\\)"
+            "Modifier\\.composerKeySize\\(compact\\)"
           ],
           "forbid": [
             "height\\(40\\.dp\\)",
@@ -1129,7 +1129,7 @@
           ]
         },
         "flutter": {
-          "file": "packages/flutter-im-ui/lib/src/components/flare_composer.dart",
+          "file": "packages/flutter-im-ui/lib/src/components/flare_composer_layout.dart",
           "require": [
             "border: Border\\(top: BorderSide\\(color: colors\\.borderPrimary\\)\\)"
           ],
