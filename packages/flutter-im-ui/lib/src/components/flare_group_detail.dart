@@ -310,8 +310,8 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
     final content = ListView(
       children: [
         // Flat on both widths: the member head is the group's name at 13/500
-        // alone, no count, chevron or 群成员 title (R7, R16); it opens the
-        // roster. A manager renames from the 修改群名称 row.
+        // with the count and a chevron that open the roster (R7; R16 overridden
+        // 12-16). A manager renames from the 修改群名称 row.
         FlareGroupMemberGrid(
           // A preview: a 500-member group does not draw 500 avatars here.
           members: m.members
@@ -323,7 +323,6 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
               .toList(),
           total: m.memberCount,
           title: name,
-          memberCountText: (_) => '',
           showAdd: _can(FlareGroupManagementEntry.inviteMembers),
           onSelect: _onMemberSelect,
           onAddMember: _openInvite,

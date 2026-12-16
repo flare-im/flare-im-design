@@ -63,7 +63,7 @@ void main() {
         onUpdateName: reported.add,
       ),
     );
-    // The head only names the group: a manager renames from its row (R16).
+    // The head opens the roster: a manager renames from its row.
     await tester.tap(find.text(_labels.editName));
     await tester.pumpAndSettle();
     await tester.enterText(_field, 'New team');

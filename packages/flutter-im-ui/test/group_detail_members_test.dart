@@ -69,7 +69,8 @@ List<FlareContact> _gridMembers(WidgetTester tester) => tester
     .widget<FlareGroupMemberGrid>(find.byType(FlareGroupMemberGrid))
     .members;
 
-// The member head is the group's name alone (R16).
+// The member head: the group's name, the count and a chevron, one tap target
+// that opens the roster (the user's 12-16 report overrides R16).
 Finder _memberHeader(String name) => find
     .ancestor(
       of: find.descendant(
@@ -89,8 +90,8 @@ void main() {
     );
     expect(grid.members, hasLength(19));
     expect(grid.showAdd, isTrue);
-    // No count and no 群成员 title on the head: the name alone (R16).
-    expect(find.text(_strings.memberCount(500)), findsNothing);
+    // The head counts everyone, not the preview; still no 群成员 title.
+    expect(find.text(_strings.memberCount(500)), findsOneWidget);
     expect(find.text(_strings.groupMembers), findsNothing);
     expect(_memberHeader('Big group'), findsOneWidget);
 
@@ -101,15 +102,26 @@ void main() {
     expect(_gridMembers(tester), hasLength(3));
   });
 
-  testWidgets('the members header opens every member with search; a choice '
-      'opens the member actions', (tester) async {
+  testWidgets('the members header shows the count and a chevron, and a tap '
+      'anywhere on it opens every member with search; a choice opens the '
+      'member actions', (tester) async {
     final log = await _pump(tester, _model(30));
     final row = _memberHeader('Big group');
     expect(
-      find.descendant(of: row, matching: find.byIcon(Icons.chevron_right)),
-      findsNothing,
+      find.descendant(of: row, matching: find.text(_strings.memberCount(30))),
+      findsOneWidget,
     );
-    await tester.tap(row);
+    final chevron = find.descendant(
+      of: row,
+      matching: find.byIcon(Icons.chevron_right),
+    );
+    expect(chevron, findsOneWidget);
+    expect(
+      tester.getSize(row).height,
+      greaterThanOrEqualTo(FlareSizes.touchTargetMin),
+    );
+    // The chevron, not only the label, opens the roster.
+    await tester.tap(chevron);
     await tester.pumpAndSettle();
     expect(find.text(_strings.groupDetailMembersTitle(30)), findsOneWidget);
     final sheet = find.byType(BottomSheet);
@@ -164,14 +176,14 @@ void main() {
         ownerId: 'owner',
       ),
     );
-    expect(find.text(_strings.memberCount(104)), findsNothing);
+    expect(find.text(_strings.memberCount(104)), findsOneWidget);
     final header = _memberHeader('Protected group');
     expect(
       tester.getSemantics(header),
       matchesSemantics(
-        label: 'Protected group',
+        label: 'Protected group\n${_strings.memberCount(104)}',
         textDirection: TextDirection.ltr,
-        // The group name heads the members and opens the roster.
+        // The group name and the count head the members and open the roster.
         isHeader: true,
         isButton: true,
         isFocusable: true,
@@ -364,7 +376,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // The head only names the group: a manager renames from its row (R16).
+    // The head opens the roster: a manager renames from its row.
     await tester.tap(find.text(_labels.editName));
     await tester.pumpAndSettle();
     expect(find.byType(FlareBottomSheet), findsOneWidget);

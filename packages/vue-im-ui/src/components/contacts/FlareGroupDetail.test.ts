@@ -209,12 +209,15 @@ it("previews the first members and opens everyone, searchable, from the grid hea
   // 完整名单从成员栅格的头部进去:「群成员 / N 名成员」那一行已经去掉了
   // (人数在同一屏上不写两遍),头部自己带上了陈述入口的 chevron。
   expect(host.findAll(".flare-settings__row").some((row) => row.text().includes("群成员"))).toBe(false);
-  // The heading is the group's name alone (R16): no 群成员 title, no count, no chevron; it opens the roster.
+  // The heading shows the way in (the user's 12-16 report overrides R16): the group's name, the whole group's count
+  // and a chevron, no 群成员 title; a tap anywhere on it, the chevron included, opens the roster.
   const head = host.get(".flare-member-grid__head");
-  expect(head.text()).toBe("Big team");
+  expect(head.get(".flare-member-grid__title").text()).toBe("Big team");
+  expect(head.get(".flare-member-grid__count").text()).toBe("30 名成员");
+  expect(head.find(".flare-member-grid__chev").exists()).toBe(true);
   expect(head.classes()).toContain("is-interactive");
   expect(head.attributes("aria-label")).toBe("Big team，群成员（30）");
-  await head.trigger("click");
+  await head.get(".flare-member-grid__chev").trigger("click");
   await flushPromises();
   expect(document.body.textContent).toContain("群成员（30）");
   const search = document.body.querySelector<HTMLInputElement>(".flare-group-detail__sheet input[type=search]");
@@ -252,7 +255,8 @@ it("counts the whole group in the member line heading and keeps long names insid
     return () => h(FlareGroupDetail as Component, { model: { groupId: "g", name: "Big team", members, memberCount: 30, ownerId: "u0", adminIds: [], mutedIds: [], capabilities: {}, memberActions: {}, discoverable: false } });
   } }), { attachTo: document.body });
   const grid = host.findComponent(FlareGroupMemberGrid);
-  expect(grid.find(".flare-member-grid__count").exists()).toBe(false);
+  // The preview draws 20 keys; the heading counts all 30.
+  expect(grid.get(".flare-member-grid__count").text()).toBe("30 名成员");
   expect(grid.props("total")).toBe(30);
   // One line of keys, without role badges (I4).
   expect(grid.findAll(".flare-member-grid__line")).toHaveLength(1);
@@ -318,7 +322,7 @@ it("gives the rows the viewer can change a chevron and leaves the rest as values
   expect(chevrons()).toMatchObject({ 群公告: true, 我的群昵称: false });
   expect(Object.keys(chevrons())).not.toContain("群名称");
   expect(Object.keys(chevrons())).not.toContain("群成员");
-  // 不能管理的人没有改名入口。群名是成员栅格头部的标签(R16)。
+  // 不能管理的人没有改名入口。群名是成员栅格头部的标签,头部打开名单。
   expect(host.get(".flare-member-grid__title").text()).toBe("Team");
   expect(Object.keys(chevrons())).not.toContain("修改群名称");
   pageSettings(host).at(-1)!.vm.$emit("select", { key: "myNickname" });
@@ -344,7 +348,9 @@ it("gives the rows the viewer can change a chevron and leaves the rest as values
     return () => h(FlareGroupDetail as Component, { model: { ...model, capabilities: OWNER }, onUpdateMyNickname: () => {} });
   } }), { attachTo: document.body });
   expect(host.find(".im-avatar--group").exists()).toBe(false);
-  expect(host.get(".flare-member-grid__head").text()).toBe("Team");
+  // 手机页的头部同样带人数和箭头,点开名单。
+  expect(host.get(".flare-member-grid__title").text()).toBe("Team");
+  expect(host.find(".flare-member-grid__head .flare-member-grid__chev").exists()).toBe(true);
   expect(chevrons()).toMatchObject({ 修改群名称: true });
   host.unmount();
 

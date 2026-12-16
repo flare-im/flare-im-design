@@ -1,13 +1,15 @@
 <script setup lang="ts">
 /**
- * Group members (I4, R16): the heading is the host's `title` alone at 13 / 500 (the group's name in chat details, as the
- * prototype draws it), and opens the roster when the host handles `viewAll`; one line of member keys follows, the
+ * Group members (I4): the heading is the host's `title` at 13 / 500 (the group's name in chat details) with the member
+ * count at its end. When the host handles `viewAll` a chevron follows the count and the whole heading, at least the
+ * touch-target height, opens the roster (the user's 12-16 report overrides R16). One line of member keys follows, the
  * add-member key last. A key is 55 wide: the list avatar (35) over the name in 13 secondary text.
  * `members` may be longer than one line holds; the keys that fit are drawn.
  */
 import { flareIcons } from "../../shared/icons";
 import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref } from "vue";
 import { NIcon } from "naive-ui";
+import FlareIcon from "../general/FlareIcon.vue";
 import { flareDesignTokens } from "@flareim/design-tokens";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
@@ -24,7 +26,7 @@ const props = withDefaults(
     title: string;
     members: FlareContact[];
     showAdd?: boolean;
-    /** Members in the group when `members` is a preview of the first few (spoken with the roster entry). */
+    /** Members in the group when `members` is a preview of the first few; the roster entry's count uses it. */
     total?: number;
   }>(),
   { showAdd: true },
@@ -38,6 +40,7 @@ const emit = defineEmits<{
 const instance = getCurrentInstance();
 const opensRoster = computed(() => Boolean(instance?.vnode.props?.onViewAll));
 const { t } = useFlareI18n();
+const count = computed(() => props.total ?? props.members.length);
 
 // How many keys the line holds; unmeasured (0) draws every key passed in.
 const line = ref<HTMLElement | null>(null);
@@ -58,16 +61,18 @@ const shown = computed(() => {
 
 <template>
   <div class="flare-member-grid">
-    <!-- The spoken name starts with the visible one, then says where it goes (the roster and its count). -->
+    <!-- The spoken name starts with the visible title, then says where it goes (the roster and its count). -->
     <component
       :is="opensRoster ? 'button' : 'div'"
       :type="opensRoster ? 'button' : undefined"
       class="flare-member-grid__head"
       :class="{ 'is-interactive': opensRoster }"
-      :aria-label="opensRoster ? `${title}，${t('group.membersTitle', { count: total ?? members.length })}` : undefined"
+      :aria-label="opensRoster ? `${title}，${t('group.membersTitle', { count })}` : undefined"
       @click="opensRoster && emit('viewAll')"
     >
       <span class="flare-member-grid__title">{{ title }}</span>
+      <span class="flare-member-grid__count">{{ t("group.memberCount", { count }) }}</span>
+      <span v-if="opensRoster" class="flare-member-grid__chev" aria-hidden="true"><FlareIcon name="chevron-right" size="sm" /></span>
     </component>
     <div v-if="members.length || showAdd" ref="line" class="flare-member-grid__line">
       <button
@@ -103,17 +108,27 @@ const shown = computed(() => {
   font: inherit;
   text-align: start;
 }
-.flare-member-grid__head.is-interactive { cursor: pointer; }
+.flare-member-grid__head.is-interactive { min-height: var(--flare-size-layout-touch-target-min); cursor: pointer; }
 .flare-member-grid__head.is-interactive:hover { background: var(--flare-color-bg-hover); }
 .flare-member-grid__head.is-interactive:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
 .flare-member-grid__title {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--flare-text-section-font-size);
   font-weight: var(--flare-text-section-weight);
   line-height: var(--flare-text-section-line-height);
   color: var(--flare-color-text-secondary);
 }
+.flare-member-grid__count {
+  flex: none;
+  font-size: var(--flare-size-font-size-md);
+  line-height: var(--flare-text-section-line-height);
+  color: var(--flare-color-text-secondary);
+}
+.flare-member-grid__chev { flex: none; display: inline-flex; line-height: 1; color: var(--flare-color-text-secondary); }
 /* One line of 55 x 61 keys (prototype: 6 12 padding, 6 gap). */
 .flare-member-grid__line {
   display: flex;

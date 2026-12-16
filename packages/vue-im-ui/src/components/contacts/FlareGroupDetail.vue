@@ -178,7 +178,7 @@ const previewMembers = computed(() => {
     />
 
     <template v-else-if="model">
-      <!-- One heading over the members on every width (I3, R16): the group's name, which opens the roster. -->
+      <!-- One heading over the members on every width (I3): the group's name, the count and a chevron; it opens the roster. -->
       <FlareGroupMemberGrid
         :title="groupName"
         :members="previewMembers"

@@ -66,8 +66,8 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
                 ? m.myNickname!
                 : _l.notSet,
           ),
-          // The member head only names the group (R16), so renaming is a row,
-          // as on iOS and Android.
+          // The member head opens the roster, so renaming is a row, as on iOS
+          // and Android.
           if (_can(FlareGroupManagementEntry.editName))
             FlareSettingsItem(
               key: 'name',

@@ -53,7 +53,9 @@ Future<void> _scrollToEnd(WidgetTester tester) async {
 void main() {
   for (final width in [390.0, 1200.0]) {
     testWidgets('chat details at $width are flat: no hero, no group headings, '
-        'and the member head is the name alone (R7, R16)', (tester) async {
+        'and the member head is the name, the count and a chevron (R7)', (
+      tester,
+    ) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = Size(width, 2400);
       addTearDown(tester.view.reset);
@@ -68,14 +70,17 @@ void main() {
         find.byType(FlareGroupMemberGrid),
       );
       expect(grid.title, 'Team');
-      expect(grid.memberCountText!(2), isEmpty);
+      // The user's 12-16 report overrides R16: the head shows the way in.
+      expect(grid.memberCountText, isNull);
+      expect(grid.onOpenMembers, isNotNull);
       expect(find.text('Team'), findsOneWidget);
+      expect(find.text(const FlareStrings().memberCount(2)), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(FlareGroupMemberGrid),
           matching: find.byIcon(Icons.chevron_right),
         ),
-        findsNothing,
+        findsOneWidget,
       );
       expect(grid.showAdd, isTrue);
     });

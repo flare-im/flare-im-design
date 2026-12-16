@@ -8,8 +8,8 @@ import 'flare_section_title.dart';
 
 /// Group members — a section heading (群成员, the count and a chevron that
 /// opens the roster) over one line of member keys, the add-member key last.
-/// An empty [memberCountText] leaves the heading as [title] alone, no count
-/// and no chevron (chat details, R16); it still opens the roster.
+/// With [onOpenMembers] the whole heading is one tap target of at least
+/// [FlareSizes.touchTargetMin] that opens the roster.
 /// Spec: Contacts/GroupMemberGrid (`FlareGroupMemberGrid`).
 ///
 /// A key is [cellWidth] wide: the [FlareSizes.componentListAvatarSize] avatar
@@ -88,7 +88,15 @@ class FlareGroupMemberGrid extends StatelessWidget {
           MergeSemantics(
             child: Semantics(
               button: true,
-              child: InkWell(onTap: openMembers, child: header),
+              child: InkWell(
+                onTap: openMembers,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: FlareSizes.touchTargetMin,
+                  ),
+                  child: header,
+                ),
+              ),
             ),
           ),
         if (members.isNotEmpty || showAdd)
