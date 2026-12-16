@@ -122,6 +122,18 @@ it("keeps the last waveform on cancel and restores live peaks on return", async 
   expect(wrapper.get(".voice-floor [role=status]").text()).toBe("松开发送");
 });
 
+it.each(["desktop", "mobile"])("lights the voice key exactly while the %s mouse cue is up", async (formFactor) => {
+  const { wrapper, hold, pointer } = setup({ formFactor });
+  const lit = () => wrapper.classes().includes("composer--voice-mouse");
+  expect(lit()).toBe(false);
+  await hold();
+  expect(lit()).toBe(wrapper.find(".voice-cue.is-mouse").exists());
+  expect(lit()).toBe(formFactor === "desktop");
+  await pointer("pointermove", 100);
+  expect(wrapper.classes()).toContain("composer--voice-cancel");
+  expect(wrapper.find(".voice-cue.is-cancel").exists()).toBe(true);
+});
+
 it.each([
   ["desktop", "mouse", 48, "上移取消", "移回继续录音"],
   ["mobile", "mouse", 80, "上滑取消", "滑回继续录音"],

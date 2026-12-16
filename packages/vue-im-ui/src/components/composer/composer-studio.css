@@ -446,13 +446,13 @@
   }
 }
 .composer-studio.composer .composer-toolbar button:active:not(:disabled) { color: var(--flare-color-primary-active); }
-.composer-studio.composer:has(> .voice-cue.is-mouse) .composer-toolbar > .composer-toolbar__voice {
+.composer-studio.composer.composer--voice-mouse .composer-toolbar > button.composer-toolbar__voice {
   padding: 4px 5px !important;
   background: var(--flare-color-bg-selected) content-box !important;
   border-radius: var(--flare-size-radius-lg) !important;
   color: var(--flare-color-primary-text); transition: none;
 }
-.composer-studio:has(> .voice-cue.is-mouse.is-cancel) .composer-toolbar > .composer-toolbar__voice { color: var(--flare-color-error-text); }
+.composer-studio.composer--voice-mouse.composer--voice-cancel .composer-toolbar > button.composer-toolbar__voice { color: var(--flare-color-error-text); }
 
 /* The send key keeps its own idle opacity (.38, FlareComposerSendButton). */
 .composer-studio.composer .composer-toolbar button:disabled:not(.composer-toolbar__send) {

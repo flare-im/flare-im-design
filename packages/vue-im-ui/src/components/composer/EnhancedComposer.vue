@@ -394,6 +394,9 @@ watch(useRichEditor, (enabled) => {
       // without `:has()` drops the whole selector list, taking the class-based half with it.
       'composer--multiline': isMultiline,
       'composer--voice-recording': recorder.recording.value,
+      // The mouse recording cue is up (ComposerVoiceCue `is-mouse`): its key stays lit.
+      'composer--voice-mouse': holding && !hint && !recorder.requestPending.value && !phone,
+      'composer--voice-cancel': cancelling,
       'composer--voice-open': voicePanelOpen,
       'composer--disabled': editingBlocked,
       'composer--read-only': readOnly,
