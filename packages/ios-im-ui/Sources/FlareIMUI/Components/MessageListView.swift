@@ -36,6 +36,7 @@ public struct MessageListView: View {
     let conversationId: String?
     /// Whether the reader is at the bottom (`atBottom`), as last told to the host, for ``bottomConversationId``.
     @Environment(\.imageRetry) var imageRetry
+    @Environment(\.onGalleryShow) var onGalleryShow
     @State var bottom = FlareMessageListPaging.BottomReport()
     @State var bottomConversationId: String?
     @State private var requested = false

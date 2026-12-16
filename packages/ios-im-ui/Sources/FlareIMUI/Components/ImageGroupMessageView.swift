@@ -3,7 +3,7 @@ import SwiftUI
 /// image group — an album: square tiles laid out by the shared rule (`spec/image-group-layout-vectors.json`), the
 /// last drawn tile covered with `+N` when the album holds more images than tiles, and the album's `description`
 /// under them. A tile draws its thumbnail, a local copy first (``flarePictureSource(_:preferThumbnail:)``), decoded at
-/// the tile's size, and its blurhash until it has loaded.
+/// the tile's size, and the core's placeholder picture until it has loaded.
 ///
 /// Presentational: a tile calls `onOpen` with its image's index — the covered tile opens its own image — and the
 /// host decides what opens (one image, or the conversation's gallery). Every tile is a button named with its
@@ -72,7 +72,7 @@ public struct ImageGroupMessageView: View {
                 if case let .success(image) = phase {
                     return AnyView(Image(decorative: image, scale: 1).resizable().scaledToFill())
                 }
-                return AnyView(FlareBlurhashPlaceholder(hash: images[index].blurhash) {
+                return AnyView(FlarePicturePlaceholder(dataUrl: images[index].placeholderDataUrl) {
                     colors.bgTertiary.overlay(IconView("image", color: colors.textTertiary))
                 })
             }

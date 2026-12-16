@@ -240,7 +240,7 @@ public struct ImagePreviewView: View {
         } else {
             let original = galleryImage?.thumbnailOnly == true ? "" : imageSrc
             PreviewOriginalImage(source: .init(src: original, local: allowLocalFile),
-                                 thumbnail: galleryImage?.previewThumbnail, blurhash: galleryImage?.blurhash,
+                                 thumbnail: galleryImage?.previewThumbnail, placeholderDataUrl: galleryImage?.placeholderDataUrl,
                                  aspect: galleryImage?.aspect, animated: galleryImage?.animated == true,
                                  retry: galleryImage?.retry) { image in
                 interactiveImage(image.resizable().scaledToFit())
@@ -358,7 +358,7 @@ private struct ImagePreviewThumbnails: View {
                 if case let .success(image) = phase {
                     return AnyView(Image(decorative: image, scale: 1).resizable().scaledToFill())
                 }
-                return AnyView(FlareBlurhashPlaceholder(hash: images[index].blurhash) {
+                return AnyView(FlarePicturePlaceholder(dataUrl: images[index].placeholderDataUrl) {
                     colors.mediaStageShade.overlay(IconView("image", size: FlareSizes.iconSizeMd, color: colors.mediaOnStage))
                 })
             }

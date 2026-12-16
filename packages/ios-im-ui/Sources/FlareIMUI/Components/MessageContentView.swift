@@ -454,7 +454,7 @@ public struct MessageContentView: View {
                                  { session.open(c, messageId: messageId, index: 0, gallery: gallery, onDownload: download,
                                                 onReveal: reveal, downloadId: downloadId) }
                              },
-                             allowLocalFile: picture.local, animated: c.animated, blurhash: c.blurhash)
+                             allowLocalFile: picture.local, animated: c.animated, placeholderDataUrl: c.placeholderDataUrl)
         case let c as FlareImageGroupContent:
             ImageGroupMessageView(images: c.images, description: c.description, isSelf: ctx.isSelf,
                                   onOpen: albumOpener(c, session: session))

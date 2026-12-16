@@ -34,8 +34,8 @@ enum FlarePictureSize: Hashable {
 }
 
 /// Message pictures decoded at the size they are drawn (ImageIO thumbnails, EXIF orientation applied) and kept in
-/// memory by address and size, so a picture drawn again — a row scrolled back, a neighbour the gallery prefetched —
-/// shows at once. A file is read only from a `file:` URL, which ``flarePictureURL(_:local:)`` gives only for a host's
+/// memory by address and size, so a picture drawn again — a row scrolled back, a gallery page revisited — shows at
+/// once. A file is read only from a `file:` URL, which ``flarePictureURL(_:local:)`` gives only for a host's
 /// local copy.
 @MainActor
 final class FlarePictureLoader {
@@ -61,12 +61,6 @@ final class FlarePictureLoader {
         return await request(url, size).value
     }
 
-    /// Starts decoding `url` at `size` so a later ``load(_:_:)`` finds it in memory.
-    func prefetch(_ url: URL, _ size: FlarePictureSize) {
-        guard cached(url, size) == nil else { return }
-        _ = request(url, size)
-    }
-
     // The request belongs to the address and size: a row recycled mid-load does not cancel what others await.
     private func request(_ url: URL, _ size: FlarePictureSize) -> Task<CGImage?, Never> {
         let key = key(url, size)
@@ -90,6 +84,21 @@ final class FlarePictureLoader {
         }
         pending[key] = task
         return task
+    }
+
+    private static let placeholders = FlareMemoryCache<CGImage>(countLimit: 256)
+
+    /// The core's placeholder (a `data:…;base64,` URL) decoded once and remembered by its data URL; nil when it is
+    /// not one or does not decode.
+    static func placeholder(_ dataUrl: String?) -> CGImage? {
+        guard let dataUrl, dataUrl.hasPrefix("data:"), let comma = dataUrl.firstIndex(of: ","),
+              dataUrl[..<comma].hasSuffix(";base64") else { return nil }
+        if let known = placeholders[dataUrl] { return known }
+        guard let data = Data(base64Encoded: String(dataUrl[dataUrl.index(after: comma)...])),
+              let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+        placeholders.set(image, for: dataUrl)
+        return image
     }
 
     /// The first frame of `source` decoded to `size`, oriented.
@@ -152,7 +161,7 @@ final class FlareMemoryCache<Value> {
 
 /// What a ``FlarePicture`` draws now.
 enum FlarePicturePhase {
-    /// Nothing has shown yet: the placeholder (the blurhash when there is one).
+    /// Nothing has shown yet: the placeholder (the core's placeholder picture when there is one).
     case empty
     case success(CGImage)
     case failure
@@ -202,14 +211,14 @@ struct FlarePicture: View {
     }
 }
 
-/// The blurhash placeholder stretched over its frame, else `fallback`.
-struct FlareBlurhashPlaceholder<Fallback: View>: View {
-    let hash: String?
+/// The core's placeholder picture (``FlareImageContent/placeholderDataUrl``) stretched over its frame, else `fallback`.
+struct FlarePicturePlaceholder<Fallback: View>: View {
+    let dataUrl: String?
     @ViewBuilder let fallback: () -> Fallback
 
     var body: some View {
-        if let image = FlareBlurhash.image(hash) {
-            Image(decorative: image, scale: 1).resizable().accessibilityHidden(true)
+        if let image = FlarePictureLoader.placeholder(dataUrl) {
+            Image(decorative: image, scale: 1).resizable().interpolation(.medium).accessibilityHidden(true)
         } else {
             fallback()
         }

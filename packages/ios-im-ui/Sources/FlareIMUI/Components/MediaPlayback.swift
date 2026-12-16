@@ -46,9 +46,12 @@ struct FlareGalleryImage: Equatable {
         if let previewThumbnail, previewThumbnail.local || !local { return previewThumbnail }
         return FlarePictureSource(src: url, local: local)
     }
-    /// Drawn while nothing has loaded, at the picture's aspect when it is known (width / height).
-    let blurhash: String?
+    /// The core's placeholder picture, drawn while nothing has loaded at the picture's aspect when it is known
+    /// (width / height).
+    let placeholderDataUrl: String?
     let aspect: CGFloat?
+    /// Tells the host this picture is shown (``SwiftUI/View/flareOnGalleryShow(_:)``).
+    let onShow: (() -> Void)?
     let author: String
     let timeLabel: String
     let sentAt: Date?
@@ -66,9 +69,10 @@ struct FlareGalleryImage: Equatable {
     init(url: String, alt: String?, local: Bool = false, onDownload: (() -> Void)?, downloadId: String? = nil,
          onReveal: (() -> Void)? = nil, thumbnail: FlarePictureSource? = nil,
          thumbnailOnly: Bool = false, animated: Bool = false, author: String = "", timeLabel: String = "", sentAt: Date? = nil,
-         retry: (@MainActor () async -> FlareImageContent?)? = nil, blurhash: String? = nil, aspect: CGFloat? = nil) {
+         retry: (@MainActor () async -> FlareImageContent?)? = nil, placeholderDataUrl: String? = nil, aspect: CGFloat? = nil,
+         onShow: (() -> Void)? = nil) {
         self.animated = animated
-        self.blurhash = blurhash; self.aspect = aspect
+        self.placeholderDataUrl = placeholderDataUrl; self.aspect = aspect; self.onShow = onShow
         self.retry = retry
         self.url = url; self.alt = alt; self.local = local; self.onDownload = onDownload
         self.downloadId = downloadId; self.onReveal = onReveal
@@ -80,7 +84,7 @@ struct FlareGalleryImage: Equatable {
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.url == rhs.url && lhs.alt == rhs.alt && lhs.local == rhs.local && lhs.downloadId == rhs.downloadId
             && lhs.previewThumbnail == rhs.previewThumbnail && lhs.thumbnailOnly == rhs.thumbnailOnly
-            && lhs.animated == rhs.animated && lhs.blurhash == rhs.blurhash && lhs.aspect == rhs.aspect
+            && lhs.animated == rhs.animated && lhs.placeholderDataUrl == rhs.placeholderDataUrl && lhs.aspect == rhs.aspect
             && lhs.author == rhs.author && lhs.timeLabel == rhs.timeLabel && lhs.sentAt == rhs.sentAt
     }
 }
@@ -312,8 +316,9 @@ final class FlareMediaSession: ObservableObject {
                 animated: item.image.animated, author: owner?.senderName ?? "", timeLabel: owner?.timeLabel ?? "",
                 sentAt: owner.flatMap { $0.sentAtMs > 0 ? Date(timeIntervalSince1970: TimeInterval($0.sentAtMs) / 1000) : nil },
                 retry: gallery.retry.map { renew in { await renew(item) } },
-                blurhash: item.image.blurhash,
-                aspect: item.image.width.flatMap { w in item.image.height.flatMap { h in w > 0 && h > 0 ? CGFloat(w / h) : nil } })
+                placeholderDataUrl: item.image.placeholderDataUrl,
+                aspect: item.image.width.flatMap { w in item.image.height.flatMap { h in w > 0 && h > 0 ? CGFloat(w / h) : nil } },
+                onShow: gallery.onShow.map { show in { show(item.messageId, item.index) } })
         }
         viewer.presentation = FlareMediaPresentation(.gallery(images: images, index: start ?? 0))
     }
@@ -400,16 +405,6 @@ struct FlareImageGalleryViewer: View {
         return { index = target }
     }
 
-    /// Starts loading the full size of the pictures beside `index` — one before, one after, nothing further — so
-    /// paging shows them at once. A moving picture or one with only a thumbnail has no still full size to load.
-    static func prefetch(_ images: [FlareGalleryImage], around index: Int, loader: FlarePictureLoader) {
-        for target in [index - 1, index + 1] where images.indices.contains(target) {
-            let image = images[target]
-            guard !image.animated, !image.thumbnailOnly, let url = flarePictureURL(image.url, local: image.local) else { continue }
-            loader.prefetch(url, .gallery)
-        }
-    }
-
     init(images: [FlareGalleryImage], startIndex: Int, onClose: @escaping () -> Void,
          states: [String: FlareMediaDownloadState] = [:]) {
         self.images = images
@@ -429,7 +424,8 @@ struct FlareImageGalleryViewer: View {
                              allowLocalFile: image.local, author: image.author, timeLabel: timeLabel(image))
                 .mediaDownloadState(state)
                 .galleryThumbnails(images, selection: $index)
-                .task(id: index) { Self.prefetch(images, around: index, loader: .shared) }
+                // Once on open and once per page change; the host has the core prefetch around it.
+                .task(id: index) { image.onShow?() }
         }
     }
 }

@@ -3,9 +3,9 @@ import SwiftUI
 
 /// image — a rounded thumbnail named by its description (else 图片); emits `onTap`.
 ///
-/// The picture is decoded at the size it is drawn (``FlarePictureLoader``). Until one has shown it draws `blurhash`
-/// stretched over the frame, else the plain placeholder; when `src` changes it keeps the picture it drew until the new
-/// one has loaded.
+/// The picture is decoded at the size it is drawn (``FlarePictureLoader``). Until one has shown it draws
+/// `placeholderDataUrl` stretched over the frame, else the plain placeholder; when `src` changes it keeps the picture it
+/// drew until the new one has loaded.
 ///
 /// `src` is a web or inline address. It may be a file on this device (a `file:` URL or an absolute path) only with
 /// `allowLocalFile`: the picture's local copy, which the host resolved through the SDK media cache
@@ -19,7 +19,7 @@ public struct ImageMessageView: View {
     private let onTap: (() -> Void)?
     private let allowLocalFile: Bool
     private let animated: Bool
-    private let blurhash: String?
+    private let placeholderDataUrl: String?
     /// The picture failed to load; the next tap loads it again instead of opening it.
     @State private var failed = false
     @State private var attempt = 0
@@ -31,9 +31,9 @@ public struct ImageMessageView: View {
     @Environment(\.displayScale) private var displayScale
     public init(src: String? = nil, width: CGFloat = 132, height: CGFloat = 92,
                 alt: String? = nil, onTap: (() -> Void)? = nil, allowLocalFile: Bool = false, animated: Bool = false,
-                blurhash: String? = nil) {
+                placeholderDataUrl: String? = nil) {
         self.animated = animated
-        self.blurhash = blurhash
+        self.placeholderDataUrl = placeholderDataUrl
         self.src = src; self.width = width; self.height = height; self.alt = alt; self.onTap = onTap
         self.allowLocalFile = allowLocalFile
     }
@@ -71,7 +71,7 @@ public struct ImageMessageView: View {
     }
 
     private func placeholder(_ colors: FlareColors) -> some View {
-        FlareBlurhashPlaceholder(hash: blurhash) {
+        FlarePicturePlaceholder(dataUrl: placeholderDataUrl) {
             colors.bgTertiary.overlay(
                 Image(systemName: "photo").font(.system(size: 26 * textScale)).foregroundColor(bodyForeground ?? colors.textTertiary))
         }

@@ -64,7 +64,8 @@ public func flareImageGalleryStart(_ items: [FlareImageGalleryItem], messageId: 
 }
 
 /// The gallery of the timeline a message body is drawn in: the timeline's messages, read only when a picture opens,
-/// and the host's download and reveal handlers for a picture of one of them.
+/// the host's download and reveal handlers for a picture of one of them, and `onShow` (message id, picture index),
+/// called as the gallery shows each picture.
 struct FlareImageGallerySource {
     let messages: [FlareMessageData]
     let download: ((FlareMessageData, FlareMessageContent) -> Void)?
@@ -73,6 +74,7 @@ struct FlareImageGallerySource {
     var states: [String: FlareMediaDownloadState] = [:]
     var row: FlareMessageData? = nil
     var retry: (@MainActor (FlareImageGalleryItem) async -> FlareImageContent?)? = nil
+    var onShow: ((_ messageId: String, _ index: Int) -> Void)? = nil
 
     func downloadAction(_ owner: FlareMessageData, index: Int) -> (() -> Void)? {
         action(.save, owner: owner, index: index, handler: download)

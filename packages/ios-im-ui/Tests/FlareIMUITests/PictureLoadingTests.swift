@@ -4,9 +4,9 @@ import ViewInspector
 import XCTest
 @testable import FlareIMUI
 
-/// Image loading (P3): the frame a picture reserves (`spec/image-frame-vectors.json`), its blurhash placeholder
-/// (`spec/blurhash-vectors.json`), decoding at the drawn size, keeping the last picture while the source changes, the
-/// gallery's neighbour prefetch, and 原图 in the send sheet.
+/// Image loading (P3): the frame a picture reserves (`spec/image-frame-vectors.json`), the core's placeholder picture,
+/// decoding at the drawn size, keeping the last picture while the source changes, the gallery telling the host what it
+/// shows, and 原图 in the send sheet.
 final class PictureLoadingTests: XCTestCase {
     private let s = FlareStrings()
 
@@ -16,14 +16,14 @@ final class PictureLoadingTests: XCTestCase {
         return root.appendingPathComponent("spec")
     }
 
-    /// A solid PNG of `width` × `height` pixels.
-    static func png(_ width: Int, _ height: Int) -> Data {
+    /// A solid picture of `width` × `height` pixels, PNG unless `type` says otherwise.
+    static func encoded(_ width: Int, _ height: Int, type: String = "public.png") -> Data {
         let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                                 space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         context.setFillColor(CGColor(red: 1, green: 0, blue: 0, alpha: 1))
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         let data = NSMutableData()
-        let destination = CGImageDestinationCreateWithData(data, "public.png" as CFString, 1, nil)!
+        let destination = CGImageDestinationCreateWithData(data, type as CFString, 1, nil)!
         CGImageDestinationAddImage(destination, context.makeImage()!, nil)
         CGImageDestinationFinalize(destination)
         return data as Data
@@ -58,67 +58,62 @@ final class PictureLoadingTests: XCTestCase {
         }
     }
 
-    // MARK: Blurhash
+    // MARK: The core's placeholder
 
-    private struct BlurhashTable: Decodable {
-        let decodeSize: Int
-        let cases: [Case]
-        let invalid: [Invalid]
-        struct Case: Decodable {
-            let id: String
-            let hash: String
-            let width: Int
-            let height: Int
-            let pixels: [Int]
-        }
-        struct Invalid: Decodable {
-            let id: String
-            let hash: String
-        }
+    /// A `data:image/bmp;base64,…` URL of a `width` × `height` picture, as the core fills `placeholderDataUrl`.
+    static func placeholderDataUrl(_ width: Int, _ height: Int) -> String {
+        "data:image/bmp;base64," + encoded(width, height, type: "com.microsoft.bmp").base64EncodedString()
     }
 
-    func testTheBlurhashDecoderMatchesTheSharedTable() throws {
-        let table = try JSONDecoder().decode(BlurhashTable.self, from: Data(contentsOf: Self.spec.appendingPathComponent("blurhash-vectors.json")))
-        XCTAssertEqual(FlareBlurhash.decodeSize, table.decodeSize)
-        for c in table.cases {
-            let pixels = try XCTUnwrap(FlareBlurhash.pixels(c.hash, width: c.width, height: c.height), c.id)
-            XCTAssertEqual(pixels.count, c.pixels.count, c.id)
-            for (got, want) in zip(pixels, c.pixels) {
-                XCTAssertLessThanOrEqual(abs(Int(got) - want), 1, c.id)
-            }
-        }
-        for c in table.invalid {
-            XCTAssertNil(FlareBlurhash.pixels(c.hash, width: 4, height: 3), c.id)
-        }
+    private func drawn(_ view: some View) throws -> [CGImage] {
+        try view.inspect().findAll(ViewType.Image.self).compactMap { try? $0.actualImage().cgImage() }
+    }
+
+    private func photoIcon(_ view: some View) throws -> InspectableView<ViewType.Image> {
+        try view.inspect().find(ViewType.Image.self, where: { try $0.actualImage().name() == "photo" })
     }
 
     @MainActor
-    func testABlurhashIsDecodedOnceAndRemembered() throws {
-        let hash = "LGF5]+Yk^6#M@-5c,1J5@[or[Q6."
-        let before = FlareBlurhash.decodes
-        let first = try XCTUnwrap(FlareBlurhash.image(hash))
-        XCTAssertEqual(first.width, FlareBlurhash.decodeSize)
-        XCTAssertTrue(FlareBlurhash.image(hash) === first, "the same image from memory")
-        XCTAssertLessThanOrEqual(FlareBlurhash.decodes - before, 1, "decoded at most once (a run before may have decoded it)")
-        XCTAssertNil(FlareBlurhash.image(nil))
-        XCTAssertNil(FlareBlurhash.image("  "))
-        XCTAssertNil(FlareBlurhash.image("LEHV6"))
+    func testThePlaceholderIsDecodedOnceAndRemembered() throws {
+        let dataUrl = Self.placeholderDataUrl(16, 12)
+        let first = try XCTUnwrap(FlarePictureLoader.placeholder(dataUrl))
+        XCTAssertEqual([first.width, first.height], [16, 12])
+        XCTAssertTrue(FlarePictureLoader.placeholder(dataUrl) === first, "decoded once, then drawn from memory")
+        XCTAssertNil(FlarePictureLoader.placeholder(nil))
+        XCTAssertNil(FlarePictureLoader.placeholder("https://cdn.example/p.bmp"))
+        XCTAssertNil(FlarePictureLoader.placeholder("data:image/bmp,abc"), "not base64")
+        XCTAssertNil(FlarePictureLoader.placeholder("data:image/bmp;base64,bm90IGEgcGljdHVyZQ=="), "not a picture")
     }
 
     @MainActor
-    func testThePlaceholderIsTheBlurhashWhenThereIsOne() throws {
-        let plain = ImageMessageView(src: nil, width: 120, height: 90)
-        XCTAssertNoThrow(try plain.inspect().find(ViewType.Image.self, where: { try $0.actualImage().name() == "photo" }))
-        let hashed = ImageMessageView(src: nil, width: 120, height: 90, blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj")
-        XCTAssertThrowsError(try hashed.inspect().find(ViewType.Image.self, where: { try $0.actualImage().name() == "photo" }))
-        let invalid = ImageMessageView(src: nil, width: 120, height: 90, blurhash: "not a hash")
-        XCTAssertNoThrow(try invalid.inspect().find(ViewType.Image.self, where: { try $0.actualImage().name() == "photo" }))
+    func testThePlaceholderIsDrawnUntilThePictureHasLoaded() async throws {
+        let dataUrl = Self.placeholderDataUrl(16, 12)
+        let placeholder = try XCTUnwrap(FlarePictureLoader.placeholder(dataUrl))
+        XCTAssertNoThrow(try photoIcon(ImageMessageView(src: nil, width: 120, height: 90)), "the plain placeholder")
+        XCTAssertNoThrow(try photoIcon(ImageMessageView(src: nil, width: 120, height: 90, placeholderDataUrl: "data:,")))
+
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("flare-p3-\(UUID().uuidString).png")
+        try Self.encoded(64, 48).write(to: file)
+        addTeardownBlock { try? FileManager.default.removeItem(at: file) }
+        let bubble = ImageMessageView(src: file.path, width: 120, height: 90, allowLocalFile: true, placeholderDataUrl: dataUrl)
+        XCTAssertTrue(try drawn(bubble).contains { $0 === placeholder }, "the core's placeholder while loading")
+        XCTAssertThrowsError(try photoIcon(bubble))
+        let load = await FlarePictureLoader.shared.load(file, .cover(CGSize(width: 120, height: 90), scale: 1))
+        let picture = try XCTUnwrap(load)
+        let loaded = try drawn(bubble)
+        XCTAssertTrue(loaded.contains { $0 === picture })
+        XCTAssertFalse(loaded.contains { $0 === placeholder }, "gone once the picture has loaded")
+
+        let album = ImageGroupMessageView(images: (0..<2).map {
+            FlareImageContent(url: "https://cdn.example/album-\($0).jpg", placeholderDataUrl: dataUrl)
+        })
+        XCTAssertEqual(try drawn(album).filter { $0 === placeholder }.count, 2, "each album tile")
     }
 
     // MARK: Decoding at the drawn size
 
     func testAPictureIsDecodedToCoverItsFrameOrFitItsLimit() throws {
-        let source = try XCTUnwrap(CGImageSourceCreateWithData(Self.png(400, 100) as CFData, nil))
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(Self.encoded(400, 100) as CFData, nil))
         let cover = try XCTUnwrap(FlarePictureLoader.decode(source, .fill(width: 50, height: 50)))
         XCTAssertEqual([cover.width, cover.height], [200, 50], "enough pixels to cover the frame's short side")
         let fit = try XCTUnwrap(FlarePictureLoader.decode(source, .fit(100)))
@@ -131,7 +126,7 @@ final class PictureLoadingTests: XCTestCase {
     @MainActor
     func testADecodedPictureIsKeptInMemoryAndAPictureInMemoryDrawsAtOnce() async throws {
         let fetches = Fetches()
-        let data = Self.png(64, 48)
+        let data = Self.encoded(64, 48)
         let loader = FlarePictureLoader(fetch: { url in await fetches.add(url); return data })
         let url = try XCTUnwrap(URL(string: "https://cdn.example/kept.png"))
         let first = await loader.load(url, .fit(32))
@@ -172,8 +167,8 @@ final class PictureLoadingTests: XCTestCase {
     // MARK: Keeping the last picture
 
     func testTheLastPictureStaysUntilTheNewSourceHasLoaded() throws {
-        let a = try XCTUnwrap(FlarePictureLoader.decode(CGImageSourceCreateWithData(Self.png(16, 16) as CFData, nil)!, .fit(16)))
-        let b = try XCTUnwrap(FlarePictureLoader.decode(CGImageSourceCreateWithData(Self.png(24, 24) as CFData, nil)!, .fit(24)))
+        let a = try XCTUnwrap(FlarePictureLoader.decode(CGImageSourceCreateWithData(Self.encoded(16, 16) as CFData, nil)!, .fit(16)))
+        let b = try XCTUnwrap(FlarePictureLoader.decode(CGImageSourceCreateWithData(Self.encoded(24, 24) as CFData, nil)!, .fit(24)))
         func drawn(_ phase: FlarePicturePhase) -> String {
             switch phase {
             case .empty: return "empty"
@@ -191,38 +186,9 @@ final class PictureLoadingTests: XCTestCase {
     // MARK: Gallery
 
     @MainActor
-    func testTheGalleryPrefetchesTheFullSizeOfItsNeighboursOnly() async throws {
-        let fetches = Fetches()
-        let data = Self.png(8, 8)
-        let loader = FlarePictureLoader(fetch: { url in await fetches.add(url); return data })
-        let images = (0..<5).map { i in
-            FlareGalleryImage(url: "https://cdn.example/\(i).jpg", alt: nil, onDownload: nil,
-                              thumbnail: FlarePictureSource(src: "https://cdn.example/\(i)-t.jpg", local: false))
-        }
-        FlareImageGalleryViewer.prefetch(images, around: 2, loader: loader)
-        for i in [1, 3] { _ = await loader.load(URL(string: "https://cdn.example/\(i).jpg")!, .gallery) }
-        try await Task.sleep(nanoseconds: 50_000_000)
-        var fetched = await fetches.urls.map(\.lastPathComponent).sorted()
-        XCTAssertEqual(fetched, ["1.jpg", "3.jpg"])
-
-        FlareImageGalleryViewer.prefetch(images, around: 0, loader: loader)
-        try await Task.sleep(nanoseconds: 50_000_000)
-        fetched = await fetches.urls.map(\.lastPathComponent).sorted()
-        XCTAssertEqual(fetched, ["1.jpg", "3.jpg"], "the first picture's only neighbour is already in memory")
-
-        let still = FlareGalleryImage(url: "https://cdn.example/5.jpg", alt: nil, onDownload: nil)
-        let moving = FlareGalleryImage(url: "https://cdn.example/6.gif", alt: nil, onDownload: nil, animated: true)
-        let thumbOnly = FlareGalleryImage(url: "https://cdn.example/7-t.jpg", alt: nil, onDownload: nil, thumbnailOnly: true)
-        FlareImageGalleryViewer.prefetch([moving, still, thumbOnly], around: 1, loader: loader)
-        try await Task.sleep(nanoseconds: 50_000_000)
-        fetched = await fetches.urls.map(\.lastPathComponent).sorted()
-        XCTAssertEqual(fetched, ["1.jpg", "3.jpg"], "no still full size to load beside it")
-    }
-
-    @MainActor
-    func testTheGalleryDrawsALocalThumbnailAndTheBlurhashFirst() throws {
+    func testTheGalleryDrawsALocalThumbnailAndThePlaceholderFirst() throws {
         let picture = FlareImageContent(url: "https://cdn.example/full.jpg", thumbnailURL: "https://cdn.example/t.jpg",
-                                        width: 400, height: 300, blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+                                        width: 400, height: 300, placeholderDataUrl: Self.placeholderDataUrl(16, 12),
                                         thumbnailLocalPath: "/cache/t.jpg")
         let row = FlareMessageData(id: "m", senderId: "u", senderName: "U", content: picture)
         let media = FlareMediaSession(voice: FlareVoicePlayback(engine: FakeVoiceEngine()))
@@ -231,7 +197,7 @@ final class PictureLoadingTests: XCTestCase {
         guard case let .gallery(images, _)? = media.viewer.presentation?.kind else { return XCTFail("a gallery") }
         XCTAssertEqual(images[0].previewThumbnail, FlarePictureSource(src: "/cache/t.jpg", local: true))
         XCTAssertEqual(images[0].thumbnail, FlarePictureSource(src: "/cache/t.jpg", local: true))
-        XCTAssertEqual(images[0].blurhash, picture.blurhash)
+        XCTAssertEqual(images[0].placeholderDataUrl, picture.placeholderDataUrl)
         XCTAssertEqual(try XCTUnwrap(images[0].aspect), 4 / 3, accuracy: 0.001)
         // The bubble prefers the local thumbnail; the preview the full size.
         XCTAssertEqual(flarePictureSource(picture), FlarePictureSource(src: "/cache/t.jpg", local: true))
@@ -239,6 +205,57 @@ final class PictureLoadingTests: XCTestCase {
                        FlarePictureSource(src: "https://cdn.example/full.jpg", local: false))
         let onlyThumb = FlareImageContent(url: "", thumbnailURL: "https://cdn.example/t.jpg", thumbnailLocalPath: "/cache/t.jpg")
         XCTAssertEqual(flarePictureSource(onlyThumb, preferThumbnail: false), FlarePictureSource(src: "/cache/t.jpg", local: true))
+    }
+
+    // Synchronous: the hosted gallery's tasks run on the main actor while the run loop spins.
+    @MainActor
+    func testTheGalleryTellsTheHostThePictureItOpensOnOnce() throws {
+        var shown: [String] = []
+        let single = FlareImageContent(url: "https://cdn.example/a.jpg")
+        let album = FlareImageGroupContent(images: [FlareImageContent(url: "https://cdn.example/b0.jpg"),
+                                                    FlareImageContent(url: "https://cdn.example/b1.jpg")])
+        let rows = [FlareMessageData(id: "a", senderId: "u", senderName: "U", content: single),
+                    FlareMessageData(id: "b", senderId: "u", senderName: "U", content: album)]
+        var source = FlareImageGallerySource(messages: rows, download: nil)
+        source.onShow = { shown.append("\($0)#\($1)") }
+        let media = FlareMediaSession(voice: FlareVoicePlayback(engine: FakeVoiceEngine()))
+        media.open(album.images[1], messageId: "b", index: 1, gallery: source, onDownload: nil)
+        guard case let .gallery(images, start)? = media.viewer.presentation?.kind else { return XCTFail("a gallery") }
+        XCTAssertTrue(shown.isEmpty, "nothing before the gallery shows")
+
+        let viewer = FlareImageGalleryViewer(images: images, startIndex: start, onClose: {})
+        ViewHosting.host(view: viewer)
+        defer { ViewHosting.expel() }
+        func settle(until done: () -> Bool = { false }) {
+            let deadline = Date().addingTimeInterval(done() ? 0.3 : 3)
+            while !done() && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+        }
+        settle { !shown.isEmpty }
+        settle()
+        XCTAssertEqual(shown, ["b#1"], "the opened picture, once, however often the gallery redraws")
+    }
+
+    /// Each page reports its own message and picture position (a page change reruns the report: `task(id: index)`).
+    @MainActor
+    func testEachGalleryPageReportsItsOwnMessageAndPosition() throws {
+        var shown: [String] = []
+        let album = FlareImageGroupContent(images: [FlareImageContent(url: "https://cdn.example/b0.jpg"),
+                                                    FlareImageContent(url: "https://cdn.example/b1.jpg")])
+        let rows = [FlareMessageData(id: "a", senderId: "u", senderName: "U", content: FlareImageContent(url: "https://cdn.example/a.jpg")),
+                    FlareMessageData(id: "b", senderId: "u", senderName: "U", content: album)]
+        var source = FlareImageGallerySource(messages: rows, download: nil)
+        source.onShow = { shown.append("\($0)#\($1)") }
+        let media = FlareMediaSession(voice: FlareVoicePlayback(engine: FakeVoiceEngine()))
+        media.open(album.images[0], messageId: "b", index: 0, gallery: source, onDownload: nil)
+        guard case let .gallery(images, _)? = media.viewer.presentation?.kind else { return XCTFail("a gallery") }
+        for page in images.indices {
+            ViewHosting.host(view: FlareImageGalleryViewer(images: images, startIndex: page, onClose: {}))
+            let deadline = Date().addingTimeInterval(3)
+            while shown.count <= page && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+            ViewHosting.expel()
+        }
+        XCTAssertEqual(shown, ["a#0", "b#0", "b#1"])
+        XCTAssertNil(FlareGalleryImage(url: "x", alt: nil, onDownload: nil).onShow, "nothing to report without the host's callback")
     }
 
     // MARK: 原图
@@ -318,7 +335,7 @@ final class PictureRetentionHostedTests: XCTestCase {
         let gate = Gate()
         let a = try XCTUnwrap(URL(string: "https://cdn.example/a.png"))
         let b = try XCTUnwrap(URL(string: "https://cdn.example/b.png"))
-        let small = PictureLoadingTests.png(16, 16), large = PictureLoadingTests.png(24, 24)
+        let small = PictureLoadingTests.encoded(16, 16), large = PictureLoadingTests.encoded(24, 24)
         let loader = FlarePictureLoader(fetch: { url in
             if url == b { await gate.wait(); return large }
             return small

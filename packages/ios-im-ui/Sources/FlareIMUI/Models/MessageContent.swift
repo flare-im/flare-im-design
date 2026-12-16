@@ -52,18 +52,18 @@ public struct FlareImageContent: FlareMessageContent {
     /// loads (``MessageContentView/imageSize(_:columnWidth:)``, `spec/image-frame-vectors.json`) instead of 4:3.
     public let width: Double?
     public let height: Double?
-    /// The picture's blurhash: drawn stretched over the frame until a picture has loaded
-    /// (`spec/blurhash-vectors.json`).
-    public let blurhash: String?
+    /// The core's ready-to-draw placeholder (`content.image.source.placeholderDataUrl`, a `data:image/bmp;base64,…`
+    /// URL, long side 16 px): drawn stretched over the frame until a picture has loaded.
+    public let placeholderDataUrl: String?
     /// A copy of the thumbnail on this device, resolved like `localPath`; the bubble and album tiles draw it first.
     public let thumbnailLocalPath: String?
     public init(url: String, thumbnailURL: String? = nil, alt: String? = nil, animated: Bool = false,
-                localPath: String? = nil, width: Double? = nil, height: Double? = nil, blurhash: String? = nil,
+                localPath: String? = nil, width: Double? = nil, height: Double? = nil, placeholderDataUrl: String? = nil,
                 thumbnailLocalPath: String? = nil) {
         self.url = url; self.thumbnailURL = thumbnailURL; self.alt = alt; self.animated = animated
         self.localPath = localPath
         self.width = width; self.height = height
-        self.blurhash = blurhash; self.thumbnailLocalPath = thumbnailLocalPath
+        self.placeholderDataUrl = placeholderDataUrl; self.thumbnailLocalPath = thumbnailLocalPath
     }
     public var type: String { "image" }
 }
