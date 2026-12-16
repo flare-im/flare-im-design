@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,25 +22,15 @@ ImageProvider _source(WidgetTester tester) {
 }
 
 void main() {
-  setUp(() {
-    FlareAvatarCache.resolver = null;
-  });
-  tearDown(() => FlareAvatarCache.resolver = null);
-
   Future<void> dpr2(WidgetTester tester) async {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
   testWidgets(
-    'a local copy is drawn from disk at display size, ahead of the address and the resolver',
+    'a local copy is drawn from disk at display size, ahead of the address',
     (tester) async {
       await dpr2(tester);
-      var asked = 0;
-      FlareAvatarCache.resolver = (_) async {
-        asked++;
-        return '/cache/other.png';
-      };
       await tester.pumpWidget(
         _host([
           _avatar(url: 'https://cdn.test/a1.png', localPath: '/cache/a1.png'),
@@ -52,75 +40,35 @@ void main() {
       expect(source, isA<FileImage>());
       expect((source as FileImage).file.path, '/cache/a1.png');
       expect(find.text('B'), findsNothing);
-      expect(asked, 0);
     },
   );
+
+  testWidgets('a local copy that cannot be read falls back to the address', (
+    tester,
+  ) async {
+    await dpr2(tester);
+    await tester.pumpWidget(
+      _host([
+        _avatar(url: 'https://cdn.test/a2.png', localPath: '/no/such/a2.png'),
+      ]),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+    final fallback =
+        tester.widgetList<Image>(find.byType(Image)).last.image as ResizeImage;
+    expect((fallback.width, fallback.height), (80, 80));
+    expect(
+      (fallback.imageProvider as NetworkImage).url,
+      'https://cdn.test/a2.png',
+    );
+  });
 
   testWidgets('an address is never read as a file', (tester) async {
     await tester.pumpWidget(_host([_avatar(url: '/etc/passwd')]));
     expect(find.byType(Image), findsNothing);
     expect(find.text('B'), findsOneWidget);
-  });
-
-  testWidgets(
-    'the resolver is asked once per address; tint while pending, then the local copy',
-    (tester) async {
-      await dpr2(tester);
-      final copy = Completer<String?>();
-      var asked = 0;
-      FlareAvatarCache.resolver = (url) {
-        asked++;
-        expect(url, 'https://cdn.test/a2.png');
-        return copy.future;
-      };
-      await tester.pumpWidget(
-        _host([
-          _avatar(url: 'https://cdn.test/a2.png'),
-          _avatar(url: 'https://cdn.test/a2.png'),
-        ]),
-      );
-      expect(find.text('B'), findsNothing);
-      expect(find.byType(Image), findsNothing);
-      expect(asked, 1);
-
-      copy.complete('/cache/a2.png');
-      await tester.pump();
-      final images = tester.widgetList<Image>(find.byType(Image)).toList();
-      expect(images, hasLength(2));
-      for (final image in images) {
-        expect(
-          ((image.image as ResizeImage).imageProvider as FileImage).file.path,
-          '/cache/a2.png',
-        );
-      }
-
-      // A later avatar draws the remembered copy in its first frame.
-      await tester.pumpWidget(_host([_avatar(url: 'https://cdn.test/a2.png')]));
-      expect((_source(tester) as FileImage).file.path, '/cache/a2.png');
-      expect(asked, 1);
-    },
-  );
-
-  testWidgets('no local copy falls back to the network address', (
-    tester,
-  ) async {
-    await dpr2(tester);
-    FlareAvatarCache.resolver = (_) async => null;
-    await tester.pumpWidget(_host([_avatar(url: 'https://cdn.test/a3.png')]));
-    await tester.pump();
-    final source = _source(tester);
-    expect(source, isA<NetworkImage>());
-    expect((source as NetworkImage).url, 'https://cdn.test/a3.png');
-  });
-
-  testWidgets('a resolver error falls back to the network address', (
-    tester,
-  ) async {
-    await dpr2(tester);
-    FlareAvatarCache.resolver = (_) async => throw StateError('offline');
-    await tester.pumpWidget(_host([_avatar(url: 'https://cdn.test/a4.png')]));
-    await tester.pump();
-    expect(_source(tester), isA<NetworkImage>());
   });
 
   testWidgets('no source shows initials at once', (tester) async {
@@ -130,7 +78,7 @@ void main() {
   });
 
   testWidgets(
-    'without a resolver the address loads at display size; initials only after it fails',
+    'the address loads at display size; initials only after it fails',
     (tester) async {
       await dpr2(tester);
       await tester.pumpWidget(_host([_avatar(url: 'https://cdn.test/a5.png')]));
@@ -166,12 +114,8 @@ void main() {
     await tester.pump();
     expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
 
-    final next = Completer<String?>();
-    FlareAvatarCache.resolver = (_) => next.future;
     await tester.pumpWidget(_host([_avatar(url: 'https://cdn.test/a7.png')]));
-    expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
-    next.complete(null);
-    await tester.pump();
+    expect(_source(tester), isA<NetworkImage>());
     expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
     expect(find.text('B'), findsNothing);
   });

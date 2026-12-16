@@ -11,56 +11,6 @@ import 'flare_media_image.dart';
 /// `'online' | 'offline' | 'busy' | 'away'`; Dart uses an enum (native idiom).
 enum FlarePresence { online, offline, busy, away }
 
-/// Where avatars find this device's lasting copy of a picture (the SDK media cache).
-///
-/// The app sets [resolver] once where it creates the SDK. Every [FlareAvatar]
-/// given only an `http(s)` [FlareAvatar.avatarUrl] then draws that copy: the
-/// first time through the resolver, afterwards from memory in the same frame,
-/// so a known avatar never waits for the network.
-abstract final class FlareAvatarCache {
-  /// Returns the absolute path of the local copy of `url`, or null to load
-  /// `url` from the network. Called once per address; an error is asked again
-  /// by the next avatar.
-  static Future<String?> Function(String url)? resolver;
-
-  /// url → local path, '' for "no copy, use the network", least recent first.
-  static final Map<String, String> _paths = {};
-  static final Map<String, Future<String>> _pending = {};
-  static const int _capacity = 512;
-
-  static String? _known(String url) {
-    final path = _paths.remove(url);
-    if (path != null) _paths[url] = path;
-    return path;
-  }
-
-  static Future<String> _resolve(
-    String url,
-    Future<String?> Function(String url) resolve,
-  ) {
-    final pending = _pending[url];
-    if (pending != null) return pending;
-    final future = _ask(url, resolve);
-    _pending[url] = future;
-    future.whenComplete(() => _pending.remove(url));
-    return future;
-  }
-
-  static Future<String> _ask(
-    String url,
-    Future<String?> Function(String url) resolve,
-  ) async {
-    try {
-      final path = (await resolve(url))?.trim() ?? '';
-      _paths[url] = path;
-      if (_paths.length > _capacity) _paths.remove(_paths.keys.first);
-      return path;
-    } catch (_) {
-      return '';
-    }
-  }
-}
-
 /// Round user avatar (a group's is a rounded square) with an image, or
 /// deterministic initials fallback, and an optional presence dot. Spec: General/Avatar (`FlareAvatar`).
 ///
@@ -242,9 +192,10 @@ class FlareAvatar extends StatelessWidget {
   }
 }
 
-/// The avatar's picture over its tint: [localPath], else the
-/// [FlareAvatarCache] copy of [url], else [url]; [initials] only on failure.
-class _AvatarPicture extends StatefulWidget {
+/// The avatar's picture over its tint: [localPath], else [url]; [initials]
+/// only when neither loads. The same [Image] stays mounted across sources, so
+/// with [Image.gaplessPlayback] a new source keeps the last frame.
+class _AvatarPicture extends StatelessWidget {
   const _AvatarPicture({
     required this.url,
     required this.localPath,
@@ -258,52 +209,9 @@ class _AvatarPicture extends StatefulWidget {
   final Widget initials;
 
   @override
-  State<_AvatarPicture> createState() => _AvatarPictureState();
-}
-
-class _AvatarPictureState extends State<_AvatarPicture> {
-  /// What is drawn; null (tint only) until the first source is known.
-  ({String url, String path})? _shown;
-
-  @override
-  void initState() {
-    super.initState();
-    _pick();
-  }
-
-  @override
-  void didUpdateWidget(_AvatarPicture old) {
-    super.didUpdateWidget(old);
-    if (old.url != widget.url || old.localPath != widget.localPath) _pick();
-  }
-
-  void _pick() {
-    final url = widget.url;
-    final resolver = FlareAvatarCache.resolver;
-    final web = RegExp(r'^https?://', caseSensitive: false).hasMatch(url);
-    if (widget.localPath.isNotEmpty || resolver == null || !web) {
-      _shown = (url: url, path: widget.localPath);
-      return;
-    }
-    final known = FlareAvatarCache._known(url);
-    if (known != null) {
-      _shown = (url: url, path: known);
-      return;
-    }
-    // Until the copy is found the previous picture (or the bare tint) stays.
-    FlareAvatarCache._resolve(url, resolver).then((path) {
-      if (!mounted || widget.url != url || widget.localPath.isNotEmpty) return;
-      setState(() => _shown = (url: url, path: path));
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final shown = _shown;
-    if (shown == null) return const SizedBox.expand();
-    final px =
-        (widget.size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1))
-            .round();
+    final px = (size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1))
+        .round();
     Widget picture(ImageProvider? provider, Widget fallback) => provider == null
         ? fallback
         : Image(
@@ -322,8 +230,8 @@ class _AvatarPictureState extends State<_AvatarPicture> {
             errorBuilder: (_, __, ___) => fallback,
           );
     return picture(
-      flareMediaImageProvider(shown.path, allowLocalFile: true),
-      picture(flareMediaImageProvider(shown.url), widget.initials),
+      flareMediaImageProvider(localPath, allowLocalFile: true),
+      picture(flareMediaImageProvider(url), initials),
     );
   }
 }

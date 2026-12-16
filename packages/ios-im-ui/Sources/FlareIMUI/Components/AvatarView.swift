@@ -66,7 +66,7 @@ public enum FlarePresence: Sendable {
 /// Round user avatar — image, or deterministic initials fallback, plus an
 /// optional presence dot. Spec: General/Avatar (`AvatarView`).
 /// Rows using the same web URL share a download and a decoded in-memory thumbnail; the
-/// device's copy (`localPath`, else ``FlareAvatarImages/localCopy``) is read before the network.
+/// row's own copy (`localPath`, from the SDK media cache) is read before the network.
 /// While the photo loads the avatar is its plain tint; initials show only with no photo or a failed one.
 public struct AvatarView: View {
     private let userId: String

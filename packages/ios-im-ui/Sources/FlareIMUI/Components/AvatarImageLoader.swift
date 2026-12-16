@@ -1,12 +1,5 @@
 import Foundation
 
-/// Where avatars find this device's lasting copy of a picture (the SDK media cache).
-public enum FlareAvatarImages {
-    /// Set once by the app where it creates the SDK: the file URL of the local copy of a web
-    /// avatar address, or nil to download it. Asked once per address while it is not in memory.
-    @MainActor public static var localCopy: (@MainActor (URL) async -> URL?)?
-}
-
 /// One bounded, decoded photo per URL across conversation rows, headers and messages.
 /// The kit's ImageIO decoder makes an oriented first-frame thumbnail off the UI actor.
 @MainActor
@@ -75,12 +68,10 @@ final class AvatarImageLoader {
         return task
     }
 
-    /// The device's copy (the row's own, else the app's hook) read off the UI actor; the
-    /// network when there is none or it cannot be read. Only a file URL is read from disk.
+    /// The row's own copy read off the UI actor; the network when there is none or it
+    /// cannot be read. Only a file URL is read from disk.
     private func data(for url: URL, localFile: URL?) async throws -> Data {
-        var file = localFile
-        if file == nil { file = await FlareAvatarImages.localCopy?(url) }
-        if let file, file.isFileURL,
+        if let file = localFile, file.isFileURL,
            let data = try? await Task.detached(priority: .userInitiated, operation: { try Data(contentsOf: file) }).value {
             return data
         }

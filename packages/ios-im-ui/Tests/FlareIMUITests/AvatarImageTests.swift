@@ -108,43 +108,26 @@ extension AvatarImageTests {
     }
 
     @MainActor
-    func testTheDevicesCopyIsReadBeforeTheNetworkAndOnlyFromAFile() async throws {
+    func testTheRowsOwnCopyIsReadBeforeTheNetworkAndOnlyFromAFile() async throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("avatar-\(UUID().uuidString).png")
         try redPNG().write(to: file)
-        defer {
-            try? FileManager.default.removeItem(at: file)
-            FlareAvatarImages.localCopy = nil
-        }
+        defer { try? FileManager.default.removeItem(at: file) }
         var downloads = 0
         let loader = AvatarImageLoader { _ in
             downloads += 1
             throw URLError(.badServerResponse)
         }
-        var asked: [URL] = []
-        var answer: URL? = file
-        FlareAvatarImages.localCopy = { url in
-            asked.append(url)
-            return answer
-        }
 
-        let hooked = try XCTUnwrap(URL(string: "https://avatar-test.invalid/hooked"))
-        let fromHook = await loader.photo(for: hooked)
-        XCTAssertNotNil(fromHook)
-        XCTAssertEqual(asked, [hooked])
-        XCTAssertEqual(downloads, 0)
-
-        // The row's own copy wins without asking the hook.
         let own = try XCTUnwrap(URL(string: "https://avatar-test.invalid/own"))
         let fromRow = await loader.photo(for: own, localFile: file)
         XCTAssertNotNil(fromRow)
-        XCTAssertEqual(asked, [hooked])
         XCTAssertEqual(downloads, 0)
 
-        // No copy, or an answer that is not a file, goes to the network.
-        for (name, reply) in [("none", nil), ("web", URL(string: "https://elsewhere.invalid/x"))] {
-            answer = reply
+        // A copy that is gone, or a "copy" that is not a file, goes to the network.
+        let gone = file.deletingLastPathComponent().appendingPathComponent("missing-\(UUID().uuidString).png")
+        for (name, copy) in [("gone", gone), ("web", try XCTUnwrap(URL(string: "https://elsewhere.invalid/x")))] {
             let address = try XCTUnwrap(URL(string: "https://avatar-test.invalid/\(name)"))
-            let missing = await loader.photo(for: address)
+            let missing = await loader.photo(for: address, localFile: copy)
             XCTAssertNil(missing)
         }
         XCTAssertEqual(downloads, 2)
