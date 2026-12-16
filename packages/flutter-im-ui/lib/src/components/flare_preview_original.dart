@@ -7,7 +7,7 @@ class _PreviewOriginal extends StatefulWidget {
     required this.local,
     required this.thumbnail,
     required this.localThumbnail,
-    required this.blurhash,
+    required this.placeholderDataUrl,
     required this.aspectRatio,
     required this.alt,
     required this.turns,
@@ -18,7 +18,7 @@ class _PreviewOriginal extends StatefulWidget {
   final bool local;
   final String? thumbnail;
   final bool localThumbnail;
-  final String? blurhash;
+  final String? placeholderDataUrl;
   final double? aspectRatio;
   final String? alt;
   final int turns;
@@ -93,7 +93,7 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
             child: AspectRatio(
               aspectRatio: aspect,
               child: flareImagePlaceholder(
-                widget.blurhash,
+                widget.placeholderDataUrl,
                 const SizedBox.shrink(),
               ),
             ),

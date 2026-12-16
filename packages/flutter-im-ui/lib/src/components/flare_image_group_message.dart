@@ -7,7 +7,7 @@ import '../models/message_content.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_animated_image_badge.dart';
-import 'flare_blurhash.dart';
+import 'flare_image_placeholder.dart';
 import 'flare_icon.dart';
 import 'flare_media_controller.dart' show FlareAlbumPressScope;
 import 'flare_media_image.dart';
@@ -116,7 +116,7 @@ class FlareImageGroupMessage extends StatelessWidget {
     final picture = flarePictureSource(image);
     final src = picture.src;
     final placeholder = flareImagePlaceholder(
-      image.blurhash,
+      image.placeholderDataUrl,
       ColoredBox(
         color: colors.bgTertiary,
         child: Center(child: FlareIcon('image', color: colors.textTertiary)),

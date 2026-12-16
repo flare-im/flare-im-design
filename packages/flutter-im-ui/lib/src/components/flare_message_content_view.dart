@@ -404,7 +404,7 @@ class FlareMessageContentView extends StatelessWidget {
     allowLocalFile: allowLocalFile,
     alt: c.alt,
     animated: c.animated,
-    blurhash: c.blurhash,
+    placeholderDataUrl: c.placeholderDataUrl,
     width: 290,
     height: flareImageFrameHeight(290, c.width, c.height),
     onTap: onTap,

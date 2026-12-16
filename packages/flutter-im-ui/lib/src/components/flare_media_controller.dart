@@ -288,7 +288,7 @@ bool flarePresentImage(
       thumbnailOnly: !flareHasFullSize(image),
       thumbnailUrl: thumbnail.src,
       allowLocalThumbnail: thumbnail.local,
-      blurhash: image.blurhash,
+      placeholderDataUrl: image.placeholderDataUrl,
       aspectRatio: flareImageAspect(image),
       allowLocalFile: picture.local,
       alt: image.alt,
@@ -337,6 +337,7 @@ bool flareOpenImage(
   final reveal = gallery.reveal;
   final stateOf = gallery.downloadStateOf;
   final retryImage = gallery.retryImage;
+  final onShow = gallery.onShow;
   if (!items[start].image.sameSourceAs(image) &&
       !identical(items[start].image, image)) {
     return false;
@@ -354,6 +355,9 @@ bool flareOpenImage(
       downloadStateAt: stateOf == null ? null : (i) => stateOf(items[i]),
       authorAt: (i) => items[i].senderName,
       timeLabelAt: (i) => items[i].timeLabel,
+      onShow: onShow == null
+          ? null
+          : (i) => onShow(items[i].messageId, items[i].index),
     ).whenComplete(() => owner.release(scope)),
   );
   return true;
@@ -370,11 +374,17 @@ class FlareImageGalleryScope extends StatefulWidget {
     this.reveal,
     this.downloadStateOf,
     this.retryImage,
+    this.onShow,
     required this.child,
   });
 
   final Widget child;
   final List<FlareImageGalleryItem> items;
+
+  /// The picture on screen in the open gallery, by message and picture
+  /// index: told when the gallery opens and each time it pages to another
+  /// picture ([FlareMessageList.onGalleryShow]).
+  final void Function(String messageId, int index)? onShow;
   final Future<FlareImageContent?> Function(FlareImageGalleryItem)? retryImage;
 
   /// Saves a picture of the gallery through the timeline's download handler;

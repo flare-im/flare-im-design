@@ -3,13 +3,13 @@ part of 'flare_message_bodies.dart';
 /// image — a rounded thumbnail; emits `onTap`.
 ///
 /// Three states, the Vue `FlareImageMessage` rule: while the picture loads —
-/// or while the message has no address for it yet — its [blurhash] stretched
-/// over the frame, else the tertiary placeholder with the image glyph (never
-/// "unsupported message"); a new [src] keeps the last picture drawn until its
-/// own first frame arrives; once it fails the
-/// failure placeholder ([failedKey], named `imageLoadFailed`), and a tap there
-/// loads it again instead of opening it; then the picture, whose tap is
-/// [onTap].
+/// or while the message has no address for it yet — its placeholder
+/// ([placeholderDataUrl]) stretched over the frame, else the tertiary
+/// placeholder with the image glyph (never "unsupported message"); a new
+/// [src] keeps the last picture drawn until its own first frame arrives; once
+/// it fails the failure placeholder ([failedKey], named `imageLoadFailed`),
+/// and a tap there loads it again instead of opening it; then the picture,
+/// whose tap is [onTap].
 class FlareImageMessage extends StatefulWidget {
   const FlareImageMessage({
     super.key,
@@ -20,7 +20,7 @@ class FlareImageMessage extends StatefulWidget {
     this.animated = false,
     this.onTap,
     this.allowLocalFile = false,
-    this.blurhash,
+    this.placeholderDataUrl,
   });
 
   final String? src;
@@ -28,8 +28,9 @@ class FlareImageMessage extends StatefulWidget {
   final double height;
   final String? alt;
 
-  /// The picture's blurhash: its placeholder until a picture has loaded.
-  final String? blurhash;
+  /// The picture's placeholder (`FlareImageContent.placeholderDataUrl`),
+  /// drawn until a picture has loaded.
+  final String? placeholderDataUrl;
 
   /// Show a motion badge even when [src] is a static thumbnail.
   final bool animated;
@@ -80,7 +81,7 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
         ? null
         : ResizeImage(source, width: flareDecodeWidth(context, widget.width));
     final loading = flareImagePlaceholder(
-      widget.blurhash,
+      widget.placeholderDataUrl,
       ColoredBox(
         color: c.bgTertiary,
         child: Icon(Icons.image_outlined, color: c.textTertiary, size: 26),

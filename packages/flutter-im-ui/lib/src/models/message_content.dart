@@ -264,7 +264,7 @@ class FlareImageContent extends FlareMessageContent {
     this.animated = false,
     this.localPath,
     this.thumbnailLocalPath,
-    this.blurhash,
+    this.placeholderDataUrl,
   });
   final String url;
   final String? thumbnailUrl;
@@ -284,9 +284,10 @@ class FlareImageContent extends FlareMessageContent {
   /// full size has loaded.
   final String? thumbnailLocalPath;
 
-  /// The picture's blurhash: drawn stretched over the frame until a picture
-  /// has loaded.
-  final String? blurhash;
+  /// The small picture the core made to stand in for this one (a `data:`
+  /// URL, long side 16 px, in the picture's aspect): drawn stretched over the
+  /// frame until a picture has loaded.
+  final String? placeholderDataUrl;
 
   /// A timeline refresh may resolve a local copy or rebuild the same image.
   bool sameSourceAs(FlareImageContent other) =>

@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../models/image_gallery.dart' show flareLocalFileName;
 import '../models/message_content.dart';
-import 'flare_blurhash.dart';
+import 'flare_image_placeholder.dart';
 import 'flare_media_image.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
@@ -64,7 +64,7 @@ class FlareImagePreview extends StatefulWidget {
     this.fileName,
     this.thumbnailUrl,
     this.allowLocalThumbnail = false,
-    this.blurhash,
+    this.placeholderDataUrl,
     this.aspectRatio,
     this.thumbnailOnly = false,
     this.retryImage,
@@ -120,9 +120,10 @@ class FlareImagePreview extends StatefulWidget {
   /// host resolved through the SDK cache (`FlareImageContent.thumbnailLocalPath`).
   final bool allowLocalThumbnail;
 
-  /// The picture's blurhash, drawn at [aspectRatio] (its width / height)
-  /// while there is no thumbnail to show; without the ratio it is not drawn.
-  final String? blurhash;
+  /// The picture's placeholder data URL, drawn at [aspectRatio] (its width /
+  /// height) while there is no thumbnail to show; without the ratio it is not
+  /// drawn.
+  final String? placeholderDataUrl;
   final double? aspectRatio;
   final bool thumbnailOnly;
 
@@ -145,7 +146,7 @@ class FlareImagePreview extends StatefulWidget {
     required String imageSrc,
     String? thumbnailUrl,
     bool allowLocalThumbnail = false,
-    String? blurhash,
+    String? placeholderDataUrl,
     double? aspectRatio,
     bool thumbnailOnly = false,
     String? alt,
@@ -161,7 +162,7 @@ class FlareImagePreview extends StatefulWidget {
           imageSrc: imageSrc,
           thumbnailUrl: thumbnailUrl,
           allowLocalThumbnail: allowLocalThumbnail,
-          blurhash: blurhash,
+          placeholderDataUrl: placeholderDataUrl,
           aspectRatio: aspectRatio,
           thumbnailOnly: thumbnailOnly,
           fileName:
@@ -196,7 +197,9 @@ class FlareImagePreview extends StatefulWidget {
   /// told the index of the image on screen; [downloadStateAt] gives that
   /// image's live download state, which its key follows. [authorAt] and
   /// [timeLabelAt] name who sent each image and when. More than one image adds
-  /// a strip of thumbnails at the bottom, the one on screen marked.
+  /// a strip of thumbnails at the bottom, the one on screen marked. [onShow]
+  /// is told the index of the image on screen when the gallery opens and each
+  /// time it pages to another image.
   /// Revoking [scope] removes this gallery even under another route.
   static Future<void> presentGallery(
     BuildContext context, {
@@ -210,6 +213,7 @@ class FlareImagePreview extends StatefulWidget {
     String? Function(int index)? authorAt,
     String? Function(int index)? timeLabelAt,
     Future<FlareImageContent?> Function(int index)? retryImageAt,
+    ValueChanged<int>? onShow,
   }) {
     if (images.isEmpty || scope?.revoked == true) return Future.value();
     return showMediaDialog(
@@ -224,6 +228,7 @@ class FlareImagePreview extends StatefulWidget {
         authorAt: authorAt,
         timeLabelAt: timeLabelAt,
         retryImageAt: retryImageAt,
+        onShow: onShow,
       ),
       scope: scope,
     );
@@ -672,7 +677,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
             local: widget.allowLocalFile,
             thumbnail: widget.thumbnailUrl,
             localThumbnail: widget.allowLocalThumbnail,
-            blurhash: widget.blurhash,
+            placeholderDataUrl: widget.placeholderDataUrl,
             aspectRatio: widget.aspectRatio,
             alt: widget.alt,
             turns: _turns,

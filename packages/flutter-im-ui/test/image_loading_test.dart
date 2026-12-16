@@ -3,8 +3,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flare_im_design/flare_im_ui.dart';
-import 'package:flare_im_design/src/components/flare_blurhash.dart';
+import 'package:flare_im_design/src/components/flare_image_placeholder.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // 1×1 PNGs: transparent, and opaque red.
@@ -17,8 +18,9 @@ Map<String, dynamic> _spec(String name) =>
     jsonDecode(File('../../spec/$name').readAsStringSync())
         as Map<String, dynamic>;
 
-/// Image loading (P3): the reserved frame, the blurhash placeholder, the kept
-/// frame across a source change, the gallery's prefetch and the 原图 choice.
+/// Image loading (P3): the reserved frame, the core's placeholder, the kept
+/// frame across a source change, the gallery's thumbnail first and the
+/// picture it reports, and the 原图 choice.
 void main() {
   group('frame (spec/image-frame-vectors.json)', () {
     final cases = (_spec('image-frame-vectors.json')['cases'] as List)
@@ -37,40 +39,43 @@ void main() {
     }
   });
 
-  group('blurhash (spec/blurhash-vectors.json)', () {
-    final table = _spec('blurhash-vectors.json');
-    for (final c in (table['cases'] as List).cast<Map<String, dynamic>>()) {
-      test(c['id'], () {
-        final pixels = flareDecodeBlurhash(
-          c['hash'] as String,
-          c['width'] as int,
-          c['height'] as int,
-        )!;
-        final expected = (c['pixels'] as List).cast<int>();
-        expect(pixels.length, expected.length);
-        for (var i = 0; i < expected.length; i++) {
-          expect((pixels[i] - expected[i]).abs(), lessThanOrEqualTo(1));
-        }
-      });
-    }
-    for (final c in (table['invalid'] as List).cast<Map<String, dynamic>>()) {
-      test(c['id'], () {
-        expect(flareDecodeBlurhash(c['hash'] as String, 4, 3), isNull);
-        expect(flareBlurhashImage(c['hash'] as String), isNull);
-      });
-    }
+  group('placeholder data URL', () {
+    const url = 'data:image/png;base64,$_red';
 
-    test('decodes a hash once and hands back the same picture', () async {
-      const hash = 'LEHV6nWB2yk8pyo0adR*.7kCMdnj';
-      final before = flareBlurhashDecodes;
-      final first = flareBlurhashImage(hash)! as MemoryImage;
-      expect(identical(flareBlurhashImage(hash), first), isTrue);
-      expect(flareBlurhashDecodes, before + 1);
-      // The engine reads the placeholder like any picture.
-      final codec = await ui.instantiateImageCodec(first.bytes);
-      final frame = await codec.getNextFrame();
-      expect(frame.image.width, flareBlurhashDecodeSize);
-      expect(frame.image.height, flareBlurhashDecodeSize);
+    test('one provider per data URL, holding its bytes', () {
+      final first = flarePlaceholderImage(url)! as MemoryImage;
+      expect(identical(flarePlaceholderImage(url), first), isTrue);
+      expect(first.bytes, base64Decode(_red));
+      expect(flarePlaceholderImage(null), isNull);
+      expect(flarePlaceholderImage(''), isNull);
+      expect(flarePlaceholderImage('https://cdn.example/a.jpg'), isNull);
+    });
+
+    testWidgets('stands in for the picture until it loads', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Center(
+            child: FlareImageMessage(
+              src: 'data:image/png;base64,$_transparent',
+              width: 240,
+              height: 180,
+              placeholderDataUrl: url,
+            ),
+          ),
+        ),
+      );
+      final placeholder = find.byWidgetPredicate(
+        (w) => w is Image && identical(w.image, flarePlaceholderImage(url)),
+      );
+      expect(placeholder, findsOneWidget);
+      final drawn = tester.widget<Image>(placeholder);
+      expect(drawn.fit, BoxFit.cover);
+      expect(drawn.filterQuality, FilterQuality.medium);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pump();
+      expect(placeholder, findsNothing);
     });
   });
 
@@ -127,29 +132,6 @@ void main() {
     },
   );
 
-  testWidgets('a blurhash stands in for the picture until it loads', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Center(
-          child: FlareImageMessage(
-            width: 240,
-            height: 180,
-            blurhash: 'LEHV6nWB2yk8pyo0adR*.7kCMdnj',
-          ),
-        ),
-      ),
-    );
-    final placeholder = find.byWidgetPredicate(
-      (w) =>
-          w is Image &&
-          w.image == flareBlurhashImage('LEHV6nWB2yk8pyo0adR*.7kCMdnj'),
-    );
-    expect(placeholder, findsOneWidget);
-    expect(tester.widget<Image>(placeholder).fit, BoxFit.fill);
-  });
-
   testWidgets('a bubble decodes its picture at the size it is drawn', (
     tester,
   ) async {
@@ -187,37 +169,60 @@ void main() {
       imageCache.clearLiveImages();
     });
 
-    testWidgets('loads the full size of the pictures beside it, no further', (
+    testWidgets('tells the host the picture on screen, once each', (
       tester,
     ) async {
-      final images = [
-        for (var i = 0; i < 5; i++)
-          FlareImageContent(url: '', localPath: '/flare-gallery-test/$i.jpg'),
-      ];
+      FlareImageContent picture(String name) =>
+          FlareImageContent(url: 'https://cdn.example/$name.jpg');
+      final shown = <String>[];
       await tester.pumpWidget(
         MaterialApp(
-          home: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => FlareImagePreview.presentGallery(
-                context,
-                images: images,
-                initialIndex: 2,
-              ),
-              child: const Text('open'),
+          home: Scaffold(
+            body: FlareMessageList(
+              currentUserId: 'me',
+              onGalleryShow: (id, index) => shown.add('$id#$index'),
+              messages: [
+                FlareMessageData(
+                  id: 'm1',
+                  senderId: 'u',
+                  senderName: 'U',
+                  content: FlareImageGroupContent(
+                    images: [picture('a'), picture('b')],
+                  ),
+                ),
+                FlareMessageData(
+                  id: 'm2',
+                  senderId: 'u',
+                  senderName: 'U',
+                  content: picture('c'),
+                ),
+              ],
             ),
           ),
         ),
       );
-      await tester.tap(find.text('open'));
-      await tester.pump();
-      await tester.pump();
-      bool tracked(int i) => imageCache
-          .statusForKey(FileImage(File('/flare-gallery-test/$i.jpg')))
-          .tracked;
-      expect(
-        [for (var i = 0; i < 5; i++) tracked(i)],
-        [false, true, true, true, false],
-      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(RegExp('第 2 张图片')).first);
+      await tester.pumpAndSettle();
+      expect(shown, ['m1#1']);
+      Future<void> press(LogicalKeyboardKey key) async {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+      }
+
+      await press(LogicalKeyboardKey.arrowRight);
+      // At the last picture the key has nowhere to go.
+      await press(LogicalKeyboardKey.arrowRight);
+      expect(shown, ['m1#1', 'm2#0']);
+      // Choosing the picture already on screen is not a new one.
+      final handle = tester.ensureSemantics();
+      await tester.tap(find.bySemanticsLabel('第 3 张，共 3 张').last);
+      await tester.pumpAndSettle();
+      handle.dispose();
+      expect(shown, ['m1#1', 'm2#0']);
+      await press(LogicalKeyboardKey.arrowLeft);
+      await press(LogicalKeyboardKey.arrowLeft);
+      expect(shown, ['m1#1', 'm2#0', 'm1#1', 'm1#0']);
     });
 
     testWidgets('shows the thumbnail while the full size loads', (
@@ -227,7 +232,7 @@ void main() {
         const FlareImageContent(
           url: 'https://cdn.example/full.jpg',
           thumbnailLocalPath: '/flare-gallery-test/thumb.jpg',
-          blurhash: 'LEHV6nWB2yk8pyo0adR*.7kCMdnj',
+          placeholderDataUrl: 'data:image/png;base64,$_red',
           width: 400,
           height: 300,
         ),

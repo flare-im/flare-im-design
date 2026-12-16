@@ -30,6 +30,7 @@ extension _FlareMessageListView on _FlareMessageListState {
         child: FlareImageGalleryScope(
           items: _gallery(),
           retryImage: widget.onRetryImage,
+          onShow: widget.onGalleryShow,
           download: widget.onMediaDownload == null
               ? null
               : _downloadGalleryPicture,

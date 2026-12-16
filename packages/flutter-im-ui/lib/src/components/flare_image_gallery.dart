@@ -5,7 +5,9 @@ part of 'flare_image_preview.dart';
 /// keys or a sideways swipe, and saying where it is. Each image opens fresh at
 /// normal size. The download key appears only with [onDownload] and the folder
 /// key only with [onReveal], each told the index of the image on screen; the
-/// key follows that image's live state from [downloadStateAt].
+/// key follows that image's live state from [downloadStateAt]. [onShow] is
+/// told the index of the image on screen when the gallery opens and each time
+/// it pages to another image.
 class _FlareImageGallery extends StatefulWidget {
   const _FlareImageGallery({
     required this.images,
@@ -17,6 +19,7 @@ class _FlareImageGallery extends StatefulWidget {
     this.authorAt,
     this.timeLabelAt,
     this.retryImageAt,
+    this.onShow,
   });
 
   final List<FlareImageContent> images;
@@ -29,6 +32,7 @@ class _FlareImageGallery extends StatefulWidget {
   final String? Function(int index)? authorAt;
   final String? Function(int index)? timeLabelAt;
   final Future<FlareImageContent?> Function(int index)? retryImageAt;
+  final ValueChanged<int>? onShow;
 
   @override
   State<_FlareImageGallery> createState() => _FlareImageGalleryState();
@@ -36,35 +40,30 @@ class _FlareImageGallery extends StatefulWidget {
 
 class _FlareImageGalleryState extends State<_FlareImageGallery> {
   late int _index = widget.initialIndex.clamp(0, widget.images.length - 1);
-  int? _prefetched;
 
-  /// Starts loading the full size of the pictures before and after [index]
-  /// and no further, so paging lands on a picture already decoded.
-  void _prefetch(int index) {
-    if (_prefetched == index) return;
-    _prefetched = index;
-    for (final i in [index - 1, index + 1]) {
-      if (i < 0 || i >= widget.images.length) continue;
-      final picture = flarePictureSource(
-        widget.images[i],
-        preferThumbnail: false,
-      );
-      final provider = flareMediaImageProvider(
-        picture.src,
-        allowLocalFile: picture.local,
-      );
-      if (provider != null) {
-        precacheImage(provider, context, onError: (_, _) {}).ignore();
-      }
+  @override
+  void initState() {
+    super.initState();
+    final onShow = widget.onShow;
+    if (onShow != null && widget.images.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) onShow(_index);
+      });
     }
+  }
+
+  /// Pages to [index] and tells the host, once per picture shown.
+  void _go(int index) {
+    if (index == _index || index < 0 || index >= widget.images.length) {
+      return;
+    }
+    setState(() => _index = index);
+    widget.onShow?.call(index);
   }
 
   @override
   Widget build(BuildContext context) {
     if (widget.images.isEmpty) return const SizedBox.shrink();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _prefetch(_index);
-    });
     final state = widget.downloadStateAt?.call(_index);
     if (state == null) return _page(null);
     return ValueListenableBuilder<FlareMediaDownloadState?>(
@@ -86,7 +85,7 @@ class _FlareImageGalleryState extends State<_FlareImageGallery> {
       thumbnailOnly: !flareHasFullSize(image),
       thumbnailUrl: thumbnail.src,
       allowLocalThumbnail: thumbnail.local,
-      blurhash: image.blurhash,
+      placeholderDataUrl: image.placeholderDataUrl,
       aspectRatio: flareImageAspect(image),
       fileName: state?.fileName ?? flareLocalFileName(image.localPath),
       onCancel: state?.onCancel,
@@ -104,19 +103,13 @@ class _FlareImageGalleryState extends State<_FlareImageGallery> {
       author: widget.authorAt?.call(index),
       timeLabel: widget.timeLabelAt?.call(index),
       footer: widget.images.length > 1
-          ? _GalleryStrip(
-              images: widget.images,
-              selected: index,
-              onSelect: (i) => setState(() => _index = i),
-            )
+          ? _GalleryStrip(images: widget.images, selected: index, onSelect: _go)
           : null,
       onClose: widget.onClose,
       onDownload: download == null ? null : () => download(index),
       onReveal: reveal == null ? null : () => reveal(index),
-      onPrevious: index > 0 ? () => setState(() => _index -= 1) : null,
-      onNext: index < widget.images.length - 1
-          ? () => setState(() => _index += 1)
-          : null,
+      onPrevious: index > 0 ? () => _go(_index - 1) : null,
+      onNext: index < widget.images.length - 1 ? () => _go(_index + 1) : null,
     );
   }
 }
@@ -247,7 +240,7 @@ class _GalleryStripState extends State<_GalleryStrip> {
                             _tile * flareSquareCoverScale(image),
                           ),
                           placeholder: flareImagePlaceholder(
-                            image.blurhash,
+                            image.placeholderDataUrl,
                             ColoredBox(
                               color: colors.mediaStageShade,
                               child: Center(

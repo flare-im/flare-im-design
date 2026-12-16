@@ -130,6 +130,7 @@ class FlareMessageList extends StatefulWidget {
     this.onOpenLink,
     this.onMediaDownload,
     this.onRetryImage,
+    this.onGalleryShow,
     this.onMediaReveal,
     this.onVote,
     this.onTaskToggle,
@@ -267,6 +268,13 @@ class FlareMessageList extends StatefulWidget {
   /// Refresh a failed original using the host's current message access.
   final Future<FlareImageContent?> Function(FlareImageGalleryItem)?
   onRetryImage;
+
+  /// The picture on screen in the conversation's gallery, by message id and
+  /// picture index ([FlareImageGalleryItem]): told when the gallery opens on a
+  /// picture and each time it pages to another one, so the host can load the
+  /// pictures around it ahead (the core's `view.timeline.prefetch_gallery`).
+  /// The kit loads only the picture on screen.
+  final void Function(String messageId, int index)? onGalleryShow;
 
   /// The folder key that replaces the download key once [mediaDownloadStates]
   /// says a message's media is saved on this device (`done`): the host shows
