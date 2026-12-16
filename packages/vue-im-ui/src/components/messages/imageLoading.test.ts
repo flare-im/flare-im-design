@@ -42,6 +42,7 @@ describe("picture frame", () => {
     expect(imagePictureHints({})).toEqual({ width: 0, height: 0, placeholder: "" });
     // Only a data URL becomes a CSS background: an address from a message never does.
     expect(placeholderBackground("https://evil.example/x.png")).toBeUndefined();
+    expect(placeholderBackground('data:image/bmp;base64,AA"); x: url("y \\')?.backgroundImage).toBe('url("data:image/bmp;base64,AA%22);%20x:%20url(%22y%20%5C")');
     expect(placeholderBackground(PLACEHOLDER)?.backgroundImage).toBe(`url("${PLACEHOLDER}")`);
   });
 

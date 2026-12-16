@@ -26,5 +26,5 @@ export function imagePictureHints(payload: Record<string, unknown>): { width: nu
 export function placeholderBackground(placeholder: string): Record<string, string> | undefined {
   // Only the core's own data URLs: a payload address must never become a CSS url().
   if (!placeholder.startsWith("data:image/")) return undefined;
-  return { backgroundImage: `url("${placeholder.replace(/"/g, "%22")}")`, backgroundSize: "cover", backgroundPosition: "center" };
+  return { backgroundImage: `url("${placeholder.replace(/["\\\s]/g, encodeURIComponent)}")`, backgroundSize: "cover", backgroundPosition: "center" };
 }
