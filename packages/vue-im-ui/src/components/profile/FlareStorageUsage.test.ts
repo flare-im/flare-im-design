@@ -40,3 +40,24 @@ it('retains failed rows, delegates reload and dismissal, and hides an in-flight 
   await host.get('.flare-storage__row--failed .flare-storage__btn--icon').trigger('click');
   expect(intents).toEqual(['reload', null, 'cache']);
 });
+
+// N023: a row whose size cannot be measured still says what it is and where it lives; a measured one keeps its size.
+it('shows a category detail in place of an unknown size and after a measured one', () => {
+  host = mount(defineComponent({ setup() {
+    useFlareI18nProvider('zh-CN');
+    return () => h(FlareStorageUsage, {
+      categories: [
+        { id: 'media', label: '媒体缓存', bytes: 2048, detail: '可清除' },
+        { id: 'downloads', label: '已下载文件', detail: '清除缓存时保留 · 下载' },
+        { id: 'other', label: '其他' },
+      ],
+    });
+  } }));
+  const rows = host.findAll('.flare-storage__row');
+  expect(rows[0].get('.flare-storage__size').text()).toBe('2.0 KB');
+  expect(rows[0].get('[data-storage-detail]').text()).toBe('· 可清除');
+  expect(rows[1].find('.flare-storage__size').exists()).toBe(false);
+  expect(rows[1].get('.flare-storage__meta').text()).toBe('清除缓存时保留 · 下载');
+  expect(rows[2].get('.flare-storage__size').text()).not.toBe('');
+  expect(rows[2].find('[data-storage-detail]').exists()).toBe(false);
+});

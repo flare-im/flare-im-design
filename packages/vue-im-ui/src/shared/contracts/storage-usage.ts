@@ -20,6 +20,11 @@ export interface StorageCategory {
   bytes?: number | null;
   /** How many files make up the category; omitted when the host does not count them. */
   fileCount?: number;
+  /**
+   * The category's scope or place (kept when the cache is cleared, the download folder), shown even when its size
+   * cannot be measured: then it stands in for "unknown size". The row still counts as unmeasured in the total.
+   */
+  detail?: string;
   /** Host can clear this category. Absent/false hides the clear button entirely. */
   clearable?: boolean;
   /** This category's clear command is in flight — that row alone locks. */

@@ -118,6 +118,8 @@ const rows = computed(() =>
     size: sizeText(category.bytes),
     share: storageShare(category.bytes, totals.value.total),
     files: fileCountLabel(category.fileCount),
+    detail: category.detail?.trim() || null,
+    sizeShown: formatBytes(category.bytes, props.locale) !== null || !category.detail?.trim(),
     canClear: canClearStorage(category),
     busy: category.busy === true,
     error: category.error ?? null,
@@ -185,8 +187,9 @@ function clear(id: string, busy: boolean, canClear: boolean): void {
           <div class="flare-storage__text">
             <span class="flare-storage__label">{{ row.category.label }}</span>
             <span class="flare-storage__meta">
-              <span class="flare-storage__size">{{ row.size }}</span>
-              <span v-if="row.files" class="flare-storage__files">· {{ row.files }}</span>
+              <span v-if="row.sizeShown" class="flare-storage__size">{{ row.size }}</span>
+              <span v-if="row.files" class="flare-storage__files">{{ row.sizeShown ? "· " : "" }}{{ row.files }}</span>
+              <span v-if="row.detail" class="flare-storage__files" data-storage-detail="true">{{ row.sizeShown || row.files ? "· " : "" }}{{ row.detail }}</span>
             </span>
           </div>
 
