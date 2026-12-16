@@ -1,14 +1,16 @@
 package com.flare.im.ui
 
 import coil.memory.MemoryCache
+import java.util.Base64
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** How a message picture loads: `spec/image-frame-vectors.json`, `spec/blurhash-vectors.json`, retention, prefetch, 「原图」. */
+/** How a message picture loads: `spec/image-frame-vectors.json`, the core placeholder, retention, gallery reporting, 「原图」. */
 class ImageLoadingTest {
     @Test fun framesFollowTheSharedTable() {
         for (case in SpecTables.table("image-frame-vectors.json").items("cases")) {
@@ -22,41 +24,34 @@ class ImageLoadingTest {
         }
     }
 
-    @Test fun blurhashDecodesLikeTheOtherKits() {
-        val table = SpecTables.table("blurhash-vectors.json")
-        for (case in table.items("cases")) {
-            val width = case.int("width")!!
-            val height = case.int("height")!!
-            val pixels = assertNotNull(flareDecodeBlurhash(case.str("hash")!!, width, height), case.str("id"))
-            val want = (case["pixels"] as List<*>).map { (it as Number).toInt() }
-            assertEquals(want.size, pixels.size * 3, case.str("id"))
-            pixels.forEachIndexed { at, argb ->
-                assertEquals(0xFF, argb ushr 24, case.str("id"))
-                listOf(argb shr 16 and 255, argb shr 8 and 255, argb and 255).forEachIndexed { channel, value ->
-                    assertTrue(abs(value - want[at * 3 + channel]) <= 1, "${case.str("id")} pixel $at channel $channel: $value")
-                }
-            }
-        }
-        for (case in table.items("invalid")) assertNull(flareDecodeBlurhash(case.str("hash")!!, 4, 3), case.str("id"))
+    @Test fun theCorePlaceholderIsReadOnlyFromAnImageDataUrl() {
+        val bytes = byteArrayOf(0x42, 0x4d, 1, 2, 3)
+        val url = "data:image/bmp;base64," + Base64.getEncoder().encodeToString(bytes)
+        assertContentEquals(bytes, flarePlaceholderBytes(url))
+        assertNull(flarePlaceholderBytes("data:text/plain;base64,QUJD"), "not an image")
+        assertNull(flarePlaceholderBytes("data:image/bmp,QUJD"), "not base64")
+        assertNull(flarePlaceholderBytes("data:image/bmp;base64,***"), "malformed")
+        assertNull(flarePlaceholderBytes("data:image/bmp;base64,"), "empty")
+        assertNull(flarePlaceholderBytes("https://cdn/p.bmp"))
     }
 
-    @Test fun aPlaceholderIsDecodedOncePerHashAndAnInvalidOneIsRemembered() {
+    @Test fun aPlaceholderIsDecodedOncePerDataUrlAndAFailedOneIsRemembered() {
         val made = mutableListOf<String>()
-        val memo = FlareBlurhashMemo(2) { hash -> made += hash; flareDecodeBlurhash(hash, 4, 3) }
-        val hash = "LEHV6nWB2yk8pyo0adR*.7kCMdnj"
-        val first = memo[hash]
-        assertTrue(first === memo[hash])
-        assertNull(memo["LEHV6"])
-        assertNull(memo["LEHV6"])
-        assertEquals(listOf(hash, "LEHV6"), made)
-        memo["00Rl@V"]
-        memo[hash]
-        assertEquals(listOf(hash, "LEHV6", "00Rl@V", hash), made, "past the limit the least recent is decoded again")
+        val memo = FlareBoundedMemo(2) { url -> made += url; flarePlaceholderBytes(url) }
+        val a = "data:image/bmp;base64,Qk0B"
+        val first = memo[a]
+        assertTrue(first != null && first === memo[a])
+        assertNull(memo["data:image/bmp;base64,***"])
+        assertNull(memo["data:image/bmp;base64,***"])
+        assertEquals(listOf(a, "data:image/bmp;base64,***"), made)
+        memo["data:image/bmp;base64,Qk0C"]
+        memo[a]
+        assertEquals(listOf(a, "data:image/bmp;base64,***", "data:image/bmp;base64,Qk0C", a), made, "past the limit the least recent is decoded again")
     }
 
     @Test fun aNewSourceStartsFromTheLastFrameDrawn() {
         val retained = FlarePictureRetention()
-        assertNull(retained.key, "nothing drawn yet: the blurhash shows")
+        assertNull(retained.key, "nothing drawn yet: the placeholder shows")
         val first = MemoryCache.Key("https://cdn/thumb.jpg")
         retained.shown(first)
         retained.shown(null)
@@ -83,11 +78,18 @@ class ImageLoadingTest {
         assertEquals("/cache/thumb.jpg", item.thumbnailSource)
     }
 
-    @Test fun theGalleryPrefetchesExactlyTheNeighbours() {
-        assertEquals(listOf(1, 3), flareGalleryPrefetch(5, 2))
-        assertEquals(listOf(1), flareGalleryPrefetch(5, 0))
-        assertEquals(listOf(3), flareGalleryPrefetch(5, 4))
-        assertEquals(emptyList(), flareGalleryPrefetch(1, 0))
+    @Test fun theGalleryReportsTheItemItShowsOnOpenAndOnEachPageChange() {
+        val items = listOf(
+            FlareImageGalleryItem("m1", 0, FlareImageContent("https://cdn/1.jpg")),
+            FlareImageGalleryItem("m2", 0, FlareImageContent("https://cdn/2.jpg")),
+            FlareImageGalleryItem("m2", 1, FlareImageContent("https://cdn/3.jpg")),
+        )
+        val shown = mutableListOf<Pair<String, Int>>()
+        val gallery = FlareTimelineGallery(items, download = null, show = { id, index -> shown += id to index })
+        val reporter = FlareGalleryShowReporter()
+        for (at in listOf(1, 1, 2, 2, 1)) reporter.show(items[at], gallery.show)
+        assertEquals(listOf("m2" to 0, "m2" to 1, "m2" to 0), shown, "opened, paged, paged back; a recomposition on the same item says nothing")
+        FlareGalleryShowReporter().show(items[0], imageAlbum(listOf("content://a")).show)
     }
 
     @Test fun originalIsOfferedForImagesOnlyWhenTheHostTakesIt() {

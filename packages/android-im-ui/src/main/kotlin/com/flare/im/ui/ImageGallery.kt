@@ -134,6 +134,8 @@ internal class FlareTimelineGallery(
     private val reveal: ((FlareImageGalleryItem) -> Unit)? = null,
     private val stateKey: (FlareImageGalleryItem) -> String? = { it.messageId },
     val retry: (suspend (FlareImageGalleryItem) -> FlareImageContent?)? = null,
+    /** The list's `onGalleryShow`: the item the gallery opens on and each item it pages to. */
+    val show: ((messageId: String, index: Int) -> Unit)? = null,
     private val download: ((FlareImageGalleryItem) -> Unit)?,
 ) {
     /** Resolve the original message and tile again after every timeline change. Never fall through to a neighbour. */
@@ -145,6 +147,18 @@ internal class FlareTimelineGallery(
             onDownload = download?.let { save -> { save(item) } },
             onReveal = if (download == null) null else reveal?.let { show -> { show(item) } },
         )
+    }
+}
+
+/** Reports each item the gallery comes to show, once until it shows another ([MessageList] `onGalleryShow`). */
+internal class FlareGalleryShowReporter {
+    private var last: Pair<String, Int>? = null
+
+    fun show(item: FlareImageGalleryItem, report: ((messageId: String, index: Int) -> Unit)?) {
+        val shown = item.messageId to item.index
+        if (shown == last) return
+        last = shown
+        report?.invoke(item.messageId, item.index)
     }
 }
 
@@ -166,13 +180,15 @@ internal fun rememberTimelineGallery(
     onDownload: ((FlareMessageData, FlareMessageContent) -> Unit)?,
     onReveal: ((FlareMessageData, FlareMessageContent) -> Unit)?,
     onRetry: (suspend (FlareImageGalleryItem) -> FlareImageContent?)?,
+    onShow: ((messageId: String, index: Int) -> Unit)? = null,
 ): FlareTimelineGallery {
     val pictures = remember(messages) { flareImageGalleryItems(messages) }
     val current by rememberUpdatedState(messages)
     val download by rememberUpdatedState(onDownload)
     val reveal by rememberUpdatedState(onReveal)
     val retry by rememberUpdatedState(onRetry)
-    return remember(pictures, onDownload != null, onReveal != null, onRetry != null) {
+    val show by rememberUpdatedState(onShow)
+    return remember(pictures, onDownload != null, onReveal != null, onRetry != null, onShow != null) {
         fun <T> withPicture(item: FlareImageGalleryItem, use: (FlareMessageData, FlareImageContent) -> T): T? {
             val owner = current.firstOrNull { it.id == item.messageId } ?: return null
             val picture = item.currentPicture(owner) ?: return null
@@ -188,6 +204,7 @@ internal fun rememberTimelineGallery(
                 withPicture(item) { owner, picture -> download?.invoke(owner, picture) }
             }),
             stateKey = { item -> withPicture(item, ::flareMediaDownloadStateKey) },
+            show = if (onShow == null) null else ({ messageId, index -> show?.invoke(messageId, index) }),
         )
     }
 }

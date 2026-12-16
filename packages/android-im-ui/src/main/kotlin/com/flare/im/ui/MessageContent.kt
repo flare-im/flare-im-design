@@ -45,8 +45,11 @@ data class FlareImageContent(
     /** The picture's pixel size when known: the timeline reserves its frame from them before it loads (`spec/image-frame-vectors.json`). */
     val width: Double? = null,
     val height: Double? = null,
-    /** The picture's blurhash: drawn stretched over the frame until a picture has loaded (`spec/blurhash-vectors.json`). */
-    val blurhash: String? = null,
+    /**
+     * The core's placeholder for the picture, ready to draw (`data:image/bmp;base64,…`, long side 16 px at the picture's
+     * aspect): stretched over the frame until a picture has loaded.
+     */
+    val placeholderDataUrl: String? = null,
     /** A copy of the thumbnail on this device, resolved like [localPath]: what the bubble and an album tile draw first. */
     val thumbnailLocalPath: String? = null,
 ) : FlareMessageContent {

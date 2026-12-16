@@ -104,14 +104,14 @@ internal fun NetImage(
     model: Any?,
     modifier: Modifier,
     contentDescription: String? = null,
-    blurhash: String? = null,
+    placeholderDataUrl: String? = null,
     placeholder: @Composable () -> Unit,
 ) {
     if (model != null && model != "") {
-        FlarePicture(model, blurhash, modifier, contentDescription)
+        FlarePicture(model, placeholderDataUrl, modifier, contentDescription)
     } else {
-        val image = flareBlurhashImage(blurhash)
-        Box(modifier.blurhashBehind(image), contentAlignment = Alignment.Center) { if (image == null) placeholder() }
+        val image = flarePlaceholderImage(placeholderDataUrl)
+        Box(modifier.placeholderBehind(image), contentAlignment = Alignment.Center) { if (image == null) placeholder() }
     }
 }
 
@@ -318,7 +318,7 @@ fun ImageMessage(
 
 /**
  * [ImageMessage] drawing [model], what the image loader takes: an address, or the file of a picture's local copy
- * ([flarePictureModel]), over its [blurhash] ([FlarePicture]). Null draws the placeholder.
+ * ([flarePictureModel]), over the core's [placeholderDataUrl] ([FlarePicture]). Null draws the placeholder.
  */
 @Composable
 internal fun ImageMessageBody(
@@ -330,7 +330,7 @@ internal fun ImageMessageBody(
     alt: String? = null,
     onTap: (() -> Unit)? = null,
     animated: Boolean = false,
-    blurhash: String? = null,
+    placeholderDataUrl: String? = null,
 ) {
     val colors = flareColors()
     // Flexible mode: given maxWidth/maxHeight, size within bounds preserving aspect
@@ -348,7 +348,7 @@ internal fun ImageMessageBody(
         key(attempt) {
             Box {
                 FlarePicture(
-                    model, blurhash, ground.onClickIf(onTap, strings.imagePreviewOpen),
+                    model, placeholderDataUrl, ground.onClickIf(onTap, strings.imagePreviewOpen),
                     contentDescription = imageMotionLabel(alt, animated, strings),
                     contentScale = if (flexible) ContentScale.Fit else ContentScale.Crop,
                     onError = { failed = true },
@@ -377,8 +377,8 @@ internal fun ImageMessageBody(
             Text(strings.retry, color = colors.primaryText, fontSize = FlareSizes.fontSizeXs, fontWeight = FontWeight.Medium, maxLines = 1)
         }
     } else {
-        val placeholder = flareBlurhashImage(blurhash)
-        Box(ground.blurhashBehind(placeholder).onClickIf(onTap, strings.imagePreviewOpen), contentAlignment = Alignment.Center) {
+        val placeholder = flarePlaceholderImage(placeholderDataUrl)
+        Box(ground.placeholderBehind(placeholder).onClickIf(onTap, strings.imagePreviewOpen), contentAlignment = Alignment.Center) {
             if (placeholder == null) Icon(Icons.Outlined.Image, null, Modifier.size(26.dp), tint = colors.textTertiary)
         }
     }

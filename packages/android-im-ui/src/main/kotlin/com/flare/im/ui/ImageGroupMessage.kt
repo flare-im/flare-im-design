@@ -53,7 +53,7 @@ private fun Modifier.albumTile(input: AlbumMenuInput?, index: Int): Modifier {
 /**
  * image group — an album: square tiles laid out by the shared rule (`spec/image-group-layout-vectors.json`), the last
  * drawn tile covered with `+N` when the album holds more images than tiles, and the album's [description] under them.
- * A tile draws its thumbnail first, local copies before addresses ([flarePictureSource]), over its blurhash.
+ * A tile draws its thumbnail first, local copies before addresses ([flarePictureSource]), over the core's placeholder.
  *
  * Presentational: a tile calls [onOpen] with its image's index — the covered tile opens its own image — and the host
  * decides what opens (one image, or the conversation's gallery). Every tile is a button named with its position in
@@ -100,7 +100,7 @@ fun ImageGroupMessage(
                                 },
                             contentAlignment = Alignment.Center,
                         ) {
-                            NetImage(flarePictureModel(flarePictureSource(image)), Modifier.matchParentSize(), blurhash = image.blurhash) {
+                            NetImage(flarePictureModel(flarePictureSource(image)), Modifier.matchParentSize(), placeholderDataUrl = image.placeholderDataUrl) {
                                 Icon(flareIconVector("image"), null, Modifier.size(22.dp), tint = colors.textTertiary)
                             }
                             if (layout.covers(index)) {

@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -46,7 +47,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -361,13 +361,10 @@ internal class PreviewTransform {
             var source by remember(imageSrc) { mutableStateOf(flarePlayableMediaUrl(imageSrc)) }
             var refreshing by remember { mutableStateOf(false) }
             val fallback = flarePlayableMediaUrl(thumbnail)?.takeIf { it != source }
-            // Until the full size loads: the page's blurhash, then its thumbnail over it.
+            // Until the full size loads: the core's placeholder (at the picture's aspect), then the thumbnail over it.
             if (state !is AsyncImagePainter.State.Success) {
-                LocalFlarePreviewPicture.current?.let { picture ->
-                    flareBlurhashImage(picture.blurhash)?.let { image ->
-                        val aspect = Size((picture.width ?: 4.0).toFloat(), (picture.height ?: 3.0).toFloat())
-                        Image(FlareStretchedPainter(image, aspect), null, Modifier.fillMaxSize().then(transform), contentScale = ContentScale.Fit)
-                    }
+                flarePlaceholderImage(LocalFlarePreviewPicture.current?.placeholderDataUrl)?.let { placeholder ->
+                    Image(placeholder, null, Modifier.fillMaxSize().then(transform), contentScale = ContentScale.Fit)
                 }
                 if (fallback != null) {
                     AsyncImage(fallback, null, modifier = Modifier.fillMaxSize().then(transform), contentScale = ContentScale.Fit)
@@ -506,13 +503,8 @@ internal fun ImageGalleryPreview(
     val state = stateOf(page.stateKey)
     val items = gallery.items
     fun select(index: Int) { selection = items[index].selection }
-    val context = LocalContext.current
-    LaunchedEffect(page.index, items) {
-        for (index in flareGalleryPrefetch(items.size, page.index)) {
-            val source = flarePlayableMediaUrl(items[index].source) ?: continue
-            context.imageLoader.enqueue(ImageRequest.Builder(context).data(source).decoderFactory(flareMotionDecoder()).build())
-        }
-    }
+    val reporter = remember { FlareGalleryShowReporter() }
+    SideEffect { reporter.show(page.item, gallery.show) }
     CompositionLocalProvider(LocalFlarePreviewPicture provides page.item.image) { ImagePreview(
         show = true,
         imageSrc = page.item.source,
@@ -540,5 +532,5 @@ internal fun ImageGalleryPreview(
     ) }
 }
 
-/** The gallery page's picture, for its blurhash and aspect while nothing of it has loaded; null outside a gallery. */
+/** The gallery page's picture, for the core's placeholder while nothing of it has loaded; null outside a gallery. */
 internal val LocalFlarePreviewPicture = staticCompositionLocalOf<FlareImageContent?> { null }

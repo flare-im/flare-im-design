@@ -196,6 +196,11 @@ fun MessageList(
     onMediaReveal: ((FlareMessageData, FlareMessageContent) -> Unit)? = null,
     onRetryImage: (suspend (FlareImageGalleryItem) -> FlareImageContent?)? = null,
     /**
+     * The timeline gallery shows the picture at [index] of message [messageId]: called when it opens and each time it
+     * pages to another picture, so the host asks the core to prefetch around it (`view.timeline.prefetch_gallery`).
+     */
+    onGalleryShow: ((messageId: String, index: Int) -> Unit)? = null,
+    /**
      * Host content under the newest message, scrolling with the timeline — the contract's `footer` slot,
      * as on Vue. The typing indicator lives here: it belongs to the conversation, not to the composer, and
      * a reader scrolled up must not be told someone is typing at a row they are not looking at.
@@ -490,7 +495,7 @@ fun MessageList(
     val locateHost = remember(locatedRowId, reducedMotion, locateClock) {
         LocateHighlightHost(locatedRowId, locateClock.asState(), reducedMotion)
     }
-    val gallery = rememberTimelineGallery(messages, onMediaDownload, onMediaReveal, onRetryImage)
+    val gallery = rememberTimelineGallery(messages, onMediaDownload, onMediaReveal, onRetryImage, onGalleryShow)
     CompositionLocalProvider(
         LocalFlareMediaHost provides media, LocalLocateHighlight provides locateHost, LocalFlareImageGallery provides gallery,
         LocalFlareConversationId provides conversationId, LocalMediaDownloadStates provides mediaDownloadStates,

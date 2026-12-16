@@ -389,7 +389,7 @@ private fun SingleMediaMessage(content: FlareMessageContent, action: (() -> Unit
                 model = image,
                 width = frame.roundToInt(),
                 height = flareImageFrameHeight(frame, content.width, content.height).roundToInt(),
-                animated = content.animated, alt = content.alt, onTap = action, blurhash = content.blurhash,
+                animated = content.animated, alt = content.alt, onTap = action, placeholderDataUrl = content.placeholderDataUrl,
             )
         }
         is FlareVideoContent -> VideoMessage(

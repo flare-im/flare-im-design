@@ -88,6 +88,7 @@ private fun GalleryThumbnail(item: FlareImageGalleryItem, label: String, selecte
     Box(
         Modifier.size(FlareSizes.touchTarget).navigationFocusRing().then(outline)
             .clip(shape).background(colors.mediaStageShade)
+            .placeholderBehind(flarePlaceholderImage(item.image.placeholderDataUrl))
             .selectable(selected, role = Role.Tab, onClick = select)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
