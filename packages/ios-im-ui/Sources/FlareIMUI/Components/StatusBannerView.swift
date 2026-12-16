@@ -28,6 +28,10 @@ public struct StatusBannerView: View {
     private let onDismiss: (() -> Void)?
     /// The inline action shows but waits (R8: offline or busy disables, never hides).
     private let actionDisabled: Bool
+    /// Cut the words short after this many lines (the connection strip keeps to one).
+    private let lineLimit: Int?
+    /// The strip's least height, padding included (the connection strip keeps one height whatever it says).
+    private let minHeight: CGFloat?
     @Environment(\.flareAuthLayout) private var layout
     @Environment(\.flareStrings) private var strings
     @ScaledMetric private var noticeSize: CGFloat = FlareSizes.fontSizeLg
@@ -41,8 +45,10 @@ public struct StatusBannerView: View {
     public init(text: String, tone: FlareStatusTone = .info, dot: Bool = true, pulse: Bool = false,
                 actionText: String? = nil, onAction: (() -> Void)? = nil, floating: Bool = false,
                 strip: Bool = false,
-                dismissible: Bool = false, onDismiss: (() -> Void)? = nil, actionDisabled: Bool = false) {
+                dismissible: Bool = false, onDismiss: (() -> Void)? = nil, actionDisabled: Bool = false,
+                lineLimit: Int? = nil, minHeight: CGFloat? = nil) {
         self.actionDisabled = actionDisabled; self.strip = strip
+        self.lineLimit = lineLimit; self.minHeight = minHeight
         self.text = text; self.tone = tone; self.dot = dot; self.pulse = pulse
         self.actionText = actionText; self.onAction = onAction; self.floating = floating
         self.dismissible = dismissible; self.onDismiss = onDismiss
@@ -118,6 +124,7 @@ public struct StatusBannerView: View {
             Text(text)
                 .font(.system(size: neutralStrip ? noticeSize : textSize))
                 .foregroundColor(colors.textPrimary)
+                .lineLimit(lineLimit)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let actionText, !actionText.isEmpty, onAction != nil {
                 Button { onAction?() } label: {
@@ -141,6 +148,7 @@ public struct StatusBannerView: View {
         }
         .padding(.horizontal, neutralStrip ? FlareSizes.spacingLg : FlareSizes.spacing2md)
         .padding(.vertical, neutralStrip ? 9 : FlareSizes.spacingSm)
+        .frame(minHeight: minHeight)
         .background(
             RoundedRectangle(cornerRadius: radius)
                 // Over content the tint alone is see-through; it needs a surface under it.

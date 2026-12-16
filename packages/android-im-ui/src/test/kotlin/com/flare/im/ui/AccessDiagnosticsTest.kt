@@ -131,7 +131,7 @@ class AccessDiagnosticsTest {
     @Test fun theWordsReadInBothLanguages() {
         val zh = FlareStrings()
         val en = flareStringsEnglish()
-        assertEquals("服务暂时不可用，正在自动恢复…", FlareAccessNoticeText.ServiceUnavailable.label(zh))
+        assertEquals("服务暂时不可用，正在自动恢复", FlareAccessNoticeText.ServiceUnavailable.label(zh))
         assertEquals("Connection is healthy", FlareAccessNoticeText.Healthy.label(en))
         assertEquals("86 ms · 良好", flareAccessRtt(86.0).label(zh))
         assertEquals("420 ms · Poor", flareAccessRtt(420.0).label(en))

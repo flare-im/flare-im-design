@@ -4,10 +4,10 @@ import { composerAllowedActions, reduceSelection, resolveComposerMode, resolveDe
 
 describe("interaction state contracts", () => {
   it("uses deterministic composer precedence", () => {
-    expect(resolveComposerMode({ readOnly: true, recording: true, online: false })).toBe("readOnly");
-    expect(resolveComposerMode({ permissionGranted: false, online: false })).toBe("permissionDenied");
+    expect(resolveComposerMode({ readOnly: true, recording: true, sendBlocked: true })).toBe("readOnly");
+    expect(resolveComposerMode({ permissionGranted: false, sendBlocked: true })).toBe("permissionDenied");
     expect(resolveComposerMode({ hasText: true })).toBe("typing");
-    expect(composerAllowedActions("offline").has("send")).toBe(false);
+    expect(composerAllowedActions("sendBlocked").has("send")).toBe(false);
   });
 
   it("projects lifecycle before transient pointer state", () => {

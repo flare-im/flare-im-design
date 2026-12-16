@@ -1072,7 +1072,6 @@
         "paneChange",
         "retry",
         "emptyAction",
-        "bannerAction",
         "layoutChange"
       ],
       "states": [
@@ -1087,7 +1086,6 @@
         "paneChange",
         "retry",
         "emptyAction",
-        "bannerAction",
         "layoutChange"
       ],
       "accessibility": "accessibility-contract",
@@ -1130,7 +1128,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#WorkspaceFrame",
-      "searchText": "workspaceframe workspaces workspaces stable workspaces workspaces 工作区 loading ready empty error offline partialfailure panechange retry emptyaction banneraction layoutchange supportsconfiguration adaptive workspace frame: primary, content and detail panes with shared loading, empty, error and offline rendering. 自适应工作区框架：primary / content / detail 三窗格，统一渲染 loading、empty、error、offline 状态。"
+      "searchText": "workspaceframe workspaces workspaces stable workspaces workspaces 工作区 loading ready empty error offline partialfailure panechange retry emptyaction layoutchange supportsconfiguration adaptive workspace frame: primary, content and detail panes with shared loading, empty, error and offline rendering. 自适应工作区框架：primary / content / detail 三窗格，统一渲染 loading、empty、error、offline 状态。"
     },
     {
       "name": "IMAppKit",
@@ -6768,15 +6766,21 @@
           "symbol": "FlareConnectionLabel"
         },
         "compose": {
-          "support": "not-applicable"
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConnectionLabel"
         },
         "ios": {
-          "support": "not-applicable"
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "ConnectionLabel"
         }
       },
       "sourcePaths": {
         "vue": "packages/vue-im-ui/src/components/shell/FlareConnectionLabel.vue",
-        "flutter": "packages/flutter-im-ui/lib/src/components/flare_connection_label.dart"
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_connection_label.dart",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ConnectionNotice.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConnectionNoticeView.swift"
       },
       "docs": {
         "zh": "website/components/connection-label.md",
@@ -18189,15 +18193,6 @@
               "chat",
               "detail"
             ]
-          },
-          {
-            "name": "banner",
-            "values": [
-              "{ tone?: 'info",
-              "warning",
-              "error",
-              "success'; message: string; actionLabel?: string }"
-            ]
           }
         ],
         "states": [
@@ -18205,13 +18200,12 @@
           "loading",
           "empty",
           "failure",
-          "partialFailure",
-          "banner"
+          "partialFailure"
         ]
       },
       "summary": {
-        "en": "Conversation workspace — composes ResponsiveLayout and resolves loading / empty / failure for the list, chat and detail panes in one place, plus a cross-pane banner.",
-        "zh": "会话工作区 —— 组合 ResponsiveLayout，在一处统一列表 / 聊天 / 详情三栏的加载、空、失败状态，并提供跨栏全局提示。"
+        "en": "Conversation workspace — composes ResponsiveLayout and resolves loading / empty / failure for the list, chat and detail panes in one place. The connection has its own place: ConnectionNotice above the list, ConnectionLabel in the title slot.",
+        "zh": "会话工作区 —— 组合 ResponsiveLayout，在一处统一列表 / 聊天 / 详情三栏的加载、空、失败状态。连接状态另有位置：列表上方的 ConnectionNotice 与标题位的 ConnectionLabel。"
       },
       "aliases": [
         "Layout",
@@ -18221,11 +18215,9 @@
         "empty",
         "failure",
         "partialFailure",
-        "banner",
         "paneChange",
         "retry",
         "emptyAction",
-        "bannerAction",
         "layoutChange"
       ],
       "states": [
@@ -18233,14 +18225,12 @@
         "loading",
         "empty",
         "failure",
-        "partialFailure",
-        "banner"
+        "partialFailure"
       ],
       "interactions": [
         "paneChange",
         "retry",
         "emptyAction",
-        "bannerAction",
         "layoutChange"
       ],
       "accessibility": "accessibility-contract",
@@ -18283,7 +18273,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ConversationWorkspace",
-      "searchText": "conversationworkspace layout workspaces stable layout layout 布局 ready loading empty failure partialfailure banner panechange retry emptyaction banneraction layoutchange supportsconfiguration supportscustomcontent supportsslots supportsresponsive conversation workspace — composes responsivelayout and resolves loading / empty / failure for the list, chat and detail panes in one place, plus a cross-pane banner. 会话工作区 —— 组合 responsivelayout，在一处统一列表 / 聊天 / 详情三栏的加载、空、失败状态，并提供跨栏全局提示。"
+      "searchText": "conversationworkspace layout workspaces stable layout layout 布局 ready loading empty failure partialfailure panechange retry emptyaction layoutchange supportsconfiguration supportscustomcontent supportsslots supportsresponsive conversation workspace — composes responsivelayout and resolves loading / empty / failure for the list, chat and detail panes in one place. the connection has its own place: connectionnotice above the list, connectionlabel in the title slot. 会话工作区 —— 组合 responsivelayout，在一处统一列表 / 聊天 / 详情三栏的加载、空、失败状态。连接状态另有位置：列表上方的 connectionnotice 与标题位的 connectionlabel。"
     },
     {
       "name": "MomentsVisibilityRuleList",

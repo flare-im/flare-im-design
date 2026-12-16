@@ -28,9 +28,6 @@ enum class FlareWorkspacePaneStatus { Ready, Loading, Empty, Failure }
 /** What a pane actually renders. */
 enum class FlareWorkspacePaneRender { Content, Skeleton, Empty, Failure }
 
-/** Tone of the workspace-wide banner (offline / reconnecting / session expired). */
-enum class FlareWorkspaceBannerTone { Info, Warning, Error, Success }
-
 /** One pane's host-reported state. */
 data class FlareWorkspacePaneState(
     /** Defaults to [FlareWorkspacePaneStatus.Ready]. */
@@ -43,13 +40,6 @@ data class FlareWorkspacePaneState(
      * Label of the one action this state offers: retry on a failure, the next
      * step on an empty pane. Without it no button is offered, only the reason.
      */
-    val actionLabel: String? = null,
-)
-
-/** Cross-pane notice rendered above all three panes. */
-data class FlareWorkspaceBanner(
-    val message: String,
-    val tone: FlareWorkspaceBannerTone = FlareWorkspaceBannerTone.Info,
     val actionLabel: String? = null,
 )
 
@@ -85,27 +75,6 @@ fun paneEmptyActionVisible(state: FlareWorkspacePaneState?, hasAction: Boolean):
     if (!hasAction) return false
     if (paneRender(state) != FlareWorkspacePaneRender.Empty) return false
     return !state?.actionLabel.isNullOrBlank()
-}
-
-/**
- * Whether the cross-pane banner shows at all. Blank or whitespace-only messages
- * are not a banner. Independent of pane state: an offline banner can sit above a
- * list that still reads fine from cache.
- */
-fun workspaceBannerVisible(banner: FlareWorkspaceBanner?): Boolean = !banner?.message.isNullOrBlank()
-
-/** Whether the banner's inline action renders (non-blank label + host handler). */
-fun workspaceBannerActionVisible(banner: FlareWorkspaceBanner?, hasAction: Boolean): Boolean {
-    if (!hasAction || !workspaceBannerVisible(banner)) return false
-    return !banner?.actionLabel.isNullOrBlank()
-}
-
-/** StatusBanner tone for a workspace tone; `Error` is StatusBanner's `Danger`. */
-fun workspaceBannerTone(tone: FlareWorkspaceBannerTone?): FlareStatusTone = when (tone) {
-    FlareWorkspaceBannerTone.Warning -> FlareStatusTone.Warning
-    FlareWorkspaceBannerTone.Error -> FlareStatusTone.Danger
-    FlareWorkspaceBannerTone.Success -> FlareStatusTone.Success
-    else -> FlareStatusTone.Info
 }
 
 /** Skeleton shape per pane: rows for the inbox, bubbles for the timeline, a card for details. */
@@ -213,10 +182,8 @@ fun ConversationWorkspace(
     listState: FlareWorkspacePaneState = FlareWorkspacePaneState(),
     chatState: FlareWorkspacePaneState = FlareWorkspacePaneState(),
     detailState: FlareWorkspacePaneState = FlareWorkspacePaneState(),
-    banner: FlareWorkspaceBanner? = null,
     onRetry: ((FlareWorkspacePaneKey) -> Unit)? = null,
     onEmptyAction: ((FlareWorkspacePaneKey) -> Unit)? = null,
-    onBannerAction: (() -> Unit)? = null,
     listEmptyText: String? = null,
     chatEmptyText: String? = null,
     detailEmptyText: String? = null,
@@ -237,8 +204,6 @@ fun ConversationWorkspace(
     val listLoadingText = listLoadingText ?: strings.conversationWorkspaceListLoading
     val chatLoadingText = chatLoadingText ?: strings.conversationWorkspaceChatLoading
     val detailLoadingText = detailLoadingText ?: strings.conversationWorkspaceDetailLoading
-    val showBanner = workspaceBannerVisible(banner)
-    val bannerAction = workspaceBannerActionVisible(banner, onBannerAction != null)
 
     @Composable
     fun pane(
@@ -263,17 +228,6 @@ fun ConversationWorkspace(
     )
 
     Column(Modifier.fillMaxSize()) {
-        if (showBanner && banner != null) {
-            Column(Modifier.fillMaxWidth().padding(FlareSizes.spacingSm)) {
-                StatusBanner(
-                    text = banner.message,
-                    tone = workspaceBannerTone(banner.tone),
-                    actionText = if (bannerAction) banner.actionLabel else null,
-                    onAction = if (bannerAction) onBannerAction else null,
-                )
-            }
-            FlareHairline()
-        }
         Box(Modifier.weight(1f)) {
             ResponsiveLayout(
                 list = {

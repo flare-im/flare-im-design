@@ -14,7 +14,6 @@ enum FlareComposerInteractionMode {
   recording,
   sending,
   sendBlocked,
-  offline,
   readOnly,
   slowMode,
   permissionDenied,
@@ -43,18 +42,12 @@ class FlareComposerInteractionInput {
     this.recording = false,
     this.sending = false,
     this.sendBlocked = false,
-    this.online = true,
     this.readOnly = false,
     this.slowMode = false,
     this.permissionGranted = true,
   });
   final bool hasText, mentioning, replying, editing, uploading, recording;
-  final bool sending,
-      sendBlocked,
-      online,
-      readOnly,
-      slowMode,
-      permissionGranted;
+  final bool sending, sendBlocked, readOnly, slowMode, permissionGranted;
 }
 
 FlareComposerInteractionMode resolveComposerMode(
@@ -63,7 +56,6 @@ FlareComposerInteractionMode resolveComposerMode(
   if (input.readOnly) return FlareComposerInteractionMode.readOnly;
   if (!input.permissionGranted)
     return FlareComposerInteractionMode.permissionDenied;
-  if (!input.online) return FlareComposerInteractionMode.offline;
   if (input.slowMode) return FlareComposerInteractionMode.slowMode;
   if (input.sendBlocked) return FlareComposerInteractionMode.sendBlocked;
   if (input.sending) return FlareComposerInteractionMode.sending;
@@ -94,13 +86,6 @@ Set<FlareComposerInteractionAction> composerAllowedActions(
     FlareComposerInteractionMode.readOnly => const {},
     FlareComposerInteractionMode.permissionDenied => const {
       FlareComposerInteractionAction.cancel,
-    },
-    FlareComposerInteractionMode.offline => const {
-      FlareComposerInteractionAction.type,
-      FlareComposerInteractionAction.newline,
-      FlareComposerInteractionAction.attach,
-      FlareComposerInteractionAction.cancel,
-      FlareComposerInteractionAction.retry,
     },
     FlareComposerInteractionMode.slowMode ||
     FlareComposerInteractionMode.sendBlocked => const {

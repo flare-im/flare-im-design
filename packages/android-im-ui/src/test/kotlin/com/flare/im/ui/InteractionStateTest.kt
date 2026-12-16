@@ -6,9 +6,9 @@ import org.junit.Test
 
 class InteractionStateTest {
     @Test fun `composer precedence and actions are deterministic`() {
-        assertEquals(FlareComposerInteractionMode.ReadOnly, resolveComposerMode(FlareComposerInteractionInput(readOnly = true, recording = true, online = false)))
-        assertEquals(FlareComposerInteractionMode.PermissionDenied, resolveComposerMode(FlareComposerInteractionInput(permissionGranted = false, online = false)))
-        assertFalse(composerAllowedActions(FlareComposerInteractionMode.Offline).contains(FlareComposerInteractionAction.Send))
+        assertEquals(FlareComposerInteractionMode.ReadOnly, resolveComposerMode(FlareComposerInteractionInput(readOnly = true, recording = true, sendBlocked = true)))
+        assertEquals(FlareComposerInteractionMode.PermissionDenied, resolveComposerMode(FlareComposerInteractionInput(permissionGranted = false, sendBlocked = true)))
+        assertFalse(composerAllowedActions(FlareComposerInteractionMode.SendBlocked).contains(FlareComposerInteractionAction.Send))
     }
 
     @Test fun `message lifecycle outranks hover`() {

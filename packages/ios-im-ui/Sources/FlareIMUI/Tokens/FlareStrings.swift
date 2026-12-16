@@ -678,7 +678,7 @@ public struct FlareStringsTable: Sendable {
     public var searchDateRangeFilterInvalid: String = "起始日期不能晚于结束日期"
     // ComposerView
     public var composerPlaceholder: String = "发送消息"
-    public var composerOffline: String = "网络已断开，恢复连接后可发送"
+    public var composerOffline: String = "联网后可用"
     public var composerReply: String = "回复"
     public var voiceHoldButtonLabel: String = "按住 说话"
     public var voiceHoldButtonRecording: String = "松开发送 · 上滑取消"
@@ -910,7 +910,7 @@ public struct FlareStringsTable: Sendable {
     public var inlineVoiceComposerMicDenied: String = "请允许使用麦克风后再录音"
     /// en: "Sending failed. Try again." — the recorder when the host refused the clip.
     public var inlineVoiceComposerSendFailed: String = "发送失败，请重试"
-    public var inlineVoiceComposerOffline: String = "离线时录音会保留，恢复连接后可发送"
+    public var inlineVoiceComposerOffline: String = "录音已保留，联网后可用"
     /// en: "Cancel recording"
     public var cancelRecording: String = "取消录音"
     /// en: "Send voice message"
@@ -1034,8 +1034,6 @@ public struct FlareStringsTable: Sendable {
     public var connectionSyncing: String = "收取中…"
     /// en: "Waiting for network…" — the title slot without a network.
     public var connectionWaiting: String = "等待网络…"
-    /// en: "Switching connection…" — once a line switch has lasted two seconds.
-    public var connectionSwitching: String = "正在切换线路…"
     /// en: "The network is unstable. Retrying; messages send once it recovers." — the strip after two failed rounds.
     public var connectionReconnecting: String = "网络不太稳定，正在重试，消息会在恢复后发出"
     /// en: "No network. Messages here stay readable; new ones send once you're online." — the strip after five seconds offline.
@@ -1050,8 +1048,6 @@ public struct FlareStringsTable: Sendable {
     public var connectionUpgradeRequired: String = "需要更新后才能继续使用"
     /// en: "Service suspended" — the app is unavailable.
     public var connectionAppUnavailable: String = "服务已暂停"
-    /// en: "Retrying in \(n)s" — the reconnect countdown.
-    public var connectionRetryIn: @Sendable (Int) -> String = { seconds in "\(seconds) 秒后重试" }
     /// en: "Retry" — start a round now.
     public var connectionRetry: String = "重试"
     /// en: "Sign in again" — the way back after being signed out by the server.

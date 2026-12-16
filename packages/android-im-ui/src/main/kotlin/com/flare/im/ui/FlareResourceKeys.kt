@@ -773,7 +773,6 @@ internal val flareStringKeys: Set<String> = setOf(
     "connectionConnecting",
     "connectionSyncing",
     "connectionWaiting",
-    "connectionSwitching",
     "connectionReconnecting",
     "connectionWaitingForNetwork",
     "connectionServiceUnavailable",
@@ -2034,7 +2033,6 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "connectionConnecting" -> this.connectionConnecting
     "connectionSyncing" -> this.connectionSyncing
     "connectionWaiting" -> this.connectionWaiting
-    "connectionSwitching" -> this.connectionSwitching
     "connectionReconnecting" -> this.connectionReconnecting
     "connectionWaitingForNetwork" -> this.connectionWaitingForNetwork
     "connectionServiceUnavailable" -> this.connectionServiceUnavailable

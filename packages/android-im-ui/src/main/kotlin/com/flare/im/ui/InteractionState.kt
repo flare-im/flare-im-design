@@ -2,7 +2,7 @@ package com.flare.im.ui
 
 enum class FlareComposerInteractionMode {
     Idle, Typing, Mentioning, Replying, Editing, Uploading, Recording, Sending,
-    SendBlocked, Offline, ReadOnly, SlowMode, PermissionDenied,
+    SendBlocked, ReadOnly, SlowMode, PermissionDenied,
 }
 
 enum class FlareComposerInteractionAction { Type, Send, Newline, Attach, Mention, Reply, Edit, Record, Cancel, Retry }
@@ -15,8 +15,8 @@ data class FlareComposerInteractionInput(
     val uploading: Boolean = false,
     val recording: Boolean = false,
     val sending: Boolean = false,
+    /** What is about to be sent cannot be queued for the network and the connection is not online. */
     val sendBlocked: Boolean = false,
-    val online: Boolean = true,
     val readOnly: Boolean = false,
     val slowMode: Boolean = false,
     val permissionGranted: Boolean = true,
@@ -25,7 +25,6 @@ data class FlareComposerInteractionInput(
 fun resolveComposerMode(input: FlareComposerInteractionInput): FlareComposerInteractionMode = when {
     input.readOnly -> FlareComposerInteractionMode.ReadOnly
     !input.permissionGranted -> FlareComposerInteractionMode.PermissionDenied
-    !input.online -> FlareComposerInteractionMode.Offline
     input.slowMode -> FlareComposerInteractionMode.SlowMode
     input.sendBlocked -> FlareComposerInteractionMode.SendBlocked
     input.sending -> FlareComposerInteractionMode.Sending
@@ -41,7 +40,6 @@ fun resolveComposerMode(input: FlareComposerInteractionInput): FlareComposerInte
 fun composerAllowedActions(mode: FlareComposerInteractionMode): Set<FlareComposerInteractionAction> = when (mode) {
     FlareComposerInteractionMode.ReadOnly -> emptySet()
     FlareComposerInteractionMode.PermissionDenied -> setOf(FlareComposerInteractionAction.Cancel)
-    FlareComposerInteractionMode.Offline -> setOf(FlareComposerInteractionAction.Type, FlareComposerInteractionAction.Newline, FlareComposerInteractionAction.Attach, FlareComposerInteractionAction.Cancel, FlareComposerInteractionAction.Retry)
     FlareComposerInteractionMode.SlowMode, FlareComposerInteractionMode.SendBlocked -> setOf(FlareComposerInteractionAction.Type, FlareComposerInteractionAction.Newline, FlareComposerInteractionAction.Attach, FlareComposerInteractionAction.Mention, FlareComposerInteractionAction.Cancel)
     FlareComposerInteractionMode.Sending -> setOf(FlareComposerInteractionAction.Cancel)
     FlareComposerInteractionMode.Recording -> setOf(FlareComposerInteractionAction.Send, FlareComposerInteractionAction.Cancel)

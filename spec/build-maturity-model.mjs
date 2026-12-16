@@ -156,8 +156,8 @@ const interactions = {
   platformModels,
   stateMachines: {
     Composer: {
-      states: ["idle", "typing", "mentioning", "replying", "editing", "uploading", "recording", "sending", "sendBlocked", "offline", "readOnly", "slowMode", "permissionDenied"],
-      precedence: ["readOnly", "permissionDenied", "offline", "slowMode", "sendBlocked", "sending", "recording", "uploading", "editing", "mentioning", "replying", "typing", "idle"],
+      states: ["idle", "typing", "mentioning", "replying", "editing", "uploading", "recording", "sending", "sendBlocked", "readOnly", "slowMode", "permissionDenied"],
+      precedence: ["readOnly", "permissionDenied", "slowMode", "sendBlocked", "sending", "recording", "uploading", "editing", "mentioning", "replying", "typing", "idle"],
       events: ["textChanged", "mentionOpened", "replySelected", "editStarted", "uploadStarted", "recordingStarted", "sendRequested", "networkChanged", "permissionChanged", "cancelled"],
     },
     MessageBubble: { states: ["normal", "hover", "selected", "multiSelected", "sending", "sent", "delivered", "read", "failed", "retrying", "edited", "recalled", "deleted", "ephemeral", "expired"], events: ["hovered", "selected", "lifecycleChanged", "retryRequested"] },

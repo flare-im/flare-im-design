@@ -52,36 +52,6 @@ final class ConversationWorkspaceTests: XCTestCase {
         XCTAssertFalse(paneRetryVisible(detail, hasRetry: true))
     }
 
-    func testWorkspaceBannerVisible() {
-        XCTAssertFalse(workspaceBannerVisible(nil))
-        XCTAssertFalse(workspaceBannerVisible(FlareWorkspaceBanner(message: "")))
-        XCTAssertFalse(workspaceBannerVisible(FlareWorkspaceBanner(message: "   ")))
-        XCTAssertFalse(workspaceBannerVisible(FlareWorkspaceBanner(message: "\n\t ")))
-        XCTAssertTrue(workspaceBannerVisible(FlareWorkspaceBanner(message: "网络已断开")))
-    }
-
-    func testBannerCoexistsWithReadablePane() {
-        let banner = FlareWorkspaceBanner(message: "离线，显示的是缓存内容", tone: .warning)
-        XCTAssertTrue(workspaceBannerVisible(banner))
-        XCTAssertEqual(paneRender(FlareWorkspacePaneState()), .content)
-    }
-
-    func testWorkspaceBannerActionVisible() {
-        let withLabel = FlareWorkspaceBanner(message: "离线", actionLabel: "重连")
-        XCTAssertTrue(workspaceBannerActionVisible(withLabel, hasAction: true))
-        XCTAssertFalse(workspaceBannerActionVisible(withLabel, hasAction: false))
-        XCTAssertFalse(workspaceBannerActionVisible(FlareWorkspaceBanner(message: "离线", actionLabel: "  "), hasAction: true))
-        XCTAssertFalse(workspaceBannerActionVisible(FlareWorkspaceBanner(message: "离线"), hasAction: true))
-        XCTAssertFalse(workspaceBannerActionVisible(FlareWorkspaceBanner(message: "  ", actionLabel: "重连"), hasAction: true))
-        XCTAssertFalse(workspaceBannerActionVisible(nil, hasAction: true))
-    }
-
-    func testWorkspaceBannerToneMapsErrorToDanger() {
-        XCTAssertEqual(FlareWorkspaceBannerTone.allCases.map { workspaceBannerTone($0) },
-                       [.info, .warning, .danger, .success])
-        XCTAssertEqual(workspaceBannerTone(nil), .info)
-    }
-
     func testPaneSkeletonVariantPerPane() {
         XCTAssertEqual(FlareWorkspacePaneKey.allCases.map { paneSkeletonVariant($0) },
                        [.conversation, .message, .profile])

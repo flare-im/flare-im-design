@@ -14,9 +14,9 @@ final class InteractionStateTests: XCTestCase {
     }
 
     func testComposerPrecedenceAndActions() {
-        XCTAssertEqual(resolveComposerMode(.init(recording: true, online: false, readOnly: true)), .readOnly)
-        XCTAssertEqual(resolveComposerMode(.init(online: false, permissionGranted: false)), .permissionDenied)
-        XCTAssertFalse(composerAllowedActions(.offline).contains(.send))
+        XCTAssertEqual(resolveComposerMode(.init(recording: true, sendBlocked: true, readOnly: true)), .readOnly)
+        XCTAssertEqual(resolveComposerMode(.init(sendBlocked: true, permissionGranted: false)), .permissionDenied)
+        XCTAssertFalse(composerAllowedActions(.sendBlocked).contains(.send))
     }
 
     func testMessageLifecycleOutranksHover() {

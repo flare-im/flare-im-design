@@ -966,11 +966,10 @@
       "searchSearching",
       "searchViewMore",
       "",
-      "// 连接提示（ConnectionLabel 标题位 / ConnectionNotice 状态条）; en: \"Connecting…\" / \"Updating…\" / \"Waiting for network…\" / \"Switching connection…\" / \"The network is unstable…\" / \"No network…\" / \"Service temporarily unavailable…\" / \"Signed in on another device\" / \"Your sign-in has expired\" / \"Update the app to keep using it\" / \"Service suspended\" / \"Retrying in {n}s\" / \"Retry\" / \"Sign in again\" / \"Update\" / \"Diagnose\" / \"Development mode\"",
+      "// 连接提示（ConnectionLabel 标题位 / ConnectionNotice 状态条）; en: \"Connecting…\" / \"Updating…\" / \"Waiting for network…\" / \"The network is unstable…\" / \"No network…\" / \"Service temporarily unavailable…\" / \"Signed in on another device\" / \"Your sign-in has expired\" / \"Update the app to keep using it\" / \"Service suspended\" / \"Retry\" / \"Sign in again\" / \"Update\" / \"Diagnose\" / \"Development mode\"",
       "connectionConnecting",
       "connectionSyncing",
       "connectionWaiting",
-      "connectionSwitching",
       "connectionReconnecting",
       "connectionWaitingForNetwork",
       "connectionServiceUnavailable",
@@ -978,7 +977,6 @@
       "connectionExpired",
       "connectionUpgradeRequired",
       "connectionAppUnavailable",
-      "connectionRetryIn",
       "connectionRetry",
       "connectionSignIn",
       "connectionUpdate",
@@ -4301,8 +4299,6 @@
       "connectionSyncing",
       "/// en: \"Waiting for network…\" — the title slot without a network.",
       "connectionWaiting",
-      "/// en: \"Switching connection…\" — once a line switch has lasted two seconds.",
-      "connectionSwitching",
       "/// en: \"The network is unstable. Retrying; messages send once it recovers.\" — the strip after two failed rounds.",
       "connectionReconnecting",
       "/// en: \"No network. Messages here stay readable; new ones send once you're online.\" — the strip after five seconds offline.",
@@ -4317,8 +4313,6 @@
       "connectionUpgradeRequired",
       "/// en: \"Service suspended\" — the app is unavailable.",
       "connectionAppUnavailable",
-      "/// en: \"Retrying in \\(n)s\" — the reconnect countdown.",
-      "connectionRetryIn",
       "/// en: \"Retry\" — start a round now.",
       "connectionRetry",
       "/// en: \"Sign in again\" — the way back after being signed out by the server.",
@@ -7131,8 +7125,8 @@
       ]
     },
     "composerOffline": {
-      "zh": "网络已断开，恢复连接后可发送",
-      "en": "Offline. Reconnect to send.",
+      "zh": "联网后可用",
+      "en": "Available once you're online.",
       "kits": ["android", "ios"]
     },
     "composerPlaceholder": {
@@ -7402,24 +7396,6 @@
         "ios"
       ]
     },
-    "connectionRetryIn": {
-      "zh": "{seconds} 秒后重试",
-      "kits": [
-        "android",
-        "ios"
-      ],
-      "params": [
-        "seconds"
-      ],
-      "kit": {
-        "android": {
-          "type": "(Int) -> String"
-        },
-        "ios": {
-          "type": "@Sendable (Int) -> String"
-        }
-      }
-    },
     "connectionServiceUnavailable": {
       "zh": "服务暂时不可用，正在自动恢复",
       "en": "Service temporarily unavailable. Recovering automatically.",
@@ -7435,14 +7411,6 @@
       "kits": [
         "android",
         "flutter",
-        "ios"
-      ]
-    },
-    "connectionSwitching": {
-      "zh": "正在切换线路…",
-      "en": "Switching connection…",
-      "kits": [
-        "android",
         "ios"
       ]
     },
@@ -10124,8 +10092,8 @@
       ]
     },
     "inlineVoiceComposerOffline": {
-      "zh": "离线时录音会保留，恢复连接后可发送",
-      "en": "Your recording stays here. Reconnect to send.",
+      "zh": "录音已保留，联网后可用",
+      "en": "Your recording stays here. Available once you're online.",
       "kits": ["android", "ios"]
     },
     "inlineVoiceComposerSendFailed": {

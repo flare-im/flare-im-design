@@ -15,8 +15,8 @@ final class ComposerOfflineTests: XCTestCase {
             onImage: { XCTFail("Offline") }, onAction: { _ in XCTFail("Offline") },
             enableVoice: true, onVoiceSend: { _, _ in XCTFail("Offline"); return false }, sendBlocked: true)
         let tree = try view.inspect()
-        XCTAssertNoThrow(try tree.find(text: "网络已断开，恢复连接后可发送"))
-        XCTAssertEqual(FlareStrings.english.composerOffline, "Offline. Reconnect to send.")
+        XCTAssertNoThrow(try tree.find(text: "联网后可用"))
+        XCTAssertEqual(FlareStrings.english.composerOffline, "Available once you're online.")
         for name in [s.composerEmoji, s.composerMention, s.composerRichText, s.composerMore, s.composerVoice] {
             let button = try tree.find(ViewType.Button.self) { try $0.accessibilityLabel().string() == name }
             XCTAssertFalse(button.isDisabled(), name)
@@ -106,8 +106,8 @@ final class ComposerOfflineTests: XCTestCase {
         let deliver: (URL, Int) async -> Bool = { _, _ in XCTFail("Offline"); return false }
         let bar = InlineVoiceBar(capture: capture, disabled: false, sendBlocked: true, sendAtLimit: true,
                                  onKeyboard: {}, onSend: deliver)
-        XCTAssertNoThrow(try bar.inspect().find(text: "离线时录音会保留，恢复连接后可发送"))
-        XCTAssertEqual(FlareStrings.english.inlineVoiceComposerOffline, "Your recording stays here. Reconnect to send.")
+        XCTAssertNoThrow(try bar.inspect().find(text: "录音已保留，联网后可用"))
+        XCTAssertEqual(FlareStrings.english.inlineVoiceComposerOffline, "Your recording stays here. Available once you're online.")
         await capture.start {
             submission = capture.submit(deliver, onAccepted: { XCTFail("Offline") })
         }

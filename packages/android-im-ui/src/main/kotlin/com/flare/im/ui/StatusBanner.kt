@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -72,6 +73,9 @@ fun StatusBanner(
     dismissible: Boolean = false,
     onDismiss: (() -> Unit)? = null,
     actionDisabled: Boolean = false,
+    /** Cut the words short after this many lines (the connection strip keeps to one). */
+    maxLines: Int = Int.MAX_VALUE,
+    modifier: Modifier = Modifier,
 ) {
     val colors = flareColors()
     if (LocalAuthLayout.current != null) {
@@ -83,7 +87,7 @@ fun StatusBanner(
     val shape = if (strip) RectangleShape else RoundedCornerShape(FlareSizes.radiusLg)
     val hairline = toneColor.copy(alpha = 0.24f)
     Row(
-        modifier = Modifier
+        modifier = modifier
             // 浮层形态：色调 10% 单独用在内容之上是透的，底下的字会透上来 ——
             // 所以把色调压在一层不透明面上，再加一点高度表明它在页面之上。
             .then(if (floating) Modifier.shadow(6.dp, shape, clip = false) else Modifier)
@@ -134,6 +138,8 @@ fun StatusBanner(
             color = colors.textPrimary,
             fontSize = if (layout != null) FlareSizes.fontSizeLg else FlareSizes.fontSizeMd,
             lineHeight = if (layout != null) FlareSizes.fontSizeLg * 1.55f else FlareSizes.fontSizeMd * 1.48f,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         if (!actionText.isNullOrBlank() && onAction != null) {

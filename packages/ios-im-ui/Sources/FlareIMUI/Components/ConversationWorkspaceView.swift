@@ -12,9 +12,6 @@ public enum FlareWorkspacePaneStatus: String, Sendable, CaseIterable { case read
 /// What a pane actually renders.
 public enum FlareWorkspacePaneRender: String, Sendable { case content, skeleton, empty, failure }
 
-/// Tone of the workspace-wide banner (offline / reconnecting / session expired).
-public enum FlareWorkspaceBannerTone: String, Sendable, CaseIterable { case info, warning, error, success }
-
 /// One pane's host-reported state.
 public struct FlareWorkspacePaneState: Sendable, Equatable {
     /// Defaults to `.ready`.
@@ -34,16 +31,6 @@ public struct FlareWorkspacePaneState: Sendable, Equatable {
     }
 }
 
-/// Cross-pane notice rendered above all three panes.
-public struct FlareWorkspaceBanner: Sendable, Equatable {
-    public var message: String
-    public var tone: FlareWorkspaceBannerTone
-    public var actionLabel: String?
-
-    public init(message: String, tone: FlareWorkspaceBannerTone = .info, actionLabel: String? = nil) {
-        self.message = message; self.tone = tone; self.actionLabel = actionLabel
-    }
-}
 
 /// Map a host pane state onto what to render. A missing state and `.ready` both
 /// fall back to the host content: an unresolved status must never blank a pane
@@ -72,30 +59,6 @@ public func paneRetryVisible(_ state: FlareWorkspacePaneState?, hasRetry: Bool) 
 public func paneEmptyActionVisible(_ state: FlareWorkspacePaneState?, hasAction: Bool) -> Bool {
     guard hasAction, paneRender(state) == .empty, let label = state?.actionLabel else { return false }
     return !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-}
-
-/// Whether the cross-pane banner shows at all. Blank or whitespace-only messages
-/// are not a banner. Independent of pane state: an offline banner can sit above a
-/// list that still reads fine from cache.
-public func workspaceBannerVisible(_ banner: FlareWorkspaceBanner?) -> Bool {
-    guard let banner else { return false }
-    return !banner.message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-}
-
-/// Whether the banner's inline action renders (non-blank label + host handler).
-public func workspaceBannerActionVisible(_ banner: FlareWorkspaceBanner?, hasAction: Bool) -> Bool {
-    guard hasAction, workspaceBannerVisible(banner), let label = banner?.actionLabel else { return false }
-    return !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-}
-
-/// StatusBanner tone for a workspace tone; `error` is StatusBanner's `danger`.
-public func workspaceBannerTone(_ tone: FlareWorkspaceBannerTone?) -> FlareStatusTone {
-    switch tone {
-    case .warning: return .warning
-    case .error: return .danger
-    case .success: return .success
-    default: return .info
-    }
 }
 
 /// One pane's four outcomes, in one place: host content, a skeleton while it
@@ -214,10 +177,8 @@ public struct ConversationWorkspaceView: View {
     private let listState: FlareWorkspacePaneState
     private let chatState: FlareWorkspacePaneState
     private let detailState: FlareWorkspacePaneState
-    private let banner: FlareWorkspaceBanner?
     private let onRetry: ((FlareWorkspacePaneKey) -> Void)?
     private let onEmptyAction: ((FlareWorkspacePaneKey) -> Void)?
-    private let onBannerAction: (() -> Void)?
     private let listEmptyText: String?
     private let chatEmptyText: String?
     private let detailEmptyText: String?
@@ -240,10 +201,8 @@ public struct ConversationWorkspaceView: View {
                 listState: FlareWorkspacePaneState = FlareWorkspacePaneState(),
                 chatState: FlareWorkspacePaneState = FlareWorkspacePaneState(),
                 detailState: FlareWorkspacePaneState = FlareWorkspacePaneState(),
-                banner: FlareWorkspaceBanner? = nil,
                 onRetry: ((FlareWorkspacePaneKey) -> Void)? = nil,
                 onEmptyAction: ((FlareWorkspacePaneKey) -> Void)? = nil,
-                onBannerAction: (() -> Void)? = nil,
                 listEmptyText: String? = nil,
                 chatEmptyText: String? = nil,
                 detailEmptyText: String? = nil,
@@ -259,8 +218,7 @@ public struct ConversationWorkspaceView: View {
         self.hideMobileBar = hideMobileBar; self.backLabel = backLabel
         self.onLayoutChange = onLayoutChange
         self.listState = listState; self.chatState = chatState; self.detailState = detailState
-        self.banner = banner; self.onRetry = onRetry; self.onEmptyAction = onEmptyAction
-        self.onBannerAction = onBannerAction
+        self.onRetry = onRetry; self.onEmptyAction = onEmptyAction
         self.listEmptyText = listEmptyText; self.chatEmptyText = chatEmptyText; self.detailEmptyText = detailEmptyText
         self.listFailureText = listFailureText; self.chatFailureText = chatFailureText; self.detailFailureText = detailFailureText
         self.listLoadingText = listLoadingText; self.chatLoadingText = chatLoadingText; self.detailLoadingText = detailLoadingText
@@ -319,37 +277,26 @@ public struct ConversationWorkspaceView: View {
     private var copy: Copy { resolveCopy(strings) }
 
     public var body: some View {
-        let showBanner = workspaceBannerVisible(banner)
-        let bannerAction = workspaceBannerActionVisible(banner, hasAction: onBannerAction != nil)
-        return VStack(spacing: 0) {
-            if showBanner, let banner {
-                StatusBannerView(text: banner.message, tone: workspaceBannerTone(banner.tone),
-                                 actionText: bannerAction ? banner.actionLabel : nil,
-                                 onAction: bannerAction ? onBannerAction : nil)
-                    .padding(FlareSizes.spacingSm)
-                FlareHairline()
-            }
-            ResponsiveLayoutView(
-                activePane: activePane, onPaneChange: onPaneChange,
-                listWidth: listWidth, detailWidth: detailWidth,
-                hideMobileBar: hideMobileBar, backLabel: copy.backLabel,
-                onLayoutChange: onLayoutChange,
-                list: pane(.list, content: list, state: listState,
-                           emptyText: copy.listEmptyText, failureText: copy.listFailureText,
-                           loadingText: copy.listLoadingText, rows: 6),
-                chat: pane(.chat, content: chat, state: chatState,
-                           emptyText: copy.chatEmptyText, failureText: copy.chatFailureText,
-                           loadingText: copy.chatLoadingText, rows: 5),
-                // The detail pane must exist whenever it has something to say: with a
-                // nil slot but a non-ready state the host has no content yet — which is
-                // exactly when the loading / empty / failure panel is the point.
-                detail: (detail != nil || detailState.status != .ready)
-                    ? pane(.detail, content: detail ?? AnyView(EmptyView()), state: detailState,
-                           emptyText: copy.detailEmptyText, failureText: copy.detailFailureText,
-                           loadingText: copy.detailLoadingText, rows: 1)
-                    : nil
-            )
-        }
+        ResponsiveLayoutView(
+            activePane: activePane, onPaneChange: onPaneChange,
+            listWidth: listWidth, detailWidth: detailWidth,
+            hideMobileBar: hideMobileBar, backLabel: copy.backLabel,
+            onLayoutChange: onLayoutChange,
+            list: pane(.list, content: list, state: listState,
+                       emptyText: copy.listEmptyText, failureText: copy.listFailureText,
+                       loadingText: copy.listLoadingText, rows: 6),
+            chat: pane(.chat, content: chat, state: chatState,
+                       emptyText: copy.chatEmptyText, failureText: copy.chatFailureText,
+                       loadingText: copy.chatLoadingText, rows: 5),
+            // The detail pane must exist whenever it has something to say: with a
+            // nil slot but a non-ready state the host has no content yet — which is
+            // exactly when the loading / empty / failure panel is the point.
+            detail: (detail != nil || detailState.status != .ready)
+                ? pane(.detail, content: detail ?? AnyView(EmptyView()), state: detailState,
+                       emptyText: copy.detailEmptyText, failureText: copy.detailFailureText,
+                       loadingText: copy.detailLoadingText, rows: 1)
+                : nil
+        )
     }
 }
 

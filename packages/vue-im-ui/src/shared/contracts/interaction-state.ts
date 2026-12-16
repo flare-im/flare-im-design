@@ -2,7 +2,7 @@ import type { MessageLifecycle } from "./message-lifecycle";
 
 export type ComposerInteractionMode =
   | "idle" | "typing" | "mentioning" | "replying" | "editing" | "uploading"
-  | "recording" | "sending" | "sendBlocked" | "offline" | "readOnly"
+  | "recording" | "sending" | "sendBlocked" | "readOnly"
   | "slowMode" | "permissionDenied";
 
 export type ComposerInteractionAction =
@@ -17,8 +17,8 @@ export interface ComposerInteractionInput {
   uploading?: boolean;
   recording?: boolean;
   sending?: boolean;
+  /** What is about to be sent cannot be queued for the network and the connection is not online. */
   sendBlocked?: boolean;
-  online?: boolean;
   readOnly?: boolean;
   slowMode?: boolean;
   permissionGranted?: boolean;
@@ -27,7 +27,6 @@ export interface ComposerInteractionInput {
 export function resolveComposerMode(input: ComposerInteractionInput): ComposerInteractionMode {
   if (input.readOnly) return "readOnly";
   if (input.permissionGranted === false) return "permissionDenied";
-  if (input.online === false) return "offline";
   if (input.slowMode) return "slowMode";
   if (input.sendBlocked) return "sendBlocked";
   if (input.sending) return "sending";
@@ -45,7 +44,6 @@ export function composerAllowedActions(mode: ComposerInteractionMode): ReadonlyS
   switch (mode) {
     case "readOnly": return new Set();
     case "permissionDenied": return new Set(["cancel"]);
-    case "offline": return new Set(["type", "newline", "attach", "cancel", "retry"]);
     case "slowMode":
     case "sendBlocked": return new Set(["type", "newline", "attach", "mention", "cancel"]);
     case "sending": return new Set(["cancel"]);

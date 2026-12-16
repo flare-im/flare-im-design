@@ -741,7 +741,6 @@ extension FlareStrings {
         case "connectionConnecting": return self.connectionConnecting
         case "connectionSyncing": return self.connectionSyncing
         case "connectionWaiting": return self.connectionWaiting
-        case "connectionSwitching": return self.connectionSwitching
         case "connectionReconnecting": return self.connectionReconnecting
         case "connectionWaitingForNetwork": return self.connectionWaitingForNetwork
         case "connectionServiceUnavailable": return self.connectionServiceUnavailable
@@ -1986,7 +1985,6 @@ extension FlareStrings {
         case "connectionConnecting": self.connectionConnecting = value
         case "connectionSyncing": self.connectionSyncing = value
         case "connectionWaiting": self.connectionWaiting = value
-        case "connectionSwitching": self.connectionSwitching = value
         case "connectionReconnecting": self.connectionReconnecting = value
         case "connectionWaitingForNetwork": self.connectionWaitingForNetwork = value
         case "connectionServiceUnavailable": self.connectionServiceUnavailable = value

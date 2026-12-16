@@ -883,7 +883,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val composerPlaceholder: String
         get() = (overrides["composerPlaceholder"] as? String) ?: "发送消息"
     val composerOffline: String
-        get() = (overrides["composerOffline"] as? String) ?: "网络已断开，恢复连接后可发送"
+        get() = (overrides["composerOffline"] as? String) ?: "联网后可用"
     val composerReply: String
         get() = (overrides["composerReply"] as? String) ?: "回复"
     val composerEmoji: String
@@ -995,7 +995,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val inlineVoiceComposerSendFailed: String
         get() = (overrides["inlineVoiceComposerSendFailed"] as? String) ?: "发送失败，请重试"
     val inlineVoiceComposerOffline: String
-        get() = (overrides["inlineVoiceComposerOffline"] as? String) ?: "离线时录音会保留，恢复连接后可发送"
+        get() = (overrides["inlineVoiceComposerOffline"] as? String) ?: "录音已保留，联网后可用"
     val emojiStickerPickerEmoji: String
         get() = (overrides["emojiStickerPickerEmoji"] as? String) ?: "表情"
     // 表情目录尚未载入时的进度名；en: "Loading emoji"
@@ -1844,15 +1844,13 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val searchViewMore: String
         get() = (overrides["searchViewMore"] as? String) ?: "查看更多"
 
-    // 连接提示（ConnectionLabel 标题位 / ConnectionNotice 状态条）; en: "Connecting…" / "Updating…" / "Waiting for network…" / "Switching connection…" / "The network is unstable…" / "No network…" / "Service temporarily unavailable…" / "Signed in on another device" / "Your sign-in has expired" / "Update the app to keep using it" / "Service suspended" / "Retrying in {n}s" / "Retry" / "Sign in again" / "Update" / "Diagnose" / "Development mode"
+    // 连接提示（ConnectionLabel 标题位 / ConnectionNotice 状态条）; en: "Connecting…" / "Updating…" / "Waiting for network…" / "The network is unstable…" / "No network…" / "Service temporarily unavailable…" / "Signed in on another device" / "Your sign-in has expired" / "Update the app to keep using it" / "Service suspended" / "Retry" / "Sign in again" / "Update" / "Diagnose" / "Development mode"
     val connectionConnecting: String
         get() = (overrides["connectionConnecting"] as? String) ?: "连接中…"
     val connectionSyncing: String
         get() = (overrides["connectionSyncing"] as? String) ?: "收取中…"
     val connectionWaiting: String
         get() = (overrides["connectionWaiting"] as? String) ?: "等待网络…"
-    val connectionSwitching: String
-        get() = (overrides["connectionSwitching"] as? String) ?: "正在切换线路…"
     val connectionReconnecting: String
         get() = (overrides["connectionReconnecting"] as? String) ?: "网络不太稳定，正在重试，消息会在恢复后发出"
     val connectionWaitingForNetwork: String
@@ -1867,8 +1865,6 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["connectionUpgradeRequired"] as? String) ?: "需要更新后才能继续使用"
     val connectionAppUnavailable: String
         get() = (overrides["connectionAppUnavailable"] as? String) ?: "服务已暂停"
-    val connectionRetryIn: (Int) -> String
-        get() = (overrides["connectionRetryIn"] as? ((Int) -> String)) ?: { seconds -> "$seconds 秒后重试" }
     val connectionRetry: String
         get() = (overrides["connectionRetry"] as? String) ?: "重试"
     val connectionSignIn: String
@@ -4134,7 +4130,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["composerPlaceholder"] as? String) ?: "发送消息"
         set(value) { values["composerPlaceholder"] = value }
     var composerOffline: String
-        get() = (values["composerOffline"] as? String) ?: "网络已断开，恢复连接后可发送"
+        get() = (values["composerOffline"] as? String) ?: "联网后可用"
         set(value) { values["composerOffline"] = value }
     var composerReply: String
         get() = (values["composerReply"] as? String) ?: "回复"
@@ -4302,7 +4298,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["inlineVoiceComposerSendFailed"] as? String) ?: "发送失败，请重试"
         set(value) { values["inlineVoiceComposerSendFailed"] = value }
     var inlineVoiceComposerOffline: String
-        get() = (values["inlineVoiceComposerOffline"] as? String) ?: "离线时录音会保留，恢复连接后可发送"
+        get() = (values["inlineVoiceComposerOffline"] as? String) ?: "录音已保留，联网后可用"
         set(value) { values["inlineVoiceComposerOffline"] = value }
     var emojiStickerPickerEmoji: String
         get() = (values["emojiStickerPickerEmoji"] as? String) ?: "表情"
@@ -5543,7 +5539,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["searchViewMore"] as? String) ?: "查看更多"
         set(value) { values["searchViewMore"] = value }
 
-    // 连接提示（ConnectionLabel 标题位 / ConnectionNotice 状态条）; en: "Connecting…" / "Updating…" / "Waiting for network…" / "Switching connection…" / "The network is unstable…" / "No network…" / "Service temporarily unavailable…" / "Signed in on another device" / "Your sign-in has expired" / "Update the app to keep using it" / "Service suspended" / "Retrying in {n}s" / "Retry" / "Sign in again" / "Update" / "Diagnose" / "Development mode"
+    // 连接提示（ConnectionLabel 标题位 / ConnectionNotice 状态条）; en: "Connecting…" / "Updating…" / "Waiting for network…" / "The network is unstable…" / "No network…" / "Service temporarily unavailable…" / "Signed in on another device" / "Your sign-in has expired" / "Update the app to keep using it" / "Service suspended" / "Retry" / "Sign in again" / "Update" / "Diagnose" / "Development mode"
     var connectionConnecting: String
         get() = (values["connectionConnecting"] as? String) ?: "连接中…"
         set(value) { values["connectionConnecting"] = value }
@@ -5553,9 +5549,6 @@ class FlareStringsBuilder internal constructor() {
     var connectionWaiting: String
         get() = (values["connectionWaiting"] as? String) ?: "等待网络…"
         set(value) { values["connectionWaiting"] = value }
-    var connectionSwitching: String
-        get() = (values["connectionSwitching"] as? String) ?: "正在切换线路…"
-        set(value) { values["connectionSwitching"] = value }
     var connectionReconnecting: String
         get() = (values["connectionReconnecting"] as? String) ?: "网络不太稳定，正在重试，消息会在恢复后发出"
         set(value) { values["connectionReconnecting"] = value }
@@ -5577,9 +5570,6 @@ class FlareStringsBuilder internal constructor() {
     var connectionAppUnavailable: String
         get() = (values["connectionAppUnavailable"] as? String) ?: "服务已暂停"
         set(value) { values["connectionAppUnavailable"] = value }
-    var connectionRetryIn: (Int) -> String
-        get() = (values["connectionRetryIn"] as? ((Int) -> String)) ?: { seconds -> "$seconds 秒后重试" }
-        set(value) { values["connectionRetryIn"] = value }
     var connectionRetry: String
         get() = (values["connectionRetry"] as? String) ?: "重试"
         set(value) { values["connectionRetry"] = value }

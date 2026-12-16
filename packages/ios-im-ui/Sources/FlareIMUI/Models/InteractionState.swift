@@ -2,7 +2,7 @@ import Foundation
 
 public enum FlareComposerInteractionMode: String, Sendable {
     case idle, typing, mentioning, replying, editing, uploading, recording, sending
-    case sendBlocked, offline, readOnly, slowMode, permissionDenied
+    case sendBlocked, readOnly, slowMode, permissionDenied
 }
 
 public enum FlareComposerInteractionAction: String, Sendable, Hashable {
@@ -12,15 +12,15 @@ public enum FlareComposerInteractionAction: String, Sendable, Hashable {
 public struct FlareComposerInteractionInput: Sendable {
     public var hasText = false, mentioning = false, replying = false, editing = false
     public var uploading = false, recording = false, sending = false, sendBlocked = false
-    public var online = true, readOnly = false, slowMode = false, permissionGranted = true
+    public var readOnly = false, slowMode = false, permissionGranted = true
 
     public init(hasText: Bool = false, mentioning: Bool = false, replying: Bool = false,
                 editing: Bool = false, uploading: Bool = false, recording: Bool = false,
-                sending: Bool = false, sendBlocked: Bool = false, online: Bool = true,
+                sending: Bool = false, sendBlocked: Bool = false,
                 readOnly: Bool = false, slowMode: Bool = false, permissionGranted: Bool = true) {
         self.hasText = hasText; self.mentioning = mentioning; self.replying = replying
         self.editing = editing; self.uploading = uploading; self.recording = recording
-        self.sending = sending; self.sendBlocked = sendBlocked; self.online = online
+        self.sending = sending; self.sendBlocked = sendBlocked
         self.readOnly = readOnly; self.slowMode = slowMode; self.permissionGranted = permissionGranted
     }
 }
@@ -28,7 +28,6 @@ public struct FlareComposerInteractionInput: Sendable {
 public func resolveComposerMode(_ input: FlareComposerInteractionInput) -> FlareComposerInteractionMode {
     if input.readOnly { return .readOnly }
     if !input.permissionGranted { return .permissionDenied }
-    if !input.online { return .offline }
     if input.slowMode { return .slowMode }
     if input.sendBlocked { return .sendBlocked }
     if input.sending { return .sending }
@@ -44,7 +43,6 @@ public func composerAllowedActions(_ mode: FlareComposerInteractionMode) -> Set<
     switch mode {
     case .readOnly: return []
     case .permissionDenied: return [.cancel]
-    case .offline: return [.type, .newline, .attach, .cancel, .retry]
     case .slowMode, .sendBlocked: return [.type, .newline, .attach, .mention, .cancel]
     case .sending: return [.cancel]
     case .recording: return [.send, .cancel]

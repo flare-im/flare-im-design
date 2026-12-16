@@ -7,7 +7,12 @@ import XCTest
 /// notice shows at each moment out. The Vue, Flutter and Compose kits run the same file.
 final class ConnectionNoticeTests: XCTestCase {
     private struct Table: Decodable {
-        struct Thresholds: Decodable { let switchingDelayMs: Int64; let reconnectingMinShownMs: Int64 }
+        struct Thresholds: Decodable {
+            let labelDelayMs: Int64
+            let labelMinShownMs: Int64
+            let offlineStripDelayMs: Int64
+            let unstableStripAttempt: Int
+        }
         let thresholds: Thresholds
         let cases: [Vector]
     }
@@ -23,11 +28,10 @@ final class ConnectionNoticeTests: XCTestCase {
         let developmentMode: Bool?
     }
     private struct Expect: Decodable {
-        let visible: Bool
+        let label: String?
+        let visible: Bool?
         let text: String?
         let tone: String?
-        let pulse: Bool?
-        let countdown: Int?
         let action: String?
         let badge: Bool?
         let next: Int64?
@@ -57,10 +61,10 @@ final class ConnectionNoticeTests: XCTestCase {
 
         let switching = FlareConnectionNoticeTracker()
         switching.observe(FlareConnectionStatus(phase: .switching, reason: "drain"), nowMs: 0)
-        XCTAssertFalse(switching.present(nowMs: 1999).visible)
+        XCTAssertNil(switching.present(nowMs: 1999).label)
         let switched = switching.present(nowMs: 2000)
-        XCTAssertEqual(switched.text, .switching)
-        XCTAssertNil(switched.action)
+        XCTAssertEqual(switched.label, .connecting)
+        XCTAssertFalse(switched.visible)
 
         for reason in ["somethingNew", ""] {
             let tracker = FlareConnectionNoticeTracker()
@@ -74,9 +78,11 @@ final class ConnectionNoticeTests: XCTestCase {
 
     func testTheThresholdsAreTheSharedOnes() throws {
         let table = try table()
-        XCTAssertEqual(FlareConnectionNoticeTracker.switchingDelayMs, table.thresholds.switchingDelayMs)
-        XCTAssertEqual(FlareConnectionNoticeTracker.reconnectingMinShownMs, table.thresholds.reconnectingMinShownMs)
-        XCTAssertGreaterThanOrEqual(table.cases.count, 21, "the shared table lost cases")
+        XCTAssertEqual(FlareConnectionNoticeTracker.labelDelayMs, table.thresholds.labelDelayMs)
+        XCTAssertEqual(FlareConnectionNoticeTracker.labelMinShownMs, table.thresholds.labelMinShownMs)
+        XCTAssertEqual(FlareConnectionNoticeTracker.offlineStripDelayMs, table.thresholds.offlineStripDelayMs)
+        XCTAssertEqual(FlareConnectionNoticeTracker.unstableStripAttempt, table.thresholds.unstableStripAttempt)
+        XCTAssertGreaterThanOrEqual(table.cases.count, 18, "the shared table lost cases")
     }
 
     func testEveryMomentShowsWhatTheSharedTableSays() throws {
@@ -86,11 +92,10 @@ final class ConnectionNoticeTests: XCTestCase {
                 if let s = step.status { tracker.observe(try status(s), nowMs: step.at) }
                 let model = tracker.present(nowMs: step.at)
                 let label = "\(vector.name) — step \(index) at \(step.at)"
-                XCTAssertEqual(model.visible, step.expect.visible, label)
+                XCTAssertEqual(model.label?.rawValue, step.expect.label, label)
+                XCTAssertEqual(model.visible, step.expect.visible ?? false, label)
                 XCTAssertEqual(model.text?.rawValue, step.expect.text, label)
                 XCTAssertEqual(model.tone?.rawValue, step.expect.tone, label)
-                XCTAssertEqual(model.pulse, step.expect.pulse ?? false, label)
-                XCTAssertEqual(model.countdown, step.expect.countdown, label)
                 XCTAssertEqual(model.action?.rawValue, step.expect.action, label)
                 XCTAssertEqual(model.badge, step.expect.badge ?? false, label)
                 XCTAssertEqual(tracker.nextChangeAt(nowMs: step.at), step.expect.next, label)
@@ -120,55 +125,51 @@ final class ConnectionNoticeTests: XCTestCase {
         XCTAssertNoThrow(try danger.shape(0))
     }
 
-    func testSyncingHasNoBannerOrAnnouncementEvenWhenProgressChanges() {
-        let tracker = FlareConnectionNoticeTracker()
-        tracker.observe(.init(phase: .connecting), nowMs: 0)
-        XCTAssertTrue(tracker.present(nowMs: 0).visible)
-        for (tick, progress) in [(100, 0.426), (20_000, 1.0)] {
-            let now = Int64(tick)
-            tracker.observe(.init(phase: .syncing, progress: progress), nowMs: now)
-            let model = tracker.present(nowMs: now)
-            XCTAssertFalse(model.visible)
-            XCTAssertEqual(model.bannerText(FlareStrings()), "")
-            XCTAssertNil(model.message(.english))
-            XCTAssertNil(tracker.nextChangeAt(nowMs: now))
-        }
+    @MainActor
+    func testTheStripKeepsOneLineAndOneHeight() throws {
+        let copy = FlareStrings()
+        let row = try StatusBannerView(text: copy.connectionWaitingForNetwork, tone: .neutral, strip: true,
+                                       lineLimit: 1, minHeight: FlareConnectionStrip.height).inspect().hStack()
+        XCTAssertEqual(try row.find(text: copy.connectionWaitingForNetwork).lineLimit(), 1)
+        XCTAssertEqual(try row.flexFrame().minHeight, FlareConnectionStrip.height)
+        XCTAssertEqual(FlareConnectionStrip.height, 64)
     }
 
-    func testTheBannerSaysTheMessageThenTheRetryCountdown() {
+    @MainActor
+    func testTheLabelSwapsWithTheSlotsOwnContent() throws {
+        let quiet = try ConnectionLabel(status: nil) { Text("3 members") }.inspect()
+        XCTAssertNoThrow(try quiet.find(text: "3 members"))
+    }
+
+    func testTheStripAndTheLabelSayTheKitsWords() {
         let zh = FlareStrings()
-        XCTAssertEqual(FlareConnectionNoticeModel(visible: true, text: .reconnecting, countdown: 5).bannerText(zh),
-                       "连接已断开，正在重连… 5 秒后重试")
-        XCTAssertEqual(FlareConnectionNoticeModel(visible: true, text: .kicked).bannerText(zh), "已在其他设备登录")
-        XCTAssertEqual(FlareConnectionNoticeModel(visible: true, text: .reconnecting, countdown: 5).message(zh),
-                       "连接已断开，正在重连…", "the countdown is not part of what is announced")
-        XCTAssertEqual(FlareConnectionNoticeModel.hidden.bannerText(zh), "")
-        XCTAssertEqual(FlareConnectionNoticeAction.retry.label(zh), "重连")
-        XCTAssertEqual(FlareConnectionNoticeAction.update.label(zh), "立即更新")
         let en = FlareStrings.english
-        XCTAssertEqual(FlareConnectionNoticeModel(visible: true, text: .reconnecting, countdown: 1).bannerText(en),
-                       "Connection lost. Reconnecting… Retrying in 1s")
-        XCTAssertEqual(FlareConnectionNoticeAction.signIn.label(en), "Sign in again")
-        XCTAssertEqual(FlareConnectionNoticeAction.retry.label(en), "Reconnect")
         let offline = FlareConnectionNoticeModel(visible: true, text: .waitingForNetwork)
-        XCTAssertEqual(offline.bannerText(zh), "离线中 · 显示本机消息")
-        XCTAssertEqual(offline.bannerText(en), "Offline · showing messages on this device")
+        XCTAssertEqual(offline.message(zh), "网络不可用，可查看本机消息，新消息会在联网后发出")
+        XCTAssertEqual(offline.message(en), "No network. Messages here stay readable; new ones send once you're online.")
+        XCTAssertEqual(FlareConnectionNoticeModel(label: .waitingForNetwork).labelText(zh), "等待网络…")
+        XCTAssertEqual(FlareConnectionNoticeModel(label: .syncing).labelText(zh), "收取中…")
+        XCTAssertNil(FlareConnectionNoticeModel.hidden.message(zh))
+        XCTAssertNil(FlareConnectionNoticeModel.hidden.labelText(zh))
+        XCTAssertEqual(FlareConnectionNoticeAction.retry.label(zh), "重试")
+        XCTAssertEqual(FlareConnectionNoticeAction.update.label(zh), "立即更新")
+        XCTAssertEqual(FlareConnectionNoticeAction.retry.label(en), "Retry")
+        XCTAssertEqual(FlareConnectionNoticeAction.signIn.label(en), "Sign in again")
     }
 
-    func testEveryMessageAndActionHasChineseAndEnglishCopy() {
-        let texts: [FlareConnectionNoticeText] = [.connecting, .switching, .reconnecting, .waitingForNetwork,
-                                                  .serviceUnavailable, .kicked, .expired, .upgradeRequired,
-                                                  .appUnavailable]
-        let actions: [FlareConnectionNoticeAction] = [.retry, .signIn, .update, .diagnose]
-        // The middle dot has the Common script and is also used in Han text.
-        for text in texts {
-            let model = FlareConnectionNoticeModel(visible: true, text: text)
-            let zh = model.bannerText(FlareStrings())
-            let en = model.bannerText(.english)
-            XCTAssertNotNil(zh.range(of: "\\p{sc=Han}", options: .regularExpression), "\(text): \(zh)")
-            XCTAssertNil(en.range(of: "\\p{sc=Han}", options: .regularExpression), "\(text): \(en)")
+    func testEveryLabelMessageAndActionHasChineseAndEnglishCopy() {
+        let han = "\\p{sc=Han}"
+        for label in FlareConnectionLabelText.allCases {
+            let model = FlareConnectionNoticeModel(label: label)
+            XCTAssertNotNil(model.labelText(FlareStrings())?.range(of: han, options: .regularExpression), "\(label)")
+            XCTAssertNil(model.labelText(.english)?.range(of: han, options: .regularExpression), "\(label)")
         }
-        for action in actions {
+        for text in FlareConnectionNoticeText.allCases {
+            let model = FlareConnectionNoticeModel(visible: true, text: text)
+            XCTAssertNotNil(model.message(FlareStrings())?.range(of: han, options: .regularExpression), "\(text)")
+            XCTAssertNil(model.message(.english)?.range(of: han, options: .regularExpression), "\(text)")
+        }
+        for action in FlareConnectionNoticeAction.allCases {
             XCTAssertNotEqual(action.label(FlareStrings()), action.label(.english), "\(action)")
         }
     }

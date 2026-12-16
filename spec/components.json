@@ -6045,16 +6045,11 @@
         "paneChange",
         "retry",
         "emptyAction",
-        "bannerAction",
         "layoutChange"
       ],
       "eventPlatforms": {
         "paneChange": [
           "vue"
-        ],
-        "bannerAction": [
-          "ios",
-          "compose"
         ]
       },
       "platforms": {
@@ -13613,8 +13608,8 @@
             "flutter"
           ],
           "description": {
-            "en": "What the slot shows while the connection is quiet (Vue: the default slot).",
-            "zh": "连接安静时此位置显示的内容（Vue 用默认插槽）。"
+            "en": "What the slot shows while the connection is quiet (Vue: the default slot; SwiftUI and Compose: the trailing content).",
+            "zh": "连接安静时此位置显示的内容（Vue 用默认插槽；SwiftUI 与 Compose 用尾随的 content）。"
           }
         }
       ],
@@ -13633,6 +13628,14 @@
         "flutter": {
           "package": "flare_im_design",
           "symbol": "FlareConnectionLabel"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ConnectionLabel"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConnectionLabel"
         }
       },
       "accessibility": {
@@ -13650,8 +13653,8 @@
         "screenReaderSemantics": "The words are announced politely when they change; the ring is decorative."
       },
       "notes": {
-        "en": "Rules: spec/connection-notice-vectors.json `label`. An outage (connecting, switching, reconnecting, waitingForNetwork, serviceUnavailable — one span, one clock) or a catch-up (syncing, its own clock) that has lasted 2 s shows 连接中… (waitingForNetwork 等待网络…, syncing 收取中…); a label already showing when the span changes goes straight on; once online it stays until it has been up 1 s; actionRequired and idle clear it. While quiet the slot shows its own content (the header's sync status, presence, typing, member count), and the swap keeps the slot's height, so the list under the header moves 0 px. The headers take it through `connection`. Natives follow in their kit step.",
-        "zh": "规则：spec/connection-notice-vectors.json 的 `label`。断线（connecting、switching、reconnecting、waitingForNetwork、serviceUnavailable 为同一段、同一时钟）或补收（syncing，单独计时）持续满 2 秒显示 连接中…（waitingForNetwork 为 等待网络…，syncing 为 收取中…）；段切换时已显示的标签直接延续；online 后保持到显示满 1 秒；actionRequired 与 idle 立即清除。安静时显示此位置原有内容（页头同步状态、在线状态、正在输入、成员数），替换时高度不变，页头下的列表移动 0 px。页头经 `connection` 使用它。原生端随其 kit 步骤补齐。"
+        "en": "Rules: spec/connection-notice-vectors.json `label`. An outage (connecting, switching, reconnecting, waitingForNetwork, serviceUnavailable — one span, one clock) or a catch-up (syncing, its own clock) that has lasted 2 s shows 连接中… (waitingForNetwork 等待网络…, syncing 收取中…); a label already showing when the span changes goes straight on; once online it stays until it has been up 1 s; actionRequired and idle clear it. While quiet the slot shows its own content (the header's sync status, presence, typing, member count), and the swap keeps the slot's height, so the list under the header moves 0 px. The Vue and Flutter headers take it through `connection`; on the natives the host places it in the header's title slot.",
+        "zh": "规则：spec/connection-notice-vectors.json 的 `label`。断线（connecting、switching、reconnecting、waitingForNetwork、serviceUnavailable 为同一段、同一时钟）或补收（syncing，单独计时）持续满 2 秒显示 连接中…（waitingForNetwork 为 等待网络…，syncing 为 收取中…）；段切换时已显示的标签直接延续；online 后保持到显示满 1 秒；actionRequired 与 idle 立即清除。安静时显示此位置原有内容（页头同步状态、在线状态、正在输入、成员数），替换时高度不变，页头下的列表移动 0 px。Vue 与 Flutter 页头经 `connection` 使用它；原生端由宿主放进页头的标题位。"
       }
     },
     {
@@ -27805,8 +27808,8 @@
       "name": "ConversationWorkspace",
       "category": "Layout",
       "summary": {
-        "en": "Conversation workspace — composes ResponsiveLayout and resolves loading / empty / failure for the list, chat and detail panes in one place, plus a cross-pane banner.",
-        "zh": "会话工作区 —— 组合 ResponsiveLayout，在一处统一列表 / 聊天 / 详情三栏的加载、空、失败状态，并提供跨栏全局提示。"
+        "en": "Conversation workspace — composes ResponsiveLayout and resolves loading / empty / failure for the list, chat and detail panes in one place. The connection has its own place: ConnectionNotice above the list, ConnectionLabel in the title slot.",
+        "zh": "会话工作区 —— 组合 ResponsiveLayout，在一处统一列表 / 聊天 / 详情三栏的加载、空、失败状态。连接状态另有位置：列表上方的 ConnectionNotice 与标题位的 ConnectionLabel。"
       },
       "dataSource": {
         "en": "Host-owned pane content and per-pane status; no data ownership, no network, no timers.",
@@ -27889,18 +27892,6 @@
           }
         },
         {
-          "name": "banner",
-          "type": "{ tone?: 'info'|'warning'|'error'|'success'; message: string; actionLabel?: string }",
-          "platforms": [
-            "ios",
-            "compose"
-          ],
-          "description": {
-            "en": "Cross-pane notice (offline / reconnecting / session expired) rendered above all three panes. Blank or whitespace-only messages render nothing; it can coexist with any pane state.",
-            "zh": "跨栏全局提示（断网 / 重连 / 会话过期），渲染在三栏之上。message 为空或纯空白则不渲染；可与任意栏内状态并存。"
-          }
-        },
-        {
           "name": "listEmptyText",
           "type": "string",
           "description": {
@@ -27978,22 +27969,14 @@
         "loading",
         "empty",
         "failure",
-        "partialFailure",
-        "banner"
+        "partialFailure"
       ],
       "events": [
         "paneChange",
         "retry",
         "emptyAction",
-        "bannerAction",
         "layoutChange"
       ],
-      "eventPlatforms": {
-        "bannerAction": [
-          "ios",
-          "compose"
-        ]
-      },
       "platforms": {
         "vue": {
           "package": "@flareim/design-vue",

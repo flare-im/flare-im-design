@@ -34,14 +34,6 @@ final class WorkspaceStateMatrixTests: XCTestCase {
         XCTAssertTrue(paneEmptyActionVisible(empty, hasAction: true))
     }
 
-    func testTheBannerIsIndependentOfEveryPane() {
-        XCTAssertFalse(workspaceBannerVisible(nil))
-        XCTAssertFalse(workspaceBannerVisible(FlareWorkspaceBanner(message: "   ")))
-        XCTAssertTrue(workspaceBannerVisible(FlareWorkspaceBanner(message: "Offline")))
-        XCTAssertEqual(workspaceBannerTone(.warning), .warning)
-        XCTAssertEqual(workspaceBannerTone(.error), .danger)
-    }
-
     func testTheFrameCarriesGenericCopy() {
         // A frame that also hosts contacts and settings must not say "conversation".
         let strings = FlareStrings()

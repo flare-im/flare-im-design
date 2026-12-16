@@ -399,7 +399,6 @@ public struct WorkspaceFrameView: View {
     private let state: FlareWorkspaceState
     private let onRetry: ((FlareApplicationWorkspacePane) -> Void)?
     private let onEmptyAction: ((FlareApplicationWorkspacePane) -> Void)?
-    private let onBannerAction: (() -> Void)?
     private let onLayoutChange: ((FlareWorkspacePresentation) -> Void)?
     @Environment(\.flareStrings) private var strings
 
@@ -410,12 +409,11 @@ public struct WorkspaceFrameView: View {
                 state: FlareWorkspaceState = .init(),
                 onRetry: ((FlareApplicationWorkspacePane) -> Void)? = nil,
                 onEmptyAction: ((FlareApplicationWorkspacePane) -> Void)? = nil,
-                onBannerAction: (() -> Void)? = nil,
                 onLayoutChange: ((FlareWorkspacePresentation) -> Void)? = nil) {
         self.activePane = activePane
         self.primary = primary; self.content = content; self.detail = detail
         self.state = state; self.onRetry = onRetry
-        self.onEmptyAction = onEmptyAction; self.onBannerAction = onBannerAction
+        self.onEmptyAction = onEmptyAction
         self.onLayoutChange = onLayoutChange
     }
 
@@ -459,21 +457,11 @@ public struct WorkspaceFrameView: View {
     }
 
     public var body: some View {
-        let banner = state.banner
-        let bannerAction = workspaceBannerActionVisible(banner, hasAction: onBannerAction != nil)
-        return VStack(spacing: 0) {
-            if let banner, workspaceBannerVisible(banner) {
-                StatusBannerView(text: banner.message, tone: workspaceBannerTone(banner.tone),
-                                 actionText: bannerAction ? banner.actionLabel : nil,
-                                 onAction: bannerAction ? onBannerAction : nil)
-                    .padding(FlareSizes.spacingSm)
-            }
-            AppLayoutView(activePane: activePane,
-                          primary: primary.map { pane(.primary, $0) },
-                          content: pane(.content, content),
-                          detail: detail.map { pane(.detail, $0) },
-                          onLayoutChange: onLayoutChange)
-        }
+        AppLayoutView(activePane: activePane,
+                      primary: primary.map { pane(.primary, $0) },
+                      content: pane(.content, content),
+                      detail: detail.map { pane(.detail, $0) },
+                      onLayoutChange: onLayoutChange)
     }
 }
 

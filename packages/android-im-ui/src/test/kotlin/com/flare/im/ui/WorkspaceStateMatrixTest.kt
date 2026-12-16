@@ -62,14 +62,6 @@ class WorkspaceStateMatrixTest {
         assertTrue(paneEmptyActionVisible(empty, hasAction = true))
     }
 
-    @Test fun theBannerIsIndependentOfEveryPane() {
-        assertFalse(workspaceBannerVisible(null))
-        assertFalse(workspaceBannerVisible(FlareWorkspaceBanner(message = "   ")))
-        assertTrue(workspaceBannerVisible(FlareWorkspaceBanner(message = "Offline")))
-        assertEquals(FlareStatusTone.Warning, workspaceBannerTone(FlareWorkspaceBannerTone.Warning))
-        assertEquals(FlareStatusTone.Danger, workspaceBannerTone(FlareWorkspaceBannerTone.Error))
-    }
-
     @Test fun theFrameCarriesGenericCopy() {
         // A frame that also hosts contacts and settings must not say "conversation".
         val strings = FlareStrings()

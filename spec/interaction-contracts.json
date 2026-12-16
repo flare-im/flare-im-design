@@ -55,7 +55,6 @@
         "recording",
         "sending",
         "sendBlocked",
-        "offline",
         "readOnly",
         "slowMode",
         "permissionDenied"
@@ -63,7 +62,6 @@
       "precedence": [
         "readOnly",
         "permissionDenied",
-        "offline",
         "slowMode",
         "sendBlocked",
         "sending",

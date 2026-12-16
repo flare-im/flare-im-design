@@ -434,15 +434,15 @@ fun DesktopAppShell(
 }
 
 /**
- * One host state per pane, plus the cross-pane banner. Contacts, settings,
- * search and media all come through here, so the fallback text stays generic
- * and the panes resolve through the same [WorkspacePane] the inbox uses.
+ * One host state per pane. Contacts, settings, search and media all come through
+ * here, so the fallback text stays generic and the panes resolve through the same
+ * [WorkspacePane] the inbox uses. The connection has one place: [ConnectionNotice]
+ * at the top of the conversation list and [ConnectionLabel] in the title slot.
  */
 data class FlareWorkspaceState(
     val primary: FlareWorkspacePaneState = FlareWorkspacePaneState(),
     val content: FlareWorkspacePaneState = FlareWorkspacePaneState(),
     val detail: FlareWorkspacePaneState = FlareWorkspacePaneState(),
-    val banner: FlareWorkspaceBanner? = null,
 )
 
 private fun FlareWorkspaceState.pane(pane: FlareApplicationWorkspacePane): FlareWorkspacePaneState = when (pane) {
@@ -479,13 +479,10 @@ fun WorkspaceFrame(
     state: FlareWorkspaceState = FlareWorkspaceState(),
     onRetry: ((FlareApplicationWorkspacePane) -> Unit)? = null,
     onEmptyAction: ((FlareApplicationWorkspacePane) -> Unit)? = null,
-    onBannerAction: (() -> Unit)? = null,
     /** The presentation the frame settled on (pane mode + detail mode); see [AppLayout]. */
     onLayoutChange: ((FlareWorkspacePresentation) -> Unit)? = null,
 ) {
     val strings = flareStrings()
-    val banner = state.banner
-    val bannerAction = workspaceBannerActionVisible(banner, onBannerAction != null)
 
     @Composable
     fun pane(key: FlareApplicationWorkspacePane, body: @Composable () -> Unit) = WorkspacePane(
@@ -502,16 +499,6 @@ fun WorkspaceFrame(
     )
 
     Column(Modifier.fillMaxSize()) {
-        if (banner != null && workspaceBannerVisible(banner)) {
-            Column(Modifier.fillMaxWidth().padding(FlareSizes.spacingSm)) {
-                StatusBanner(
-                    text = banner.message,
-                    tone = workspaceBannerTone(banner.tone),
-                    actionText = if (bannerAction) banner.actionLabel else null,
-                    onAction = if (bannerAction) onBannerAction else null,
-                )
-            }
-        }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             AppLayout(
                 primary = { pane(FlareApplicationWorkspacePane.Primary, primary) },

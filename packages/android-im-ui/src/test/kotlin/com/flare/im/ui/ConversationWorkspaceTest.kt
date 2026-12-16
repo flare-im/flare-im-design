@@ -75,38 +75,6 @@ class ConversationWorkspaceTest {
         assertFalse(paneRetryVisible(detail, hasRetry = true))
     }
 
-    @Test fun bannerVisibilityIgnoresBlankMessages() {
-        assertFalse(workspaceBannerVisible(null))
-        assertFalse(workspaceBannerVisible(FlareWorkspaceBanner(message = "")))
-        assertFalse(workspaceBannerVisible(FlareWorkspaceBanner(message = "   ")))
-        assertFalse(workspaceBannerVisible(FlareWorkspaceBanner(message = "\n\t ")))
-        assertTrue(workspaceBannerVisible(FlareWorkspaceBanner(message = "网络已断开")))
-    }
-
-    @Test fun bannerCoexistsWithReadablePane() {
-        val banner = FlareWorkspaceBanner(message = "离线，显示的是缓存内容", tone = FlareWorkspaceBannerTone.Warning)
-        assertTrue(workspaceBannerVisible(banner))
-        assertEquals(FlareWorkspacePaneRender.Content, paneRender(FlareWorkspacePaneState()))
-    }
-
-    @Test fun bannerActionNeedsLabelAndHandler() {
-        val withLabel = FlareWorkspaceBanner(message = "离线", actionLabel = "重连")
-        assertTrue(workspaceBannerActionVisible(withLabel, hasAction = true))
-        assertFalse(workspaceBannerActionVisible(withLabel, hasAction = false))
-        assertFalse(workspaceBannerActionVisible(FlareWorkspaceBanner("离线", actionLabel = "  "), hasAction = true))
-        assertFalse(workspaceBannerActionVisible(FlareWorkspaceBanner("离线"), hasAction = true))
-        assertFalse(workspaceBannerActionVisible(FlareWorkspaceBanner("  ", actionLabel = "重连"), hasAction = true))
-        assertFalse(workspaceBannerActionVisible(null, hasAction = true))
-    }
-
-    @Test fun bannerToneMapsErrorToDanger() {
-        assertEquals(
-            listOf(FlareStatusTone.Info, FlareStatusTone.Warning, FlareStatusTone.Danger, FlareStatusTone.Success),
-            FlareWorkspaceBannerTone.entries.map { workspaceBannerTone(it) },
-        )
-        assertEquals(FlareStatusTone.Info, workspaceBannerTone(null))
-    }
-
     @Test fun skeletonVariantPerPane() {
         assertEquals(
             listOf(SkeletonVariant.Conversation, SkeletonVariant.Message, SkeletonVariant.Profile),

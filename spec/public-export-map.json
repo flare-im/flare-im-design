@@ -1446,6 +1446,16 @@
           "package": "flare_im_design",
           "symbol": "FlareConnectionLabel",
           "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_connection_label.dart"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConnectionLabel",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ConnectionNotice.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ConnectionLabel",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConnectionNoticeView.swift"
         }
       }
     },

@@ -9,7 +9,7 @@ void main() {
         const FlareComposerInteractionInput(
           readOnly: true,
           recording: true,
-          online: false,
+          sendBlocked: true,
         ),
       ),
       FlareComposerInteractionMode.readOnly,
@@ -18,13 +18,13 @@ void main() {
       resolveComposerMode(
         const FlareComposerInteractionInput(
           permissionGranted: false,
-          online: false,
+          sendBlocked: true,
         ),
       ),
       FlareComposerInteractionMode.permissionDenied,
     );
     expect(
-      composerAllowedActions(FlareComposerInteractionMode.offline),
+      composerAllowedActions(FlareComposerInteractionMode.sendBlocked),
       isNot(contains(FlareComposerInteractionAction.send)),
     );
   });

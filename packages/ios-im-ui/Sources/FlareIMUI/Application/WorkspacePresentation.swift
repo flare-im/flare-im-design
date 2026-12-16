@@ -100,21 +100,21 @@ public func resolveApplicationNavigationPresentation(
     }
 }
 
-/// One host state per pane, plus the cross-pane banner. Contacts, settings,
-/// search and media all come through here, so the fallback text stays generic
-/// and the panes resolve through the same `WorkspacePaneView` the inbox uses.
+/// One host state per pane. Contacts, settings, search and media all come through
+/// here, so the fallback text stays generic and the panes resolve through the same
+/// `WorkspacePaneView` the inbox uses. The connection has one place:
+/// ``ConnectionNoticeView`` at the top of the conversation list and ``ConnectionLabel``
+/// in the title slot.
 public struct FlareWorkspaceState: Sendable, Equatable {
     public var primary: FlareWorkspacePaneState
     public var content: FlareWorkspacePaneState
     public var detail: FlareWorkspacePaneState
-    public var banner: FlareWorkspaceBanner?
 
     public init(primary: FlareWorkspacePaneState = .init(),
                 content: FlareWorkspacePaneState = .init(),
-                detail: FlareWorkspacePaneState = .init(),
-                banner: FlareWorkspaceBanner? = nil) {
+                detail: FlareWorkspacePaneState = .init()) {
         self.primary = primary; self.content = content
-        self.detail = detail; self.banner = banner
+        self.detail = detail
     }
 
     func pane(_ pane: FlareApplicationWorkspacePane) -> FlareWorkspacePaneState {
