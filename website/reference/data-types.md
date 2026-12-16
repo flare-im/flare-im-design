@@ -1197,7 +1197,7 @@ title: 数据类型
 
 `FlareActionMenuStyle`
 
-> 锚定的 ActionMenu 如何画行：standard（触发菜单）、context（右键，行高 33）或 launcher（＋ 菜单，行高 42、14 圆角）。
+> 锚定的 ActionMenu 支持 standard（触发菜单）、context（右键，行高 33）和 launcher（＋ 快捷菜单，手机行高至少 48、侧栏行高至少 42，圆角 14）。
 
 `standard` · `context` · `launcher`
 

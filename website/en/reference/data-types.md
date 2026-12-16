@@ -1197,7 +1197,7 @@ title: Data Types
 
 `FlareActionMenuStyle`
 
-> How an anchored ActionMenu draws its rows: standard (trigger menu), context (secondary click, 33-high rows) or launcher (the ＋ menu, 42-high rows in a 14-rounded box).
+> Anchored ActionMenu rows use standard for trigger menus, context for secondary clicks (33 high), or launcher for the ＋ quick menu (minimum 48 on phones and 42 beside the rail, with a 14 corner radius).
 
 `standard` · `context` · `launcher`
 
