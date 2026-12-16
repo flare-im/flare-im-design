@@ -7,7 +7,6 @@ const ready = { status: "ready" };
 const listState = ref({ ...ready });
 const chatState = ref({ ...ready });
 const detailState = ref({ ...ready });
-const banner = ref(undefined);
 const activePane = ref("chat");
 const last = ref("尚未操作");
 
@@ -15,7 +14,6 @@ function reset() {
   listState.value = { ...ready };
   chatState.value = { ...ready };
   detailState.value = { ...ready };
-  banner.value = undefined;
   last.value = "尚未操作";
 }
 function loading() {
@@ -37,9 +35,6 @@ function partialFailure() {
 function failureWithoutRecovery() {
   chatState.value = { status: "failure", message: "该会话已被管理员关闭，无法加载消息" };
 }
-function offline() {
-  banner.value = { tone: "warning", message: "离线，显示的是缓存内容", actionLabel: "重连" };
-}
 function retry(pane) {
   last.value = `重试：${pane}`;
   if (pane === "chat") chatState.value = { status: "loading" };
@@ -58,11 +53,9 @@ function retry(pane) {
           :list-state="listState"
           :chat-state="chatState"
           :detail-state="detailState"
-          :banner="banner"
           back-label="返回"
           @pane-change="activePane = $event"
           @retry="retry"
-          @banner-action="last = '全局提示操作：重连'"
         >
           <template #list><div class="pane pane--list">会话列表内容</div></template>
           <template #chat><div class="pane">消息时间线内容</div></template>
@@ -75,7 +68,6 @@ function retry(pane) {
         <button @click="empty">空</button>
         <button @click="partialFailure">部分失败</button>
         <button @click="failureWithoutRecovery">失败但无恢复动作</button>
-        <button @click="offline">离线全局提示</button>
       </div>
       <p role="status">{{ last }}。本地状态演示，不发起任何请求。</p>
     </div>

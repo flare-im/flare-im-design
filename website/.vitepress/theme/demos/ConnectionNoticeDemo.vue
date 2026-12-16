@@ -4,8 +4,8 @@ import { useRoute } from "vitepress";
 import { FlareButton, FlareConnectionNotice, FlareSwitch } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 宿主只把 SDK 的 connection://status 原样交给组件：何时显示、显示什么、给什么动作都由组件库决定。
-// syncing 满 1 秒、switching 满 2 秒才出现；reconnecting 倒计时到下次尝试并提供「立即重试」，
-// 重连横幅至少停留 1.5 秒；actionRequired 按原因给出「重新登录」或「立即更新」。
+// 状态条只在断网满 5 秒、reconnecting 第 2 轮起（配「重试」）、serviceUnavailable（配「诊断」）
+// 与 actionRequired（按原因给「重新登录」或「立即更新」）时出现；标题位的「连接中…」见 ConnectionLabel。
 const route = useRoute();
 const en = computed(() => route.path.startsWith("/en"));
 const phases = [
