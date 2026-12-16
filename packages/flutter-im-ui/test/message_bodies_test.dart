@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,6 +167,62 @@ void main() {
       }
     });
 
+    testWidgets('a sticker keeps its shown frame when a later frame fails', (
+      tester,
+    ) async {
+      const playing = NetworkImage('https://example.test/playing.webp');
+      const broken = NetworkImage('https://example.test/broken.webp');
+      final frame = await tester.runAsync(
+        () => createTestImage(width: 198, height: 105),
+      );
+      final playingFrames = _FramesThenError();
+      final brokenFrames = _FramesThenError();
+      imageCache.putIfAbsent(playing, () => playingFrames);
+      imageCache.putIfAbsent(broken, () => brokenFrames);
+      addTearDown(() => imageCache.evict(playing));
+      addTearDown(() => imageCache.evict(broken));
+      final catalog = FlareEmojiStickerCatalog.instance;
+      catalog.registerStickerPacks(const [
+        FlareStickerPackRegistration(
+          id: 'frames_pack',
+          title: 'Frames',
+          stickers: [
+            FlareStickerAssetRegistration(stickerId: 'playing', image: playing),
+            FlareStickerAssetRegistration(stickerId: 'broken', image: broken),
+          ],
+        ),
+      ]);
+      addTearDown(catalog.clearRegisteredStickerPacks);
+      await tester.pumpWidget(
+        _host(
+          const Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FlareStickerPackMessage(
+                stickerId: 'playing',
+                packageId: 'frames_pack',
+              ),
+              FlareStickerPackMessage(
+                stickerId: 'broken',
+                packageId: 'frames_pack',
+              ),
+            ],
+          ),
+        ),
+      );
+      playingFrames.frame(frame!);
+      await tester.pump();
+      playingFrames.fail();
+      brokenFrames.fail();
+      await tester.pump();
+
+      final shown = tester.widget<RawImage>(find.byType(RawImage));
+      expect(shown.image!.isCloneOf(frame), isTrue);
+      expect(tester.getSize(find.byType(RawImage)), const Size(99, 52.5));
+      // Only the sticker that never drew a frame falls back.
+      expect(find.text('贴纸加载失败'), findsOneWidget);
+    });
+
     testWidgets('text renders its body', (tester) async {
       await tester.pumpWidget(
         _host(const FlareTextMessage(text: 'hello there')),
@@ -247,4 +305,11 @@ void main() {
       expect(find.text('7"'), findsOneWidget);
     });
   });
+}
+
+class _FramesThenError extends ImageStreamCompleter {
+  void frame(ui.Image image) => setImage(ImageInfo(image: image));
+
+  void fail() =>
+      reportError(exception: Exception('Could not getPixels for frame 1'));
 }

@@ -33,33 +33,59 @@ Size _stickerMessageSize(Size pixels) {
 
 // Read the frame Image already decoded. ID-only stickers have no wire dimensions,
 // and a scaled decode can break animations that depend on previous frames.
-Widget _messageImage({
-  required ImageProvider<Object> image,
-  required Widget fallback,
-  Size initialSize = _placeholderSize,
-}) => Image(
-  image: image,
-  fit: BoxFit.contain,
-  gaplessPlayback: true,
-  excludeFromSemantics: true,
-  frameBuilder: (context, child, frame, synchronous) {
-    final decoded = child is RawImage ? child.image : null;
-    final size = decoded == null
-        ? initialSize
-        : _stickerMessageSize(
-            Size(decoded.width.toDouble(), decoded.height.toDouble()),
-          );
-    return Center(
-      widthFactor: 1,
-      heightFactor: 1,
-      child: Semantics(
-        image: true,
-        child: SizedBox.fromSize(size: size, child: child),
-      ),
-    );
-  },
-  errorBuilder: (_, _, _) => fallback,
-);
+class _MessageImage extends StatefulWidget {
+  const _MessageImage({
+    required this.image,
+    required this.fallback,
+    this.initialSize = _placeholderSize,
+  });
+
+  final ImageProvider<Object> image;
+  final Widget fallback;
+  final Size initialSize;
+
+  @override
+  State<_MessageImage> createState() => _MessageImageState();
+}
+
+class _MessageImageState extends State<_MessageImage> {
+  // A later frame that fails to decode keeps the frame already shown.
+  Widget? _shown;
+
+  @override
+  void didUpdateWidget(_MessageImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.image != widget.image) _shown = null;
+  }
+
+  @override
+  Widget build(BuildContext context) => Image(
+    image: widget.image,
+    fit: BoxFit.contain,
+    gaplessPlayback: true,
+    excludeFromSemantics: true,
+    frameBuilder: (context, child, frame, synchronous) {
+      final decoded = child is RawImage ? child.image : null;
+      final size = decoded == null
+          ? widget.initialSize
+          : _stickerMessageSize(
+              Size(decoded.width.toDouble(), decoded.height.toDouble()),
+            );
+      final framed = Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Semantics(
+          image: true,
+          child: SizedBox.fromSize(size: size, child: child),
+        ),
+      );
+      // frame is null while a new image still shows the old one (gapless).
+      if (decoded != null && frame != null) _shown = framed;
+      return framed;
+    },
+    errorBuilder: (_, _, _) => _shown ?? widget.fallback,
+  );
+}
 
 /// Emoji-pack message body (`[key]` / bare key / a raw unicode emoji). A known
 /// pack key renders the animated webp; otherwise the localized `[label]` or a
@@ -110,7 +136,7 @@ class _FlareEmojiPackMessageState extends State<FlareEmojiPackMessage> {
         packKey,
         locale: locale,
       );
-      return _messageImage(
+      return _MessageImage(
         image: FlareEmojiStickerCatalog.instance.emojiImageProvider(packKey),
         fallback: SizedBox.fromSize(
           size: _placeholderSize,
@@ -172,14 +198,14 @@ class FlareStickerPackMessage extends StatelessWidget {
       FlareStrings.of(context).stickerLoadFailed,
     );
     final fallback = hasNet
-        ? _messageImage(
+        ? _MessageImage(
             image: NetworkImage(net),
             initialSize: size,
             fallback: placeholder,
           )
         : placeholder;
     if (stickerId.trim().isEmpty) return fallback;
-    return _messageImage(
+    return _MessageImage(
       image: FlareEmojiStickerCatalog.instance.stickerImageProvider(
         stickerId: stickerId,
         packageId: packageId,
