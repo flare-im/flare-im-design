@@ -93,9 +93,10 @@ struct VoiceHoldBubble: View {
     }
 
     private var instruction: String {
-        let move = app.voiceMove(pointer: pointer, cancelling: cancelling)
+        let move = cancelling ? (pointer ? app.voiceMoveResume : app.voiceSlideResume)
+            : (pointer ? app.voiceMoveCancel : app.voiceSlideCancel)
         guard !cancelling, !capture.sendBlocked, let remaining = capture.countdown else { return move }
-        return move + " · " + app.voiceCountdown(remaining)
+        return move + " · " + app.voiceAutoSend(seconds: remaining)
     }
 
     var body: some View {

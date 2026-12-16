@@ -54,7 +54,7 @@ internal fun voiceElapsed(capture: VoiceRecorder): Int {
 
 internal fun voiceCountdown(ms: Int, strings: FlareAppStrings): String? {
     val seconds = (VOICE_LIMIT_MS - ms + 999) / 1000
-    return if (seconds in 1..10) strings.voiceAutoSend.replace("{seconds}", seconds.toString()) else null
+    return if (seconds in 1..10) strings.voiceAutoSend(seconds) else null
 }
 
 private class VoicePosition(val x: Int, val bottom: Int, val bounds: IntRect, val inset: Int) : PopupPositionProvider {

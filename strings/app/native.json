@@ -192,5 +192,20 @@
   "pluginCapability.unavailable": { "zh-CN": "此设备无法完成这项操作", "en-US": "This device can't do that" },
   "pluginCapability.mediaFailed": { "zh-CN": "无法打开，请重试", "en-US": "Couldn't open it. Try again." },
   "pluginCapability.denied": { "zh-CN": "你没有允许插件使用这项能力", "en-US": "You didn't allow the plugin to use this" },
-  "pluginCapability.nativeUnavailable": { "zh-CN": "此应用不支持插件请求的这项能力", "en-US": "This app doesn't offer what the plugin asked for" }
+  "pluginCapability.nativeUnavailable": { "zh-CN": "此应用不支持插件请求的这项能力", "en-US": "This app doesn't offer what the plugin asked for" },
+  "voice.holdTip": { "zh-CN": "按住说话，松开发送", "en-US": "Hold to talk, release to send" },
+  "voice.holdMouseTip": { "zh-CN": "按住鼠标左键说话", "en-US": "Hold the left mouse button to talk" },
+  "voice.releaseSend": { "zh-CN": "松开发送", "en-US": "Release to send" },
+  "voice.releaseKeep": { "zh-CN": "松开保留", "en-US": "Release to keep" },
+  "voice.releaseCancel": { "zh-CN": "松开取消", "en-US": "Release to cancel" },
+  "voice.slideCancel": { "zh-CN": "上滑取消", "en-US": "Slide up to cancel" },
+  "voice.moveCancel": { "zh-CN": "上移取消", "en-US": "Move up to cancel" },
+  "voice.slideResume": { "zh-CN": "滑回继续录音", "en-US": "Slide back to keep recording" },
+  "voice.moveResume": { "zh-CN": "移回继续录音", "en-US": "Move back to keep recording" },
+  "voice.finishEdit": { "zh-CN": "请先完成当前编辑或回复", "en-US": "Finish your edit or reply first" },
+  "voice.shortNotSent": { "zh-CN": "说话时间太短，未发送", "en-US": "Recording too short. Nothing sent." },
+  "voice.cancelled": { "zh-CN": "已取消录音", "en-US": "Recording cancelled" },
+  "voice.interrupted": { "zh-CN": "录音已暂停", "en-US": "Recording paused" },
+  "voice.continueShort": { "zh-CN": "录音太短，请继续", "en-US": "Keep recording to make this clip long enough" },
+  "voice.autoSend": { "zh-CN": "{seconds} 秒后自动发送", "en-US": "Sending in {seconds}s" }
 }

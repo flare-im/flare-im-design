@@ -2969,6 +2969,51 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 上传 · Upload
     public var uploadUpload: String { text("upload.upload") }
+
+    /// {seconds} 秒后自动发送 · Sending in {seconds}s
+    public func voiceAutoSend(seconds: Any) -> String { format("voice.autoSend", [("seconds", seconds)]) }
+
+    /// 已取消录音 · Recording cancelled
+    public var voiceCancelled: String { text("voice.cancelled") }
+
+    /// 录音太短，请继续 · Keep recording to make this clip long enough
+    public var voiceContinueShort: String { text("voice.continueShort") }
+
+    /// 请先完成当前编辑或回复 · Finish your edit or reply first
+    public var voiceFinishEdit: String { text("voice.finishEdit") }
+
+    /// 按住鼠标左键说话 · Hold the left mouse button to talk
+    public var voiceHoldMouseTip: String { text("voice.holdMouseTip") }
+
+    /// 按住说话，松开发送 · Hold to talk, release to send
+    public var voiceHoldTip: String { text("voice.holdTip") }
+
+    /// 录音已暂停 · Recording paused
+    public var voiceInterrupted: String { text("voice.interrupted") }
+
+    /// 上移取消 · Move up to cancel
+    public var voiceMoveCancel: String { text("voice.moveCancel") }
+
+    /// 移回继续录音 · Move back to keep recording
+    public var voiceMoveResume: String { text("voice.moveResume") }
+
+    /// 松开取消 · Release to cancel
+    public var voiceReleaseCancel: String { text("voice.releaseCancel") }
+
+    /// 松开保留 · Release to keep
+    public var voiceReleaseKeep: String { text("voice.releaseKeep") }
+
+    /// 松开发送 · Release to send
+    public var voiceReleaseSend: String { text("voice.releaseSend") }
+
+    /// 说话时间太短，未发送 · Recording too short. Nothing sent.
+    public var voiceShortNotSent: String { text("voice.shortNotSent") }
+
+    /// 上滑取消 · Slide up to cancel
+    public var voiceSlideCancel: String { text("voice.slideCancel") }
+
+    /// 滑回继续录音 · Slide back to keep recording
+    public var voiceSlideResume: String { text("voice.slideResume") }
 }
 
 private struct FlareAppStringsKey: EnvironmentKey {
@@ -3958,6 +4003,21 @@ private let flareAppStringsZhCN: [String: String] = [
     "upload.readyToSend": "待发送",
     "upload.selectionLimit": "最多发送 {count} 张图片，已保留前 {count} 张，可在发送前移除。",
     "upload.upload": "上传",
+    "voice.autoSend": "{seconds} 秒后自动发送",
+    "voice.cancelled": "已取消录音",
+    "voice.continueShort": "录音太短，请继续",
+    "voice.finishEdit": "请先完成当前编辑或回复",
+    "voice.holdMouseTip": "按住鼠标左键说话",
+    "voice.holdTip": "按住说话，松开发送",
+    "voice.interrupted": "录音已暂停",
+    "voice.moveCancel": "上移取消",
+    "voice.moveResume": "移回继续录音",
+    "voice.releaseCancel": "松开取消",
+    "voice.releaseKeep": "松开保留",
+    "voice.releaseSend": "松开发送",
+    "voice.shortNotSent": "说话时间太短，未发送",
+    "voice.slideCancel": "上滑取消",
+    "voice.slideResume": "滑回继续录音",
 ]
 
 private let flareAppStringsEnUS: [String: String] = [
@@ -4935,4 +4995,19 @@ private let flareAppStringsEnUS: [String: String] = [
     "upload.readyToSend": "Ready to send",
     "upload.selectionLimit": "Send up to {count} images. The first {count} are selected; remove any before sending.",
     "upload.upload": "Upload",
+    "voice.autoSend": "Sending in {seconds}s",
+    "voice.cancelled": "Recording cancelled",
+    "voice.continueShort": "Keep recording to make this clip long enough",
+    "voice.finishEdit": "Finish your edit or reply first",
+    "voice.holdMouseTip": "Hold the left mouse button to talk",
+    "voice.holdTip": "Hold to talk, release to send",
+    "voice.interrupted": "Recording paused",
+    "voice.moveCancel": "Move up to cancel",
+    "voice.moveResume": "Move back to keep recording",
+    "voice.releaseCancel": "Release to cancel",
+    "voice.releaseKeep": "Release to keep",
+    "voice.releaseSend": "Release to send",
+    "voice.shortNotSent": "Recording too short. Nothing sent.",
+    "voice.slideCancel": "Slide up to cancel",
+    "voice.slideResume": "Slide back to keep recording",
 ]

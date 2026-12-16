@@ -64,7 +64,7 @@ struct InlineVoiceBar: View {
             .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusCard))
             .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusCard).strokeBorder(colors.borderPrimary, lineWidth: 1))
             if let remaining = capture.countdown, !sendBlocked {
-                Text(app.voiceCountdown(remaining)).font(.system(size: hintSize)).foregroundColor(colors.errorText)
+                Text(app.voiceAutoSend(seconds: remaining)).font(.system(size: hintSize)).foregroundColor(colors.errorText)
             }
             if let failure = capture.failure, capture.state != .confirmingDiscard {
                 Text(failure == .short ? app.voiceContinueShort : failure.message(strings)).font(

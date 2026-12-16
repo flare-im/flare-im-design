@@ -7,6 +7,9 @@ final class FlareIMUITests: XCTestCase {
         let labels = FlareRichMarkdownLabels(bold: "Bold", italic: "Italic", code: "Code", list: "List", link: "Link")
         XCTAssertEqual(labels.bold, "Bold")
         XCTAssertEqual(labels.link, "Link")
+        // Without explicit labels the keys follow the kit copy in effect.
+        XCTAssertEqual(FlareRichMarkdownLabels(.english).bold, FlareStrings.english.composerFormatBold)
+        XCTAssertEqual(FlareRichMarkdownLabels().list, FlareStrings().composerFormatBullet)
     }
 
     func testInitialsFallback() {

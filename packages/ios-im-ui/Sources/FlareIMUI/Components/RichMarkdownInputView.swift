@@ -7,8 +7,14 @@ public struct FlareRichMarkdownLabels: Sendable {
     public let list: String
     public let link: String
 
-    public init(bold: String = "加粗", italic: String = "斜体", code: String = "代码", list: String = "列表", link: String = "链接") {
+    public init(bold: String, italic: String, code: String, list: String, link: String) {
         self.bold = bold; self.italic = italic; self.code = code; self.list = list; self.link = link
+    }
+
+    /// The formatting keys' names from the kit copy (as Compose `richMarkdownLabels`).
+    public init(_ strings: FlareStrings = FlareStrings()) {
+        self.init(bold: strings.composerFormatBold, italic: strings.composerFormatItalic, code: strings.composerFormatCode,
+                  list: strings.composerFormatBullet, link: strings.composerFormatLink)
     }
 }
 
@@ -22,7 +28,9 @@ public struct RichMarkdownInputView: View {
     private let showFormatBar: Bool
     private let maxLength: Int?
     private let placeholder: String
-    private let labels: FlareRichMarkdownLabels
+    private let explicitLabels: FlareRichMarkdownLabels?
+    @Environment(\.flareStrings) private var strings
+    private var labels: FlareRichMarkdownLabels { explicitLabels ?? FlareRichMarkdownLabels(strings) }
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -35,7 +43,7 @@ public struct RichMarkdownInputView: View {
         showFormatBar: Bool = true,
         maxLength: Int? = nil,
         placeholder: String = "",
-        labels: FlareRichMarkdownLabels = FlareRichMarkdownLabels()
+        labels: FlareRichMarkdownLabels? = nil
     ) {
         self._text = text
         self.disabled = disabled
@@ -43,7 +51,7 @@ public struct RichMarkdownInputView: View {
         self.showFormatBar = showFormatBar
         self.maxLength = maxLength
         self.placeholder = placeholder
-        self.labels = labels
+        explicitLabels = labels
     }
 
     public var body: some View {

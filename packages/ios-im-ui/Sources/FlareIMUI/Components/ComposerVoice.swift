@@ -8,6 +8,15 @@ final class ComposerVoice: ObservableObject {
     enum Tip: Equatable {
         case hold(Bool)
         case finishEdit, short, cancelled
+
+        func text(_ copy: FlareAppStrings) -> String {
+            switch self {
+            case .hold(let pointer): return pointer ? copy.voiceHoldMouseTip : copy.voiceHoldTip
+            case .finishEdit: return copy.voiceFinishEdit
+            case .short: return copy.voiceShortNotSent
+            case .cancelled: return copy.voiceCancelled
+            }
+        }
     }
 
     @Published private(set) var capture: InlineVoiceCapture

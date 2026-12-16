@@ -18,7 +18,7 @@ struct ComposerMic: ViewModifier {
                 }
             }
             .anchorPreference(key: VoiceMicAnchor.self, value: .bounds) { $0 }
-            .accessibilityHint(blocked ? app.voiceFinishEdit : app.voiceHoldHint(pointer: Self.pointer))
+            .accessibilityHint(blocked ? app.voiceFinishEdit : ComposerVoice.Tip.hold(Self.pointer).text(app))
     }
 
     static var pointer: Bool {

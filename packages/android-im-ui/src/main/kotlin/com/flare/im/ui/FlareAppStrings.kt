@@ -2954,6 +2954,51 @@ class FlareAppStrings private constructor(
     /** 上传 · Upload */
     val uploadUpload: String get() = text("upload.upload")
 
+    /** {seconds} 秒后自动发送 · Sending in {seconds}s */
+    fun voiceAutoSend(seconds: Any): String = format("voice.autoSend", "seconds" to seconds)
+
+    /** 已取消录音 · Recording cancelled */
+    val voiceCancelled: String get() = text("voice.cancelled")
+
+    /** 录音太短，请继续 · Keep recording to make this clip long enough */
+    val voiceContinueShort: String get() = text("voice.continueShort")
+
+    /** 请先完成当前编辑或回复 · Finish your edit or reply first */
+    val voiceFinishEdit: String get() = text("voice.finishEdit")
+
+    /** 按住鼠标左键说话 · Hold the left mouse button to talk */
+    val voiceHoldMouseTip: String get() = text("voice.holdMouseTip")
+
+    /** 按住说话，松开发送 · Hold to talk, release to send */
+    val voiceHoldTip: String get() = text("voice.holdTip")
+
+    /** 录音已暂停 · Recording paused */
+    val voiceInterrupted: String get() = text("voice.interrupted")
+
+    /** 上移取消 · Move up to cancel */
+    val voiceMoveCancel: String get() = text("voice.moveCancel")
+
+    /** 移回继续录音 · Move back to keep recording */
+    val voiceMoveResume: String get() = text("voice.moveResume")
+
+    /** 松开取消 · Release to cancel */
+    val voiceReleaseCancel: String get() = text("voice.releaseCancel")
+
+    /** 松开保留 · Release to keep */
+    val voiceReleaseKeep: String get() = text("voice.releaseKeep")
+
+    /** 松开发送 · Release to send */
+    val voiceReleaseSend: String get() = text("voice.releaseSend")
+
+    /** 说话时间太短，未发送 · Recording too short. Nothing sent. */
+    val voiceShortNotSent: String get() = text("voice.shortNotSent")
+
+    /** 上滑取消 · Slide up to cancel */
+    val voiceSlideCancel: String get() = text("voice.slideCancel")
+
+    /** 滑回继续录音 · Slide back to keep recording */
+    val voiceSlideResume: String get() = text("voice.slideResume")
+
     companion object {
         val zhCN: FlareAppStrings by lazy { FlareAppStrings("zh-CN", flareAppStringsZhCNTable()) }
         val enUS: FlareAppStrings by lazy { FlareAppStrings("en-US", flareAppStringsEnUSTable()) }
@@ -3959,10 +4004,25 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["upload.readyToSend"] = "待发送"
     table["upload.selectionLimit"] = "最多发送 {count} 张图片，已保留前 {count} 张，可在发送前移除。"
     table["upload.upload"] = "上传"
+    table["voice.autoSend"] = "{seconds} 秒后自动发送"
+    table["voice.cancelled"] = "已取消录音"
+    table["voice.continueShort"] = "录音太短，请继续"
+    table["voice.finishEdit"] = "请先完成当前编辑或回复"
+    table["voice.holdMouseTip"] = "按住鼠标左键说话"
+    table["voice.holdTip"] = "按住说话，松开发送"
+    table["voice.interrupted"] = "录音已暂停"
+    table["voice.moveCancel"] = "上移取消"
+    table["voice.moveResume"] = "移回继续录音"
+    table["voice.releaseCancel"] = "松开取消"
+    table["voice.releaseKeep"] = "松开保留"
+    table["voice.releaseSend"] = "松开发送"
+    table["voice.shortNotSent"] = "说话时间太短，未发送"
+    table["voice.slideCancel"] = "上滑取消"
+    table["voice.slideResume"] = "滑回继续录音"
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(1948)
+    val table = HashMap<String, String>(1978)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -4966,10 +5026,25 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["upload.readyToSend"] = "Ready to send"
     table["upload.selectionLimit"] = "Send up to {count} images. The first {count} are selected; remove any before sending."
     table["upload.upload"] = "Upload"
+    table["voice.autoSend"] = "Sending in {seconds}s"
+    table["voice.cancelled"] = "Recording cancelled"
+    table["voice.continueShort"] = "Keep recording to make this clip long enough"
+    table["voice.finishEdit"] = "Finish your edit or reply first"
+    table["voice.holdMouseTip"] = "Hold the left mouse button to talk"
+    table["voice.holdTip"] = "Hold to talk, release to send"
+    table["voice.interrupted"] = "Recording paused"
+    table["voice.moveCancel"] = "Move up to cancel"
+    table["voice.moveResume"] = "Move back to keep recording"
+    table["voice.releaseCancel"] = "Release to cancel"
+    table["voice.releaseKeep"] = "Release to keep"
+    table["voice.releaseSend"] = "Release to send"
+    table["voice.shortNotSent"] = "Recording too short. Nothing sent."
+    table["voice.slideCancel"] = "Slide up to cancel"
+    table["voice.slideResume"] = "Slide back to keep recording"
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(1948)
+    val table = HashMap<String, String>(1978)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

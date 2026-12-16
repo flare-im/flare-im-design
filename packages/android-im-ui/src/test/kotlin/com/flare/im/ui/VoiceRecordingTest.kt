@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 class VoiceRecordingTest {
     @Test fun countdownOnlyCoversTheLastTenSecondsAndUsesTheSelectedLanguage() {
         assertEquals(null, voiceCountdown(54_999, FlareAppStrings.enUS))
-        assertEquals("Sending in 10 s", voiceCountdown(55_000, FlareAppStrings.enUS))
+        assertEquals("Sending in 10s", voiceCountdown(55_000, FlareAppStrings.enUS))
         assertEquals("1 秒后自动发送", voiceCountdown(64_999, FlareAppStrings.zhCN))
         assertEquals(null, voiceCountdown(65_000, FlareAppStrings.zhCN))
         assertEquals("Hold the left mouse button to talk", FlareAppStrings.enUS.voiceHoldMouseTip)
