@@ -1862,6 +1862,18 @@
       "en-US": "Remove {name} from selection",
       "ja-JP": "{name}の選択を解除"
     },
+    "cardShare.confirm": {
+      "zh-CN": "确认分享",
+      "en-US": "Confirm sharing"
+    },
+    "cardShare.to": {
+      "zh-CN": "发送给",
+      "en-US": "Send to"
+    },
+    "cardShare.reselect": {
+      "zh-CN": "重新选择",
+      "en-US": "Choose again"
+    },
     "contactPicker.title": {
       "zh-CN": "选择联系人",
       "en-US": "Choose a contact",

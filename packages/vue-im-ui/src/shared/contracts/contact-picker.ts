@@ -25,6 +25,20 @@ export interface FlareContactPickerGroup {
   entries: FlareContactPickerEntry[];
 }
 
+/** A card the share review shows: a person's (personal) or a group's. */
+export interface FlareCardShareItem {
+  title: string;
+  userId?: string;
+  avatarUrl?: string;
+  kind?: "personal" | "group";
+}
+
+/** A conversation the share review says the card goes to. */
+export interface FlareCardShareRecipient {
+  id: string;
+  name: string;
+}
+
 /** Case-insensitive match of a query against an entry's name and subtitle; a blank query matches all. */
 export function matchesFlareContactPickerEntry(entry: FlareContactPickerEntry, query: string): boolean {
   const needle = query.trim().toLocaleLowerCase();

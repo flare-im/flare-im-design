@@ -561,6 +561,11 @@ export const flareMessagesZhCN: FlareMessageTree = {
     confirm: "确定",
     cancel: "取消",
   },
+  cardShare: {
+    confirm: "确认分享",
+    to: "发送给",
+    reselect: "重新选择",
+  },
   plugin: {
     admin: {
       help: "说明",
@@ -2721,6 +2726,11 @@ export const flareMessagesEnUS: FlareMessageTree = {
     selfSuffix: " (me)",
     confirm: "Done",
     cancel: "Cancel",
+  },
+  cardShare: {
+    confirm: "Confirm sharing",
+    to: "Send to",
+    reselect: "Choose again",
   },
   plugin: {
     admin: {

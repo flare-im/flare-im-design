@@ -231,3 +231,57 @@ describe("FlareContactPicker", () => {
     expect(picker.cancels()).toBe(1);
   });
 });
+
+// X059 X060 X274: a card for this chat is reviewed in the same sheet before anything is sent.
+describe("FlareContactPicker share review", () => {
+  const CHAT = { id: "c1", name: "设计评审群" };
+
+  it("shows who is shared and which chat gets it, and only Send answers", async () => {
+    const picker = render({ shareTarget: CHAT });
+    await picker.wrapper.get('[data-user-id="u2"]').trigger("click");
+    expect(picker.selections).toEqual([]);
+    const review = picker.wrapper.get("[data-card-share-confirmation]");
+    expect(review.text()).toContain("确认分享");
+    expect(review.text()).toContain("周屿");
+    expect(review.text()).toContain("个人名片");
+    expect(review.get("[data-card-share-recipient]").text()).toBe("设计评审群");
+    await review.get("[data-card-share-send]").trigger("click");
+    expect(picker.selections).toEqual([[ZHOU]]);
+  });
+
+  it("returns to the list as it was on Reselect and leaves without sending on Cancel", async () => {
+    const picker = render({ shareTarget: CHAT });
+    await picker.wrapper.get(".flare-contact-picker__search input").setValue("周");
+    await picker.wrapper.get('[data-user-id="u2"]').trigger("click");
+    await picker.wrapper.get("[data-card-share-reselect]").trigger("click");
+    expect((picker.wrapper.get(".flare-contact-picker__search input").element as HTMLInputElement).value).toBe("周");
+    expect(names(picker.wrapper)).toEqual(["u2"]);
+    await picker.wrapper.get('[data-user-id="u2"]').trigger("click");
+    await picker.wrapper.get(".flare-card-share__cancel").trigger("click");
+    expect(picker.cancels()).toBe(1);
+    expect(picker.selections).toEqual([]);
+  });
+
+  it("holds Send with the reason while blocked, stays on the review through a failed send, and drops it when the person leaves", async () => {
+    const state = reactive({ shareTarget: CHAT, shareBlockedReason: "网络未连接，消息未发送" as string | undefined, sending: false, groups: GROUPS });
+    const picker = render(state);
+    await picker.wrapper.get('[data-user-id="u1"]').trigger("click");
+    expect(picker.wrapper.get("[data-card-share-blocked]").text()).toBe("网络未连接，消息未发送");
+    expect(picker.wrapper.get("[data-card-share-send]").attributes("disabled")).toBeDefined();
+    await picker.wrapper.get("[data-card-share-send]").trigger("click");
+    expect(picker.selections).toEqual([]);
+    state.shareBlockedReason = undefined;
+    await nextTick();
+    await picker.wrapper.get("[data-card-share-send]").trigger("click");
+    state.sending = true;
+    await nextTick();
+    expect(picker.wrapper.get("[data-card-share-reselect]").attributes("disabled")).toBeDefined();
+    state.sending = false;
+    await nextTick();
+    expect(picker.wrapper.find("[data-card-share-confirmation]").exists()).toBe(true);
+    state.groups = [{ id: "friends", entries: [ZHOU] }];
+    await nextTick();
+    expect(picker.wrapper.find("[data-card-share-confirmation]").exists()).toBe(false);
+    expect(picker.selections).toEqual([[IVY]]);
+  });
+});

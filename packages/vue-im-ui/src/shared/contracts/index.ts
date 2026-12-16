@@ -487,6 +487,8 @@ export {
   flareLocationPreviewSize,
 } from "./location";
 export type {
+  FlareCardShareItem,
+  FlareCardShareRecipient,
   FlareContactPickerEntry,
   FlareContactPickerGroup,
   FlareContactPickerGroupId,

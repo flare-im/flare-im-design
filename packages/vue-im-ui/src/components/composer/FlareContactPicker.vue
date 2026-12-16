@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import FlareSearchBar from "../general/FlareSearchBar.vue";
 import FlareFilterTabs from "../general/FlareFilterTabs.vue";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
 import FlareButton from "../general/FlareButton.vue";
 import FlareIcon from "../general/FlareIcon.vue";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
+import CardShareConfirmation from "./CardShareConfirmation.vue";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import { useFlareSheetOwnHeader } from "../../shared/sheetHeader";
 import {
   matchesFlareContactPickerEntry,
+  type FlareCardShareRecipient,
   type FlareContactPickerEntry,
   type FlareContactPickerGroup,
 } from "../../shared/contracts/contact-picker";
@@ -20,6 +22,8 @@ import {
 // from the confirm key. The signed-in user stays selectable and reads "(me)". While the host sends the card
 // (`sending`, the same meaning as LocationPicker's), the tapped row — or, in multiple mode, the confirm key — spins and
 // the rows take no taps; cleared, single mode forgets that row and multiple mode keeps its choice for a retry.
+// With `shareTarget` a single-mode tap opens a review of the card in the same sheet (who it is, which chat gets it):
+// only its Send answers `select`, Reselect returns to the list as it was, and a failed send stays on the review.
 const props = withDefaults(
   defineProps<{
     groups: FlareContactPickerGroup[];
@@ -38,6 +42,10 @@ const props = withDefaults(
     error?: string;
     moreLabel?: string;
     loadingMore?: boolean;
+    /** Single mode: review the chosen person's card for this chat before answering `select`. */
+    shareTarget?: FlareCardShareRecipient;
+    /** Why the review cannot send now (offline, a card the app does not let be shared): Send waits and says it. */
+    shareBlockedReason?: string;
   }>(),
   { searchable: true, multiple: false, title: undefined, caption: undefined, sending: false, loading: false },
 );
@@ -121,13 +129,14 @@ function onScroll(): void {
   scrollTop.value = listEl.value?.scrollTop ?? 0;
 }
 let observer: ResizeObserver | null = null;
-onMounted(() => {
+// The list is drawn again after a share review: observe the new element, which starts at the top.
+watch(listEl, (list) => {
+  observer?.disconnect();
+  scrollTop.value = 0;
+  if (!list) return;
+  if (typeof ResizeObserver !== "undefined") (observer ??= new ResizeObserver(measure)).observe(list);
   void nextTick(measure);
-  if (typeof ResizeObserver !== "undefined" && listEl.value) {
-    observer = new ResizeObserver(measure);
-    observer.observe(listEl.value);
-  }
-});
+}, { flush: "post" });
 onBeforeUnmount(() => observer?.disconnect());
 watch([activeGroupId, query], () => {
   scrollTop.value = 0;
@@ -136,6 +145,17 @@ watch([activeGroupId, query], () => {
 });
 
 // ── choosing ──────────────────────────────────────────────────────────────
+// The person under review; dropped when the chat changes or they leave the current list, never mid-send.
+const preview = ref<FlareContactPickerEntry | null>(null);
+watch([() => props.shareTarget?.id, () => activeGroup.value?.entries, () => props.sending], ([target], [before]) => {
+  const entry = preview.value;
+  if (entry && !props.sending && (target !== before || !activeGroup.value?.entries.some((item) => item.userId === entry.userId))) {
+    preview.value = null;
+  }
+});
+function sendPreview(): void {
+  if (preview.value && !props.sending && !props.loading && !props.error) emit("select", [preview.value]);
+}
 const isChosen = (entry: FlareContactPickerEntry): boolean => chosen.value.some(item => item.userId === entry.userId);
 const isPending = (entry: FlareContactPickerEntry): boolean =>
   props.sending && !props.multiple && pendingId.value === entry.userId;
@@ -143,6 +163,10 @@ const atLimit = (entry: FlareContactPickerEntry): boolean => props.multiple && p
 watch(() => props.maxSelected, limit => { if (limit !== undefined) chosen.value = chosen.value.slice(0, Math.max(0, limit)); });
 function tap(entry: FlareContactPickerEntry): void {
   if (props.sending || props.loading || props.error || atLimit(entry) || !props.groups.some(group=>group.entries.some(current=>current.userId===entry.userId))) return;
+  if (!props.multiple && props.shareTarget) {
+    preview.value = entry;
+    return;
+  }
   if (!props.multiple) {
     pendingId.value = entry.userId;
     emit("select", [entry]);
@@ -158,7 +182,17 @@ function confirm(): void {
 </script>
 
 <template>
-  <section class="flare-contact-picker" :aria-label="title ?? t('contactPicker.title')">
+  <CardShareConfirmation
+    v-if="preview && shareTarget && !multiple"
+    :items="[{ title: preview.name, userId: preview.userId, avatarUrl: preview.avatarUrl, kind: 'personal' }]"
+    :recipients="[shareTarget]"
+    :busy="sending"
+    :blocked-reason="shareBlockedReason"
+    @send="sendPreview"
+    @reselect="preview = null"
+    @cancel="emit('cancel')"
+  />
+  <section v-else class="flare-contact-picker" :aria-label="title ?? t('contactPicker.title')">
     <header class="flare-contact-picker__head">
       <button type="button" class="flare-contact-picker__cancel" @click="emit('cancel')">{{ t("contactPicker.cancel") }}</button>
       <h2 class="flare-contact-picker__title">{{ title ?? t("contactPicker.title") }}</h2>
