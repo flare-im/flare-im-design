@@ -65,14 +65,17 @@ public enum FlarePresence: Sendable {
 
 /// Round user avatar — image, or deterministic initials fallback, plus an
 /// optional presence dot. Spec: General/Avatar (`AvatarView`).
-/// Rows using the same web URL share a download and a decoded in-memory thumbnail.
-/// Initials remain visible until the photo loads or if the address fails.
+/// Rows using the same web URL share a download and a decoded in-memory thumbnail; the
+/// device's copy (`localPath`, else ``FlareAvatarImages/localCopy``) is read before the network.
+/// While the photo loads the avatar is its plain tint; initials show only with no photo or a failed one.
 public struct AvatarView: View {
     private let userId: String
     private let displayName: String
     let photoURL: URL?
+    private let localFile: URL?
     var imageLoader = AvatarImageLoader.shared
     @State private var photo: AvatarImageLoader.Photo?
+    @State private var failedURL: URL?
     private let size: CGFloat
     private let presence: FlarePresence?
     private let group: Bool
@@ -85,13 +88,17 @@ public struct AvatarView: View {
         userId: String,
         displayName: String,
         avatarURL: String? = nil,
+        localPath: String? = nil,
         size: CGFloat = FlareSizes.avatarSize,
         presence: FlarePresence? = nil,
         group: Bool = false
     ) {
         self.userId = userId
         self.displayName = displayName
-        photoURL = Self.webURL(avatarURL)
+        // The only path read from disk: the SDK media cache's copy, passed by the host.
+        let local = localPath?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        localFile = local.isEmpty ? nil : URL(fileURLWithPath: local)
+        photoURL = Self.webURL(avatarURL) ?? localFile
         self.size = size
         self.presence = presence
         self.group = group
@@ -127,25 +134,32 @@ public struct AvatarView: View {
             Group {
                 if let current = photo?.url == url ? photo : imageLoader.cached(url) {
                     Image(flarePlatformImage: current.image).resizable().scaledToFill()
-                } else {
+                } else if failedURL == url {
                     initials
+                } else {
+                    tint.bg
                 }
             }
             .task(id: url) {
-                guard photo?.url != url, let loaded = await imageLoader.photo(for: url), !Task.isCancelled else { return }
-                photo = loaded
+                guard photo?.url != url else { return }
+                let loaded = await imageLoader.photo(for: url, localFile: localFile)
+                guard !Task.isCancelled else { return }
+                if let loaded { photo = loaded } else { failedURL = url }
             }
         } else {
             initials
         }
     }
 
+    // Seed by the stable display name (not the id, which varies by surface —
+    // peer id vs conversation id vs sender id) so a person is one colour
+    // everywhere: list, chat header, message bubbles.
+    private var tint: (bg: Color, fg: Color) {
+        Self.seedTint(displayName.isEmpty ? userId : displayName, FlareColors.of(scheme, brand: flareBrandTheme))
+    }
+
     private var initials: some View {
-        // Seed by the stable display name (not the id, which varies by surface —
-        // peer id vs conversation id vs sender id) so a person is one colour
-        // everywhere: list, chat header, message bubbles.
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let tint = Self.seedTint(displayName.isEmpty ? userId : displayName, colors)
+        let tint = tint
         return ZStack {
             tint.bg
             Text(Self.initials(displayName))

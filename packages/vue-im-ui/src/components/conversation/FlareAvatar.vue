@@ -84,7 +84,7 @@ const mediaRequest = computed(() =>
     ? { kind: "image" as const, fileId: rawAvatar.value }
     : null,
 );
-const { url: resolvedAvatar } = useResolvedMediaUrl(mediaRequest);
+const { url: resolvedAvatar, loading: avatarLoading } = useResolvedMediaUrl(mediaRequest);
 const displaySrc = computed(() =>
   !rawAvatar.value ? "" : looksLikeUrl(rawAvatar.value) ? rawAvatar.value : resolvedAvatar.value,
 );
@@ -133,7 +133,8 @@ watch(displaySrc, () => {
       class="im-avatar__fallback"
       :style="{ backgroundColor: tint.bg, color: tint.fg }"
     >
-      {{ initials }}
+      <!-- A fileId still resolving is not "no picture": the bare tint, so it never flashes initials first. -->
+      {{ avatarLoading ? "" : initials }}
     </span>
     <i
       v-if="presenceLabel"

@@ -38,14 +38,22 @@ void main() {
       expect(tester.widget<Text>(find.text('H')).style, initials.style);
 
       const cached = NetworkImage('https://example.test/avatar.png');
+      // The avatar decodes at its drawn size, so the cache holds that size.
+      final px = (FlareSizes.avatarSize * tester.view.devicePixelRatio).round();
+      final key = await ResizeImage(
+        cached,
+        width: px,
+        height: px,
+        policy: ResizeImagePolicy.fit,
+      ).obtainKey(ImageConfiguration.empty);
       final photo = await tester.runAsync(() => createTestImage());
       imageCache.putIfAbsent(
-        cached,
+        key,
         () => OneFrameImageStreamCompleter(
           Future.value(ImageInfo(image: photo!)),
         ),
       );
-      addTearDown(() => imageCache.evict(cached));
+      addTearDown(() => imageCache.evict(key));
       await tester.pumpWidget(avatar(cached.url));
       await tester.pumpAndSettle();
       expect(find.text('H'), findsNothing);

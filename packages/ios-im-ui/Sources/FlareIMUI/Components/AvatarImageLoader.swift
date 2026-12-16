@@ -1,5 +1,12 @@
 import Foundation
 
+/// Where avatars find this device's lasting copy of a picture (the SDK media cache).
+public enum FlareAvatarImages {
+    /// Set once by the app where it creates the SDK: the file URL of the local copy of a web
+    /// avatar address, or nil to download it. Asked once per address while it is not in memory.
+    @MainActor public static var localCopy: (@MainActor (URL) async -> URL?)?
+}
+
 /// One bounded, decoded photo per URL across conversation rows, headers and messages.
 /// The kit's ImageIO decoder makes an oriented first-frame thumbnail off the UI actor.
 @MainActor
@@ -30,12 +37,13 @@ final class AvatarImageLoader {
         photos.object(forKey: url as NSURL)
     }
 
-    func photo(for url: URL) async -> Photo? {
+    /// `localFile` is the row's own copy of `url` (only ever a path the host passed explicitly).
+    func photo(for url: URL, localFile: URL? = nil) async -> Photo? {
         for attempt in 0...2 {
             guard !Task.isCancelled else { return nil }
             if let photo = cached(url) { return photo }
             do {
-                let photo = try await request(url).value
+                let photo = try await request(url, localFile: localFile).value
                 return Task.isCancelled ? nil : photo
             } catch {
                 // A transport cancellation can leave a visible row mounted. A
@@ -51,11 +59,11 @@ final class AvatarImageLoader {
 
     /// The request belongs to the URL. Recycling one row must not cancel a
     /// download that other rows are still awaiting.
-    private func request(_ url: URL) -> Task<Photo?, Error> {
+    private func request(_ url: URL, localFile: URL?) -> Task<Photo?, Error> {
         if let task = pending[url] { return task }
         let task = Task<Photo?, Error> {
             defer { pending[url] = nil }
-            let data = try await download(url)
+            let data = try await data(for: url, localFile: localFile)
             guard let image = await flareDecodeAnimatedDataAsync(data, firstFrameOnly: true)?.frames.first else {
                 return nil
             }
@@ -65,5 +73,17 @@ final class AvatarImageLoader {
         }
         pending[url] = task
         return task
+    }
+
+    /// The device's copy (the row's own, else the app's hook) read off the UI actor; the
+    /// network when there is none or it cannot be read. Only a file URL is read from disk.
+    private func data(for url: URL, localFile: URL?) async throws -> Data {
+        var file = localFile
+        if file == nil { file = await FlareAvatarImages.localCopy?(url) }
+        if let file, file.isFileURL,
+           let data = try? await Task.detached(priority: .userInitiated, operation: { try Data(contentsOf: file) }).value {
+            return data
+        }
+        return try await download(url)
     }
 }

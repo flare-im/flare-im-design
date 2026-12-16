@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
+import { defineComponent, h } from "vue";
+import { useFlareMediaProvider } from "../../composables/useMediaResolver";
 import FlareAvatar from "./FlareAvatar.vue";
 
 let wrapper: ReturnType<typeof mount>;
@@ -14,6 +16,28 @@ describe("FlareAvatar", () => {
     expect(wrapper.get(".im-avatar__fallback").text()).toBe("林");
     await wrapper.setProps({ avatarUrl: "blob:next-avatar" });
     expect(wrapper.get("img").attributes("src")).toBe("blob:next-avatar");
+  });
+
+  it("shows the bare tint while a fileId resolves, and initials only when nothing resolves", async () => {
+    let resolve!: (url: string) => void;
+    const pending = new Promise<string>((done) => { resolve = done; });
+    const Host = defineComponent({
+      setup() {
+        useFlareMediaProvider(() => pending);
+        return () => h(FlareAvatar, { displayName: "林夏", avatarUrl: "file-1" });
+      },
+    });
+    wrapper = mount(Host);
+    expect(wrapper.find("img").exists()).toBe(false);
+    expect(wrapper.get(".im-avatar__fallback").text()).toBe("");
+    resolve("https://cdn.test/a.png");
+    await flushPromises();
+    expect(wrapper.find("img").exists()).toBe(true);
+    wrapper.unmount();
+
+    wrapper = mount(FlareAvatar, { props: { displayName: "林夏", avatarUrl: "file-1" } });
+    await flushPromises();
+    expect(wrapper.get(".im-avatar__fallback").text()).toBe("林");
   });
 
   it("renders the presence dot from `presence` with a text label (not colour alone)", () => {

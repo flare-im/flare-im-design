@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import androidx.compose.foundation.shape.RoundedCornerShape
+import java.io.File
 
 /** Presence state shown as a corner dot on [Avatar]. */
 enum class FlarePresence { Online, Offline, Busy, Away }
@@ -28,22 +29,33 @@ internal enum class AvatarSource { Slot, Url, Initials }
 
 /**
  * Resolution order shared with the other three platforms: an explicit [image]
- * slot wins, then a non-blank [avatarUrl] (loaded with Coil, initials shown
- * while loading / on error), else deterministic initials.
+ * slot wins, then a picture from [avatarModels] (loaded with Coil, the plain tint
+ * while loading, initials on error), else deterministic initials.
  */
-internal fun avatarSource(hasImageSlot: Boolean, avatarUrl: String?): AvatarSource = when {
+internal fun avatarSource(hasImageSlot: Boolean, avatarUrl: String?, localPath: String? = null): AvatarSource = when {
     hasImageSlot -> AvatarSource.Slot
-    !avatarUrl.isNullOrBlank() -> AvatarSource.Url
+    avatarModels(avatarUrl, localPath).isNotEmpty() -> AvatarSource.Url
     else -> AvatarSource.Initials
 }
+
+/**
+ * What Coil loads, best first: the device's copy ([localPath], the only value read from disk),
+ * then a web [avatarUrl]. Coil would read a bare path or `file:` / `content:` string from the
+ * device, and an avatar address can come from someone else's profile, so only `http(s)` passes.
+ */
+internal fun avatarModels(avatarUrl: String?, localPath: String?): List<Any> = listOfNotNull(
+    localPath?.trim()?.takeIf { it.isNotEmpty() }?.let(::File),
+    avatarUrl?.trim()?.takeIf { it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true) },
+)
 
 /**
  * Round user avatar — deterministic initials fallback plus an optional presence
  * dot. Spec: General/Avatar (`Avatar`).
  *
  * [avatarUrl] is loaded with the bundled Coil (same prop name as Vue/Flutter;
- * iOS spells it `avatarURL`). An explicit [image] slot takes precedence over the
- * url; with neither, initials are shown.
+ * iOS spells it `avatarURL`); [localPath], the SDK media cache's copy, is drawn in
+ * its place. An explicit [image] slot takes precedence over both; with none,
+ * initials are shown.
  */
 @Composable
 fun Avatar(
@@ -55,6 +67,8 @@ fun Avatar(
     avatarUrl: String? = null,
     /** A group's avatar: a rounded square without a presence indicator. */
     group: Boolean = false,
+    /** The device's copy of the picture (an absolute path from the SDK media cache). */
+    localPath: String? = null,
 ) {
     val colors = flareColors()
     // Seed by the stable display name (not the id, which varies by surface — peer
@@ -74,16 +88,9 @@ fun Avatar(
                     fontSize = (size.value * 0.4f).sp,
                 )
             }
-            when (avatarSource(image != null, avatarUrl)) {
+            when (avatarSource(image != null, avatarUrl, localPath)) {
                 AvatarSource.Slot -> image?.invoke()
-                AvatarSource.Url -> SubcomposeAsyncImage(
-                    model = avatarUrl,
-                    contentDescription = displayName.ifEmpty { userId },
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                    loading = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { initialsText() } },
-                    error = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { initialsText() } },
-                )
+                AvatarSource.Url -> AvatarPicture(avatarModels(avatarUrl, localPath), displayName.ifEmpty { userId }, initialsText)
                 AvatarSource.Initials -> initialsText()
             }
         }
@@ -97,6 +104,25 @@ fun Avatar(
             )
         }
     }
+}
+
+/** The first of [models] that loads; nothing over the tint while loading, initials once all failed. */
+@Composable
+private fun AvatarPicture(models: List<Any>, description: String, initials: @Composable () -> Unit) {
+    SubcomposeAsyncImage(
+        model = models.first(),
+        contentDescription = description,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize(),
+        loading = {},
+        error = {
+            if (models.size > 1) {
+                AvatarPicture(models.drop(1), description, initials)
+            } else {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { initials() }
+            }
+        },
+    )
 }
 
 /** The first character of the name, as on the web and iOS (one glyph, so "Lab Bob" is "L", not "LB"). */

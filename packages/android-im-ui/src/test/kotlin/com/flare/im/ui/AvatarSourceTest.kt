@@ -1,5 +1,6 @@
 package com.flare.im.ui
 
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -15,5 +16,17 @@ class AvatarSourceTest {
     @Test fun blankUrlFallsBackToInitials() {
         assertEquals(AvatarSource.Initials, avatarSource(hasImageSlot = false, avatarUrl = null))
         assertEquals(AvatarSource.Initials, avatarSource(hasImageSlot = false, avatarUrl = "  "))
+    }
+
+    @Test fun localCopyLoadsBeforeTheAddress() {
+        assertEquals(listOf(File("/cache/a.png"), "https://x/a.png"), avatarModels("https://x/a.png", " /cache/a.png "))
+        assertEquals(AvatarSource.Url, avatarSource(hasImageSlot = false, avatarUrl = null, localPath = "/cache/a.png"))
+    }
+
+    @Test fun anAddressIsNeverReadFromTheDevice() {
+        for (address in listOf("/data/a.png", "file:///data/a.png", "content://media/1")) {
+            assertEquals(emptyList(), avatarModels(address, null))
+            assertEquals(AvatarSource.Initials, avatarSource(hasImageSlot = false, avatarUrl = address))
+        }
     }
 }

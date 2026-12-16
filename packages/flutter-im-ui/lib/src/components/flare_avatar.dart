@@ -11,8 +11,62 @@ import 'flare_media_image.dart';
 /// `'online' | 'offline' | 'busy' | 'away'`; Dart uses an enum (native idiom).
 enum FlarePresence { online, offline, busy, away }
 
+/// Where avatars find this device's lasting copy of a picture (the SDK media cache).
+///
+/// The app sets [resolver] once where it creates the SDK. Every [FlareAvatar]
+/// given only an `http(s)` [FlareAvatar.avatarUrl] then draws that copy: the
+/// first time through the resolver, afterwards from memory in the same frame,
+/// so a known avatar never waits for the network.
+abstract final class FlareAvatarCache {
+  /// Returns the absolute path of the local copy of `url`, or null to load
+  /// `url` from the network. Called once per address; an error is asked again
+  /// by the next avatar.
+  static Future<String?> Function(String url)? resolver;
+
+  /// url → local path, '' for "no copy, use the network", least recent first.
+  static final Map<String, String> _paths = {};
+  static final Map<String, Future<String>> _pending = {};
+  static const int _capacity = 512;
+
+  static String? _known(String url) {
+    final path = _paths.remove(url);
+    if (path != null) _paths[url] = path;
+    return path;
+  }
+
+  static Future<String> _resolve(
+    String url,
+    Future<String?> Function(String url) resolve,
+  ) {
+    final pending = _pending[url];
+    if (pending != null) return pending;
+    final future = _ask(url, resolve);
+    _pending[url] = future;
+    future.whenComplete(() => _pending.remove(url));
+    return future;
+  }
+
+  static Future<String> _ask(
+    String url,
+    Future<String?> Function(String url) resolve,
+  ) async {
+    try {
+      final path = (await resolve(url))?.trim() ?? '';
+      _paths[url] = path;
+      if (_paths.length > _capacity) _paths.remove(_paths.keys.first);
+      return path;
+    } catch (_) {
+      return '';
+    }
+  }
+}
+
 /// Round user avatar (a group's is a rounded square) with an image, or
 /// deterministic initials fallback, and an optional presence dot. Spec: General/Avatar (`FlareAvatar`).
+///
+/// The picture is decoded at its drawn size. Initials show only when there is
+/// no picture or it failed; while it loads the avatar is its plain tint, and a
+/// new address keeps the old picture until the new one is ready.
 ///
 /// With [onTap] the avatar is a button named by [displayName], with a touch target of
 /// at least [FlareSizes.touchTarget] however small the avatar is drawn — the way an
@@ -23,6 +77,7 @@ class FlareAvatar extends StatelessWidget {
     required this.userId,
     required this.displayName,
     this.avatarUrl,
+    this.localPath,
     this.size = FlareSizes.avatarSize,
     this.presence,
     this.onTap,
@@ -36,8 +91,13 @@ class FlareAvatar extends StatelessWidget {
   /// Human name — source of the initials fallback.
   final String displayName;
 
-  /// Initials appear while the image loads or if it is missing or fails.
+  /// The picture's web (or `data:`) address; never read as a file path.
   final String? avatarUrl;
+
+  /// This device's copy of the picture (an absolute path from the SDK media
+  /// cache), drawn in place of [avatarUrl], which stays the fallback if the
+  /// file is gone. Only this parameter is ever read from disk.
+  final String? localPath;
 
   /// Diameter in logical pixels. Defaults to the layout avatar token.
   final double size;
@@ -56,7 +116,9 @@ class FlareAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
-    final hasImage = avatarUrl != null && avatarUrl!.isNotEmpty;
+    final hasImage =
+        (avatarUrl?.trim().isNotEmpty ?? false) ||
+        (localPath?.trim().isNotEmpty ?? false);
 
     // Seed by the stable display name (not the id, which varies by surface — peer
     // id vs conversation id vs sender id) so a person is one colour everywhere:
@@ -64,6 +126,16 @@ class FlareAvatar extends StatelessWidget {
     final tint = seedTint(
       displayName.isNotEmpty ? displayName : userId,
       colors,
+    );
+    final initials = Center(
+      child: Text(
+        _initials(displayName),
+        style: TextStyle(
+          color: tint.$2,
+          fontSize: size * 0.4,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
     final avatar = Container(
       width: size,
@@ -75,19 +147,14 @@ class FlareAvatar extends StatelessWidget {
         borderRadius: group ? BorderRadius.circular(FlareSizes.radiusXl) : null,
       ),
       clipBehavior: hasImage ? Clip.antiAlias : Clip.none,
-      child: flareMediaImage(
-        avatarUrl,
-        placeholder: Center(
-          child: Text(
-            _initials(displayName),
-            style: TextStyle(
-              color: tint.$2,
-              fontSize: size * 0.4,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ),
+      child: hasImage
+          ? _AvatarPicture(
+              url: avatarUrl?.trim() ?? '',
+              localPath: localPath?.trim() ?? '',
+              size: size,
+              initials: initials,
+            )
+          : initials,
     );
 
     // The square says "group" to the eye; this says it to a screen reader.
@@ -172,6 +239,92 @@ class FlareAvatar extends StatelessWidget {
       (colors.avatarTintSlateBg, colors.avatarTintSlateFg),
     ];
     return pairs[flareAvatarTintIndex(seed)];
+  }
+}
+
+/// The avatar's picture over its tint: [localPath], else the
+/// [FlareAvatarCache] copy of [url], else [url]; [initials] only on failure.
+class _AvatarPicture extends StatefulWidget {
+  const _AvatarPicture({
+    required this.url,
+    required this.localPath,
+    required this.size,
+    required this.initials,
+  });
+
+  final String url;
+  final String localPath;
+  final double size;
+  final Widget initials;
+
+  @override
+  State<_AvatarPicture> createState() => _AvatarPictureState();
+}
+
+class _AvatarPictureState extends State<_AvatarPicture> {
+  /// What is drawn; null (tint only) until the first source is known.
+  ({String url, String path})? _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    _pick();
+  }
+
+  @override
+  void didUpdateWidget(_AvatarPicture old) {
+    super.didUpdateWidget(old);
+    if (old.url != widget.url || old.localPath != widget.localPath) _pick();
+  }
+
+  void _pick() {
+    final url = widget.url;
+    final resolver = FlareAvatarCache.resolver;
+    final web = RegExp(r'^https?://', caseSensitive: false).hasMatch(url);
+    if (widget.localPath.isNotEmpty || resolver == null || !web) {
+      _shown = (url: url, path: widget.localPath);
+      return;
+    }
+    final known = FlareAvatarCache._known(url);
+    if (known != null) {
+      _shown = (url: url, path: known);
+      return;
+    }
+    // Until the copy is found the previous picture (or the bare tint) stays.
+    FlareAvatarCache._resolve(url, resolver).then((path) {
+      if (!mounted || widget.url != url || widget.localPath.isNotEmpty) return;
+      setState(() => _shown = (url: url, path: path));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = _shown;
+    if (shown == null) return const SizedBox.expand();
+    final px =
+        (widget.size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1))
+            .round();
+    Widget picture(ImageProvider? provider, Widget fallback) => provider == null
+        ? fallback
+        : Image(
+            // shortcut: `fit` keeps a non-square picture's shape but decodes its
+            // short side under px (slightly soft); add a cover policy if that shows.
+            image: ResizeImage(
+              provider,
+              width: px,
+              height: px,
+              policy: ResizeImagePolicy.fit,
+            ),
+            fit: BoxFit.cover,
+            // No frameBuilder: while loading the tint shows through, and a new
+            // source keeps the last frame instead of dropping to a placeholder.
+            gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => fallback,
+          );
+    return picture(
+      flareMediaImageProvider(shown.path, allowLocalFile: true),
+      picture(flareMediaImageProvider(shown.url), widget.initials),
+    );
   }
 }
 
