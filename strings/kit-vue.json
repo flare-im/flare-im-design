@@ -797,6 +797,13 @@
       "zh-CN": "以下是新消息",
       "en-US": "New messages"
     },
+    "timeline.arrived": {
+      "zh-CN": "{sender}：{summary}",
+      "en-US": "{sender}: {summary}",
+      "comment": [
+        "/** What a screen reader is told when one message arrives from someone else: who sent it and its one-line summary. */"
+      ]
+    },
     "timeline.unreadCount": {
       "zh-CN": "{count} 条新消息",
       "en-US": "{count} new"

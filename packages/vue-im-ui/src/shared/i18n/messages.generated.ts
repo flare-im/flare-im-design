@@ -237,6 +237,8 @@ export const flareMessagesZhCN: FlareMessageTree = {
   },
   timeline: {
     newMessages: "以下是新消息",
+    /** What a screen reader is told when one message arrives from someone else: who sent it and its one-line summary. */
+    arrived: "{sender}：{summary}",
     unreadCount: "{count} 条新消息",
     backToLatest: "回到最新",
   },
@@ -2395,6 +2397,7 @@ export const flareMessagesEnUS: FlareMessageTree = {
   },
   timeline: {
     newMessages: "New messages",
+    arrived: "{sender}: {summary}",
     unreadCount: "{count} new",
     backToLatest: "Back to latest",
   },

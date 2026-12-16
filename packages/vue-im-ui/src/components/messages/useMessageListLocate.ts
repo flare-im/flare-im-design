@@ -1,4 +1,5 @@
-// MessageList's located row: its highlight, focus and announcement; and the list's timers.
+// MessageList's located row: its highlight, focus and announcement; what a screen reader is told of new messages; and
+// the list's timers.
 import { nextTick, ref } from "vue";
 import { animateFlare, stopMotion } from "../../composables/motion";
 import { messageTakesFocus } from "./timelineFocus";
@@ -78,7 +79,7 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
    */
   const locateAnnouncement = ref("");
 
-  function announceLocated(message: MessageLike, current: () => boolean): void {
+  function spoken(message: MessageLike): { sender: string; summary: string } {
     const sender = String(message.senderDisplayName ?? "").trim() || t("quote.originalMessage");
     const ephemeral = message.lifecycle?.ephemeral ?? "none";
     const summary = ephemeral === "readOnce" ? t("message.readOnce")
@@ -86,10 +87,29 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
       : ephemeral !== "none" ? t("message.expired")
       : previewTextFromMessageContent(message.content, locale.value).trim()
       || t("preview.message");
+    return { sender, summary };
+  }
+
+  function announceLocated(message: MessageLike, current: () => boolean): void {
+    const words = spoken(message);
     // Repeating the same string leaves a live region silent, so it is cleared first.
     void nextTick(() => {
-      if (current()) locateAnnouncement.value = t("quote.jumpedTo", { sender, summary });
+      if (current()) locateAnnouncement.value = t("quote.jumpedTo", words);
     });
+  }
+
+  /**
+   * The timeline is a log whose own live announcing is off: the rows it mounts while the reader scrolls or jumps, and
+   * the pages a host reads in, are not news. Only messages that arrive from others are, and they are said here — the
+   * one, or how many.
+   */
+  const arrivalAnnouncement = ref("");
+
+  function announceArrived(arrived: readonly MessageLike[]): void {
+    if (!arrived.length) return;
+    const words = arrived.length === 1 ? t("timeline.arrived", spoken(arrived[0])) : t("timeline.unreadCount", { count: arrived.length });
+    arrivalAnnouncement.value = "";
+    void nextTick(() => { arrivalAnnouncement.value = words; });
   }
 
   /**
@@ -138,6 +158,8 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
     clearLocated,
     locateAnnouncement,
     announceLocated,
+    arrivalAnnouncement,
+    announceArrived,
     focusLocated,
     markLocated,
     scheduleTimer,

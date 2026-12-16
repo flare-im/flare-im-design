@@ -162,6 +162,7 @@ const {
   messageListBottomPadding,
   messageListTopPadding,
   locateAnnouncement,
+  arrivalAnnouncement,
   scrollContainerRef,
   footerRef,
   onTimelineKeydown,
@@ -204,7 +205,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="message-list-root" :class="{ 'message-list-root--readable': readable }" role="log" @click.capture="onContentLink"
+  <div class="message-list-root" :class="{ 'message-list-root--readable': readable }" role="log" aria-live="off" @click.capture="onContentLink"
     @dragenter="fileDrop.onDragEnter" @dragleave="fileDrop.onDragLeave"
     @dragover="fileDrop.onDragOver" @drop="fileDrop.onDrop">
     <div v-if="olderEdge.spinner" class="message-list-load-older" aria-live="polite">
@@ -225,6 +226,7 @@ defineExpose({
       {{ t("chat.noMoreMessages") }}
     </div>
     <span class="message-list__locate-announcement" role="status" aria-live="polite">{{ locateAnnouncement }}</span>
+    <span class="message-list__locate-announcement" role="status" aria-live="polite" data-arrival-announcement>{{ arrivalAnnouncement }}</span>
     <div
       ref="scrollContainerRef"
       class="message-list message-list-virtual"

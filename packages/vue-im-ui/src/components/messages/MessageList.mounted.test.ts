@@ -394,6 +394,38 @@ describe("MessageList mounts the rows around the reader", () => {
     }, 30_000);
   });
 
+  it("announces only messages that arrive from others, never the rows it mounts as the reader scrolls or jumps", async () => {
+    const { host, scroller, list, messages } = mountList(history(1001, 1000 + WINDOW_ROWS));
+    await flushPromises();
+    await settle();
+    // The log does not announce what is added to it; the arrival region says what is news.
+    expect(host.get('[role="log"]').attributes("aria-live")).toBe("off");
+    const arrival = host.get("[data-arrival-announcement]");
+    expect(arrival.attributes()).toMatchObject({ role: "status", "aria-live": "polite" });
+
+    // Rows mounted above the reader as they scroll up, a run mounted around a jump, and an older page read in.
+    const opened = scroller.mounted()[0];
+    for (let step = 0; step < 20; step += 1) await scroller.readerScrollsBy(-800);
+    expect(scroller.mounted()[0]).toBeLessThan(opened);
+    expect(await list.scrollToMessage("m1100", false)).toBe(true);
+    await settle();
+    expect(scroller.rowOf(1100)!.closest('[role="log"]')!.getAttribute("aria-live")).toBe("off");
+    messages.value = [...history(951, 1000), ...messages.value];
+    await settle();
+    expect(arrival.text()).toBe("");
+
+    // The reader's own message is not news; one from someone else is, and several are counted.
+    messages.value = [...messages.value, message(3001, "text", "me")];
+    await settle();
+    expect(arrival.text()).toBe("");
+    messages.value = [...messages.value, message(3002, "text", "ivy")];
+    await settle();
+    expect(arrival.text()).toBe("ivy: message 3002");
+    messages.value = [...messages.value, ...[3003, 3004, 3005].map((n) => message(n, "text", "ivy"))];
+    await settle();
+    expect(arrival.text()).toBe("3 new");
+  }, 30_000);
+
   it("pages the gallery to pictures whose rows are not mounted and tells the host each one", async () => {
     const { host, scroller, shown, resolved } = mountList(history(1, 200));
     await flushPromises();

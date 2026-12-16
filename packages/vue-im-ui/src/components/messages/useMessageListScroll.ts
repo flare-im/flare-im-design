@@ -33,6 +33,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     pendingTimers,
     clearLocated,
     markLocated,
+    announceArrived,
     scheduleTimer,
   } = prior;
   const scrollContainerRef = ref<HTMLElement | null>(null);
@@ -531,6 +532,8 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
       syncAtBottomState(getScrollContainer() ?? null);
       return;
     }
+    // What others sent, added at the end, is news; the reader's own messages and the pages read in are not.
+    if (appended > 0) announceArrived(next.slice(-appended).filter((message) => message.senderId !== props.currentUserId));
     if (prepended > 0) {
       if (!anchor.pending && followTail.value) return scrollToBottom();
       await anchor.restore();
