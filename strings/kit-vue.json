@@ -4479,6 +4479,10 @@
       "zh-CN": "发送图片",
       "en-US": "Send images"
     },
+    "composer.originalImage": {
+      "zh-CN": "原图",
+      "en-US": "Original"
+    },
     "composer.videoAttachmentPreview": {
       "zh-CN": "发送视频",
       "en-US": "Send video"

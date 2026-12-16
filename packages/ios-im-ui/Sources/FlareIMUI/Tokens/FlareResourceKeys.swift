@@ -839,6 +839,7 @@ extension FlareStrings {
         case "composerImagePasteFailed": return self.composerImagePasteFailed
         case "composerImageCaption": return self.composerImageCaption
         case "composerImagePreview": return self.composerImagePreview
+        case "composerOriginalImage": return self.composerOriginalImage
         case "composerVideoCaption": return self.composerVideoCaption
         case "updatePromptMessageMetered": return self.updatePromptMessageMetered
         case "updatePromptMessageMeteredUnknown": return self.updatePromptMessageMeteredUnknown
@@ -2083,6 +2084,7 @@ extension FlareStrings {
         case "composerImagePasteFailed": self.composerImagePasteFailed = value
         case "composerImageCaption": self.composerImageCaption = value
         case "composerImagePreview": self.composerImagePreview = value
+        case "composerOriginalImage": self.composerOriginalImage = value
         case "composerVideoCaption": self.composerVideoCaption = value
         case "updatePromptMessageMetered": self.updatePromptMessageMetered = value
         case "updatePromptMessageMeteredUnknown": self.updatePromptMessageMeteredUnknown = value

@@ -1071,6 +1071,7 @@
       "composerImagePasteFailed",
       "composerImageCaption",
       "composerImagePreview",
+      "composerOriginalImage",
       "composerVideoCaption",
       "updatePromptMessageMetered",
       "updatePromptMessageMeteredUnknown",
@@ -2368,6 +2369,7 @@
       "permissionSoftAskNotificationsAction",
       "// Composer（输入区工具 / 富文本工具条 / 按住说话）",
       "composerPlaceholder",
+      "composerOffline",
       "",
       "// en: Send attachments",
       "/// The sheet that shows picked pictures or a file before they are sent.",
@@ -2376,6 +2378,7 @@
       "composerImagePasteFailed",
       "composerImageCaption",
       "composerImagePreview",
+      "composerOriginalImage",
       "composerVideoCaption",
       "composerReply",
       "",
@@ -4475,6 +4478,7 @@
       "composerImagePasteFailed",
       "composerImageCaption",
       "composerImagePreview",
+      "composerOriginalImage",
       "composerVideoCaption",
       "updatePromptMessageMetered",
       "updatePromptMessageMeteredUnknown",
@@ -7035,6 +7039,15 @@
         "ios"
       ]
     },
+    "composerOriginalImage": {
+      "zh": "原图",
+      "en": "Original",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
     "composerItalic": {
       "zh": "斜体",
       "en": "Italic",
@@ -7127,7 +7140,7 @@
     "composerOffline": {
       "zh": "联网后可用",
       "en": "Available once you're online.",
-      "kits": ["android", "ios"]
+      "kits": ["android", "flutter", "ios"]
     },
     "composerPlaceholder": {
       "zh": "发送消息",

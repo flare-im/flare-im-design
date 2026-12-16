@@ -210,6 +210,7 @@ export 'src/components/flare_start_conversation_sheet.dart';
 export 'src/components/flare_status_banner.dart';
 export 'src/components/flare_connection_label.dart';
 export 'src/components/flare_connection_notice.dart';
+export 'src/components/connection_follower.dart' show FlareConnectionFollower;
 export 'src/components/flare_access_diagnostics.dart';
 export 'src/components/flare_progress_bar.dart';
 export 'src/components/flare_update_prompt.dart';

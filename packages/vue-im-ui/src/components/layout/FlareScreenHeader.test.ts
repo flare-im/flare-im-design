@@ -38,21 +38,4 @@ describe("FlareScreenHeader", () => {
     expect(wrapper.find(".flare-screen-header__actions .host-add").exists()).toBe(true);
     expect(wrapper.find(".flare-screen-header__leading .host-add").exists()).toBe(false);
   });
-
-  it("says a passing status as compact text: before the actions when there are any, else right after the title", () => {
-    const withActions = mount(FlareScreenHeader, {
-      props: { title: "消息", status: "同步中" },
-      slots: { actions: '<button class="host-add">新建</button>' },
-    });
-    const children = Array.from(withActions.find(".flare-screen-header").element.children).map((node) => node.className.split(" ")[0]);
-    expect(children).toEqual(["flare-screen-header__heading", "flare-screen-header__status", "flare-screen-header__actions"]);
-    expect(withActions.get(".flare-screen-header__status").attributes("role")).toBe("status");
-    expect(withActions.get(".flare-screen-header__heading").classes()).not.toContain("is-hugging");
-
-    const titleOnly = mount(FlareScreenHeader, { props: { title: "消息", status: "同步中" } });
-    expect(titleOnly.get(".flare-screen-header__heading").classes()).toContain("is-hugging");
-    expect(titleOnly.get(".flare-screen-header__status").text()).toBe("同步中");
-
-    expect(mount(FlareScreenHeader, { props: { title: "消息" } }).find(".flare-screen-header__status").exists()).toBe(false);
-  });
 });

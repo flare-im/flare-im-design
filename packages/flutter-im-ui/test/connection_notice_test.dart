@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flare_im_design/flare_im_ui.dart';
-import 'package:flare_im_design/src/components/connection_follower.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

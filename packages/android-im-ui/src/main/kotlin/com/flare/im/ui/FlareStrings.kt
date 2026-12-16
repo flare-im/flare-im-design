@@ -2051,6 +2051,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["composerImageCaption"] as? String) ?: "添加图片说明"
     val composerImagePreview: String
         get() = (overrides["composerImagePreview"] as? String) ?: "发送图片"
+    val composerOriginalImage: String
+        get() = (overrides["composerOriginalImage"] as? String) ?: "原图"
     val composerVideoCaption: String
         get() = (overrides["composerVideoCaption"] as? String) ?: "添加视频说明"
     val updatePromptMessageMetered: String
@@ -5848,6 +5850,9 @@ class FlareStringsBuilder internal constructor() {
     var composerImagePreview: String
         get() = (values["composerImagePreview"] as? String) ?: "发送图片"
         set(value) { values["composerImagePreview"] = value }
+    var composerOriginalImage: String
+        get() = (values["composerOriginalImage"] as? String) ?: "原图"
+        set(value) { values["composerOriginalImage"] = value }
     var composerVideoCaption: String
         get() = (values["composerVideoCaption"] as? String) ?: "添加视频说明"
         set(value) { values["composerVideoCaption"] = value }

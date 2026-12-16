@@ -1210,6 +1210,7 @@ public struct FlareStringsTable: Sendable {
     public var composerImagePasteFailed: String = "无法粘贴图片。请重新复制不超过 20 MB 的 PNG、JPEG、GIF 或 WebP 图片。"
     public var composerImageCaption: String = "添加图片说明"
     public var composerImagePreview: String = "发送图片"
+    public var composerOriginalImage: String = "原图"
     public var composerVideoCaption: String = "添加视频说明"
     public var updatePromptMessageMetered: String = "当前是计费网络，这次下载约"
     public var updatePromptMessageMeteredUnknown: String = "当前是计费网络，下载会消耗流量。"

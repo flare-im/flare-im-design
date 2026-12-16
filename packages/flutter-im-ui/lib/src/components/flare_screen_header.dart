@@ -14,15 +14,14 @@ import 'flare_icon.dart';
 /// chrome). Spec: Layout/ScreenHeader.
 ///
 /// The prototype's `.head`: on a phone 56 high with the 24/600 title, in a
-/// pane 60 high with the 19/600 title. [syncLabel] puts the sync ring and its
-/// words before the actions; [connection] puts the connection label there.
+/// pane 60 high with the 19/600 title. [connection] puts the connection label
+/// before the actions.
 class FlareScreenHeader extends StatelessWidget {
   const FlareScreenHeader({
     super.key,
     required this.title,
     this.leading,
     this.actions = const [],
-    this.syncLabel,
     this.connection,
   });
 
@@ -33,12 +32,9 @@ class FlareScreenHeader extends StatelessWidget {
   final Widget? leading;
   final List<Widget> actions;
 
-  /// While the first sync runs: a [FlareSyncIndicator] with these words.
-  final String? syncLabel;
-
-  /// The latest `connection://status`: a [FlareConnectionLabel] in the same
-  /// place (连接中… / 等待网络… / 收取中… once an outage or a catch-up lasts two
-  /// seconds), showing [syncLabel] while quiet. It never moves the header.
+  /// The latest `connection://status`: a [FlareConnectionLabel] before the
+  /// actions (连接中… / 等待网络… / 收取中… once an outage or a catch-up lasts
+  /// two seconds), empty while quiet. It never moves the header.
   final FlareConnectionStatus? connection;
 
   @override
@@ -82,17 +78,12 @@ class FlareScreenHeader extends StatelessWidget {
               ),
             ),
           ),
-          if (syncLabel != null || connection != null)
+          if (connection != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(
                 end: FlareSizes.spacing2xs,
               ),
-              child: FlareConnectionLabel(
-                status: connection,
-                child: syncLabel == null
-                    ? null
-                    : FlareSyncIndicator(label: syncLabel!),
-              ),
+              child: FlareConnectionLabel(status: connection),
             ),
           for (final action in actions) ...[
             const SizedBox(width: 3),

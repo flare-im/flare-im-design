@@ -8,7 +8,7 @@
   "session.restoredImFailed": { "zh-CN": "本地会话已恢复，IM 连接失败：{error}", "en-US": "Your local session was restored, but IM could not connect: {error}" },
   "session.restoredImPending": { "zh-CN": "本地会话已恢复，等待重新建立 IM 连接", "en-US": "Your local session was restored. Waiting to reconnect to IM." },
   "chat.sendFailedDefault": { "zh-CN": "发送失败，请重试", "en-US": "Could not send. Try again." },
-  "chat.sendDisconnected": { "zh-CN": "连接已断开，请重新登录后再发送", "en-US": "The connection was lost. Sign in again before sending." },
+  "chat.sendDisconnected": { "zh-CN": "未登录，请登录后再发送", "en-US": "You are not signed in. Sign in to send." },
   "chat.messageBuildFailed": { "zh-CN": "消息构建失败", "en-US": "Could not prepare the message" },
   "chat.richBuildFailed": { "zh-CN": "富文本消息构建失败", "en-US": "Could not prepare the rich-text message" },
   "chat.richSendFailed": { "zh-CN": "富文本消息发送失败", "en-US": "Could not send the rich-text message" },

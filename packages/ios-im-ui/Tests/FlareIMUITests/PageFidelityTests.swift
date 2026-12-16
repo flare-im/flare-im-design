@@ -30,7 +30,7 @@ final class PageFidelityTests: XCTestCase {
 
     @MainActor
     func testSyncStatusHasTheFourteenPointRingAndText() throws {
-        let label = FlareAppStrings.zhCN.shellSyncing
+        let label = "同步中"
         let status = try ConversationSyncStatus(label).inspect()
         let ring = try status.find(FlareSyncRing.self).actualView()
         XCTAssertEqual(ring.size, 14)

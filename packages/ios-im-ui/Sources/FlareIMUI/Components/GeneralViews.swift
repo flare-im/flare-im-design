@@ -302,23 +302,20 @@ public struct SegmentedControlView: View {
 /// (inbox / directory / me). Spec: Layout/ScreenHeader. Distinct from ChatHeaderView.
 public struct ScreenHeaderView<Leading: View, Actions: View>: View {
     private let title: String
-    private let statusText: String?
     private let leading: Leading
     private let actions: Actions
     @Environment(\.flareCompactOverlays) private var compact
-    @ScaledMetric(relativeTo: .caption) private var statusSize = FlareSizes.fontSizeMd
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
 
     /// - Parameters:
-    ///   - statusText: A short secondary label before the actions on phones, beside the title on wider screens.
     ///   - leading: What the screen is reached through — back, a profile avatar, a picker — before
     ///     the title. An omitted one takes no room.
     ///   - actions: Trailing controls. Declared last so a bare trailing closure still means actions.
-    public init(title: String, statusText: String? = nil,
+    public init(title: String,
                 @ViewBuilder leading: () -> Leading = { EmptyView() },
                 @ViewBuilder actions: () -> Actions = { EmptyView() }) {
-        self.title = title; self.statusText = statusText
+        self.title = title
         self.leading = leading(); self.actions = actions()
     }
 
@@ -329,9 +326,7 @@ public struct ScreenHeaderView<Leading: View, Actions: View>: View {
             Text(title).font(compact ? FlareTextRoles.screenTitleMobile.font : FlareTextRoles.screenTitle.font)
                 .tracking(compact ? 0.24 : 0).foregroundColor(colors.textPrimary)
                 .lineLimit(1)
-            if !compact, let statusText { status(statusText, colors) }
             Spacer(minLength: 0)
-            if compact, let statusText { status(statusText, colors) }
             actions
         }
         .environment(\.flareHeaderIcons, true)
@@ -339,13 +334,6 @@ public struct ScreenHeaderView<Leading: View, Actions: View>: View {
         .padding(.trailing, 12)
         .frame(maxWidth: .infinity, minHeight: compact ? FlareSizes.headerHeightMobile : FlareSizes.headerHeight)
         .background(colors.bgPrimary)
-    }
-
-    private func status(_ text: String, _ colors: FlareColors) -> some View {
-        HStack(spacing: FlareSizes.spacing2xs) {
-            FlareSyncRing(size: 14)
-            Text(text).font(.system(size: statusSize)).foregroundColor(colors.textSecondary).lineLimit(1)
-        }
     }
 }
 

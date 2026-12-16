@@ -232,6 +232,7 @@ public extension FlareStrings {
             copy.composerMention = "Mention"
             copy.composerMore = "More actions"
             copy.composerOffline = "Available once you're online."
+            copy.composerOriginalImage = "Original"
             copy.composerPlaceholder = "Type a message"
             copy.composerReadOnlyUpdate = "Update to send messages"
             copy.composerReply = "Reply"

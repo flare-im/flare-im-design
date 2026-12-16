@@ -768,12 +768,14 @@ class FlareStrings {
     this.permissionSoftAskNotificationsAction = '开启通知',
     // Composer（输入区工具 / 富文本工具条 / 按住说话）
     this.composerPlaceholder = '发送消息',
+    this.composerOffline = '联网后可用',
     // en: Send attachments
     this.composerAttachmentPreview = '发送附件',
     this.composerDropFailed = '无法添加拖入的附件。请选择最多 9 张图片（每张不超过 20 MB），或一个不超过 100 MB 的视频或文件。',
     this.composerImagePasteFailed = '无法粘贴图片。请重新复制不超过 20 MB 的 PNG、JPEG、GIF 或 WebP 图片。',
     this.composerImageCaption = '添加图片说明',
     this.composerImagePreview = '发送图片',
+    this.composerOriginalImage = '原图',
     this.composerVideoCaption = '添加视频说明',
     this.composerReply = '回复',
     this.composerEditingMessage = '编辑消息',
@@ -2495,6 +2497,7 @@ class FlareStrings {
   final String permissionSoftAskNotificationsAction;
   // Composer（输入区工具 / 富文本工具条 / 按住说话）
   final String composerPlaceholder;
+  final String composerOffline;
 
   // en: Send attachments
   /// The sheet that shows picked pictures or a file before they are sent.
@@ -2503,6 +2506,7 @@ class FlareStrings {
   final String composerImagePasteFailed;
   final String composerImageCaption;
   final String composerImagePreview;
+  final String composerOriginalImage;
   final String composerVideoCaption;
   final String composerReply;
 
@@ -4136,11 +4140,13 @@ class FlareStrings {
     String? permissionSoftAskNotificationsDeniedBody,
     String? permissionSoftAskNotificationsAction,
     String? composerPlaceholder,
+    String? composerOffline,
     String? composerAttachmentPreview,
     String? composerDropFailed,
     String? composerImagePasteFailed,
     String? composerImageCaption,
     String? composerImagePreview,
+    String? composerOriginalImage,
     String? composerVideoCaption,
     String? composerReply,
     String? composerEditingMessage,
@@ -5437,11 +5443,13 @@ class FlareStrings {
       permissionSoftAskNotificationsDeniedBody: permissionSoftAskNotificationsDeniedBody ?? this.permissionSoftAskNotificationsDeniedBody,
       permissionSoftAskNotificationsAction: permissionSoftAskNotificationsAction ?? this.permissionSoftAskNotificationsAction,
       composerPlaceholder: composerPlaceholder ?? this.composerPlaceholder,
+      composerOffline: composerOffline ?? this.composerOffline,
       composerAttachmentPreview: composerAttachmentPreview ?? this.composerAttachmentPreview,
       composerDropFailed: composerDropFailed ?? this.composerDropFailed,
       composerImagePasteFailed: composerImagePasteFailed ?? this.composerImagePasteFailed,
       composerImageCaption: composerImageCaption ?? this.composerImageCaption,
       composerImagePreview: composerImagePreview ?? this.composerImagePreview,
+      composerOriginalImage: composerOriginalImage ?? this.composerOriginalImage,
       composerVideoCaption: composerVideoCaption ?? this.composerVideoCaption,
       composerReply: composerReply ?? this.composerReply,
       composerEditingMessage: composerEditingMessage ?? this.composerEditingMessage,

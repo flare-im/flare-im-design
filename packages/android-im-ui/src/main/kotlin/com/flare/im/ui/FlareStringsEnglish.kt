@@ -239,6 +239,7 @@ fun flareStringsEnglish(): FlareStrings = FlareStrings {
     composerMention = "Mention"
     composerMore = "More actions"
     composerOffline = "Available once you're online."
+    composerOriginalImage = "Original"
     composerPlaceholder = "Type a message"
     composerReadOnlyUpdate = "Update to send messages"
     composerReply = "Reply"

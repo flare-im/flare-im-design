@@ -238,7 +238,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "emptyUnreadTitle": "没有未读会话",
       "listLabel": "会话",
       "loadFailed": "消息未能载入",
-      "offlineNotice": "离线中 · 显示本机消息",
       "previewFromSender": "{name}：{text}",
       "reconnect": "重连",
       "refresh": "刷新",
@@ -256,7 +255,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "startChatLoading": "正在加载好友",
       "startChatNoMatch": "没有找到好友",
       "startChatSearchPlaceholder": "搜索好友",
-      "syncComplete": "同步完成",
       "updateFailed": "暂时无法更新",
       "viewAll": "查看全部",
       "welcomeTitle": "和朋友聊起来"
@@ -864,8 +862,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "searchPlaceholder": "搜索",
       "searchSemantic": "搜索消息、联系人、群组",
       "startChat": "发起聊天",
-      "syncing": "同步中",
-      "syncingDashboard": "正在同步个人资料、好友和群组",
       "transport": "传输",
       "unreadBadge": "{count} 条未读"
     },
@@ -1117,7 +1113,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "emptyUnreadTitle": "No unread conversations",
       "listLabel": "Conversations",
       "loadFailed": "Couldn't load messages",
-      "offlineNotice": "Offline · showing messages on this device",
       "previewFromSender": "{name}: {text}",
       "reconnect": "Reconnect",
       "refresh": "Refresh",
@@ -1135,7 +1130,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "startChatLoading": "Loading contacts",
       "startChatNoMatch": "No contacts found",
       "startChatSearchPlaceholder": "Search contacts",
-      "syncComplete": "Sync complete",
       "updateFailed": "Can't update right now",
       "viewAll": "View all",
       "welcomeTitle": "Start chatting with friends"
@@ -1743,8 +1737,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "searchPlaceholder": "Search",
       "searchSemantic": "Search messages, contacts and groups",
       "startChat": "Start a chat",
-      "syncing": "Syncing",
-      "syncingDashboard": "Syncing profile, friends and groups",
       "transport": "Transport",
       "unreadBadge": "{count} unread"
     },

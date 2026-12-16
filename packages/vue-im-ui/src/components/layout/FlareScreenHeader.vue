@@ -13,13 +13,9 @@ withDefaults(defineProps<{
   appearance?: "destination";
   as?: "header" | "div";
   /**
-   * A short passing state ("同步中"): a 14px spinning ring and 13px secondary text, announced politely. It sits just
-   * before the actions when there are any, else beside the title — never a banner that pushes the content down.
-   */
-  status?: string;
-  /**
-   * The latest `connection://status`: a FlareConnectionLabel in the status's place (连接中… / 等待网络… / 收取中…
-   * once an outage or a catch-up lasts 2 s), showing `status` while quiet. It never moves the header.
+   * The latest `connection://status`: a FlareConnectionLabel just before the actions when there are any, else beside
+   * the title (连接中… / 等待网络… / 收取中… once an outage or a catch-up lasts 2 s), empty while quiet. It never moves
+   * the header.
    */
   connection?: FlareConnectionStatus | null;
 }>(), { as: "header", connection: undefined });
@@ -30,15 +26,12 @@ const { isH5 } = useFlareAdaptiveSafe();
   <component :is="as" class="flare-screen-header" :class="{ 'flare-screen-header--compact': compact, 'flare-screen-header--destination': appearance === 'destination', 'flare-screen-header--embedded': as === 'div', 'flare-screen-header--wrap': wrap, 'is-phone': isH5 }">
     <!-- Back, a profile avatar, a picker: what the screen is reached through, before its title. -->
     <div v-if="$slots.leading" class="flare-screen-header__leading"><slot name="leading" /></div>
-    <div class="flare-screen-header__heading" :class="{ 'is-hugging': (status || connection !== undefined) && !$slots.actions }">
+    <div class="flare-screen-header__heading" :class="{ 'is-hugging': connection !== undefined && !$slots.actions }">
       <span v-if="eyebrow" class="flare-screen-header__eyebrow">{{ eyebrow }}</span>
       <h1 class="flare-screen-header__title">{{ title }}</h1>
       <span v-if="meta" class="flare-screen-header__meta">{{ meta }}</span>
     </div>
-    <FlareConnectionLabel v-if="connection !== undefined" class="flare-screen-header__connection" :status="connection">
-      <span v-if="status" class="flare-screen-header__status" role="status"><i class="flare-screen-header__ring" aria-hidden="true" />{{ status }}</span>
-    </FlareConnectionLabel>
-    <span v-else-if="status" class="flare-screen-header__status" role="status"><i class="flare-screen-header__ring" aria-hidden="true" />{{ status }}</span>
+    <FlareConnectionLabel v-if="connection !== undefined" class="flare-screen-header__connection" :status="connection" />
     <div class="flare-screen-header__actions flare-header-actions" :class="{ 'is-phone': isH5 }">
       <slot name="actions" />
     </div>
@@ -64,33 +57,8 @@ const { isH5 } = useFlareAdaptiveSafe();
   gap: 2px;
   min-width: 0;
 }
-/* With no actions the status follows the title instead of sitting at the far edge. */
+/* With no actions the connection label follows the title instead of sitting at the far edge. */
 .flare-screen-header__heading.is-hugging { flex: 0 1 auto; }
-.flare-screen-header__status {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--flare-size-spacing-sm);
-  margin-inline-end: var(--flare-size-spacing-2xs);
-  color: var(--flare-color-text-secondary);
-  font-size: var(--flare-size-font-size-md);
-  line-height: 20px;
-  white-space: nowrap;
-}
-.flare-screen-header__ring {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  box-sizing: border-box;
-  border: 2px solid var(--flare-color-bg-selected);
-  border-top-color: var(--flare-color-primary);
-  border-radius: 50%;
-  animation: flare-screen-header-turn var(--flare-transition-refresh-loop) infinite;
-}
-@keyframes flare-screen-header-turn { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: reduce) {
-  .flare-screen-header__ring { animation: none; border-color: var(--flare-color-primary); background: var(--flare-color-bg-selected); }
-}
 .flare-screen-header__eyebrow {
   color: var(--flare-color-text-tertiary);
   font-size: 11px;

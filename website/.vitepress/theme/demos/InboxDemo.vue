@@ -27,7 +27,7 @@ const selected = computed(() => items.value.find((item) => item.pressed));
   <DemoStage>
     <div class="inbox">
       <template v-if="component === 'SyncIndicator'">
-        <FlareScreenHeader :title="title" :status="syncing" />
+        <FlareScreenHeader :title="title" />
         <FlareStatusBanner tone="neutral" strip busy :text="syncing" />
       </template>
       <FlareScreenHeader v-else-if="component === 'ConversationScopeMenu'" :title="title">

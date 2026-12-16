@@ -729,7 +729,7 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 我 · Me
     public var chatSelfName: String { text("chat.selfName") }
 
-    /// 连接已断开，请重新登录后再发送 · The connection was lost. Sign in again before sending.
+    /// 未登录，请登录后再发送 · You are not signed in. Sign in to send.
     public var chatSendDisconnected: String { text("chat.sendDisconnected") }
 
     /// 消息发送失败，请重试 · Message failed to send. Try again.
@@ -816,9 +816,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 消息未能载入 · Couldn't load messages
     public var chatsLoadFailed: String { text("chats.loadFailed") }
 
-    /// 离线中 · 显示本机消息 · Offline · showing messages on this device
-    public var chatsOfflineNotice: String { text("chats.offlineNotice") }
-
     /// {name}：{text} · {name}: {text}
     public func chatsPreviewFromSender(name: Any, text: Any) -> String { format("chats.previewFromSender", [("name", name), ("text", text)]) }
 
@@ -869,9 +866,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 搜索好友 · Search contacts
     public var chatsStartChatSearchPlaceholder: String { text("chats.startChatSearchPlaceholder") }
-
-    /// 同步完成 · Sync complete
-    public var chatsSyncComplete: String { text("chats.syncComplete") }
 
     /// 暂时无法更新 · Can't update right now
     public var chatsUpdateFailed: String { text("chats.updateFailed") }
@@ -2907,12 +2901,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 发起聊天 · Start a chat
     public var shellStartChat: String { text("shell.startChat") }
 
-    /// 同步中 · Syncing
-    public var shellSyncing: String { text("shell.syncing") }
-
-    /// 正在同步个人资料、好友和群组 · Syncing profile, friends and groups
-    public var shellSyncingDashboard: String { text("shell.syncingDashboard") }
-
     /// 传输 · Transport
     public var shellTransport: String { text("shell.transport") }
 
@@ -3256,7 +3244,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "chat.selectImages": "请选择图片",
     "chat.selectedMessages": "已选 {count} 条消息",
     "chat.selfName": "我",
-    "chat.sendDisconnected": "连接已断开，请重新登录后再发送",
+    "chat.sendDisconnected": "未登录，请登录后再发送",
     "chat.sendFailed": "消息发送失败，请重试",
     "chat.sendFailedDefault": "发送失败，请重试",
     "chat.sendFailedOffline": "网络未连接，消息未发送",
@@ -3285,7 +3273,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "chats.emptyUnreadTitle": "没有未读会话",
     "chats.listLabel": "会话",
     "chats.loadFailed": "消息未能载入",
-    "chats.offlineNotice": "离线中 · 显示本机消息",
     "chats.previewFromSender": "{name}：{text}",
     "chats.reconnect": "重连",
     "chats.refresh": "刷新",
@@ -3303,7 +3290,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "chats.startChatLoading": "正在加载好友",
     "chats.startChatNoMatch": "没有找到好友",
     "chats.startChatSearchPlaceholder": "搜索好友",
-    "chats.syncComplete": "同步完成",
     "chats.updateFailed": "暂时无法更新",
     "chats.viewAll": "查看全部",
     "chats.welcomeTitle": "和朋友聊起来",
@@ -3982,8 +3968,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "shell.selectConversationDescription": "从左侧列表选择会话，聊天将在这里打开。",
     "shell.selectConversationTitle": "选择一个会话",
     "shell.startChat": "发起聊天",
-    "shell.syncing": "同步中",
-    "shell.syncingDashboard": "正在同步个人资料、好友和群组",
     "shell.transport": "传输",
     "shell.unreadBadge": "{count} 条未读",
     "storage.clearDescription": "清理后无法恢复；需要时会重新下载。聊天记录不受影响。",
@@ -4248,7 +4232,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "chat.selectImages": "Select a picture",
     "chat.selectedMessages": "{count} messages selected",
     "chat.selfName": "Me",
-    "chat.sendDisconnected": "The connection was lost. Sign in again before sending.",
+    "chat.sendDisconnected": "You are not signed in. Sign in to send.",
     "chat.sendFailed": "Message failed to send. Try again.",
     "chat.sendFailedDefault": "Could not send. Try again.",
     "chat.sendFailedOffline": "Not connected — message not sent",
@@ -4277,7 +4261,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "chats.emptyUnreadTitle": "No unread conversations",
     "chats.listLabel": "Conversations",
     "chats.loadFailed": "Couldn't load messages",
-    "chats.offlineNotice": "Offline · showing messages on this device",
     "chats.previewFromSender": "{name}: {text}",
     "chats.reconnect": "Reconnect",
     "chats.refresh": "Refresh",
@@ -4295,7 +4278,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "chats.startChatLoading": "Loading contacts",
     "chats.startChatNoMatch": "No contacts found",
     "chats.startChatSearchPlaceholder": "Search contacts",
-    "chats.syncComplete": "Sync complete",
     "chats.updateFailed": "Can't update right now",
     "chats.viewAll": "View all",
     "chats.welcomeTitle": "Start chatting with friends",
@@ -4974,8 +4956,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "shell.selectConversationDescription": "Select a conversation from the list to open it here.",
     "shell.selectConversationTitle": "Select a conversation",
     "shell.startChat": "Start a chat",
-    "shell.syncing": "Syncing",
-    "shell.syncingDashboard": "Syncing profile, friends and groups",
     "shell.transport": "Transport",
     "shell.unreadBadge": "{count} unread",
     "storage.clearDescription": "Cleared files can't be restored and will be downloaded again when needed. Chat history is not affected.",

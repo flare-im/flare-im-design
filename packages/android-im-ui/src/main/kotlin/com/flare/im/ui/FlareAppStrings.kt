@@ -713,7 +713,7 @@ class FlareAppStrings private constructor(
     /** 我 · Me */
     val chatSelfName: String get() = text("chat.selfName")
 
-    /** 连接已断开，请重新登录后再发送 · The connection was lost. Sign in again before sending. */
+    /** 未登录，请登录后再发送 · You are not signed in. Sign in to send. */
     val chatSendDisconnected: String get() = text("chat.sendDisconnected")
 
     /** 消息发送失败，请重试 · Message failed to send. Try again. */
@@ -800,9 +800,6 @@ class FlareAppStrings private constructor(
     /** 消息未能载入 · Couldn't load messages */
     val chatsLoadFailed: String get() = text("chats.loadFailed")
 
-    /** 离线中 · 显示本机消息 · Offline · showing messages on this device */
-    val chatsOfflineNotice: String get() = text("chats.offlineNotice")
-
     /** {name}：{text} · {name}: {text} */
     fun chatsPreviewFromSender(name: Any, text: Any): String = format("chats.previewFromSender", "name" to name, "text" to text)
 
@@ -853,9 +850,6 @@ class FlareAppStrings private constructor(
 
     /** 搜索好友 · Search contacts */
     val chatsStartChatSearchPlaceholder: String get() = text("chats.startChatSearchPlaceholder")
-
-    /** 同步完成 · Sync complete */
-    val chatsSyncComplete: String get() = text("chats.syncComplete")
 
     /** 暂时无法更新 · Can't update right now */
     val chatsUpdateFailed: String get() = text("chats.updateFailed")
@@ -2891,12 +2885,6 @@ class FlareAppStrings private constructor(
     /** 发起聊天 · Start a chat */
     val shellStartChat: String get() = text("shell.startChat")
 
-    /** 同步中 · Syncing */
-    val shellSyncing: String get() = text("shell.syncing")
-
-    /** 正在同步个人资料、好友和群组 · Syncing profile, friends and groups */
-    val shellSyncingDashboard: String get() = text("shell.syncingDashboard")
-
     /** 传输 · Transport */
     val shellTransport: String get() = text("shell.transport")
 
@@ -3242,7 +3230,7 @@ private fun flareAppStringsZhCNPart1(table: MutableMap<String, String>) {
     table["chat.selectImages"] = "请选择图片"
     table["chat.selectedMessages"] = "已选 {count} 条消息"
     table["chat.selfName"] = "我"
-    table["chat.sendDisconnected"] = "连接已断开，请重新登录后再发送"
+    table["chat.sendDisconnected"] = "未登录，请登录后再发送"
     table["chat.sendFailed"] = "消息发送失败，请重试"
     table["chat.sendFailedDefault"] = "发送失败，请重试"
     table["chat.sendFailedOffline"] = "网络未连接，消息未发送"
@@ -3271,7 +3259,6 @@ private fun flareAppStringsZhCNPart1(table: MutableMap<String, String>) {
     table["chats.emptyUnreadTitle"] = "没有未读会话"
     table["chats.listLabel"] = "会话"
     table["chats.loadFailed"] = "消息未能载入"
-    table["chats.offlineNotice"] = "离线中 · 显示本机消息"
     table["chats.previewFromSender"] = "{name}：{text}"
     table["chats.reconnect"] = "重连"
     table["chats.refresh"] = "刷新"
@@ -3289,7 +3276,6 @@ private fun flareAppStringsZhCNPart1(table: MutableMap<String, String>) {
     table["chats.startChatLoading"] = "正在加载好友"
     table["chats.startChatNoMatch"] = "没有找到好友"
     table["chats.startChatSearchPlaceholder"] = "搜索好友"
-    table["chats.syncComplete"] = "同步完成"
     table["chats.updateFailed"] = "暂时无法更新"
     table["chats.viewAll"] = "查看全部"
     table["chats.welcomeTitle"] = "和朋友聊起来"
@@ -3315,11 +3301,11 @@ private fun flareAppStringsZhCNPart1(table: MutableMap<String, String>) {
     table["contactDetail.friendPermissions"] = "朋友权限"
     table["contactDetail.friendTitle"] = "好友资料"
     table["contactDetail.loadFailed"] = "资料加载失败"
+    table["contactDetail.loadFailedHint"] = "请检查网络后重试。"
+    table["contactDetail.loading"] = "正在加载资料"
 }
 
 private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
-    table["contactDetail.loadFailedHint"] = "请检查网络后重试。"
-    table["contactDetail.loading"] = "正在加载资料"
     table["contactDetail.rejectFailed"] = "拒绝好友申请失败，请重试。"
     table["contactDetail.remarkAndTags"] = "备注与标签"
     table["contactDetail.remarkPlaceholder"] = "输入备注名"
@@ -3468,11 +3454,11 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["groupDetail.inviteLinkFailed"] = "邀请链接获取失败，请重试。"
     table["groupDetail.inviteMembersFailed"] = "邀请成员失败，请重试"
     table["groupDetail.joinPolicyUpdateFailed"] = "进群方式没有更新，请重试"
+    table["groupDetail.joinRequestsLoadFailed"] = "入群申请加载失败，请重试"
+    table["groupDetail.leaveAction"] = "退出"
 }
 
 private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
-    table["groupDetail.joinRequestsLoadFailed"] = "入群申请加载失败，请重试"
-    table["groupDetail.leaveAction"] = "退出"
     table["groupDetail.leaveDescription"] = "退出后不再接收这个群的消息。"
     table["groupDetail.leaveFailed"] = "退出群聊失败，请重试。"
     table["groupDetail.loadFailed"] = "群资料加载失败"
@@ -3621,11 +3607,11 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["momentActivity.markRead"] = "标为已读"
     table["momentActivity.momentLabel"] = "{name} 的动态"
     table["momentActivity.new"] = "收到 {count} 条新的圈子互动，点击圈子中的互动消息查看"
+    table["momentActivity.participatingComment"] = "{name} 评论了你参与的动态"
+    table["momentActivity.participatingLike"] = "{name} 赞了你参与的动态"
 }
 
 private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
-    table["momentActivity.participatingComment"] = "{name} 评论了你参与的动态"
-    table["momentActivity.participatingLike"] = "{name} 赞了你参与的动态"
     table["momentActivity.readFailed"] = "未读状态未确认，请重试"
     table["momentActivity.readLoaded"] = "将已加载消息标为已读"
     table["momentActivity.receivedComment"] = "{name} 评论了你的动态"
@@ -3774,11 +3760,11 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["profile.processingStatus"] = "处理进度"
     table["profile.profileAndAvatar"] = "资料与头像"
     table["profile.removeFromListFailed"] = "没有移出名单，请重试"
+    table["profile.thisBrowser"] = "Web · 本机"
+    table["profile.thisDevice"] = "Flutter · 本机"
 }
 
 private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
-    table["profile.thisBrowser"] = "Web · 本机"
-    table["profile.thisDevice"] = "Flutter · 本机"
     table["profile.title"] = "个人资料"
     table["profile.visibleRange"] = "可见时间范围"
     table["profile.warning"] = "告警"
@@ -3927,11 +3913,11 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["settings.servicePermissions"] = "服务权限"
     table["settings.servicePermissionsScope"] = "本机"
     table["settings.sessionLastActive"] = "最近活跃：{time}"
+    table["settings.sessionPlatforms.android"] = "Android"
+    table["settings.sessionPlatforms.flutter"] = "客户端"
 }
 
 private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
-    table["settings.sessionPlatforms.android"] = "Android"
-    table["settings.sessionPlatforms.flutter"] = "客户端"
     table["settings.sessionPlatforms.ios"] = "iOS"
     table["settings.sessionPlatforms.linux"] = "Linux"
     table["settings.sessionPlatforms.macos"] = "macOS"
@@ -3983,8 +3969,6 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["shell.selectConversationDescription"] = "从左侧列表选择会话，聊天将在这里打开。"
     table["shell.selectConversationTitle"] = "选择一个会话"
     table["shell.startChat"] = "发起聊天"
-    table["shell.syncing"] = "同步中"
-    table["shell.syncingDashboard"] = "正在同步个人资料、好友和群组"
     table["shell.transport"] = "传输"
     table["shell.unreadBadge"] = "{count} 条未读"
     table["storage.clearDescription"] = "清理后无法恢复；需要时会重新下载。聊天记录不受影响。"
@@ -4022,7 +4006,7 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(1978)
+    val table = HashMap<String, String>(1970)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -4264,7 +4248,7 @@ private fun flareAppStringsEnUSPart1(table: MutableMap<String, String>) {
     table["chat.selectImages"] = "Select a picture"
     table["chat.selectedMessages"] = "{count} messages selected"
     table["chat.selfName"] = "Me"
-    table["chat.sendDisconnected"] = "The connection was lost. Sign in again before sending."
+    table["chat.sendDisconnected"] = "You are not signed in. Sign in to send."
     table["chat.sendFailed"] = "Message failed to send. Try again."
     table["chat.sendFailedDefault"] = "Could not send. Try again."
     table["chat.sendFailedOffline"] = "Not connected — message not sent"
@@ -4293,7 +4277,6 @@ private fun flareAppStringsEnUSPart1(table: MutableMap<String, String>) {
     table["chats.emptyUnreadTitle"] = "No unread conversations"
     table["chats.listLabel"] = "Conversations"
     table["chats.loadFailed"] = "Couldn't load messages"
-    table["chats.offlineNotice"] = "Offline · showing messages on this device"
     table["chats.previewFromSender"] = "{name}: {text}"
     table["chats.reconnect"] = "Reconnect"
     table["chats.refresh"] = "Refresh"
@@ -4311,7 +4294,6 @@ private fun flareAppStringsEnUSPart1(table: MutableMap<String, String>) {
     table["chats.startChatLoading"] = "Loading contacts"
     table["chats.startChatNoMatch"] = "No contacts found"
     table["chats.startChatSearchPlaceholder"] = "Search contacts"
-    table["chats.syncComplete"] = "Sync complete"
     table["chats.updateFailed"] = "Can't update right now"
     table["chats.viewAll"] = "View all"
     table["chats.welcomeTitle"] = "Start chatting with friends"
@@ -4337,11 +4319,11 @@ private fun flareAppStringsEnUSPart1(table: MutableMap<String, String>) {
     table["contactDetail.friendPermissions"] = "Friend permissions"
     table["contactDetail.friendTitle"] = "Friend profile"
     table["contactDetail.loadFailed"] = "Couldn't load the profile"
+    table["contactDetail.loadFailedHint"] = "Check your connection and try again."
+    table["contactDetail.loading"] = "Loading profile"
 }
 
 private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
-    table["contactDetail.loadFailedHint"] = "Check your connection and try again."
-    table["contactDetail.loading"] = "Loading profile"
     table["contactDetail.rejectFailed"] = "Couldn't decline the friend request. Try again."
     table["contactDetail.remarkAndTags"] = "Remark and tags"
     table["contactDetail.remarkPlaceholder"] = "Enter a remark"
@@ -4490,11 +4472,11 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["groupDetail.inviteLinkFailed"] = "Couldn't get the invite link. Try again."
     table["groupDetail.inviteMembersFailed"] = "Could not invite members. Try again."
     table["groupDetail.joinPolicyUpdateFailed"] = "Join mode was not updated. Try again."
+    table["groupDetail.joinRequestsLoadFailed"] = "Could not load join requests. Try again."
+    table["groupDetail.leaveAction"] = "Leave"
 }
 
 private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
-    table["groupDetail.joinRequestsLoadFailed"] = "Could not load join requests. Try again."
-    table["groupDetail.leaveAction"] = "Leave"
     table["groupDetail.leaveDescription"] = "You will stop receiving messages from this group."
     table["groupDetail.leaveFailed"] = "Could not leave the group. Try again."
     table["groupDetail.loadFailed"] = "Couldn't load group info"
@@ -4643,11 +4625,11 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["momentActivity.markRead"] = "Mark read"
     table["momentActivity.momentLabel"] = "{name}'s moment"
     table["momentActivity.new"] = "{count} new circle activities. Open Activity in Moments to view."
+    table["momentActivity.participatingComment"] = "{name} commented on a post you participated in"
+    table["momentActivity.participatingLike"] = "{name} liked a post you participated in"
 }
 
 private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
-    table["momentActivity.participatingComment"] = "{name} commented on a post you participated in"
-    table["momentActivity.participatingLike"] = "{name} liked a post you participated in"
     table["momentActivity.readFailed"] = "Read status was not confirmed. Try again."
     table["momentActivity.readLoaded"] = "Mark loaded activity as read"
     table["momentActivity.receivedComment"] = "{name} commented on your post"
@@ -4796,11 +4778,11 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["profile.processingStatus"] = "Processing status"
     table["profile.profileAndAvatar"] = "Profile and avatar"
     table["profile.removeFromListFailed"] = "Could not remove from the list. Try again."
+    table["profile.thisBrowser"] = "Web · This device"
+    table["profile.thisDevice"] = "Flutter · This device"
 }
 
 private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
-    table["profile.thisBrowser"] = "Web · This device"
-    table["profile.thisDevice"] = "Flutter · This device"
     table["profile.title"] = "Profile"
     table["profile.visibleRange"] = "Visible time range"
     table["profile.warning"] = "Warning"
@@ -4949,11 +4931,11 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["settings.servicePermissions"] = "Service permissions"
     table["settings.servicePermissionsScope"] = "This device"
     table["settings.sessionLastActive"] = "Last active: {time}"
+    table["settings.sessionPlatforms.android"] = "Android"
+    table["settings.sessionPlatforms.flutter"] = "App"
 }
 
 private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
-    table["settings.sessionPlatforms.android"] = "Android"
-    table["settings.sessionPlatforms.flutter"] = "App"
     table["settings.sessionPlatforms.ios"] = "iOS"
     table["settings.sessionPlatforms.linux"] = "Linux"
     table["settings.sessionPlatforms.macos"] = "macOS"
@@ -5005,8 +4987,6 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["shell.selectConversationDescription"] = "Select a conversation from the list to open it here."
     table["shell.selectConversationTitle"] = "Select a conversation"
     table["shell.startChat"] = "Start a chat"
-    table["shell.syncing"] = "Syncing"
-    table["shell.syncingDashboard"] = "Syncing profile, friends and groups"
     table["shell.transport"] = "Transport"
     table["shell.unreadBadge"] = "{count} unread"
     table["storage.clearDescription"] = "Cleared files can't be restored and will be downloaded again when needed. Chat history is not affected."
@@ -5044,7 +5024,7 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(1978)
+    val table = HashMap<String, String>(1970)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

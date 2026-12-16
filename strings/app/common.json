@@ -737,7 +737,6 @@
   "shell.searchPlaceholder": { "zh-CN": "搜索", "en-US": "Search" },
   "shell.globalSearchShortcut": { "zh-CN": "全局搜索 {shortcut}", "en-US": "Global search {shortcut}" },
   "shell.searchSemantic": { "zh-CN": "搜索消息、联系人、群组", "en-US": "Search messages, contacts and groups" },
-  "shell.syncing": { "zh-CN": "同步中", "en-US": "Syncing" },
   "restore.inProgress": { "zh-CN": "正在恢复账号", "en-US": "Restoring your account" },
   "restore.slow": { "zh-CN": "恢复时间较长，仍在尝试", "en-US": "This is taking longer than usual. Still trying" },
   "restore.failedTitle": { "zh-CN": "暂时无法恢复登录", "en-US": "Can't restore sign-in right now" },
@@ -748,7 +747,6 @@
   "chats.viewAll": { "zh-CN": "查看全部", "en-US": "View all" },
   "chats.updateFailed": { "zh-CN": "暂时无法更新", "en-US": "Can't update right now" },
   "chats.loadFailed": { "zh-CN": "消息未能载入", "en-US": "Couldn't load messages" },
-  "chats.offlineNotice": { "zh-CN": "离线中 · 显示本机消息", "en-US": "Offline · showing messages on this device" },
   "chats.reconnect": { "zh-CN": "重连", "en-US": "Reconnect" },
   "chats.scopeTitle": { "zh-CN": "筛选会话", "en-US": "Filter chats" },
   "chats.scopeAll": { "zh-CN": "全部会话", "en-US": "All chats" },
@@ -758,7 +756,6 @@
   "chats.scopeDirectOnly": { "zh-CN": "仅单聊", "en-US": "Direct only" },
   "chats.scopeGroupsOnly": { "zh-CN": "仅群聊", "en-US": "Groups only" },
   "chats.emptyScopeTitle": { "zh-CN": "没有符合条件的会话", "en-US": "No matching chats" },
-  "chats.syncComplete": { "zh-CN": "同步完成", "en-US": "Sync complete" },
   "shell.friendRequestBadge": { "zh-CN": "{count} 条好友申请", "en-US": "{count} friend requests" },
   "shell.identityLabel": { "zh-CN": "{name}，我的资料", "en-US": "{name}, my profile" },
   "shell.logoutDescription": { "zh-CN": "退出后需要重新输入账号密码才能收发消息。", "en-US": "You'll need to sign in again to send and receive messages." },
@@ -777,6 +774,5 @@
   "shell.diagnostics": { "zh-CN": "联调诊断", "en-US": "Diagnostics" },
   "shell.transport": { "zh-CN": "传输", "en-US": "Transport" },
   "shell.copyDiagnostics": { "zh-CN": "复制诊断信息", "en-US": "Copy diagnostics" },
-  "shell.diagnosticsCopied": { "zh-CN": "已复制诊断信息", "en-US": "Diagnostics copied" },
-  "shell.syncingDashboard": { "zh-CN": "正在同步个人资料、好友和群组", "en-US": "Syncing profile, friends and groups" }
+  "shell.diagnosticsCopied": { "zh-CN": "已复制诊断信息", "en-US": "Diagnostics copied" }
 }

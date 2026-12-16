@@ -55,12 +55,6 @@ describe("FlareConnectionLabel", () => {
     expect(spoken()).toBe("");
   });
 
-  it("falls back to the header's own status while the connection is quiet", () => {
-    mountWith((status) => h(FlareScreenHeader as Component, { title: "消息", status: "同步中", connection: status }), { phase: "online" });
-    expect(host!.find(".flare-screen-header__status").text()).toBe("同步中");
-    expect(shown().exists()).toBe(false);
-  });
-
   it("takes the chat header note's place during an outage and gives it back after", async () => {
     const identity = { id: "c1", title: "小林", subtitle: "在线" };
     const current = mountWith((status) => h(ConversationHeader as Component, { identity, connection: status }), { phase: "switching" });

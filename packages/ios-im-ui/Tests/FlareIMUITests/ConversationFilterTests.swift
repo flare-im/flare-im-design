@@ -60,17 +60,4 @@ final class ConversationFilterTests: XCTestCase {
             XCTAssertEqual(filtered.map(\.id), vector.expected, vector.id)
         }
     }
-
-    @MainActor
-    func testScreenHeaderStatusIsOptionalAndKeepsTheAction() throws {
-        let s = FlareAppStrings.forEnglish(false)
-        let header = ScreenHeaderView(title: s.navChats, statusText: s.shellSyncing, actions: {
-            Button(s.shellNew) {}
-        })
-        let row = try header.inspect().hStack()
-        XCTAssertEqual(try row.find(text: s.shellSyncing).string(), s.shellSyncing)
-        XCTAssertNoThrow(try row.find(button: s.shellNew))
-        let idle = ScreenHeaderView(title: s.navChats)
-        XCTAssertThrowsError(try idle.inspect().find(text: s.shellSyncing))
-    }
 }

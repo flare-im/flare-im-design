@@ -24805,8 +24805,8 @@
             "flutter"
           ],
           "description": {
-            "en": "The latest `connection://status`: a ConnectionLabel in this slot (连接中… / 等待网络… / 收取中… once an outage or a catch-up has lasted 2 s, kept at least 1 s), showing the slot's own content while quiet. It never changes the header's height. It sits where the sync status sits, which it shows while quiet.",
-            "zh": "最新的 `connection://status`：在此位置放 ConnectionLabel（断线或补收持续满 2 秒显示 连接中… / 等待网络… / 收取中…，至少保留 1 秒），安静时显示原有内容。不改变页头高度。 它占用同步状态的位置，安静时显示同步状态。"
+            "en": "The latest `connection://status`: a ConnectionLabel in this slot (连接中… / 等待网络… / 收取中… once an outage or a catch-up has lasted 2 s, kept at least 1 s), empty while quiet. It never changes the header's height.",
+            "zh": "最新的 `connection://status`：在此位置放 ConnectionLabel（断线或补收持续满 2 秒显示 连接中… / 等待网络… / 收取中…，至少保留 1 秒），安静时不显示。不改变页头高度。"
           }
         }
       ],

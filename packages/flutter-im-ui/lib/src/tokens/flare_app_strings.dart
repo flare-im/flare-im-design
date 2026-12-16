@@ -730,7 +730,7 @@ class FlareAppStrings {
   /// 我 · Me
   String get chatSelfName => _text('chat.selfName');
 
-  /// 连接已断开，请重新登录后再发送 · The connection was lost. Sign in again before sending.
+  /// 未登录，请登录后再发送 · You are not signed in. Sign in to send.
   String get chatSendDisconnected => _text('chat.sendDisconnected');
 
   /// 消息发送失败，请重试 · Message failed to send. Try again.
@@ -817,9 +817,6 @@ class FlareAppStrings {
   /// 消息未能载入 · Couldn't load messages
   String get chatsLoadFailed => _text('chats.loadFailed');
 
-  /// 离线中 · 显示本机消息 · Offline · showing messages on this device
-  String get chatsOfflineNotice => _text('chats.offlineNotice');
-
   /// {name}：{text} · {name}: {text}
   String chatsPreviewFromSender({required Object name, required Object text}) => _format('chats.previewFromSender', {'name': name, 'text': text});
 
@@ -870,9 +867,6 @@ class FlareAppStrings {
 
   /// 搜索好友 · Search contacts
   String get chatsStartChatSearchPlaceholder => _text('chats.startChatSearchPlaceholder');
-
-  /// 同步完成 · Sync complete
-  String get chatsSyncComplete => _text('chats.syncComplete');
 
   /// 暂时无法更新 · Can't update right now
   String get chatsUpdateFailed => _text('chats.updateFailed');
@@ -2908,12 +2902,6 @@ class FlareAppStrings {
   /// 发起聊天 · Start a chat
   String get shellStartChat => _text('shell.startChat');
 
-  /// 同步中 · Syncing
-  String get shellSyncing => _text('shell.syncing');
-
-  /// 正在同步个人资料、好友和群组 · Syncing profile, friends and groups
-  String get shellSyncingDashboard => _text('shell.syncingDashboard');
-
   /// 传输 · Transport
   String get shellTransport => _text('shell.transport');
 
@@ -3255,7 +3243,7 @@ const Map<String, String> _zhCN = {
   'chat.selectImages': '请选择图片',
   'chat.selectedMessages': '已选 {count} 条消息',
   'chat.selfName': '我',
-  'chat.sendDisconnected': '连接已断开，请重新登录后再发送',
+  'chat.sendDisconnected': '未登录，请登录后再发送',
   'chat.sendFailed': '消息发送失败，请重试',
   'chat.sendFailedDefault': '发送失败，请重试',
   'chat.sendFailedOffline': '网络未连接，消息未发送',
@@ -3284,7 +3272,6 @@ const Map<String, String> _zhCN = {
   'chats.emptyUnreadTitle': '没有未读会话',
   'chats.listLabel': '会话',
   'chats.loadFailed': '消息未能载入',
-  'chats.offlineNotice': '离线中 · 显示本机消息',
   'chats.previewFromSender': '{name}：{text}',
   'chats.reconnect': '重连',
   'chats.refresh': '刷新',
@@ -3302,7 +3289,6 @@ const Map<String, String> _zhCN = {
   'chats.startChatLoading': '正在加载好友',
   'chats.startChatNoMatch': '没有找到好友',
   'chats.startChatSearchPlaceholder': '搜索好友',
-  'chats.syncComplete': '同步完成',
   'chats.updateFailed': '暂时无法更新',
   'chats.viewAll': '查看全部',
   'chats.welcomeTitle': '和朋友聊起来',
@@ -3981,8 +3967,6 @@ const Map<String, String> _zhCN = {
   'shell.selectConversationDescription': '从左侧列表选择会话，聊天将在这里打开。',
   'shell.selectConversationTitle': '选择一个会话',
   'shell.startChat': '发起聊天',
-  'shell.syncing': '同步中',
-  'shell.syncingDashboard': '正在同步个人资料、好友和群组',
   'shell.transport': '传输',
   'shell.unreadBadge': '{count} 条未读',
   'storage.clearDescription': '清理后无法恢复；需要时会重新下载。聊天记录不受影响。',
@@ -4247,7 +4231,7 @@ const Map<String, String> _enUS = {
   'chat.selectImages': 'Select a picture',
   'chat.selectedMessages': '{count} messages selected',
   'chat.selfName': 'Me',
-  'chat.sendDisconnected': 'The connection was lost. Sign in again before sending.',
+  'chat.sendDisconnected': 'You are not signed in. Sign in to send.',
   'chat.sendFailed': 'Message failed to send. Try again.',
   'chat.sendFailedDefault': 'Could not send. Try again.',
   'chat.sendFailedOffline': 'Not connected — message not sent',
@@ -4276,7 +4260,6 @@ const Map<String, String> _enUS = {
   'chats.emptyUnreadTitle': 'No unread conversations',
   'chats.listLabel': 'Conversations',
   'chats.loadFailed': 'Couldn\'t load messages',
-  'chats.offlineNotice': 'Offline · showing messages on this device',
   'chats.previewFromSender': '{name}: {text}',
   'chats.reconnect': 'Reconnect',
   'chats.refresh': 'Refresh',
@@ -4294,7 +4277,6 @@ const Map<String, String> _enUS = {
   'chats.startChatLoading': 'Loading contacts',
   'chats.startChatNoMatch': 'No contacts found',
   'chats.startChatSearchPlaceholder': 'Search contacts',
-  'chats.syncComplete': 'Sync complete',
   'chats.updateFailed': 'Can\'t update right now',
   'chats.viewAll': 'View all',
   'chats.welcomeTitle': 'Start chatting with friends',
@@ -4973,8 +4955,6 @@ const Map<String, String> _enUS = {
   'shell.selectConversationDescription': 'Select a conversation from the list to open it here.',
   'shell.selectConversationTitle': 'Select a conversation',
   'shell.startChat': 'Start a chat',
-  'shell.syncing': 'Syncing',
-  'shell.syncingDashboard': 'Syncing profile, friends and groups',
   'shell.transport': 'Transport',
   'shell.unreadBadge': '{count} unread',
   'storage.clearDescription': 'Cleared files can\'t be restored and will be downloaded again when needed. Chat history is not affected.',
