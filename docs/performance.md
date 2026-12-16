@@ -11,7 +11,7 @@ The enforceable evidence map is `spec/performance-contract.json`.
 | Many images | Decode near the viewport; display thumbnail before original |
 | Upload queue | Progress updates rebuild only the changed transfer row |
 
-Vue conversation lists switch to explicit windowing above a configurable threshold; Vue message lists already use a virtual window. Flutter uses builder/sliver delegates, Compose uses `LazyColumn`, and SwiftUI uses `List`/`LazyVStack`.
+Vue conversation lists switch to explicit windowing above a configurable threshold; Vue message lists mount only the rows around the reader (`useMessageListMounted.ts`). Flutter uses builder/sliver delegates, Compose uses `LazyColumn`, and SwiftUI uses `List`/`LazyVStack`.
 
 Stable identity is mandatory for scroll restoration, focus continuity, and item-scoped updates. The design kit does not retain an unbounded authoritative timeline; Core and the host own paging and eviction.
 

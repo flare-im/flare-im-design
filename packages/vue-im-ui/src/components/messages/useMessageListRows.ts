@@ -1,4 +1,4 @@
-// MessageList's rows: stable row keys, the keyboard target, date pills and unread divider, and the virtual window.
+// MessageList's rows: stable row keys, the keyboard target, date pills and unread divider, and the rows it mounts.
 import { computed, ref } from "vue";
 import { flareLayout } from "../../design-system/theme/layout-tokens";
 import { provideTimelineImageGallery } from "./timelineImageGallery";
@@ -14,17 +14,10 @@ import type { FlareMessageSurface } from "../../shared/contracts/message-surface
 import { messageSurfaceOf } from "../../utils/messageSurface";
 import type { MessageListProps } from "./useMessageList";
 import type { useMessageListIntents } from "./useMessageListIntents";
+import { useMessageListMounted } from "./useMessageListMounted";
 
 const MESSAGE_LIST_TOP_PADDING = flareLayout.messageTimelinePaddingTop;
 const MESSAGE_LIST_BOTTOM_SAFE_PADDING = flareLayout.messageTimelinePaddingBottom;
-// The current virtual window uses fixed row-height estimates, while chat rows
-// can contain rich text, media, and quoted content. Keep loaded timelines on
-// native layout so paging changes the scrollbar from real DOM height.
-const VIRTUALIZATION_THRESHOLD = 25_000;
-const VIRTUAL_OVERSCAN_PX = 1400;
-const ESTIMATED_MESSAGE_ROW_PX = 76;
-const ESTIMATED_TIME_ROW_PX = 34;
-const ESTIMATED_UNREAD_ROW_PX = 34;
 
 export function useMessageListRows(props: MessageListProps, prior: ReturnType<typeof useMessageListIntents>) {
   const {
@@ -32,8 +25,6 @@ export function useMessageListRows(props: MessageListProps, prior: ReturnType<ty
     locale,
   } = prior;
   const shortTimelineTopSpacerPx = ref(0);
-  const virtualScrollTopPx = ref(0);
-  const virtualViewportHeightPx = ref(0);
   type TimelineRow =
     | { kind: "time"; key: string; label: string }
     | { kind: "unread"; key: string }
@@ -72,14 +63,17 @@ export function useMessageListRows(props: MessageListProps, prior: ReturnType<ty
     return messages;
   });
 
-  // One message takes Tab: the one focus was last in while it is still listed, else the newest.
+  const mounted = useMessageListMounted(displayMessages, timelineKey);
+
+  // One message takes Tab: the one focus was last in while it is still mounted, else the newest mounted one.
   const focusedMessageId = ref("");
   const keyboardTargetId = computed(() => {
     if (props.multiSelectMode) return "";
     const rows = displayMessages.value;
+    const { start, end } = mounted.mountedRange.value;
     const wanted = focusedMessageId.value;
     let newest = "";
-    for (let index = rows.length - 1; index >= 0; index -= 1) {
+    for (let index = end - 1; index >= start; index -= 1) {
       if (!messageTakesFocus(rows[index])) continue;
       const id = resolveMessageId(rows[index]);
       if (!wanted || id === wanted) return id;
@@ -145,81 +139,17 @@ export function useMessageListRows(props: MessageListProps, prior: ReturnType<ty
     return rows;
   });
 
-  function estimatedRowHeight(row: TimelineRow): number {
-    if (row.kind === "time") return ESTIMATED_TIME_ROW_PX;
-    return row.kind === "unread" ? ESTIMATED_UNREAD_ROW_PX : ESTIMATED_MESSAGE_ROW_PX;
-  }
-
-  const virtualOffsets = computed(() => {
+  // Where each message is among the timeline rows, and the rows of the mounted messages with the date pill and unread
+  // divider above the first of them.
+  const messageRowIndex = computed(() => timelineRows.value.flatMap((row, index) => (row.kind === "message" ? [index] : [])));
+  const mountedRows = computed<TimelineRow[]>(() => {
     const rows = timelineRows.value;
-    const offsets = new Array<number>(rows.length + 1);
-    let cursor = 0;
-    offsets[0] = 0;
-    for (let index = 0; index < rows.length; index += 1) {
-      cursor += estimatedRowHeight(rows[index]);
-      offsets[index + 1] = cursor;
-    }
-    return offsets;
+    const { start, end } = mounted.mountedRange.value;
+    if (start >= end) return [];
+    let from = messageRowIndex.value[start];
+    while (from > 0 && rows[from - 1].kind !== "message") from -= 1;
+    return rows.slice(from, messageRowIndex.value[end - 1] + 1);
   });
-
-  const estimatedTimelineHeight = computed(() => {
-    const offsets = virtualOffsets.value;
-    return offsets[offsets.length - 1] ?? 0;
-  });
-
-  const virtualEnabled = computed(
-    () => timelineRows.value.length > VIRTUALIZATION_THRESHOLD,
-  );
-
-  function lowerBoundOffset(offsets: readonly number[], value: number): number {
-    let low = 0;
-    let high = Math.max(0, offsets.length - 1);
-    while (low < high) {
-      const mid = Math.floor((low + high) / 2);
-      if ((offsets[mid] ?? 0) < value) low = mid + 1;
-      else high = mid;
-    }
-    return low;
-  }
-
-  const virtualWindow = computed(() => {
-    const rows = timelineRows.value;
-    if (!virtualEnabled.value || rows.length === 0) {
-      return {
-        start: 0,
-        end: rows.length,
-        top: 0,
-        bottom: 0,
-      };
-    }
-
-    const offsets = virtualOffsets.value;
-    const viewport = Math.max(virtualViewportHeightPx.value, 1);
-    const windowTop = Math.max(0, virtualScrollTopPx.value - VIRTUAL_OVERSCAN_PX);
-    const windowBottom = virtualScrollTopPx.value + viewport + VIRTUAL_OVERSCAN_PX;
-    const start = Math.max(0, lowerBoundOffset(offsets, windowTop) - 1);
-    const end = Math.min(
-      rows.length,
-      lowerBoundOffset(offsets, windowBottom) + 1,
-    );
-    const top = offsets[start] ?? 0;
-    const bottom = Math.max(0, estimatedTimelineHeight.value - (offsets[end] ?? 0));
-    return { start, end, top, bottom };
-  });
-
-  const virtualItems = computed<TimelineRow[]>(() => {
-    const rows = timelineRows.value;
-    const window = virtualWindow.value;
-    return rows.slice(window.start, window.end);
-  });
-
-  const virtualTopSpacerPx = computed(() =>
-    virtualEnabled.value ? virtualWindow.value.top : 0,
-  );
-
-  const virtualBottomSpacerPx = computed(() =>
-    virtualEnabled.value ? virtualWindow.value.bottom : 0,
-  );
 
   const messageListBottomPadding = computed(() =>
     Math.max(
@@ -237,8 +167,6 @@ export function useMessageListRows(props: MessageListProps, prior: ReturnType<ty
   }
   return {
     shortTimelineTopSpacerPx,
-    virtualScrollTopPx,
-    virtualViewportHeightPx,
     rowKeys,
     localKeys,
     sendKey,
@@ -250,15 +178,8 @@ export function useMessageListRows(props: MessageListProps, prior: ReturnType<ty
     imageGallery,
     messageRenderers,
     timelineRows,
-    estimatedRowHeight,
-    virtualOffsets,
-    estimatedTimelineHeight,
-    virtualEnabled,
-    lowerBoundOffset,
-    virtualWindow,
-    virtualItems,
-    virtualTopSpacerPx,
-    virtualBottomSpacerPx,
+    ...mounted,
+    mountedRows,
     messageListBottomPadding,
     messageListTopPadding,
     timeLabel,

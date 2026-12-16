@@ -52,24 +52,10 @@ test("@perf the list budgets hold at 1000 conversations and 5000 messages", asyn
   expect(measured.conversationRows).toBeGreaterThan(0);
   expect(measured.conversationRows).toBeLessThanOrEqual(budgets.conversationList.maxRenderedRows);
 
-  // The message list does not window on purpose; the budget is the per-row cost,
-  // and the bound on the timeline belongs to the host's paging window.
-  expect(measured.messageRows).toBe(budgets.messageList.items);
+  // The message list mounts the rows around the reader, not the 5000 it holds.
+  expect(measured.messageRows).toBeGreaterThan(0);
+  expect(measured.messageRows).toBeLessThanOrEqual(budgets.messageList.maxRenderedRows);
   expect(measured.nodesPerMessageRow).toBeLessThanOrEqual(budgets.messageList.maxNodesPerRow);
 
   expect(measured.mountMs).toBeLessThanOrEqual(budgets.mount.maxMs);
-});
-
-test("@perf a host-sized timeline stays well inside the DOM budget", async ({ page }) => {
-  test.setTimeout(3 * 60 * 1000);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  // What a paging host actually holds. The 5000-message case above is the
-  // stress load; this is the one users meet.
-  const loaded = budgets.messageList.hostMaxLoadedMessages;
-  await page.goto(`/resources/performance-regression?conversations=200&messages=${loaded}`, { waitUntil: "domcontentloaded" });
-  await page.locator('[data-perf-ready="true"]').waitFor({ timeout: 60000 });
-
-  const nodes = await page.evaluate(() => document.querySelectorAll('[data-perf-case="messages"] *').length);
-  // 400 rows at the per-row budget, with room for the day separators.
-  expect(nodes).toBeLessThanOrEqual(loaded * budgets.messageList.maxNodesPerRow);
 });

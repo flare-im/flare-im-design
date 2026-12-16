@@ -22,13 +22,14 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     olderEnd,
     newerEnd,
     shortTimelineTopSpacerPx,
-    virtualScrollTopPx,
-    virtualViewportHeightPx,
     timelineKey,
     displayMessages,
-    timelineRows,
-    virtualOffsets,
-    virtualItems,
+    oldestMounted,
+    newestMounted,
+    mountNewest,
+    mountAround,
+    growMounted,
+    fitMounted,
     pendingTimers,
     clearLocated,
     markLocated,
@@ -92,20 +93,27 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   /** Keys that move a focused scroller or the reading cursor: the reader moving the list as much as a wheel is. */
   const READER_SCROLL_KEYS: ReadonlySet<string> = new Set([...TIMELINE_FOCUS_KEYS, "PageUp", "PageDown", " "]);
 
-  function onTimelineKeydown(event: KeyboardEvent): void {
+  async function onTimelineKeydown(event: KeyboardEvent): Promise<void> {
     if (READER_SCROLL_KEYS.has(event.key)) onReaderMoves();
     if (!TIMELINE_FOCUS_KEYS.has(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const current = event.target as HTMLElement | null;
     const container = scrollContainerRef.value;
-    if (!container || !current?.classList.contains("message-bubble--focusable")) return;
-    const bubbles = Array.from(container.querySelectorAll<HTMLElement>(".message-bubble--focusable"));
-    const index = bubbles.indexOf(current);
-    if (index < 0) return;
+    const bubbles = () => Array.from(container?.querySelectorAll<HTMLElement>(".message-bubble--focusable") ?? []);
+    if (!container || !current?.classList.contains("message-bubble--focusable") || !bubbles().includes(current)) return;
     event.preventDefault();
-    const nextIndex = event.key === "Home" ? 0
-      : event.key === "End" ? bubbles.length - 1
-        : index + (event.key === "ArrowUp" ? -1 : 1);
-    const next = bubbles[nextIndex];
+    const up = event.key === "Home" || event.key === "ArrowUp";
+    // Home and End reach the window's first and last message, and an arrow at the last mounted one mounts the next.
+    if (event.key === "Home" ? !oldestMounted() : event.key === "End" ? !newestMounted()
+      : bubbles().at(up ? 0 : -1) === current && !(up ? oldestMounted() : newestMounted())) {
+      if (event.key === "Home") mountAround(0);
+      else if (event.key === "End") mountNewest();
+      else growMounted(up ? "start" : "end");
+      await nextTick();
+    }
+    const drawn = bubbles();
+    const index = drawn.indexOf(current);
+    const next = event.key === "Home" ? drawn[0] : event.key === "End" ? drawn.at(-1)
+      : index < 0 ? undefined : drawn[index + (up ? -1 : 1)];
     if (!next || next === current) return;
     next.focus({ preventScroll: true });
     next.scrollIntoView({ block: "nearest" });
@@ -115,13 +123,6 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
 
   function getScrollContainer(): HTMLElement | null {
     return scrollContainerRef.value;
-  }
-
-  function updateVirtualViewport(root?: HTMLElement | null): void {
-    const el = root ?? getScrollContainer();
-    if (!el) return;
-    virtualScrollTopPx.value = el.scrollTop;
-    virtualViewportHeightPx.value = el.clientHeight;
   }
 
   function updateShortTimelineSpacer(): void {
@@ -144,8 +145,18 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     root.scrollTop = Math.max(0, root.scrollHeight - root.clientHeight);
   }
 
+  /** How far the window's first row is above the viewport: beyond any distance while it is not mounted. */
+  function windowFromTop(fromTop: number): number {
+    return oldestMounted() ? fromTop : Number.POSITIVE_INFINITY;
+  }
+
+  /** How far the end of the window is below the viewport: beyond any distance while its newest row is not mounted. */
+  function windowFromBottom(fromBottom: number): number {
+    return newestMounted() ? fromBottom : Number.POSITIVE_INFINITY;
+  }
+
   function isNearBottom(el: HTMLElement): boolean {
-    return el.scrollHeight - el.scrollTop - el.clientHeight <= BOTTOM_STICKY_PX;
+    return windowFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight) <= BOTTOM_STICKY_PX;
   }
 
   function clearBrowseAnchor(): void {
@@ -240,7 +251,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
 
   /** One layout or scroll, as the bottom report reads it: how far the end of the timeline is below the viewport. */
   function measureBottom(root: HTMLElement): void {
-    tellBottom(bottomReport.layout(Math.max(0, root.scrollHeight - root.scrollTop - root.clientHeight)));
+    tellBottom(bottomReport.layout(windowFromBottom(Math.max(0, root.scrollHeight - root.scrollTop - root.clientHeight))));
     fillViewport(root);
   }
 
@@ -259,7 +270,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     // Within the scroll range: an offset kept for the reader while rows land can run past the end until it is laid out.
     const overflow = Math.max(0, root.scrollHeight - root.clientHeight);
     const fromTop = Math.min(Math.max(0, root.scrollTop), overflow);
-    const viewport = { fromTop, fromBottom: overflow - fromTop };
+    const viewport = { fromTop: windowFromTop(fromTop), fromBottom: windowFromBottom(overflow - fromTop) };
     if (!flareMessageListFillsViewport(viewport)) return;
     const wanted = flareMessageListRequests(viewport, olderEnd.value, newerEnd.value);
     if (!wanted.older && !wanted.newer) return;
@@ -290,7 +301,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
    * date separator. A timeline that fits on screen gets no hint: its first message is in view.
    */
   function revealHistoryStartHint(root: HTMLElement): void {
-    if (historyStartHintShown || root.scrollHeight <= root.clientHeight + 1) return;
+    if (historyStartHintShown || !oldestMounted() || root.scrollHeight <= root.clientHeight + 1) return;
     historyStartHintShown = true;
     historyStartHintVisible.value = true;
     window.clearTimeout(historyStartHintTimer);
@@ -301,8 +312,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
 
   function onScroll(event: Event): void {
     const root = event.target as HTMLElement;
-    updateVirtualViewport(root);
-    if (anchor.consumeCorrection(root.scrollTop)) return;
+    if (anchor.consumeCorrection(root.scrollTop)) return void fitMounted(root);
     syncAtBottomState(root);
     if (root.scrollTop > 120) {
       hideHistoryStartHint();
@@ -311,14 +321,20 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     }
     // Pages are asked for within the shared distance of either edge (spec/message-list-paging-vectors.json), once the
     // reader has moved a replaced window.
-    if (requestsHeld || awaitingInitialLatest) return;
-    const wanted = flareMessageListRequests(
-      { fromTop: root.scrollTop, fromBottom: Math.max(0, root.scrollHeight - root.scrollTop - root.clientHeight) },
-      olderEnd.value,
-      newerEnd.value,
-    );
-    if (wanted.older) requestOlder(false);
-    if (wanted.newer) requestNewer(false);
+    if (!requestsHeld && !awaitingInitialLatest) {
+      const wanted = flareMessageListRequests(
+        {
+          fromTop: windowFromTop(root.scrollTop),
+          fromBottom: windowFromBottom(Math.max(0, root.scrollHeight - root.scrollTop - root.clientHeight)),
+        },
+        olderEnd.value,
+        newerEnd.value,
+      );
+      if (wanted.older) requestOlder(false);
+      if (wanted.newer) requestNewer(false);
+    }
+    // After the reading state is settled from this layout: the rows the next one needs.
+    void fitMounted(root);
   }
 
   function requestOlder(retry = false): void {
@@ -398,6 +414,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     const generation = ++bottomScrollGeneration;
     // Going to the newest message leaves the located row: a page that lands later keeps the reader's own place.
     cancelLocate();
+    mountNewest();
     const scrollLast = () => {
       if (generation !== bottomScrollGeneration) return;
       updateShortTimelineSpacer();
@@ -432,6 +449,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     isAtBottom.value = true;
     const root = getScrollContainer();
     if (root) measureBottom(root);
+    void fitMounted(root);
   }
 
   /**
@@ -476,25 +494,10 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     requestsHeld = true;
     locatedRowId = targetId;
     tellBottom(bottomReport.located());
+    // A message outside the mounted rows is mounted with the rows around it first.
+    mountAround(displayMessages.value.indexOf(message));
     await nextTick();
     if (!current()) return false;
-    const targetIndex = virtualItems.value.findIndex(
-      (item) => item.kind === "message" && resolveMessageId(item.message) === targetId,
-    );
-    if (targetIndex < 0) {
-      const fullIndex = timelineRows.value.findIndex(
-        (item) => item.kind === "message" && resolveMessageId(item.message) === targetId,
-      );
-      const root = getScrollContainer();
-      if (fullIndex < 0 || !root) return false;
-      const offsets = virtualOffsets.value;
-      root.scrollTop = Math.max(
-        0,
-        (offsets[fullIndex] ?? 0) - Math.floor(root.clientHeight / 2),
-      );
-      updateVirtualViewport(root);
-      await nextTick();
-    }
     await nextTick();
     if (!current()) return false;
     const root = getScrollContainer();
@@ -504,7 +507,6 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     if (!el || !root) return false;
     if (offset !== undefined) {
       root.scrollTop += el.getBoundingClientRect().top - root.getBoundingClientRect().top - offset;
-      updateVirtualViewport(root);
       syncAtBottomState(root);
     } else {
       prior.center(root, el, smooth);
@@ -646,6 +648,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
         return;
       }
       await handleMessagesGrowth(previous, next, newerPage);
+      void fitMounted(getScrollContainer());
     },
     { deep: false },
   );
@@ -711,7 +714,6 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   );
 
   onMounted(() => {
-    updateVirtualViewport();
     if (displayMessages.value.length > 0) {
       void scrollToBottom();
     } else {
@@ -721,8 +723,8 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     const root = getScrollContainer();
     if (root && typeof ResizeObserver !== "undefined") {
       listResizeObserver = new ResizeObserver(() => {
-        updateVirtualViewport(root);
         updateShortTimelineSpacer();
+        void fitMounted(root);
         // Keep the reading position through layout changes, including composer expansion.
         // Only a reader already following the end needs the bottom to move with the viewport.
         if (anchor.restoring || locatedRowId) return;

@@ -132,10 +132,19 @@ function browserScroller(root: HTMLElement, observers: Set<Observer>) {
     scroller,
     /** What the forced layout does in the middle of the swap: the empty timeline clamps the offset to 0. */
     clampToTop: () => write(0),
-    /** The reader's own move: an input first, then the offset it scrolls to. */
-    readerScrollsTo(edge: "top" | "bottom") {
-      scroller.dispatchEvent(new Event("wheel"));
-      write(edge === "top" ? 0 : max());
+    /**
+     * The reader's own move to one end of the window: an input, then the offset it scrolls to, frame after frame until
+     * the offset stays at that end. The list mounts the rows around the reader, so one move reaches only the end of the
+     * rows mounted at the time; it mounts more there as the reader goes on.
+     */
+    async readerScrollsTo(edge: "top" | "bottom") {
+      for (let frame = 0; frame < 40; frame += 1) {
+        scroller.dispatchEvent(new Event("wheel"));
+        write(edge === "top" ? 0 : max());
+        await wait(2 * FRAME_MS);
+        if (read() === (edge === "top" ? 0 : max())) return;
+      }
+      throw new Error(`the reader never reached the ${edge} of the window`);
     },
     inView(n: number) {
       const row = scroller.querySelector<HTMLElement>(`[data-message-id="srv-${n}"]`);
@@ -203,7 +212,7 @@ async function run(vector: Case, swapLeaves: "top" | "end") {
   await wait(4 * FRAME_MS);
   // (2) The reader scrolls to the top and the list asks for older history, which the host keeps for later.
   if (vector.readerAskedOlder) {
-    scroller.readerScrollsTo("top");
+    await scroller.readerScrollsTo("top");
     await wait(4 * FRAME_MS);
   }
   // (3) The host hands the list `after`, and the browser lays the swap out.
@@ -227,7 +236,7 @@ async function run(vector: Case, swapLeaves: "top" | "end") {
   await wait(900);
   // (6) The reader moves the list themselves.
   if (vector.readerMovesTo) {
-    scroller.readerScrollsTo(vector.readerMovesTo);
+    await scroller.readerScrollsTo(vector.readerMovesTo);
     await wait(6 * FRAME_MS);
   }
   const result = { requests: asked, locatedInView: scroller.inView(vector.locate), marked };

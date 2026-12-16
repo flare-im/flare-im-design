@@ -341,14 +341,16 @@ describe("whether the reader is at the bottom (atBottomChange)", () => {
 
   it("keeps following the bottom across the same viewport resize", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame"] });
-    const { told, scroller } = mountList(rows(1, 40));
+    const { host, told, scroller } = mountList(rows(1, 40));
     await vi.advanceTimersByTimeAsync(900);
     expect(scroller.offset).toBe(scroller.bottomOffset);
-    const oldBottomOffset = scroller.offset;
+    const newest = () => host.find<HTMLElement>('[data-message-id="srv-40"]').element.getBoundingClientRect();
+    expect(newest().bottom).toBe(VIEWPORT_PX);
 
     scroller.resizeViewport(VIEWPORT_PX - 45);
     await vi.advanceTimersByTimeAsync(900);
-    expect(scroller.offset).toBe(oldBottomOffset + 45);
+    // The newest row stays on the viewport's bottom edge (rows far above it may be dropped meanwhile).
+    expect(newest().bottom).toBe(VIEWPORT_PX - 45);
     expect(scroller.offset).toBe(scroller.bottomOffset);
     expect(told).toEqual([true]);
   });

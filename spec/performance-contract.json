@@ -19,8 +19,8 @@
     },
     "message10k": {
       "target": "MessageList",
-      "required": "pagedWindow",
-      "budget": "Host keeps a bounded projection; the component renders it in full (see measuredBudgets.messageList)"
+      "required": "stableKeysAndWindowing",
+      "budget": "O(visible + overscan) mounted rows, whatever the window's length (see measuredBudgets.messageList)"
     },
     "message100kEstimated": {
       "target": "MessageList",
@@ -49,10 +49,11 @@
       ]
     },
     "vueMessages": {
-      "path": "packages/vue-im-ui/src/components/messages/useMessageListScroll.ts",
+      "path": "packages/vue-im-ui/src/components/messages/useMessageListMounted.ts",
       "terms": [
-        "updateVirtualViewport",
-        "virtualItems"
+        "MESSAGE_LIST_GROW_WITHIN_PX",
+        "MESSAGE_LIST_DROP_BEYOND_PX",
+        "fitMounted"
       ]
     },
     "flutterConversation": {
@@ -97,7 +98,7 @@
     }
   },
   "measuredBudgets": {
-    "note": "Measured by website/tests/performance-budget.spec.ts against /resources/performance-regression at 1440x900. Ceilings sit above the observed numbers with room for machine noise; they exist to catch a regression in kind (windowing switched off, a row's node count doubling), not to police milliseconds. Observed values are from a 2026-09-15 run on the dev server (mount was 1153 ms on 2026-09-13 and 7.2 s before the Round 5 fix, when every message built its own menu popover); re-record them when the numbers move.",
+    "note": "Measured by website/tests/performance-budget.spec.ts against /resources/performance-regression at 1440x900. Ceilings sit above the observed numbers with room for machine noise; they exist to catch a regression in kind (windowing switched off, a row's node count doubling), not to police milliseconds. Observed values are from a 2026-12-16 run on the dev server, after the message list began mounting only the rows around the reader (before it, 5000 messages mounted 5000 rows in 704 ms on 2026-09-15; 1153 ms on 2026-09-13 and 7.2 s before the Round 5 fix, when every message built its own menu popover); re-record them when the numbers move.",
     "conversationList": {
       "items": 1000,
       "windows": true,
@@ -108,16 +109,17 @@
     },
     "messageList": {
       "items": 5000,
-      "windows": false,
+      "windows": true,
+      "maxRenderedRows": 60,
       "maxNodesPerRow": 40,
-      "hostMaxLoadedMessages": 400,
-      "why": "FlareMessageList keeps loaded timelines on native layout on purpose: its row heights vary with rich text, media and quotes, and a fixed-estimate window makes the scrollbar jump under paging. The DOM is therefore O(loaded), and the bound belongs to the host's paging window — not to a claim the component does not keep.",
-      "observedNodesPerRow": 23
+      "why": "FlareMessageList mounts the run of messages around the reader: it grows at an edge while less than 1000 px of laid-out rows lie beyond the viewport there and drops rows wholly 2500 px past it. Rows keep their real heights (nothing is estimated), so 5000 messages open as a screenful plus overscan.",
+      "observedRenderedRows": 34,
+      "observedNodesPerRow": 25
     },
     "mount": {
       "maxMs": 6000,
       "why": "Both lists mounted with the full load on a dev server. A ceiling this loose still catches an order-of-magnitude regression.",
-      "observedMs": 704
+      "observedMs": 55
     }
   }
 }

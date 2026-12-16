@@ -22,7 +22,7 @@ for (const required of ["conversation1k", "conversation10k", "message10k", "mess
 const measured = contract.measuredBudgets ?? {};
 for (const [name, required] of [
   ["conversationList", ["items", "maxRenderedRows", "windows"]],
-  ["messageList", ["items", "maxNodesPerRow", "hostMaxLoadedMessages", "windows"]],
+  ["messageList", ["items", "maxRenderedRows", "maxNodesPerRow", "windows"]],
   ["mount", ["maxMs"]],
 ]) {
   const budget = measured[name];

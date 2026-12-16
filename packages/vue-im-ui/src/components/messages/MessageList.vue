@@ -158,9 +158,7 @@ const {
   newerBandShown,
   displayMessages,
   imageGallery,
-  virtualItems,
-  virtualTopSpacerPx,
-  virtualBottomSpacerPx,
+  mountedRows,
   messageListBottomPadding,
   messageListTopPadding,
   locateAnnouncement,
@@ -253,13 +251,7 @@ defineExpose({
         <div v-if="!displayMessages.length && $slots.empty" class="message-list-empty">
           <slot name="empty" />
         </div>
-        <div
-          v-if="virtualTopSpacerPx > 0"
-          aria-hidden="true"
-          class="message-list-virtual-spacer"
-          :style="{ height: `${virtualTopSpacerPx}px` }"
-        />
-        <template v-for="item in virtualItems" :key="item.key">
+        <template v-for="item in mountedRows" :key="item.key">
           <FlareDatePill v-if="item.kind === 'time'" :label="item.label" />
           <slot v-else-if="item.kind === 'unread'" name="unread-divider">
             <FlareUnreadDivider />
@@ -299,12 +291,6 @@ defineExpose({
             v-on="bodyIntentListeners"
           />
         </template>
-        <div
-          v-if="virtualBottomSpacerPx > 0"
-          aria-hidden="true"
-          class="message-list-virtual-spacer"
-          :style="{ height: `${virtualBottomSpacerPx}px` }"
-        />
         <div v-if="$slots.footer" ref="footerRef" class="message-list-footer">
           <slot name="footer" />
         </div>

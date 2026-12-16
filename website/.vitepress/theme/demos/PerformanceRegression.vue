@@ -13,6 +13,8 @@ import { FlareConversationList, FlareMessageList, FlareUiProvider } from "@flare
 // scenario: 1000 conversations, 5000 messages.
 const CONVERSATIONS = Number(new URLSearchParams(typeof location === "undefined" ? "" : location.search).get("conversations") ?? 1000);
 const MESSAGES = Number(new URLSearchParams(typeof location === "undefined" ? "" : location.search).get("messages") ?? 5000);
+// `kind=picture` makes every message a picture with the core's size, as a long chat of pictures is.
+const PICTURES = new URLSearchParams(typeof location === "undefined" ? "" : location.search).get("kind") === "picture";
 // A fixed clock keeps the rendered timestamps stable between runs.
 const EPOCH = Date.UTC(2025, 0, 15, 6, 32);
 
@@ -40,7 +42,9 @@ const messages = computed(() =>
       createdAt: ts,
       clientCreatedAt: ts,
       messageType: 1,
-      content: { contentType: "text", text: { text: `第 ${index} 条消息，带一点长度以产生真实换行与气泡宽度。` } },
+      content: PICTURES
+        ? { contentType: "image", image: { source: { url: picture(index), width: 1200, height: 900 } } }
+        : { contentType: "text", text: { text: `第 ${index} 条消息，带一点长度以产生真实换行与气泡宽度。` } },
       status: "read",
       isRecalled: false,
       isRead: true,
@@ -52,11 +56,17 @@ const messages = computed(() =>
   }),
 );
 
+/** A numbered, coloured picture that needs no network. */
+function picture(index) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900"><rect width="1200" height="900" fill="hsl(${(index * 47) % 360} 55% 62%)"/><text x="600" y="500" font-size="220" text-anchor="middle" fill="white">${index}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
 const ready = ref(false);
 
 onMounted(async () => {
-  // Two frames: the first mounts, the second lets the virtual viewport settle
-  // against real measured row heights.
+  // Two frames: the first mounts, the second lets the message list settle the
+  // rows it mounts against the laid-out viewport.
   const started = performance.now();
   await nextTick();
   requestAnimationFrame(() => {
