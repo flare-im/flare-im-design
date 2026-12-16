@@ -24,8 +24,10 @@ requireText("packages/vue-im-ui/src/components/general/FlareSearchBar.vue", [
   ":focus-visible", "prefers-reduced-motion",
 ]);
 requireText("packages/vue-im-ui/src/components/general/FlareButton.vue", [":focus-visible", "prefers-reduced-motion", ':aria-busy="loading"']);
-// `MediaQuery.maybeDisableAnimationsOf` is the aspect form of `.disableAnimations` (rebuilds on that flag only).
-requireText("packages/flutter-im-ui/lib/src/components/flare_button.dart", ["DisableAnimationsOf", "Duration.zero"]);
+// Reduced motion has one source, `flareReduceMotion`: `MediaQuery.maybeDisableAnimationsOf`, the aspect form of
+// `.disableAnimations` (rebuilds on that flag only).
+requireText("packages/flutter-im-ui/lib/src/components/flare_overlay.dart", ["MediaQuery.maybeDisableAnimationsOf(context)"]);
+requireText("packages/flutter-im-ui/lib/src/components/flare_button.dart", ["flareReduceMotion(context)", "Duration.zero"]);
 requireText("packages/flutter-im-ui/lib/src/components/flare_search_bar.dart", ["focusNode", "disableAnimations", "Semantics("]);
 requireText("packages/flutter-im-ui/lib/src/components/flare_rich_markdown_input.dart", ["FlareRichMarkdownLabels", "widget.labels.bold"]);
 requireText("packages/android-im-ui/src/main/kotlin/com/flare/im/ui/Controls.kt", ["role = Role.Tab", "onClickLabel = label", "selected = active"]);
@@ -45,7 +47,7 @@ requireText("packages/android-im-ui/src/main/kotlin/com/flare/im/ui/IconLibrary.
 requireText("packages/ios-im-ui/Sources/FlareIMUI/Components/IconLibrary.swift", [
   "accessibilityLabel: String? = nil", ".accessibilityHidden(accessibilityLabel == nil)",
 ]);
-requireText("packages/flutter-im-ui/lib/src/components/flare_icon.dart", ["this.semanticLabel", "semanticLabel: semanticLabel,"]);
+requireText("packages/flutter-im-ui/lib/src/components/flare_icon.dart", ["this.semanticLabel", "Semantics(label: semanticLabel,"]);
 requireText("packages/ios-im-ui/Sources/FlareIMUI/Components/FormViews.swift", ["accessibilityReduceMotion", "reduceMotion ? nil"]);
 requireText("packages/ios-im-ui/Sources/FlareIMUI/Components/RichMarkdownInputView.swift", ["FlareRichMarkdownLabels", ".accessibilityLabel(label)"]);
 

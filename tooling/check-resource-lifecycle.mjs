@@ -7,7 +7,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const requirements = {
   "packages/vue-im-ui/src/components/conversation/FlareConversationList.vue": ["disconnect()"],
   "packages/flutter-im-ui/lib/src/components/flare_composer.dart": ["removeListener", "dispose()"],
-  "packages/flutter-im-ui/lib/src/components/flare_inline_voice.dart": ["cancel()", "dispose()"],
+  // The inline voice view owns a VoiceCapture; the capture owns the timer, stream and recorder.
+  "packages/flutter-im-ui/lib/src/components/flare_inline_voice.dart": ["removeListener", "_voice.dispose()"],
+  "packages/flutter-im-ui/lib/src/components/composer/voice_capture.dart": ["_timer?.cancel()", "await stream?.cancel()", "void dispose()"],
   "packages/ios-im-ui/Sources/FlareIMUI/Components/InlineVoiceComposerView.swift": ["onDisappear", "cancel()"],
   "packages/ios-im-ui/Sources/FlareIMUI/Components/InlineVoiceCapture.swift": ["invalidate()", "func cancel()"],
 };

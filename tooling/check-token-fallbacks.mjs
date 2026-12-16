@@ -55,10 +55,12 @@ const files = [];
 })(srcRoot);
 
 // 无兜底形态 var(--flare-x)：变量名也必须存在。库内自己声明的局部变量（`--flare-x:`）
-// 算存在——StatusBanner 的 --flare-tone、示例壳的 --flare-app-* 都是这一类。
+// 算存在——StatusBanner 的 --flare-tone、示例壳的 --flare-app-* 都是这一类。脚本运行时写的
+// （`style.setProperty("--flare-x", …)`，如 visible-loop 的 --flare-loop-state）同样算声明。
 const NOFB = /var\(\s*(--flare-[\w-]+)\s*\)/g;
+const DECLARED = /(--flare-[\w-]+)\s*["']?\s*:|setProperty\(\s*["'](--flare-[\w-]+)["']/g;
 const declared = new Set();
-for (const file of files) for (const [, name] of readFileSync(file, "utf8").matchAll(/(--flare-[\w-]+)\s*["']?\s*:/g)) declared.add(name);
+for (const file of files) for (const [, name, set] of readFileSync(file, "utf8").matchAll(DECLARED)) declared.add(name ?? set);
 
 const drifted = [];
 const unknown = [];

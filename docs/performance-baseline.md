@@ -6,7 +6,7 @@
 |---|---:|---|
 | Vue conversation list | 1,000 and 10,000 | Rendered rows remain bounded to viewport plus overscan; stable keys |
 | Message list | 10,000; 100,000 projected | Lazy/windowed projection; prepend preserves anchor |
-| Flutter | 10,000 rows | `ListView.builder`; stable item identity; no eager child list |
+| Flutter | 10,000 rows | `SliverChildBuilderDelegate`; stable item identity; no eager child list |
 | Compose | 10,000 rows | `LazyColumn` with keys; item state remains scoped |
 | SwiftUI | 10,000 rows | `LazyVStack`/`List` with stable IDs |
 | Transfer/reaction stress | 100 uploads / 500 reactions | Item-scoped updates; bounded summary UI |

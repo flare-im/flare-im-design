@@ -34,7 +34,7 @@
 | 平台 | 会话列表 | 消息列表 |
 |---|---|---|
 | Vue | 自写窗口（>200 条启用，overscan 8 行） | 原生布局，见上 |
-| Flutter | `ListView.builder` | `SliverChildBuilderDelegate` |
+| Flutter | `SliverChildBuilderDelegate` | `SliverChildBuilderDelegate` |
 | Compose | `LazyColumn` | `LazyColumn` |
 | iOS | `List` | `LazyVStack` |
 

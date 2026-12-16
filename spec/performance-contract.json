@@ -58,7 +58,7 @@
     "flutterConversation": {
       "path": "packages/flutter-im-ui/lib/src/components/flare_conversation_list.dart",
       "terms": [
-        "ListView.builder"
+        "SliverChildBuilderDelegate"
       ]
     },
     "flutterMessages": {
