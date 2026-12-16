@@ -263,22 +263,38 @@ class FlareImageContent extends FlareMessageContent {
     this.alt,
     this.animated = false,
     this.localPath,
+    this.thumbnailLocalPath,
+    this.blurhash,
   });
   final String url;
   final String? thumbnailUrl;
+
+  /// The picture's pixel size: the timeline reserves its frame at this aspect
+  /// before it loads ([flareImageFrameHeight]); without it the frame is 4:3.
   final double? width;
   final double? height;
 
-  /// A copy of the picture on this device that the host resolved through the
-  /// SDK media cache — never an address taken from message content. Drawn in
-  /// place of [url] and [thumbnailUrl] when present (not on the web).
+  /// A copy of the full-size picture on this device that the host resolved
+  /// through the SDK media cache — never an address taken from message
+  /// content. Drawn in place of [url] when present (not on the web).
   final String? localPath;
+
+  /// The same for the thumbnail: what the bubble and album tiles draw first
+  /// ([flarePictureSource]), and what a full-screen view shows until the
+  /// full size has loaded.
+  final String? thumbnailLocalPath;
+
+  /// The picture's blurhash: drawn stretched over the frame until a picture
+  /// has loaded.
+  final String? blurhash;
 
   /// A timeline refresh may resolve a local copy or rebuild the same image.
   bool sameSourceAs(FlareImageContent other) =>
       url == other.url &&
       (url.isNotEmpty ||
-          (localPath?.isNotEmpty == true && localPath == other.localPath));
+          (localPath?.isNotEmpty == true && localPath == other.localPath) ||
+          (thumbnailLocalPath?.isNotEmpty == true &&
+              thumbnailLocalPath == other.thumbnailLocalPath));
 
   /// What the image shows, in words — the caption the sender wrote or the
   /// core's description. A one-line summary prefers it over "[图片]".

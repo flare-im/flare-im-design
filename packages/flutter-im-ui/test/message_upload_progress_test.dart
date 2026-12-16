@@ -69,7 +69,9 @@ void main() {
       expect(find.text('5%'), findsOneWidget);
     });
 
-    testWidgets('a large file shows GB after the upload is over', (tester) async {
+    testWidgets('a large file shows GB after the upload is over', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(
           FlareMessageBubble(
@@ -98,8 +100,15 @@ void main() {
           content: const FlareImageContent(url: '/tmp/picked.png'),
           uploadProgress: uploadProgress,
         );
-    Iterable<ImageProvider> providers(WidgetTester tester) =>
-        tester.widgetList<Image>(find.byType(Image)).map((i) => i.image);
+    // A bubble decodes at its drawn size: the file sits inside a ResizeImage.
+    Iterable<ImageProvider> providers(WidgetTester tester) => tester
+        .widgetList<Image>(find.byType(Image))
+        .map(
+          (i) => switch (i.image) {
+            ResizeImage resized => resized.imageProvider,
+            final image => image,
+          },
+        );
 
     testWidgets('are drawn for my own picture while it uploads', (
       tester,

@@ -280,12 +280,16 @@ bool flarePresentImage(
 }) {
   final picture = flarePictureSource(image, preferThumbnail: false);
   if (picture.src.isEmpty) return false;
+  final thumbnail = flarePictureSource(image);
   unawaited(
     FlareImagePreview.present(
       context,
       imageSrc: picture.src,
-      thumbnailOnly: !picture.local && image.url.trim().isEmpty,
-      thumbnailUrl: image.thumbnailUrl,
+      thumbnailOnly: !flareHasFullSize(image),
+      thumbnailUrl: thumbnail.src,
+      allowLocalThumbnail: thumbnail.local,
+      blurhash: image.blurhash,
+      aspectRatio: flareImageAspect(image),
       allowLocalFile: picture.local,
       alt: image.alt,
       onDownload: onDownload,

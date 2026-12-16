@@ -7,6 +7,7 @@ import '../models/message_content.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_animated_image_badge.dart';
+import 'flare_blurhash.dart';
 import 'flare_icon.dart';
 import 'flare_media_controller.dart' show FlareAlbumPressScope;
 import 'flare_media_image.dart';
@@ -60,7 +61,7 @@ class FlareImageGroupMessage extends StatelessWidget {
           spacing: gap,
           children: [
             for (var index = start; index < end; index++)
-              _tile(index, side, layout, colors, strings, press),
+              _tile(context, index, side, layout, colors, strings, press),
           ],
         ),
       );
@@ -103,6 +104,7 @@ class FlareImageGroupMessage extends StatelessWidget {
   }
 
   Widget _tile(
+    BuildContext context,
     int index,
     double side,
     FlareImageGroupLayout layout,
@@ -113,9 +115,12 @@ class FlareImageGroupMessage extends StatelessWidget {
     final image = images[index];
     final picture = flarePictureSource(image);
     final src = picture.src;
-    final placeholder = ColoredBox(
-      color: colors.bgTertiary,
-      child: Center(child: FlareIcon('image', color: colors.textTertiary)),
+    final placeholder = flareImagePlaceholder(
+      image.blurhash,
+      ColoredBox(
+        color: colors.bgTertiary,
+        child: Center(child: FlareIcon('image', color: colors.textTertiary)),
+      ),
     );
     final covered = layout.covers(index);
     final open = onOpen;
@@ -149,6 +154,10 @@ class FlareImageGroupMessage extends StatelessWidget {
                   placeholder: placeholder,
                   gaplessPlayback: true,
                   allowLocalFile: allowLocalFile || picture.local,
+                  cacheWidth: flareDecodeWidth(
+                    context,
+                    side * flareSquareCoverScale(image),
+                  ),
                 ),
                 if (image.animated) const FlareAnimatedImageBadge(),
                 if (covered)

@@ -13,6 +13,11 @@ import 'flare_storage_usage.dart';
 import 'flare_textarea.dart';
 
 /// Contents of a composer's attachment confirmation dialog or sheet.
+///
+/// With [onOriginalChanged], a selection of pictures (every item has an
+/// [FlareMediaUploadItem.image] preview) offers 原图: off, the core sends a
+/// compressed copy; on ([original]), the picture as picked. The host owns the
+/// value and passes it with the send.
 class FlareComposerMediaPreview extends StatelessWidget {
   const FlareComposerMediaPreview({
     super.key,
@@ -26,6 +31,8 @@ class FlareComposerMediaPreview extends StatelessWidget {
     this.onCaptionChanged,
     this.readOnce = false,
     this.onReadOnceChanged,
+    this.original = false,
+    this.onOriginalChanged,
     this.notice,
     this.error,
     this.sendKey,
@@ -41,6 +48,8 @@ class FlareComposerMediaPreview extends StatelessWidget {
   final ValueChanged<String>? onCaptionChanged;
   final bool readOnce;
   final ValueChanged<bool>? onReadOnceChanged;
+  final bool original;
+  final ValueChanged<bool>? onOriginalChanged;
   final Widget? notice;
   final Widget? error;
   final Key? sendKey;
@@ -80,6 +89,18 @@ class FlareComposerMediaPreview extends StatelessWidget {
               disabled: caption.trim().isNotEmpty,
             ),
             onToggle: (_, value) => onReadOnceChanged!(value),
+          ),
+        if (onOriginalChanged != null &&
+            items.isNotEmpty &&
+            items.every((item) => item.image != null))
+          FlareSettingsRow(
+            item: FlareSettingsItem(
+              key: 'original',
+              kind: FlareSettingKind.toggle,
+              label: strings.composerOriginalImage,
+              value: original,
+            ),
+            onToggle: (_, value) => onOriginalChanged!(value),
           ),
         if (!readOnce && captionPlaceholder != null && items.isNotEmpty) ...[
           const SizedBox(height: FlareSizes.spacingMd),

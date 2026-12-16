@@ -44,27 +44,62 @@ ImageProvider? flareMediaImageProvider(
   return null;
 }
 
-/// [flareMediaImageProvider] drawn, or [placeholder] when there is no picture,
-/// while it is still loading, or when it fails to load. [allowLocalFile]: see
-/// [flareMediaImageProvider].
-/// Where to draw [image] from: its local copy ([FlareImageContent.localPath],
-/// resolved by the host through the SDK cache) when there is one, otherwise
-/// its thumbnail then full-size address ([preferThumbnail]) or the reverse.
-/// `local` says the source is that trusted local copy.
+/// Where to draw [image] from, `local` saying the source is a copy the host
+/// resolved through the SDK cache (never on the web). Preferring the thumbnail
+/// (the bubble, album tiles, the gallery strip): [FlareImageContent.thumbnailLocalPath],
+/// [FlareImageContent.localPath], the thumbnail address, the full-size address.
+/// Otherwise (the full-screen view): the local copy, the full-size address,
+/// then the thumbnail's local copy and address. A copy on this device always
+/// beats the network.
 ({String src, bool local}) flarePictureSource(
   FlareImageContent image, {
   bool preferThumbnail = true,
 }) {
-  final local = image.localPath?.trim() ?? '';
-  if (local.isNotEmpty && !kIsWeb) return (src: local, local: true);
-  final thumb = image.thumbnailUrl?.trim() ?? '';
+  String clean(String? value) => value?.trim() ?? '';
+  final thumbLocal = kIsWeb ? '' : clean(image.thumbnailLocalPath);
+  final local = kIsWeb ? '' : clean(image.localPath);
+  final thumb = clean(image.thumbnailUrl);
   final full = image.url.trim();
-  final src = preferThumbnail
-      ? (thumb.isNotEmpty ? thumb : full)
-      : (full.isNotEmpty ? full : thumb);
-  return (src: src, local: false);
+  final order = preferThumbnail
+      ? [(thumbLocal, true), (local, true), (thumb, false), (full, false)]
+      : [(local, true), (full, false), (thumbLocal, true), (thumb, false)];
+  for (final (src, isLocal) in order) {
+    if (src.isNotEmpty) return (src: src, local: isLocal);
+  }
+  return (src: '', local: false);
 }
 
+/// [image] has its full-size picture to show (its local copy or address), not
+/// only its thumbnail.
+bool flareHasFullSize(FlareImageContent image) =>
+    (!kIsWeb && image.localPath?.trim().isNotEmpty == true) ||
+    image.url.trim().isNotEmpty;
+
+/// The height a timeline picture [frameWidth] wide reserves before it loads
+/// (`spec/image-frame-vectors.json`): its own aspect from [width] × [height],
+/// kept between 48 and square, or 4:3 when either size is unknown.
+double flareImageFrameHeight(double frameWidth, double? width, double? height) {
+  if (width == null || height == null || width <= 0 || height <= 0) {
+    return frameWidth * 3 / 4;
+  }
+  return (frameWidth * height / width).clamp(48.0, frameWidth);
+}
+
+/// The frame builder for a picture that keeps its last frame: until the
+/// first frame of a new source arrives the old one stays drawn (the image's
+/// `gaplessPlayback`), over [placeholder], which only shows while nothing has
+/// ever been drawn.
+ImageFrameBuilder flareKeepFrame(Widget placeholder) =>
+    (_, child, frame, wasSynchronouslyLoaded) =>
+        wasSynchronouslyLoaded || frame != null
+        ? child
+        : Stack(fit: StackFit.expand, children: [placeholder, child]);
+
+/// [flareMediaImageProvider] drawn, or [placeholder] when there is no picture,
+/// while the first picture is still loading, or when it fails to load.
+/// [allowLocalFile]: see [flareMediaImageProvider]. [cacheWidth], in physical
+/// pixels, decodes the picture at that width instead of its own (a thumbnail
+/// on screen never holds a full-size bitmap).
 ///
 /// Until the first frame arrives the [placeholder] shows: a picture on a slow
 /// link used to be an empty hole the size of the bubble for as long as the
@@ -77,15 +112,39 @@ Widget flareMediaImage(
   BoxFit fit = BoxFit.cover,
   bool gaplessPlayback = false,
   bool allowLocalFile = false,
+  int? cacheWidth,
 }) {
   final provider = flareMediaImageProvider(url, allowLocalFile: allowLocalFile);
   if (provider == null) return placeholder;
   return Image(
-    image: provider,
+    image: ResizeImage.resizeIfNeeded(cacheWidth, null, provider),
     fit: fit,
     gaplessPlayback: gaplessPlayback,
-    frameBuilder: (_, child, frame, wasSynchronouslyLoaded) =>
-        wasSynchronouslyLoaded || frame != null ? child : placeholder,
+    frameBuilder: gaplessPlayback
+        ? flareKeepFrame(placeholder)
+        : (_, child, frame, wasSynchronouslyLoaded) =>
+              wasSynchronouslyLoaded || frame != null ? child : placeholder,
     errorBuilder: (_, __, ___) => placeholder,
   );
+}
+
+/// [logicalWidth] in physical pixels for this screen: the `cacheWidth` that
+/// decodes a picture at the size it is drawn.
+int flareDecodeWidth(BuildContext context, double logicalWidth) =>
+    (logicalWidth * MediaQuery.devicePixelRatioOf(context)).ceil();
+
+/// [image]'s width / height; null when its size is unknown.
+double? flareImageAspect(FlareImageContent image) {
+  final width = image.width, height = image.height;
+  return width == null || height == null || width <= 0 || height <= 0
+      ? null
+      : width / height;
+}
+
+/// How much wider than a square frame [image] is decoded so it still covers
+/// the square: its own aspect when wider than tall, 4:3 (a camera picture)
+/// when its size is unknown.
+double flareSquareCoverScale(FlareImageContent image) {
+  final aspect = flareImageAspect(image) ?? 4 / 3;
+  return aspect > 1 ? aspect : 1;
 }

@@ -6,6 +6,9 @@ class _PreviewOriginal extends StatefulWidget {
     required this.original,
     required this.local,
     required this.thumbnail,
+    required this.localThumbnail,
+    required this.blurhash,
+    required this.aspectRatio,
     required this.alt,
     required this.turns,
     required this.retryImage,
@@ -14,6 +17,9 @@ class _PreviewOriginal extends StatefulWidget {
   final String original;
   final bool local;
   final String? thumbnail;
+  final bool localThumbnail;
+  final String? blurhash;
+  final double? aspectRatio;
   final String? alt;
   final int turns;
   final Future<FlareImageContent?> Function()? retryImage;
@@ -38,11 +44,14 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
       final refresh = widget.retryImage;
       if (refresh != null && mounted) {
         final updated = await refresh();
-        _provider = updated == null
+        final picture = updated == null
+            ? null
+            : flarePictureSource(updated, preferThumbnail: false);
+        _provider = picture == null
             ? null
             : flareMediaImageProvider(
-                updated.localPath ?? updated.url,
-                allowLocalFile: updated.localPath != null,
+                picture.src,
+                allowLocalFile: picture.local,
               );
       }
     } catch (_) {
@@ -73,7 +82,22 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
 
   Widget _placeholder(bool loading) {
     final strings = FlareStrings.of(context);
-    final thumbnail = flareMediaImageProvider(widget.thumbnail);
+    final thumbnail = flareMediaImageProvider(
+      widget.thumbnail,
+      allowLocalFile: widget.localThumbnail,
+    );
+    final aspect = widget.aspectRatio;
+    final blur = aspect == null || aspect <= 0
+        ? const SizedBox.shrink()
+        : Center(
+            child: AspectRatio(
+              aspectRatio: aspect,
+              child: flareImagePlaceholder(
+                widget.blurhash,
+                const SizedBox.shrink(),
+              ),
+            ),
+          );
     return Stack(
       alignment: Alignment.center,
       fit: StackFit.expand,
@@ -82,8 +106,12 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
           Image(
             image: thumbnail,
             fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          ),
+            gaplessPlayback: true,
+            frameBuilder: flareKeepFrame(blur),
+            errorBuilder: (_, _, _) => blur,
+          )
+        else
+          blur,
         Center(
           child: RotatedBox(
             quarterTurns: -widget.turns,

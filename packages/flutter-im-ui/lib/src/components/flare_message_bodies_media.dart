@@ -3,8 +3,10 @@ part of 'flare_message_bodies.dart';
 /// image — a rounded thumbnail; emits `onTap`.
 ///
 /// Three states, the Vue `FlareImageMessage` rule: while the picture loads —
-/// or while the message has no address for it yet — the tertiary placeholder
-/// with the image glyph (never "unsupported message"); once it fails the
+/// or while the message has no address for it yet — its [blurhash] stretched
+/// over the frame, else the tertiary placeholder with the image glyph (never
+/// "unsupported message"); a new [src] keeps the last picture drawn until its
+/// own first frame arrives; once it fails the
 /// failure placeholder ([failedKey], named `imageLoadFailed`), and a tap there
 /// loads it again instead of opening it; then the picture, whose tap is
 /// [onTap].
@@ -18,12 +20,16 @@ class FlareImageMessage extends StatefulWidget {
     this.animated = false,
     this.onTap,
     this.allowLocalFile = false,
+    this.blurhash,
   });
 
   final String? src;
   final double width;
   final double height;
   final String? alt;
+
+  /// The picture's blurhash: its placeholder until a picture has loaded.
+  final String? blurhash;
 
   /// Show a motion badge even when [src] is a static thumbnail.
   final bool animated;
@@ -63,13 +69,22 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
   Widget build(BuildContext context) {
     final c = FlareColors.of(context);
     final strings = FlareStrings.of(context);
-    final provider = flareMediaImageProvider(
+    final source = flareMediaImageProvider(
       widget.src,
       allowLocalFile: widget.allowLocalFile,
     );
-    final loading = ColoredBox(
-      color: c.bgTertiary,
-      child: Icon(Icons.image_outlined, color: c.textTertiary, size: 26),
+    // shortcut: decoded by the frame's width, so a picture far wider than its
+    // frame (a panorama at the 48 floor) is drawn soft; decode by the cover
+    // scale if that shows up.
+    final provider = source == null
+        ? null
+        : ResizeImage(source, width: flareDecodeWidth(context, widget.width));
+    final loading = flareImagePlaceholder(
+      widget.blurhash,
+      ColoredBox(
+        color: c.bgTertiary,
+        child: Icon(Icons.image_outlined, color: c.textTertiary, size: 26),
+      ),
     );
     Widget failed(ImageProvider provider) => Semantics(
       container: true,
@@ -110,8 +125,7 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
         image: provider,
         fit: BoxFit.cover,
         gaplessPlayback: true,
-        frameBuilder: (_, child, frame, wasSynchronouslyLoaded) =>
-            wasSynchronouslyLoaded || frame != null ? child : loading,
+        frameBuilder: flareKeepFrame(loading),
         errorBuilder: (_, _, _) {
           // Remember the failure so a tap retries rather than opens.
           WidgetsBinding.instance.addPostFrameCallback((_) {

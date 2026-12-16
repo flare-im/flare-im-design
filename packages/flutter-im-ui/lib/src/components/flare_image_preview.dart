@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../models/image_gallery.dart' show flareLocalFileName;
 import '../models/message_content.dart';
+import 'flare_blurhash.dart';
 import 'flare_media_image.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
@@ -62,6 +63,9 @@ class FlareImagePreview extends StatefulWidget {
     this.timeLabel,
     this.fileName,
     this.thumbnailUrl,
+    this.allowLocalThumbnail = false,
+    this.blurhash,
+    this.aspectRatio,
     this.thumbnailOnly = false,
     this.retryImage,
     this.onCancel,
@@ -108,7 +112,18 @@ class FlareImagePreview extends StatefulWidget {
   final String? author;
   final String? timeLabel;
   final String? fileName;
+
+  /// Shown at once while [imageSrc] loads, kept until its first frame.
   final String? thumbnailUrl;
+
+  /// [thumbnailUrl] may be a file on this device: the thumbnail's copy the
+  /// host resolved through the SDK cache (`FlareImageContent.thumbnailLocalPath`).
+  final bool allowLocalThumbnail;
+
+  /// The picture's blurhash, drawn at [aspectRatio] (its width / height)
+  /// while there is no thumbnail to show; without the ratio it is not drawn.
+  final String? blurhash;
+  final double? aspectRatio;
   final bool thumbnailOnly;
 
   /// A null result means the original could not be authorised again.
@@ -129,6 +144,9 @@ class FlareImagePreview extends StatefulWidget {
     BuildContext context, {
     required String imageSrc,
     String? thumbnailUrl,
+    bool allowLocalThumbnail = false,
+    String? blurhash,
+    double? aspectRatio,
     bool thumbnailOnly = false,
     String? alt,
     VoidCallback? onDownload,
@@ -142,6 +160,9 @@ class FlareImagePreview extends StatefulWidget {
           show: true,
           imageSrc: imageSrc,
           thumbnailUrl: thumbnailUrl,
+          allowLocalThumbnail: allowLocalThumbnail,
+          blurhash: blurhash,
+          aspectRatio: aspectRatio,
           thumbnailOnly: thumbnailOnly,
           fileName:
               state?.fileName ??
@@ -650,6 +671,9 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
             original: widget.thumbnailOnly ? '' : widget.imageSrc,
             local: widget.allowLocalFile,
             thumbnail: widget.thumbnailUrl,
+            localThumbnail: widget.allowLocalThumbnail,
+            blurhash: widget.blurhash,
+            aspectRatio: widget.aspectRatio,
             alt: widget.alt,
             turns: _turns,
             retryImage: widget.retryImage,

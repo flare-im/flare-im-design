@@ -36,10 +36,35 @@ class _FlareImageGallery extends StatefulWidget {
 
 class _FlareImageGalleryState extends State<_FlareImageGallery> {
   late int _index = widget.initialIndex.clamp(0, widget.images.length - 1);
+  int? _prefetched;
+
+  /// Starts loading the full size of the pictures before and after [index]
+  /// and no further, so paging lands on a picture already decoded.
+  void _prefetch(int index) {
+    if (_prefetched == index) return;
+    _prefetched = index;
+    for (final i in [index - 1, index + 1]) {
+      if (i < 0 || i >= widget.images.length) continue;
+      final picture = flarePictureSource(
+        widget.images[i],
+        preferThumbnail: false,
+      );
+      final provider = flareMediaImageProvider(
+        picture.src,
+        allowLocalFile: picture.local,
+      );
+      if (provider != null) {
+        precacheImage(provider, context, onError: (_, _) {}).ignore();
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     if (widget.images.isEmpty) return const SizedBox.shrink();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _prefetch(_index);
+    });
     final state = widget.downloadStateAt?.call(_index);
     if (state == null) return _page(null);
     return ValueListenableBuilder<FlareMediaDownloadState?>(
@@ -52,13 +77,17 @@ class _FlareImageGalleryState extends State<_FlareImageGallery> {
     final index = _index;
     final image = widget.images[index];
     final picture = flarePictureSource(image, preferThumbnail: false);
+    final thumbnail = flarePictureSource(image);
     final download = state?.isUnavailable == true ? null : widget.onDownload;
     final reveal = state?.isUnavailable == true ? null : widget.onReveal;
     return FlareImagePreview(
       show: true,
       imageSrc: picture.src,
-      thumbnailOnly: !picture.local && image.url.trim().isEmpty,
-      thumbnailUrl: image.thumbnailUrl,
+      thumbnailOnly: !flareHasFullSize(image),
+      thumbnailUrl: thumbnail.src,
+      allowLocalThumbnail: thumbnail.local,
+      blurhash: image.blurhash,
+      aspectRatio: flareImageAspect(image),
       fileName: state?.fileName ?? flareLocalFileName(image.localPath),
       onCancel: state?.onCancel,
       retryImage: widget.retryImageAt == null
@@ -183,7 +212,8 @@ class _GalleryStripState extends State<_GalleryStrip> {
             separatorBuilder: (_, _) => const SizedBox(width: _gap),
             itemBuilder: (context, i) {
               final selected = i == widget.selected;
-              final picture = flarePictureSource(widget.images[i]);
+              final image = widget.images[i];
+              final picture = flarePictureSource(image);
               return Semantics(
                 button: true,
                 selected: selected,
@@ -212,13 +242,20 @@ class _GalleryStripState extends State<_GalleryStrip> {
                           picture.src,
                           allowLocalFile: picture.local,
                           gaplessPlayback: true,
-                          placeholder: ColoredBox(
-                            color: colors.mediaStageShade,
-                            child: Center(
-                              child: FlareIcon(
-                                'image',
-                                size: FlareSizes.iconSizeMd,
-                                color: colors.mediaOnStage,
+                          cacheWidth: flareDecodeWidth(
+                            context,
+                            _tile * flareSquareCoverScale(image),
+                          ),
+                          placeholder: flareImagePlaceholder(
+                            image.blurhash,
+                            ColoredBox(
+                              color: colors.mediaStageShade,
+                              child: Center(
+                                child: FlareIcon(
+                                  'image',
+                                  size: FlareSizes.iconSizeMd,
+                                  color: colors.mediaOnStage,
+                                ),
                               ),
                             ),
                           ),

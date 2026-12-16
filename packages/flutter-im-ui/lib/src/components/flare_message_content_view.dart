@@ -367,14 +367,9 @@ class FlareMessageContentView extends StatelessWidget {
   /// A media body while its upload runs: drawn like the finished one (a
   /// picture from the local file, the video or voice card) but inert.
   Widget? _uploadingBody() => switch (content) {
-    FlareImageContent c => FlareImageMessage(
+    FlareImageContent c => _imageBubble(
+      c,
       src: c.thumbnailUrl ?? c.url,
-      alt: c.alt,
-      animated: c.animated,
-      width: 290,
-      height: c.width != null && c.height != null && c.width! > 0
-          ? (290 * c.height! / c.width!).clamp(48, 290)
-          : 218,
       allowLocalFile: true,
     ),
     FlareImageGroupContent c => FlareImageGroupMessage(
@@ -396,6 +391,24 @@ class FlareMessageContentView extends StatelessWidget {
     ),
     _ => null,
   };
+
+  /// A picture message's frame: 290 wide, its height reserved from the
+  /// picture's own size before it loads ([flareImageFrameHeight]).
+  static Widget _imageBubble(
+    FlareImageContent c, {
+    required String src,
+    required bool allowLocalFile,
+    VoidCallback? onTap,
+  }) => FlareImageMessage(
+    src: src,
+    allowLocalFile: allowLocalFile,
+    alt: c.alt,
+    animated: c.animated,
+    blurhash: c.blurhash,
+    width: 290,
+    height: flareImageFrameHeight(290, c.width, c.height),
+    onTap: onTap,
+  );
 
   /// The live download state of this message for a viewer opened from it:
   /// the timeline's ([FlareMediaScope.downloadStateOf]) when there is one, so
@@ -456,15 +469,10 @@ class FlareMessageContentView extends StatelessWidget {
         height: c.height,
         onTap: action(c),
       ),
-      FlareImageContent c => FlareImageMessage(
+      FlareImageContent c => _imageBubble(
+        c,
         src: flarePictureSource(c).src,
         allowLocalFile: flarePictureSource(c).local,
-        alt: c.alt,
-        animated: c.animated,
-        width: 290,
-        height: c.width != null && c.height != null && c.width! > 0
-            ? (290 * c.height! / c.width!).clamp(48, 290)
-            : 218,
         onTap:
             action(c) ??
             (flarePictureSource(c).src.isEmpty
