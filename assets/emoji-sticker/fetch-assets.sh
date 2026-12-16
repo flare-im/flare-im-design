@@ -18,7 +18,7 @@
 set -euo pipefail
 
 REPO="flare-im/flare-im-design"
-TAG="${FLARE_ASSETS_TAG:-assets-v1}"
+TAG="${FLARE_ASSETS_TAG:-assets-v2}"
 here="$(cd "$(dirname "$0")" && pwd)"
 
 want="${1:-all}"

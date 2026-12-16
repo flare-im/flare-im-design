@@ -92,7 +92,7 @@ import FlareIMUI
 所以克隆后编译不需要任何前置步骤；要在界面上看到表情/贴纸图片则要拉一次二进制：
 
 ```bash
-../../assets/emoji-sticker/fetch-assets.sh   # 从 GitHub Release assets-v1 拉 webp
+../../assets/emoji-sticker/fetch-assets.sh   # 从 GitHub Release assets-v2 拉 webp
 ./sync-resources.sh                       # 镜像进本包
 ```
 
