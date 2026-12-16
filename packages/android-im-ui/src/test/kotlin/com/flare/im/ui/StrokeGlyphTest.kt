@@ -42,7 +42,8 @@ class StrokeGlyphTest {
     @Test fun registryPathsMatchTheSharedLucideGeometry() {
         val source = FlareJson.parse(File("../../tokens/icons/glyphs.json").readText()) as Map<*, *>
         val glyphs = source["glyphs"] as Map<*, *>
-        assertEquals(names.toSet(), glyphs.keys)
+        // The shared set covers every semantic icon; the chat keys are the ones this kit draws from it so far.
+        assertTrue(glyphs.keys.containsAll(names), (names - glyphs.keys).toString())
         for (name in names) {
             val paths = (glyphs[name] as Map<*, *>)["paths"] as List<*>
             val expected = paths.flatMap { PathParser().parsePathString(it as String).toNodes() }
