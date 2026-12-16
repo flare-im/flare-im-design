@@ -18,9 +18,13 @@ public extension View {
     }
 }
 
+/// The full-size picture of a preview, decoded up to ``FlarePictureSize/gallery``. While it loads — and if it fails —
+/// the thumbnail shows behind the spinner or the failure, else the blurhash at the picture's aspect.
 struct PreviewOriginalImage<Content: View>: View {
     let source: FlarePictureSource
     let thumbnail: FlarePictureSource?
+    var blurhash: String? = nil
+    var aspect: CGFloat? = nil
     let animated: Bool
     let retry: (@MainActor () async -> FlareImageContent?)?
     let content: (Image) -> Content
@@ -65,11 +69,11 @@ struct PreviewOriginalImage<Content: View>: View {
     }
 
     private func still(_ url: URL) -> some View {
-        AsyncImage(url: url) { phase in
+        FlarePicture(url: url, size: .gallery) { phase in
             switch phase {
-            case .success(let image): content(image)
-            case .failure: fallback(loading: false)
-            default: fallback(loading: true)
+            case .success(let image): AnyView(content(Image(decorative: image, scale: 1)))
+            case .failure: AnyView(fallback(loading: false))
+            case .empty: AnyView(fallback(loading: true))
             }
         }
     }
@@ -78,8 +82,15 @@ struct PreviewOriginalImage<Content: View>: View {
         let colors = FlareColors.of(scheme, brand: brand)
         return ZStack {
             if let thumbnail, thumbnail != source, let url = flarePictureURL(thumbnail.src, local: thumbnail.local) {
-                AsyncImage(url: url) { image in image.resizable().scaledToFit() } placeholder: { Color.clear }
-                    .accessibilityHidden(true)
+                FlarePicture(url: url, size: .galleryThumbnail) { phase in
+                    if case let .success(image) = phase {
+                        return AnyView(Image(decorative: image, scale: 1).resizable().scaledToFit())
+                    }
+                    return AnyView(blurhashBackdrop)
+                }
+                .accessibilityHidden(true)
+            } else {
+                blurhashBackdrop
             }
             if loading {
                 ProgressView().tint(colors.mediaOnStage)
@@ -100,6 +111,13 @@ struct PreviewOriginalImage<Content: View>: View {
                 .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd).fill(colors.mediaStageShade))
             }
         }
+    }
+}
+
+extension PreviewOriginalImage {
+    @ViewBuilder fileprivate var blurhashBackdrop: some View {
+        FlareBlurhashPlaceholder(hash: blurhash) { Color.clear }
+            .aspectRatio(aspect ?? 4 / 3, contentMode: .fit)
     }
 }
 

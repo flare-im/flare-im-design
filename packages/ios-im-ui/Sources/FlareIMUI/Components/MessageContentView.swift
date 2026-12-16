@@ -454,7 +454,7 @@ public struct MessageContentView: View {
                                  { session.open(c, messageId: messageId, index: 0, gallery: gallery, onDownload: download,
                                                 onReveal: reveal, downloadId: downloadId) }
                              },
-                             allowLocalFile: picture.local, animated: c.animated)
+                             allowLocalFile: picture.local, animated: c.animated, blurhash: c.blurhash)
         case let c as FlareImageGroupContent:
             ImageGroupMessageView(images: c.images, description: c.description, isSelf: ctx.isSelf,
                                   onOpen: albumOpener(c, session: session))
@@ -533,8 +533,8 @@ public struct MessageContentView: View {
         return Self.imageSize(image, columnWidth: max(0, timelineWidth - inset * 2))
     }
 
-    /// The timeline's picture frame: the image width, and the height its aspect gives when the host knows its size —
-    /// kept between a strip and a square — else 4:3. The same rule as the other kits.
+    /// The timeline's picture frame, reserved before the picture loads: the image width, and the height its aspect
+    /// gives when the host knows its size — kept between 48 and a square — else 4:3 (`spec/image-frame-vectors.json`).
     static func imageSize(_ image: FlareImageContent, columnWidth: CGFloat = FlareSizes.messageTimelineContentMaxWidth) -> CGSize {
         let width = min(290, columnWidth * 0.75)
         guard let w = image.width, let h = image.height, w > 0, h > 0 else {

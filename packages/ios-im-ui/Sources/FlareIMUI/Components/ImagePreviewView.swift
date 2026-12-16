@@ -240,7 +240,8 @@ public struct ImagePreviewView: View {
         } else {
             let original = galleryImage?.thumbnailOnly == true ? "" : imageSrc
             PreviewOriginalImage(source: .init(src: original, local: allowLocalFile),
-                                 thumbnail: galleryImage?.previewThumbnail, animated: galleryImage?.animated == true,
+                                 thumbnail: galleryImage?.previewThumbnail, blurhash: galleryImage?.blurhash,
+                                 aspect: galleryImage?.aspect, animated: galleryImage?.animated == true,
                                  retry: galleryImage?.retry) { image in
                 interactiveImage(image.resizable().scaledToFit())
             }
@@ -317,11 +318,13 @@ public struct ImagePreviewView: View {
     }
 }
 
-/// Keep horizontal scrolling in the strip separate from the full-size picture's swipe gesture.
+/// Keep horizontal scrolling in the strip separate from the full-size picture's swipe gesture. Tiles are built as they
+/// scroll into view and draw thumbnails decoded at the tile's size.
 private struct ImagePreviewThumbnails: View {
     let images: [FlareGalleryImage]
     @Binding var selection: Int
     @Environment(\.flareStrings) private var strings
+    @Environment(\.displayScale) private var displayScale
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
 
@@ -350,8 +353,14 @@ private struct ImagePreviewThumbnails: View {
         let colors = FlareColors.of(scheme, brand: brand)
         let tile = RoundedRectangle(cornerRadius: FlareSizes.radiusMd)
         return Button { selection = index } label: {
-            NetImage(url: source.src, local: source.local) {
-                colors.mediaStageShade.overlay(IconView("image", size: FlareSizes.iconSizeMd, color: colors.mediaOnStage))
+            FlarePicture(url: flarePictureURL(source.src, local: source.local),
+                         size: .cover(CGSize(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget), scale: displayScale)) { phase in
+                if case let .success(image) = phase {
+                    return AnyView(Image(decorative: image, scale: 1).resizable().scaledToFill())
+                }
+                return AnyView(FlareBlurhashPlaceholder(hash: images[index].blurhash) {
+                    colors.mediaStageShade.overlay(IconView("image", size: FlareSizes.iconSizeMd, color: colors.mediaOnStage))
+                })
             }
             .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
             .clipShape(tile)

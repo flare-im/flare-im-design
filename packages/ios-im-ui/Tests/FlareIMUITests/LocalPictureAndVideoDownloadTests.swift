@@ -29,7 +29,7 @@ final class LocalPictureAndVideoDownloadTests: XCTestCase {
     /// The addresses the view hands to its image loaders.
     @MainActor
     private func loaded(_ view: some View) throws -> [URL?] {
-        try view.inspect().findAll(ViewType.AsyncImage.self).map { try $0.url() }
+        try view.inspect().findAll(FlarePicture.self).compactMap { try $0.actualView().url }.map { Optional($0) }
     }
 
     private func message(_ content: FlareMessageContent, from sender: String = "ivy") -> FlareMessageData {
@@ -118,13 +118,13 @@ final class LocalPictureAndVideoDownloadTests: XCTestCase {
         let fullSize: [URL?] = [URL(fileURLWithPath: cachedPath), URL(string: "https://cdn.example/1.jpg")]
         for (start, source) in zip([0, 2], fullSize) {
             let viewer = FlareImageGalleryViewer(images: images, startIndex: start, onClose: {})
-            let main = try viewer.inspect().find(ViewType.AsyncImage.self, where: {
+            let main = try viewer.inspect().find(FlarePicture.self, where: {
                 (try? $0.find(ViewType.Button.self, relation: .parent)) == nil
             })
-            XCTAssertEqual(try main.url(), source)
+            XCTAssertEqual(try main.actualView().url, source)
             for (index, expected) in strip.enumerated() {
                 let item = try button(viewer, s.imagePreviewPosition(index + 1, strip.count))
-                XCTAssertEqual(try item.labelView().find(ViewType.AsyncImage.self).url(), expected)
+                XCTAssertEqual(try item.labelView().find(FlarePicture.self).actualView().url, expected)
             }
         }
     }
@@ -254,17 +254,17 @@ final class LocalPictureHostedTests: XCTestCase {
         return file
     }
 
-    /// Where `AsyncImage` — what ``ImageMessageView``, the album tiles and ``ImagePreviewView`` draw with — ends up for
-    /// `url` in a hosted window: `success`, `failure`, or still `empty` after `seconds`.
+    /// Where ``FlarePicture`` — what ``ImageMessageView``, the album tiles and ``ImagePreviewView`` draw with — ends up
+    /// for `url` in a hosted window: `success`, `failure`, or still `empty` after `seconds`.
     @MainActor
     private func phase(_ url: URL?, waiting seconds: TimeInterval = 3) -> String {
         _ = NSApplication.shared
         let log = Log()
-        let view = AsyncImage(url: url) { phase in
+        let view = FlarePicture(url: url, size: .fit(64), loader: FlarePictureLoader()) { phase in
             switch phase {
-            case .success(let image): image.resizable().onAppear { log.phase = "success" }
-            case .failure: Color.clear.onAppear { log.phase = "failure" }
-            default: Color.clear
+            case .success: AnyView(Color.clear.onAppear { log.phase = "success" })
+            case .failure: AnyView(Color.clear.onAppear { log.phase = "failure" })
+            case .empty: AnyView(Color.clear)
             }
         }
         let size = NSSize(width: 120, height: 90)

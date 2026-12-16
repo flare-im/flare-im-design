@@ -13,7 +13,8 @@ public extension View {
 }
 
 /// Content of a confirmation sheet. The host owns local files, their order and the draft across retries.
-/// Only images can open a local preview. Files have no caption field.
+/// Only images can open a local preview. Files have no caption field. With `original` images offer 原图: off sends
+/// them compressed, on as they are; the host reads the binding when it sends.
 public struct ComposerMediaPreviewView: View {
     public enum Kind: Sendable { case images, video, file }
 
@@ -21,6 +22,7 @@ public struct ComposerMediaPreviewView: View {
     private let kind: Kind
     @Binding private var caption: String
     private let readOnce: Binding<Bool>?
+    private let original: Binding<Bool>?
     private let notice: String?
     private let error: String?
     private let sendBlocked: Bool
@@ -36,8 +38,10 @@ public struct ComposerMediaPreviewView: View {
     public init(items: [FlareMediaUploadItem], kind: Kind, caption: Binding<String>, readOnce: Binding<Bool>? = nil,
                 notice: String? = nil,
                 error: String? = nil, sendBlocked: Bool = false, onRemove: @escaping (String) -> Void,
-                onPreview: ((String) -> Void)? = nil, onCancel: @escaping () -> Void, onSend: @escaping () -> Void) {
+                onPreview: ((String) -> Void)? = nil, onCancel: @escaping () -> Void, onSend: @escaping () -> Void,
+                original: Binding<Bool>? = nil) {
         self.items = items
+        self.original = original
         self.kind = kind
         _caption = caption
         self.readOnce = readOnce
@@ -64,6 +68,10 @@ public struct ComposerMediaPreviewView: View {
                     .toggleStyle(FlareSwitchStyle(size: .md, fillsRow: true))
                     .disabled(!caption.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 if readOnce.wrappedValue { Text(strings.messageReadOnceHint) }
+            }
+            if let original, kind == .images, !items.isEmpty {
+                Toggle(strings.composerOriginalImage, isOn: original)
+                    .toggleStyle(FlareSwitchStyle(size: .md, fillsRow: true))
             }
             if kind != .file, !items.isEmpty, readOnce?.wrappedValue != true {
                 let prompt = kind == .images ? strings.composerImageCaption : strings.composerVideoCaption

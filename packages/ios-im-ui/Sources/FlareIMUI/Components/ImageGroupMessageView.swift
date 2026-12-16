@@ -2,8 +2,8 @@ import SwiftUI
 
 /// image group — an album: square tiles laid out by the shared rule (`spec/image-group-layout-vectors.json`), the
 /// last drawn tile covered with `+N` when the album holds more images than tiles, and the album's `description`
-/// under them. A tile draws its image's local copy when the host resolved one (``flarePictureSource(_:preferThumbnail:)``),
-/// else its thumbnail.
+/// under them. A tile draws its thumbnail, a local copy first (``flarePictureSource(_:preferThumbnail:)``), decoded at
+/// the tile's size, and its blurhash until it has loaded.
 ///
 /// Presentational: a tile calls `onOpen` with its image's index — the covered tile opens its own image — and the
 /// host decides what opens (one image, or the conversation's gallery). Every tile is a button named with its
@@ -18,6 +18,7 @@ public struct ImageGroupMessageView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
+    @Environment(\.displayScale) private var displayScale
 
     public init(images: [FlareImageContent], description: String = "", isSelf: Bool = false, width: CGFloat = 240,
                 onOpen: ((Int) -> Void)? = nil) {
@@ -66,8 +67,14 @@ public struct ImageGroupMessageView: View {
     private func tile(_ index: Int, side: CGFloat, layout: FlareImageGroupLayout, colors: FlareColors) -> some View {
         let source = flarePictureSource(images[index])
         let picture = ZStack {
-            NetImage(url: source.src, local: source.local) {
-                colors.bgTertiary.overlay(IconView("image", color: colors.textTertiary))
+            FlarePicture(url: flarePictureURL(source.src, local: source.local),
+                         size: .cover(CGSize(width: side, height: side), scale: displayScale)) { phase in
+                if case let .success(image) = phase {
+                    return AnyView(Image(decorative: image, scale: 1).resizable().scaledToFill())
+                }
+                return AnyView(FlareBlurhashPlaceholder(hash: images[index].blurhash) {
+                    colors.bgTertiary.overlay(IconView("image", color: colors.textTertiary))
+                })
             }
             .frame(width: side, height: side)
             .clipped()

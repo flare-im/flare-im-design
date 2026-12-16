@@ -3,6 +3,10 @@ import SwiftUI
 
 /// image — a rounded thumbnail named by its description (else 图片); emits `onTap`.
 ///
+/// The picture is decoded at the size it is drawn (``FlarePictureLoader``). Until one has shown it draws `blurhash`
+/// stretched over the frame, else the plain placeholder; when `src` changes it keeps the picture it drew until the new
+/// one has loaded.
+///
 /// `src` is a web or inline address. It may be a file on this device (a `file:` URL or an absolute path) only with
 /// `allowLocalFile`: the picture's local copy, which the host resolved through the SDK media cache
 /// (``FlareImageContent/localPath``, ``flarePictureSource(_:preferThumbnail:)``). A file address taken from message
@@ -15,6 +19,7 @@ public struct ImageMessageView: View {
     private let onTap: (() -> Void)?
     private let allowLocalFile: Bool
     private let animated: Bool
+    private let blurhash: String?
     /// The picture failed to load; the next tap loads it again instead of opening it.
     @State private var failed = false
     @State private var attempt = 0
@@ -23,9 +28,12 @@ public struct ImageMessageView: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
     @Environment(\.flareMessageBodyForeground) private var bodyForeground
+    @Environment(\.displayScale) private var displayScale
     public init(src: String? = nil, width: CGFloat = 132, height: CGFloat = 92,
-                alt: String? = nil, onTap: (() -> Void)? = nil, allowLocalFile: Bool = false, animated: Bool = false) {
+                alt: String? = nil, onTap: (() -> Void)? = nil, allowLocalFile: Bool = false, animated: Bool = false,
+                blurhash: String? = nil) {
         self.animated = animated
+        self.blurhash = blurhash
         self.src = src; self.width = width; self.height = height; self.alt = alt; self.onTap = onTap
         self.allowLocalFile = allowLocalFile
     }
@@ -51,25 +59,22 @@ public struct ImageMessageView: View {
             .onChange(of: src) { _ in failed = false; attempt = 0 }
     }
 
-    @ViewBuilder private func picture(_ colors: FlareColors) -> some View {
-        if let url = flarePictureURL(src, local: allowLocalFile) {
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .success(let image): image.resizable().scaledToFill()
-                case .failure: failure(colors).onAppear { failed = true }
-                default: placeholder(colors)
-                }
+    private func picture(_ colors: FlareColors) -> some View {
+        FlarePicture(url: flarePictureURL(src, local: allowLocalFile),
+                     size: .cover(CGSize(width: width, height: height), scale: displayScale), attempt: attempt) { phase in
+            switch phase {
+            case .success(let image): AnyView(Image(decorative: image, scale: 1).resizable().scaledToFill())
+            case .failure: AnyView(failure(colors).onAppear { failed = true })
+            case .empty: AnyView(placeholder(colors))
             }
-            // A new attempt is a new load.
-            .id(attempt)
-        } else {
-            placeholder(colors)
         }
     }
 
     private func placeholder(_ colors: FlareColors) -> some View {
-        colors.bgTertiary.overlay(
-            Image(systemName: "photo").font(.system(size: 26 * textScale)).foregroundColor(bodyForeground ?? colors.textTertiary))
+        FlareBlurhashPlaceholder(hash: blurhash) {
+            colors.bgTertiary.overlay(
+                Image(systemName: "photo").font(.system(size: 26 * textScale)).foregroundColor(bodyForeground ?? colors.textTertiary))
+        }
     }
 
     /// The failure placeholder (Vue FlareImageMessage): the broken picture and "图片加载失败 · 重试".

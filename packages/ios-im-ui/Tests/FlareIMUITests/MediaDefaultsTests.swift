@@ -61,7 +61,7 @@ final class MediaDefaultsTests: XCTestCase {
         var closed = 0
         let viewer = FlareMediaViewer(presentation: presentation, onClose: { closed += 1 })
         XCTAssertNoThrow(try viewer.inspect().find(ImagePreviewView.self))
-        XCTAssertEqual(try viewer.inspect().find(ViewType.AsyncImage.self).url(), URL(string: image.url))
+        XCTAssertEqual(try viewer.inspect().find(FlarePicture.self).actualView().url, URL(string: image.url))
         try button(viewer, s.imagePreviewClose).tap()
         XCTAssertEqual(closed, 1)
         XCTAssertThrowsError(try button(viewer, s.download), "no download key without a host download handler")

@@ -44,19 +44,26 @@ public struct FlareImageContent: FlareMessageContent {
     /// The image moves (GIF / APNG). Its one-line summary says so — a moving image reads as
     /// `[动图]`, not `[图片]` — so fill it from the source's format or MIME type.
     public let animated: Bool
-    /// A copy of the picture on this device that the host resolved through the SDK media cache — never an
+    /// A copy of the full-size picture on this device that the host resolved through the SDK media cache — never an
     /// address taken from message content. Drawn in place of `url` and `thumbnailURL` when present
     /// (``flarePictureSource(_:preferThumbnail:)``).
     public let localPath: String?
-    /// The picture's pixel size when the host knows it; the timeline then draws it at its own aspect
-    /// (``MessageContentView/imageSize(_:)``) instead of the default 4:3 frame.
+    /// The picture's pixel size when the host knows it; the timeline reserves its frame at that aspect before it
+    /// loads (``MessageContentView/imageSize(_:columnWidth:)``, `spec/image-frame-vectors.json`) instead of 4:3.
     public let width: Double?
     public let height: Double?
+    /// The picture's blurhash: drawn stretched over the frame until a picture has loaded
+    /// (`spec/blurhash-vectors.json`).
+    public let blurhash: String?
+    /// A copy of the thumbnail on this device, resolved like `localPath`; the bubble and album tiles draw it first.
+    public let thumbnailLocalPath: String?
     public init(url: String, thumbnailURL: String? = nil, alt: String? = nil, animated: Bool = false,
-                localPath: String? = nil, width: Double? = nil, height: Double? = nil) {
+                localPath: String? = nil, width: Double? = nil, height: Double? = nil, blurhash: String? = nil,
+                thumbnailLocalPath: String? = nil) {
         self.url = url; self.thumbnailURL = thumbnailURL; self.alt = alt; self.animated = animated
         self.localPath = localPath
         self.width = width; self.height = height
+        self.blurhash = blurhash; self.thumbnailLocalPath = thumbnailLocalPath
     }
     public var type: String { "image" }
 }
@@ -65,24 +72,27 @@ public struct FlareImageContent: FlareMessageContent {
 public struct FlarePictureSource: Equatable, Sendable {
     /// The address to draw; empty when the picture has none.
     public let src: String
-    /// `src` is the picture's local copy (``FlareImageContent/localPath``), which the host resolved through the
-    /// SDK media cache — the only file on this device a message picture may draw.
+    /// `src` is one of the picture's local copies (``FlareImageContent/localPath``,
+    /// ``FlareImageContent/thumbnailLocalPath``), which the host resolved through the SDK media cache — the only files
+    /// on this device a message picture may draw.
     public let local: Bool
     public init(src: String, local: Bool) {
         self.src = src; self.local = local
     }
 }
 
-/// Where to draw `image` from: its local copy (``FlareImageContent/localPath``, resolved by the host through the SDK
-/// media cache) when there is one, otherwise its thumbnail then full-size address (`preferThumbnail`) or the
-/// reverse. The bubble and an album's tiles prefer the thumbnail; the preview and the gallery the full size.
+/// Where to draw `image` from. The bubble and an album's tiles prefer the thumbnail: the thumbnail's local copy, the
+/// full size's local copy, the thumbnail's address, the full size's address. The preview and the gallery prefer the
+/// full size: its local copy, its address, then the thumbnail's local copy and address. Local copies are the ones the
+/// host resolved through the SDK media cache.
 public func flarePictureSource(_ image: FlareImageContent, preferThumbnail: Bool = true) -> FlarePictureSource {
-    let local = image.localPath?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    if !local.isEmpty { return FlarePictureSource(src: local, local: true) }
-    let thumb = image.thumbnailURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    let full = image.url.trimmingCharacters(in: .whitespacesAndNewlines)
-    let src = preferThumbnail ? (thumb.isEmpty ? full : thumb) : (full.isEmpty ? thumb : full)
-    return FlarePictureSource(src: src, local: false)
+    func trimmed(_ value: String?) -> String { value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
+    let thumbLocal = FlarePictureSource(src: trimmed(image.thumbnailLocalPath), local: true)
+    let local = FlarePictureSource(src: trimmed(image.localPath), local: true)
+    let thumb = FlarePictureSource(src: trimmed(image.thumbnailURL), local: false)
+    let full = FlarePictureSource(src: trimmed(image.url), local: false)
+    let order = preferThumbnail ? [thumbLocal, local, thumb, full] : [local, full, thumbLocal, thumb]
+    return order.first { !$0.src.isEmpty } ?? FlarePictureSource(src: "", local: false)
 }
 
 /// An image-group (album) message: its `images` in order, each drawn and opened like an image message, and
