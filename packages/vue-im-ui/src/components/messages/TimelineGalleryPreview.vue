@@ -9,6 +9,7 @@ import { downloadUrlWithFileName } from "../../utils/browserDownload";
 import { imageInfoIsMotion } from "../../utils/motionImage";
 import { flareImageGalleryAlt, flareImageGalleryRequest, type FlareImageGalleryItem } from "../../utils/imageGallery";
 import { imageGroupItemFileName, imageGroupItemThumbnailRequest, imageThumbnailRequest } from "../../utils/imageRequests";
+import { imagePictureHints } from "../../utils/imageFrame";
 import { formatMessageTime, timelineDateLabel } from "../../shared/timeline-label";
 import ImagePreviewModal from "../message-preview/ImagePreviewModal.vue";
 import type { TimelineImageGallery } from "./timelineImageGallery";
@@ -73,17 +74,23 @@ const timeLabel = computed(() => {
   const day = timelineDateLabel(at, locale.value, { today: t("common.today"), yesterday: t("common.yesterday") });
   return `${day} ${formatMessageTime(at, locale.value)}`;
 });
-// A thumbnail is what its body drew, else a thumbnail address the message carries; none is a placeholder. The
-// strip never asks the host's resolver, so a long gallery opens without a lookup per picture.
+// A thumbnail is what its body drew, else a thumbnail address the message carries, else the core's blurred
+// placeholder; none is an icon. The strip never asks the host's resolver, so a long gallery opens without a lookup
+// per picture.
 function thumbnailOf(item: FlareImageGalleryItem): string {
   const drawn = props.gallery.entry(item)?.thumbnail || props.gallery.entry(item)?.fullUrl;
   if (drawn) return drawn;
   const request = item.kind === "image"
     ? imageThumbnailRequest(item.image, item.messageId)
     : imageGroupItemThumbnailRequest(item.image, item.index, item.messageId);
-  return request?.url ?? "";
+  return request?.url || imagePictureHints(item.image).placeholder;
 }
 const thumbnails = computed(() => props.gallery.pictures.value.map(thumbnailOf));
+// Drawn under the full-size picture until it loads: the strip's thumbnail of the picture on screen.
+const thumbnail = computed(() => {
+  const at = props.gallery.position.value;
+  return at == null ? undefined : thumbnails.value[at] || undefined;
+});
 
 const show = computed({
   get: () => current.value != null,
@@ -103,7 +110,7 @@ const show = computed({
     :gallery-count="gallery.pictures.value.length"
     :author="author"
     :file-name="transfer?.fileName"
-    :thumbnail="entry?.thumbnail"
+    :thumbnail="thumbnail"
     :retry-original="original?.fileId && original.kind !== 'imageThumbnail' ? retryOriginal : undefined"
     :time-label="timeLabel"
     :thumbnails="thumbnails"

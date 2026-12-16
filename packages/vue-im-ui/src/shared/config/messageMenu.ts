@@ -79,8 +79,9 @@ export interface MessageMenuConfig {
   /** The core's availability for a message ({@link MessageMenuAvailability}). */
   availability?: MessageMenuAvailability;
   /**
-   * Why a failed message cannot be retried now (offline): retry stays in place but disabled, and the failed badge and
-   * the menu say this (spec/message-receipt-vectors.json markRules.mark).
+   * Why a failed message cannot be retried now (offline). It applies per message: one that can wait in the outbox
+   * (`messageQueueable`) still retries offline; on any other, retry stays in place but disabled, and the failed badge
+   * and the menu say this (spec/message-receipt-vectors.json markRules.mark).
    */
   retryUnavailableReason?: string;
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { watch } from "vue";
 import type { FlareConversationKind } from "../../shared/contracts/conversation";
 import MessageBubble from "./MessageBubble.vue";
 import FlareDatePill from "./FlareDatePill.vue";
@@ -133,6 +134,12 @@ const emit = defineEmits<{
    * finger. With it and no `reply` listener, the menu's Reply raises it too, as on Flutter.
    */
   (event: "swipeReply", messageId: string): void;
+  /**
+   * The conversation's gallery shows picture `index` of message `messageId`: raised when it opens and on every move to
+   * another picture. The host asks the core to fetch that picture and its neighbours (`view.timeline.prefetch_gallery`);
+   * the kit fetches nothing ahead itself.
+   */
+  (event: "galleryShow", messageId: string, index: number): void;
 }>();
 
 const ctx = useMessageList(props, emit);
@@ -176,6 +183,18 @@ const {
   onTimelineTouchMove,
   onTimelineTouchEnd,
 } = ctx;
+watch(
+  () => {
+    const at = imageGallery.position.value;
+    const item = at == null ? undefined : imageGallery.pictures.value[at];
+    return item ? `${item.messageId}#${item.index}` : "";
+  },
+  (shown) => {
+    if (!shown) return;
+    const at = shown.lastIndexOf("#");
+    emit("galleryShow", shown.slice(0, at), Number(shown.slice(at + 1)));
+  },
+);
 
 defineExpose({
   scrollToBottom: ctx.scrollToBottom,

@@ -174,7 +174,7 @@ describe("media message metadata", () => {
     expect(peer.find(".message-row--failed").exists()).toBe(false);
   });
 
-  it("retries from the badge, keeps it passive without a listener and, offline, disables retry with the reason", async () => {
+  it("retries from the badge, keeps it passive without a listener and, offline, disables retry with the reason where it cannot queue", async () => {
     const onResend = vi.fn();
     const framed = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "failed" }, { onResend });
     expect(framed.findComponent(MessageMeta).props("placement")).toBe("inline");
@@ -184,7 +184,11 @@ describe("media message metadata", () => {
     expect(passive.find(".message-failed-badge button").exists()).toBe(false);
     expect(passive.get(".message-failed-badge").attributes("aria-label")).toBe("发送失败，重试");
     const offline = vi.fn();
-    const blocked = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "failed" }, { onResend: offline }, { menuConfig: { retryUnavailableReason: "离线，暂不可发送" } });
+    const reason = { menuConfig: { retryUnavailableReason: "离线，暂不可发送" } };
+    // A text can wait in the outbox, so it still retries offline.
+    const queued = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "failed" }, { onResend: offline }, reason);
+    expect(queued.get(".message-failed-badge button").attributes("aria-disabled")).toBeUndefined();
+    const blocked = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "failed", messageType: 19 }, { onResend: offline }, reason);
     const key = blocked.get(".message-failed-badge button");
     expect(key.attributes("aria-disabled")).toBe("true");
     expect(key.attributes("title")).toBe("离线，暂不可发送");

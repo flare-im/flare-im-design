@@ -43,8 +43,14 @@
       "deliveryState": "failed"
     },
     {
-      "label": "failed while offline",
+      "label": "failed while offline: a queueable message goes back to the outbox",
       "input": { "isSelf": true, "messageType": 1, "status": "failed", "hasText": true, "isPending": false, "isPinned": false, "isConnected": false, "multiSelectMode": false, "isFailed": true, "isRead": false },
+      "expected": { "canReply": true, "canForward": true, "canCopy": true, "canEdit": false, "canDelete": true, "canRecall": false, "canPin": true, "canUnpin": false, "canReact": true, "canMultiSelect": true, "canSave": false, "canResend": true },
+      "deliveryState": "failed"
+    },
+    {
+      "label": "failed custom message while offline: it needs the server's answer and waits for the connection",
+      "input": { "isSelf": true, "messageType": 19, "status": "failed", "hasText": true, "isPending": false, "isPinned": false, "isConnected": false, "multiSelectMode": false, "isFailed": true, "isRead": false },
       "expected": { "canReply": true, "canForward": true, "canCopy": true, "canEdit": false, "canDelete": true, "canRecall": false, "canPin": true, "canUnpin": false, "canReact": true, "canMultiSelect": true, "canSave": false, "canResend": false },
       "deliveryState": "failed"
     },

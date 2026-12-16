@@ -42,7 +42,7 @@ describe("shared media composer preview", () => {
     await toggle().trigger("click");
     expect(view.findComponent(NInput).exists()).toBe(false);
     await view.findAllComponents(NButton).at(-1)!.trigger("click");
-    expect(view.emitted("submit")).toEqual([["", true]]);
+    expect(view.emitted("submit")).toEqual([["", true, false]]);
     props.show = false;
     await flushPromises();
     props.show = true;
@@ -51,6 +51,25 @@ describe("shared media composer preview", () => {
     expect(setup({ ...props, kind: "imageGroup", items: [item, { ...item, id: "two" }] })
       .findComponent(FlareSettingsRow).exists()).toBe(false);
   });
+  it("offers 原图 for pictures only when the host can send them uncompressed, off each time it opens", async () => {
+    const item = { id: "one", kind: "image", name: "one.png", previewUrl: "blob:one" };
+    const props = reactive({ allowOriginal: true, kind: "imageGroup", items: [item, { ...item, id: "two" }], show: true });
+    const view = setup(props);
+    await flushPromises();
+    const toggle = () => view.getComponent(FlareSettingsRow);
+    expect(toggle().props("item")).toMatchObject({ key: "original", label: "原图", value: false });
+    await toggle().trigger("click");
+    await view.findAllComponents(NButton).at(-1)!.trigger("click");
+    expect(view.emitted("submit")).toEqual([["", false, true]]);
+    props.show = false;
+    await flushPromises();
+    props.show = true;
+    await flushPromises();
+    expect(toggle().props("item").value).toBe(false);
+    expect(setup({ ...props, allowOriginal: false }).findComponent(FlareSettingsRow).exists()).toBe(false);
+    expect(setup({ show: true, allowOriginal: true }).findComponent(FlareSettingsRow).exists()).toBe(false);
+  });
+
   it("retains an editable caption and blocks Enter and send across a disconnect", async () => {
     const props = reactive({ sendBlocked: false });
     const wrapper = setup(props);
@@ -68,14 +87,14 @@ describe("shared media composer preview", () => {
     props.sendBlocked = false;
     await flushPromises();
     await send.trigger("click");
-    expect(wrapper.emitted("submit")).toEqual([["caption"]]);
+    expect(wrapper.emitted("submit")).toEqual([["caption", false, false]]);
   });
   it("submits a trimmed caption without taking ownership of uploads", async () => {
     const wrapper = setup();
     await flushPromises();
     wrapper.findComponent(NInput).vm.$emit("update:modelValue", "  review caption  ");
     await wrapper.findAllComponents(NButton).at(-1)!.trigger("click");
-    expect(wrapper.emitted("submit")).toEqual([["review caption"]]);
+    expect(wrapper.emitted("submit")).toEqual([["review caption", false, false]]);
     expect(wrapper.emitted("update:show")).toBeUndefined();
     expect(document.body.textContent).toContain("发送附件");
     expect(document.body.textContent).not.toContain("composer.");
@@ -140,7 +159,7 @@ describe("shared media composer preview", () => {
     await flushPromises();
     expect(wrapper.findComponent(NInput).exists()).toBe(false);
     await wrapper.findAllComponents(NButton).at(-1)!.trigger("click");
-    expect(wrapper.emitted("submit")).toEqual([[""]]);
+    expect(wrapper.emitted("submit")).toEqual([["", false, false]]);
     await wrapper.getComponent(FlareIconButton).trigger("click");
     expect(wrapper.emitted("remove")).toEqual([["file-1"]]);
   });

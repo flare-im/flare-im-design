@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { readString } from "../../../../utils/contentData";
 import { imageGroupItemFileName, imageGroupItemRequest, imageGroupItemThumbnailRequest } from "../../../../utils/imageRequests";
+import { imagePictureHints, placeholderBackground } from "../../../../utils/imageFrame";
 import { useResolvedMediaUrl } from "../../../../composables/useMediaResolver";
 import { useFlareI18n } from "../../../../shared/i18n/useFlareI18n";
 import MsgIcon from "../../standalone/MsgIcon.vue";
@@ -27,6 +28,10 @@ const emit = defineEmits<{ (event: "resolved", value: ImageGroupCellResolution):
 const { t } = useFlareI18n();
 
 const failed = ref(false);
+const loaded = ref(false);
+// The core's blurred placeholder, until the tile has drawn a picture.
+const placeholderStyle = computed(() =>
+  loaded.value || failed.value ? undefined : placeholderBackground(imagePictureHints(props.image).placeholder));
 const fileName = computed(() => imageGroupItemFileName(props.image, props.index));
 const fullRequest = computed(() => imageGroupItemRequest(props.image, props.index, props.messageId));
 const thumbnailRequest = computed(() => imageGroupItemThumbnailRequest(props.image, props.index, props.messageId));
@@ -50,7 +55,9 @@ watch(
 </script>
 
 <template>
-  <img v-if="url && !failed" :src="url" :alt="alt" loading="lazy" decoding="async" @error="imageFailed" />
+  <img v-if="url && !failed" :src="url" :alt="alt" :style="placeholderStyle" loading="lazy" decoding="async"
+    @load="loaded = true" @error="imageFailed" />
+  <span v-else-if="placeholderStyle" class="im-image-group-cell__placeholder" :style="placeholderStyle" />
   <span v-else class="im-image-group-cell__placeholder">
     <MsgIcon name="image" :size="22" />
     <small v-if="resolvedThumbnail.loading.value || resolvedFull.loading.value">{{ t('media.loading') }}</small>

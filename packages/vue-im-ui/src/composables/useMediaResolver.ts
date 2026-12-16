@@ -63,10 +63,8 @@ export function useResolvedMediaUrl(request: Ref<FlareMediaResolveRequest | null
       const fallback = next.skipLocalPreview ? "" : next.url || next.localPath || "";
       try {
         const result = resolveMediaUrl(key === failedKey ? { ...next, skipLocalPreview: true } : next);
-        if (typeof result !== "string") {
-          url.value = "";
-          loading.value = true;
-        }
+        // The last address stays while a new one resolves, so a picture keeps its old frame instead of blinking out.
+        if (typeof result !== "string") loading.value = true;
         const resolved = typeof result === "string" ? result : await result;
         if (current !== version) return;
         url.value = proxiedMediaUrl(resolved || fallback);

@@ -5,6 +5,7 @@ import type { MessageMediaDownloadUiState } from "../../shared/contracts/media";
 import { EllipsisHorizontalOutline } from "../../shared/icon-glyphs";
 import { NIcon } from "naive-ui";
 import { messageContentTypeForUi } from "../../utils/messageContent";
+import { messageRetryUnavailableReason } from "../../utils/messageActionAvailability";
 import { useLongPress } from "../../composables/useLongPress";
 import { flareAlbumPictureIndex } from "../../utils/messageMedia";
 import { messageMenuSource } from "./message-menu-source";
@@ -564,7 +565,7 @@ function emitMediaHoverAction(): void {
         v-if="showFailedBadge"
         class="message-failed-badge"
         status="failed"
-        :retry-unavailable-reason="menuConfig?.retryUnavailableReason"
+        :retry-unavailable-reason="messageRetryUnavailableReason(message, menuConfig?.retryUnavailableReason)"
         v-bind="failedBadgeListeners"
       />
     </div>

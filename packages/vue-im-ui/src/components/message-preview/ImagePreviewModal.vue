@@ -145,6 +145,9 @@
               />
             </div>
           </div>
+          <!-- The thumbnail stands in, fitted to the stage, until the full size has loaded. -->
+          <img v-if="(loading || imageState === 'loading') && thumbnail && thumbnail !== imageSrc"
+            class="image-preview-modal__underlay" :src="thumbnail" alt="" draggable="false" />
           <div v-if="loading || imageState === 'loading'" class="image-preview-modal__state image-preview-modal__state--overlay" role="status" aria-live="polite">{{ strings.loading }}</div>
           <div v-else-if="imageState === 'error'" class="image-preview-modal__state image-preview-modal__state--overlay" role="alert">
             <img v-if="thumbnail && thumbnail !== imageSrc" class="image-preview-modal__fallback" :src="thumbnail" :alt="alt" />
@@ -165,7 +168,7 @@
           :aria-current="index === galleryIndex ? 'true' : undefined"
           @click="emit('select', index)"
         >
-          <img v-if="thumb" :src="thumb" alt="" draggable="false" class="image-preview-modal__thumb-img" />
+          <img v-if="thumb" :src="thumb" alt="" draggable="false" loading="lazy" decoding="async" class="image-preview-modal__thumb-img" />
           <n-icon v-else aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="flareIcons.image" />
         </button>
       </div>
@@ -244,6 +247,7 @@ const props = withDefaults(
     author?: string;
     timeLabel?: string;
     fileName?: string;
+    /** A smaller copy, drawn while the full size loads and in its place when that fails. */
     thumbnail?: string;
     retryOriginal?: () => void;
     /** In a gallery: a thumbnail address per picture ("" draws a placeholder); two or more add a strip (`select`). */

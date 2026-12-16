@@ -2286,7 +2286,8 @@
         "locationOpen",
         "readReceiptOpen",
         "openEphemeral",
-        "retryImage"
+        "retryImage",
+        "galleryShow"
       ],
       "states": [
         "loading",
@@ -2334,7 +2335,8 @@
         "locationOpen",
         "readReceiptOpen",
         "openEphemeral",
-        "retryImage"
+        "retryImage",
+        "galleryShow"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -2376,7 +2378,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#MessageList",
-      "searchText": "messagelist message im-ui stable message message 消息 loading empty loadingolder loadingnewer atbottom multiselect oldererror newererror atbottomchange visibletail react reply edit delete recall forward pin mark preview resend mediaaction multiselect loadolder loadnewer jumptolatest toggleselect messagelongpress avatartap locatemessage swipereply action copy openfile mediadownload mediareveal openlink filesdrop vote tasktoggle cardopen locationopen readreceiptopen openephemeral retryimage supportsconfiguration supportscustomcontent supportsslots supportsresponsive the virtualised message thread — grouping, load-older and load-newer, back to latest, multi-select, per-message actions, media state. 虚拟化消息线程 —— 分组、加载更早与更新、回到最新、多选、逐条操作、媒体状态。"
+      "searchText": "messagelist message im-ui stable message message 消息 loading empty loadingolder loadingnewer atbottom multiselect oldererror newererror atbottomchange visibletail react reply edit delete recall forward pin mark preview resend mediaaction multiselect loadolder loadnewer jumptolatest toggleselect messagelongpress avatartap locatemessage swipereply action copy openfile mediadownload mediareveal openlink filesdrop vote tasktoggle cardopen locationopen readreceiptopen openephemeral retryimage galleryshow supportsconfiguration supportscustomcontent supportsslots supportsresponsive the virtualised message thread — grouping, load-older and load-newer, back to latest, multi-select, per-message actions, media state. 虚拟化消息线程 —— 分组、加载更早与更新、回到最新、多选、逐条操作、媒体状态。"
     },
     {
       "name": "ConversationHeader",
@@ -4959,7 +4961,8 @@
         "remove",
         "preview",
         "captionChange",
-        "readOnceChange"
+        "readOnceChange",
+        "originalChange"
       ],
       "states": [
         "default",
@@ -4974,7 +4977,8 @@
         "remove",
         "preview",
         "captionChange",
-        "readOnceChange"
+        "readOnceChange",
+        "originalChange"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -5016,7 +5020,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ComposerMediaPreview",
-      "searchText": "composermediapreview composer im-ui stable composer composer 输入 default loading readonce error update:show cancel submit remove preview captionchange readoncechange supportsconfiguration pre-send attachment preview: the picked images / videos / files with an optional caption, confirmed or cancelled before anything is uploaded. 发送前附件预览：已选图片 / 视频 / 文件加可选说明，上传前确认或取消。"
+      "searchText": "composermediapreview composer im-ui stable composer composer 输入 default loading readonce error update:show cancel submit remove preview captionchange readoncechange originalchange supportsconfiguration pre-send attachment preview: the picked images / videos / files with an optional caption, confirmed or cancelled before anything is uploaded. 发送前附件预览：已选图片 / 视频 / 文件加可选说明，上传前确认或取消。"
     },
     {
       "name": "ComposerSendButton",

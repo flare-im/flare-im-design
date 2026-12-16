@@ -48,6 +48,24 @@ export interface MessageActionAvailability {
 const TYPE_TEXT = 1;
 const TYPE_RICH_TEXT = 15;
 const MEDIA_TYPES = new Set([2, 3, 4, 5, 16]);
+// Text, rich text, image, album, video, audio, file, location, card, sticker, emoji, link card, forward, thread, quote.
+const QUEUEABLE_TYPES = new Set([1, 15, 2, 16, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+
+/**
+ * The message can go back to the outbox while offline and leave once the connection returns — the engine's
+ * `message_queueable`. App cards, custom (and so plugin) messages and system kinds need the server's answer at once.
+ */
+export function messageQueueable(message: MessageLike): boolean {
+  return QUEUEABLE_TYPES.has(message.messageType ?? 0);
+}
+
+/**
+ * Why the failed `message` cannot be resent right now: the host's offline `reason` (`retryUnavailableReason`) for a
+ * message that cannot wait in the outbox; undefined for one that can, which resends offline and leaves later.
+ */
+export function messageRetryUnavailableReason(message: MessageLike, reason: string | undefined): string | undefined {
+  return reason && !messageQueueable(message) ? reason : undefined;
+}
 
 /**
  * 一条消息此刻可用的动作。
@@ -57,7 +75,7 @@ const MEDIA_TYPES = new Set([2, 3, 4, 5, 16]);
  *
  * The policy prevents invalid UI such as:
  * 纯图片消息上显示"复制"（点了什么都不会发生）、对发送失败的消息显示"撤回"、
- * 断线时显示"重发"、对还没发出去的消息显示编辑/置顶/转发。
+ * 断线时对不能排队的消息显示"重发"、对还没发出去的消息显示编辑/置顶/转发。
  */
 export function messageActionAvailability(
   message: MessageLike,
@@ -96,7 +114,8 @@ export function messageActionAvailability(
     canReact: active && !ctx.isPending,
     canMultiSelect: active,
     canSave: mediaType && active && !ctx.isPending,
-    canResend: isFailed && selfSent && ctx.isConnected,
+    // The engine's rule: offline, a queueable message still resends (back to the outbox, out once connected).
+    canResend: isFailed && selfSent && (ctx.isConnected || messageQueueable(message)),
   };
 }
 

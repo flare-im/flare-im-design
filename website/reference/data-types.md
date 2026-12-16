@@ -249,6 +249,7 @@ title: 数据类型
 | `id` | `string` | ✓ | 会话 id。 |
 | `displayName` | `string` |  | 会话标题。 |
 | `avatarUrl` | `string` |  | 会话头像 URL。 |
+| `avatarLocalPath` | `string` |  | 核心给的 avatarUrl 本机缓存副本，先于 URL 画。 |
 | `kind` | `'single' \| 'group' \| 'channel' \| 'ai' \| 'system'` |  | 会话类型；'group' 时行头像画群标记。 |
 | `updatedAt` | `number \| string` |  | 最后活跃时间，用于排序/时间显示。 |
 | `unreadCount` | `number` |  | 未读徽标数。 |

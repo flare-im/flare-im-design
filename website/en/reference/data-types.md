@@ -249,6 +249,7 @@ title: Data Types
 | `id` | `string` | ✓ | Conversation id. |
 | `displayName` | `string` |  | Conversation title. |
 | `avatarUrl` | `string` |  | Conversation avatar URL. |
+| `avatarLocalPath` | `string` |  | This device's cached copy of avatarUrl from the core; drawn ahead of the URL. |
 | `kind` | `'single' \| 'group' \| 'channel' \| 'ai' \| 'system'` |  | What the conversation is; 'group' puts the group mark on the row's avatar. |
 | `updatedAt` | `number \| string` |  | Last-activity timestamp for ordering/time display. |
 | `unreadCount` | `number` |  | Unread badge count. |

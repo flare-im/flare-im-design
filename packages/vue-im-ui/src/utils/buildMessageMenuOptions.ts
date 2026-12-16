@@ -13,7 +13,7 @@ import { resolveMessageStatus } from "./messageStatus";
 import { messageMenuGlyph } from "./messageMenuIcons";
 import type { FlareActionItem } from "../shared/contracts/action-menu";
 import { listMessageMediaDownloadSources } from "./messageMedia";
-import { messageActionAvailability } from "./messageActionAvailability";
+import { messageActionAvailability, messageRetryUnavailableReason } from "./messageActionAvailability";
 import { flareRichEditSource } from "./rich-edit-source";
 import { translateFlare } from "../shared/i18n/messages";
 import { resolveMessageActionExtensions, type FlareMessageActionExtension } from "../shared/contracts/application";
@@ -208,7 +208,7 @@ export function buildMessageContextSheetModel(
   }
   for (const [id, allowed] of offered) {
     if (!allowed || !isMessageMenuActionEnabled(merged, id, ctx)) continue;
-    const blocked = id === "resend" ? merged.retryUnavailableReason : undefined;
+    const blocked = id === "resend" ? messageRetryUnavailableReason(message, merged.retryUnavailableReason) : undefined;
     const body = message.content?.contentType;
     const titleCopy = id === "copy" && (body === "card" || body === "link_card" || body === "announcement");
     if (id === "copy" && grant?.canCopy && (body === "text" || body === "rich_text")) {

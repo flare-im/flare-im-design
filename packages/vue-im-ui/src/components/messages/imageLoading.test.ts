@@ -1,0 +1,126 @@
+// @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { flushPromises, mount } from "@vue/test-utils";
+import { h, type Component } from "vue";
+import { afterEach, describe, expect, it } from "vitest";
+import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
+import type { MessageLike } from "../../shared/contracts/messageRow";
+import { imageFrameHeight, imagePictureHints, placeholderBackground } from "../../utils/imageFrame";
+import FlareImageMessage from "./standalone/FlareImageMessage.vue";
+import ImageView from "./MessagesView/views/ImageView.vue";
+import MessageList from "./MessageList.vue";
+
+/** The shared table (`spec/image-frame-vectors.json`); the three native kits read the same file. */
+const frames = JSON.parse(readFileSync(resolve(__dirname, "../../../../../spec/image-frame-vectors.json"), "utf8")) as {
+  cases: { id: string; frameWidth: number; width: number | null; height: number | null; frameHeight: number }[];
+};
+const PLACEHOLDER = "data:image/bmp;base64,Qk0=";
+
+let host: ReturnType<typeof mount> | undefined;
+afterEach(() => { host?.unmount(); host = undefined; document.body.innerHTML = ""; });
+
+function provided(render: () => ReturnType<typeof h>) {
+  host = mount(FlareUiProvider, {
+    props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
+    slots: { default: render },
+    attachTo: document.body,
+  });
+  return host;
+}
+
+describe("picture frame", () => {
+  it.each(frames.cases)("$id", ({ frameWidth, width, height, frameHeight }) => {
+    expect(imageFrameHeight(frameWidth, width, height)).toBeCloseTo(frameHeight, 2);
+  });
+
+  it("reads the core's size and placeholder from the full-size picture, then the thumbnail", () => {
+    expect(imagePictureHints({ source: { width: 4000, height: 3000, placeholderDataUrl: PLACEHOLDER } }))
+      .toEqual({ width: 4000, height: 3000, placeholder: PLACEHOLDER });
+    expect(imagePictureHints({ source: { width: 0, height: 0 }, thumbnail: { width: 800, height: 200, placeholderDataUrl: PLACEHOLDER } }))
+      .toEqual({ width: 800, height: 200, placeholder: PLACEHOLDER });
+    expect(imagePictureHints({})).toEqual({ width: 0, height: 0, placeholder: "" });
+    // Only a data URL becomes a CSS background: an address from a message never does.
+    expect(placeholderBackground("https://evil.example/x.png")).toBeUndefined();
+    expect(placeholderBackground(PLACEHOLDER)?.backgroundImage).toBe(`url("${PLACEHOLDER}")`);
+  });
+
+  it("reserves the frame from the message's picture size before the picture loads", async () => {
+    const content = { contentType: "image", image: { source: { url: "https://cdn.example/p.jpg", width: 4000, height: 1000 } } };
+    const view = provided(() => h(ImageView as Component, { content, isSelf: false, messageId: "m1" }));
+    await flushPromises();
+    const frame = view.get<HTMLElement>(".fm-img");
+    expect(frame.classes()).toContain("fm-img--framed");
+    expect(frame.attributes("style")).toContain("aspect-ratio: 4 / 1");
+    const unsized = { contentType: "image", image: { source: { url: "https://cdn.example/q.jpg" } } };
+    host?.unmount();
+    const fallback = provided(() => h(ImageView as Component, { content: unsized, isSelf: false, messageId: "m2" }));
+    await flushPromises();
+    const ratio = /aspect-ratio: ([\d.]+)/.exec(fallback.get<HTMLElement>(".fm-img").attributes("style") ?? "")?.[1];
+    expect(Number(ratio)).toBeCloseTo(4 / 3, 5);
+  });
+});
+
+describe("picture loading", () => {
+  it("draws the placeholder until the first picture loads, then keeps the old picture while a new source loads", async () => {
+    const view = mount(FlareImageMessage, { props: { src: "", loading: true, placeholder: PLACEHOLDER, maxWidth: 290, aspectRatio: 4 / 3 } });
+    host = view;
+    const message = view;
+    // Still resolving: the blurred placeholder fills the frame instead of the icon.
+    expect(view.get<HTMLElement>(".ph--picture").element.style.backgroundImage).toContain(PLACEHOLDER);
+    await message.setProps({ src: "https://cdn.example/a.jpg", loading: false });
+    const first = view.get<HTMLImageElement>("img");
+    expect(first.element.style.backgroundImage).toContain(PLACEHOLDER);
+    await first.trigger("load");
+    expect(first.element.style.backgroundImage).toBe("");
+
+    await message.setProps({ src: "https://cdn.example/b.jpg" });
+    const second = view.get<HTMLImageElement>("img");
+    // The same element: the browser keeps drawing the old picture until the new one has loaded.
+    expect(second.element).toBe(first.element);
+    expect(second.attributes("src")).toBe("https://cdn.example/b.jpg");
+    expect(second.element.style.backgroundImage).toBe("");
+    expect(view.find(".ph").exists()).toBe(false);
+  });
+});
+
+function message(id: string, minute: number, content: Record<string, unknown>): MessageLike {
+  const createdAt = 1_736_922_600_000 + minute * 60_000;
+  return {
+    serverId: `server-${id}`, clientMsgId: `client-${id}`, senderId: "ivy", senderDisplayName: "Ivy",
+    conversationSeq: minute, createdAt, clientCreatedAt: createdAt, messageType: 1,
+    content: content as MessageLike["content"], status: "read", isRecalled: false, isRead: true,
+    timelineKey: `server:server-${id}`, timelineSortTs: createdAt, attributes: {},
+  };
+}
+
+describe("conversation gallery", () => {
+  it("tells the host each picture it shows, once, and draws its thumbnail until the full size loads", async () => {
+    const shown: [string, number][] = [];
+    const timeline = [
+      message("1", 0, { contentType: "image", image: {
+        source: { url: "https://cdn.example/1.jpg" }, thumbnail: { url: "https://cdn.example/1-thumb.jpg" },
+      } }),
+      message("2", 1, { contentType: "image", image: { source: { url: "https://cdn.example/2.jpg" } } }),
+    ];
+    const view = provided(() => h(MessageList as Component, {
+      currentUserId: "me", hasOlder: false, messages: timeline,
+      onGalleryShow: (id: string, index: number) => shown.push([id, index]),
+    }));
+    await flushPromises();
+    await view.findAll(".fm-img")[0].trigger("click");
+    await flushPromises();
+    expect(shown).toEqual([["server-1", 0]]);
+    const modal = document.body.querySelector<HTMLElement>(".image-preview-modal")!;
+    expect(modal.querySelector(".image-preview-modal__underlay")?.getAttribute("src")).toBe("https://cdn.example/1-thumb.jpg");
+    modal.querySelector(".image-preview-modal__img")!.dispatchEvent(new Event("load"));
+    await flushPromises();
+    // happy-dom reports no natural size, so a load reads as a failure; the underlay goes with the loading state either way.
+    expect(modal.querySelector(".image-preview-modal__underlay")).toBeNull();
+    modal.querySelector<HTMLButtonElement>("button[aria-label='Next image']")!.click();
+    await flushPromises();
+    modal.querySelector<HTMLButtonElement>("button[aria-label='Next image']")!.click();
+    await flushPromises();
+    expect(shown).toEqual([["server-1", 0], ["server-2", 0]]);
+  });
+});

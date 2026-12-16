@@ -85,12 +85,17 @@ describe("buildMessageMenuItems", () => {
     expect(resolveMessageMenuAction(message, "delete")).toEqual({ type: "noop" });
   });
 
-  it("disables retry with the host's reason while it cannot send", () => {
-    const failed = { ...message, senderId: "me", status: "failed" } as MessageLike;
-    const sheet = buildMessageContextSheetModel(failed, "me", { actions: { resend: true }, retryUnavailableReason: "离线，暂不可发送" });
+  it("disables retry with the host's reason only on a message that cannot wait in the outbox", () => {
+    const offline = { actions: { resend: true }, retryUnavailableReason: "离线，暂不可发送" };
+    const custom = { ...message, senderId: "me", status: "failed", messageType: 19 } as MessageLike;
+    const sheet = buildMessageContextSheetModel(custom, "me", offline);
     expect(sheet.quick[0]).toMatchObject({ key: "resend", disabled: true, disabledReason: "离线，暂不可发送" });
-    const item = buildMessageMenuItems(failed, "me", { actions: { resend: true }, retryUnavailableReason: "离线，暂不可发送" })[0];
+    const item = buildMessageMenuItems(custom, "me", offline)[0];
     expect(item).toMatchObject({ id: "resend", enabled: false, disabledReason: "离线，暂不可发送" });
+    // A text goes back to the outbox offline and leaves once connected, as the engine resends it.
+    const text = { ...message, senderId: "me", status: "failed" } as MessageLike;
+    expect(buildMessageContextSheetModel(text, "me", offline).quick[0]).toEqual(expect.objectContaining({ key: "resend" }));
+    expect(buildMessageContextSheetModel(text, "me", offline).quick[0].disabled).toBeUndefined();
   });
 
   it("leaves out only what the hosting surface already shows", () => {

@@ -290,6 +290,15 @@
   max-width: 100cqh;
   max-height: 100cqw;
 }
+.image-preview-modal__underlay {
+  position: absolute;
+  inset: 48px var(--flare-size-spacing-lg);
+  width: calc(100% - 2 * var(--flare-size-spacing-lg));
+  height: calc(100% - 96px);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
 .image-preview-modal__fallback {
   max-width: 80%;
   max-height: 60%;

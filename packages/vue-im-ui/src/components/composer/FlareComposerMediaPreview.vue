@@ -40,6 +40,11 @@ const props = withDefaults(defineProps<{
   showDescription?: boolean;
   /** The host supports sending one still image without a caption as a single-use message. */
   allowReadOnce?: boolean;
+  /**
+   * The host can send pictures uncompressed: shows 原图 for images (off each time the sheet opens). Its value rides
+   * on `submit`; the core compresses unless it is set.
+   */
+  allowOriginal?: boolean;
   notice?: string;
   error?: string;
 }>(), { initialDescription: "", showDescription: true });
@@ -48,7 +53,8 @@ const emit = defineEmits<{
   (event: "update:show", value: boolean): void;
   (event: "cancel"): void;
   (event: "remove", id: string): void;
-  (event: "submit", description: string, readOnce?: boolean): void;
+  /** `readOnce`: send the one photo as a single-use message. `original`: send the pictures uncompressed (原图). */
+  (event: "submit", description: string, readOnce: boolean, original: boolean): void;
 }>();
 
 const instance = getCurrentInstance();
@@ -56,6 +62,7 @@ const canRemove = computed(() => !!instance?.vnode.props?.onRemove);
 const uploadItems = computed(() => props.items.map(item => ({ ...item, state: "selected" as const, statusText: t("pluginFileSelected") })));
 const description = ref(props.initialDescription);
 const readOnce = ref(false);
+const original = ref(false);
 const readOnceDisabled = computed(() => props.loading || !!description.value.trim());
 const previewId = ref<string | null>(null);
 const isImage = (item: FlareComposerMediaPreviewItem) => item.kind === "image" || item.kind === "imageGroup";
@@ -70,6 +77,7 @@ function movePreview(offset: number) {
 
 const primaryItem = computed(() => props.items.length === 1 ? props.items[0] : undefined);
 const canChooseReadOnce = computed(() => props.allowReadOnce && props.kind === "image" && primaryItem.value?.kind === "image");
+const canChooseOriginal = computed(() => props.allowOriginal && (props.kind === "image" || props.kind === "imageGroup"));
 const title = computed(() => {
   if (props.kind === "image" || props.kind === "imageGroup") return t("composer.imageAttachmentPreview");
   if (props.kind === "video") return t("composer.videoAttachmentPreview");
@@ -85,7 +93,9 @@ const descriptionPlaceholder = computed(() => {
 watch(
   () => props.show,
   (open) => {
-    if (open) description.value = props.initialDescription;
+    if (!open) return;
+    description.value = props.initialDescription;
+    original.value = false;
   },
 );
 
@@ -98,11 +108,12 @@ function close(): void {
 
 function submit(): void {
   if (props.loading || props.sendBlocked || !props.items.length) return;
+  const sendOriginal = canChooseOriginal.value && original.value;
   if (readOnce.value) {
-    if (canChooseReadOnce.value && !description.value.trim()) emit("submit", "", true);
+    if (canChooseReadOnce.value && !description.value.trim()) emit("submit", "", true, sendOriginal);
     return;
   }
-  emit("submit", props.showDescription ? description.value.trim() : "");
+  emit("submit", props.showDescription ? description.value.trim() : "", false, sendOriginal);
 }
 
 function formatBytes(value: number): string {
@@ -185,6 +196,9 @@ function formatBytes(value: number): string {
           :item="{ key: 'readOnce', kind: 'toggle', label: t('message.readOnce'), sub: t('messageReadOnceHint'),
             value: readOnce, disabled: readOnceDisabled }"
           @toggle="(_, value) => { if (!readOnceDisabled) readOnce = value; }" />
+        <FlareSettingsRow v-if="canChooseOriginal"
+          :item="{ key: 'original', kind: 'toggle', label: t('composer.originalImage'), value: original, disabled: loading }"
+          @toggle="(_, value) => { if (!loading) original = value; }" />
         <FlareTextarea v-if="showDescription && !readOnce" v-model="description" :rows="2" :max-rows="5"
           :placeholder="descriptionPlaceholder" :aria-label="t('composer.caption')" :disabled="loading" @enter="submit" />
         <FlareStatusBanner v-if="sendBlocked" :text="t('composer.offlineHint')" tone="warning" />
