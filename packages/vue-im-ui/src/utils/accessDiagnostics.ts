@@ -77,6 +77,7 @@ export type FlareAccessSourceKind = "seed" | "mirror" | "wellKnown" | "recovery"
 export type FlareAccessNoticeText =
   | "healthy"
   | "notConnected"
+  | "reconnecting"
   | "serviceUnavailable"
   | "waitingForNetwork"
   | "accessPointMismatch"
@@ -235,9 +236,14 @@ function noticesOf(status: FlareAccessStatus, state: FlareAccessDiagnosticsState
   if (state === "recovering") {
     const offline = status.connectionPhase === "waitingForNetwork"
       || (status.recovering && status.recovering.nextRoundAtMs == null);
+    // 服务暂时不可用 only when the connection says the server is down; any other recovery is the network tier.
     const lead: FlareAccessNotice = offline
       ? { text: "waitingForNetwork", tone: "warning", pulse: false }
-      : { text: "serviceUnavailable", tone: "warning", pulse: true };
+      : {
+        text: status.connectionPhase === "serviceUnavailable" ? "serviceUnavailable" : "reconnecting",
+        tone: "warning",
+        pulse: true,
+      };
     return [lead, ...warnings];
   }
   if (state === "warning") return warnings;

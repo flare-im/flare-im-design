@@ -12,7 +12,7 @@
     "label": "The title slot says connecting for connecting, switching, reconnecting and serviceUnavailable, waitingForNetwork for waitingForNetwork and syncing for syncing, once the outage or the catch-up has lasted labelDelayMs. A label already showing when an outage turns into a catch-up, or back, goes straight on with the new words. Once it shows it stays at least labelMinShownMs: back online, it keeps its last words until then. idle and actionRequired clear it at once.",
     "strip": "The strip shows waitingForNetwork, without an action, once the phase is waitingForNetwork and the outage has lasted offlineStripDelayMs; reconnecting with the retry action once a reconnecting status says attempt is unstableStripAttempt or more; serviceUnavailable (the server said so) with the diagnose action at once; actionRequired at once: kicked and expired offer signIn, upgradeRequired offers update, appUnavailable offers nothing, and a missing reason or any other string reads as expired. Once up during an outage, a phase with nothing of its own to say keeps what the strip showed at that phase change, action included, so the strip comes and goes once per outage; syncing, online and idle put it away.",
     "tone": "neutral for every strip the app recovers from on its own; danger for actionRequired.",
-    "reason": "`reason` is the SDK's string as it arrives; only actionRequired reads it.",
+    "reason": "`reason` is the SDK's string as it arrives; only actionRequired reads it. Whatever its reason, a switching (failure, drain, …) is a switching, a reconnecting (transportUnavailable, …) stays the network tier at any attempt, and only serviceUnavailable (overloaded, unavailable, …) says the service is down.",
     "badge": "The development mode badge follows the current status's developmentMode, whatever the phase.",
     "next": "The earliest moment after now at which the presentation can change without a new status: the end of labelDelayMs for a run whose label is not up yet, the end of offlineStripDelayMs while waiting for the network, and the end of a label hold. null when there is none.",
     "phaseChange": "A status with the same phase as the last one replaces its fields (attempt, nextRetryAt, reason, developmentMode) without restarting any clock."
@@ -139,10 +139,19 @@
       ]
     },
     {
-      "name": "a service the server reports down shows its strip at once and offers diagnostics",
+      "name": "a service the server reports down shows its strip at once and offers diagnostics, whatever its reason",
       "steps": [
-        { "at": 0, "status": { "phase": "serviceUnavailable" }, "expect": { "visible": true, "text": "serviceUnavailable", "tone": "neutral", "action": "diagnose", "next": 2000 } },
-        { "at": 2000, "expect": { "label": "connecting", "visible": true, "text": "serviceUnavailable", "tone": "neutral", "action": "diagnose" } }
+        { "at": 0, "status": { "phase": "serviceUnavailable", "reason": "overloaded" }, "expect": { "visible": true, "text": "serviceUnavailable", "tone": "neutral", "action": "diagnose", "next": 2000 } },
+        { "at": 2000, "expect": { "label": "connecting", "visible": true, "text": "serviceUnavailable", "tone": "neutral", "action": "diagnose" } },
+        { "at": 2500, "status": { "phase": "serviceUnavailable", "reason": "unavailable" }, "expect": { "label": "connecting", "visible": true, "text": "serviceUnavailable", "tone": "neutral", "action": "diagnose" } }
+      ]
+    },
+    {
+      "name": "reconnecting is the network tier whatever its reason or attempt: never the service strip",
+      "steps": [
+        { "at": 0, "status": { "phase": "reconnecting", "reason": "transportUnavailable", "attempt": 1 }, "expect": { "next": 2000 } },
+        { "at": 500, "status": { "phase": "reconnecting", "reason": "transportUnavailable", "attempt": 2 }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "action": "retry", "next": 2000 } },
+        { "at": 2000, "status": { "phase": "reconnecting", "reason": "transportUnavailable", "attempt": 9 }, "expect": { "label": "connecting", "visible": true, "text": "reconnecting", "tone": "neutral", "action": "retry" } }
       ]
     },
     {

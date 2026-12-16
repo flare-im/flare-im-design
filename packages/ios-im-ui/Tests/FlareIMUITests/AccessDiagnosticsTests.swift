@@ -178,7 +178,7 @@ final class AccessDiagnosticsTests: XCTestCase {
     func testTheWordsReadInBothLanguages() {
         let zh = FlareStrings()
         let en = FlareStrings.english
-        XCTAssertEqual(FlareAccessNoticeText.serviceUnavailable.label(zh), "服务暂时不可用，正在自动恢复")
+        XCTAssertEqual(FlareAccessNoticeText.reconnecting.label(zh), "网络不太稳定，正在重试，消息会在恢复后发出")
         XCTAssertEqual(FlareAccessNoticeText.healthy.label(en), "Connection is healthy")
         XCTAssertEqual(flareAccessRtt(86).label(zh), "86 ms · 良好")
         XCTAssertEqual(flareAccessRtt(420).label(en), "420 ms · Poor")
@@ -229,7 +229,7 @@ final class AccessDiagnosticsTests: XCTestCase {
     func testRecoveringSaysTheKitsWordsAndComesFirst() throws {
         let status = FlareAccessStatus(loaded: true, recovering: FlareAccessRecovering(rounds: 2, nextRoundAtMs: 91_000))
         let view = try AccessDiagnosticsView(status: status).inspect()
-        XCTAssertNoThrow(try view.find(text: "服务暂时不可用，正在自动恢复"))
+        XCTAssertNoThrow(try view.find(text: "网络不太稳定，正在重试，消息会在恢复后发出"))
         XCTAssertNoThrow(try view.find(text: "已尝试恢复轮数"))
         let titles = try view.findAll(ViewType.Text.self).map { try $0.string() }
         XCTAssertLessThan(try XCTUnwrap(titles.firstIndex(of: "恢复工具")), try XCTUnwrap(titles.firstIndex(of: "当前线路")))

@@ -83,7 +83,7 @@ public enum FlareAccessSourceKind: String, Sendable { case seed, mirror, wellKno
 
 /// A line at the top of the page.
 public enum FlareAccessNoticeText: String, Sendable {
-    case healthy, notConnected, serviceUnavailable, waitingForNetwork, accessPointMismatch, manifestStale
+    case healthy, notConnected, reconnecting, waitingForNetwork, accessPointMismatch, manifestStale
 }
 public enum FlareAccessRefreshText: String, Sendable { case adopted, upToDate, failed, skipped }
 public enum FlareAccessImportText: String, Sendable {
@@ -258,7 +258,7 @@ private func noticesOf(_ status: FlareAccessStatus, state: FlareAccessDiagnostic
         let offline = status.recovering != nil && status.recovering?.nextRoundAtMs == nil
         let lead = offline
             ? FlareAccessNotice(text: .waitingForNetwork, tone: .warning)
-            : FlareAccessNotice(text: .serviceUnavailable, tone: .warning, pulse: true)
+            : FlareAccessNotice(text: .reconnecting, tone: .warning, pulse: true)
         return [lead] + warnings
     case .warning:
         return warnings
@@ -343,7 +343,7 @@ public extension FlareAccessNoticeText {
         switch self {
         case .healthy: return strings.accessDiagnosticsHealthy
         case .notConnected: return strings.accessDiagnosticsNotConnected
-        case .serviceUnavailable: return strings.connectionServiceUnavailable
+        case .reconnecting: return strings.connectionReconnecting
         case .waitingForNetwork: return strings.connectionWaitingForNetwork
         case .accessPointMismatch: return strings.accessDiagnosticsAccessPointMismatch
         case .manifestStale: return strings.accessDiagnosticsManifestStaleNotice

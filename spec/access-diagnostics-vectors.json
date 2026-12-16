@@ -8,7 +8,7 @@
   "rules": {
     "state": "recovering when the status has `recovering`, or `loaded` is false (no usable manifest, so no line to connect to); otherwise warning when there is at least one warning; otherwise normal. No status yet reads normal, with no notices.",
     "warnings": "accessPointMismatch when connectAck.accessPointMismatch is true (the server reports another access point than the client chose; the connection stays up), then manifestStale when `stale` is true (past its expiry, still connectable). Recovering keeps its warnings.",
-    "notices": "In order. recovering: serviceUnavailable (warning, pulsing), or waitingForNetwork (warning, still) when `recovering` is there with no nextRoundAtMs, because the device has no network; then the warnings. warning: the warnings, each warning tone and still. normal: healthy (success) on a line, notConnected (neutral) without one.",
+    "notices": "In order. recovering: reconnecting (warning, pulsing; the network tier, never 服务暂时不可用, which is said only for an explicit serviceUnavailable connection phase where a kit is given it), or waitingForNetwork (warning, still) when `recovering` is there with no nextRoundAtMs, because the device has no network; then the warnings. warning: the warnings, each warning tone and still. normal: healthy (success) on a line, notConnected (neutral) without one.",
     "manifest": "none while `loaded` is false or there is no status, stale when `stale` is true, otherwise valid.",
     "rtt": "The current line's rttMs is the rttMs of the access point marked current. Rounded to whole milliseconds; missing, negative or not finite reads as unknown (no grade). Below rttGoodBelowMs is good, above rttPoorAboveMs is poor, the rest is fair. Tones: good success, fair warning, poor danger.",
     "reported": "reportedAccessPointId is connectAck.accessPointId while accessPointMismatch is true, and missing otherwise.",
@@ -260,7 +260,7 @@
       "accessPoints": [],
       "expect": {
         "state": "recovering",
-        "notices": [{ "text": "serviceUnavailable", "tone": "warning", "pulse": true }],
+        "notices": [{ "text": "reconnecting", "tone": "warning", "pulse": true }],
         "manifest": "valid",
         "recoveryRounds": 2,
         "regions": []
@@ -285,7 +285,7 @@
       "expect": {
         "state": "recovering",
         "notices": [
-          { "text": "serviceUnavailable", "tone": "warning", "pulse": true },
+          { "text": "reconnecting", "tone": "warning", "pulse": true },
           { "text": "manifestStale", "tone": "warning", "pulse": false }
         ],
         "manifest": "stale",
@@ -299,7 +299,7 @@
       "accessPoints": [],
       "expect": {
         "state": "recovering",
-        "notices": [{ "text": "serviceUnavailable", "tone": "warning", "pulse": true }],
+        "notices": [{ "text": "reconnecting", "tone": "warning", "pulse": true }],
         "manifest": "none",
         "regions": []
       }

@@ -168,7 +168,7 @@ enum FlareAccessSourceKind {
 enum FlareAccessNoticeText {
   healthy,
   notConnected,
-  serviceUnavailable,
+  reconnecting,
   waitingForNetwork,
   accessPointMismatch,
   manifestStale,
@@ -487,7 +487,7 @@ List<FlareAccessNotice> _noticesOf(
                 tone: FlareStatusTone.warning,
               )
             : const FlareAccessNotice(
-                text: FlareAccessNoticeText.serviceUnavailable,
+                text: FlareAccessNoticeText.reconnecting,
                 tone: FlareStatusTone.warning,
                 pulse: true,
               ),
@@ -595,8 +595,7 @@ String flareAccessNoticeLabel(
 ) => switch (text) {
   FlareAccessNoticeText.healthy => strings.accessDiagnosticsHealthy,
   FlareAccessNoticeText.notConnected => strings.accessDiagnosticsNotConnected,
-  FlareAccessNoticeText.serviceUnavailable =>
-    strings.connectionServiceUnavailable,
+  FlareAccessNoticeText.reconnecting => strings.connectionReconnecting,
   FlareAccessNoticeText.waitingForNetwork =>
     strings.connectionWaitingForNetwork,
   FlareAccessNoticeText.accessPointMismatch =>

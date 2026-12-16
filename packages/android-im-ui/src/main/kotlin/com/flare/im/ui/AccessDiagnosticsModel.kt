@@ -60,7 +60,7 @@ enum class FlareAccessPinAction { Pin, Unpin }
 enum class FlareAccessSourceKind { Seed, Mirror, WellKnown, Recovery, Development, None, Unknown }
 
 /** A line at the top of the page. */
-enum class FlareAccessNoticeText { Healthy, NotConnected, ServiceUnavailable, WaitingForNetwork, AccessPointMismatch, ManifestStale }
+enum class FlareAccessNoticeText { Healthy, NotConnected, Reconnecting, WaitingForNetwork, AccessPointMismatch, ManifestStale }
 enum class FlareAccessRefreshText { Adopted, UpToDate, Failed, Skipped }
 enum class FlareAccessImportText { Adopted, Unchanged, Rollback, Expired, WrongApp, DevelopmentMode, Untrusted, Malformed, Rejected }
 enum class FlareAccessExportText { Copied, Failed }
@@ -204,7 +204,7 @@ private fun noticesOf(
         val lead = if (recovering != null && recovering.nextRoundAtMs == null) {
             FlareAccessNotice(FlareAccessNoticeText.WaitingForNetwork, FlareStatusTone.Warning)
         } else {
-            FlareAccessNotice(FlareAccessNoticeText.ServiceUnavailable, FlareStatusTone.Warning, pulse = true)
+            FlareAccessNotice(FlareAccessNoticeText.Reconnecting, FlareStatusTone.Warning, pulse = true)
         }
         listOf(lead) + warnings
     }
@@ -292,7 +292,7 @@ fun flareAccessExportFeedback(outcome: String?): FlareAccessFeedback<FlareAccess
 fun FlareAccessNoticeText.label(strings: FlareStrings): String = when (this) {
     FlareAccessNoticeText.Healthy -> strings.accessDiagnosticsHealthy
     FlareAccessNoticeText.NotConnected -> strings.accessDiagnosticsNotConnected
-    FlareAccessNoticeText.ServiceUnavailable -> strings.connectionServiceUnavailable
+    FlareAccessNoticeText.Reconnecting -> strings.connectionReconnecting
     FlareAccessNoticeText.WaitingForNetwork -> strings.connectionWaitingForNetwork
     FlareAccessNoticeText.AccessPointMismatch -> strings.accessDiagnosticsAccessPointMismatch
     FlareAccessNoticeText.ManifestStale -> strings.accessDiagnosticsManifestStaleNotice

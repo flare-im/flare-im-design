@@ -56,8 +56,10 @@ enum class FlareConnectionActionReason {
  * the SDK runs on development endpoints.
  *
  * [reason] is any text: actionRequired gives kicked, expired, upgradeRequired or appUnavailable; switching
- * gives failure, drain, failback, manual or manifest. The notice explains only the actionRequired reasons
- * ([actionReason]); an actionRequired without one of them reads as expired.
+ * gives failure, drain, failback, manual or manifest; serviceUnavailable gives overloaded or unavailable;
+ * reconnecting gives transportUnavailable. The notice explains only the actionRequired reasons
+ * ([actionReason]); an actionRequired without one of them reads as expired. No reason moves a status to another
+ * tier.
  */
 @Immutable
 data class FlareConnectionStatus(

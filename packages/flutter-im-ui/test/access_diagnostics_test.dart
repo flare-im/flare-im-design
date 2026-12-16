@@ -278,7 +278,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('服务暂时不可用，正在自动恢复'), findsOneWidget);
+      expect(find.text('网络不太稳定，正在重试，消息会在恢复后发出'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('恢复工具')).dy,
         lessThan(tester.getTopLeft(find.text('当前线路')).dy),

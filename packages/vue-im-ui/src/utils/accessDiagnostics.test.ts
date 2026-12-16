@@ -57,7 +57,8 @@ describe("what the diagnostics page shows", () => {
     expect(notice(undefined).text).toBe("notConnected");
     expect(notice("online").text).toBe("healthy");
     expect(notice("waitingForNetwork")).toEqual({ text: "waitingForNetwork", tone: "warning", pulse: false });
-    expect(notice("reconnecting")).toEqual({ text: "serviceUnavailable", tone: "warning", pulse: true });
+    expect(notice("reconnecting")).toEqual({ text: "reconnecting", tone: "warning", pulse: true });
+    expect(notice("serviceUnavailable")).toEqual({ text: "serviceUnavailable", tone: "warning", pulse: true });
     expect(notice("online").text).toBe("healthy");
     for (const phase of ["idle", "connecting", "switching", "syncing", "actionRequired", "serviceUnavailable"] as const) {
       expect(notice(phase).text).not.toBe("healthy");

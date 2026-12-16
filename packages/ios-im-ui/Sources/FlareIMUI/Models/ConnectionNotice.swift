@@ -29,8 +29,10 @@ public struct FlareConnectionStatus: Equatable, Sendable {
     /// ``FlareConnectionNoticeTracker/unstableStripAttempt`` or more the strip comes up. Not shown.
     public var attempt: Int?
     /// Why, as the SDK says it: actionRequired gives kicked, expired, upgradeRequired or appUnavailable;
-    /// switching gives failure, drain, failback, manual or manifest. Any text is accepted. The notice explains
-    /// only the actionRequired reasons (``actionReason``); an actionRequired without one of them reads as expired.
+    /// switching gives failure, drain, failback, manual or manifest; serviceUnavailable gives overloaded or
+    /// unavailable; reconnecting gives transportUnavailable. Any text is accepted. The notice explains only the
+    /// actionRequired reasons (``actionReason``); an actionRequired without one of them reads as expired. No
+    /// reason moves a status to another tier.
     public var reason: String?
     /// The SDK runs on development endpoints: the notice wears a 开发模式 badge in every phase.
     public var developmentMode: Bool

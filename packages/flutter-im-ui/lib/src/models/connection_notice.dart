@@ -71,8 +71,10 @@ class FlareConnectionStatus {
 
   /// The engine's reason as it arrives: actionRequired carries kicked,
   /// expired, upgradeRequired or appUnavailable, switching carries failure,
-  /// drain, failback, manual or manifest. Any string is accepted; only the
-  /// four actionRequired reasons are worded ([actionReason]).
+  /// drain, failback, manual or manifest, serviceUnavailable carries
+  /// overloaded or unavailable, reconnecting carries transportUnavailable.
+  /// Any string is accepted; only the four actionRequired reasons are worded
+  /// ([actionReason]), and no reason moves a status to another tier.
   final String? reason;
 
   /// actionRequired: why, as the notice words it. A missing or unknown reason

@@ -91,6 +91,7 @@ const sections = computed(() =>
 const NOTICE_KEYS: Record<FlareAccessNoticeText, string> = {
   healthy: "accessDiagnostics.healthy",
   notConnected: "accessDiagnostics.notConnected",
+  reconnecting: "connection.reconnecting",
   serviceUnavailable: "connection.serviceUnavailable",
   waitingForNetwork: "connection.waitingForNetwork",
   accessPointMismatch: "accessDiagnostics.accessPointMismatch",
