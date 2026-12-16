@@ -136,7 +136,7 @@
 }
 
 .message-select:focus-visible .message-select__mark {
-  outline: 2px solid var(--flare-batch-focus);
+  outline: 2px solid var(--flare-color-border-selected);
   outline-offset: 3px;
 }
 
