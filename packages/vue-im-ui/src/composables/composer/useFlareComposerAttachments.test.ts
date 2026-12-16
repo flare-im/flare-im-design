@@ -47,3 +47,38 @@ it("releases removed previews and ignores a send failure from a previous selecti
     revoke.mockRestore();
   }
 });
+
+it("offers 原图 for one picture only and sends it, never for an album or with read-once", async () => {
+  const create = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:x");
+  const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+  const send = vi.fn(async () => true);
+  let attachments!: ReturnType<typeof useFlareComposerAttachments>;
+  const Probe = defineComponent({ setup() {
+    attachments = useFlareComposerAttachments({ maxImages: 9, allowReadOnce: true, allowOriginal: true, send });
+    return () => null;
+  } });
+  const wrapper = mount(defineComponent({ setup() {
+    useFlareI18nProvider("zh-CN");
+    return () => h(Probe);
+  } }));
+  const picture = (name: string) => new File([], `${name}.png`, { type: "image/png" });
+  try {
+    attachments.select([picture("a"), picture("b")]);
+    expect(attachments.previewProps.value.allowOriginal).toBe(false);
+    await attachments.previewEvents.submit("", false, true);
+    expect(send).toHaveBeenLastCalledWith(expect.not.objectContaining({ original: true }));
+
+    attachments.select([picture("c")]);
+    expect(attachments.previewProps.value.allowOriginal).toBe(true);
+    await attachments.previewEvents.submit("", false, true);
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ kind: "image", original: true }));
+
+    attachments.select([picture("d")]);
+    await attachments.previewEvents.submit("", true, true);
+    expect(send).toHaveBeenLastCalledWith({ files: [expect.any(File)], kind: "image", description: "", readOnce: true });
+  } finally {
+    wrapper.unmount();
+    create.mockRestore();
+    revoke.mockRestore();
+  }
+});

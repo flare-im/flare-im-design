@@ -14,8 +14,12 @@ function attachmentKind(file: File): AttachmentKind {
 export function useFlareComposerAttachments(options: {
   maxImages: number;
   allowReadOnce?: boolean;
+  /** Offer 原图 for one picture (an album goes as picked); the choice rides on `send` as `original`. */
+  allowOriginal?: boolean;
   /** True once the timeline owns the attachment, including when its row is available to retry. */
-  send: (request: { files: readonly File[]; kind: AttachmentKind | "imageGroup"; description: string; readOnce?: boolean }) => Promise<boolean>;
+  send: (request: {
+    files: readonly File[]; kind: AttachmentKind | "imageGroup"; description: string; readOnce?: boolean; original?: boolean;
+  }) => Promise<boolean>;
 }) {
   const { t } = useFlareI18n();
   const attachments = shallowRef<Attachment[]>([]);
@@ -42,6 +46,7 @@ export function useFlareComposerAttachments(options: {
     error: failed.value ? t("composer.attachmentSendFailed") : "",
     initialDescription: description.value,
     allowReadOnce: options.allowReadOnce,
+    allowOriginal: Boolean(options.allowOriginal) && kind.value === "image",
     showDescription: kind.value !== "file",
   }));
 
@@ -80,12 +85,13 @@ export function useFlareComposerAttachments(options: {
     if (!attachments.value.length) reset();
   }
 
-  async function submit(text: string, readOnce = false): Promise<void> {
+  async function submit(text: string, readOnce = false, original = false): Promise<void> {
     if (!open.value || sending.value || !attachments.value.length) return;
     if (readOnce && (!options.allowReadOnce || kind.value !== "image" || text)) return;
     const ticket = generation;
     const request = { files: attachments.value.map((item) => item.file), kind: kind.value, description: text,
-      ...(readOnce ? { readOnce } : {}) };
+      ...(readOnce ? { readOnce } : {}),
+      ...(original && !readOnce && options.allowOriginal && kind.value === "image" ? { original } : {}) };
     description.value = text;
     sending.value = true;
     failed.value = false;

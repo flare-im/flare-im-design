@@ -44,7 +44,7 @@
 
 组件沿用受控草稿及 `send/build` 事件。视频从「+」附件菜单选择。平台文件选择器、输入框拖放与粘贴都通过 `files-drop` 返回文件。
 
-用 `useFlareComposerAttachments({ maxImages, send })` 将 `files-drop` 接到 `select`，再将 `previewProps` 和 `previewEvents` 分别通过 `v-bind` 和 `v-on` 绑定到 `FlareComposerMediaPreview`。组件库管理预览、可选说明、提交前失败重试和本地预览资源。宿主的 `send` 回调负责 SDK 发送，消息已进入时间线（包括可在气泡上重试的失败消息）时返回 `true`。切换会话时调用 `reset` 清除上一会话的附件。
+用 `useFlareComposerAttachments({ maxImages, send })` 将 `files-drop` 接到 `select`，再将 `previewProps` 和 `previewEvents` 分别通过 `v-bind` 和 `v-on` 绑定到 `FlareComposerMediaPreview`。组件库管理预览、可选说明、提交前失败重试和本地预览资源。宿主的 `send` 回调负责 SDK 发送，消息已进入时间线（包括可在气泡上重试的失败消息）时返回 `true`。切换会话时调用 `reset` 清除上一会话的附件。传 `allowOriginal: true` 时，单张图片的预览显示「原图」（每次打开都为关），勾选后 `send` 收到 `original: true`，宿主把它放进图片构建请求的 `sendOriginal`；相册和「仅看一次」不带。
 
 为 `FlareMessageList` 启用 `file-drop-enabled`，并将它的 `files-drop` 接到同一确认流程，可从桌面把本地文件拖到消息区。宿主通过 `file-drop-blocked` 传入离线或只读状态，多选期间会暂停接收文件。
 
