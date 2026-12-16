@@ -7,6 +7,7 @@ class FlareConversationSummary {
     required this.id,
     required this.title,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.kind = FlareConversationKind.single,
     this.memberCount,
     this.muted = false,
@@ -17,6 +18,9 @@ class FlareConversationSummary {
   final String id;
   final String title;
   final String? avatarUrl;
+
+  /// This device's cached copy of [avatarUrl] from the core; drawn ahead of the URL.
+  final String? avatarLocalPath;
   final FlareConversationKind kind;
   final int? memberCount;
   final bool muted;

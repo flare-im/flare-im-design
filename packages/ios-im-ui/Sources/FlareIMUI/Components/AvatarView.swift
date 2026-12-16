@@ -72,7 +72,7 @@ public struct AvatarView: View {
     private let userId: String
     private let displayName: String
     let photoURL: URL?
-    private let localFile: URL?
+    let localFile: URL?
     var imageLoader = AvatarImageLoader.shared
     @State private var photo: AvatarImageLoader.Photo?
     @State private var failedURL: URL?

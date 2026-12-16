@@ -1051,6 +1051,15 @@
           }
         },
         {
+          "name": "avatarLocalPath",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "This device's cached copy of avatarUrl from the core; drawn ahead of the URL.",
+            "zh": "核心给的 avatarUrl 本机缓存副本，先于 URL 画。"
+          }
+        },
+        {
           "name": "kind",
           "type": "'single' | 'group' | 'channel' | 'ai' | 'system'",
           "required": false,

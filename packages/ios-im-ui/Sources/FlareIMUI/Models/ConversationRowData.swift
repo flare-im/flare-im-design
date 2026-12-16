@@ -28,6 +28,8 @@ public struct ConversationRowData: Identifiable, Sendable {
     public let id: String
     public let title: String
     public let avatarURL: String?
+    /// This device's cached copy of `avatarURL` from the core; drawn ahead of the URL.
+    public let avatarLocalPath: String?
     public let preview: String
     public let timestampLabel: String
     public let unreadCount: Int
@@ -50,6 +52,7 @@ public struct ConversationRowData: Identifiable, Sendable {
         id: String,
         title: String,
         avatarURL: String? = nil,
+        avatarLocalPath: String? = nil,
         preview: String = "",
         timestampLabel: String = "",
         unreadCount: Int = 0,
@@ -67,6 +70,7 @@ public struct ConversationRowData: Identifiable, Sendable {
         self.id = id
         self.title = title
         self.avatarURL = avatarURL
+        self.avatarLocalPath = avatarLocalPath
         self.preview = preview
         self.timestampLabel = timestampLabel
         self.unreadCount = unreadCount
@@ -93,7 +97,8 @@ public struct ConversationRowData: Identifiable, Sendable {
     /// presence nobody could look up stays nil, and a nil presence draws no dot — unknown is not offline.
     public func hostFacts(draftPreview: String? = nil, typing: Bool? = nil, presence: FlarePresence? = nil) -> ConversationRowData {
         ConversationRowData(
-            id: id, title: title, avatarURL: avatarURL, preview: preview, timestampLabel: timestampLabel,
+            id: id, title: title, avatarURL: avatarURL, avatarLocalPath: avatarLocalPath, preview: preview,
+            timestampLabel: timestampLabel,
             unreadCount: unreadCount, pinned: pinned, muted: muted, mentioned: mentioned,
             draftPreview: draftPreview ?? self.draftPreview, presence: presence ?? self.presence, tags: tags,
             memberCount: memberCount, typing: typing ?? self.typing, failed: failed, kind: kind)

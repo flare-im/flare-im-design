@@ -122,6 +122,7 @@ fun ConversationRow(
                     userId = item.id, displayName = item.title, avatarUrl = item.avatarUrl, presence = item.presence,
                     size = if (phone) FlareSizes.componentConversationAvatarMobileSize else FlareSizes.avatarSize,
                     group = item.kind == FlareConversationKind.Group,
+                    localPath = item.avatarLocalPath,
                 )
             }
             Column(Modifier.weight(1f).clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(3.dp)) {

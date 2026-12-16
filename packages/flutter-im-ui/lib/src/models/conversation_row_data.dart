@@ -22,6 +22,7 @@ class ConversationRowData {
     required this.id,
     required this.title,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.preview = '',
     this.timestampLabel = '',
     this.unreadCount = 0,
@@ -44,6 +45,9 @@ class ConversationRowData {
 
   /// Optional avatar image URL.
   final String? avatarUrl;
+
+  /// This device's cached copy of [avatarUrl] from the core; drawn ahead of the URL.
+  final String? avatarLocalPath;
 
   /// Pre-formatted last-message preview (plain text).
   final String preview;
@@ -91,6 +95,7 @@ class ConversationRowData {
     id: id,
     title: title,
     avatarUrl: avatarUrl,
+    avatarLocalPath: avatarLocalPath,
     preview: preview,
     timestampLabel: timestampLabel,
     unreadCount: unreadCount,

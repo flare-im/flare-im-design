@@ -266,6 +266,7 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
                           userId: widget.item.id,
                           displayName: widget.item.title,
                           avatarUrl: widget.item.avatarUrl,
+                          localPath: widget.item.avatarLocalPath,
                           size: dense
                               ? FlareSizes.avatarSize
                               : widget.avatarSize,

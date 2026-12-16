@@ -27,6 +27,8 @@ data class ConversationRowData(
     val id: String,
     val title: String,
     val avatarUrl: String? = null,
+    /** This device's cached copy of [avatarUrl] from the core; drawn ahead of the URL. */
+    val avatarLocalPath: String? = null,
     val preview: String = "",
     val timestampLabel: String = "",
     val unreadCount: Int = 0,

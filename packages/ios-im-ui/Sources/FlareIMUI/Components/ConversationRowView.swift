@@ -159,7 +159,7 @@ public struct ConversationRowView: View {
         let summarySize = compact ? previewSize : mobilePreviewSize
         let leading = (compact ? FlareTextRoles.listRow : FlareTextRoles.listRowMobile).lineHeight
         return HStack(spacing: compact ? 11 : 13) {
-            AvatarView(userId: item.id, displayName: item.title, avatarURL: item.avatarURL,
+            AvatarView(userId: item.id, displayName: item.title, avatarURL: item.avatarURL, localPath: item.avatarLocalPath,
                        size: compact ? FlareSizes.avatarSize : avatarSize, presence: item.presence, group: item.kind == .group)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 3) {

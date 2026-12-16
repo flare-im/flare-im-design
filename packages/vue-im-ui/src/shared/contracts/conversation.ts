@@ -21,6 +21,11 @@ export interface FlareConversationRowModel {
   id: string;
   displayName?: string;
   avatarUrl?: string;
+  /**
+   * This device's cached copy of avatarUrl from the core (spec parity). The browser cannot read a local
+   * path, so the Vue row does not draw it; avatarUrl stays the picture, served from the HTTP cache.
+   */
+  avatarLocalPath?: string;
   /** `"group"` draws the row's avatar as a group's rounded square. */
   kind?: FlareConversationKind;
   updatedAt?: number | string;

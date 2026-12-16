@@ -1,3 +1,4 @@
+import ViewInspector
 import XCTest
 @testable import FlareIMUI
 
@@ -23,6 +24,16 @@ final class ConversationRowHostFactsTests: XCTestCase {
 
     func testADraftOutranksTyping() {
         XCTAssertEqual(row.hostFacts(draftPreview: "half a thought", typing: true).previewKind, "draft")
+    }
+
+    @MainActor
+    func testTheRowsAvatarDrawsTheCoresLocalCopy() throws {
+        let item = ConversationRowData(id: "c1", title: "Ann", avatarURL: "https://cdn.test/ann.png",
+                                       avatarLocalPath: "/cache/ann.png")
+        XCTAssertEqual(item.hostFacts(typing: true).avatarLocalPath, "/cache/ann.png")
+        let avatar = try ConversationRowView(item: item).inspect().find(AvatarView.self).actualView()
+        XCTAssertEqual(avatar.localFile, URL(fileURLWithPath: "/cache/ann.png"))
+        XCTAssertEqual(avatar.photoURL, URL(string: "https://cdn.test/ann.png"))
     }
 
     func testPassingNothingKeepsWhatTheRowHad() {

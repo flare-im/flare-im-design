@@ -29,4 +29,10 @@ class AvatarSourceTest {
             assertEquals(AvatarSource.Initials, avatarSource(hasImageSlot = false, avatarUrl = address))
         }
     }
+
+    @Test fun aRowsLocalCopyIsItsAvatarsFirstSource() {
+        val row = ConversationRowData(id = "c1", title = "Ann", avatarUrl = "https://x/a.png", avatarLocalPath = "/cache/a.png")
+        assertEquals("/cache/a.png", row.copy(typing = true).avatarLocalPath)
+        assertEquals(File("/cache/a.png"), avatarModels(row.avatarUrl, row.avatarLocalPath).first())
+    }
 }

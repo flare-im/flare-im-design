@@ -36,6 +36,13 @@ describe("canonical conversation state combinations", () => {
     expect(draft.get(".im-conv-item__prefix").classes()).toContain("is-draft");
   });
 
+  it("draws the avatar from its URL; a browser never reads the core's local path", () => {
+    const row = mountKit(FlareConversationRow, {
+      item: { id: "ann", displayName: "Ann", avatarUrl: "https://cdn.test/ann.png", avatarLocalPath: "/cache/ann.png" },
+    });
+    expect(row.get(".im-avatar__image").attributes("src")).toBe("https://cdn.test/ann.png");
+  });
+
   it("offers the row menu from a hover key on wide layouts", async () => {
     const bare = mountKit(FlareConversationRow, { item: { id: "bare" } });
     expect(bare.find(".im-conv-item__more").exists()).toBe(false);

@@ -66,6 +66,7 @@ class FlareConversationDetails extends StatelessWidget {
                 userId: c.id,
                 displayName: c.title,
                 avatarUrl: c.avatarUrl,
+                localPath: c.avatarLocalPath,
                 size: 64,
               ),
               const SizedBox(height: FlareSizes.spacingSm),
