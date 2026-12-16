@@ -327,9 +327,10 @@ fun ConnectionNotice(
         FlareConnectionNoticeAction.Diagnose -> onDiagnose
         null -> null
     }
-    // The strip keeps drawing its last words while it closes.
-    var shown by remember { mutableStateOf(model) }
-    if (model.visible) shown = model
+    // The strip keeps drawing its last words while it closes (a plain holder: no state write in composition).
+    val last = remember { arrayOf(model) }
+    if (model.visible) last[0] = model
+    val shown = last[0]
     val reducedMotion = flareReducedMotion()
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
         if (model.badge) {

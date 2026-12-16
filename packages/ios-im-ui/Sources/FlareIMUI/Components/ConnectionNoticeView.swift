@@ -47,9 +47,21 @@ public struct ConnectionNoticeView: View {
     }
 
     public var body: some View {
+        Group {
+            // A strip slides under its own edge; a floating card keeps its shadow.
+            if floating { stack } else { stack.clipped() }
+        }
+        .animation(reduceMotion ? nil : FlareMotion.normalAnimation, value: model.visible)
+        .task(id: status) { await flareFollowConnection(status, tracker: tracker) { model = $0 } }
+        .onChange(of: model.visible ? model.message(strings) : nil) { message in
+            if let message { flareAnnounce(message) }
+        }
+    }
+
+    private var stack: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let perform = handler(model.action)
-        VStack(alignment: .trailing, spacing: FlareSizes.spacingXs) {
+        return VStack(alignment: .trailing, spacing: FlareSizes.spacingXs) {
             if model.badge {
                 Text(strings.connectionDevelopmentMode)
                     .font(.system(size: FlareSizes.fontSizeXs, weight: .medium))
@@ -68,12 +80,6 @@ public struct ConnectionNoticeView: View {
                                  minHeight: floating ? nil : FlareConnectionStrip.height)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
-        }
-        .clipped()
-        .animation(reduceMotion ? nil : FlareMotion.normalAnimation, value: model.visible)
-        .task(id: status) { await flareFollowConnection(status, tracker: tracker) { model = $0 } }
-        .onChange(of: model.visible ? model.message(strings) : nil) { message in
-            if let message { flareAnnounce(message) }
         }
     }
 }
