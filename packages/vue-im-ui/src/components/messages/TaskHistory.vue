@@ -29,7 +29,7 @@ function value(field: string, text?: string | null) {
     <article v-for="(revision, index) in detail.history" :key="revision.version">
       <button type="button" :aria-expanded="expanded === revision.version" @click="expanded = expanded === revision.version ? undefined : revision.version">
         <FlareAvatar :size="36" :name="name(revision.actorId)" :avatar-url="people?.get(revision.actorId)?.avatar" />
-        <span>
+        <span class="summary">
           <strong>{{ t("app.task.actor", { name: name(revision.actorId) }) }}</strong>
           <small>{{ formatRecordTime(revision.atMs, locale) }}<template v-if="!index"> · {{ t("app.task.latest") }}</template></small>
           <small v-if="expanded !== revision.version">{{ revision.changes.map(change => label(change.field)).join(" · ") }}</small>
@@ -59,7 +59,7 @@ h2 { font-size: var(--flare-size-font-size-4xl); margin: var(--flare-size-spacin
 small { display: block; margin-top: var(--flare-size-spacing-xs); }
 article { background: var(--flare-color-bg-primary); border-radius: var(--flare-size-radius-2xl); padding-inline: var(--flare-size-spacing-lg); margin-bottom: var(--flare-size-spacing-md); }
 button { font: inherit; color: inherit; background: none; display: flex; gap: var(--flare-size-spacing-md); align-items: center; width: 100%; text-align: start; border: 0; cursor: pointer; padding: var(--flare-size-spacing-lg) 0; }
-span { flex: 1; }
+.summary { flex: 1; min-width: 0; }
 .change, .change + button { border-top: 1px solid var(--flare-color-border-secondary); }
 .change { padding-block: var(--flare-size-spacing-md); }
 p { display: flex; gap: var(--flare-size-spacing-md); margin: var(--flare-size-spacing-sm) 0 0; white-space: pre-wrap; }

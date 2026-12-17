@@ -13,7 +13,7 @@ const open = ref(false);
 <template>
   <button type="button" class="scope" :disabled="!recipients.length" @click="open = true">
     <FlareIcon name="notification" size="sm" /> {{ t(editing ? "app.task.notify" : "app.task.recipients") }}
-    <span>{{ recipients.length ? t("app.task.people", { count: recipients.length }) : t("app.task.noNotify") }}</span>
+    <span class="count">{{ recipients.length ? t("app.task.people", { count: recipients.length }) : t("app.task.noNotify") }}</span>
     <FlareIcon v-if="recipients.length" name="chevron-right" size="sm" />
   </button>
   <FlareBottomSheet v-if="open" open :title="t('app.task.recipients')" show-close @close="open = false">
@@ -31,7 +31,8 @@ const open = ref(false);
 <style scoped>
 .scope, .target { display: flex; align-items: center; gap: var(--flare-size-spacing-sm); padding: var(--flare-size-spacing-md) 0; }
 .scope { width: 100%; text-align: start; background: none; font: inherit; color: var(--flare-color-primary-text); border: 0; cursor: pointer; }
-span, small { display: block; color: var(--flare-color-text-secondary); margin-inline-start: auto; }
+.count, small { display: block; color: var(--flare-color-text-secondary); }
+.count { margin-inline-start: auto; }
 .people { padding-inline: var(--flare-size-spacing-lg); }
 .target { overflow-wrap: anywhere; }
 .target + .target { border-top: 1px solid var(--flare-color-border-secondary); }
