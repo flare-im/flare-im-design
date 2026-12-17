@@ -65,7 +65,7 @@ const aspectRatio = computed(() => 290 / imageFrameHeight(290, hints.value.width
 
 const description = computed(() => readString(payload.value, "description", "caption", "title"));
 const isMotion = computed(() => imageInfoIsMotion(payload.value as { animated?: boolean; format?: number; mimeType?: string }));
-const badge = computed(() => isMotion.value ? t("imageAnimated") : "");
+const badge = computed(() => isMotion.value ? (readString(payload.value, "mimeType").toLowerCase() === "image/gif" ? "GIF" : t("imageAnimated")) : "");
 const alt = computed(() => [...new Set([description.value || t("mediaMessage.image"), badge.value])].join(" ").trim());
 
 const gallery = injectTimelineImageGallery();

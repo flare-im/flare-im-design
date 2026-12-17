@@ -3,6 +3,7 @@ import { computed, getCurrentInstance } from "vue";
 import { flareDesignTokens } from "@flareim/design-tokens";
 import FlareAvatar from "../../conversation/FlareAvatar.vue";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
+import FlareIcon from "../../general/FlareIcon.vue";
 import MsgIcon from "./MsgIcon.vue";
 // A contact card (P6-10): the avatar, the name and a free secondary line, over a footer that names the kind of card.
 // A person's card (`personal`, the default) is about 300 wide with a 48 avatar and ends in 「个人名片 ›」; with an `open`
@@ -33,7 +34,7 @@ const kindLabel = computed(() => (props.kind === "personal" ? t("card.personal")
       <span class="meta"><b>{{ name }}</b><small v-if="subtitle">{{ subtitle }}</small></span>
     </span>
     <span v-if="kindLabel" class="fm-contact__kind">
-      <span>{{ kindLabel }}</span>
+      <span class="fm-contact__kind-label"><FlareIcon v-if="kind === 'personal'" name="card" size="sm" aria-hidden="true" />{{ kindLabel }}</span>
       <MsgIcon v-if="interactive" name="chevronRight" size="sm" class="chev" />
     </span>
   </component>
@@ -50,5 +51,6 @@ const kindLabel = computed(() => (props.kind === "personal" ? t("card.personal")
 .meta b { font-size: var(--flare-size-font-size-xl); font-weight: var(--flare-size-font-weight-semibold); line-height: var(--flare-size-line-height-snug); color: var(--flare-color-text-primary); overflow-wrap: anywhere; }
 .meta small { font-size: var(--flare-size-font-size-sm); line-height: var(--flare-size-line-height-snug); color: var(--flare-color-text-tertiary); overflow-wrap: anywhere; }
 .fm-contact__kind { display: flex; align-items: center; justify-content: space-between; gap: var(--flare-size-spacing-sm); padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-md); border-top: 1px solid var(--flare-color-border-secondary); font-size: var(--flare-size-font-size-sm); line-height: var(--flare-size-line-height-snug); color: var(--flare-color-text-tertiary); }
+.fm-contact__kind-label { display: inline-flex; align-items: center; gap: var(--flare-size-spacing-xs); }
 .chev { flex: none; color: var(--flare-color-text-tertiary); }
 </style>

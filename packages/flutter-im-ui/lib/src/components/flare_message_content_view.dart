@@ -575,6 +575,7 @@ class FlareMessageContentView extends StatelessWidget {
     allowLocalFile: allowLocalFile,
     alt: c.alt,
     animated: c.animated,
+    mimeType: c.mimeType,
     placeholderDataUrl: c.placeholderDataUrl,
     width: 290,
     height: flareImageFrameHeight(290, c.width, c.height),
@@ -710,6 +711,7 @@ class FlareMessageContentView extends StatelessWidget {
         content: c,
         messageId: messageId,
         onPlay: action(c),
+        outbound: self,
       ),
       FlareFileContent c => FlareFileMessage(
         name: c.name,

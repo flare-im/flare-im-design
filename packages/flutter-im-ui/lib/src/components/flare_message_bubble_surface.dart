@@ -454,7 +454,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
             ),
             Text(
               quote.summary,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.textPrimary,

@@ -36,6 +36,7 @@ FlareImageContent _image(SampleJson data) => FlareImageContent(
   height: (data['height'] as num?)?.toDouble(),
   alt: data['description'] as String?,
   animated: data['animated'] == true,
+  mimeType: data['mimeType'] as String?,
 );
 
 FlareMessageContent sampleContent(SampleJson content) {
@@ -73,6 +74,7 @@ FlareMessageContent sampleContent(SampleJson content) {
       );
     case 'audio':
       return FlareAudioContent(
+        fileName: data['name'] as String?,
         url: _url(data),
         durationSec: data['durationSeconds'] as int,
         unplayed: data['unplayed'] == true,

@@ -262,12 +262,14 @@ class FlareImageContent extends FlareMessageContent {
     this.height,
     this.alt,
     this.animated = false,
+    this.mimeType,
     this.localPath,
     this.thumbnailLocalPath,
     this.placeholderDataUrl,
   });
   final String url;
   final String? thumbnailUrl;
+  final String? mimeType;
 
   /// The picture's pixel size: the timeline reserves its frame at this aspect
   /// before it loads ([flareImageFrameHeight]); without it the frame is 4:3.
@@ -349,10 +351,12 @@ class FlareAudioContent extends FlareMessageContent {
   const FlareAudioContent({
     required this.url,
     this.localPath,
+    this.fileName,
     this.durationSec = 0,
     this.unplayed = false,
   });
   final String url;
+  final String? fileName;
 
   /// Trusted host/SDK cache result, never a path decoded from message content.
   final String? localPath;

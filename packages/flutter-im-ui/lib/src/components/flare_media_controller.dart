@@ -654,11 +654,13 @@ class FlareVoicePlaybackMessage extends StatefulWidget {
     required this.content,
     this.messageId,
     this.onPlay,
+    this.outbound = false,
   });
 
   final FlareAudioContent content;
   final String? messageId;
   final VoidCallback? onPlay;
+  final bool outbound;
 
   @override
   State<FlareVoicePlaybackMessage> createState() =>
@@ -733,6 +735,8 @@ class _FlareVoicePlaybackMessageState extends State<FlareVoicePlaybackMessage> {
     final url = widget.content.url, local = widget.content.localPath;
     return FlareVoicePlayer(
       framed: false,
+      fileName: widget.content.fileName,
+      outbound: widget.outbound,
       durationLabel: flareVoiceClock((shownMs / 1000).ceil()),
       unplayed: widget.content.unplayed && !_heard,
       progress: active && lengthMs > 0 ? view.positionMs / lengthMs : 0,

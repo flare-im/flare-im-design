@@ -163,6 +163,13 @@ Future<void> _mount(
                           ? FlareConversationKind.group
                           : FlareConversationKind.single,
                       showSelfAvatar: false,
+                      menu: FlareMessageMenuSource(
+                        availability: (message) =>
+                            FlareMessageActionAvailability(
+                              canCopy: message.content is FlareRichTextContent,
+                            ),
+                        perform: (_, _) {},
+                      ),
                       locale: 'zh-CN',
                       unreadFromId: unreadAt >= 0
                           ? rows[unreadAt + 1]['id'] as String

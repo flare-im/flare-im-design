@@ -290,7 +290,7 @@ void main() {
         final card = tester.getRect(find.byType(FlareMessageCardShell));
         expect(badge.top, greaterThanOrEqualTo(card.bottom));
         expect(badge.right, closeTo(card.right, 1));
-        expect(badge.width, FlareMessageStatus.compactSize);
+        expect(badge.width, FlareSizes.componentReadReceiptRingSize);
         expect(
           tester
               .widget<Icon>(

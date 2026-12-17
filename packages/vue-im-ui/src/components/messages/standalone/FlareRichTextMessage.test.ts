@@ -92,6 +92,7 @@ describe("rich-text body", () => {
     expect(wrapper.find("blockquote").text()).toBe("引用");
     expect(wrapper.find("ol li").text()).toBe("第一项");
     expect(wrapper.find("pre").attributes("data-language")).toBe("ts");
+    expect(wrapper.text()).toContain("ts");
     expect(wrapper.find("pre code").text()).toBe("const a = 1;");
     expect(wrapper.find("code.fm-rich__code").text()).toBe("npm test");
     expect(wrapper.find("hr").exists()).toBe(true);

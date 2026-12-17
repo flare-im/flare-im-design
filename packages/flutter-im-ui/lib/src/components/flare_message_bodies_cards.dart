@@ -241,7 +241,14 @@ class FlareContactMessage extends StatelessWidget {
               Divider(height: 1, thickness: 1, color: c.borderPrimary),
               const SizedBox(height: FlareSizes.spacingSm),
               Row(
+                spacing: FlareSizes.spacingXs,
                 children: [
+                  if (kind == FlareCardKind.personal)
+                    FlareIcon(
+                      'card',
+                      size: FlareSizes.iconSizeSm,
+                      color: c.textSecondary,
+                    ),
                   Expanded(
                     child: Text(
                       footer,

@@ -5,7 +5,9 @@ import '../tokens/flare_tokens.dart';
 
 /// An image and its album tile announce motion with their own label.
 class FlareAnimatedImageBadge extends StatelessWidget {
-  const FlareAnimatedImageBadge({super.key});
+  const FlareAnimatedImageBadge({super.key, this.label});
+
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +25,7 @@ class FlareAnimatedImageBadge extends StatelessWidget {
             borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
           ),
           child: Text(
-            FlareStrings.of(context).imageAnimated,
+            label ?? FlareStrings.of(context).imageAnimated,
             style: TextStyle(
               color: colors.mediaOnStage,
               fontSize: FlareSizes.fontSizeXs,

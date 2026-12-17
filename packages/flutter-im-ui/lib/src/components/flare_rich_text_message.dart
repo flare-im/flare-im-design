@@ -131,6 +131,10 @@ class _FlareRichTextMessageState extends State<FlareRichTextMessage> {
         : colors.messageIncomingForeground;
     final base = TextStyle(
       color: foreground,
+      fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+      fontFamilyFallback: Theme.of(
+        context,
+      ).textTheme.bodyMedium?.fontFamilyFallback,
       fontSize: FlareSizes.fontSizeXl,
       height: 1.45,
     );
@@ -248,12 +252,17 @@ class _FlareRichTextMessageState extends State<FlareRichTextMessage> {
             ]),
           ),
         );
-      case FlareRichCode(:final text):
+      case FlareRichCode(:final text, :final language):
         return _CodeBlock(
           text: text,
+          language: language,
           canCopy: widget.canCopy && text.trim().isNotEmpty,
           style: base.copyWith(
             fontFamily: 'monospace',
+            fontFamilyFallback: [
+              if (base.fontFamily case final family?) family,
+              ...?base.fontFamilyFallback,
+            ],
             fontSize: FlareSizes.fontSizeXl * 0.92,
           ),
         );
@@ -435,25 +444,29 @@ class _FlareRichTextMessageState extends State<FlareRichTextMessage> {
 }
 
 // Keep each button a distinct reading stop inside the message.
-Widget _richAction(String label, VoidCallback onPressed) => Semantics(
-  container: true,
-  child: FlareButton(
-    label: label,
-    appearance: FlareButtonAppearance.text,
-    variant: FlareButtonVariant.secondary,
-    size: FlareControlSize.sm,
-    onPressed: onPressed,
-  ),
-);
+Widget _richAction(String label, VoidCallback onPressed, {String? icon}) =>
+    Semantics(
+      container: true,
+      child: FlareButton(
+        label: label,
+        icon: icon,
+        appearance: FlareButtonAppearance.text,
+        variant: FlareButtonVariant.secondary,
+        size: FlareControlSize.sm,
+        onPressed: onPressed,
+      ),
+    );
 
 class _CodeBlock extends StatefulWidget {
   const _CodeBlock({
     required this.text,
+    this.language,
     required this.canCopy,
     required this.style,
   });
 
   final String text;
+  final String? language;
   final bool canCopy;
   final TextStyle style;
 
@@ -478,34 +491,62 @@ class _CodeBlockState extends State<_CodeBlock> {
   }
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: widget.style.color!.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (widget.canCopy)
-          _richAction(FlareStrings.of(context).messageSelectCode, _selectAll),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: FlareSizes.spacingSm,
-            vertical: FlareSizes.spacingXs,
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    final neutral = FlareColors.of(Theme.of(context).brightness);
+    final style = widget.style.copyWith(color: neutral.textPrimary);
+    final language = widget.language;
+    return Container(
+      padding: const EdgeInsets.all(FlareSizes.spacingXs),
+      decoration: BoxDecoration(
+        color: widget.style.color!.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (language != null || widget.canCopy)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Text(
+                    language ?? '',
+                    style: TextStyle(
+                      color: colors.textSecondary,
+                      fontSize: FlareSizes.fontSizeSm,
+                    ),
+                  ),
+                ),
+                if (widget.canCopy)
+                  _richAction(
+                    FlareStrings.of(context).messageSelectCode,
+                    _selectAll,
+                    icon: 'copy',
+                  ),
+              ],
+            ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.bgPrimary,
+              borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: FlareSizes.spacingSm,
+                vertical: FlareSizes.spacingXs,
+              ),
+              child: widget.canCopy
+                  ? SelectableText(widget.text, style: style, focusNode: _focus)
+                  : Text(widget.text, softWrap: false, style: style),
+            ),
           ),
-          child: widget.canCopy
-              ? SelectableText(
-                  widget.text,
-                  style: widget.style,
-                  focusNode: _focus,
-                )
-              : Text(widget.text, softWrap: false, style: widget.style),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _Paint {

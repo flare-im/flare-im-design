@@ -20,6 +20,7 @@ const payload = computed(() => {
 });
 
 const source = computed(() => asRecord(payload.value.source));
+const fileName = computed(() => readString(source.value, "fileName", "name", "title") || readString(payload.value, "fileName", "name", "title"));
 const audioRef = ref<HTMLAudioElement | null>(null);
 const isPlaying = ref(false);
 const played = ref(false);
@@ -67,7 +68,7 @@ const sourceRequest = computed(() =>
     id: sourceId.value,
     localPath: readMediaLocalPath(source.value, payload.value),
     mimeType: readString(source.value, "mimeType") || readString(payload.value, "mimeType"),
-    fileName: readString(source.value, "fileName", "name", "title") || readString(payload.value, "fileName", "name", "title"),
+    fileName: fileName.value,
   }),
 );
 const resolvedAudio = useResolvedMediaUrl(sourceRequest);
@@ -157,6 +158,7 @@ onBeforeUnmount(stop);
 
 <template>
   <div class="im-audio" :class="{ 'im-audio--self': isSelf }">
+    <p v-if="fileName" class="im-audio__name">{{ fileName }}</p>
     <MediaUnavailableView v-if="unavailable" kind="audio" />
     <FlareVoicePlayer
       v-else
@@ -215,4 +217,5 @@ onBeforeUnmount(stop);
 .im-audio__player {
   display: none;
 }
+.im-audio__name { margin: 0; padding-inline: var(--flare-size-spacing-sm); font-weight: 600; overflow-wrap: anywhere; }
 </style>

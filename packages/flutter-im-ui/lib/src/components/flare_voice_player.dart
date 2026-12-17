@@ -24,6 +24,7 @@ class FlareVoicePlayer extends StatelessWidget {
   const FlareVoicePlayer({
     super.key,
     required this.durationLabel,
+    this.fileName,
     this.elapsedLabel,
     this.progress = 0,
     this.playing = false,
@@ -43,6 +44,7 @@ class FlareVoicePlayer extends StatelessWidget {
   });
 
   final String durationLabel;
+  final String? fileName;
   final String? elapsedLabel;
   final double progress;
   final bool playing;
@@ -142,6 +144,19 @@ class FlareVoicePlayer extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (fileName case final name? when name.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: FlareSizes.spacingSm,
+              ),
+              child: Text(
+                name,
+                style: TextStyle(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           Row(
             children: [
               // The target's trailing inset is the gap to the waveform.
@@ -376,7 +391,9 @@ class FlareVoicePlayer extends StatelessWidget {
             child: Text(
               _speedLabel(),
               style: TextStyle(
-                color: colors.primaryText,
+                color: !framed && outbound
+                    ? colors.messageOutgoingForeground
+                    : colors.primaryText,
                 fontSize: FlareSizes.fontSizeSm,
                 fontWeight: FontWeight.w600,
                 fontFeatures: const [FontFeature.tabularFigures()],
