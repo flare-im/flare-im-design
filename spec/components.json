@@ -21839,6 +21839,7 @@
         "referenceLoad",
         "memberSearch",
         "membersRetry",
+        "membersChanged",
         "fileAction",
         "locationAction",
         "submitState",
@@ -21866,6 +21867,9 @@
           "flutter",
           "ios",
           "compose"
+        ],
+        "membersChanged": [
+          "flutter"
         ],
         "submitState": [
           "compose"
@@ -21913,7 +21917,8 @@
       "platformAliases": {
         "flutter": {
           "events": {
-            "draftChange": "onDraftChanged"
+            "draftChange": "onDraftChanged",
+            "membersChanged": "onMembersChanged"
           }
         },
         "ios": {

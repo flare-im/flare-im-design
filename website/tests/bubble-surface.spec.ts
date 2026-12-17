@@ -24,6 +24,7 @@ for (const mode of ["light", "dark"] as const) {
   test(`the incoming bubble is drawn by its own surface in ${mode}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
     await page.goto("/resources/visual-regression");
+    await page.locator('[data-vr-ready="true"]').waitFor();
     await page.evaluate((selected) => {
       document.documentElement.dataset.flareTheme = selected;
       document.documentElement.classList.toggle("dark", selected === "dark");

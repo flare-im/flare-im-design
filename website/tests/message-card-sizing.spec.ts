@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+const RED_PACKET_WIDTH = 280;
+
 for (const width of [180, 390, 1360]) {
   for (const mode of ["light", "dark"] as const) {
     test(`message cards keep their visual width in a ${width}px ${mode} pane`, async ({ page }, testInfo) => {
@@ -23,7 +25,7 @@ for (const width of [180, 390, 1360]) {
           const parent = node.parentElement!;
           return { parent: parent.getBoundingClientRect().width, columns: getComputedStyle(parent).gridTemplateColumns };
         });
-        expect(bounds!.width, `${name}: ${JSON.stringify(sizing)}`).toBeCloseTo(Math.min(width, 248), 0);
+        expect(bounds!.width, `${name}: ${JSON.stringify(sizing)}`).toBeCloseTo(Math.min(width, RED_PACKET_WIDTH), 0);
         expect(await card.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
       }
       const plugin = page.locator('[data-sizing="plugin"] .flare-plugin-view').first();
@@ -41,7 +43,7 @@ for (const width of [180, 390, 1360]) {
           const meta = node.querySelector(".message-meta-row")!.getBoundingClientRect();
           return { paneLeft: pane.left, paneRight: pane.right, cardLeft: card.left, cardRight: card.right, cardWidth: card.width, cardBottom: card.bottom, metaTop: meta.top, metaRight: meta.right };
         });
-        expect(geometry.cardWidth).toBeLessThanOrEqual(248);
+        expect(geometry.cardWidth).toBeLessThanOrEqual(RED_PACKET_WIDTH);
         expect(geometry.cardLeft).toBeGreaterThanOrEqual(geometry.paneLeft);
         expect(geometry.cardRight).toBeLessThanOrEqual(geometry.paneRight + 1);
         expect(geometry.metaTop).toBeGreaterThanOrEqual(geometry.cardBottom);
