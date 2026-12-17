@@ -4,7 +4,7 @@ import { FlareNotificationDeliverySettings, FlareSettingsList } from "@flareim/d
 import DemoStage from './DemoStage.vue';
 const statuses = ['on', 'off', 'notTurnedOn'];
 const backgrounds = ['unrestricted', 'optimized', 'restricted'];
-const status = ref('notTurnedOn'), platform = ref('android'), background = ref('restricted'), vendor = ref(true), footer = ref(true), oneList = ref(false), last = ref('尚未操作');
+const status = ref('notTurnedOn'), platform = ref('android'), background = ref('restricted'), vendor = ref(true), footer = ref(true), oneList = ref(false), launchAtLogin = ref(false), last = ref('尚未操作');
 // No label: the guide names the maker's page with the kit's own "自启动管理".
 const vendorActions = computed(() => (vendor.value ? [{ onSelect: () => { last.value = '宿主打开厂商的自启动管理页'; } }] : []));
 // The page's own sections around the notification group in the one-list form.
@@ -15,6 +15,7 @@ function statusAction() {
   else last.value = '宿主打开本应用的系统通知设置';
 }
 function openBatterySettings() { background.value = 'unrestricted'; last.value = '宿主打开电池使用设置，模拟：改为不受限制'; }
+function switchLaunchAtLogin(on) { launchAtLogin.value = on; last.value = on ? '宿主登记开机自启' : '宿主取消开机自启'; }
 function openPage(item) { last.value = `设置页自己处理「${item.label}」`; }
 </script>
 <template><DemoStage><div class="delivery-demo">
@@ -22,17 +23,19 @@ function openPage(item) { last.value = `设置页自己处理「${item.label}」
     :status="status"
     :background="platform === 'android' ? background : null"
     :vendor-actions="vendorActions"
+    :launch-at-login="platform === 'desktop' ? launchAtLogin : null"
     :footer="footer ? '关闭后仍可在会话里看到新消息，只是不再提醒。' : undefined"
     @status-action="statusAction"
     @open-battery-settings="openBatterySettings"
+    @launch-at-login="switchLaunchAtLogin"
   >
-    <template v-if="oneList" #section="{ section, select }">
-      <FlareSettingsList :sections="[general, section, about]" @select="(item) => select(item) || openPage(item)" />
+    <template v-if="oneList" #section="{ section, select, toggle }">
+      <FlareSettingsList :sections="[general, section, about]" @select="(item) => select(item) || openPage(item)" @toggle="toggle" />
     </template>
   </FlareNotificationDeliverySettings>
   <div class="controls">
     <label>通知 <select v-model="status"><option v-for="s in statuses" :key="s" :value="s">{{ s }}</option></select></label>
-    <label>平台 <select v-model="platform"><option value="android">android</option><option value="ios">ios</option></select></label>
+    <label>平台 <select v-model="platform"><option value="android">android</option><option value="ios">ios</option><option value="desktop">desktop</option></select></label>
     <label>后台 <select v-model="background" :disabled="platform !== 'android'"><option v-for="b in backgrounds" :key="b" :value="b">{{ b }}</option></select></label>
     <label><input v-model="vendor" type="checkbox" /> 厂商自启动</label>
     <label><input v-model="footer" type="checkbox" /> footer</label>

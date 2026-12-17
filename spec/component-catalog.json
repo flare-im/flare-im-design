@@ -20942,6 +20942,13 @@
               "boolean",
               "null"
             ]
+          },
+          {
+            "name": "launchAtLogin",
+            "values": [
+              "boolean",
+              "null"
+            ]
           }
         ],
         "states": [
@@ -20976,7 +20983,8 @@
         "residentOn",
         "statusAction",
         "openBatterySettings",
-        "residentModeChange"
+        "residentModeChange",
+        "launchAtLogin"
       ],
       "states": [
         "on",
@@ -20993,7 +21001,8 @@
       "interactions": [
         "statusAction",
         "openBatterySettings",
-        "residentModeChange"
+        "residentModeChange",
+        "launchAtLogin"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -21035,7 +21044,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#NotificationDeliverySettings",
-      "searchText": "notificationdeliverysettings profile im-ui stable profile profile 个人中心 on off notturnedon unknown unrestricted optimized restricted guideopen residentoff residenton statusaction openbatterysettings residentmodechange supportsconfiguration whether new messages reach the person when the app is not in front, as one settings section: the notification permission, and on android-style platforms the background-delivery row with its guide. 应用不在前台时新消息能否送达，作为一个设置分组：通知权限，以及 android 类平台上的后台接收行与引导。"
+      "searchText": "notificationdeliverysettings profile im-ui stable profile profile 个人中心 on off notturnedon unknown unrestricted optimized restricted guideopen residentoff residenton statusaction openbatterysettings residentmodechange launchatlogin supportsconfiguration whether new messages reach the person when the app is not in front, as one settings section: the notification permission, and on android-style platforms the background-delivery row with its guide. 应用不在前台时新消息能否送达，作为一个设置分组：通知权限，以及 android 类平台上的后台接收行与引导。"
     },
     {
       "name": "NotificationAlertSettings",

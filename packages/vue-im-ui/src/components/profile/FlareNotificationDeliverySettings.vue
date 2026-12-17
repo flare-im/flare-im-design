@@ -8,21 +8,24 @@
  * whichever the platform allows. With `background` (Android-style platforms) a second row shows what
  * the battery settings let the app do and opens a guide in the kit bottom sheet: why background
  * running matters, the battery settings (`openBatterySettings`) and any auto-start pages the host
- * knows of (`vendorActions`). The component reads nothing from the platform and opens nothing itself.
+ * knows of (`vendorActions`). With `launchAtLogin` (desktop hosts) a switch starts the app when the computer starts
+ * and reports the next value through `launchAtLogin`. The component reads nothing from the platform and opens
+ * nothing itself.
  *
  * On its own it draws the group as a list of one section. A settings page that is already one
  * FlareSettingsList fills the `section` slot instead: the slot gets the group as one settings
- * section and `select`, which runs a row of the group (the status action, or the background guide)
- * and returns whether the row was one, so the page lists the section among its own and hands every
- * row to `select` first (`select(item) || open(item)`). The group's rows are keyed `notifications`
- * and `backgroundDelivery`; the page's own rows keep other keys.
+ * section, `select`, which runs a row of the group (the status action, or the background guide)
+ * and returns whether the row was one, and `toggle`, the same for the switch, so the page lists the
+ * section among its own and hands every row to them first (`select(item) || open(item)`). The
+ * group's rows are keyed `notifications`, `backgroundDelivery` and `launchAtLogin`; the page's own
+ * rows keep other keys.
  */
 import { computed, getCurrentInstance, ref, watch } from "vue";
 import FlareSettingsList from "./FlareSettingsList.vue";
 import FlareBottomSheet from "../general/FlareBottomSheet.vue";
 import type { FlareSettingsItem, FlareSettingsSection } from "../../shared/contracts";
 import {
-  BACKGROUND_DELIVERY_ROW, BATTERY_SETTINGS_ROW, NOTIFICATION_STATUS_ROW,
+  BACKGROUND_DELIVERY_ROW, BATTERY_SETTINGS_ROW, LAUNCH_AT_LOGIN_ROW, NOTIFICATION_STATUS_ROW,
   type BackgroundDelivery, type NotificationGuideAction, type NotificationStatus,
 } from "../../shared/contracts/notification-delivery";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
@@ -40,11 +43,17 @@ const props = withDefaults(defineProps<{
   title?: string;
   /** A note under the section. */
   footer?: string;
-}>(), { background: null, vendorActions: () => [] });
-const emit = defineEmits<{ statusAction: []; openBatterySettings: [] }>();
+  /** Whether the app starts when the computer starts; null where the host cannot (the web): the row is not drawn. */
+  launchAtLogin?: boolean | null;
+}>(), { background: null, vendorActions: () => [], launchAtLogin: null });
+const emit = defineEmits<{ statusAction: []; openBatterySettings: []; launchAtLogin: [on: boolean] }>();
 defineSlots<{
-  /** The group as one section of the host's own settings list; `select` runs a row of the group. */
-  section?(props: { section: FlareSettingsSection; select: (item: FlareSettingsItem) => boolean }): unknown;
+  /** The group as one section of the host's own settings list; `select` and `toggle` run a row of the group. */
+  section?(props: {
+    section: FlareSettingsSection;
+    select: (item: FlareSettingsItem) => boolean;
+    toggle: (item: FlareSettingsItem, on: boolean) => boolean;
+  }): unknown;
 }>();
 const { t } = useFlareI18n();
 const instance = getCurrentInstance();
@@ -85,6 +94,16 @@ function section(): FlareSettingsSection {
   if (props.background) {
     items.push({ key: BACKGROUND_DELIVERY_ROW, label: backgroundLabel.value, icon: "refresh", kind: "navigation", detail: backgroundText.value });
   }
+  if (props.launchAtLogin != null) {
+    items.push({
+      key: LAUNCH_AT_LOGIN_ROW,
+      label: t("notificationDeliverySettings.launchAtLogin"),
+      detail: t("notificationDeliverySettings.launchAtLoginHint"),
+      icon: "devices",
+      kind: "toggle",
+      value: props.launchAtLogin,
+    });
+  }
   return { title: props.title ?? t("notificationDeliverySettings.title"), items, footer: props.footer };
 }
 function guideSection(): FlareSettingsSection {
@@ -112,6 +131,12 @@ function select(item: FlareSettingsItem): boolean {
   }
   return false;
 }
+/** Runs the switch of the group and says whether `item` was it. */
+function toggle(item: FlareSettingsItem, on: boolean): boolean {
+  if (item.key !== LAUNCH_AT_LOGIN_ROW || props.launchAtLogin == null) return false;
+  emit("launchAtLogin", on);
+  return true;
+}
 function selectInGuide(item: FlareSettingsItem) {
   if (item.key === BATTERY_SETTINGS_ROW) {
     emit("openBatterySettings");
@@ -123,8 +148,8 @@ function selectInGuide(item: FlareSettingsItem) {
 
 <template>
   <div class="flare-notification-delivery">
-    <slot name="section" :section="section()" :select="select">
-      <FlareSettingsList :sections="[section()]" @select="select" />
+    <slot name="section" :section="section()" :select="select" :toggle="toggle">
+      <FlareSettingsList :sections="[section()]" @select="select" @toggle="toggle" />
     </slot>
     <FlareBottomSheet :open="guideOpen" :title="backgroundLabel" @close="guideOpen = false">
       <div class="flare-notification-delivery__guide">

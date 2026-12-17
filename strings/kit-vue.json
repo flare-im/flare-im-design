@@ -7491,6 +7491,25 @@
     "notificationDiagnostics.readFailed": {
       "zh-CN": "检测失败",
       "en-US": "Couldn't run the check"
+    },
+    "notificationDeliverySettings.launchAtLogin": {
+      "zh-CN": "开机时自动启动",
+      "en-US": "Start at login"
+    },
+    "notificationDeliverySettings.launchAtLoginHint": {
+      "zh-CN": "电脑开机后在后台接收消息",
+      "en-US": "Receive messages in the background once your computer starts"
+    },
+    "desktopTray.open": {
+      "zh-CN": "打开主窗口",
+      "en-US": "Open main window",
+      "comment": [
+        "/** The desktop host's tray menu: the kit draws no tray, the host hands these words to its shell. */"
+      ]
+    },
+    "desktopTray.quit": {
+      "zh-CN": "退出",
+      "en-US": "Quit"
     }
   }
 }

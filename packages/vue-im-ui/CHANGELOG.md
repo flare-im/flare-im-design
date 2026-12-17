@@ -1,5 +1,7 @@
 ## 未发布
 
+- `FlareNotificationDeliverySettings` 新增可选属性 `launchAtLogin`（`boolean | null`，默认 null 不显示）：桌面宿主传入后显示「开机时自动启动」开关（行 key `launchAtLogin`，说明「电脑开机后在后台接收消息」），切换发事件 `launchAtLogin`（新的布尔值）；`#section` 插槽新增 `toggle(item, on)`。新增文案 `notificationDeliverySettings.launchAtLogin`、`notificationDeliverySettings.launchAtLoginHint`、`desktopTray.open`、`desktopTray.quit`（托盘菜单文案，宿主自己画托盘）。
+
 - 新增 `FlareNotificationDiagnostics`（「消息提醒检测」页主体）：`diagnosis`（`FlareReachDiagnosis` / `FlareReachCheck`，null 时画骨架）、`failed`（带重试）、`actions`（宿主处理的动作 id）、`exporting`、`exportOutcome`，事件 `action`、`export`、`retry`（只在宿主监听时画复制行和重试）。`./utils` 新增 `flareNotificationDiagnostics`、`flareNotificationDiagnosticsTextKey`、`flareReachCheckText`、`flareReachLevel`、`flareReachStatusTone`、`flareReachStatusIcon`、`FLARE_REACH_CHECK_IDS`、`FLARE_REACH_ACTIONS`，与 `spec/notification-diagnostics-vectors.json` 一致（Flutter 共跑）；新增文案 `notificationDiagnostics.*`。
 
 - `MessageList` 只挂载读者附近的一段消息（打开时 30 条，某一端视口外已布局内容不足 1000px 就补行，整行在视口外 2500px 以外就卸掉，行高取真实布局），不再在 25000 条以下全部挂载；删除内部 `VIRTUALIZATION_THRESHOLD` 与估算行高的上下占位。定位、翻页锚定、贴底、新消息提示、多选与画廊照旧；不在挂载范围内的行不在 DOM 里，宿主按 DOM 查行时要先定位（`scrollToMessage`）。时间线的 `role="log"` 改为 `aria-live="off"`：滚动补行、跳转重挂、宿主读入的页都不再被读屏当成新消息播报；别人发来、加在末尾的消息由新的礼貌播报区读出（一条读「发送者：摘要」，新增文案 `timeline.arrived`；多条读「N 条新消息」），自己发的不播。

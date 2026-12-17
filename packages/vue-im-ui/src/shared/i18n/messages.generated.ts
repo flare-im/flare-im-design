@@ -1898,6 +1898,8 @@ export const flareMessagesZhCN: FlareMessageTree = {
     autoStartHint: "这台手机还会管理哪些应用能在后台启动，请允许本应用自启动。",
     battery: "电池使用",
     autoStart: "自启动管理",
+    launchAtLogin: "开机时自动启动",
+    launchAtLoginHint: "电脑开机后在后台接收消息",
   },
   inAppNotification: {
     label: "新消息",
@@ -2183,6 +2185,11 @@ export const flareMessagesZhCN: FlareMessageTree = {
     catchUpAlerts: "补提醒次数",
     export: "复制诊断信息",
     readFailed: "检测失败",
+  },
+  desktopTray: {
+    /** The desktop host's tray menu: the kit draws no tray, the host hands these words to its shell. */
+    open: "打开主窗口",
+    quit: "退出",
   },
   callRecordDirectionIncoming: "呼入",
   callRecordDirectionOutgoing: "呼出",
@@ -4147,6 +4154,8 @@ export const flareMessagesEnUS: FlareMessageTree = {
     autoStartHint: "This phone also decides which apps may start in the background. Allow this app to start automatically.",
     battery: "Battery usage",
     autoStart: "Auto-start settings",
+    launchAtLogin: "Start at login",
+    launchAtLoginHint: "Receive messages in the background once your computer starts",
   },
   inAppNotification: {
     label: "New message",
@@ -4447,6 +4456,10 @@ export const flareMessagesEnUS: FlareMessageTree = {
     catchUpAlerts: "Catch-up alerts",
     export: "Copy diagnostics",
     readFailed: "Couldn't run the check",
+  },
+  desktopTray: {
+    open: "Open main window",
+    quit: "Quit",
   },
   callRecordDirectionIncoming: "Incoming",
   callRecordDirectionOutgoing: "Outgoing",

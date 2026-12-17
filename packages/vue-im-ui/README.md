@@ -218,7 +218,7 @@ blocks keep natural height. The default `flow` layout preserves cards and chat.
 - `FlareServiceManagement` emits `action` with the action name and service ID. The host supplies `busy`, `error` and the resulting projection. Use the arrow buttons or Alt+Up and Alt+Down in a pinned row to move it. Focus follows the row and switches to the opposite arrow at either end.
 - `FlareMomentCard` emits `open` from the body or the time of a photo-only post, and `open-image` from a photo. Bind `share` to put Share first in the options sheet or popover. Set `can-delete` for the author's posts or `can-report` for other posts. The host confirms deletion.
 - `FlareMomentComposer` with `layout="page"` shows a back button, title and Publish. The host supplies the current visibility and responds to `pick-visibility` below the location row with its audience picker.
-- `FlareNotificationDeliverySettings` accepts `status-label` for a platform-specific permission label. The host checks permission and handles changes to delivery preferences.
+- `FlareNotificationDeliverySettings` accepts `status-label` for a platform-specific permission label. Desktop hosts pass `launch-at-login` (null hides the row) and apply `@launch-at-login`; the tray menu words are `desktopTray.open` and `desktopTray.quit`. The host checks permission and handles changes to delivery preferences.
 
 ## File and image uploads
 

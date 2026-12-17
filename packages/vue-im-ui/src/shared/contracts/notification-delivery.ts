@@ -27,3 +27,4 @@ export const backgroundDeliveries: readonly BackgroundDelivery[] = ["unrestricte
 export const NOTIFICATION_STATUS_ROW = "notifications";
 export const BACKGROUND_DELIVERY_ROW = "backgroundDelivery";
 export const BATTERY_SETTINGS_ROW = "batteryUsage";
+export const LAUNCH_AT_LOGIN_ROW = "launchAtLogin";

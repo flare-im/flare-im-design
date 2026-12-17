@@ -5,6 +5,7 @@ import { mount } from "@vue/test-utils";
 import FlareNotificationDeliverySettings from "./FlareNotificationDeliverySettings.vue";
 import FlareSettingsList from "./FlareSettingsList.vue";
 import type { FlareSettingsItem, FlareSettingsSection } from "../../shared/contracts";
+import { flareMessages } from "../../shared/i18n/messages";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import { useFlarePlatformProvider } from "../../shared/platform/useFlarePlatform";
 
@@ -93,5 +94,53 @@ describe("FlareNotificationDeliverySettings", () => {
     // A maker's page the host did not name reads the kit's label.
     row("Auto-start settings")?.click();
     expect(autoStart).toHaveBeenCalledOnce();
+  });
+
+  it("draws no launch-at-login row while the host cannot launch at login", () => {
+    setup({ status: "on" });
+    setup({ status: "on", launchAtLogin: null });
+    expect(row("Start at login")).toBeUndefined();
+  });
+
+  it("switches launch at login and reports the next value, on its own and in the host's list", () => {
+    const onLaunchAtLogin = vi.fn();
+    setup({ status: "on", launchAtLogin: false, onLaunchAtLogin }, "zh-CN");
+    const launch = row("开机时自动启动");
+    expect(launch?.getAttribute("aria-checked")).toBe("false");
+    expect(launch?.textContent).toContain("电脑开机后在后台接收消息");
+    launch?.click();
+    expect(onLaunchAtLogin).toHaveBeenLastCalledWith(true);
+
+    wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
+    const hostToggles: string[] = [];
+    setup({ status: "on", launchAtLogin: true, onLaunchAtLogin }, "en-US", {
+      section: ({ section, select, toggle }: {
+        section: FlareSettingsSection;
+        select: (item: FlareSettingsItem) => boolean;
+        toggle: (item: FlareSettingsItem, on: boolean) => boolean;
+      }) => h(FlareSettingsList as Component, {
+        sections: [{ items: [{ key: "sound", label: "Sound", kind: "toggle", value: true }] }, section],
+        onSelect: select,
+        onToggle: (item: FlareSettingsItem, on: boolean) => toggle(item, on) || hostToggles.push(item.key),
+      }),
+    });
+    row("Start at login")?.click();
+    row("Sound")?.click();
+    expect(onLaunchAtLogin).toHaveBeenLastCalledWith(false);
+    expect(hostToggles).toEqual(["sound"]);
+  });
+
+  it("has the launch-at-login and tray words in Chinese and English", () => {
+    for (const locale of ["zh-CN", "en-US"]) {
+      const messages = flareMessages[locale] as Record<string, Record<string, unknown>>;
+      for (const [namespace, key] of [
+        ["notificationDeliverySettings", "launchAtLogin"],
+        ["notificationDeliverySettings", "launchAtLoginHint"],
+        ["desktopTray", "open"],
+        ["desktopTray", "quit"],
+      ]) {
+        expect(typeof messages[namespace]?.[key], `${locale} ${namespace}.${key}`).toBe("string");
+      }
+    }
   });
 });

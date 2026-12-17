@@ -31070,6 +31070,17 @@
             "en": "The Android resident connection switch (\"Stay connected in the background\"), available in the Flutter and Compose kits. Pass it where the build offers the mode without a push provider. Null hides the switch. Without the change callback the switch is disabled. While enabled and `background` is not unrestricted, a battery optimization row follows and runs openBatterySettings.",
             "zh": "Flutter 和 Compose 提供的 Android 常驻连接开关（「后台保持连接」）。宿主没有配置推送通道且提供常驻模式时传入该值。null 隐藏开关，缺少变更回调时禁用开关。开关打开且 `background` 不是不受限制时，后面显示关闭电池优化行，由 openBatterySettings 处理。"
           }
+        },
+        {
+          "name": "launchAtLogin",
+          "type": "boolean | null",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Whether the app starts when the computer starts (\"开机时自动启动\" / \"Start at login\", with the hint \"电脑开机后在后台接收消息\" / \"Receive messages in the background once your computer starts\"), for desktop hosts of the Vue kit. Null, the default, hides the switch (the web). Turning it emits launchAtLogin with the next value; the host applies it.",
+            "zh": "Vue 端桌面宿主的「开机时自动启动」开关（说明「电脑开机后在后台接收消息」）。null（默认）不显示这一行（Web）。切换时发 launchAtLogin，带新的布尔值，由宿主生效。"
+          }
         }
       ],
       "states": [
@@ -31087,12 +31098,16 @@
       "events": [
         "statusAction",
         "openBatterySettings",
-        "residentModeChange"
+        "residentModeChange",
+        "launchAtLogin"
       ],
       "eventPlatforms": {
         "residentModeChange": [
           "flutter",
           "compose"
+        ],
+        "launchAtLogin": [
+          "vue"
         ]
       },
       "platforms": {
@@ -31151,8 +31166,8 @@
         }
       },
       "notes": {
-        "en": "Rows: \"New message notifications\" with the status (statusAction: the host asks for the permission while it can, otherwise opens the system settings; without the callback the row is information only) and, with `background`, \"Receive messages in the background\", which opens a guide in BottomSheet: why background running matters, \"Battery usage\" with the same value (openBatterySettings) and the host's vendorActions after a hint to allow auto-start. The section draws through SettingsList, whose sections take a `footer`. Without the section slot the component draws the group as a list of its own. A settings page that is already one SettingsList takes the section form instead (Vue `#section`, Flutter `sectionBuilder`, SwiftUI and Compose `sectionContent`): it receives the group as one SettingsSection and `select(item)`, which runs a row of the group (the status action, or the guide, which the component still presents) and returns whether the row was one; the page lists the section among its own and hands its rows to `select` first. The group's rows are keyed `notifications` and `backgroundDelivery`, so the page's own rows keep other keys. Pair it with PermissionPrompt(softAsk) for the first ask and NotificationPreferences for in-app switches. Label helpers on the native kits: notificationStatusLabel, backgroundDeliveryLabel. For Android (Flutter and Compose), `residentMode` adds the resident connection switch, keyed `residentConnection`, and while it is on the battery optimization row `residentBattery` can appear. The `residentModeChange` callback receives the new boolean value. The battery row runs `openBatterySettings`. A page using the section form forwards the toggle from its own `onToggle` to `select`. Compose places the explanation under the row title. Flutter uses it as the section footer unless the host provides one.",
-        "zh": "行：「新消息通知」及其状态（statusAction：能申请时由宿主申请权限，否则打开系统设置；不传回调时该行只是信息），传了 `background` 时还有「后台接收消息」，点开为 BottomSheet 引导：为什么要后台运行、同值的「电池使用」（openBatterySettings），以及提示允许自启动后宿主给的 vendorActions。分组经 SettingsList 绘制，其分组支持 `footer`。不用 section 插槽时组件自己画成一份只有这一组的列表。设置页本身已是一个 SettingsList 时改用分组形态（Vue `#section`，Flutter `sectionBuilder`，SwiftUI 与 Compose `sectionContent`）：拿到作为一个 SettingsSection 的这一组和 `select(item)`，后者执行这一组的行（状态动作，或仍由组件呈现的引导）并返回该行是否属于这一组；设置页把这一组排进自己的分组，行先交给 `select`。这一组的行 key 为 `notifications` 与 `backgroundDelivery`，设置页自己的行用别的 key。首次询问配合 PermissionPrompt(softAsk)，应用内开关用 NotificationPreferences。原生端文案函数：notificationStatusLabel、backgroundDeliveryLabel。Android（Flutter 和 Compose）通过 `residentMode` 显示常驻连接开关，key 为 `residentConnection`，开着时可显示关闭电池优化行 `residentBattery`。回调 `residentModeChange` 收到新的布尔值，电池行执行 `openBatterySettings`。用分组形态的设置页在自己的 `onToggle` 里也先把开关行交给 `select`。Compose 将说明放在行标题下方。Flutter 在宿主未传入自定义页脚时用说明作为分组页脚。"
+        "en": "Rows: \"New message notifications\" with the status (statusAction: the host asks for the permission while it can, otherwise opens the system settings; without the callback the row is information only) and, with `background`, \"Receive messages in the background\", which opens a guide in BottomSheet: why background running matters, \"Battery usage\" with the same value (openBatterySettings) and the host's vendorActions after a hint to allow auto-start. The section draws through SettingsList, whose sections take a `footer`. Without the section slot the component draws the group as a list of its own. A settings page that is already one SettingsList takes the section form instead (Vue `#section`, Flutter `sectionBuilder`, SwiftUI and Compose `sectionContent`): it receives the group as one SettingsSection and `select(item)`, which runs a row of the group (the status action, or the guide, which the component still presents) and returns whether the row was one; the page lists the section among its own and hands its rows to `select` first. The group's rows are keyed `notifications` and `backgroundDelivery`, so the page's own rows keep other keys. Pair it with PermissionPrompt(softAsk) for the first ask and NotificationPreferences for in-app switches. Label helpers on the native kits: notificationStatusLabel, backgroundDeliveryLabel. For Android (Flutter and Compose), `residentMode` adds the resident connection switch, keyed `residentConnection`, and while it is on the battery optimization row `residentBattery` can appear. The `residentModeChange` callback receives the new boolean value. The battery row runs `openBatterySettings`. A page using the section form forwards the toggle from its own `onToggle` to `select`. Compose places the explanation under the row title. Flutter uses it as the section footer unless the host provides one. On the Vue kit, `launchAtLogin` (desktop hosts) adds the switch keyed `launchAtLogin` with its hint as the row's description, and `launchAtLogin` reports the next value; the section slot also hands over `toggle(item, on)`, which runs that switch and returns whether the row was one, so the page hands its own toggles to it first.",
+        "zh": "行：「新消息通知」及其状态（statusAction：能申请时由宿主申请权限，否则打开系统设置；不传回调时该行只是信息），传了 `background` 时还有「后台接收消息」，点开为 BottomSheet 引导：为什么要后台运行、同值的「电池使用」（openBatterySettings），以及提示允许自启动后宿主给的 vendorActions。分组经 SettingsList 绘制，其分组支持 `footer`。不用 section 插槽时组件自己画成一份只有这一组的列表。设置页本身已是一个 SettingsList 时改用分组形态（Vue `#section`，Flutter `sectionBuilder`，SwiftUI 与 Compose `sectionContent`）：拿到作为一个 SettingsSection 的这一组和 `select(item)`，后者执行这一组的行（状态动作，或仍由组件呈现的引导）并返回该行是否属于这一组；设置页把这一组排进自己的分组，行先交给 `select`。这一组的行 key 为 `notifications` 与 `backgroundDelivery`，设置页自己的行用别的 key。首次询问配合 PermissionPrompt(softAsk)，应用内开关用 NotificationPreferences。原生端文案函数：notificationStatusLabel、backgroundDeliveryLabel。Android（Flutter 和 Compose）通过 `residentMode` 显示常驻连接开关，key 为 `residentConnection`，开着时可显示关闭电池优化行 `residentBattery`。回调 `residentModeChange` 收到新的布尔值，电池行执行 `openBatterySettings`。用分组形态的设置页在自己的 `onToggle` 里也先把开关行交给 `select`。Compose 将说明放在行标题下方。Flutter 在宿主未传入自定义页脚时用说明作为分组页脚。Vue 端桌面宿主传 `launchAtLogin` 时显示开关行 `launchAtLogin`，说明写在行内，切换由 `launchAtLogin` 报新值；分组插槽同时给出 `toggle(item, on)`，执行这个开关并返回该行是否属于这一组，设置页的开关行先交给它。"
       }
     },
     {
