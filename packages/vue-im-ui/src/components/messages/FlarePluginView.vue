@@ -61,6 +61,8 @@ export interface FlarePluginViewProps {
   overviewPart?: "quick" | "lists";
   /** The host is offline: every action is disabled (not hidden) and the primary says when it comes back (R8). */
   offline?: boolean;
+  /** An authorized read opens in a local page even while commands wait for the network. */
+  offlineDetail?: boolean;
   /** Page hosts give long action forms their own full-height editor. */
   formPresentation?: "sheet" | "page";
   /** Host-owned grouping for administrative forms; validation and values are unchanged. */
@@ -207,6 +209,7 @@ const {
   adminFlow,
   adminLayout,
   detailKey,
+  detailLocked,
   firstRowsIndex,
   footerKeys,
   inlineFormAction,
@@ -286,7 +289,7 @@ const {
         variant="quiet"
         size="sm"
         appearance="text"
-        :disabled="locked"
+        :disabled="detailLocked"
         data-detail-key="true"
         @click="emit('openDetail')"
       >

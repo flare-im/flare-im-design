@@ -27,7 +27,8 @@ function usePluginInteractionState(props: PluginViewProps) {
   );
   const hostLocked = computed(() => hostBusy.value || offline.value);
   const locked = computed(() => hostLocked.value || inlinePending.value);
-  return { selecting, offline, hostBusy, inlinePending, hostLocked, locked };
+  const detailLocked = computed(() => props.offlineDetail ? hostBusy.value || inlinePending.value : locked.value);
+  return { selecting, offline, hostBusy, inlinePending, hostLocked, locked, detailLocked };
 }
 
 export function usePluginViewState(props: PluginViewProps, emit: PluginViewEmit) {

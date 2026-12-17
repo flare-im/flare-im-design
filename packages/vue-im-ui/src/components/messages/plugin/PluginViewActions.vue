@@ -14,6 +14,7 @@ const {
   actionsInRows,
   adminFlow,
   detailKey,
+  detailLocked,
   emit,
   footerActionGroups,
   footerActions,
@@ -261,7 +262,7 @@ const leadsFirstList = computed(() => listGroups.value.length > 0 && !listGroups
       variant="quiet"
       size="sm"
       appearance="text"
-      :disabled="locked"
+      :disabled="detailLocked"
       data-detail-key="true"
       @click="emit('openDetail')"
     >
@@ -304,7 +305,7 @@ const leadsFirstList = computed(() => listGroups.value.length > 0 && !listGroups
       variant="quiet"
       size="sm"
       appearance="text"
-      :disabled="locked"
+      :disabled="detailLocked"
       data-detail-key="true"
       @click="emit('openDetail')"
     >

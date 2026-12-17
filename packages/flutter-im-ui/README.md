@@ -18,6 +18,14 @@ composer drafts. Applications must not import files below `lib/src`.
 
 During monorepo development, use a path dependency pointing to `packages/flutter-im-ui`.
 
+### Conversation tasks
+
+Use `FlareTaskList` with the current status, SDK-filtered items and totals.
+`FlareTaskDetail` takes the selected item, resolved member names and allowed
+action callbacks. Keep `offline` true until the connection is online. Tabs
+and detail navigation remain available while writes are disabled. Set
+`FlarePluginView.localDetail` only for a card backed by a local projection.
+
 ### Voice messages
 
 With `enableVoice` and `onVoiceSend`, tap the mic for a hint or hold it for

@@ -114,13 +114,15 @@ The package owns rendering, focus, selection affordances, responsive composition
 
 General UI and IM UI are logical layers inside one cohesive package. They are not separate placeholder packages and there are no compatibility entry points for the former repository layout.
 
-## 消息链接与插件投票
+## 消息链接与插件交互
 
 - 链接卡片核对站点名，富文本核对同一链接的可见文字。文件名和框架名（如 `README.md`、`Node.js`）只有写成完整 URL 时才参与核对。来源不一致时，组件只展示双方主机与端口的提示，不提供可跳转的链接。
 - `FlarePluginView` 和 `FlarePluginPage` 的单选投票在本地暂选。确认后继续执行插件声明的提醒和表单。取消或点回原项不产生请求。日程 `rsvp` 仍为单击回复，多选仍由提交按钮发送。
 - 宿主在消息渲染器上层调用 `provideFlareContentOffline(() => offline.value)`。卡片断线时保留暂选，允许取消，恢复连接后仍需确认。自定义渲染器可用 `useFlareContentOffline()` 读取同一状态。插件页面通过 `offline` 属性传递连接状态。
 - `FlareDangerConfirm` 的 `disabled` 只禁用确认，用户仍能取消和关闭。操作提交中用 `busy` 锁定全部控件。
 - `FlarePluginPage` 和 `FlareAccountView` 的 `onRevealBalance` 每次显示前向宿主请求验证。未提供时禁用显示键。验证成功的展示数据只留在当前组件，失焦、隐藏、离线、换号或页面更新时清除，晚到结果失效。
+- 宿主将已授权的卡片详情映射到本地页面时，`FlarePluginView` 的 `offlineDetail` 只允许离线查看详情。提交、选择、转发副本和忙碌锁的限制保持不变。
+- `FlareTaskPage` 展示会话任务列表或 `taskId` 指向的详情。宿主按 `filter` 读取对应的 SDK 投影，按 `command` 提交变更。`offline` 保留筛选和详情导航，禁用写操作。`canCreate` 由会话输入栏菜单决定。`FlareCheckbox` 的 `round` 用于清单里的圆形勾选框。
 - `FlarePluginDetailSheet` 通过 `offline` 禁止离线提交和翻页。读写过程中保留当前内容，等待操作完成。
 
 ## 名单与最近服务

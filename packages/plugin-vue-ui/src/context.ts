@@ -58,6 +58,8 @@ export const pluginUiErrorTextKey: InjectionKey<CorePluginErrorText> = Symbol("c
  * without one the kit keeps its fallback (the notice's description without a key, the "image unavailable" frame).
  */
 export interface CorePluginHost {
+  /** Route a Core-authorized card detail to the host's locally readable page. */
+  detailPage?: (message: import("@flareim/core-sdk/plugin-ui").PluginMessageEnvelope) => CorePluginPageEntry | undefined;
   /** Use the authorized detail document even if the catalog also offers a bundle. */
   declarativeDetail?: (pluginId: string, contributionId: string) => boolean;
   /** Browsing long card records can use a full-height page on Web hosts. */

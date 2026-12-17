@@ -126,6 +126,7 @@ class FlarePluginView extends StatefulWidget {
     this.settleToken = 0,
     this.onAction,
     this.onOpenDetail,
+    this.localDetail = false,
     this.resolveImage,
     this.onQrRefresh,
     this.upgradeStatus,
@@ -267,6 +268,10 @@ class FlarePluginView extends StatefulWidget {
   /// under the action keys when the view has a detail no entries block offers
   /// (spec rules.detailKey). Without it the card offers no view details key.
   final VoidCallback? onOpenDetail;
+
+  /// This host can open the detail from an authorized local projection.
+  /// Actions on the card stay offline.
+  final bool localDetail;
 
   /// Image blocks: turns the block's asset path or private file id into what
   /// the host fetched. Without it an image block keeps its frame and says the
@@ -786,7 +791,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
             variant: FlareButtonVariant.quiet,
             size: FlareControlSize.sm,
             appearance: FlareButtonAppearance.text,
-            disabled: _locked || widget.offline,
+            disabled: _locked || (widget.offline && !widget.localDetail),
             onPressed: openDetail,
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1019,7 +1024,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
                 block: block,
                 userOf: _userOf,
                 viewerId: widget.viewerId,
-                onSeeAll: widget.offline ? null : widget.onOpenDetail,
+                onSeeAll: widget.offline && !widget.localDetail ? null : widget.onOpenDetail,
               ),
               FlarePluginPeopleBlock() => _PeopleBlock(
                 block: block,

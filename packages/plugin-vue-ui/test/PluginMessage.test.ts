@@ -518,3 +518,18 @@ describe("CorePluginMessage", () => {
     expect(port.presentMessage).toHaveBeenCalledTimes(2);
   });
 });
+
+it("opens an authorized local detail while disconnected, without unlocking card commands or invoking the remote sheet", async () => {
+  const port = fakePort({ presentMessage: vi.fn(async () => card({ detail: true, blocks: [] })) });
+  const openPage = vi.fn();
+  const detail = { page: "acme.poll.list", pluginId: "acme.poll", args: { pollId: "p1" }, title: "Details" };
+  const { wrapper } = mountWithSession(port, () => h({ setup() {
+    provideFlareContentOffline(() => true);
+    return () => h(CorePluginMessage, { content, messageId: "srv-1" });
+  } }), undefined, { plugin: { detailPage: () => detail }, options: { openPage } });
+  await flushPromises();
+  await wrapper.get("[data-detail-key]").trigger("click");
+  expect(openPage).toHaveBeenCalledWith(detail);
+  expect(wrapper.get("[data-action-id='note']").attributes("disabled")).toBeDefined();
+  expect(port.pluginDetail).not.toHaveBeenCalled();
+});

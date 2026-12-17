@@ -38,6 +38,7 @@ export { default as FlareLocationMessage } from "./messages/standalone/FlareLoca
 export { default as FlareContactMessage } from "./messages/standalone/FlareContactMessage.vue";
 export { default as FlareLinkCardMessage } from "./messages/standalone/FlareLinkCardMessage.vue";
 export { default as FlareVoteMessage } from "./messages/standalone/FlareVoteMessage.vue";
+export { default as FlareTaskPage } from "./messages/FlareTaskPage.vue";
 export { default as FlareTaskMessage } from "./messages/standalone/FlareTaskMessage.vue";
 export { default as FlareStickerMessage } from "./messages/standalone/FlareStickerMessage.vue";
 export { default as FlareEmojiMessage } from "./messages/standalone/FlareEmojiMessage.vue";

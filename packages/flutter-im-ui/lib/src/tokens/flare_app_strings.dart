@@ -2923,6 +2923,117 @@ class FlareAppStrings {
   /// 正在读取消息 · Reading messages
   String get syncLoadingConversations => _text('sync.loadingConversations');
 
+  /// 调整截止时间 · Change deadline
+  String get taskAdjust => _text('task.adjust');
+
+  /// 全部 · All
+  String get taskAll => _text('task.all');
+
+  /// 分配给我 · Assigned to me
+  String get taskAssigned => _text('task.assigned');
+
+  /// 负责人 · Assignees
+  String get taskAssignees => _text('task.assignees');
+
+  /// 取消任务 · Cancel task
+  String get taskCancel => _text('task.cancel');
+
+  /// 取消后负责人不能再更新进度 · Assignees will no longer be able to update progress.
+  String get taskCancelHint => _text('task.cancelHint');
+
+  /// 已取消 · Cancelled
+  String get taskCancelled => _text('task.cancelled');
+
+  /// 由{name}取消 · Cancelled by {name}
+  String taskCancelledBy({required Object name}) => _format('task.cancelledBy', {'name': name});
+
+  /// 任务已取消，不能再更新进度。 · This task was cancelled. Progress is locked.
+  String get taskClosed => _text('task.closed');
+
+  /// 完成我的部分 · Complete my part
+  String get taskComplete => _text('task.complete');
+
+  /// 新建 · New
+  String get taskCreate => _text('task.create');
+
+  /// {name}创建 · Created by {name}
+  String taskCreator({required Object name}) => _format('task.creator', {'name': name});
+
+  /// {time} 截止 · Due {time}
+  String taskDeadline({required Object time}) => _format('task.deadline', {'time': time});
+
+  /// 任务详情 · Task details
+  String get taskDetail => _text('task.detail');
+
+  /// 已完成 · Done
+  String get taskDone => _text('task.done');
+
+  /// 截止时间 · Deadline
+  String get taskDue => _text('task.due');
+
+  /// 暂无{status}的任务 · No tasks · {status}
+  String taskEmpty({required Object status}) => _format('task.empty', {'status': status});
+
+  /// 全员已完成 · Everyone is done
+  String get taskFinished => _text('task.finished');
+
+  /// 你的部分已完成，所有人都已完成。 · You finished your part. Everyone is done.
+  String get taskFinishedAll => _text('task.finishedAll');
+
+  /// {count} 项已逾期 · {count} overdue
+  String taskLate({required Object count}) => _format('task.late', {'count': count});
+
+  /// {name}（我） · {name} (me)
+  String taskMe({required Object name}) => _format('task.me', {'name': name});
+
+  /// 我的任务 · My tasks
+  String get taskMine => _text('task.mine');
+
+  /// 我已完成 · My part is done
+  String get taskMyDone => _text('task.myDone');
+
+  /// 无截止时间 · No deadline
+  String get taskNoDeadline => _text('task.noDeadline');
+
+  /// 本群暂无分配给我的任务 · No tasks assigned to you here
+  String get taskNoItems => _text('task.noItems');
+
+  /// 暂无待办 · Nothing to do
+  String get taskNoTodo => _text('task.noTodo');
+
+  /// 离线，仅可查看已保存的任务 · Offline. Saved tasks are read-only.
+  String get taskOffline => _text('task.offline');
+
+  /// 进行中 · Open
+  String get taskOpen => _text('task.open');
+
+  /// 已逾期 · Overdue
+  String get taskOverdue => _text('task.overdue');
+
+  /// 待完成 · Pending
+  String get taskPending => _text('task.pending');
+
+  /// {done} / {total} 已完成 · {done} / {total} complete
+  String taskProgress({required Object done, required Object total}) => _format('task.progress', {'done': done, 'total': total});
+
+  /// 撤销完成 · Undo completion
+  String get taskReopen => _text('task.reopen');
+
+  /// {status} · {count} 项 · {status} · {count}
+  String taskResult({required Object status, required Object count}) => _format('task.result', {'status': status, 'count': count});
+
+  /// 查看全部 · Show all
+  String get taskShowAll => _text('task.showAll');
+
+  /// 任务状态 · Task status
+  String get taskStatus => _text('task.status');
+
+  /// {count} 项待办 · {count} to do
+  String taskTodo({required Object count}) => _format('task.todo', {'count': count});
+
+  /// 你的部分已完成，任务仍在等待其他人。 · You finished your part. Waiting for others.
+  String get taskWaiting => _text('task.waiting');
+
   /// {count}天前 · {count}d ago
   String timeDaysAgo({required Object count}) => _format('time.daysAgo', {'count': count});
 
@@ -3974,6 +4085,43 @@ const Map<String, String> _zhCN = {
   'storage.clearTitle': '清理{name}',
   'sync.failed': '同步失败',
   'sync.loadingConversations': '正在读取消息',
+  'task.adjust': '调整截止时间',
+  'task.all': '全部',
+  'task.assigned': '分配给我',
+  'task.assignees': '负责人',
+  'task.cancel': '取消任务',
+  'task.cancelHint': '取消后负责人不能再更新进度',
+  'task.cancelled': '已取消',
+  'task.cancelledBy': '由{name}取消',
+  'task.closed': '任务已取消，不能再更新进度。',
+  'task.complete': '完成我的部分',
+  'task.create': '新建',
+  'task.creator': '{name}创建',
+  'task.deadline': '{time} 截止',
+  'task.detail': '任务详情',
+  'task.done': '已完成',
+  'task.due': '截止时间',
+  'task.empty': '暂无{status}的任务',
+  'task.finished': '全员已完成',
+  'task.finishedAll': '你的部分已完成，所有人都已完成。',
+  'task.late': '{count} 项已逾期',
+  'task.me': '{name}（我）',
+  'task.mine': '我的任务',
+  'task.myDone': '我已完成',
+  'task.noDeadline': '无截止时间',
+  'task.noItems': '本群暂无分配给我的任务',
+  'task.noTodo': '暂无待办',
+  'task.offline': '离线，仅可查看已保存的任务',
+  'task.open': '进行中',
+  'task.overdue': '已逾期',
+  'task.pending': '待完成',
+  'task.progress': '{done} / {total} 已完成',
+  'task.reopen': '撤销完成',
+  'task.result': '{status} · {count} 项',
+  'task.showAll': '查看全部',
+  'task.status': '任务状态',
+  'task.todo': '{count} 项待办',
+  'task.waiting': '你的部分已完成，任务仍在等待其他人。',
   'time.daysAgo': '{count}天前',
   'time.hoursAgo': '{count}小时前',
   'time.justNow': '刚刚',
@@ -4962,6 +5110,43 @@ const Map<String, String> _enUS = {
   'storage.clearTitle': 'Clear {name}',
   'sync.failed': 'Sync failed',
   'sync.loadingConversations': 'Reading messages',
+  'task.adjust': 'Change deadline',
+  'task.all': 'All',
+  'task.assigned': 'Assigned to me',
+  'task.assignees': 'Assignees',
+  'task.cancel': 'Cancel task',
+  'task.cancelHint': 'Assignees will no longer be able to update progress.',
+  'task.cancelled': 'Cancelled',
+  'task.cancelledBy': 'Cancelled by {name}',
+  'task.closed': 'This task was cancelled. Progress is locked.',
+  'task.complete': 'Complete my part',
+  'task.create': 'New',
+  'task.creator': 'Created by {name}',
+  'task.deadline': 'Due {time}',
+  'task.detail': 'Task details',
+  'task.done': 'Done',
+  'task.due': 'Deadline',
+  'task.empty': 'No tasks · {status}',
+  'task.finished': 'Everyone is done',
+  'task.finishedAll': 'You finished your part. Everyone is done.',
+  'task.late': '{count} overdue',
+  'task.me': '{name} (me)',
+  'task.mine': 'My tasks',
+  'task.myDone': 'My part is done',
+  'task.noDeadline': 'No deadline',
+  'task.noItems': 'No tasks assigned to you here',
+  'task.noTodo': 'Nothing to do',
+  'task.offline': 'Offline. Saved tasks are read-only.',
+  'task.open': 'Open',
+  'task.overdue': 'Overdue',
+  'task.pending': 'Pending',
+  'task.progress': '{done} / {total} complete',
+  'task.reopen': 'Undo completion',
+  'task.result': '{status} · {count}',
+  'task.showAll': 'Show all',
+  'task.status': 'Task status',
+  'task.todo': '{count} to do',
+  'task.waiting': 'You finished your part. Waiting for others.',
   'time.daysAgo': '{count}d ago',
   'time.hoursAgo': '{count}h ago',
   'time.justNow': 'Just now',

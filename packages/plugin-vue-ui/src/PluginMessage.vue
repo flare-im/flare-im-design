@@ -216,8 +216,12 @@ function bundleDetailFallback(): void {
   bundleDetail.value = null;
   openDeclarativeDetail();
 }
+const localDetail = computed(() => openPage && !props.previewMode && view.value.available && view.value.detail &&
+  !view.value.unavailableReason && envelope.value ? pluginHost.detailPage?.(envelope.value) : undefined);
 function openDetail(): void {
-  if (!view.value.available || !view.value.detail || props.previewMode || offline() || inDetail.busyActionId || onCard.busyActionId) return;
+  if (!view.value.available || !view.value.detail || props.previewMode || inDetail.busyActionId || onCard.busyActionId) return;
+  if (localDetail.value) return openPage?.(localDetail.value);
+  if (offline()) return;
   const message = session.value?.envelope(props.content);
   const offered = (view.value as { bundle?: unknown }).bundle === true;
   if (pluginHost.bundles && message && offered && !pluginHost.declarativeDetail?.(message.pluginId, message.contributionId)) {
@@ -304,6 +308,7 @@ onBeforeUnmount(() => { viewGeneration++; actionScope++; detailGeneration++; sto
   </FlareBottomSheet>
   <FlarePluginView
     :view="shownView"
+    :offline-detail="Boolean(localDetail)"
     v-bind="previewMode ? {} : solitaireEditFields(card.editText)"
     :summarize-choices="poll"
     :display-name="displayName"

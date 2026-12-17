@@ -2906,6 +2906,117 @@ class FlareAppStrings private constructor(
     /** 正在读取消息 · Reading messages */
     val syncLoadingConversations: String get() = text("sync.loadingConversations")
 
+    /** 调整截止时间 · Change deadline */
+    val taskAdjust: String get() = text("task.adjust")
+
+    /** 全部 · All */
+    val taskAll: String get() = text("task.all")
+
+    /** 分配给我 · Assigned to me */
+    val taskAssigned: String get() = text("task.assigned")
+
+    /** 负责人 · Assignees */
+    val taskAssignees: String get() = text("task.assignees")
+
+    /** 取消任务 · Cancel task */
+    val taskCancel: String get() = text("task.cancel")
+
+    /** 取消后负责人不能再更新进度 · Assignees will no longer be able to update progress. */
+    val taskCancelHint: String get() = text("task.cancelHint")
+
+    /** 已取消 · Cancelled */
+    val taskCancelled: String get() = text("task.cancelled")
+
+    /** 由{name}取消 · Cancelled by {name} */
+    fun taskCancelledBy(name: Any): String = format("task.cancelledBy", "name" to name)
+
+    /** 任务已取消，不能再更新进度。 · This task was cancelled. Progress is locked. */
+    val taskClosed: String get() = text("task.closed")
+
+    /** 完成我的部分 · Complete my part */
+    val taskComplete: String get() = text("task.complete")
+
+    /** 新建 · New */
+    val taskCreate: String get() = text("task.create")
+
+    /** {name}创建 · Created by {name} */
+    fun taskCreator(name: Any): String = format("task.creator", "name" to name)
+
+    /** {time} 截止 · Due {time} */
+    fun taskDeadline(time: Any): String = format("task.deadline", "time" to time)
+
+    /** 任务详情 · Task details */
+    val taskDetail: String get() = text("task.detail")
+
+    /** 已完成 · Done */
+    val taskDone: String get() = text("task.done")
+
+    /** 截止时间 · Deadline */
+    val taskDue: String get() = text("task.due")
+
+    /** 暂无{status}的任务 · No tasks · {status} */
+    fun taskEmpty(status: Any): String = format("task.empty", "status" to status)
+
+    /** 全员已完成 · Everyone is done */
+    val taskFinished: String get() = text("task.finished")
+
+    /** 你的部分已完成，所有人都已完成。 · You finished your part. Everyone is done. */
+    val taskFinishedAll: String get() = text("task.finishedAll")
+
+    /** {count} 项已逾期 · {count} overdue */
+    fun taskLate(count: Any): String = format("task.late", "count" to count)
+
+    /** {name}（我） · {name} (me) */
+    fun taskMe(name: Any): String = format("task.me", "name" to name)
+
+    /** 我的任务 · My tasks */
+    val taskMine: String get() = text("task.mine")
+
+    /** 我已完成 · My part is done */
+    val taskMyDone: String get() = text("task.myDone")
+
+    /** 无截止时间 · No deadline */
+    val taskNoDeadline: String get() = text("task.noDeadline")
+
+    /** 本群暂无分配给我的任务 · No tasks assigned to you here */
+    val taskNoItems: String get() = text("task.noItems")
+
+    /** 暂无待办 · Nothing to do */
+    val taskNoTodo: String get() = text("task.noTodo")
+
+    /** 离线，仅可查看已保存的任务 · Offline. Saved tasks are read-only. */
+    val taskOffline: String get() = text("task.offline")
+
+    /** 进行中 · Open */
+    val taskOpen: String get() = text("task.open")
+
+    /** 已逾期 · Overdue */
+    val taskOverdue: String get() = text("task.overdue")
+
+    /** 待完成 · Pending */
+    val taskPending: String get() = text("task.pending")
+
+    /** {done} / {total} 已完成 · {done} / {total} complete */
+    fun taskProgress(done: Any, total: Any): String = format("task.progress", "done" to done, "total" to total)
+
+    /** 撤销完成 · Undo completion */
+    val taskReopen: String get() = text("task.reopen")
+
+    /** {status} · {count} 项 · {status} · {count} */
+    fun taskResult(status: Any, count: Any): String = format("task.result", "status" to status, "count" to count)
+
+    /** 查看全部 · Show all */
+    val taskShowAll: String get() = text("task.showAll")
+
+    /** 任务状态 · Task status */
+    val taskStatus: String get() = text("task.status")
+
+    /** {count} 项待办 · {count} to do */
+    fun taskTodo(count: Any): String = format("task.todo", "count" to count)
+
+    /** 你的部分已完成，任务仍在等待其他人。 · You finished your part. Waiting for others. */
+    val taskWaiting: String get() = text("task.waiting")
+
     /** {count}天前 · {count}d ago */
     fun timeDaysAgo(count: Any): String = format("time.daysAgo", "count" to count)
 
@@ -3976,6 +4087,43 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["storage.clearTitle"] = "清理{name}"
     table["sync.failed"] = "同步失败"
     table["sync.loadingConversations"] = "正在读取消息"
+    table["task.adjust"] = "调整截止时间"
+    table["task.all"] = "全部"
+    table["task.assigned"] = "分配给我"
+    table["task.assignees"] = "负责人"
+    table["task.cancel"] = "取消任务"
+    table["task.cancelHint"] = "取消后负责人不能再更新进度"
+    table["task.cancelled"] = "已取消"
+    table["task.cancelledBy"] = "由{name}取消"
+    table["task.closed"] = "任务已取消，不能再更新进度。"
+    table["task.complete"] = "完成我的部分"
+    table["task.create"] = "新建"
+    table["task.creator"] = "{name}创建"
+    table["task.deadline"] = "{time} 截止"
+    table["task.detail"] = "任务详情"
+    table["task.done"] = "已完成"
+    table["task.due"] = "截止时间"
+    table["task.empty"] = "暂无{status}的任务"
+    table["task.finished"] = "全员已完成"
+    table["task.finishedAll"] = "你的部分已完成，所有人都已完成。"
+    table["task.late"] = "{count} 项已逾期"
+    table["task.me"] = "{name}（我）"
+    table["task.mine"] = "我的任务"
+    table["task.myDone"] = "我已完成"
+    table["task.noDeadline"] = "无截止时间"
+    table["task.noItems"] = "本群暂无分配给我的任务"
+    table["task.noTodo"] = "暂无待办"
+    table["task.offline"] = "离线，仅可查看已保存的任务"
+    table["task.open"] = "进行中"
+    table["task.overdue"] = "已逾期"
+    table["task.pending"] = "待完成"
+    table["task.progress"] = "{done} / {total} 已完成"
+    table["task.reopen"] = "撤销完成"
+    table["task.result"] = "{status} · {count} 项"
+    table["task.showAll"] = "查看全部"
+    table["task.status"] = "任务状态"
+    table["task.todo"] = "{count} 项待办"
+    table["task.waiting"] = "你的部分已完成，任务仍在等待其他人。"
     table["time.daysAgo"] = "{count}天前"
     table["time.hoursAgo"] = "{count}小时前"
     table["time.justNow"] = "刚刚"
@@ -4006,7 +4154,7 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(1970)
+    val table = HashMap<String, String>(2044)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -4994,6 +5142,43 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["storage.clearTitle"] = "Clear {name}"
     table["sync.failed"] = "Sync failed"
     table["sync.loadingConversations"] = "Reading messages"
+    table["task.adjust"] = "Change deadline"
+    table["task.all"] = "All"
+    table["task.assigned"] = "Assigned to me"
+    table["task.assignees"] = "Assignees"
+    table["task.cancel"] = "Cancel task"
+    table["task.cancelHint"] = "Assignees will no longer be able to update progress."
+    table["task.cancelled"] = "Cancelled"
+    table["task.cancelledBy"] = "Cancelled by {name}"
+    table["task.closed"] = "This task was cancelled. Progress is locked."
+    table["task.complete"] = "Complete my part"
+    table["task.create"] = "New"
+    table["task.creator"] = "Created by {name}"
+    table["task.deadline"] = "Due {time}"
+    table["task.detail"] = "Task details"
+    table["task.done"] = "Done"
+    table["task.due"] = "Deadline"
+    table["task.empty"] = "No tasks · {status}"
+    table["task.finished"] = "Everyone is done"
+    table["task.finishedAll"] = "You finished your part. Everyone is done."
+    table["task.late"] = "{count} overdue"
+    table["task.me"] = "{name} (me)"
+    table["task.mine"] = "My tasks"
+    table["task.myDone"] = "My part is done"
+    table["task.noDeadline"] = "No deadline"
+    table["task.noItems"] = "No tasks assigned to you here"
+    table["task.noTodo"] = "Nothing to do"
+    table["task.offline"] = "Offline. Saved tasks are read-only."
+    table["task.open"] = "Open"
+    table["task.overdue"] = "Overdue"
+    table["task.pending"] = "Pending"
+    table["task.progress"] = "{done} / {total} complete"
+    table["task.reopen"] = "Undo completion"
+    table["task.result"] = "{status} · {count}"
+    table["task.showAll"] = "Show all"
+    table["task.status"] = "Task status"
+    table["task.todo"] = "{count} to do"
+    table["task.waiting"] = "You finished your part. Waiting for others."
     table["time.daysAgo"] = "{count}d ago"
     table["time.hoursAgo"] = "{count}h ago"
     table["time.justNow"] = "Just now"
@@ -5024,7 +5209,7 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(1970)
+    val table = HashMap<String, String>(2044)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

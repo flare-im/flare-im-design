@@ -8,6 +8,8 @@ const props = withDefaults(
     /** Accessible name when no visible label names the box (a checkbox inside a row or a table cell). */
     ariaLabel?: string;
     disabled?: boolean;
+    /** Round markers for a checklist of actions. */
+    round?: boolean;
     /** Tri-state indeterminate look. */
     indeterminate?: boolean;
   }>(),
@@ -29,7 +31,7 @@ function toggle(): void {
       type="button"
       role="checkbox"
       class="flare-checkbox__box"
-      :class="{ 'is-on': checked || indeterminate }"
+      :class="{ 'is-on': checked || indeterminate, 'is-round': round }"
       :aria-checked="indeterminate ? 'mixed' : checked"
       :aria-label="ariaLabel || label"
       :disabled="disabled"
@@ -70,6 +72,7 @@ function toggle(): void {
 }
 .flare-checkbox__box::after { content: ""; position: absolute; width: var(--flare-size-layout-touch-target); height: var(--flare-size-layout-touch-target); }
 .flare-checkbox__box:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
+.flare-checkbox__box.is-round { border-radius: var(--flare-size-radius-full); border-color: var(--flare-color-text-secondary); }
 .flare-checkbox__box.is-on {
   background: var(--flare-color-primary);
   border-color: var(--flare-color-primary);
