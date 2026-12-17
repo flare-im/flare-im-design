@@ -18,6 +18,8 @@ enum FlareMessageIntentAction {
   cardOpen,
   locationOpen,
   resend,
+  resumeUpload,
+  cancelUpload,
   toggleSelect,
   swipeReply,
   reply,
@@ -31,6 +33,7 @@ enum FlareMessageIntentAction {
   joinChain,
   openMiniProgram,
   acceptGroupInvite,
+  openPollDetails,
   openDiscussion,
   openDraft,
 }

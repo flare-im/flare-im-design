@@ -190,10 +190,11 @@ void main() {
         ),
       );
 
-      final width = (240 - 2 * FlareSizes.spacingXs) / 3;
+      const firstWidth = 240.0;
+      const width = (firstWidth - FlareSizes.spacingXs) / 2;
       Size tile(int n) =>
           tester.getSize(find.bySemanticsLabel(RegExp('第 $n 张图片')));
-      expect(tile(1).height, closeTo(width * 3 / 4, 0.01));
+      expect(tile(1), const Size(firstWidth, firstWidth / 2.5));
       expect(tile(2).height, closeTo(width, 0.01));
       expect(tile(3).height, closeTo(width, 0.01));
       final loading = find.byWidgetPredicate(
@@ -206,7 +207,7 @@ void main() {
         (w) => w is Image && w.image is ResizeImage,
       );
       final decode = tester.widget<Image>(picture).image as ResizeImage;
-      expect(decode.width, (width * tester.view.devicePixelRatio).ceil());
+      expect(decode.width, (firstWidth * tester.view.devicePixelRatio).ceil());
     },
   );
 

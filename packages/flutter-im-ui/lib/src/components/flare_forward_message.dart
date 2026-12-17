@@ -92,13 +92,27 @@ class FlareForwardMessage extends StatelessWidget {
         // The row is a card: what a bubble would carry sits on the card
         // shell instead, so it keeps the neutral palette — as someone else's
         // message, whoever forwarded it.
-        return FlareMessageContentView(
-          content: content,
-          previewMode: true,
-          selectionMode: selectionMode,
-          surface: natural == FlareMessageSurface.bubble
-              ? FlareMessageSurface.card
-              : natural,
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: FlareSizes.spacingXs,
+          children: [
+            Text(
+              strings.forwardRecordSingle,
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontSize: FlareSizes.fontSizeXs,
+              ),
+            ),
+            FlareMessageContentView(
+              content: content,
+              previewMode: true,
+              selectionMode: selectionMode,
+              surface: natural == FlareMessageSurface.bubble
+                  ? FlareMessageSurface.card
+                  : natural,
+            ),
+          ],
         );
       case FlareForwardLayout.card:
         return FlareMessageCardShell(child: _card(context, colors, view, tag));
@@ -175,17 +189,9 @@ class FlareForwardMessage extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (view.more case final more?)
-                Text(
-                  more,
-                  style: TextStyle(
-                    color: colors.textSecondary,
-                    fontSize: FlareSizes.fontSizeSm,
-                  ),
-                ),
               const SizedBox(height: FlareSizes.spacingXs),
               Text(
-                view.hint,
+                "${FlareStrings.of(context).forwardRecordViewAll.replaceAll('{count}', '${record.items.length}')} ›",
                 style: TextStyle(
                   color: colors.primaryText,
                   fontSize: FlareSizes.fontSizeXs,

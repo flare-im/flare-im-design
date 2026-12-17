@@ -60,7 +60,7 @@ const actionLabel = computed(() => {
       return props.downloadLabel || t("messageMenu.downloadMedia");
   }
 });
-const actionIcon = computed(() => (saved.value ? "folder" : "download"));
+const actionIcon = computed(() => (saved.value ? "folder" : storageLabel.value ? "refresh" : "download"));
 const actionDisabled = computed(() => props.state === "downloading" && !props.cancelSave);
 
 function onAction(): void {

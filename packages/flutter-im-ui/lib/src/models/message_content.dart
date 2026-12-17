@@ -508,8 +508,14 @@ class FlareNotificationContent extends FlareMessageContent {
 }
 
 class FlarePlaceholderContent extends FlareMessageContent {
-  const FlarePlaceholderContent(this.label);
+  const FlarePlaceholderContent(
+    this.label, {
+    this.description,
+    this.expired = false,
+  });
   final String label;
+  final String? description;
+  final bool expired;
   @override
   String get type => 'placeholder';
 }
@@ -520,10 +526,12 @@ class FlarePollContent extends FlareMessageContent {
     required this.id,
     required this.title,
     this.options = const [],
+    this.subtitle,
   });
   final String id;
   final String title;
   final List<String> options;
+  final String? subtitle;
   @override
   String get type => 'vote';
 }

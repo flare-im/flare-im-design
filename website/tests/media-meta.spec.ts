@@ -49,16 +49,18 @@ async function expectDeliveryStates(fixture: Locator) {
     await expect(target.locator(`.message-status--${state}`)).toBeVisible();
     expect((await target.boundingBox())!.height).toBeCloseTo(initialHeight, 1);
   }
-  // The failed badge is a retry key beside the surface, outside its footer
-  // (spec/message-meta-placement-vectors.json rules.failed).
+  // The retry key follows the timestamp in the media footer.
   await picker.selectOption("failed");
   const retry = target.getByRole("button", { name: "发送失败，重试", exact: true });
   await expect(retry).toBeVisible();
-  await expect(target.locator(".message-meta-row .message-status")).toHaveCount(0);
+  await expect(target.locator(".message-meta-row .message-status--failed")).toHaveCount(1);
   await expect(target.locator(".message-failed-badge .status-badge")).toBeVisible();
   const badge = (await retry.boundingBox())!;
   const sticker = (await target.locator(".message-bubble").boundingBox())!;
-  expect(badge.x + badge.width).toBeLessThanOrEqual(sticker.x);
+  const time = (await target.locator(".message-meta-row__text").first().boundingBox())!;
+  expect(badge.x).toBeGreaterThanOrEqual(time.x + time.width);
+  expect(Math.abs((badge.y + badge.height / 2) - (time.y + time.height / 2))).toBeLessThanOrEqual(2);
+  expect(badge.x + badge.width).toBeLessThanOrEqual(sticker.x + sticker.width + 1);
   expect((await target.boundingBox())!.height).toBeCloseTo(initialHeight, 1);
   await retry.focus();
   await retry.press("Enter");

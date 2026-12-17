@@ -8,7 +8,7 @@
     "bubbleFooter": "Inside the bubble, its own row under the content, at the trailing edge.",
     "below": "Under the surface with a gap of spacing.xs, at the trailing edge (inline-end) for incoming and outgoing messages alike. Nothing of the meta is drawn over the media or the card (the old Vue overlay pill is gone).",
     "tone": "onOutgoing (status.onOutgoing, read uses status.readOnOutgoing) only for inline or bubbleFooter on an outgoing bubble that has not failed. Every other case is default: message.metaForeground for the text, the default receipt palette (read uses status.read, the brand colour), status.failed for the failure.",
-    "failed": "Outgoing, failed: a red round exclamation badge sits outside the bubble or media. Tapping or activating it from the keyboard resends in place. Its accessible name is messageSendFailedRetry when retry is available and messageFailed otherwise. If retry is blocked, the badge states the reason. The target is at least 44 square on mobile and 28 square on desktop. expect.failedBadge says whether the case draws that badge.",
+    "failed": "Outgoing, failed: Vue and Flutter place a red exclamation badge after the time; SwiftUI and Compose put it outside the bubble or media. Tapping or activating it from the keyboard resends in place. Its accessible name is messageSendFailedRetry when retry is available and messageFailed otherwise. If retry is blocked, the badge states the reason. The target is at least 44 square on mobile and 28 square on desktop. expect.failedBadge says whether the case draws that badge.",
     "incoming": "Incoming messages show the time (and edited / ephemeral labels) only: no receipt glyph, no read summary, no failure badge."
   },
   "cases": [

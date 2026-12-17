@@ -731,6 +731,9 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
         // Keep the reading position through layout changes, including composer expansion.
         // Only a reader already following the end needs the bottom to move with the viewport.
         if (anchor.restoring || locatedRowId) return;
+        // The history hint changes the viewport height. Preserve the top when
+        // the whole scroll range is also within the near-bottom threshold.
+        if (historyStartHintShown && root.scrollTop <= 1) return;
         if (followTail.value || isAtBottom.value) {
           void scrollToBottom();
         }

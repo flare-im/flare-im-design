@@ -126,6 +126,8 @@ public struct FlareStringsTable: Sendable {
     public var messageBurnText: String = "阅后销毁文字"
     public var messageBurnTooLong: String = "文字过长，请缩短至 8 KB 以内。"
     public var messageExpired: String = "已过期"
+    public var messageExpiredTitle: String = "消息已过期"
+    public var messageExpiredDetail: String = "已超过可查看时间。"
     public var search: String = "搜索"
     public var clearSearch: String = "清除搜索"
     // Message actions
@@ -242,6 +244,9 @@ public struct FlareStringsTable: Sendable {
     public var releaseToCancel: String = "松开取消"
     public var createPoll: String = "发起投票"
     public var pollQuestionHint: String = "请输入问题"
+    public var pollMessageTitle: String = "投票"
+    public var pollMessageDetails: String = "查看详情"
+    public var pollMessageReadOnly: String = "仅供查看"
     public var pollOptionHint: @Sendable (Int) -> String = { index in "选项 \(index)" }
     public var removeOption: String = "删除选项"
     public var addOption: String = "添加选项"
@@ -627,6 +632,7 @@ public struct FlareStringsTable: Sendable {
     public var messageActionSheetEmpty: String = "暂无可用操作"
     /// A covered spoiler in a rich-text body, as assistive technology names it (en: "Spoiler, select to reveal").
     public var messageSpoilerReveal: String = "剧透内容，点按显示"
+    public var messageSpoilerShow: String = "显示隐藏内容"
     public var messageSpoilerHide: String = "收起隐藏内容"
     public var messageSelectCode: String = "选择整段代码"
     /// An album body and its tiles, as VoiceOver names them (en: "{count} images", "Image {index} of {count}",
@@ -969,6 +975,7 @@ public struct FlareStringsTable: Sendable {
     public var voicePlaybackFailed: String = "播放失败"
     /// en: "Image failed to load" — the image preview when the image cannot load.
     public var imageLoadFailed: String = "图片加载失败"
+    public var imageReload: String = "重新加载"
     public var imageAnimated: String = "动图"
     public var imageZoomIn: String = "放大图片"
     public var imageZoomReset: String = "恢复原始大小"
@@ -1656,6 +1663,8 @@ public struct FlareStringsTable: Sendable {
     public var meMenuPluginFallback: String = "插件"
     // Merged-forward record. `{count}`, `{title}` and `{subtitle}` are replaced by the component; the *One fields are the plural one forms (flarePlural).
     public var forwardRecordTitle: String = "合并转发"
+    public var forwardRecordSingle: String = "转发的消息"
+    public var forwardRecordViewAll: String = "查看全部 {count} 条消息"
     public var forwardRecordTotal: String = "共 {count} 条消息"
     public var forwardRecordTotalOne: String = "共 {count} 条消息"
     public var forwardRecordMore: String = "还有 {count} 条消息…"

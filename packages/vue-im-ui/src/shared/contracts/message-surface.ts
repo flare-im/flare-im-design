@@ -74,10 +74,7 @@ export function flareMessageMetaPlacement(surface: FlareMessageSurface, contentT
 /** How a bubble surface is painted (spec/message-surface-vectors.json palette). */
 export type FlareMessageBubbleTone = "incoming" | "outgoing" | "failed";
 
-/**
- * The bubble's tone: the side's palette, and the failure surface (fill, foreground and the red edge) only for an
- * outgoing message that failed (spec/message-surface-vectors.json palette).
- */
+/** The bubble tone records its side and whether an outgoing message failed. */
 export function flareMessageBubbleTone(self: boolean, status: MessageStatusState | undefined): FlareMessageBubbleTone {
   if (!self) return "incoming";
   return status === "failed" ? "failed" : "outgoing";

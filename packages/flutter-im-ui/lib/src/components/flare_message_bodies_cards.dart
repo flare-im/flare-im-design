@@ -412,17 +412,20 @@ class FlareVoteMessage extends StatelessWidget {
     required this.title,
     this.options = const [],
     this.total,
+    this.onOpenDetails,
     this.onSelect,
   });
 
   final String title;
   final List<FlareVoteOption> options;
   final String? total;
+  final VoidCallback? onOpenDetails;
   final void Function(FlareVoteOption option, int index)? onSelect;
 
   @override
   Widget build(BuildContext context) {
     final c = FlareColors.of(context);
+    final strings = FlareStrings.of(context);
     return Container(
       constraints: const BoxConstraints(minWidth: 220),
       padding: const EdgeInsets.symmetric(
@@ -434,22 +437,49 @@ class FlareVoteMessage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisSize: MainAxisSize.min,
+            spacing: FlareSizes.spacingXs,
             children: [
-              Icon(Icons.bar_chart, size: 16, color: c.textPrimary),
-              const SizedBox(width: 6),
-              Flexible(
+              Icon(Icons.bar_chart, size: 16, color: c.primaryText),
+              Expanded(
                 child: Text(
-                  title,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: FlareSizes.fontSizeLg,
-                    color: c.textPrimary,
-                  ),
+                  strings.pollMessageTitle,
+                  style: TextStyle(color: c.primaryText),
                 ),
               ),
+              if (onOpenDetails != null)
+                TextButton(
+                  onPressed: onOpenDetails,
+                  child: Text("${strings.pollMessageDetails} ›"),
+                )
+              else if (onSelect == null)
+                Text(
+                  strings.pollMessageReadOnly,
+                  style: TextStyle(
+                    color: c.textSecondary,
+                    fontSize: FlareSizes.fontSizeXs,
+                  ),
+                ),
             ],
           ),
+          const SizedBox(height: FlareSizes.spacingXs),
+          Text(
+            title,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: FlareSizes.fontSizeLg,
+              color: c.textPrimary,
+            ),
+          ),
+          if (total case final details? when details.isNotEmpty) ...[
+            const SizedBox(height: FlareSizes.spacingXs),
+            Text(
+              details,
+              style: TextStyle(
+                fontSize: FlareSizes.fontSizeXs,
+                color: c.textSecondary,
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           for (var i = 0; i < options.length; i++) ...[
             _tap(
@@ -457,10 +487,6 @@ class FlareVoteMessage extends StatelessWidget {
               _VoteRow(option: options[i], colors: c),
             ),
             if (i < options.length - 1) const SizedBox(height: 6),
-          ],
-          if (total != null && total!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(total!, style: TextStyle(fontSize: 11, color: c.textTertiary)),
           ],
         ],
       ),
@@ -501,7 +527,14 @@ class _VoteRow extends StatelessWidget {
               vertical: 7,
             ),
             child: Row(
+              spacing: FlareSizes.spacingSm,
               children: [
+                if (option.pct == null)
+                  Icon(
+                    Icons.radio_button_unchecked,
+                    size: 13,
+                    color: colors.textTertiary,
+                  ),
                 Expanded(
                   child: Text(
                     option.text,

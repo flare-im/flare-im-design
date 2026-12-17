@@ -6349,7 +6349,7 @@
       "name": "MessageMeta",
       "category": "Message",
       "summary": {
-        "en": "Stable metadata row composing timestamp, edited and ephemeral labels and delivery status. A failed own message shows a red badge outside the bubble (MessageBubble), never a text retry in the meta.",
+        "en": "Stable metadata row composing timestamp, edited and ephemeral labels and delivery status. A failed own message shows a red retry badge beside its timestamp.",
         "zh": "稳定的消息元数据行，组合时间、编辑/临时状态、送达状态与重试入口。"
       },
       "dataSource": {
@@ -6457,6 +6457,7 @@
       ],
       "eventPlatforms": {
         "resend": [
+          "vue",
           "flutter",
           "ios",
           "compose"
@@ -7225,6 +7226,9 @@
         "action",
         "copy",
         "openFile",
+        "pollDetails",
+        "resumeUpload",
+        "cancelUpload",
         "mediaDownload",
         "mediaReveal",
         "openLink",
@@ -7259,6 +7263,9 @@
         }
       },
       "eventPlatforms": {
+        "pollDetails": ["flutter"],
+        "resumeUpload": ["vue", "flutter"],
+        "cancelUpload": ["vue", "flutter"],
         "react": [
           "vue",
           "flutter",
@@ -8401,6 +8408,7 @@
         "mediaDownload",
         "mediaReveal",
         "openLink",
+        "pollDetails",
         "vote",
         "taskToggle",
         "cardOpen",
@@ -8429,6 +8437,7 @@
         }
       },
       "eventPlatforms": {
+        "pollDetails": ["flutter"],
         "locateMessage": [
           "vue",
           "flutter"
@@ -9680,6 +9689,7 @@
       },
       "states": [],
       "events": [
+        "openDetails",
         "select"
       ],
       "props": [
@@ -9720,6 +9730,7 @@
           }
         }
       ],
+      "eventPlatforms": { "openDetails": ["vue", "flutter"] },
       "platforms": {
         "vue": {
           "package": "@flareim/design-vue",

@@ -4,6 +4,7 @@ import type { ContentElem, MessageContentLike } from "../../../utils/contentElem
 import type { MessageMediaDownloadUiState } from "../MessageBubble.vue";
 import { normalizeToContentElem, pickNestedPayload } from "../../../utils/contentElem";
 import { messageExtraAsStrings } from "../../../utils/contentElem";
+import { readString } from "../../../utils/contentData";
 import { getContentDecodedPreview } from "../../../utils/messagePreview";
 import { imageInfoIsMotion } from "../../../utils/motionImage";
 import { isGifPlayAnimatedFromExtra, isStickerPlayAnimatedFromExtra } from "../../../utils/gifPlayback";
@@ -186,10 +187,16 @@ const viewProps = computed((): ViewBaseProps | null => {
 });
 
 // A content type no renderer claims. The decoded preview (when the sender attached
-// one) is the body; otherwise FlareUnknownMessage explains and keeps the raw type
-// as a diagnostic — the bare token as a body reads as a rendering bug.
+// one) is the body; otherwise FlareUnknownMessage explains the fallback.
 const fallbackSummary = computed(() => getContentDecodedPreview(decoded.value));
-const fallbackType = computed(() => String(decoded.value?.contentType ?? ""));
+const customPayload = computed(() => decoded.value ? pickNestedPayload(decoded.value, "custom") : {});
+const displayedCustomTitle = computed(() => readString(customPayload.value, "title"));
+const displayedCustomSummary = computed(() => {
+  const summary = readString(customPayload.value, "summary", "description");
+  const title = displayedCustomTitle.value;
+  if (summary === title) return "";
+  return title && summary.startsWith(`${title}\n`) ? summary.slice(title.length).trimStart() : summary;
+});
 </script>
 
 <template>
@@ -258,15 +265,21 @@ const fallbackType = computed(() => String(decoded.value?.contentType ?? ""));
     <AnnouncementView v-else-if="viewType === 'announcement' && viewProps" v-bind="viewProps" />
     <MiniProgramView v-else-if="viewType === 'miniProgram' && viewProps" v-bind="viewProps" />
     <InfoCardView
-      v-else-if="['thread', 'custom', 'app_card'].includes(viewType) && viewProps"
+      v-else-if="['thread', 'app_card'].includes(viewType) && viewProps"
       v-bind="viewProps"
       :nested-key="viewType"
     />
-    <PlaceholderView v-else-if="decoded && viewProps" v-bind="viewProps" />
+    <PlaceholderView v-else-if="viewType === 'placeholder' && viewProps" v-bind="viewProps" />
+    <FlareUnknownMessage
+      v-else-if="viewType === 'custom' && viewProps"
+      class="im-rich-message-card im-content-fallback"
+      :label="displayedCustomTitle"
+      :summary="displayedCustomSummary"
+      :self="isSelf"
+    />
     <FlareUnknownMessage
       v-else-if="decoded"
       class="im-content-fallback"
-      :content-type="fallbackType"
       :summary="fallbackSummary"
       :self="isSelf"
     />

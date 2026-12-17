@@ -7,7 +7,6 @@ import type { MessageLike } from "../../shared/contracts/messageRow";
 import {
   flareMessageMetaPlacement,
   flareMessageMetaTone,
-  flareMessageShowsFailedBadge,
   type FlareMessageSurface,
 } from "../../shared/contracts/message-surface";
 import {
@@ -31,7 +30,6 @@ export function useMessageBubbleMeta(
     surface: ComputedRef<FlareMessageSurface>;
     contentType: ComputedRef<string>;
     deliveryStatus: ComputedRef<MessageStatusState>;
-    isFailed: ComputedRef<boolean>;
     isSystemLike: ComputedRef<boolean>;
     isRecalled: ComputedRef<boolean>;
     isEdited: ComputedRef<boolean>;
@@ -39,7 +37,7 @@ export function useMessageBubbleMeta(
     senderLabel: ComputedRef<string>;
   },
 ) {
-  const { t, locale, surface, contentType, deliveryStatus, isFailed, isSystemLike, isRecalled, isEdited, messagePinned, senderLabel } = bubble;
+  const { t, locale, surface, contentType, deliveryStatus, isSystemLike, isRecalled, isEdited, messagePinned, senderLabel } = bubble;
   const messageTimeText = computed(() =>
     timeText(props.message.createdAt || props.message.clientCreatedAt),
   );
@@ -53,13 +51,9 @@ export function useMessageBubbleMeta(
   });
   const showMessageMeta = computed(() => Boolean(messageTimeText.value || isEdited.value || messagePinned.value || messageEphemeral.value !== "none" || showMessageStatus.value));
   const metaPlacement = computed(() => flareMessageMetaPlacement(surface.value, contentType.value));
-  const metaTone = computed(() => flareMessageMetaTone(metaPlacement.value, Boolean(props.self), deliveryStatus.value));
+  const metaTone = computed(() => flareMessageMetaTone(metaPlacement.value, Boolean(props.self), deliveryStatus.value === "failed" ? "sent" : deliveryStatus.value));
   // A painted bubble whose meta goes below (a voice note) draws the row after the surface, not inside it.
   const metaUnderSurface = computed(() => metaPlacement.value === "below" && surface.value === "bubble");
-  // A failed delivery's recovery key is the red badge outside the surface (P5-5), not part of the meta.
-  const showFailedBadge = computed(() =>
-    showMessageStatus.value && isFailed.value && flareMessageShowsFailedBadge(metaPlacement.value, Boolean(props.self), deliveryStatus.value),
-  );
   // The SDK's read summary belongs to the viewer's own group messages only (C3).
   const readSummary = computed(() =>
     props.self && props.conversationKind === "group" ? props.message.readSummary : undefined,
@@ -100,6 +94,6 @@ export function useMessageBubbleMeta(
 
   return {
     messageTimeText, showMessageStatus, messageEphemeral, showMessageMeta, metaPlacement, readSummary,
-    metaStatus, metaProps, metaUnderSurface, showFailedBadge, bubbleA11yLabel,
+    metaStatus, metaProps, metaUnderSurface, bubbleA11yLabel,
   };
 }

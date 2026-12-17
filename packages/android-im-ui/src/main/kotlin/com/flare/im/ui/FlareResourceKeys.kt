@@ -134,6 +134,9 @@ internal val flareStringKeys: Set<String> = setOf(
     "conversationRowMention",
     "createPoll",
     "pollQuestionHint",
+    "pollMessageTitle",
+    "pollMessageDetails",
+    "pollMessageReadOnly",
     "removeOption",
     "addOption",
     "allowMultiple",
@@ -224,6 +227,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "messageBurnText",
     "messageBurnTooLong",
     "messageExpired",
+    "messageExpiredTitle",
+    "messageExpiredDetail",
     "select",
     "changeAvatar",
     "qrCode",
@@ -249,6 +254,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "mediaUnavailableVideo",
     "mediaUnavailableAudio",
     "imageLoadFailed",
+    "imageReload",
     "imageAnimated",
     "imageZoomIn",
     "imageZoomReset",
@@ -530,6 +536,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "messageActionSheetLabel",
     "messageActionSheetEmpty",
     "messageSpoilerReveal",
+    "messageSpoilerShow",
     "messageSpoilerHide",
     "messageSelectCode",
     "messageActionReply",
@@ -1206,6 +1213,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "meMenuSettings",
     "meMenuPluginFallback",
     "forwardRecordTitle",
+    "forwardRecordSingle",
+    "forwardRecordViewAll",
     "forwardRecordTotal",
     "forwardRecordTotalOne",
     "forwardRecordMore",
@@ -1395,6 +1404,9 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "conversationRowMention" -> this.conversationRowMention
     "createPoll" -> this.createPoll
     "pollQuestionHint" -> this.pollQuestionHint
+    "pollMessageTitle" -> this.pollMessageTitle
+    "pollMessageDetails" -> this.pollMessageDetails
+    "pollMessageReadOnly" -> this.pollMessageReadOnly
     "removeOption" -> this.removeOption
     "addOption" -> this.addOption
     "allowMultiple" -> this.allowMultiple
@@ -1485,6 +1497,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "messageBurnText" -> this.messageBurnText
     "messageBurnTooLong" -> this.messageBurnTooLong
     "messageExpired" -> this.messageExpired
+    "messageExpiredTitle" -> this.messageExpiredTitle
+    "messageExpiredDetail" -> this.messageExpiredDetail
     "select" -> this.select
     "changeAvatar" -> this.changeAvatar
     "qrCode" -> this.qrCode
@@ -1510,6 +1524,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "mediaUnavailableVideo" -> this.mediaUnavailableVideo
     "mediaUnavailableAudio" -> this.mediaUnavailableAudio
     "imageLoadFailed" -> this.imageLoadFailed
+    "imageReload" -> this.imageReload
     "imageAnimated" -> this.imageAnimated
     "imageZoomIn" -> this.imageZoomIn
     "imageZoomReset" -> this.imageZoomReset
@@ -1791,6 +1806,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "messageActionSheetLabel" -> this.messageActionSheetLabel
     "messageActionSheetEmpty" -> this.messageActionSheetEmpty
     "messageSpoilerReveal" -> this.messageSpoilerReveal
+    "messageSpoilerShow" -> this.messageSpoilerShow
     "messageSpoilerHide" -> this.messageSpoilerHide
     "messageSelectCode" -> this.messageSelectCode
     "messageActionReply" -> this.messageActionReply
@@ -2467,6 +2483,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "meMenuSettings" -> this.meMenuSettings
     "meMenuPluginFallback" -> this.meMenuPluginFallback
     "forwardRecordTitle" -> this.forwardRecordTitle
+    "forwardRecordSingle" -> this.forwardRecordSingle
+    "forwardRecordViewAll" -> this.forwardRecordViewAll
     "forwardRecordTotal" -> this.forwardRecordTotal
     "forwardRecordTotalOne" -> this.forwardRecordTotalOne
     "forwardRecordMore" -> this.forwardRecordMore

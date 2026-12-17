@@ -59,11 +59,12 @@ const sizeStyle = computed(() =>
 const showImage = computed(() => Boolean(props.src) && !failed.value);
 const placeholderText = computed(() => {
   if (props.loading) return t("mediaMessage.loading");
-  if (failed.value) return `${t("mediaMessage.imageFailed")} · ${t("mediaMessage.tapToRetry")}`;
+  if (failed.value) return t("mediaMessage.imageFailed");
   return "";
 });
 const label = computed(() => {
   const base = props.alt || t("mediaMessage.image");
+  if (failed.value) return `${base}, ${placeholderText.value}, ${t("mediaMessage.reloadImage")}`;
   return placeholderText.value ? `${base}, ${placeholderText.value}` : base;
 });
 
@@ -96,6 +97,7 @@ function onClick(): void {
       <span class="ph">
         <MsgIcon name="image" size="lg" />
         <small v-if="placeholderText">{{ placeholderText }}</small>
+        <strong v-if="failed">{{ t("mediaMessage.reloadImage") }}</strong>
       </span>
     </MessagePicture>
     <ImageBadge v-if="badge && showImage">{{ badge }}</ImageBadge>

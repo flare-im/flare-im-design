@@ -219,6 +219,12 @@ void main() {
           final text = (expected['text'] as Map)[lang] as String;
           expect(find.text(text, findRichText: true), findsOneWidget);
           expect(find.byKey(FlareForwardMessage.cardKey), findsNothing);
+          if (layout == 'single') {
+            expect(
+              find.text(lang == 'zh' ? '转发的消息' : 'Forwarded message'),
+              findsOneWidget,
+            );
+          }
           return;
         }
         final facts = (expected[lang] as Map).cast<String, dynamic>();
@@ -227,10 +233,13 @@ void main() {
         if (facts['subtitle'] case final String subtitle) {
           expect(find.text(subtitle), findsOneWidget);
         }
-        if (facts['more'] case final String more) {
-          expect(find.text(more), findsOneWidget);
-        }
-        expect(find.text(facts['hint'] as String), findsOneWidget);
+        final count = record.items.length;
+        expect(
+          find.text(
+            lang == 'zh' ? '查看全部 $count 条消息 ›' : 'View all $count messages ›',
+          ),
+          findsOneWidget,
+        );
         final previews = (facts['previews'] as List).cast<Map>();
         for (final p in previews) {
           expect(

@@ -94,8 +94,8 @@ describe("ForwardView", () => {
         sender: line.get(".im-fwd-card__sender").text().replace(/:$/, ""),
         text: line.get(".im-fwd-card__snippet").text(),
       }))).toEqual(facts.previews);
-      expect(card.find(".im-fwd-card__ellipsis").exists() ? card.get(".im-fwd-card__ellipsis").text() : null).toBe(facts.more);
-      expect(card.get(".im-fwd-card__hint").text()).toBe(facts.hint);
+      const count = (v.input.forward as { items: readonly unknown[] }).items.length;
+      expect(card.get(".im-fwd-card__hint").text()).toBe(lang === "zh" ? `查看全部 ${count} 条消息 ›` : `View all ${count} messages ›`);
     },
   );
 

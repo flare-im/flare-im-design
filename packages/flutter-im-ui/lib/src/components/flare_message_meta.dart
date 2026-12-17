@@ -21,8 +21,7 @@ enum FlareMessageMetaDensity { compact, normal }
 /// [placement] says where the row sits; the bubble lays it out. Under
 /// bare media and cards ([FlareMessageMetaPlacement.below]) the row uses the
 /// default palette. Inside a bubble [tint] is the on-bubble colour of an
-/// outgoing message. A failed status draws the failed badge here only when the
-/// row stands alone: [FlareMessageBubble] draws it outside the bubble.
+/// outgoing message. A failed status draws a retry badge beside the timestamp.
 ///
 /// In a [group] a valid [readSummary] of a sent or read message draws the read
 /// ring (`sizes.component.readReceiptRingSize`) after the time — an empty ring,

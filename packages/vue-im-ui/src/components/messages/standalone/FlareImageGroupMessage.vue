@@ -52,9 +52,9 @@ const label = (index: number) =>
 
 <template>
   <div v-if="count" class="fm-album" :class="{ 'is-self': self }" role="group" :aria-label="t('message.imageGroupLabel', { count })">
-    <div class="fm-album__grid" :style="{ '--fm-album-columns': String(layout.columns) }">
+    <div class="fm-album__grid" :class="{ 'fm-album__grid--featured': count === 3 }" :style="{ '--fm-album-columns': String(count === 3 ? 2 : layout.columns) }">
       <div v-for="(image, index) in tiles" :key="index" class="fm-album__tile" :data-album-index="index"
-        :style="{ aspectRatio: String(aspectRatio(image)) }">
+        :style="{ aspectRatio: String(count === 3 && index === 0 ? 2.5 : count === 1 ? aspectRatio(image) : 1) }">
         <slot name="image" :image="image" :index="index">
           <MessagePicture :key="image.thumbnailSrc || image.src" :tile="image"
             :src="image.thumbnailSrc || image.src" :fallback-src="image.src" :alt="image.alt" :placeholder="image.placeholder">
@@ -85,6 +85,9 @@ const label = (index: number) =>
   gap: var(--flare-size-spacing-xs);
   overflow: hidden;
   border-radius: var(--flare-size-radius-lg);
+}
+.fm-album__grid--featured .fm-album__tile:first-child {
+  grid-column: 1 / -1;
 }
 .fm-album__tile {
   position: relative;

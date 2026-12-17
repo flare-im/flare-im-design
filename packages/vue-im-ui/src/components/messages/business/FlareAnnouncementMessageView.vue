@@ -4,6 +4,7 @@ import { MegaphoneOutline } from "../../../shared/icon-glyphs";
 import { NIcon } from "naive-ui";
 import type { FlareContentElem } from "../../../shared/contracts/message";
 import { useFlareI18n } from "../../../shared/i18n/useFlareI18n";
+import { readString } from "../../../utils/contentData";
 import FlareBusinessDetailBlock from "../FlareBusinessDetailBlock.vue";
 import {
   businessPayload,
@@ -22,7 +23,7 @@ const props = defineProps<{
 const { t } = useFlareI18n();
 const payload = computed(() => businessPayload(props.content, "announcement"));
 const title = computed(() => businessTitle(payload.value, t("business.announcement")));
-const subtitle = computed(() => businessSubtitle(payload.value));
+const subtitle = computed(() => readString(payload.value, "body") || businessSubtitle(payload.value));
 const status = computed(() => businessStatus(payload.value));
 const rows = computed(() =>
   businessRows(payload.value, {

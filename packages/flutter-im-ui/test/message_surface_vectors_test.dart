@@ -40,6 +40,7 @@ void main() {
         _read('message-surface-vectors.json')['palette']
             as Map<String, dynamic>;
     final tones = palette['tones'] as Map<String, dynamic>;
+    final failedPalette = (palette['failedPalette'] as Map)['flutter'];
 
     Color? token(String? path, FlareColors colors) => switch (path) {
       null => null,
@@ -47,9 +48,6 @@ void main() {
       'message.incoming.foreground' => colors.messageIncomingForeground,
       'message.outgoing.background' => colors.messageOutgoingBackground,
       'message.outgoing.foreground' => colors.messageOutgoingForeground,
-      'message.failed.background' => colors.messageFailedBackground,
-      'message.failed.foreground' => colors.messageFailedForeground,
-      'message.failed.border' => colors.messageFailedBorder,
       _ => throw StateError('unknown token $path'),
     };
 
@@ -101,7 +99,10 @@ void main() {
         FlareColors.resolve(Brightness.dark),
       ]) {
         for (final tone in FlareMessageBubbleTone.values) {
-          final expected = tones[tone.name] as Map<String, dynamic>;
+          final paletteTone = tone == FlareMessageBubbleTone.failed
+              ? failedPalette
+              : tone.name;
+          final expected = tones[paletteTone] as Map<String, dynamic>;
           final got = flareMessageBubblePalette(tone, colors);
           expect(
             got.background,

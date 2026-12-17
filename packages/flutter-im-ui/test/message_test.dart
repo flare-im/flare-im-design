@@ -48,18 +48,23 @@ void main() {
       expect(find.text('2.0 KB · PDF'), findsOneWidget);
     });
 
-    testWidgets('unknown/generic type falls back to a labelled chip', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _host(
-          const FlareMessageContentView(
-            content: FlareGenericContent(contentType: 'vote', label: '投票: 午餐'),
+    testWidgets(
+      'unknown type uses localized fallback without showing its wire type',
+      (tester) async {
+        await tester.pumpWidget(
+          _host(
+            const FlareMessageContentView(
+              content: FlareGenericContent(
+                contentType: 'vote',
+                label: '投票: 午餐',
+              ),
+            ),
           ),
-        ),
-      );
-      expect(find.text('[投票: 午餐]'), findsOneWidget);
-    });
+        );
+        expect(find.text('不支持的消息类型'), findsOneWidget);
+        expect(find.text('消息类型'), findsNothing);
+      },
+    );
 
     testWidgets('registry override renders a custom type', (tester) async {
       FlareContentRegistry.register(
@@ -190,8 +195,10 @@ void main() {
       await show(FlareMessageDeliveryStatus.failed);
       expect(tester.getRect(body), frame);
       expect(
-        tester.getRect(find.byKey(FlareMessageStatus.retryKey)).right,
-        lessThan(frame.left),
+        frame.contains(
+          tester.getCenter(find.byKey(FlareMessageStatus.retryKey)),
+        ),
+        isTrue,
       );
     });
 

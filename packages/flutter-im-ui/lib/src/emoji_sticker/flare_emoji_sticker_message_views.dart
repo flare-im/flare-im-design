@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../components/flare_media_image.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_emoji_sticker_catalog.dart';
@@ -190,19 +191,14 @@ class FlareStickerPackMessage extends StatelessWidget {
   Widget _build(BuildContext context) {
     final colors = FlareColors.of(context);
     final size = _stickerMessageSize(Size(width ?? 0, height ?? 0));
-    final net = url?.trim() ?? '';
-    final hasNet = net.startsWith('http://') || net.startsWith('https://');
+    final source = flareMediaImageProvider(url);
     final placeholder = _placeholder(
       colors,
       size,
       FlareStrings.of(context).stickerLoadFailed,
     );
-    final fallback = hasNet
-        ? _MessageImage(
-            image: NetworkImage(net),
-            initialSize: size,
-            fallback: placeholder,
-          )
+    final fallback = source != null
+        ? _MessageImage(image: source, initialSize: size, fallback: placeholder)
         : placeholder;
     if (stickerId.trim().isEmpty) return fallback;
     return _MessageImage(

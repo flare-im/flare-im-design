@@ -98,6 +98,7 @@ class FlareMessageContentView extends StatelessWidget {
     this.onOpenLink,
     this.onLocate,
     this.onVote,
+    this.onPollDetails,
     this.onTaskToggle,
     this.onCardOpen,
     this.onLocationOpen,
@@ -171,6 +172,7 @@ class FlareMessageContentView extends StatelessWidget {
 
   /// A tapped poll option, by its index.
   final ValueChanged<int>? onVote;
+  final VoidCallback? onPollDetails;
 
   /// A tapped task checkbox, with the done state the user asks for.
   final ValueChanged<bool>? onTaskToggle;
@@ -303,20 +305,87 @@ class FlareMessageContentView extends StatelessWidget {
         ),
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: FlareSizes.spacing2xs,
-      // The frame already carries the description as its label.
-      children: [
-        media,
-        ExcludeSemantics(child: words),
-      ],
+    return Builder(
+      builder: (context) {
+        final colors = FlareColors.of(context);
+        final radius = BorderRadius.circular(FlareSizes.radiusCard);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.bgPrimary,
+            borderRadius: radius,
+          ),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              border: Border.all(color: colors.borderSecondary),
+              borderRadius: radius,
+            ),
+            child: ClipRRect(
+              borderRadius: radius,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  media,
+                  ExcludeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.all(FlareSizes.spacingSm),
+                      child: words,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
   /// Built-in card bodies that have no shell of their own: the kit card shell
   /// is their surface. A location card and a red packet bring their own.
+  Widget _placeholder(BuildContext context, FlarePlaceholderContent content) {
+    final colors = FlareColors.of(context);
+    final foreground = self
+        ? colors.messageOutgoingForeground
+        : colors.textPrimary;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: FlareSizes.spacingSm,
+      children: [
+        Icon(
+          content.expired ? Icons.schedule : Icons.info_outline,
+          size: FlareSizes.iconSizeMd,
+          color: foreground,
+        ),
+        Flexible(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                content.label,
+                style: TextStyle(
+                  color: foreground,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (content.description case final detail? when detail.isNotEmpty)
+                Text(
+                  detail,
+                  style: TextStyle(
+                    color: foreground.withValues(alpha: .8),
+                    fontSize: FlareSizes.fontSizeSm,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   bool get _needsCardShell => switch (content) {
     FlareLocationContent() => false,
     // A forward record draws its own: the card, or the one item inline.
@@ -584,6 +653,8 @@ class FlareMessageContentView extends StatelessWidget {
       FlarePollContent c => FlareVoteMessage(
         title: c.title,
         options: c.options.map((text) => FlareVoteOption(text)).toList(),
+        total: c.subtitle,
+        onOpenDetails: onPollDetails,
         onSelect: onVote == null ? null : (_, index) => onVote!(index),
       ),
       FlareTaskContent c => FlareTaskMessage(
@@ -611,7 +682,7 @@ class FlareMessageContentView extends StatelessWidget {
       FlareNotificationContent c => FlareSystemMessage(
         text: flareNotificationText(c, FlareStrings.of(context)),
       ),
-      FlarePlaceholderContent c => FlareSystemMessage(text: c.label),
+      FlarePlaceholderContent c => _placeholder(context, c),
       FlareForwardContent c => FlareForwardMessage(
         record: c,
         self: self,
@@ -625,11 +696,11 @@ class FlareMessageContentView extends StatelessWidget {
           line: _mediaUnavailableLine(c.contentType, FlareStrings.of(context))!,
         ),
       FlareGenericContent c => FlareUnknownMessage(
-        contentType: c.contentType,
-        summary: '[${c.label}]',
+        label: c.summary?.trim().isNotEmpty == true ? c.label : null,
+        summary: c.summary,
         isSelf: self,
       ),
-      _ => FlareUnknownMessage(contentType: content.type, isSelf: self),
+      _ => FlareUnknownMessage(isSelf: self),
     };
     // A save gone wrong says so under the media, with the save again; a file
     // card says it in its own line.

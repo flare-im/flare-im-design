@@ -146,7 +146,7 @@ describe("media message metadata", () => {
     }
   });
 
-  it("keeps edited and ephemeral labels below media and puts the failed badge outside, not in the meta (P5-5)", async () => {
+  it("keeps edited and ephemeral labels below media and puts the failed badge last in the meta", async () => {
     const onResend = vi.fn();
     const bubble = setup(contents[2], true, "h5", {
       status: "failed", isEdited: true, attributes: { ephemeralState: "readOnce" },
@@ -155,16 +155,16 @@ describe("media message metadata", () => {
     expect(meta.text()).toContain("已编辑");
     expect(meta.props("ephemeral")).toBe("readOnce");
     expect(meta.props("placement")).toBe("below");
-    expect(meta.find(".message-status").exists()).toBe(false);
+    expect(meta.find(".message-status--failed").exists()).toBe(true);
     expect(bubble.find("[data-meta-retry]").exists()).toBe(false);
     const badge = bubble.get(".message-failed-badge button.status-failed");
     expect(badge.attributes("aria-label")).toBe("发送失败，重试");
-    expect(badge.element.closest(".message-bubble")).toBeNull();
+    expect(badge.element.closest(".message-meta-row")).toBe(meta.element);
     await badge.trigger("click");
     expect(onResend).toHaveBeenCalledWith("client-1");
   });
 
-  it("draws the failure surface only for the viewer's own failed bubble", () => {
+  it("marks only the viewer's own message as failed", () => {
     const own = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "failed" });
     expect(own.find(".message-row--failed .message-bubble-self").exists()).toBe(true);
     const sent = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "sent" });

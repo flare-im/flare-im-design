@@ -448,7 +448,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 
 ### 4.4 红包卡片 `FlareRedPacketCard`
 
-- 宽 `component.redPacketCardWidth` 248，`radius.card`；上部红色渐变（`redPacket.start → end`）区 72 高：左侧红包图形 36、右侧祝福语 15/600 `redPacket.onSurface` 两行省略、其下状态 12（「领取红包 / 已领取 / 已被领完 / 已过期 / 已退回」）；下部 28 高说明条 `color.bg.primary` 上写品牌名 12 tertiary 与角标（「拼手气」「专属 · 给 周屿」）。
+- 宽 `component.redPacketCardWidth` 280，`radius.card`；上部红色渐变（`redPacket.start → end`）区 72 高：左侧红包图形 36、右侧祝福语 15/600 `redPacket.onSurface` 两行省略、其下状态 12（「领取红包 / 已领取 / 已被领完 / 已过期 / 已退回」）；下部 28 高说明条 `color.bg.primary` 上写品牌名 12 tertiary 与角标（「拼手气」「专属 · 给 周屿」）。
 - 已领取 / 领完 / 过期 / 退回：整卡按 `component.redPacketFadedMix` 0.4 淡化，状态文字可读（对比 ≥ 4.5，按 `color.redPacket.fadedInk`）。
 - busy：右上角转圈 16，不可点；disabled：淡化 + 状态「暂不可用」。
 - 点卡片：未领 → 打开拆红包面板（4.5）；其余 → 红包详情（4.6）。

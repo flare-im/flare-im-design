@@ -11,6 +11,7 @@ import { flareAlbumPictureIndex } from "../../utils/messageMedia";
 import { messageMenuSource } from "./message-menu-source";
 import { useMessageMenuInteraction } from "../../composables/chat/useMessageMenuInteraction";
 import FlareIcon from "../general/FlareIcon.vue";
+import PlaceholderView from "./MessagesView/views/PlaceholderView.vue";
 import FlareProjectedMessageCard from "./FlareProjectedMessageCard.vue";
 import MessageContentView from "./MessageContentView.vue";
 import type { FlareLocationValue } from "../../shared/contracts/location";
@@ -19,7 +20,6 @@ import { vFlareLoop } from "../../composables/visible-loop";
 import { vMessageChange } from "./message-motion";
 import FlareTag from "../general/FlareTag.vue";
 import { memberIdentity } from "../contacts/member-role";
-import MessageStatus from "./MessageStatus.vue";
 import MessageMenu from "./MessageMenu.vue";
 import MessageMeta from "./MessageMeta.vue";
 import FlareEphemeralMessageCard from "./FlareEphemeralMessageCard.vue";
@@ -109,6 +109,8 @@ const emit = defineEmits<{
   (event: "readReceiptOpen", messageId: string): void;
   /** A file card's body was opened: the host opens the file. Without a listener, or while selecting, it only displays. */
   (event: "openFile", messageId: string): void;
+  (event: "resumeUpload", messageId: string): void;
+  (event: "cancelUpload", messageId: string): void;
 }>();
 
 const { profile } = useMessageMenuInteraction();
@@ -169,7 +171,7 @@ const { cardQuoteClaimed, hasCardQuote, locateCardQuote } = useMessageBubbleCard
 });
 // The id a custom renderer is handed: the server id the SDK and plugins key by, else the client id.
 const rendererMessageId = computed(() => props.message.serverId || props.message.clientMsgId);
-// The failure surface is the viewer's own failed message (spec/message-surface-vectors.json palette).
+// Failure is marked next to the timestamp on the viewer's own message.
 const isFailed = computed(() => flareMessageBubbleTone(Boolean(props.self), deliveryStatus.value) === "failed");
 const messagePinned = computed(() => isPinned(props.message));
 const isEdited = computed(() =>
@@ -205,19 +207,22 @@ const recalledHint = computed(() => {
 });
 const {
   messageTimeText, showMessageStatus, messageEphemeral, showMessageMeta, metaPlacement, readSummary,
-  metaStatus, metaProps, metaUnderSurface, showFailedBadge, bubbleA11yLabel,
+  metaStatus, metaProps, metaUnderSurface, bubbleA11yLabel,
 } = useMessageBubbleMeta(props, {
-  t, locale, surface, contentType, deliveryStatus, isFailed, isSystemLike, isRecalled, isEdited, messagePinned,
+  t, locale, surface, contentType, deliveryStatus, isSystemLike, isRecalled, isEdited, messagePinned,
   senderLabel: computed(() => sender.value.name),
 });
 // The read ring and the failed badge are keys only while the host listens for them (listeners are read at render).
 const metaListeners = computed(() => {
   const listeners = bubbleInstance?.vnode.props;
-  return listeners?.onReadReceiptOpen ? { onReadReceiptOpen: () => emit("readReceiptOpen", messageId()) } : {};
+  return {
+    ...(listeners?.onReadReceiptOpen ? { onReadReceiptOpen: () => emit("readReceiptOpen", messageId()) } : {}),
+    ...(listeners?.onResend ? { onResend: () => emit("resend", props.message.clientMsgId) } : {}),
+    retryUnavailableReason: isFailed.value
+      ? messageRetryUnavailableReason(props.message, props.menuConfig?.retryUnavailableReason)
+      : undefined,
+  };
 });
-const failedBadgeListeners = computed(() =>
-  bubbleInstance?.vnode.props?.onResend ? { onResend: () => emit("resend", props.message.clientMsgId) } : {},
-);
 const uploadProgress = computed(() => {
   const n = Number(props.message.localState?.uploadProgress) || 0;
   return Math.max(0, Math.min(100, Math.round(n)));
@@ -301,7 +306,6 @@ const bubbleHostClassNames = computed(() => ({
   "message-bubble-host--toolbar-beside":
     showMenuChrome.value && profile.value.showHoverToolbar,
   "message-bubble-host--chromeless-card": isChromelessCard.value,
-  "message-bubble-host--failed": showFailedBadge.value,
 }));
 
 const dropdownPlacement = computed(() =>
@@ -407,7 +411,10 @@ function emitMediaHoverAction(): void {
       @open="openEphemeral?.(message)">
       <MessageMeta :timestamp="messageTimeText" :status="self ? metaStatus : undefined" placement="below" />
     </FlareEphemeralMessageCard>
-    <div v-else-if="ephemeral !== 'none'" class="message-recalled-hint">{{ t("message.expired") }}</div>
+    <div v-else-if="ephemeral === 'expired'" class="message-bubble" :class="{ 'message-bubble-self': self }">
+      <PlaceholderView :is-self="Boolean(self)" expired />
+      <MessageMeta :timestamp="messageTimeText" :tone="self ? 'onOutgoing' : 'default'" />
+    </div>
 
     <div
       v-else
@@ -534,6 +541,14 @@ function emitMediaHoverAction(): void {
                 />
               </span>
               <span class="message-upload-progress__text">{{ uploadLabel ? `${uploadLabel} · ` : '' }}{{ uploadProgress }}%</span>
+              <div v-if="uploadLabel && (bubbleInstance?.vnode.props?.onResumeUpload || bubbleInstance?.vnode.props?.onCancelUpload)"
+                class="message-upload-progress__controls">
+                <button v-if="bubbleInstance?.vnode.props?.onResumeUpload" type="button" @click.stop="emit('resumeUpload', messageId())">
+                  {{ t("mediaMessage.resumeUpload") }}
+                </button>
+                <button v-if="bubbleInstance?.vnode.props?.onCancelUpload" type="button"
+                  :aria-label="t('mediaMessage.cancelUpload')" @click.stop="emit('cancelUpload', messageId())">×</button>
+              </div>
             </div>
           </div>
           <MessageMeta
@@ -584,14 +599,6 @@ function emitMediaHoverAction(): void {
           <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="EllipsisHorizontalOutline" />
         </button>
       </ToolbarRow>
-      <!-- P5-5: the failed badge sits outside the surface and retries in place; offline it stays and says why. -->
-      <MessageStatus
-        v-if="showFailedBadge"
-        class="message-failed-badge"
-        status="failed"
-        :retry-unavailable-reason="messageRetryUnavailableReason(message, menuConfig?.retryUnavailableReason)"
-        v-bind="failedBadgeListeners"
-      />
     </div>
   </article>
 </template>

@@ -63,7 +63,7 @@ const label = computed(() => {
       <MsgIcon name="video" size="lg" />
       <small v-if="placeholderText">{{ placeholderText }}</small>
     </span>
-    <span class="play"><MsgIcon name="play" size="xl" /></span>
+    <span class="fm-video__play"><MsgIcon name="play" size="xl" /></span>
     <span v-if="duration" class="dur">{{ duration }}</span>
   </button>
 </template>
@@ -72,13 +72,13 @@ const label = computed(() => {
 .fm-video img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fm-video:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 .fm-video:disabled { cursor: default; }
-.fm-video:disabled .play { opacity: 0.35; }
+.fm-video:disabled .fm-video__play { opacity: 0.35; }
 .fm-video--flex { width: var(--fm-video-max-w); max-width: 100%; height: auto; min-height: 132px; }
 .fm-video--flex img { height: auto; min-height: 132px; max-height: var(--fm-video-max-h); }
 .fm-video--flex .ph { width: 100%; min-height: 132px; }
 .ph { display: grid; place-items: center; gap: var(--flare-size-spacing-2xs); color: var(--flare-color-text-secondary); }
 .ph svg { opacity: 0.5; color: var(--flare-color-text-tertiary); }
 .ph small { font-size: var(--flare-size-font-size-xs); color: var(--flare-color-text-tertiary); text-align: center; }
-.play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,.28); }
+.fm-video__play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,.28); }
 .dur { position: absolute; right: 6px; bottom: 5px; font-size: var(--flare-size-font-size-2xs); color: #fff; background: rgba(0,0,0,.45); padding: 1px 5px; border-radius: 5px; font-variant-numeric: tabular-nums; }
 </style>

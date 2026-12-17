@@ -96,7 +96,7 @@ function fallbackFromLocal(url: string): void {
 </script>
 
 <template>
-  <div class="im-image">
+  <div class="im-image" :class="{ 'im-image--captioned': description }">
     <MediaUnavailableView v-if="unavailable" kind="image" />
     <FlareImageMessage
       v-else
@@ -139,6 +139,21 @@ function fallbackFromLocal(url: string): void {
 /* The prototype's photo frame: every picture is min(290px, 75% of the timeline) wide whatever its file size, and
    its height follows the aspect up to the height cap (the frame crops past it). The width carries the timeline bound
    (`cqw`) rather than a percentage, which intrinsic sizing would ignore. */
+.im-image--captioned {
+  gap: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--flare-color-border-secondary);
+  border-radius: var(--flare-size-radius-card);
+  overflow: hidden;
+  background: var(--flare-color-bg-primary);
+  color: var(--flare-color-text-primary);
+}
+.im-image--captioned :deep(.fm-img--flex) { border-radius: 0; }
+.im-image--captioned .im-media-caption {
+  margin: 0;
+  padding: var(--flare-size-spacing-sm);
+  font-size: var(--flare-text-caption-font-size);
+}
 .im-image :deep(.fm-img--flex) {
   width: var(--fm-img-max-w);
 }

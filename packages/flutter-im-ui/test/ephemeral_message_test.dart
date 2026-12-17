@@ -409,7 +409,11 @@ void main() {
       await pump();
       await tester.pumpAndSettle();
       expect(find.text('stale body'), findsNothing);
-      final notice = find.text(const FlareStrings().messageExpired);
+      final notice = find.text(const FlareStrings().messageExpiredTitle);
+      expect(
+        find.text(const FlareStrings().messageExpiredDetail),
+        findsOneWidget,
+      );
       expect(notice, findsOneWidget);
       await tester.longPress(notice);
       await tester.drag(notice, const Offset(125, 0));

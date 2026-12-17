@@ -52,7 +52,8 @@ void main() {
     await tester.pumpWidget(host(content, strings: flareStringsEnglish));
     expect(find.byType(FlareUnknownMessage), findsOneWidget);
     expect(find.text('Unsupported message type'), findsOneWidget);
-    expect(find.text('Message type'), findsOneWidget);
+    expect(find.text('Message type'), findsNothing);
+    expect(find.text('plugin.poll.v9'), findsNothing);
     expect(find.text('不支持的消息类型'), findsNothing);
   });
 }

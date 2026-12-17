@@ -36,7 +36,8 @@ const docJson = JSON.stringify({
 describe("rich-text body", () => {
   it("offers independent code selection only with permission and re-covers revealed runs", async () => {
     const view = mount(FlareRichTextMessage, { props: { docJson } });
-    expect(view.find("button").exists()).toBe(false);
+    expect(view.find("code.selectable").exists()).toBe(false);
+    expect(view.get("button").text()).toBe("显示隐藏内容");
     await view.setProps({ canSelectCode: true });
     expect(view.get("code.selectable").text()).toBe("const a = 1;");
     await view.get("[data-flare-spoiler]").trigger("click");

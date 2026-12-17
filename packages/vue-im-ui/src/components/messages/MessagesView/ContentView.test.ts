@@ -203,7 +203,7 @@ describe("media bodies: File / Image / Video", () => {
     const w = await mountMedia({ contentType: "image", data: { url: "https://cdn.example.com/broken.png" } });
     await w.get(".fm-img img").trigger("error");
     expect(w.find(".fm-img img").exists()).toBe(false);
-    expect(w.get(".fm-img").text()).toContain("点按重试");
+    expect(w.get(".fm-img").text()).toContain("重新加载");
     await w.get(".fm-img").trigger("click");
     expect(w.find(".fm-img img").exists()).toBe(true);
     expect(w.find(".preview-modal__body").exists()).toBe(false);

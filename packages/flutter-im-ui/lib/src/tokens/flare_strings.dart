@@ -198,6 +198,8 @@ class FlareStrings {
     this.messageBurnText = '阅后销毁文字',
     this.messageBurnTooLong = '文字过长，请缩短至 8 KB 以内。',
     this.messageExpired = '已过期',
+    this.messageExpiredTitle = '消息已过期',
+    this.messageExpiredDetail = '已超过可查看时间。',
     // 消息操作
     this.addReaction = '添加表情回复',
     this.readReceipt = '已读回执',
@@ -352,6 +354,8 @@ class FlareStrings {
     this.meMenuSettings = '设置',
     this.meMenuPluginFallback = '插件',
     this.forwardRecordTitle = '合并转发',
+    this.forwardRecordSingle = '转发的消息',
+    this.forwardRecordViewAll = '查看全部 {count} 条消息',
     this.forwardRecordTotal = '共 {count} 条消息',
     this.forwardRecordTotalOne = '共 {count} 条消息',
     this.forwardRecordMore = '还有 {count} 条消息…',
@@ -596,6 +600,9 @@ class FlareStrings {
     this.conversationRowMention = '[有人@我] ',
     this.createPoll = '发起投票',
     this.pollQuestionHint = '请输入问题',
+    this.pollMessageTitle = '投票',
+    this.pollMessageDetails = '查看详情',
+    this.pollMessageReadOnly = '仅供查看',
     this.pollOptionHint = _pollOptionHint,
     this.removeOption = '删除选项',
     this.addOption = '添加选项',
@@ -695,6 +702,8 @@ class FlareStrings {
     this.mediaFileMoved = '文件已移走',
     this.mediaSavedToDevice = '已保存到本机',
     this.mediaUploadPaused = '上传已暂停',
+    this.mediaResumeUpload = '继续',
+    this.mediaCancelUpload = '取消上传',
     this.mediaUploadProgress = '上传进度',
     this.voiceUnplayed = '未播放',
     this.mediaResave = '重新保存',
@@ -1196,6 +1205,7 @@ class FlareStrings {
     this.messageActionSheetEmpty = '暂无可用操作',
     // en: Spoiler, select to reveal
     this.messageSpoilerReveal = '剧透内容，点按显示',
+    this.messageSpoilerShow = '显示隐藏内容',
     this.messageSpoilerHide = '收起隐藏内容',
     this.messageSelectCode = '选择整段代码',
     // en: {count} images
@@ -1377,6 +1387,7 @@ class FlareStrings {
     this.presenceAway = '离开',
     // en: Image failed to load
     this.imageLoadFailed = '图片加载失败',
+    this.imageReload = '重新加载',
     this.imageAnimated = '动图',
     this.imageZoomIn = '放大图片',
     this.imageZoomReset = '恢复原始大小',
@@ -1999,6 +2010,8 @@ class FlareStrings {
   final String messageBurnText;
   final String messageBurnTooLong;
   final String messageExpired;
+  final String messageExpiredTitle;
+  final String messageExpiredDetail;
   // 消息操作
   final String addReaction;
   final String readReceipt;
@@ -2162,6 +2175,8 @@ class FlareStrings {
   final String meMenuSettings;
   final String meMenuPluginFallback;
   final String forwardRecordTitle;
+  final String forwardRecordSingle;
+  final String forwardRecordViewAll;
   final String forwardRecordTotal;
   final String forwardRecordTotalOne;
   final String forwardRecordMore;
@@ -2430,6 +2445,9 @@ class FlareStrings {
   final String conversationRowMention;
   final String createPoll;
   final String pollQuestionHint;
+  final String pollMessageTitle;
+  final String pollMessageDetails;
+  final String pollMessageReadOnly;
   final String Function(int index) pollOptionHint;
   final String removeOption;
   final String addOption;
@@ -2543,6 +2561,8 @@ class FlareStrings {
   final String mediaFileMoved;
   final String mediaSavedToDevice;
   final String mediaUploadPaused;
+  final String mediaResumeUpload;
+  final String mediaCancelUpload;
   final String mediaUploadProgress;
   final String voiceUnplayed;
   final String mediaResave;
@@ -3082,6 +3102,7 @@ class FlareStrings {
   // en: Spoiler, select to reveal
   /// A covered spoiler in a rich-text body, as assistive technology names it.
   final String messageSpoilerReveal;
+  final String messageSpoilerShow;
   final String messageSpoilerHide;
   final String messageSelectCode;
 
@@ -3267,6 +3288,7 @@ class FlareStrings {
   final String presenceAway;
   // en: Image failed to load
   final String imageLoadFailed;
+  final String imageReload;
   final String imageAnimated;
   final String imageZoomIn;
   final String imageZoomReset;
@@ -3883,6 +3905,8 @@ class FlareStrings {
     String? messageBurnText,
     String? messageBurnTooLong,
     String? messageExpired,
+    String? messageExpiredTitle,
+    String? messageExpiredDetail,
     String? addReaction,
     String? readReceipt,
     String Function(int count)? readTab,
@@ -4018,6 +4042,8 @@ class FlareStrings {
     String? meMenuSettings,
     String? meMenuPluginFallback,
     String? forwardRecordTitle,
+    String? forwardRecordSingle,
+    String? forwardRecordViewAll,
     String? forwardRecordTotal,
     String? forwardRecordTotalOne,
     String? forwardRecordMore,
@@ -4253,6 +4279,9 @@ class FlareStrings {
     String? conversationRowMention,
     String? createPoll,
     String? pollQuestionHint,
+    String? pollMessageTitle,
+    String? pollMessageDetails,
+    String? pollMessageReadOnly,
     String Function(int index)? pollOptionHint,
     String? removeOption,
     String? addOption,
@@ -4337,6 +4366,8 @@ class FlareStrings {
     String? mediaFileMoved,
     String? mediaSavedToDevice,
     String? mediaUploadPaused,
+    String? mediaResumeUpload,
+    String? mediaCancelUpload,
     String? mediaUploadProgress,
     String? voiceUnplayed,
     String? mediaResave,
@@ -4739,6 +4770,7 @@ class FlareStrings {
     String? messageActionSheetLabel,
     String? messageActionSheetEmpty,
     String? messageSpoilerReveal,
+    String? messageSpoilerShow,
     String? messageSpoilerHide,
     String? messageSelectCode,
     String Function(int count)? messageImageGroupLabel,
@@ -4901,6 +4933,7 @@ class FlareStrings {
     String? presenceBusy,
     String? presenceAway,
     String? imageLoadFailed,
+    String? imageReload,
     String? imageAnimated,
     String? imageZoomIn,
     String? imageZoomReset,
@@ -5312,6 +5345,8 @@ class FlareStrings {
       messageBurnText: messageBurnText ?? this.messageBurnText,
       messageBurnTooLong: messageBurnTooLong ?? this.messageBurnTooLong,
       messageExpired: messageExpired ?? this.messageExpired,
+      messageExpiredTitle: messageExpiredTitle ?? this.messageExpiredTitle,
+      messageExpiredDetail: messageExpiredDetail ?? this.messageExpiredDetail,
       addReaction: addReaction ?? this.addReaction,
       readReceipt: readReceipt ?? this.readReceipt,
       readTab: readTab ?? this.readTab,
@@ -5447,6 +5482,8 @@ class FlareStrings {
       meMenuSettings: meMenuSettings ?? this.meMenuSettings,
       meMenuPluginFallback: meMenuPluginFallback ?? this.meMenuPluginFallback,
       forwardRecordTitle: forwardRecordTitle ?? this.forwardRecordTitle,
+      forwardRecordSingle: forwardRecordSingle ?? this.forwardRecordSingle,
+      forwardRecordViewAll: forwardRecordViewAll ?? this.forwardRecordViewAll,
       forwardRecordTotal: forwardRecordTotal ?? this.forwardRecordTotal,
       forwardRecordTotalOne: forwardRecordTotalOne ?? this.forwardRecordTotalOne,
       forwardRecordMore: forwardRecordMore ?? this.forwardRecordMore,
@@ -5682,6 +5719,9 @@ class FlareStrings {
       conversationRowMention: conversationRowMention ?? this.conversationRowMention,
       createPoll: createPoll ?? this.createPoll,
       pollQuestionHint: pollQuestionHint ?? this.pollQuestionHint,
+      pollMessageTitle: pollMessageTitle ?? this.pollMessageTitle,
+      pollMessageDetails: pollMessageDetails ?? this.pollMessageDetails,
+      pollMessageReadOnly: pollMessageReadOnly ?? this.pollMessageReadOnly,
       pollOptionHint: pollOptionHint ?? this.pollOptionHint,
       removeOption: removeOption ?? this.removeOption,
       addOption: addOption ?? this.addOption,
@@ -5766,6 +5806,8 @@ class FlareStrings {
       mediaFileMoved: mediaFileMoved ?? this.mediaFileMoved,
       mediaSavedToDevice: mediaSavedToDevice ?? this.mediaSavedToDevice,
       mediaUploadPaused: mediaUploadPaused ?? this.mediaUploadPaused,
+      mediaResumeUpload: mediaResumeUpload ?? this.mediaResumeUpload,
+      mediaCancelUpload: mediaCancelUpload ?? this.mediaCancelUpload,
       mediaUploadProgress: mediaUploadProgress ?? this.mediaUploadProgress,
       voiceUnplayed: voiceUnplayed ?? this.voiceUnplayed,
       mediaResave: mediaResave ?? this.mediaResave,
@@ -6168,6 +6210,7 @@ class FlareStrings {
       messageActionSheetLabel: messageActionSheetLabel ?? this.messageActionSheetLabel,
       messageActionSheetEmpty: messageActionSheetEmpty ?? this.messageActionSheetEmpty,
       messageSpoilerReveal: messageSpoilerReveal ?? this.messageSpoilerReveal,
+      messageSpoilerShow: messageSpoilerShow ?? this.messageSpoilerShow,
       messageSpoilerHide: messageSpoilerHide ?? this.messageSpoilerHide,
       messageSelectCode: messageSelectCode ?? this.messageSelectCode,
       messageImageGroupLabel: messageImageGroupLabel ?? this.messageImageGroupLabel,
@@ -6330,6 +6373,7 @@ class FlareStrings {
       presenceBusy: presenceBusy ?? this.presenceBusy,
       presenceAway: presenceAway ?? this.presenceAway,
       imageLoadFailed: imageLoadFailed ?? this.imageLoadFailed,
+      imageReload: imageReload ?? this.imageReload,
       imageAnimated: imageAnimated ?? this.imageAnimated,
       imageZoomIn: imageZoomIn ?? this.imageZoomIn,
       imageZoomReset: imageZoomReset ?? this.imageZoomReset,

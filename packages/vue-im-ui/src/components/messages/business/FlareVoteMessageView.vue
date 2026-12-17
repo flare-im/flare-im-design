@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance } from "vue";
+import { computed, getCurrentInstance, inject } from "vue";
+import { messageCardActions } from "../message-card-actions";
 import FlareVoteMessage from "../standalone/FlareVoteMessage.vue";
 import type { FlareContentElem } from "../../../shared/contracts/message";
 import { useFlareI18n } from "../../../shared/i18n/useFlareI18n";
@@ -14,16 +15,22 @@ import { asRecord, readArray, readNumber, readString } from "../../../utils/cont
 const props = defineProps<{
   content: FlareContentElem;
   isSelf: boolean;
+  messageId?: string;
 }>();
 // A tapped option reports its index; the options are controls only while someone takes the vote.
 const emit = defineEmits<{ (event: "vote", optionIndex: number): void }>();
 const instance = getCurrentInstance();
+const controls = inject(messageCardActions, null);
+const detailListeners = computed(() => props.messageId && controls?.available("openPollDetails")
+  ? { openDetails: () => controls.invoke("openPollDetails", props.messageId!) }
+  : {}
+);
 const canVote = computed(() => Boolean(instance?.vnode.props?.onVote));
 
 const { t } = useFlareI18n();
 const payload = computed(() => businessPayload(props.content, "vote"));
 const title = computed(() => businessTitle(payload.value, t("business.vote")));
-const subtitle = computed(() => businessSubtitle(payload.value));
+const subtitle = computed(() => readString(payload.value, "subtitle") || businessSubtitle(payload.value));
 const status = computed(() => businessStatus(payload.value));
 
 type VoteOptionView = {
@@ -120,7 +127,14 @@ function normalizePercent(value: number): number {
 <template>
   <div class="business-message-view business-message-view--vote">
     <FlareVoteMessage :title="title" :options="options.map(option => ({ text: option.label, pct: option.percent }))"
-      :total="[subtitle, status, voteMeta].filter(Boolean).join(' · ')" :read-only="!canVote"
+      :total="[subtitle, status, canVote && !subtitle ? voteMeta : ''].filter(Boolean).join(' · ')" :read-only="!canVote" v-on="detailListeners"
       @select="(_option: unknown, index: number) => emit('vote', index)" />
   </div>
 </template>
+
+<style scoped>
+.business-message-view--vote {
+  border-color: var(--flare-color-border-secondary);
+  box-shadow: none;
+}
+</style>

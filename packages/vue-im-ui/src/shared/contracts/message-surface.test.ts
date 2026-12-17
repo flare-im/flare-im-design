@@ -20,6 +20,7 @@ const surfaces = spec("message-surface-vectors.json") as {
 const palette = (spec("message-surface-vectors.json") as {
   palette: {
     tones: Record<string, { background: string; foreground: string; edge: string | null }>;
+    failedPalette: { vue: "outgoing" };
     cases: Array<{ id: string; self: boolean; status: MessageStatusState; tone: string }>;
   };
 }).palette;
@@ -72,7 +73,7 @@ describe("bubble palette vectors", () => {
     expect(flareMessageBubbleTone(self, status)).toBe(tone);
   });
 
-  // The kit paints the tones in CSS: each tone's rule takes the table's tokens and only the failure surface has an edge.
+  // Each bubble side takes the table's tokens. Sending failure keeps the outgoing bubble.
   const css = readFileSync(resolve(__dirname, "../../design-system/styles/chat/message-bubble.css"), "utf8");
   const rule = (selector: string) => {
     const start = css.indexOf(`\n${selector} {`);
@@ -85,18 +86,16 @@ describe("bubble palette vectors", () => {
   const rules = {
     incoming: { ...rule(".message-bubble"), ...rule(".message-bubble:not(.message-bubble--chromeless-media)") },
     outgoing: rule(".message-bubble.message-bubble-self:not(.message-bubble--chromeless-media)"),
-    failed: rule(".message-row--failed .message-bubble:not(.message-bubble--chromeless-media)"),
   };
 
-  it.each(Object.entries(palette.tones))("paints %s with the table's tokens", (tone, tokens) => {
-    const declarations = rules[tone as keyof typeof rules];
+  it.each(["incoming", "outgoing", "failed"] as const)("paints %s with the table's tokens", (tone) => {
+    const paletteTone = tone === "failed" ? palette.failedPalette.vue : tone;
+    const tokens = palette.tones[paletteTone];
+    const declarations = rules[paletteTone];
     expect(declarations.background).toBe(variable(tokens.background));
     expect(declarations.color).toBe(variable(tokens.foreground));
-    if (tokens.edge) {
-      expect(declarations.border ?? "0").toBe("0");
-      expect(declarations["box-shadow"]).toBe(`inset 0 0 0 1px ${variable(tokens.edge)}`);
-    } else {
-      expect(declarations.border ?? "0").toBe("0");
-    }
+    expect(tokens.edge).toBeNull();
+    expect(declarations.border ?? "0").toBe("0");
+    expect(css).not.toMatch(/\.message-row--failed\s+\.message-bubble[^{}]*\{/);
   });
 });

@@ -156,7 +156,7 @@ onBeforeUnmount(stop);
 </script>
 
 <template>
-  <div class="im-audio">
+  <div class="im-audio" :class="{ 'im-audio--self': isSelf }">
     <MediaUnavailableView v-if="unavailable" kind="audio" />
     <FlareVoicePlayer
       v-else
@@ -206,6 +206,10 @@ onBeforeUnmount(stop);
   color: var(--flare-color-error-text);
   font-size: 11px;
   line-height: 1.3;
+}
+
+.im-audio--self .im-audio__error {
+  color: inherit;
 }
 
 .im-audio__player {

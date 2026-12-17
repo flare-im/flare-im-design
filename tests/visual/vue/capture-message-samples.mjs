@@ -94,6 +94,10 @@ async function vueStage(context, theme, key, layout) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('https://media.example.invalid/**', route => route.abort());
+  await page.route('**/sample-voice.wav?*', route => {
+    const seconds = Number(new URL(route.request().url()).searchParams.get('seconds'));
+    return route.fulfill({ contentType: 'audio/wav', body: sampleTone(seconds) });
+  });
   const results = {};
   await page.goto(`${web}tests/visual/vue/message-samples.html`, { waitUntil: 'commit' });
   await page.locator('main[data-case]').waitFor({ timeout: 60_000 });
@@ -107,6 +111,28 @@ async function vueStage(context, theme, key, layout) {
     const ids = sample.rows.filter(row => !row.unreadDivider).map(row => row.id);
     const entries = new Map();
     const measured = await capture(page, page, '.message-list-virtual', sample.id, key, 'vue', null, async () => {
+      const failures = await page.evaluate(() => {
+        const scroller = document.querySelector(".message-list-virtual");
+        const pane = scroller.getBoundingClientRect();
+        const failures = [];
+        for (const row of scroller.querySelectorAll("[data-message-id]")) {
+          const time = row.querySelector(".message-meta-row__text");
+          const glyph = row.querySelector(".message-meta-row__ring-glyph, .message-meta-row .status-icon, .message-meta-row .status-badge");
+          if (time && glyph) {
+            const a = time.getBoundingClientRect();
+            const b = glyph.getBoundingClientRect();
+            if (Math.abs(a.top + a.height / 2 - b.top - b.height / 2) > 2 || b.left < a.right - 1) {
+              failures.push(`${row.dataset.messageId}: receipt overlaps or leaves the timestamp line`);
+            }
+          }
+          const link = row.querySelector(".im-link-card .fm-link")?.getBoundingClientRect();
+          if (link && (link.left < pane.left - 1 || link.right > pane.right + 1)) {
+            failures.push(`${row.dataset.messageId}: link card leaves its pane`);
+          }
+        }
+        return failures;
+      });
+      assert.deepEqual(failures, [], sample.id);
       const state = await page.evaluate(measure, { ids, prototype: false });
       for (const row of state.rows) entries.set(row.id, row);
       return state;
@@ -125,16 +151,51 @@ async function vueStage(context, theme, key, layout) {
   await page.close();
 }
 
+// The sample timeline uses a deterministic original tone with the declared duration.
+function sampleTone(seconds) {
+  assert(Number.isInteger(seconds) && seconds > 0 && seconds <= 60);
+  const rate = 8000;
+  const count = rate * seconds;
+  const wav = Buffer.alloc(44 + count);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate, 28);
+  wav.writeUInt16LE(1, 32);
+  wav.writeUInt16LE(8, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(count, 40);
+  for (let i = 0; i < count; i++) {
+    wav[i + 44] = 128 + Math.round(20 * Math.sin(2 * Math.PI * 233 * i / rate));
+  }
+  return wav;
+}
+
 async function capture(page, surface, selector, id, key, engine, range, beforeShot) {
   const scroller = surface.locator(selector);
   // Settle fonts and virtual row measurements without changing the kit's motion settings.
-  const scroll = async y => scroller.evaluate(async (el, offset) => {
-    el.scrollTop = offset;
+  const scroll = async y => scroller.evaluate(async (el, { offset, browsing }) => {
+    const frames = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
     await document.fonts.ready;
-    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-    await Promise.all([...el.querySelectorAll('img')].map(img => img.decode().catch(() => {})));
-    return { top: el.scrollTop, viewport: el.clientHeight, end: el.scrollHeight };
-  }, y);
+    await frames();
+    for (let attempt = 0; attempt < 10; attempt++) {
+      if (browsing) el.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, bubbles: true }));
+      const target = Math.max(0, Math.min(offset, el.scrollHeight - el.clientHeight));
+      el.scrollTo({ top: target, behavior: 'instant' });
+      await frames();
+      await Promise.all([...el.querySelectorAll('img')].map(img => img.decode().catch(() => {})));
+      await frames();
+      // A measured image may change the virtual list's scroll anchor.
+      if (Math.abs(el.scrollTop - target) <= 1) {
+        return { top: el.scrollTop, viewport: el.clientHeight, end: el.scrollHeight };
+      }
+    }
+    throw Error(`Cannot reach scroll offset ${offset}; last offset ${el.scrollTop}`);
+  }, { offset: y, browsing: engine === 'vue' });
   let state = await scroll(range?.[0] ?? 0);
   let measured;
   for (let index = 0; index < 20; index++) {
@@ -142,6 +203,14 @@ async function capture(page, surface, selector, id, key, engine, range, beforeSh
     measured ??= current;
     const suffix = index === 0 ? '' : `-${String(index + 1).padStart(2, '0')}`;
     await page.screenshot({ path: resolve(shots, `${id}${suffix}-${key}-${engine}.png`), animations: 'disabled' });
+    const actual = await scroller.evaluate(el => el.scrollTop);
+    if (Math.abs(actual - state.top) > 1) {
+      const expected = state.top;
+      state = await scroll(expected);
+      await page.screenshot({ path: resolve(shots, `${id}${suffix}-${key}-${engine}.png`), animations: 'disabled' });
+      assert.ok(Math.abs(await scroller.evaluate(el => el.scrollTop) - state.top) <= 1,
+        `${id} ${key} ${engine} did not stay at scroll offset ${expected}`);
+    }
     if (state.top + state.viewport >= Math.min(range?.[1] ?? Infinity, state.end) - 2) return measured;
     const next = await scroll(state.top + Math.floor(state.viewport * 0.8));
     if (next.top <= state.top) return measured;

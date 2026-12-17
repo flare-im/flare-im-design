@@ -9,6 +9,7 @@ class FlareMessageCardPresentation {
     this.status = '',
     this.previewUrl,
     this.details = const [],
+    this.participants = const [],
     this.actions = const [],
   });
 
@@ -17,6 +18,7 @@ class FlareMessageCardPresentation {
   final String body;
   final String status;
   final String? previewUrl;
+  final List<String> participants;
   final List<({String label, String value})> details;
   final List<FlareMessageCardAction> actions;
 }

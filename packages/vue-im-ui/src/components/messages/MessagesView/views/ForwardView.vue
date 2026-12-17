@@ -9,8 +9,9 @@
     v-else-if="record.layout === 'single'"
     class="im-fwd-single"
     role="article"
-    :aria-label="ariaSingleLabel"
+    :aria-label="`${t('forward.single')} · ${ariaSingleLabel}`"
   >
+    <span class="im-fwd-single__label">{{ t("forward.single") }}</span>
     <ContentView :content="singleItemContent" :is-self="false" preview-mode class="im-fwd-single__body" />
   </div>
 
@@ -41,8 +42,7 @@
             </span>
           </li>
         </ul>
-        <p v-if="record.more" class="im-fwd-card__ellipsis">{{ record.more }}</p>
-        <span class="im-fwd-card__hint">{{ record.hint }}</span>
+        <span class="im-fwd-card__hint">{{ t("forward.viewAll", { count: record.items.length }) }} ›</span>
       </div>
     </button>
 
@@ -197,8 +197,19 @@ function itemKey(it: FlareForwardItemRecord, index: number): string {
 
 
 
+.im-fwd-single__label {
+  color: var(--flare-color-text-secondary);
+  font-size: var(--flare-text-caption-font-size);
+}
+
 .im-fwd-single__body {
   min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-md);
+  border: 1px solid var(--flare-color-border-secondary);
+  border-radius: var(--flare-size-radius-card);
+  background: var(--flare-color-bg-primary);
 }
 
 .im-fwd-root {
@@ -235,7 +246,12 @@ function itemKey(it: FlareForwardItemRecord, index: number): string {
 }
 
 .im-fwd-card__accent {
-  width: 4px;
+  align-self: flex-start;
+  margin-block: var(--flare-size-spacing-2sm);
+  margin-inline-start: var(--flare-size-spacing-2sm);
+  border-radius: var(--flare-size-radius-full);
+  width: 3px;
+  height: 1.4em;
   flex-shrink: 0;
   background: var(--flare-color-primary);
 }
@@ -263,11 +279,7 @@ function itemKey(it: FlareForwardItemRecord, index: number): string {
 }
 
 .im-fwd-card__sub,
-.im-fwd-card__ellipsis {
-  font-size: 12px;
-  color: var(--flare-color-text-secondary);
-  margin: 0;
-}
+
 
 
 .im-fwd-card__previews {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, provide, ref, watch } from "vue";
-import { parseRichDoc } from "../../../utils/richDoc";
+import { parseRichDoc, type FlareRichBlock } from "../../../utils/richDoc";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
 import FlareButton from "../../general/FlareButton.vue";
 import FlareRichDocBlocks from "./FlareRichDocBlocks.vue";
@@ -32,6 +32,19 @@ const blocks = computed(() => (props.docJson == null ? null : parseRichDoc(props
 const fallback = computed(() => props.plainText.trim() || t("preview.richText"));
 
 const revealed = ref(false);
+function containsSpoiler(block: FlareRichBlock): boolean {
+  switch (block.kind) {
+    case "heading":
+    case "paragraph": return block.runs.some(run => run.marks?.includes("spoiler"));
+    case "quote": return block.blocks.some(containsSpoiler);
+    case "list": return block.items.some(item => item.some(containsSpoiler));
+    default: return false;
+  }
+}
+const visibleBlocks = computed(() => revealed.value ? blocks.value : blocks.value?.filter(
+  block => block.kind !== "paragraph" || !block.runs.every(run => run.marks?.includes("spoiler")),
+));
+const hasSpoiler = computed(() => blocks.value?.some(containsSpoiler) ?? false);
 watch(() => props.docJson, () => { revealed.value = false; });
 provide(FLARE_RICH_DOC_SPOILERS, {
   revealed,
@@ -63,9 +76,13 @@ function onKeydown(event: KeyboardEvent) {
 <template>
   <div class="fm-rich" :class="{ 'is-self': self, selectable }" @click="onClick" @keydown="onKeydown">
     <p v-if="title.trim()" class="fm-rich__title">{{ title.trim() }}</p>
-    <FlareRichDocBlocks v-if="blocks && blocks.length" :blocks="blocks" :self="self" :can-select-code="canSelectCode" />
+    <template v-if="blocks?.length">
+      <FlareRichDocBlocks v-if="visibleBlocks?.length" :blocks="visibleBlocks" :self="self" :can-select-code="canSelectCode" />
+    </template>
     <p v-else class="fm-rich__plain">{{ fallback }}</p>
-    <FlareButton v-if="revealed" appearance="text" :label="t('messageSpoilerHide')" @click.stop="revealed = false" />
+    <FlareButton v-if="hasSpoiler" appearance="text"
+      :label="revealed ? t('messageSpoilerHide') : t('message.spoilerShow')"
+      @click.stop="revealed = !revealed" />
   </div>
 </template>
 

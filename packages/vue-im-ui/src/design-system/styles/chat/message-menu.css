@@ -195,24 +195,3 @@
 [data-viewport="desktop"] .message-bubble-host:focus-within .message-bubble {
   /* 桌面悬停工具条在侧面，不额外改气泡样式 */
 }
-
-/* P5-5: the red badge sits outside the surface, between it and the toolbar. */
-.message-failed-badge {
-  position: absolute;
-  top: 50%;
-  inset-inline-start: calc(100% + var(--flare-size-spacing-xs));
-  transform: translateY(-50%);
-}
-
-.message-row--trailing .message-failed-badge {
-  inset-inline-start: auto;
-  inset-inline-end: calc(100% + var(--flare-size-spacing-xs));
-}
-
-.message-bubble-host--failed .message-bubble-toolbar-row:not(.message-bubble-toolbar-row--trailing) .im-floating-bar--beside-bubble {
-  inset-inline-start: calc(100% + var(--flare-size-spacing-sm) * 2 + var(--flare-size-icon-size-md));
-}
-
-.message-bubble-host--failed .message-bubble-toolbar-row--trailing .im-floating-bar--beside-bubble {
-  inset-inline-end: calc(100% + var(--flare-size-spacing-sm) * 2 + var(--flare-size-icon-size-md));
-}

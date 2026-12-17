@@ -101,6 +101,8 @@ class FlareMessageBubble extends StatelessWidget {
     this.onOpenFile,
     this.onOpenLink,
     this.onResend,
+    this.onResumeUpload,
+    this.onCancelUpload,
     this.resendDisabledReason,
     this.onToggleSelect,
     this.onReact,
@@ -110,6 +112,7 @@ class FlareMessageBubble extends StatelessWidget {
     this.onReadReceiptOpen,
     this.onLocateMessage,
     this.onVote,
+    this.onPollDetails,
     this.onTaskToggle,
     this.onCardOpen,
     this.onLocationOpen,
@@ -166,6 +169,8 @@ class FlareMessageBubble extends StatelessWidget {
   /// The viewer's own failed message retries through it: the red round badge
   /// outside the bubble and the row's retry action.
   final void Function(FlareMessageData message)? onResend;
+  final ValueChanged<FlareMessageData>? onResumeUpload;
+  final ValueChanged<FlareMessageData>? onCancelUpload;
 
   /// Why a retry cannot run now (offline, say): the failed badge stays, does
   /// not retry and says this on hover, on a tap and in the row's name.
@@ -195,6 +200,7 @@ class FlareMessageBubble extends StatelessWidget {
   /// A tapped poll option, by its index; without it, or in multi-select mode
   /// (the body ignores taps then), the poll is read-only.
   final void Function(FlareMessageData message, int optionIndex)? onVote;
+  final ValueChanged<FlareMessageData>? onPollDetails;
 
   /// A tapped task checkbox, with the done state asked for; without it, or in
   /// multi-select mode (the body ignores taps then), the task is read-only.
@@ -230,9 +236,6 @@ class FlareMessageBubble extends StatelessWidget {
   /// The surface a bubble-surface row paints (tests).
   static const Key bubbleSurfaceKey = ValueKey('flare-message-bubble-surface');
 
-  /// The red failed badge outside the viewer's own failed message (tests).
-  static const Key failedBadgeKey = ValueKey('flare-message-failed-badge');
-
   bool get _self => message.senderId == currentUserId;
 
   @override
@@ -240,15 +243,32 @@ class FlareMessageBubble extends StatelessWidget {
     final expired =
         message.lifecycle?.ephemeral == FlareMessageEphemeralState.expired;
     // A previously resolved surface must never bypass a tombstone.
-    final removed = expired || message.isDeleted || message.isRecalled;
+    final removed = message.isDeleted || message.isRecalled;
+    final strings = FlareStrings.of(context);
     return FlareMessageChange(
       key: ValueKey((conversationId, message.id)),
-      value: removed ? (expired, message.lifecycle?.mutation) : null,
+      value: removed || expired ? (expired, message.lifecycle?.mutation) : null,
       child: removed
-          ? _NoticeLine(
-              expired
-                  ? FlareStrings.of(context).messageExpired
-                  : _noticeText(context),
+          ? _NoticeLine(_noticeText(context))
+          : expired
+          ? FlareMessageBubble(
+              message: FlareMessageData(
+                id: message.id,
+                senderId: message.senderId,
+                senderName: message.senderName,
+                senderAvatarUrl: message.senderAvatarUrl,
+                senderRole: message.senderRole,
+                timeLabel: message.timeLabel,
+                content: FlarePlaceholderContent(
+                  strings.messageExpiredTitle,
+                  description: strings.messageExpiredDetail,
+                  expired: true,
+                ),
+              ),
+              currentUserId: currentUserId,
+              conversationKind: conversationKind,
+              rowPresentation: rowPresentation,
+              locale: locale,
             )
           : _visible(context),
     );
@@ -741,50 +761,24 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     );
   }
 
-  /// The surface with what sits outside it: the hover toolbar on the outer
-  /// side and, for the viewer's own failed message, the red badge between
-  /// the two (spec `markRules.mark`).
+  /// The surface with the hover toolbar on the outer side.
   Widget _withActions(Widget surface, Widget? toolbar) {
-    if (toolbar == null && !_self) return surface;
+    if (toolbar == null) return surface;
     const gap = SizedBox(width: FlareSizes.spacingSm);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (_trailing && _self && !_failedBadge)
-          const SizedBox(width: _retrySpace),
-        if (_trailing && toolbar != null) ...[toolbar, gap],
-        if (_trailing && _failedBadge) ...[_failedStatus(), gap],
+        if (_trailing) ...[toolbar, gap],
         Flexible(child: surface),
-        if (!_trailing && _failedBadge) ...[gap, _failedStatus()],
-        if (!_trailing && toolbar != null) ...[gap, toolbar],
-        if (!_trailing && _self && !_failedBadge)
-          const SizedBox(width: _retrySpace),
+        if (!_trailing) ...[gap, toolbar],
       ],
     );
   }
 
-  /// The failed badge: a retry control, or with [FlareMessageBubble.resendDisabledReason]
-  /// a badge that says why it cannot retry. Read in the row's label; retry is
-  /// the row's custom action.
-  Widget _failedStatus() => ExcludeSemantics(
-    child: FlareMessageStatus(
-      key: FlareMessageBubble.failedBadgeKey,
-      status: FlareMessageDeliveryStatus.failed,
-      onResend: b.onResend == null || b.multiSelectMode
-          ? null
-          : () => b.onResend!(message),
-      resendDisabledReason: b.resendDisabledReason,
-    ),
-  );
-
-  static const _retrySpace = FlareSizes.iconSizeMd + FlareSizes.spacingSm;
-
-  /// The room beside the surface: the toolbar's and the failed badge's.
-  double _toolbarSpace(Widget? toolbar) =>
-      (toolbar == null
-          ? 0
-          : _HoverToolbar.sizeFor(_toolbarCount).width + FlareSizes.spacingSm) +
-      (_self ? _retrySpace : 0);
+  /// The room beside the surface reserved for the hover toolbar.
+  double _toolbarSpace(Widget? toolbar) => toolbar == null
+      ? 0
+      : _HoverToolbar.sizeFor(_toolbarCount).width + FlareSizes.spacingSm;
 
   /// Incoming controls sit after the frame, but its footer still ends at the
   /// frame's edge. Outgoing footers already share their frame's trailing edge.

@@ -38,7 +38,6 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
       content: message.content,
       self: self,
       surface: surface,
-      failed: self && _status == FlareMessageDeliveryStatus.failed,
       selectionMode: b.multiSelectMode,
       canCopy: b.canCopy,
       uploading: message.uploadProgress != null,
@@ -58,6 +57,9 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
           ? null
           : (url) => b.onOpenLink!(message, url),
       onVote: b.onVote == null ? null : (index) => b.onVote!(message, index),
+      onPollDetails: b.onPollDetails == null || b.multiSelectMode
+          ? null
+          : () => b.onPollDetails!(message),
       onTaskToggle: b.onTaskToggle == null
           ? null
           : (done) => b.onTaskToggle!(message, done),
@@ -82,9 +84,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
     FlareMessageMetaLayout layout, {
     bool wrap = false,
   }) {
-    // The failed badge sits outside the bubble (_withActions), so the meta of
-    // a failed message shows no mark.
-    final receipt = _self && !_failedBadge;
+    final receipt = _self;
     final onBubble = layout.tone == FlareMessageMetaTone.onOutgoing;
     final edited =
         message.edited ||
@@ -100,29 +100,16 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
       wrap: wrap,
       group: _group,
       readSummary: receipt && _group ? message.readSummary : null,
+      onResend: b.onResend == null || b.multiSelectMode
+          ? null
+          : () => b.onResend!(message),
+      resendDisabledReason: b.resendDisabledReason,
       tint: onBubble ? colors.messageOutgoingForeground : null,
       onReadReceiptOpen: b.onReadReceiptOpen == null || b.multiSelectMode
           ? null
           : () => b.onReadReceiptOpen!(message),
     );
-    // The retry control replaces the mark but must not move the time.
-    if (!_failedBadge) return ExcludeSemantics(child: meta);
-    final side = !_group
-        ? FlareMessageStatus.compactSize
-        : wrap
-        ? FlareSizes.touchTarget
-        : FlareSizes.componentReadReceiptRingSize;
-    return ExcludeSemantics(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(child: meta),
-          if (edited || message.timeLabel.isNotEmpty)
-            const SizedBox(width: FlareSizes.spacingXs),
-          SizedBox.square(dimension: side),
-        ],
-      ),
-    );
+    return ExcludeSemantics(child: meta);
   }
 
   /// Room under a below-the-surface meta that holds the read ring button, so
@@ -130,11 +117,13 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
   /// row's own padding below it, and a square must not reach into the next
   /// message.
   double _belowKeyRoom(FlareMessageMetaLayout layout) {
-    if (layout.placement != FlareMessageMetaPlacement.below ||
-        !_self ||
-        !_group ||
-        b.onReadReceiptOpen == null)
+    if (layout.placement != FlareMessageMetaPlacement.below || !_self) {
       return 0;
+    }
+    final hasKey = _failedBadge
+        ? b.onResend != null
+        : _group && b.onReadReceiptOpen != null;
+    if (!hasKey) return 0;
     return math.max(
       0,
       (FlareSizes.touchTarget - FlareSizes.componentReadReceiptRingSize) / 2 -
@@ -169,6 +158,19 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
         )
       : _bubbleWidth(pane);
 
+  Widget _uploadProgress({bool overlay = false, Color? color}) {
+    final resume = b.multiSelectMode ? null : b.onResumeUpload;
+    final cancel = b.multiSelectMode ? null : b.onCancelUpload;
+    return FlareUploadProgress(
+      percent: message.uploadProgress!,
+      paused: message.uploadPaused,
+      overlay: overlay,
+      color: color,
+      onResume: resume == null ? null : () => resume(message),
+      onCancel: cancel == null ? null : () => cancel(message),
+    );
+  }
+
   Widget _surface(
     BuildContext context,
     FlareColors colors,
@@ -184,7 +186,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
       surface: surface,
       contentType: key.contentType,
       self: self,
-      status: _status,
+      status: _failedBadge ? FlareMessageDeliveryStatus.sent : _status,
     );
     // SPEC M2: the voice bubble's meta sits under it, like media.
     final metaBelow = layout.placement == FlareMessageMetaPlacement.below;
@@ -238,10 +240,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
                 body,
                 Padding(
                   padding: const EdgeInsets.only(top: 7),
-                  child: FlareUploadProgress(
-                    percent: message.uploadProgress!,
-                    paused: message.uploadPaused,
-                  ),
+                  child: _uploadProgress(),
                 ),
               ],
             );
@@ -278,13 +277,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
                       right: FlareSizes.spacingSm,
                       top: captioned ? FlareSizes.spacingSm : null,
                       bottom: captioned ? null : FlareSizes.spacingSm,
-                      child: IgnorePointer(
-                        child: FlareUploadProgress(
-                          percent: message.uploadProgress!,
-                          paused: message.uploadPaused,
-                          overlay: true,
-                        ),
-                      ),
+                      child: _uploadProgress(overlay: true),
                     ),
                   ],
                 ),
@@ -314,16 +307,13 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
             vertical: FlareSizes.componentBubblePaddingY,
           );
     final metaInside = hasMeta && !metaBelow;
-    final failed = self && _status == FlareMessageDeliveryStatus.failed;
     final rows = <Widget>[
       body,
       if (message.uploadProgress != null)
         Padding(
           padding: const EdgeInsets.only(top: 7),
-          child: FlareUploadProgress(
-            percent: message.uploadProgress!,
-            paused: message.uploadPaused,
-            color: self && !failed ? colors.messageStatusOnOutgoing : null,
+          child: _uploadProgress(
+            color: self ? colors.messageStatusOnOutgoing : null,
           ),
         ),
       if (metaInside) _meta(colors, layout),
@@ -341,10 +331,6 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
       textDirection: Directionality.of(context),
       children: [if (quote != null) _quote(context, colors, quote), ...rows],
     );
-    // A failed bubble is the failure surface with its red edge (status has
-    // meaning); the others are drawn by their fill alone, the incoming one a
-    // white bubble on the message.canvas grey (spec/message-surface-vectors.json
-    // palette).
     final palette = flareMessageBubblePalette(
       flareMessageBubbleTone(self: self, status: _status),
       colors,

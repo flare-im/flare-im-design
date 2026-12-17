@@ -74,6 +74,12 @@ const messages: MessageLike[] = rows.filter(row => !row.unreadDivider).map((row,
     kind = payload.cardType;
   }
   if (kind === 'file') payload.fileSize = payload.sizeBytes;
+  if (kind === 'audio' && payload.url === 'https://media.example.invalid/preview.m4a') {
+    payload.url = new URL(`/sample-voice.wav?seconds=${payload.durationSeconds}`, location.origin).href;
+  }
+  if (kind === 'forward' && Array.isArray(payload.items)) {
+    payload.items = payload.items.map(({ senderName, ...item }) => ({ ...item, sourceSenderName: senderName }));
+  }
   if (kind === 'custom') {
     payload.type = payload.customType;
     payload.description = payload.title;
@@ -116,9 +122,10 @@ const active = sample.scene !== 'projection' && sample.id !== 'all-apps';
         :has-older="false"
         :unread-from-id="unreadFromId"
         :media-download-states="downloadStates"
+        :menu-config="{ resolveMediaAction: ({ message }) => downloadStates[message.clientMsgId] === 'downloaded' ? 'locate' : 'save' }"
         :show-self-avatar="false"
         current-user-id="me"
-        :available-intents="['openFile', 'cardOpen', 'readReceiptOpen', 'mediaAction', ...(active ? ['vote', 'taskToggle', 'confirmAnnouncement', 'checkIn', 'acceptSchedule', 'declineSchedule', 'joinChain', 'openMiniProgram', 'acceptGroupInvite', 'openDiscussion', 'openDraft'] as const : [])]"
+        :available-intents="['openFile', 'cardOpen', 'readReceiptOpen', 'mediaAction', 'resend', 'resumeUpload', 'cancelUpload', ...(active ? ['vote', 'openPollDetails', 'taskToggle', 'confirmAnnouncement', 'checkIn', 'acceptSchedule', 'declineSchedule', 'joinChain', 'openMiniProgram', 'acceptGroupInvite', 'openDiscussion', 'openDraft'] as const : [])]"
         @intent="() => {}"
       />
     </main>

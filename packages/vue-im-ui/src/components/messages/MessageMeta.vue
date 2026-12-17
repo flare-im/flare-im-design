@@ -20,7 +20,7 @@ import { flareIcons } from "../../shared/icons";
 
 // The time, edited / ephemeral labels and the receipt mark of one message (spec/message-meta-placement-vectors.json,
 // spec/message-receipt-vectors.json marks). `placement` says where the row sits; the bubble lays it out. A failure is
-// never drawn here: the bubble's red badge outside the surface is the retry (P5-5). A valid group read summary turns
+// drawn beside the time as a retry badge. A valid group read summary turns
 // the mark into the 17 read ring (P5-4), a button opening the receipt list when the host listens for readReceiptOpen.
 const props = withDefaults(defineProps<{
   timestamp?: string;
@@ -33,6 +33,7 @@ const props = withDefaults(defineProps<{
   tone?: "default" | "onOutgoing";
   placement?: FlareMessageMetaPlacement;
   readSummary?: FlareMessageReadSummary;
+  retryUnavailableReason?: string;
 }>(), {
   timestamp: "",
   edited: false,
@@ -44,7 +45,7 @@ const props = withDefaults(defineProps<{
   readSummary: undefined,
 });
 
-const emit = defineEmits<{ (event: "readReceiptOpen"): void }>();
+const emit = defineEmits<{ (event: "readReceiptOpen"): void; (event: "resend"): void }>();
 const { t, locale } = useFlareI18n();
 const instance = getCurrentInstance();
 const toneClass = computed(() => props.tone === "onOutgoing" ? "on-outgoing" : "default");
@@ -67,7 +68,7 @@ const receipt = computed(() => flareMessageReceiptPresentation({
   status: effectiveStatus.value,
   readSummary: props.readSummary,
 }));
-const ring = computed(() => (hasReceipt.value ? receipt.value.ring : null));
+const ring = computed(() => (hasReceipt.value && effectiveStatus.value !== "failed" ? receipt.value.ring : null));
 const ringLabel = computed(() => (ring.value ? flareMessageReadRingLabel(ring.value, t) : ""));
 const hovered = ref(false);
 const focused = ref(false);
@@ -131,6 +132,13 @@ const showMark = computed(() => hasReceipt.value && !ring.value && effectiveStat
         :status="markStatus"
         :tone="tone"
         variant="inline"
+      />
+      <MessageStatus
+        v-else-if="effectiveStatus === 'failed'"
+        class="message-failed-badge"
+        status="failed"
+        :retry-unavailable-reason="retryUnavailableReason"
+        v-on="instance?.vnode.props?.onResend ? { resend: () => emit('resend') } : {}"
       />
     </span>
   </footer>
@@ -203,6 +211,8 @@ const showMark = computed(() => hasReceipt.value && !ring.value && effectiveStat
 .message-meta-row__ring {
   position: relative;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
   padding: 0;
   border: 0;

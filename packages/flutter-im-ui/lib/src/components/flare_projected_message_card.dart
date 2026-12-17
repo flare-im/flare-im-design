@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../models/message_data.dart';
 import '../models/message_intent.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_avatar.dart';
 import 'flare_button.dart';
+import 'flare_icon.dart';
 import 'flare_media_image.dart';
 import 'flare_message_card_shell.dart';
 
@@ -46,6 +48,9 @@ class FlareProjectedMessageCard extends StatelessWidget {
         if (!selecting && controls?.available.contains(item.action) == true)
           item,
     ];
+    final discussion = card.actions.any(
+      (item) => item.action == FlareMessageIntentAction.openDiscussion,
+    );
     final preview = flareMediaImageProvider(card.previewUrl);
     return FlareMessageCardShell(
       child: Column(
@@ -53,12 +58,28 @@ class FlareProjectedMessageCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: FlareSizes.spacingSm,
         children: [
-          Text(
-            card.label,
-            style: TextStyle(
-              color: colors.textSecondary,
-              fontSize: FlareSizes.fontSizeSm,
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: FlareSizes.spacing2xs,
+            children: [
+              if (discussion)
+                FlareIcon(
+                  'chats',
+                  size: FlareSizes.iconSizeSm,
+                  color: colors.primaryText,
+                ),
+              Flexible(
+                child: Text(
+                  card.label,
+                  style: TextStyle(
+                    color: discussion
+                        ? colors.primaryText
+                        : colors.textSecondary,
+                    fontSize: FlareSizes.fontSizeSm,
+                  ),
+                ),
+              ),
+            ],
           ),
           Text(
             card.title,
@@ -92,7 +113,7 @@ class FlareProjectedMessageCard extends StatelessWidget {
                 Text(detail.value, style: TextStyle(color: colors.textPrimary)),
               ],
             ),
-          if (card.status.isNotEmpty)
+          if (card.status.isNotEmpty && !(discussion && actions.isNotEmpty))
             Text(
               card.status,
               style: TextStyle(
@@ -100,15 +121,31 @@ class FlareProjectedMessageCard extends StatelessWidget {
                 fontSize: FlareSizes.fontSizeSm,
               ),
             ),
-          if (actions.isNotEmpty)
+          if (actions.isNotEmpty || card.participants.isNotEmpty)
             Wrap(
+              alignment: discussion
+                  ? WrapAlignment.spaceBetween
+                  : WrapAlignment.start,
+              crossAxisAlignment: WrapCrossAlignment.center,
               spacing: FlareSizes.spacingSm,
               runSpacing: FlareSizes.spacingXs,
               children: [
+                if (card.participants.isNotEmpty)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: FlareSizes.spacing2xs,
+                    children: [
+                      for (final name in card.participants)
+                        FlareAvatar(userId: name, displayName: name, size: 22),
+                    ],
+                  ),
                 for (final item in actions)
                   FlareButton(
                     label: item.label,
-                    block: actions.length == 1,
+                    block: !discussion && actions.length == 1,
+                    appearance: discussion
+                        ? FlareButtonAppearance.text
+                        : FlareButtonAppearance.standard,
                     maintainTouchTarget: true,
                     onPressed: () =>
                         controls!.invoke(FlareRowIntent(item.action, message)),

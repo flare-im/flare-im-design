@@ -74,7 +74,7 @@ describe("image-group body", () => {
       return () => h(ImageGroupView as Component, { isSelf: false, content });
     } }));
     const tiles = view.findAll<HTMLElement>(".fm-album__tile");
-    expect(tiles.map(tile => tile.element.style.aspectRatio)).toEqual(["2 / 1", "1 / 1", "1 / 1"]);
+    expect(tiles.map(tile => tile.element.style.aspectRatio)).toEqual(["2.5 / 1", "1 / 1", "1 / 1"]);
     const first = tiles[0].get<HTMLImageElement>("img");
     expect(first.element.style.backgroundImage).toContain(placeholder);
     expect(tiles[1].html()).toContain(placeholder);

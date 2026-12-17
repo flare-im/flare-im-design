@@ -67,6 +67,8 @@ extension FlareStrings {
         case "messageBurnText": return self.messageBurnText
         case "messageBurnTooLong": return self.messageBurnTooLong
         case "messageExpired": return self.messageExpired
+        case "messageExpiredTitle": return self.messageExpiredTitle
+        case "messageExpiredDetail": return self.messageExpiredDetail
         case "search": return self.search
         case "clearSearch": return self.clearSearch
         case "addReaction": return self.addReaction
@@ -153,6 +155,9 @@ extension FlareStrings {
         case "releaseToCancel": return self.releaseToCancel
         case "createPoll": return self.createPoll
         case "pollQuestionHint": return self.pollQuestionHint
+        case "pollMessageTitle": return self.pollMessageTitle
+        case "pollMessageDetails": return self.pollMessageDetails
+        case "pollMessageReadOnly": return self.pollMessageReadOnly
         case "removeOption": return self.removeOption
         case "addOption": return self.addOption
         case "allowMultiple": return self.allowMultiple
@@ -456,6 +461,7 @@ extension FlareStrings {
         case "messageActionSheetLabel": return self.messageActionSheetLabel
         case "messageActionSheetEmpty": return self.messageActionSheetEmpty
         case "messageSpoilerReveal": return self.messageSpoilerReveal
+        case "messageSpoilerShow": return self.messageSpoilerShow
         case "messageSpoilerHide": return self.messageSpoilerHide
         case "messageSelectCode": return self.messageSelectCode
         case "messageActionReply": return self.messageActionReply
@@ -701,6 +707,7 @@ extension FlareStrings {
         case "messageVoice": return self.messageVoice
         case "voicePlaybackFailed": return self.voicePlaybackFailed
         case "imageLoadFailed": return self.imageLoadFailed
+        case "imageReload": return self.imageReload
         case "imageAnimated": return self.imageAnimated
         case "imageZoomIn": return self.imageZoomIn
         case "imageZoomReset": return self.imageZoomReset
@@ -1186,6 +1193,8 @@ extension FlareStrings {
         case "meMenuSettings": return self.meMenuSettings
         case "meMenuPluginFallback": return self.meMenuPluginFallback
         case "forwardRecordTitle": return self.forwardRecordTitle
+        case "forwardRecordSingle": return self.forwardRecordSingle
+        case "forwardRecordViewAll": return self.forwardRecordViewAll
         case "forwardRecordTotal": return self.forwardRecordTotal
         case "forwardRecordTotalOne": return self.forwardRecordTotalOne
         case "forwardRecordMore": return self.forwardRecordMore
@@ -1312,6 +1321,8 @@ extension FlareStrings {
         case "messageBurnText": self.messageBurnText = value
         case "messageBurnTooLong": self.messageBurnTooLong = value
         case "messageExpired": self.messageExpired = value
+        case "messageExpiredTitle": self.messageExpiredTitle = value
+        case "messageExpiredDetail": self.messageExpiredDetail = value
         case "search": self.search = value
         case "clearSearch": self.clearSearch = value
         case "addReaction": self.addReaction = value
@@ -1398,6 +1409,9 @@ extension FlareStrings {
         case "releaseToCancel": self.releaseToCancel = value
         case "createPoll": self.createPoll = value
         case "pollQuestionHint": self.pollQuestionHint = value
+        case "pollMessageTitle": self.pollMessageTitle = value
+        case "pollMessageDetails": self.pollMessageDetails = value
+        case "pollMessageReadOnly": self.pollMessageReadOnly = value
         case "removeOption": self.removeOption = value
         case "addOption": self.addOption = value
         case "allowMultiple": self.allowMultiple = value
@@ -1701,6 +1715,7 @@ extension FlareStrings {
         case "messageActionSheetLabel": self.messageActionSheetLabel = value
         case "messageActionSheetEmpty": self.messageActionSheetEmpty = value
         case "messageSpoilerReveal": self.messageSpoilerReveal = value
+        case "messageSpoilerShow": self.messageSpoilerShow = value
         case "messageSpoilerHide": self.messageSpoilerHide = value
         case "messageSelectCode": self.messageSelectCode = value
         case "messageActionReply": self.messageActionReply = value
@@ -1946,6 +1961,7 @@ extension FlareStrings {
         case "messageVoice": self.messageVoice = value
         case "voicePlaybackFailed": self.voicePlaybackFailed = value
         case "imageLoadFailed": self.imageLoadFailed = value
+        case "imageReload": self.imageReload = value
         case "imageAnimated": self.imageAnimated = value
         case "imageZoomIn": self.imageZoomIn = value
         case "imageZoomReset": self.imageZoomReset = value
@@ -2431,6 +2447,8 @@ extension FlareStrings {
         case "meMenuSettings": self.meMenuSettings = value
         case "meMenuPluginFallback": self.meMenuPluginFallback = value
         case "forwardRecordTitle": self.forwardRecordTitle = value
+        case "forwardRecordSingle": self.forwardRecordSingle = value
+        case "forwardRecordViewAll": self.forwardRecordViewAll = value
         case "forwardRecordTotal": self.forwardRecordTotal = value
         case "forwardRecordTotalOne": self.forwardRecordTotalOne = value
         case "forwardRecordMore": self.forwardRecordMore = value

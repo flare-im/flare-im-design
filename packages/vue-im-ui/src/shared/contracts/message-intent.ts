@@ -3,7 +3,7 @@ import type { FlareMessageCardAction } from "./message-card-presentation";
 import type { MessageLike } from "./messageRow";
 
 export type FlareMessageIntent = { messageId: string } & (
-  | { action: "reply" | "swipeReply" | "edit" | "delete" | "mark" | "preview" | "forward" | "recall" | "multiSelect" | "toggleSelect" | "openFile" | "readReceiptOpen" }
+  | { action: "reply" | "swipeReply" | "edit" | "delete" | "mark" | "preview" | "forward" | "recall" | "multiSelect" | "toggleSelect" | "openFile" | "readReceiptOpen" | "resumeUpload" | "cancelUpload" }
   | { action: FlareMessageCardAction }
   | { action: "locate"; targetMessageId: string }
   | { action: "openLink"; url: string }

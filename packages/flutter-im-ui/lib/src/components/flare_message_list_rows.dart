@@ -395,6 +395,7 @@ extension _FlareMessageListRows on _FlareMessageListState {
           : null,
       onMediaDownload: _mediaAction(FlareMessageIntentAction.mediaDownload),
       onMediaReveal: _mediaAction(FlareMessageIntentAction.mediaReveal),
+      onPollDetails: _rowAction(FlareMessageIntentAction.openPollDetails),
       onVote: _allows(FlareMessageIntentAction.vote)
           ? (message, index) => _sendIntent(FlareVoteIntent(message, index))
           : null,
@@ -410,6 +411,8 @@ extension _FlareMessageListRows on _FlareMessageListState {
                 _sendIntent(FlareOpenLocationIntent(message, location))
           : null,
       onResend: _rowAction(FlareMessageIntentAction.resend),
+      onResumeUpload: _rowAction(FlareMessageIntentAction.resumeUpload),
+      onCancelUpload: _rowAction(FlareMessageIntentAction.cancelUpload),
       resendDisabledReason: widget.resendDisabledReason,
       onToggleSelect: _rowAction(FlareMessageIntentAction.toggleSelect),
       onReact: _allows(FlareMessageIntentAction.react) ? _emitReaction : null,
@@ -431,7 +434,7 @@ extension _FlareMessageListRows on _FlareMessageListState {
     );
     if (msg.cardPresentation != null) {
       bubble = FlareMessageCardActions(
-        available: widget.availableIntents,
+        available: widget.onIntent == null ? const {} : widget.availableIntents,
         invoke: _sendIntent,
         child: bubble,
       );

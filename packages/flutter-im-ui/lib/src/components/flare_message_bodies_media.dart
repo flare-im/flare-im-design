@@ -91,7 +91,7 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
       container: true,
       button: true,
       label: strings.imageLoadFailed,
-      hint: strings.retry,
+      hint: strings.imageReload,
       child: GestureDetector(
         key: FlareImageMessage.failedKey,
         behavior: HitTestBehavior.opaque,
@@ -104,7 +104,14 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
               Icon(Icons.refresh_rounded, color: c.textTertiary, size: 22),
               const SizedBox(height: FlareSizes.spacingXs),
               Text(
-                strings.retry,
+                strings.imageLoadFailed,
+                style: TextStyle(
+                  color: c.textSecondary,
+                  fontSize: FlareSizes.fontSizeXs,
+                ),
+              ),
+              Text(
+                strings.imageReload,
                 style: TextStyle(
                   color: c.textTertiary,
                   fontSize: FlareSizes.fontSizeXs,
@@ -581,15 +588,20 @@ class FlareFileMessage extends StatelessWidget {
   /// corner and two text lines over it (prototype `.vf-file`, M3).
   Widget _badge(FlareColors c) {
     final label = (ext ?? '').toUpperCase();
-    final pdf = label == 'PDF';
-    final fg = pdf ? c.tileRedForeground : c.tileAmberForeground;
+    final (fg, bg) = switch (label) {
+      'PDF' => (c.tileRedForeground, c.tileRedBackground),
+      'XLS' ||
+      'XLSX' ||
+      'CSV' => (c.tileGreenForeground, c.tileGreenBackground),
+      _ => (c.tileAmberForeground, c.tileAmberBackground),
+    };
     return Container(
       width: 35,
       height: 44,
       alignment: Alignment.center,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: pdf ? c.tileRedBackground : c.tileAmberBackground,
+        color: bg,
         borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
       ),
       child: label.isEmpty
@@ -711,7 +723,14 @@ class FlareFileMessage extends StatelessWidget {
     }
     final (icon, label, onTap) = saved
         ? ('folder', strings.showInFolder, onReveal)
-        : ('download', downloadLabel, onDownload);
+        : (
+            downloadState?.status == FlareMediaDownloadStatus.moved ||
+                    downloadState?.status == FlareMediaDownloadStatus.failed
+                ? 'refresh'
+                : 'download',
+            downloadLabel,
+            onDownload,
+          );
     if (onTap == null) return null;
     // The prototype's round 44 save key: an accent glyph on the soft fill.
     return FlareIconControl(

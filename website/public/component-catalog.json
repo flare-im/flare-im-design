@@ -1433,7 +1433,7 @@
         ]
       },
       "summary": {
-        "en": "Stable metadata row composing timestamp, edited and ephemeral labels and delivery status. A failed own message shows a red badge outside the bubble (MessageBubble), never a text retry in the meta.",
+        "en": "Stable metadata row composing timestamp, edited and ephemeral labels and delivery status. A failed own message shows a red retry badge beside its timestamp.",
         "zh": "稳定的消息元数据行，组合时间、编辑/临时状态、送达状态与重试入口。"
       },
       "aliases": [
@@ -1504,7 +1504,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#MessageMeta",
-      "searchText": "messagemeta message im-ui stable message metadata timestamp delivery metadata read receipt 消息元数据 已读回执 message message 消息 default edited ephemeral failed readsummary resend readreceiptopen supportsconfiguration supportsdensity stable metadata row composing timestamp, edited and ephemeral labels and delivery status. a failed own message shows a red badge outside the bubble (messagebubble), never a text retry in the meta. 稳定的消息元数据行，组合时间、编辑/临时状态、送达状态与重试入口。"
+      "searchText": "messagemeta message im-ui stable message metadata timestamp delivery metadata read receipt 消息元数据 已读回执 message message 消息 default edited ephemeral failed readsummary resend readreceiptopen supportsconfiguration supportsdensity stable metadata row composing timestamp, edited and ephemeral labels and delivery status. a failed own message shows a red retry badge beside its timestamp. 稳定的消息元数据行，组合时间、编辑/临时状态、送达状态与重试入口。"
     },
     {
       "name": "ConversationList",
@@ -2068,6 +2068,9 @@
         "action",
         "copy",
         "openFile",
+        "pollDetails",
+        "resumeUpload",
+        "cancelUpload",
         "mediaDownload",
         "mediaReveal",
         "openLink",
@@ -2108,6 +2111,9 @@
         "action",
         "copy",
         "openFile",
+        "pollDetails",
+        "resumeUpload",
+        "cancelUpload",
         "mediaDownload",
         "mediaReveal",
         "openLink",
@@ -2159,7 +2165,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#MessageBubble",
-      "searchText": "messagebubble message im-ui stable message message 消息 pending sending sent read failed readsummary selecting react reply edit delete pin mark preview mediaaction resend toggleselect longpress avatartap forward multiselect recall locatemessage action copy openfile mediadownload mediareveal openlink vote tasktoggle cardopen locationopen readreceiptopen contextmenu openephemeral supportsconfiguration supportscustomcontent supportsslots supportsresponsive one message in a thread — content, sender, grouping, delivery status. delegates body to a per-content-type view. 线程里的一条消息 —— 内容、发送者、分组、送达状态。正文按内容类型委派给对应视图。"
+      "searchText": "messagebubble message im-ui stable message message 消息 pending sending sent read failed readsummary selecting react reply edit delete pin mark preview mediaaction resend toggleselect longpress avatartap forward multiselect recall locatemessage action copy openfile polldetails resumeupload cancelupload mediadownload mediareveal openlink vote tasktoggle cardopen locationopen readreceiptopen contextmenu openephemeral supportsconfiguration supportscustomcontent supportsslots supportsresponsive one message in a thread — content, sender, grouping, delivery status. delegates body to a per-content-type view. 线程里的一条消息 —— 内容、发送者、分组、送达状态。正文按内容类型委派给对应视图。"
     },
     {
       "name": "MessageList",
@@ -2797,6 +2803,7 @@
         "mediaDownload",
         "mediaReveal",
         "openLink",
+        "pollDetails",
         "vote",
         "taskToggle",
         "cardOpen",
@@ -2814,6 +2821,7 @@
         "mediaDownload",
         "mediaReveal",
         "openLink",
+        "pollDetails",
         "vote",
         "taskToggle",
         "cardOpen",
@@ -2859,7 +2867,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#MessageContentView",
-      "searchText": "messagecontentview message im-ui stable message message 消息 ready downloading unsupported locatemessage mediaaction openfile mediadownload mediareveal openlink vote tasktoggle cardopen locationopen supportsconfiguration supportscustomcontent supportsslots content-type dispatcher — renders a message body by type via the content-type registry (text/image/video/card/vote/task/…). extension point for products. 内容类型分发器 —— 经内容类型注册表按类型渲染消息正文（文本 / 图片 / 视频 / 名片 / 投票 / 任务 / …）。产品扩展点。"
+      "searchText": "messagecontentview message im-ui stable message message 消息 ready downloading unsupported locatemessage mediaaction openfile mediadownload mediareveal openlink polldetails vote tasktoggle cardopen locationopen supportsconfiguration supportscustomcontent supportsslots content-type dispatcher — renders a message body by type via the content-type registry (text/image/video/card/vote/task/…). extension point for products. 内容类型分发器 —— 经内容类型注册表按类型渲染消息正文（文本 / 图片 / 视频 / 名片 / 投票 / 任务 / …）。产品扩展点。"
     },
     {
       "name": "TextMessage",
@@ -3920,10 +3928,12 @@
         "MessageContent",
         "Message content",
         "消息内容",
+        "openDetails",
         "select"
       ],
       "states": [],
       "interactions": [
+        "openDetails",
         "select"
       ],
       "accessibility": "accessibility-contract",
@@ -3966,7 +3976,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#VoteMessage",
-      "searchText": "votemessage messagecontent im-ui stable messagecontent message content 消息内容 select supportsconfiguration vote message body — a title over options with proportional bars. 投票消息体 —— 标题 + 带进度条的选项。"
+      "searchText": "votemessage messagecontent im-ui stable messagecontent message content 消息内容 opendetails select supportsconfiguration vote message body — a title over options with proportional bars. 投票消息体 —— 标题 + 带进度条的选项。"
     },
     {
       "name": "TaskMessage",

@@ -126,7 +126,10 @@ FlareMessageContent sampleContent(SampleJson content) {
     case 'notification':
       return FlareNotificationContent(data['text'] as String);
     case 'placeholder':
-      return FlarePlaceholderContent(data['label'] as String);
+      return FlarePlaceholderContent(
+        data['label'] as String,
+        description: data['description'] as String?,
+      );
     case 'forward':
       return FlareForwardContent(
         title: title,
@@ -148,6 +151,7 @@ FlareMessageContent sampleContent(SampleJson content) {
           id: id,
           title: title,
           options: List<String>.from(data['options'] as List),
+          subtitle: data['subtitle'] as String?,
         ),
         'task' => FlareTaskContent(
           id: id,
@@ -182,6 +186,7 @@ FlareMessageContent sampleContent(SampleJson content) {
       return FlareGenericContent(
         contentType: 'custom:${data['customType']}',
         label: title,
+        summary: (data['summary'] as String?)?.split('\n').skip(1).join('\n'),
         payloadJson: jsonEncode(data),
       );
     case 'thread':
@@ -202,6 +207,7 @@ FlareMessageCardPresentation? _cardPresentation(SampleJson? data) {
     title: data['title'] as String,
     body: data['body'] as String? ?? '',
     status: data['status'] as String? ?? '',
+    participants: List<String>.from(data['participants'] as List? ?? []),
     previewUrl: data['previewUrl'] == null
         ? null
         : _imageUrl(data['previewUrl'] as String),
@@ -240,9 +246,9 @@ FlareMessageData sampleMessage(SampleJson row) {
     senderName: row['senderName'] as String,
     content: sampleContent(row['content'] as SampleJson),
     timeLabel: time,
-    sentAtMs: time.isEmpty
-        ? 0
-        : DateTime.parse('2025-12-13T$time:00+08:00').millisecondsSinceEpoch,
+    sentAtMs: DateTime.parse(
+      '2025-12-13T${time.isEmpty ? '00:00' : time}:00+08:00',
+    ).millisecondsSinceEpoch,
     status: status,
     uploadProgress: row['uploadProgress'] as int?,
     uploadPaused: row['transfer'] == 'paused',

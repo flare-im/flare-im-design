@@ -51,10 +51,28 @@ class FlareImageGroupMessage extends StatelessWidget {
     final layout = flareImageGroupLayout(count);
     final press = FlareAlbumPressScope.maybeOf(context);
     const gap = FlareSizes.spacingXs;
-    final tileWidth = (width - gap * (layout.columns - 1)) / layout.columns;
-    final rows = <Widget>[];
-    for (var start = 0; start < layout.visible; start += layout.columns) {
-      final end = (start + layout.columns).clamp(0, layout.visible);
+    final featured = count == 3;
+    final columns = featured ? 2 : layout.columns;
+    final tileWidth = (width - gap * (columns - 1)) / columns;
+    final rows = <Widget>[
+      if (featured)
+        _tile(
+          context,
+          0,
+          width,
+          layout,
+          colors,
+          strings,
+          press,
+          height: width / 2.5,
+        ),
+    ];
+    for (
+      var start = featured ? 1 : 0;
+      start < layout.visible;
+      start += columns
+    ) {
+      final end = (start + columns).clamp(0, layout.visible);
       rows.add(
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -62,7 +80,16 @@ class FlareImageGroupMessage extends StatelessWidget {
           spacing: gap,
           children: [
             for (var index = start; index < end; index++)
-              _tile(context, index, tileWidth, layout, colors, strings, press),
+              _tile(
+                context,
+                index,
+                tileWidth,
+                layout,
+                colors,
+                strings,
+                press,
+                height: count > 1 ? tileWidth : null,
+              ),
           ],
         ),
       );
@@ -111,8 +138,9 @@ class FlareImageGroupMessage extends StatelessWidget {
     FlareImageGroupLayout layout,
     FlareColors colors,
     FlareStrings strings,
-    ValueChanged<int?>? press,
-  ) {
+    ValueChanged<int?>? press, {
+    double? height,
+  }) {
     final image = images[index];
     final covered = layout.covers(index);
     final open = onOpen;
@@ -125,9 +153,11 @@ class FlareImageGroupMessage extends StatelessWidget {
         : strings.messageImageGroupItem(index + 1, images.length);
     return SizedBox(
       width: tileWidth,
-      height: flareImageAspect(image) == null
-          ? tileWidth
-          : flareImageFrameHeight(tileWidth, image.width, image.height),
+      height:
+          height ??
+          (flareImageAspect(image) == null
+              ? tileWidth
+              : flareImageFrameHeight(tileWidth, image.width, image.height)),
       child: Semantics(
         container: true,
         button: open != null,

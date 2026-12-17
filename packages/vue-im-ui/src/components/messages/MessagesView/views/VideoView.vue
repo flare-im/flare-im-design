@@ -74,7 +74,7 @@ const videoUrl = computed(() => resolvedVideo.url.value);
 watch(() => JSON.stringify(videoRequest.value), () => { previewOpen.value = false; });
 const coverRequest = computed(() => {
   const url = readString(cover.value, "url", "localPreviewUrl", "downloadUrl") ||
-    readString(payload.value, "coverUrl", "thumbnailUrl");
+    readString(payload.value, "posterUrl", "coverUrl", "thumbnailUrl");
   // A local video can provide its poster without fetching the uploaded cover.
   if (videoUrl.value.startsWith("blob:") && !/^(blob:|data:)/.test(url)) return null;
   return buildMediaResolveRequest({

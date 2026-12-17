@@ -333,55 +333,63 @@ void main() {
       },
     );
 
-    testWidgets('idle, failed and moved offer the download on the right; '
-        'failed and moved say so in the line under the name', (tester) async {
-      final handle = tester.ensureSemantics();
-      final taps = <String>[];
-      for (final (state, sub, label) in [
-        (null, '2.4 MB · PDF', _strings.download),
-        (
-          const FlareMediaDownloadState(
-            status: FlareMediaDownloadStatus.failed,
-          ),
-          '${_strings.mediaDownloadFailed} · ${_strings.retry}',
-          _strings.retry,
-        ),
-        (
-          const FlareMediaDownloadState(status: FlareMediaDownloadStatus.moved),
-          '${_strings.mediaFileMoved} · ${_strings.mediaResave}',
-          _strings.mediaResave,
-        ),
-      ]) {
-        taps.clear();
-        await tester.pumpWidget(
-          _host(
-            FlareFileMessage(
-              name: 'spec.pdf',
-              size: '2.4 MB',
-              ext: 'PDF',
-              downloadState: state,
-              onOpen: () => taps.add('open'),
-              onDownload: () => taps.add('download'),
-              onReveal: () => taps.add('reveal'),
+    testWidgets(
+      'idle offers download and failed or moved offer retry on the right; '
+      'failed and moved say so in the line under the name',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        final taps = <String>[];
+        for (final (state, sub, label) in [
+          (null, '2.4 MB · PDF', _strings.download),
+          (
+            const FlareMediaDownloadState(
+              status: FlareMediaDownloadStatus.failed,
             ),
+            '${_strings.mediaDownloadFailed} · ${_strings.retry}',
+            _strings.retry,
           ),
-        );
-        expect(_cardGlyph('download'), findsOneWidget);
-        expect(_cardGlyph('folder'), findsNothing);
-        expect(find.text(sub), findsOneWidget);
-        // The key is the card's trailing element, a full touch target.
-        final card = tester.getRect(find.byType(FlareFileMessage));
-        final key = tester.getRect(find.bySemanticsLabel(label));
-        expect(key.right, card.right);
-        expect(key.width, greaterThanOrEqualTo(FlareSizes.touchTargetMin));
-        expect(key.height, greaterThanOrEqualTo(FlareSizes.touchTargetMin));
-        await tester.tap(find.bySemanticsLabel(label));
-        expect(taps, ['download']);
-        await tester.tap(find.text('spec.pdf'));
-        expect(taps, ['download', 'open']);
-      }
-      handle.dispose();
-    });
+          (
+            const FlareMediaDownloadState(
+              status: FlareMediaDownloadStatus.moved,
+            ),
+            '${_strings.mediaFileMoved} · ${_strings.mediaResave}',
+            _strings.mediaResave,
+          ),
+        ]) {
+          taps.clear();
+          await tester.pumpWidget(
+            _host(
+              FlareFileMessage(
+                name: 'spec.pdf',
+                size: '2.4 MB',
+                ext: 'PDF',
+                downloadState: state,
+                onOpen: () => taps.add('open'),
+                onDownload: () => taps.add('download'),
+                onReveal: () => taps.add('reveal'),
+              ),
+            ),
+          );
+          expect(
+            _cardGlyph(state == null ? 'download' : 'refresh'),
+            findsOneWidget,
+          );
+          expect(_cardGlyph('folder'), findsNothing);
+          expect(find.text(sub), findsOneWidget);
+          // The key is the card's trailing element, a full touch target.
+          final card = tester.getRect(find.byType(FlareFileMessage));
+          final key = tester.getRect(find.bySemanticsLabel(label));
+          expect(key.right, card.right);
+          expect(key.width, greaterThanOrEqualTo(FlareSizes.touchTargetMin));
+          expect(key.height, greaterThanOrEqualTo(FlareSizes.touchTargetMin));
+          await tester.tap(find.bySemanticsLabel(label));
+          expect(taps, ['download']);
+          await tester.tap(find.text('spec.pdf'));
+          expect(taps, ['download', 'open']);
+        }
+        handle.dispose();
+      },
+    );
 
     testWidgets('downloading shows progress that cannot be pressed', (
       tester,

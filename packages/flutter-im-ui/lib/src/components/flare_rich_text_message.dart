@@ -113,6 +113,14 @@ class _FlareRichTextMessageState extends State<FlareRichTextMessage> {
     _recognizers.clear();
   }
 
+  static bool _hasSpoiler(FlareRichBlock block) => switch (block) {
+    FlareRichParagraph(:final runs) || FlareRichHeading(:final runs) =>
+      runs.any((run) => run.has(FlareRichMark.spoiler)),
+    FlareRichQuote(:final blocks) => blocks.any(_hasSpoiler),
+    FlareRichList(:final items) => items.any((item) => item.any(_hasSpoiler)),
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) {
     _disposeRecognizers();
@@ -147,11 +155,15 @@ class _FlareRichTextMessageState extends State<FlareRichTextMessage> {
     }
     return _column([
       if (title.isNotEmpty) _title(title, base),
-      for (final block in blocks) _block(block, base, paint),
-      if (_revealed)
+      for (final block in blocks)
+        if (_revealed ||
+            block is! FlareRichParagraph ||
+            !block.runs.every((run) => run.has(FlareRichMark.spoiler)))
+          _block(block, base, paint),
+      if (blocks.any(_hasSpoiler))
         _richAction(
-          strings.messageSpoilerHide,
-          () => setState(() => _revealed = false),
+          _revealed ? strings.messageSpoilerHide : strings.messageSpoilerShow,
+          () => setState(() => _revealed = !_revealed),
         ),
     ]);
   }

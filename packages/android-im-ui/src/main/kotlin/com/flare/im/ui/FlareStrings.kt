@@ -363,6 +363,12 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["createPoll"] as? String) ?: "发起投票"
     val pollQuestionHint: String
         get() = (overrides["pollQuestionHint"] as? String) ?: "请输入问题"
+    val pollMessageTitle: String
+        get() = (overrides["pollMessageTitle"] as? String) ?: "投票"
+    val pollMessageDetails: String
+        get() = (overrides["pollMessageDetails"] as? String) ?: "查看详情"
+    val pollMessageReadOnly: String
+        get() = (overrides["pollMessageReadOnly"] as? String) ?: "仅供查看"
     val pollOptionHint: (Int) -> String
         get() = (overrides["pollOptionHint"] as? ((Int) -> String)) ?: { index -> "选项 $index" }
     val removeOption: String
@@ -576,6 +582,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["messageBurnTooLong"] as? String) ?: "文字过长，请缩短至 8 KB 以内。"
     val messageExpired: String
         get() = (overrides["messageExpired"] as? String) ?: "已过期"
+    val messageExpiredTitle: String
+        get() = (overrides["messageExpiredTitle"] as? String) ?: "消息已过期"
+    val messageExpiredDetail: String
+        get() = (overrides["messageExpiredDetail"] as? String) ?: "已超过可查看时间。"
     val select: String
         get() = (overrides["select"] as? String) ?: "选择"
     val wordCharCount: (Int, Int) -> String
@@ -637,6 +647,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["mediaUnavailableAudio"] as? String) ?: "语音暂时无法加载"
     val imageLoadFailed: String
         get() = (overrides["imageLoadFailed"] as? String) ?: "图片加载失败"
+    val imageReload: String
+        get() = (overrides["imageReload"] as? String) ?: "重新加载"
     val imageAnimated: String
         get() = (overrides["imageAnimated"] as? String) ?: "动图"
     val imageZoomIn: String
@@ -1282,6 +1294,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     /** A covered spoiler in a rich-text body, as TalkBack names it (en: "Spoiler, select to reveal"). */
     val messageSpoilerReveal: String
         get() = (overrides["messageSpoilerReveal"] as? String) ?: "剧透内容，点按显示"
+    val messageSpoilerShow: String
+        get() = (overrides["messageSpoilerShow"] as? String) ?: "显示隐藏内容"
     val messageSpoilerHide: String
         get() = (overrides["messageSpoilerHide"] as? String) ?: "收起隐藏内容"
     val messageSelectCode: String
@@ -2774,6 +2788,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     // 合并转发记录（ForwardRecordMessage，spec/message-forward-vectors.json）；*One 是英文等语言的单数形态
     val forwardRecordTitle: String
         get() = (overrides["forwardRecordTitle"] as? String) ?: "合并转发"
+    val forwardRecordSingle: String
+        get() = (overrides["forwardRecordSingle"] as? String) ?: "转发的消息"
+    val forwardRecordViewAll: String
+        get() = (overrides["forwardRecordViewAll"] as? String) ?: "查看全部 {count} 条消息"
     val forwardRecordTotal: String
         get() = (overrides["forwardRecordTotal"] as? String) ?: "共 {count} 条消息"
     val forwardRecordTotalOne: String
@@ -3388,6 +3406,15 @@ class FlareStringsBuilder internal constructor() {
     var pollQuestionHint: String
         get() = (values["pollQuestionHint"] as? String) ?: "请输入问题"
         set(value) { values["pollQuestionHint"] = value }
+    var pollMessageTitle: String
+        get() = (values["pollMessageTitle"] as? String) ?: "投票"
+        set(value) { values["pollMessageTitle"] = value }
+    var pollMessageDetails: String
+        get() = (values["pollMessageDetails"] as? String) ?: "查看详情"
+        set(value) { values["pollMessageDetails"] = value }
+    var pollMessageReadOnly: String
+        get() = (values["pollMessageReadOnly"] as? String) ?: "仅供查看"
+        set(value) { values["pollMessageReadOnly"] = value }
     var pollOptionHint: (Int) -> String
         get() = (values["pollOptionHint"] as? ((Int) -> String)) ?: { index -> "选项 $index" }
         set(value) { values["pollOptionHint"] = value }
@@ -3695,6 +3722,12 @@ class FlareStringsBuilder internal constructor() {
     var messageExpired: String
         get() = (values["messageExpired"] as? String) ?: "已过期"
         set(value) { values["messageExpired"] = value }
+    var messageExpiredTitle: String
+        get() = (values["messageExpiredTitle"] as? String) ?: "消息已过期"
+        set(value) { values["messageExpiredTitle"] = value }
+    var messageExpiredDetail: String
+        get() = (values["messageExpiredDetail"] as? String) ?: "已超过可查看时间。"
+        set(value) { values["messageExpiredDetail"] = value }
     var select: String
         get() = (values["select"] as? String) ?: "选择"
         set(value) { values["select"] = value }
@@ -3784,6 +3817,9 @@ class FlareStringsBuilder internal constructor() {
     var imageLoadFailed: String
         get() = (values["imageLoadFailed"] as? String) ?: "图片加载失败"
         set(value) { values["imageLoadFailed"] = value }
+    var imageReload: String
+        get() = (values["imageReload"] as? String) ?: "重新加载"
+        set(value) { values["imageReload"] = value }
     var imageAnimated: String
         get() = (values["imageAnimated"] as? String) ?: "动图"
         set(value) { values["imageAnimated"] = value }
@@ -4720,6 +4756,9 @@ class FlareStringsBuilder internal constructor() {
     var messageSpoilerReveal: String
         get() = (values["messageSpoilerReveal"] as? String) ?: "剧透内容，点按显示"
         set(value) { values["messageSpoilerReveal"] = value }
+    var messageSpoilerShow: String
+        get() = (values["messageSpoilerShow"] as? String) ?: "显示隐藏内容"
+        set(value) { values["messageSpoilerShow"] = value }
     var messageSpoilerHide: String
         get() = (values["messageSpoilerHide"] as? String) ?: "收起隐藏内容"
         set(value) { values["messageSpoilerHide"] = value }
@@ -6911,6 +6950,12 @@ class FlareStringsBuilder internal constructor() {
     var forwardRecordTitle: String
         get() = (values["forwardRecordTitle"] as? String) ?: "合并转发"
         set(value) { values["forwardRecordTitle"] = value }
+    var forwardRecordSingle: String
+        get() = (values["forwardRecordSingle"] as? String) ?: "转发的消息"
+        set(value) { values["forwardRecordSingle"] = value }
+    var forwardRecordViewAll: String
+        get() = (values["forwardRecordViewAll"] as? String) ?: "查看全部 {count} 条消息"
+        set(value) { values["forwardRecordViewAll"] = value }
     var forwardRecordTotal: String
         get() = (values["forwardRecordTotal"] as? String) ?: "共 {count} 条消息"
         set(value) { values["forwardRecordTotal"] = value }

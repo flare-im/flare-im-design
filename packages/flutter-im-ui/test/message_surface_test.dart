@@ -267,46 +267,50 @@ void main() {
   });
 
   group('failed badge and read ring', () {
-    testWidgets('a failed card shows the red badge outside it, no retry text; '
-        'its target is 48', (tester) async {
-      var resent = 0;
-      await tester.pumpWidget(
-        _host(
-          FlareMessageBubble(
-            message: _msg(
-              sender: 'me',
-              content: const FlareCardContent(userId: 'u9', title: 'Ivy'),
-              status: FlareMessageDeliveryStatus.failed,
-            ),
-            currentUserId: 'me',
-            onResend: (_) => resent++,
-          ),
-        ),
-      );
-      expect(find.text('发送失败，重试'), findsNothing);
-      final badge = tester.getRect(find.byKey(FlareMessageStatus.retryKey));
-      final card = tester.getRect(find.byType(FlareMessageCardShell));
-      expect(badge.right, lessThanOrEqualTo(card.left));
-      expect(badge.width, FlareSizes.iconSizeMd);
-      expect(
-        tester
-            .widget<Icon>(
-              find.descendant(
-                of: find.byKey(FlareMessageStatus.retryKey),
-                matching: find.byType(Icon),
+    testWidgets(
+      'a failed card shows the red badge on its footer, no retry text; '
+      'its target is 48',
+      (tester) async {
+        var resent = 0;
+        await tester.pumpWidget(
+          _host(
+            FlareMessageBubble(
+              message: _msg(
+                sender: 'me',
+                content: const FlareCardContent(userId: 'u9', title: 'Ivy'),
+                status: FlareMessageDeliveryStatus.failed,
               ),
-            )
-            .color,
-        FlareColors.light.messageStatusFailed,
-      );
-      // A tap inside its 48 square but outside the badge still retries.
-      await tester.tapAt(
-        badge.center.translate(0, FlareSizes.touchTarget / 2 - 2),
-      );
-      expect(resent, 1);
-      await tester.tapAt(badge.center);
-      expect(resent, 2);
-    });
+              currentUserId: 'me',
+              onResend: (_) => resent++,
+            ),
+          ),
+        );
+        expect(find.text('发送失败，重试'), findsNothing);
+        final badge = tester.getRect(find.byKey(FlareMessageStatus.retryKey));
+        final card = tester.getRect(find.byType(FlareMessageCardShell));
+        expect(badge.top, greaterThanOrEqualTo(card.bottom));
+        expect(badge.right, closeTo(card.right, 1));
+        expect(badge.width, FlareMessageStatus.compactSize);
+        expect(
+          tester
+              .widget<Icon>(
+                find.descendant(
+                  of: find.byKey(FlareMessageStatus.retryKey),
+                  matching: find.byType(Icon),
+                ),
+              )
+              .color,
+          FlareColors.light.messageStatusFailed,
+        );
+        // A tap inside its 48 square but outside the badge still retries.
+        await tester.tapAt(
+          badge.center.translate(0, FlareSizes.touchTarget / 2 - 2),
+        );
+        expect(resent, 1);
+        await tester.tapAt(badge.center);
+        expect(resent, 2);
+      },
+    );
 
     testWidgets('below a card the ring\'s square stays inside its row', (
       tester,
@@ -342,7 +346,7 @@ void main() {
       expect(opened, 1);
     });
 
-    testWidgets('a failed bubble scopes its failure foreground to text and '
+    testWidgets('a failed bubble keeps outgoing foreground for text and '
         'rich text bodies', (tester) async {
       for (final content in const <FlareMessageContent>[
         FlareTextContent('没发出去'),
@@ -362,51 +366,54 @@ void main() {
         );
         expect(
           _drawnColor(tester, '没发出去'),
-          FlareColors.light.messageFailedForeground,
-          reason: '${content.type} on the failure surface',
+          FlareColors.light.messageOutgoingForeground,
+          reason: '${content.type} on the outgoing surface',
         );
       }
     });
 
-    testWidgets('a failed bubble keeps its red edge; the badge outside it '
-        'retries at 48', (tester) async {
-      var resent = 0;
-      await tester.pumpWidget(
-        _host(
-          FlareMessageBubble(
-            message: _msg(
-              sender: 'me',
-              status: FlareMessageDeliveryStatus.failed,
+    testWidgets(
+      'a failed bubble keeps its outgoing palette and its inline badge '
+      'retries at 48',
+      (tester) async {
+        var resent = 0;
+        await tester.pumpWidget(
+          _host(
+            FlareMessageBubble(
+              message: _msg(
+                sender: 'me',
+                status: FlareMessageDeliveryStatus.failed,
+              ),
+              currentUserId: 'me',
+              onResend: (_) => resent++,
             ),
-            currentUserId: 'me',
-            onResend: (_) => resent++,
           ),
-        ),
-      );
-      final bubble = tester.widget<DecoratedBox>(
-        find.byKey(FlareMessageBubble.bubbleSurfaceKey),
-      );
-      final decoration = bubble.decoration as BoxDecoration;
-      expect(decoration.border, isNotNull);
-      expect(decoration.color, FlareColors.light.messageFailedBackground);
-      // One failure mark: outside the bubble, none in its meta.
-      expect(find.byType(FlareMessageStatus), findsOneWidget);
-      final glyph = tester.getRect(find.byKey(FlareMessageStatus.retryKey));
-      expect(
-        glyph.right,
-        lessThanOrEqualTo(
-          tester.getRect(find.byKey(FlareMessageBubble.bubbleSurfaceKey)).left,
-        ),
-      );
-      expect(glyph.width, lessThanOrEqualTo(FlareSizes.iconSizeMd));
-      await tester.tapAt(
-        glyph.center.translate(-(FlareSizes.touchTarget / 2 - 3), 0),
-      );
-      expect(resent, 1);
-      // Far outside the square nothing retries.
-      await tester.tapAt(glyph.center.translate(-60, 0));
-      expect(resent, 1);
-    });
+        );
+        final bubble = tester.widget<DecoratedBox>(
+          find.byKey(FlareMessageBubble.bubbleSurfaceKey),
+        );
+        final decoration = bubble.decoration as BoxDecoration;
+        expect(decoration.border, isNull);
+        expect(decoration.color, FlareColors.light.messageOutgoingBackground);
+        expect(find.byType(FlareMessageStatus), findsOneWidget);
+        final glyph = tester.getRect(find.byKey(FlareMessageStatus.retryKey));
+        final bounds = tester.getRect(
+          find.byKey(FlareMessageBubble.bubbleSurfaceKey),
+        );
+        expect(bounds.contains(glyph.center), isTrue);
+        final timestamp = tester.getRect(find.text('09:05'));
+        expect(glyph.left, greaterThanOrEqualTo(timestamp.right));
+        expect(glyph.center.dy, closeTo(timestamp.center.dy, 2));
+        expect(glyph.width, lessThanOrEqualTo(FlareSizes.iconSizeMd));
+        await tester.tapAt(
+          glyph.center.translate(-(FlareSizes.touchTarget / 2 - 3), 0),
+        );
+        expect(resent, 1);
+        // Far outside the square nothing retries.
+        await tester.tapAt(glyph.center.translate(-60, 0));
+        expect(resent, 1);
+      },
+    );
 
     testWidgets('offline the badge stays, does not retry and says why', (
       tester,

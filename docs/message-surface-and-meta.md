@@ -42,7 +42,7 @@ readSummary?: { readCount, unreadCount, total }   // 仅群聊、己方消息
 ```
 
 - 发送状态只画在己方消息上：待发三点，发送中静态时钟（不转），已发单勾，对方已读双勾（`status.read`）。没有 `delivered` 视觉态：没有真实投递数据，而且与已读同形只靠颜色区分，违反 WCAG 1.4.1。单勾、双勾在悬停、聚焦和读屏时给出全名「已发送」「对方已读」。
-- 发送失败：气泡或媒体外侧一个红色圆形叹号，不在元信息里，也没有「重试」文字。点按原位重发同一条（读屏名 `messageSendFailedRetry`），热区不小于 `layout.touchTarget`。离线时叹号保留、重试禁用，悬停或点按说明原因。文本气泡保留失败面色。
+- 发送失败：Vue 和 Flutter 在时间后绘制红色圆形叹号，文本使用发出消息的常规颜色。宿主接线后，点按或按 Enter 请求重发同一条，读屏名为 `messageSendFailedRetry`。离线时显示原因并禁用重试。SwiftUI 和 Compose 当前仍在表面外侧绘制叹号。
 - 群聊己方消息（已发或已读，且摘要有效）：时间后画 17（`sizes.component.readReceiptRingSize`）的阅读环。无人已读是空环，部分已读是从 12 点顺时针增长的扇形（比例 `readCount / total`），全部已读是带勾的实心圆。气泡内用白色，表面上用品牌强调色。悬停或聚焦显示「n 人已读，m 人未读」（全读时「全部已读」）。
 - 宿主监听 `readReceiptOpen(messageId)` 时阅读环是按钮，点按、Enter 或空格打开两页名单，有未读成员时默认停在未读页，Esc 把焦点还给环；不监听时只是图形。名单由宿主用 SDK 查询填充 `ReadReceiptSheet`。
 - 摘要缺失、自相矛盾或总数为 0 时退回发送状态，群消息此时只画单勾、没有名单入口，不做假数字。引擎只给成员数在阈值以内的群算摘要，阈值与数据来源见知识库 `flare-im-engineering` 的 `flows/message-flow.md`「已读与未读」。

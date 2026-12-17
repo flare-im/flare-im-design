@@ -163,8 +163,8 @@ button.status-failed:focus-visible {
 
 .status-badge {
   display: block;
-  width: var(--flare-size-icon-size-md);
-  height: var(--flare-size-icon-size-md);
+  width: var(--flare-size-component-read-receipt-ring-size);
+  height: var(--flare-size-component-read-receipt-ring-size);
 }
 
 .status-badge__disc { fill: currentColor; }

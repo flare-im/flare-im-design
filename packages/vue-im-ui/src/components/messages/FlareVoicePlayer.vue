@@ -216,7 +216,8 @@ function onWaveKey(event: KeyboardEvent): void {
   background: var(--flare-color-error);
 }
 .flare-voice-player__wave {
-  flex: 1;
+  flex: 1 1 104px;
+  width: 104px;
   min-width: 0;
   display: flex;
   align-items: center;

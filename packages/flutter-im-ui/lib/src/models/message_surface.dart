@@ -237,8 +237,7 @@ FlareMessageMetaLayout flareMessageMetaPlacement({
 
 // ── bubble palette (spec/message-surface-vectors.json `palette`) ─────────────
 
-/// How a bubble surface is painted: the [incoming] or [outgoing] palette by
-/// side, and the [failed] surface for a failed outgoing message.
+/// The bubble tone records its side and whether an outgoing message failed.
 enum FlareMessageBubbleTone { incoming, outgoing, failed }
 
 /// The tone of a bubble: [FlareMessageBubbleTone.failed] only for the viewer's
@@ -254,8 +253,7 @@ FlareMessageBubbleTone flareMessageBubbleTone({
       : FlareMessageBubbleTone.outgoing;
 }
 
-/// A bubble's fill, the foreground of its body, and its edge, which only the
-/// failure surface has.
+/// A bubble's fill, foreground and optional edge.
 @immutable
 class FlareMessageBubblePalette {
   const FlareMessageBubblePalette({
@@ -268,8 +266,7 @@ class FlareMessageBubblePalette {
   final Color? edge;
 }
 
-/// [tone] in [colors]: the message.incoming, message.outgoing or
-/// message.failed tokens.
+/// Failed messages use the outgoing palette and mark failure in the metadata.
 FlareMessageBubblePalette flareMessageBubblePalette(
   FlareMessageBubbleTone tone,
   FlareColors colors,
@@ -278,14 +275,10 @@ FlareMessageBubblePalette flareMessageBubblePalette(
     background: colors.messageIncomingBackground,
     foreground: colors.messageIncomingForeground,
   ),
-  FlareMessageBubbleTone.outgoing => FlareMessageBubblePalette(
+  FlareMessageBubbleTone.outgoing ||
+  FlareMessageBubbleTone.failed => FlareMessageBubblePalette(
     background: colors.messageOutgoingBackground,
     foreground: colors.messageOutgoingForeground,
-  ),
-  FlareMessageBubbleTone.failed => FlareMessageBubblePalette(
-    background: colors.messageFailedBackground,
-    foreground: colors.messageFailedForeground,
-    edge: colors.messageFailedBorder,
   ),
 };
 

@@ -14,6 +14,8 @@ class FlareUploadProgress extends StatelessWidget {
     this.overlay = false,
     this.paused = false,
     this.color,
+    this.onResume,
+    this.onCancel,
   });
 
   /// 0–100; values outside are clamped.
@@ -26,6 +28,8 @@ class FlareUploadProgress extends StatelessWidget {
   /// Colour of the bar and the percent when inline; the bubble passes its own
   /// text colour so the bar reads on both message surfaces.
   final Color? color;
+  final VoidCallback? onResume;
+  final VoidCallback? onCancel;
 
   static const double _barWidth = 96;
   static const double _barHeight = 4;
@@ -41,6 +45,7 @@ class FlareUploadProgress extends StatelessWidget {
         ? Colors.white
         : color ?? FlareColors.of(context).textSecondary;
     final foreground = base.withValues(alpha: overlay ? 1 : 0.72);
+    const overlayBackground = Color(0x9E0F172A);
     final row = Row(
       mainAxisSize: overlay ? MainAxisSize.max : MainAxisSize.min,
       children: [
@@ -61,13 +66,13 @@ class FlareUploadProgress extends StatelessWidget {
         ),
       ],
     );
-    return Semantics(
+    final progress = Semantics(
       label: '$label $value%',
       excludeSemantics: true,
       child: overlay
           ? DecoratedBox(
               decoration: BoxDecoration(
-                color: const Color(0x9E0F172A),
+                color: overlayBackground,
                 border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
                 borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
               ),
@@ -77,6 +82,40 @@ class FlareUploadProgress extends StatelessWidget {
               ),
             )
           : row,
+    );
+    if (!paused || (onResume == null && onCancel == null)) {
+      return IgnorePointer(child: progress);
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        progress,
+        Wrap(
+          alignment: WrapAlignment.end,
+          children: [
+            if (onResume != null)
+              TextButton(
+                onPressed: onResume,
+                style: TextButton.styleFrom(
+                  foregroundColor: foreground,
+                  backgroundColor: overlay ? overlayBackground : null,
+                ),
+                child: Text(strings.mediaResumeUpload),
+              ),
+            if (onCancel != null)
+              IconButton(
+                tooltip: strings.mediaCancelUpload,
+                onPressed: onCancel,
+                style: IconButton.styleFrom(
+                  foregroundColor: foreground,
+                  backgroundColor: overlay ? overlayBackground : null,
+                ),
+                icon: const Icon(Icons.close),
+              ),
+          ],
+        ),
+      ],
     );
   }
 

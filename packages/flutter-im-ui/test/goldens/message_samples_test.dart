@@ -18,17 +18,18 @@ void main() {
   final cases = readMessageSamples();
 
   setUpAll(() async {
-    if (fontPath != null) {
-      final font = FontLoader('Message Sample CJK')
-        ..addFont(File(fontPath).readAsBytes().then(ByteData.sublistView));
-      await font.load();
-      final monoPath = Platform.environment['MESSAGE_SAMPLES_MONO_FONT'];
-      if (monoPath != null) {
-        await (FontLoader(
-              'monospace',
-            )..addFont(File(monoPath).readAsBytes().then(ByteData.sublistView)))
-            .load();
-      }
+    final fonts = {
+      'Message Sample CJK': fontPath,
+      'monospace': Platform.environment['MESSAGE_SAMPLES_MONO_FONT'],
+      'Message Sample Emoji':
+          Platform.environment['MESSAGE_SAMPLES_EMOJI_FONT'],
+      'MaterialIcons': Platform.environment['MESSAGE_SAMPLES_ICON_FONT'],
+    };
+    for (final MapEntry(key: family, value: path) in fonts.entries) {
+      if (path == null) continue;
+      await (FontLoader(
+        family,
+      )..addFont(File(path).readAsBytes().then(ByteData.sublistView))).load();
     }
   });
 
@@ -132,6 +133,7 @@ Future<void> _mount(
   final theme = ThemeData(
     brightness: brightness,
     fontFamily: customFont ? 'Message Sample CJK' : null,
+    fontFamilyFallback: customFont ? const ['Message Sample Emoji'] : null,
   );
   await tester.pumpWidget(
     MaterialApp(
@@ -179,7 +181,11 @@ Future<void> _mount(
                         FlareMessageIntentAction.readReceiptOpen,
                         FlareMessageIntentAction.mediaDownload,
                         FlareMessageIntentAction.mediaReveal,
+                        FlareMessageIntentAction.resend,
+                        FlareMessageIntentAction.resumeUpload,
+                        FlareMessageIntentAction.cancelUpload,
                         if (active) FlareMessageIntentAction.vote,
+                        if (active) FlareMessageIntentAction.openPollDetails,
                         if (active) FlareMessageIntentAction.taskToggle,
                         if (active) ...{
                           FlareMessageIntentAction.confirmAnnouncement,
@@ -228,6 +234,7 @@ Future<Map<String, dynamic>> _capture(
   final measured = <String, Object?>{};
   for (var page = 1; page <= 20; page++) {
     await tester.pump();
+    if (output != null) await _decodeFixtureImages(tester);
     for (final row in rows) {
       final id = row['id'] as String;
       final finder = find.byKey(ValueKey(id), skipOffstage: false);
@@ -300,6 +307,34 @@ Future<Map<String, dynamic>> _capture(
     await tester.pump(const Duration(milliseconds: 150));
   }
   throw StateError('Screenshot limit exceeded: $key');
+}
+
+Future<void> _decodeFixtureImages(WidgetTester tester) async {
+  final images = find.byType(Image).evaluate().where((element) {
+    final provider = (element.widget as Image).image;
+    final original = provider is ResizeImage
+        ? provider.imageProvider
+        : provider;
+    return original is MemoryImage ||
+        original is AssetImage ||
+        (original is NetworkImage &&
+            Uri.tryParse(original.url)?.host == 'media.example.invalid');
+  }).toList();
+  await tester.runAsync(() async {
+    await Future.wait(
+      images.map((element) {
+        return precacheImage(
+          (element.widget as Image).image,
+          element,
+          onError: (error, stackTrace) {
+            // The network fixtures include deliberate decode failures. The widget
+            // draws its reload state when the stream reports the same error.
+          },
+        );
+      }),
+    );
+  });
+  await tester.pump();
 }
 
 List<double> _rect(Rect rect) => [

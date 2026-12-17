@@ -3674,6 +3674,14 @@
       "zh-CN": "转发失败：本地找不到消息 {id}，请先同步该会话",
       "en-US": "Forward failed: message {id} is not in the local timeline; sync this conversation first"
     },
+    "forward.single": {
+      "zh-CN": "转发的消息",
+      "en-US": "Forwarded message"
+    },
+    "forward.viewAll": {
+      "zh-CN": "查看全部 {count} 条消息",
+      "en-US": "View all {count} messages"
+    },
     "forward.defaultTitle": {
       "zh-CN": "转发消息",
       "en-US": "Forwarded messages"
@@ -5108,6 +5116,14 @@
       "zh-CN": "消息操作",
       "en-US": "Message actions"
     },
+    "message.expiredTitle": {"zh-CN": "消息已过期", "en-US": "Message expired"},
+    "message.expiredDetail": {"zh-CN": "已超过可查看时间。", "en-US": "The viewing period has ended."},
+    "message.spoilerShow": {"zh-CN": "显示隐藏内容", "en-US": "Show hidden content"},
+    "business.voteDetails": {"zh-CN": "查看详情", "en-US": "View details"},
+    "business.voteReadOnly": {"zh-CN": "仅供查看", "en-US": "Read only"},
+    "mediaMessage.reloadImage": {"zh-CN": "重新加载", "en-US": "Reload"},
+    "mediaMessage.resumeUpload": {"zh-CN": "继续", "en-US": "Resume"},
+    "mediaMessage.cancelUpload": {"zh-CN": "取消上传", "en-US": "Cancel upload"},
     "message.spoilerReveal": {
       "zh-CN": "剧透内容，点按显示",
       "en-US": "Spoiler, select to reveal"

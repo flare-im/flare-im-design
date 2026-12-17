@@ -19,7 +19,7 @@ const emit = defineEmits<{ (e: "open"): void }>();
   </component>
 </template>
 <style scoped>
-.fm-link { color: inherit; font: inherit; text-align: start; display: inline-flex; gap: var(--flare-size-spacing-2sm); align-items: center; max-width: 300px; padding: 8px var(--flare-size-spacing-2sm); border-radius: 16px 16px 16px 4px; background: var(--flare-color-bg-primary); border: 1px solid var(--flare-color-border-secondary); cursor: pointer; }
+.fm-link { color: inherit; font: inherit; text-align: start; display: inline-flex; gap: var(--flare-size-spacing-2sm); align-items: center; box-sizing: border-box; max-width: min(300px, 100%); padding: 8px var(--flare-size-spacing-2sm); border-radius: 16px 16px 16px 4px; background: var(--flare-color-bg-primary); border: 1px solid var(--flare-color-border-secondary); cursor: pointer; }
 .thumb { width: 48px; height: 48px; border-radius: 8px; flex: none; overflow: hidden; background: var(--flare-color-bg-tertiary); display: grid; place-items: center; color: var(--flare-color-text-tertiary); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .meta { min-width: 0; display: flex; flex-direction: column; gap: 3px; }

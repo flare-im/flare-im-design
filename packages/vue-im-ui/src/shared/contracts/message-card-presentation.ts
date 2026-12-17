@@ -7,6 +7,7 @@ export type FlareMessageCardAction =
   | "joinChain"
   | "openMiniProgram"
   | "acceptGroupInvite"
+  | "openPollDetails"
   | "openDiscussion"
   | "openDraft";
 
@@ -16,6 +17,7 @@ export type FlareMessageCardPresentation = {
   body?: string;
   status?: string;
   previewUrl?: string;
+  participants?: readonly string[];
   details?: readonly { label: string; value: string }[];
   actions?: readonly { action: FlareMessageCardAction; label: string }[];
 };

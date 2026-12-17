@@ -31,7 +31,7 @@ export function useMessageListIntents(props: MessageListProps, emit: MessageList
   }
 
   provide(messageCardActions, {
-    available: action => !props.multiSelectMode && canIntent(action),
+    available: action => !props.multiSelectMode && canIntent(action) && Boolean(instance?.vnode.props?.onIntent),
     invoke: (action, messageId) => {
       if (!props.multiSelectMode) sendIntent({ action, messageId });
     },
@@ -57,13 +57,16 @@ export function useMessageListIntents(props: MessageListProps, emit: MessageList
   }
   const effectiveActions = computed(() => canIntent("extension") ? props.actions ?? [] : []);
   function bodyIntentListeners(message: MessageLike) {
+    const handlesIntent = Boolean(instance?.vnode.props?.onIntent);
     return {
-      ...(canIntent("vote") ? { vote: (messageId: string, optionIndex: number) => sendIntent({ action: "vote", messageId, optionIndex }) } : {}),
-      ...(canIntent("taskToggle") ? { taskToggle: (messageId: string, done: boolean) => sendIntent({ action: "taskToggle", messageId, done }) } : {}),
+      ...(handlesIntent && canIntent("vote") ? { vote: (messageId: string, optionIndex: number) => sendIntent({ action: "vote", messageId, optionIndex }) } : {}),
+      ...(handlesIntent && canIntent("taskToggle") ? { taskToggle: (messageId: string, done: boolean) => sendIntent({ action: "taskToggle", messageId, done }) } : {}),
       ...(canIntent("cardOpen") ? { cardOpen: (messageId: string, userId: string) => sendIntent({ action: "cardOpen", messageId, userId }) } : {}),
       ...(canIntent("locationOpen") ? { locationOpen: (messageId: string, location: FlareLocationValue) => sendIntent({ action: "locationOpen", messageId, location }) } : {}),
       ...(canIntent("resend") ? { resend: (clientMsgId: string) => sendIntent({ action: "resend", messageId: resolveMessageId(message), clientMsgId }) } : {}),
       ...(canIntent("readReceiptOpen") ? { readReceiptOpen: (messageId: string) => sendIntent({ action: "readReceiptOpen", messageId }) } : {}),
+      ...(handlesIntent && canIntent("resumeUpload") ? { resumeUpload: (messageId: string) => sendIntent({ action: "resumeUpload", messageId }) } : {}),
+      ...(handlesIntent && canIntent("cancelUpload") ? { cancelUpload: (messageId: string) => sendIntent({ action: "cancelUpload", messageId }) } : {}),
       ...(canIntent("openFile") ? { openFile: (messageId: string) => sendIntent({ action: "openFile", messageId }) } : {}),
     };
   }
