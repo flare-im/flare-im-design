@@ -24,6 +24,11 @@ Finder _packetFace() => find
     .last;
 
 void main() {
+  final packetWidth =
+      jsonDecode(
+        File('../../spec/red-packet-vectors.json').readAsStringSync(),
+      )['cardWidth'] as num;
+
   testWidgets(
     'a quoted envelope exposes and activates its quote independently',
     (tester) async {
@@ -178,7 +183,7 @@ void main() {
       );
       expect(
         tester.getSize(_packetFace()).width,
-        math.min(width, FlareSizes.componentRedPacketCardWidth),
+        math.min(width, packetWidth),
       );
       expect(
         tester.getSize(find.byKey(FlareMessageCardShell.surfaceKey)).width,

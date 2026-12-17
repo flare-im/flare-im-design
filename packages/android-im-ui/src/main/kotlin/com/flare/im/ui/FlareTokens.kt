@@ -2017,7 +2017,7 @@ object FlareSizes {
     val componentConversationRowMobilePaddingY: Dp = 11.dp
     const val componentBubbleMaxWidthRatioCompact: Float = 0.8f
     const val componentBubbleMaxWidthRatioRegular: Float = 0.62f
-    val componentRedPacketCardWidth: Dp = 248.dp
+    val componentRedPacketCardWidth: Dp = 280.dp
     val componentRedPacketEnvelopeWidth: Dp = 300.dp
     val componentRedPacketEnvelopeMinHeight: Dp = 440.dp
     val componentRedPacketOpenButtonSize: Dp = 96.dp

@@ -2530,7 +2530,7 @@ public enum FlareSizes {
     public static let componentConversationRowMobilePaddingY: CGFloat = 11.0
     public static let componentBubbleMaxWidthRatioCompact: CGFloat = 0.8
     public static let componentBubbleMaxWidthRatioRegular: CGFloat = 0.62
-    public static let componentRedPacketCardWidth: CGFloat = 248.0
+    public static let componentRedPacketCardWidth: CGFloat = 280.0
     public static let componentRedPacketEnvelopeWidth: CGFloat = 300.0
     public static let componentRedPacketEnvelopeMinHeight: CGFloat = 440.0
     public static let componentRedPacketOpenButtonSize: CGFloat = 96.0

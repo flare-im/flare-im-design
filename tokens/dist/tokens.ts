@@ -552,7 +552,7 @@ export const flareDesignTokens = {
       "conversationRowMobilePaddingY": "11px",
       "bubbleMaxWidthRatioCompact": "0.80",
       "bubbleMaxWidthRatioRegular": "0.62",
-      "redPacketCardWidth": "248px",
+      "redPacketCardWidth": "280px",
       "redPacketEnvelopeWidth": "300px",
       "redPacketEnvelopeMinHeight": "440px",
       "redPacketOpenButtonSize": "96px",

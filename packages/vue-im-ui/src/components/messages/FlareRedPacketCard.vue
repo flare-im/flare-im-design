@@ -111,7 +111,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
   --rp-rule: color-mix(in srgb, var(--flare-color-red-packet-on-surface) 28%, transparent);
   display: flex;
   flex-direction: column;
-  width: 17.5rem;
+  width: var(--flare-size-component-red-packet-card-width);
   max-width: 100%;
   min-height: var(--flare-size-layout-touch-target);
   min-width: 0;

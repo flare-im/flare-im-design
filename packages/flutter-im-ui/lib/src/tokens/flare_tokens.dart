@@ -2377,7 +2377,7 @@ abstract final class FlareSizes {
   static const double componentConversationRowMobilePaddingY = 11.0;
   static const double componentBubbleMaxWidthRatioCompact = 0.8;
   static const double componentBubbleMaxWidthRatioRegular = 0.62;
-  static const double componentRedPacketCardWidth = 248.0;
+  static const double componentRedPacketCardWidth = 280.0;
   static const double componentRedPacketEnvelopeWidth = 300.0;
   static const double componentRedPacketEnvelopeMinHeight = 440.0;
   static const double componentRedPacketOpenButtonSize = 96.0;
