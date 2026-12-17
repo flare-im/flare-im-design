@@ -99,3 +99,10 @@ describe('redPacket.review renderer',()=>{
   expect(busy.emitted('request')).toBeUndefined();
  });
 });
+it.each([true,false])('shows the claim count only to the sender (owner %s)',owner=>{
+  const view=structuredClone(fixtures.card);
+  Object.assign(view.presentation!.props,{status:"open",owner,claimedCount:2,shareCount:5,totalMinor:"1234"});
+  const card=mountView(view).getComponent(FlareRedPacketCard);
+  expect(card.text().includes("已领取 2/5 份")).toBe(owner);
+  expect(card.html()).not.toMatch(/1234|12\.34/);
+});

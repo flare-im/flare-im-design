@@ -898,8 +898,9 @@ title: Data Types
 | `greeting` | `string` | ✓ | The greeting. |
 | `currency` | `string` | ✓ | ISO 4217 code. |
 | `currencyExponent` | `number` | ✓ | Fraction digits of the currency. |
-| `totalMinor` | `string` |  | Total, minor units (sender only). |
+| `totalMinor` | `string` |  | Total in minor units for the sender and paid claimants. |
 | `claimedMinor` | `string` |  | Claimed so far, minor units (sender only). |
+| `remainingMinor` | `string` |  | Remaining balance in minor units for the sender. This can change before settlement. |
 | `refundedMinor` | `string` |  | Returned to the sender, minor units (sender only). |
 | `myAmountMinor` | `string` |  | What the viewer received, minor units. |
 | `claimedCount` | `number` | ✓ | Shares claimed. |
@@ -1465,7 +1466,7 @@ title: Data Types
 
 > The plugin's packet status (public layer).
 
-`open` · `completed` · `expired` · `refunded`
+`open` · `closing` · `completed` · `expired` · `refunded`
 
 ### RedPacketViewerRole {#red-packet-viewer-role}
 

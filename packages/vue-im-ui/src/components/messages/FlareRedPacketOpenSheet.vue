@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// 开红包浮层 —— 遮罩上居中的红色信封:弧形封盖、发送人、祝福语、封盖接缝上的金色「開」。
+// 开红包浮层 —— 遮罩上居中的红色信封:弧形封盖、发送人、祝福语、封盖接缝上的金色「开」。
 //
 // 它只画:能不能领、领到多少由插件服务端决定,宿主把结论换成 `state` 传进来。`open` 是可见性
-// (与 FlareModal 同名同义),`@open` 是点了「開」—— 宿主据此调 claim 并把 state 置为 opening。
+// (与 FlareModal 同名同义),`@open` 是点了「开」—— 宿主据此调 claim 并把 state 置为 opening。
 // 滚动锁、焦点陷阱、Escape、平台返回键与传送目标来自 useFlareModalSurface,与其它模态面共用一个栈。
 //
 // DOM 契约:面上有 role="dialog"、aria-modal、aria-label(「X的红包」)与 data-flare-presentation="dialog";
@@ -28,7 +28,7 @@ const props = withDefaults(
     /** Packet kind under the sender, e.g. "拼手气红包". */
     kindLabel?: string;
     /**
-     * `ready` offers 開; `opening` waits while the host claims; the others say why nothing opens (`refunded` for
+     * `ready` offers 开; `opening` waits while the host claims; the others say why nothing opens (`refunded` for
      * PACKET_REFUNDED or the public status refunded — not `expired`).
      */
     state?: FlareRedPacketOpenState;
@@ -56,23 +56,25 @@ const surfaceEl = ref<HTMLElement | null>(null);
 
 const title = computed(() => t("redPacket.fromSender", { name: props.senderName }));
 const opening = computed(() => props.state === "opening");
-// 開 stays on the face while it can still be pressed (ready), is being pressed (opening) or can be
+// 开 stays on the face while it can still be pressed (ready), is being pressed (opening) or can be
 // pressed again after a failed attempt (error).
 const keys = computed(() => flareRedPacketOpenSheetKeys(props.state, props.canViewDetails));
-const showsCoin = computed(() => keys.value.coin);
+const checking = computed(() => props.reviewOnError && props.state === "error");
+const showsCoin = computed(() => keys.value.coin && !checking.value);
 const showsDetails = computed(() => keys.value.details || (props.reviewOnError === true && props.state === "error" && props.canViewDetails));
-const headline = computed(() => {
+const notice = computed(() => {
+  if (checking.value) return t("redPacket.waiting");
   switch (props.state) {
     case "finished":
-      return props.message || t("redPacket.missed");
+      return props.message || t("redPacket.empty");
     case "expired":
-      return props.message || t("redPacket.expiredNotice");
+      return props.message || t("redPacket.late");
     case "refunded":
       return props.message || t("redPacket.refundedNotice");
     case "notEligible":
-      return props.message || t("redPacket.notEligible");
+      return props.message || t("redPacket.private");
     default:
-      return props.blessing;
+      return t("redPacket.tap");
   }
 });
 const coinLabel = computed(() => t("redPacket.openAction"));
@@ -121,25 +123,12 @@ const { overlayContainer } = useFlareModalSurface({
           @keydown.enter.self.prevent="showsCoin && pressCoin()"
         >
           <div class="flare-rp-open__envelope">
-            <!-- §4.5: the close key sits in the envelope's top trailing corner, first in the focus order. -->
-            <FlareIconButton
-              class="flare-rp-open__close"
-              data-flare-overlay-chrome
-              :icon="flareIcons.close"
-              :ariaLabel="t('common.close')"
-              :disabled="opening"
-              tint="var(--flare-color-red-packet-gold)"
-              background="color-mix(in srgb, var(--flare-color-red-packet-end) 40%, transparent)"
-              @click="requestClose"
-            />
             <div class="flare-rp-open__cover">
               <div class="flare-rp-open__sender">
-                <FlareAvatar :name="senderName" :avatar-url="senderAvatar" :size="56" />
-                <span class="flare-rp-open__sender-name">{{ title }}</span>
+                <FlareAvatar :name="senderName" :avatar-url="senderAvatar" :size="34" />
+                <span class="flare-rp-open__sender-name">{{ kindLabel ? t("redPacket.issued", { name: senderName, kind: kindLabel }) : title }}</span>
               </div>
-              <span v-if="kindLabel" class="flare-rp-open__kind">{{ kindLabel }}</span>
-              <p class="flare-rp-open__headline" :class="{ 'is-notice': state === 'notEligible' }" aria-live="polite">{{ headline }}</p>
-              <p v-if="state === 'error'" class="flare-rp-open__error" role="alert">{{ message || t("redPacket.openFailed") }}</p>
+              <p class="flare-rp-open__headline">{{ blessing }}</p>
             </div>
             <button
               v-if="showsCoin"
@@ -157,14 +146,28 @@ const { overlayContainer } = useFlareModalSurface({
               </template>
               <span v-else class="flare-rp-open__coin-glyph" aria-hidden="true">{{ coinLabel }}</span>
             </button>
-            <div class="flare-rp-open__foot">
-              <span v-if="opening" class="flare-rp-open__busy" role="status">{{ t("redPacket.busy") }}</span>
-              <button v-if="showsDetails" type="button" class="flare-rp-open__details" @click="emit('viewDetails')">
-                <span>{{ reviewOnError && state === "error" ? t("redPacket.viewResult") : t("redPacket.viewDetails") }}</span>
-                <n-icon size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="flareIcons['chevron-right']" />
-              </button>
+            <span v-else class="flare-rp-open__seal" data-static-seal aria-hidden="true">
+              <n-icon :size="33" :component="state === 'notEligible' ? flareIcons.lock : flareIcons.clock" />
+            </span>
+            <div class="flare-rp-open__foot" aria-live="polite">
+              <span v-if="opening" role="status">{{ t("redPacket.busy") }}</span>
+              <span v-else-if="state === 'error' && !checking" role="alert">{{ message || t("redPacket.openFailed") }}</span>
+              <span v-else>{{ notice }}</span>
             </div>
           </div>
+          <button v-if="showsDetails" type="button" class="flare-rp-open__details" @click="emit('viewDetails')">
+            {{ checking ? t("redPacket.checkClaim") : t("redPacket.viewDetails") }}
+          </button>
+            <FlareIconButton
+              class="flare-rp-open__close"
+              data-flare-overlay-chrome
+              :icon="flareIcons.close"
+              :ariaLabel="t('common.close')"
+              :disabled="opening"
+              tint="var(--flare-color-red-packet-on-surface)"
+              background="transparent"
+              @click="requestClose"
+            />
         </div>
       </div>
     </transition>
@@ -184,63 +187,54 @@ const { overlayContainer } = useFlareModalSurface({
   background: var(--flare-color-scrim);
   overflow-y: auto;
 }
-/* The dialog is the envelope; its close key (top trailing corner) stays inside the focus trap. */
+
 .flare-rp-open {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--flare-size-spacing-xl);
-  width: min(var(--flare-size-component-red-packet-envelope-width), 100%);
+  width: min(320px, 100%);
   margin: auto;
   outline: none;
 }
 .flare-rp-open__envelope {
-  --coin: var(--flare-size-component-red-packet-open-button-size);
+  --coin: 88px;
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--flare-size-component-red-packet-envelope-min-height);
+
   display: flex;
   flex-direction: column;
   border-radius: var(--flare-size-radius-2xl);
   overflow: hidden;
   color: var(--flare-color-red-packet-on-surface);
-  background: var(--flare-color-red-packet-end);
+  background: var(--flare-color-red-packet-end-hover);
   box-shadow: var(--flare-shadow-xl);
 }
-/* 36 visible (component.redPacketCloseSize); the button's ::after keeps the target at 44+. */
-.flare-rp-open__envelope .flare-rp-open__close {
-  position: absolute;
-  top: var(--flare-size-spacing-sm);
-  inset-inline-end: var(--flare-size-spacing-sm);
-  z-index: 2;
-  width: var(--flare-size-component-red-packet-close-size);
-  height: var(--flare-size-component-red-packet-close-size);
-}
-/* The flap: a shallow ellipse over the pocket. Deeper red at the top, where the small sender line sits,
-   so white keeps its contrast; the blessing below is large text in gold. */
+.flare-rp-open__close { border: 1px solid currentColor; border-radius: 50%; }
 .flare-rp-open__cover {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--flare-size-spacing-md);
-  box-sizing: border-box;
-  padding: var(--flare-size-spacing-2xl) var(--flare-size-spacing-2xl) calc(var(--coin) / 2 + var(--flare-size-spacing-lg));
+  position: relative;
+  isolation: isolate;
+  padding: 42px var(--flare-size-spacing-xl) 72px;
   text-align: center;
-  background: linear-gradient(180deg, var(--flare-color-red-packet-end) 0%, var(--flare-color-red-packet-middle) 100%);
-  border-radius: 0 0 50% 50% / 0 0 var(--flare-size-spacing-2xl) var(--flare-size-spacing-2xl);
-  box-shadow: var(--flare-shadow-sm);
-  z-index: 1;
+}
+.flare-rp-open__cover::before {
+  content: "";
+  position: absolute;
+  inset: 0 -35%;
+  border-radius: 0 0 50% 50% / 0 0 42% 42%;
+  background: var(--flare-color-red-packet-end);
+  border-bottom: 1px solid var(--flare-color-red-packet-gold-deep);
+  z-index: -1;
+}
+.flare-rp-open__envelope:has([data-static-seal]), .flare-rp-open__envelope:has([data-static-seal]) .flare-rp-open__cover::before {
+  background: color-mix(in srgb, var(--flare-color-red-packet-end) 64%, var(--flare-color-text-primary));
 }
 .flare-rp-open__sender {
-  display: inline-flex;
-  flex-direction: column;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--flare-size-spacing-sm);
-  max-width: 100%;
-  min-width: 0;
 }
 .flare-rp-open__sender-name {
   min-width: 0;
@@ -251,44 +245,15 @@ const { overlayContainer } = useFlareModalSurface({
   font-weight: var(--flare-size-font-weight-semibold);
   color: var(--flare-color-red-packet-on-surface);
 }
-.flare-rp-open__kind {
-  padding: var(--flare-size-spacing-3xs) var(--flare-size-spacing-sm);
-  border-radius: var(--flare-size-radius-full);
-  font-size: var(--flare-size-font-size-sm);
-  color: var(--flare-color-red-packet-gold);
-  background: color-mix(in srgb, var(--flare-color-red-packet-end-active) 70%, transparent);
-}
 .flare-rp-open__headline {
-  margin: var(--flare-size-spacing-sm) 0 0;
-  font-size: var(--flare-size-font-size-4xl);
-  line-height: var(--flare-size-line-height-snug);
-  font-weight: var(--flare-size-font-weight-semibold);
-  color: var(--flare-color-red-packet-gold);
-  overflow-wrap: anywhere;
-  /* §4.5: the blessing 20/600, at most two lines. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
-.flare-rp-open__error {
-  margin: 0;
-  font-size: var(--flare-size-font-size-lg);
-  color: var(--flare-color-red-packet-on-surface);
-}
-/* A host notice (not eligible, a failed claim) can run long: body line spacing, at most three lines. */
-.flare-rp-open__headline.is-notice,
-.flare-rp-open__error {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
+  margin: 28px 0 0;
+  font-size: var(--flare-size-font-size-5xl);
   line-height: var(--flare-size-line-height-normal);
+  font-weight: var(--flare-size-font-weight-semibold);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-/* The coin sits on the seam: pulled up by half its size so its centre lands on the flap's edge. */
-.flare-rp-open__coin {
+.flare-rp-open__coin, .flare-rp-open__seal {
   position: relative;
   z-index: 2;
   flex: 0 0 auto;
@@ -299,15 +264,14 @@ const { overlayContainer } = useFlareModalSurface({
   padding: 0;
   border: none;
   border-radius: 50%;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--flare-color-red-packet-end);
-  background: radial-gradient(circle at 50% 36%, var(--flare-color-red-packet-gold) 0%, var(--flare-color-red-packet-gold-deep) 78%);
-  box-shadow: var(--flare-shadow-md),
-    inset 0 0 0 3px color-mix(in srgb, var(--flare-color-red-packet-gold) 70%, transparent);
+  background: var(--flare-color-red-packet-gold);
+  box-shadow: inset 0 0 0 4px var(--flare-color-red-packet-gold), inset 0 0 0 5px var(--flare-color-red-packet-gold-deep);
 }
+.flare-rp-open button { cursor: pointer; }
 .flare-rp-open__coin:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 4px; }
 .flare-rp-open__coin:disabled { cursor: default; }
 .flare-rp-open__coin-glyph {
@@ -338,29 +302,15 @@ const { overlayContainer } = useFlareModalSurface({
     animation-play-state: var(--flare-loop-state, paused);
   }
 }
-.flare-rp-open__foot {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: calc(var(--flare-size-component-red-packet-envelope-min-height) * 0.28);
-  padding: var(--flare-size-spacing-lg);
-  box-sizing: border-box;
-}
+.flare-rp-open__foot { padding: var(--flare-size-spacing-xl) var(--flare-size-spacing-lg) 35px; text-align: center; overflow-wrap: anywhere; }
 .flare-rp-open__details {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--flare-size-spacing-3xs);
-  min-height: var(--flare-size-layout-touch-target-min);
-  padding: 0 var(--flare-size-spacing-md);
+  width: 100%;
+  min-height: var(--flare-size-layout-touch-target);
   border: none;
-  border-radius: var(--flare-size-radius-full);
-  background: transparent;
-  cursor: pointer;
-  font-size: var(--flare-size-font-size-lg);
-  color: var(--flare-color-red-packet-gold);
+  border-radius: var(--flare-size-radius-card);
+  background: var(--flare-color-bg-primary);
+  color: var(--flare-color-text-primary);
+  font-size: var(--flare-size-font-size-xl);
 }
-.flare-rp-open__details:hover { background: color-mix(in srgb, var(--flare-color-red-packet-end-active) 60%, transparent); }
 .flare-rp-open__details:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
-
 </style>

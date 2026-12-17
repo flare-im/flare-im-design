@@ -543,8 +543,8 @@
     "rules": {
       "amount": "The large amount is myAmountMinor (money) when the server returned it, with the deposited line under it; absent or empty: no amount and no deposited line.",
       "headline": "ineligible: notEligible (\"仅 {name} 可领取\" with designatedName, else the generic notEligible copy). eligible and completed: missed. eligible and expired or refunded: expired. Everyone else: none (the greeting stands).",
-      "summary": "ineligible, or eligible and expired / refunded: none. Otherwise: completed with totalMinor and completedAtMs: summaryCompleted {shares, totalMoney, duration = completedAtMs - createdAtMs}. Otherwise with both totalMinor and claimedMinor: summarySender {claimed, shares, claimedMoney, totalMoney}. Otherwise: summaryCount {claimed, shares}. Only the sender ever receives totals, so the others get the count line.",
-      "claims": "The claim list shows exactly when claimsListed is true (the server decides who may see it); each row is name, time, money of its amountMinor, and the best-luck tag the server set.",
+      "summary": "ineligible, or eligible and expired / refunded: none. Otherwise: completed with totalMinor and completedAtMs: summaryCompleted {shares, totalMoney, duration = completedAtMs - createdAtMs}. Otherwise with both totalMinor and claimedMinor: summarySender {claimed, shares, claimedMoney, totalMoney}. Otherwise: summaryCount {claimed, shares}. The sender and paid claimants can receive totals. The amount of each paid share comes from the server.",
+      "claims": "Only a sender or paid claimant can see rows with claimsListed set by the server; each row is name, time, money of its amountMinor, and the best-luck tag the server set.",
       "note": "sender and open with expiresAtMs: refundAt {time of expiresAtMs}. sender, expired or refunded, with refundedMinor > 0: refundedNote {money, time of refundedAtMs (time part omitted when absent)}. Otherwise none.",
       "time": "A time is HH:mm on the viewer's local day of now, else pluginViewDateTimeFormat (\"M月d日 HH:mm\" / \"MMM d, HH:mm\"), or pluginViewDateTimeYearFormat (\"y年M月d日 HH:mm\" / \"MMM d, y, HH:mm\") outside now's year — the plugin view's date-time tokens.",
       "duration": "Under 60 s: whole seconds (packetDurationSeconds); under 1 h: whole minutes (packetDurationMinutes); under 1 d: whole hours (packetDurationHours); else whole days (packetDurationDays)."
@@ -846,14 +846,14 @@
           "status": "completed",
           "claimedCount": 5,
           "completedAtMs": 1792632645000,
-          "claimsListed": true
+          "claimsListed": false
         },
         "expect": {
           "amount": null,
           "deposited": false,
           "headline": "手慢了，红包派完了",
           "summary": "已领取 5/5 个",
-          "claims": true,
+          "claims": false,
           "note": null
         }
       },

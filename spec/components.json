@@ -3836,6 +3836,7 @@
       },
       "values": [
         "open",
+        "closing",
         "completed",
         "expired",
         "refunded"
@@ -3924,8 +3925,8 @@
           "type": "string",
           "required": false,
           "description": {
-            "en": "Total, minor units (sender only).",
-            "zh": "总额，最小单位（仅发送人）。"
+            "zh": "最小单位的总额。发送人和已到账的领取人可见。",
+            "en": "Total in minor units for the sender and paid claimants."
           }
         },
         {
@@ -3935,6 +3936,15 @@
           "description": {
             "en": "Claimed so far, minor units (sender only).",
             "zh": "已领额，最小单位（仅发送人）。"
+          }
+        },
+        {
+          "name": "remainingMinor",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "服务端给出的待退金额，最小单位。仅发送人可见，结算前仍可能变化。",
+            "en": "Remaining balance in minor units for the sender. This can change before settlement."
           }
         },
         {
@@ -19694,16 +19704,16 @@
         "screenReaderSemantics": "Dialog named \"Red packet from X\"; the headline is a polite live region; the coin is a button named 開 and busy while opening; the avatar is hidden."
       },
       "notes": {
-        "en": "Draws only, never decides eligibility: the host prefetches details, maps canClaim to state, sets opening on 開 and calls claim. Scrim tap, the close key at the envelope's top trailing corner (36, spoken \"Close\"; docs/plugin-experience.md §4.5), Escape and the platform back all emit close. Flutter paints its own scrim: lay it in a Stack or present it with FlareRedPacketOpenSheet.show. The notEligible notice and the error line use the body line height (lineHeight.normal) and stop at three lines. Keys per state in spec/red-packet-vectors.json → openSheet: 開 while ready, opening or error; the details key only for finished / expired with canViewDetails; never for notEligible (the server returns no amount or records to a non-designated viewer). refunded (PACKET_REFUNDED, or the public status refunded) says redPacket.refundedNotice / packetRefundedNotice; like expired it has no 開 and offers the details only with canViewDetails (spec/red-packet-vectors.json openSheetRefunded).",
-        "zh": "只画，不判断资格：宿主调 details 预取后按 canClaim 给出 state，点「開」时置为 opening 并调 claim。遮罩点击、右上角关闭键（36，读屏「关闭」，见 docs/plugin-experience.md §4.5）、Escape 和返回键都触发 close。Flutter 组件自绘遮罩，可放进 Stack，也可用 FlareRedPacketOpenSheet.show 推一条路由。 notEligible 的提示和 error 的说明用正文行高（lineHeight.normal），最多 3 行，超出省略。各状态给哪些键见 spec/red-packet-vectors.json → openSheet：ready、opening、error 显示「開」；只有 finished / expired 且 canViewDetails 时给「查看领取详情」；notEligible 永远不给（服务端对非指定人不返回金额和记录）。refunded（领取被拒 PACKET_REFUNDED，或公开层 status 为 refunded）显示「红包已退回」（redPacket.refundedNotice / packetRefundedNotice）；与 expired 一样没有「開」，只在 canViewDetails 时给「查看详情」（spec/red-packet-vectors.json openSheetRefunded）。"
+        "zh": "信封在对话上方打开。领取中防重入，结果未知时通过 reviewOnError 复查。已领完、已过期、已退回和非指定成员看到静态印章。关闭键位于信封下方。",
+        "en": "The envelope opens over the conversation. Block repeat claims while opening. Use reviewOnError to check an uncertain result. Show a static seal for finished, expired, refunded and ineligible states, with a close button below the envelope."
       }
     },
     {
       "name": "RedPacketDetail",
       "category": "RedPacket",
       "summary": {
-        "zh": "红包详情 —— 红色弧形头图、发送人与种类、本人金额（大字）、汇总和领取列表。",
-        "en": "Red packet details — red arched header, sender and kind, the viewer's amount drawn large, summary and claim list."
+        "zh": "红包详情展示发送人或领取人的收据、摘要和获授权的领取明细。",
+        "en": "A sender or recipient receipt with a summary and authorized claim rows."
       },
       "dataSource": {
         "zh": "由你传入；金额、时间、名字由宿主格式化，组件不做资金计算也不请求网络",
@@ -19822,8 +19832,8 @@
         "screenReaderSemantics": "Region named \"Red packet from X\"; with back, a heading title bar and a back button named by the kit; each claim row reads as one item; avatars and the header art are hidden."
       },
       "notes": {
-        "en": "An ordinary page, not an overlay: the host pushes it inside the kit Screen container. With back (native onBack) the page draws its own title bar. What it draws per viewerRole and status is spec/red-packet-vectors.json → detail: the viewer's own amount large with \"Saved to your wallet\" when myAmountMinor is there; a headline for the eligible who came too late (\"Too late, all claimed\" / \"This red packet has expired\") and for the non-designated (\"Only {name} can open this\"); the summary line (totals only when the server returned them, i.e. to the sender); the claim list only when claimsListed; the sender's refund note. Amounts are formatted from minor units with currencyExponent by integer arithmetic (flareRedPacketMoney); best luck is decided by the server. Vue / Flutter use a solid shallow red top arch, neutral navigation, a 32px amount and compact claim rows. Best-luck markers remain. No gradient or large red backplate; only viewer-authorized service amounts appear. Vue / Flutter use redPacketDetailAmountFontSize (32px) for the viewer amount, a success icon beside the deposit note, a distinct summary and claim list, and wrapping long claim amounts.",
-        "zh": "普通页面，不是浮层：宿主放进导航栈，用 Kit 的 Screen 容器包起来。传了 back（原生 onBack）时组件自己画标题栏，Vue / Flutter 使用中性导航栏。各 viewerRole 与状态画什么见 spec/red-packet-vectors.json → detail：有 myAmountMinor 时大字显示本人金额并写「已存入钱包」；来晚的可领成员显示标题（「手慢了，红包派完了」/「红包已过期」），非指定人显示「仅 某某 可领取」；摘要行（只有服务端返回总额时，即发送人，才带总额）；只有 claimsListed 时显示领取记录；发送人的退回说明。金额按 currencyExponent 用整数运算从最小单位格式化（flareRedPacketMoney）；手气最佳由服务端判定。 Vue / Flutter 简洁版顶部为纯色红色浅半圆，导航栏中性，金额 32px；领取记录使用紧凑行与中性色状态，保留手气最佳标记。无渐变和大面积红底。仅展示服务返回给当前查看者的金额。 Vue / Flutter 本人金额使用 redPacketDetailAmountFontSize（32px），到账提示带成功图标；领取摘要与记录分层，长金额可换行，长姓名不挤压金额。"
+        "zh": "仅展示服务端授权的金额与领取记录。退款处理中保留领取明细，待退金额取 remainingMinor。退回完成后展示 refundedMinor。",
+        "en": "Show only authorized amounts and claims. Keep paid shares visible during settlement and show remainingMinor as pending. Use refundedMinor only for a settled refund."
       }
     },
     {
@@ -19954,6 +19964,55 @@
             "en": "Retries a failed member read.",
             "zh": "成员读取失败时重试。"
           }
+        },
+        {
+          "name": "conversationName",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "当前会话名称",
+            "en": "Active conversation name"
+          },
+          "platforms": [
+            "flutter"
+          ]
+        },
+        {
+          "name": "conversationAvatar",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "当前会话头像",
+            "en": "Active conversation avatar"
+          },
+          "platforms": [
+            "flutter"
+          ]
+        },
+        {
+          "name": "conversation",
+          "type": "object",
+          "required": false,
+          "description": {
+            "zh": "当前会话的名称和头像。",
+            "en": "Name and avatar of the current conversation."
+          },
+          "platforms": [
+            "vue"
+          ]
+        },
+        {
+          "name": "viewerId",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "排除本人。",
+            "en": "Exclude the viewer from member choices."
+          },
+          "platforms": [
+            "vue",
+            "flutter"
+          ]
         }
       ],
       "states": [
@@ -19990,8 +20049,8 @@
         }
       },
       "notes": {
-        "en": "Chosen by FlarePluginPage from the renderer name, never the plugin id. Actions it does not take over (cancel, handle the original) stay in the page below it. An empty mapping (an unconfirmed original command, no bound send key, details the viewer may not see) falls back to the generic document. Vue keeps the composer's draft in the page frame's contentState; Compose takes contentState from its host's page stack.",
-        "zh": "由 FlarePluginPage 按渲染器名选择，从不看插件 id。它不接管的动作（取消、处理原操作）照常画在下方；映射为空（原操作未确认、没有绑定发送键、查看者不能看的详情）时回落通用文档。Vue 把发红包草稿放在页面栈帧的 contentState；Compose 从宿主页面栈拿 contentState。"
+        "zh": "按渲染器选择表单、确认、详情或复查。付款前核对草稿，核对后才调用绑定的准备动作。只用原命令复查未知结果。退款须有取消权限，确认金额来自当前服务端投影。",
+        "en": "The renderer selects the form, review, receipt or result check. Review the draft before invoking the bound preparation action. Check uncertain results against the original command. Refunds require a cancel action and the projected remaining amount."
       },
       "accessibility": {
         "role": "group",
@@ -20008,7 +20067,7 @@
           "appliesTo": "interactiveTargets"
         },
         "reducedMotionBehavior": "The flip becomes a spinner.",
-        "screenReaderSemantics": "Amounts carry a spoken currency name; the arch is decorative."
+        "screenReaderSemantics": "Read the amount with its currency and announce validation or settlement changes."
       },
       "eventPlatforms": {
         "action": [
@@ -20200,6 +20259,32 @@
             "en": "Group size; the count row reads packetGroupMembers under it (group chats only).",
             "zh": "群人数；个数行下方写 packetGroupMembers（仅群聊）。"
           }
+        },
+        {
+          "name": "conversationName",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "当前会话名称",
+            "en": "Active conversation name"
+          },
+          "platforms": [
+            "vue",
+            "flutter"
+          ]
+        },
+        {
+          "name": "conversationAvatar",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "当前会话头像",
+            "en": "Active conversation avatar"
+          },
+          "platforms": [
+            "vue",
+            "flutter"
+          ]
         }
       ],
       "slots": [
@@ -20283,8 +20368,8 @@
         "screenReaderSemantics": "Each field is named by its visible label (the greeting by its own name, since its placeholder is the default greeting); the kind switch is named; the error is an alert; the total is a polite live region."
       },
       "notes": {
-        "zh": "组件只做格式限制（spec/red-packet-vectors.json → amountInput / countInput），上下限、余额和总额由宿主完成。哪些行显示、金额标签叫什么见 spec/red-packet-vectors.json → composer：kinds 恰为 [normal]（单聊）时不显示分段和个数，金额标签为 packetFieldAmount。专属红包的收款人由宿主用 Kit 成员选择组件填入 recipient。提交按钮复用 Kit Button，只把 primary 改为 redPacket.end；种类切换的选中项用 SegmentedControl 的 accent 着色为 redPacket.accent（浅色 #C8291F、深色 #FF7B6B）。四端发红包表单使用简洁的主题表面、component.redPacketAmountFontSize 中性总额（宽屏 component.redPacketAmountFontSizeWide）和高 48 的深红色主按钮（docs/plugin-experience.md §4.2）；顶部仅用共享纯红色浅半圆点缀，不画整块红底、渐变或重复祝福。输入区、焦点、错误及禁用态遵循当前主题。",
-        "en": "The form only restricts the format (spec/red-packet-vectors.json → amountInput / countInput); ranges, balance and the total are the host's. Which rows show and what the amount is called follow spec/red-packet-vectors.json → composer: with kinds exactly [normal] (a 1:1 chat) there is no switch and no count, and the amount label is packetFieldAmount. The host fills recipient with the kit member picker for an exclusive packet. The submit button is the kit Button with primary re-tinted to redPacket.end; the selected kind is tinted through SegmentedControl accent with redPacket.accent (#C8291F light, #FF7B6B dark). Every kit uses quiet theme surfaces, a neutral total of component.redPacketAmountFontSize (component.redPacketAmountFontSizeWide on wide windows) and a deep red primary button 48 high (docs/plugin-experience.md §4.2). A shared shallow solid-red arch marks the top; no full red backplate, gradient or duplicate greeting. Inputs, focus, errors and disabled states follow the current theme."
+        "zh": "单聊是一份普通红包。群聊按类型显示总额、每份金额或专属接收人。按最小单位校验并在大屏预览不带金额的卡片。",
+        "en": "Direct chats use a single ordinary share. Groups show the total, amount per share or exclusive recipient. Validate in minor units and preview a card without amounts on wide screens."
       }
     },
     {
@@ -22268,6 +22353,42 @@
             "en": "The conversation's group size counting the viewer; passed to the red packet page (RedPacketPage memberCount).",
             "zh": "会话的群人数（含自己），交给红包页（RedPacketPage memberCount）。"
           }
+        },
+        {
+          "name": "conversationName",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "当前会话名称",
+            "en": "Active conversation name"
+          },
+          "platforms": [
+            "flutter"
+          ]
+        },
+        {
+          "name": "conversationAvatar",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "当前会话头像",
+            "en": "Active conversation avatar"
+          },
+          "platforms": [
+            "flutter"
+          ]
+        },
+        {
+          "name": "conversation",
+          "type": "object",
+          "required": false,
+          "description": {
+            "zh": "当前会话的名称和头像。",
+            "en": "Name and avatar of the current conversation."
+          },
+          "platforms": [
+            "vue"
+          ]
         },
         {
           "name": "providerName",
@@ -36078,8 +36199,8 @@
       "category": "RedPacket",
       "status": "planned",
       "summary": {
-        "en": "Red packet review — the confirm step of sending a red packet (presentation.renderer redPacket.review): arch, total amount, kind and count, blessing, a red send key.",
-        "zh": "红包核对 —— 发红包的确认步骤（presentation.renderer redPacket.review）：红包弧、总金额、类型与个数、祝福语、红色发送键。"
+        "zh": "付款前核对接收方、祝福语、金额、份数和付款方式。",
+        "en": "Review recipient, greeting, amount, quantity and funding source before checkout."
       },
       "dataSource": {
         "en": "the confirm page's resolved view through its presentation props, or passed in by you",
@@ -36140,6 +36261,70 @@
             "en": "Failure text in a danger banner above the key.",
             "zh": "失败文案，按键上方 danger 横幅。"
           }
+        },
+        {
+          "name": "recipientName",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "接收方",
+            "en": "Recipient"
+          },
+          "platforms": [
+            "vue",
+            "flutter"
+          ]
+        },
+        {
+          "name": "groupName",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "专属红包的所在群聊",
+            "en": "Group for a designated recipient"
+          },
+          "platforms": [
+            "vue",
+            "flutter"
+          ]
+        },
+        {
+          "name": "amountEach",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "普通红包的每份金额",
+            "en": "Amount per equal share"
+          },
+          "platforms": [
+            "vue",
+            "flutter"
+          ]
+        },
+        {
+          "name": "fundingLabel",
+          "type": "string",
+          "required": false,
+          "description": {
+            "zh": "付款方式",
+            "en": "Funding source"
+          },
+          "platforms": [
+            "vue",
+            "flutter"
+          ]
+        },
+        {
+          "name": "editable",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "zh": "核对草稿时允许返回修改。",
+            "en": "Allow editing the draft before checkout."
+          },
+          "platforms": [
+            "vue"
+          ]
         }
       ],
       "states": [
@@ -36148,7 +36333,8 @@
         "error"
       ],
       "events": [
-        "submit"
+        "submit",
+        "edit"
       ],
       "platforms": {
         "vue": {
@@ -36169,8 +36355,8 @@
         }
       },
       "notes": {
-        "en": "§4.3 of docs/plugin-experience.md: replaces the generic purple-hero confirm page. The red key is the kit Button with the redPacket accent, full width, 48 high.",
-        "zh": "见 docs/plugin-experience.md §4.3：替代紫色 hero 的通用确认页。红色键为 kit Button + redPacket accent，整宽，高 48。"
+        "zh": "核对草稿时可返回修改。进入收银台后由宿主确认付款与发送状态。",
+        "en": "Return to the draft before checkout. The host manages payment and delivery after checkout."
       },
       "accessibility": {
         "role": "group",
@@ -36187,7 +36373,13 @@
           "appliesTo": "interactiveTargets"
         },
         "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
-        "screenReaderSemantics": "The amount carries a spoken label with the currency name; the arch is decorative."
+        "screenReaderSemantics": "Read the recipient, currency amount, greeting and summary before the action."
+      },
+      "eventPlatforms": {
+        "edit": [
+          "vue",
+          "flutter"
+        ]
       }
     },
     {

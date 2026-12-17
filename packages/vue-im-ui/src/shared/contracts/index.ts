@@ -424,6 +424,7 @@ export type {
   FlareRedPacketComposePlan,
   FlareRedPacketDetailPlan,
   FlareRedPacketPagePlan,
+  FlareRedPacketPendingPlan,
   FlareRedPacketReviewPlan,
   FlareRedPacketClaimLine,
 } from "./red-packet";
@@ -445,6 +446,7 @@ export {
   flareRedPacketComposePlan,
   flareRedPacketDetailPlan,
   flareRedPacketPagePlan,
+  flareRedPacketPendingPlan,
   flareRedPacketReviewPlan,
   flareRedPacketDetailTexts,
   flareRedPacketDuration,

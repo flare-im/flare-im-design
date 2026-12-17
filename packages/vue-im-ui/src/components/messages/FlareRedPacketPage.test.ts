@@ -70,7 +70,10 @@ describe("red packet page plans", () => {
     const plan = flareRedPacketDetailPlan(packet(details({ completedInMs: 500 }), { claims: [{ id: "bob", amountMinor: "100", claimedAtMs: 2, best: true }, { id: 3 }] }));
     expect(plan).toMatchObject({ kind: "detail", senderId: "sender", ownedActionIds: ["claim"], paidClaimPending: false });
     expect(plan?.details.completedAtMs).toBe(1500);
-    expect(plan?.claims).toEqual([{ id: "bob", amountMinor: "100", claimedAtMs: 2, best: true }]);
+    expect(plan?.claims).toEqual([]);
+    const paid = flareRedPacketDetailPlan(packet(details({ viewerRole: "claimer", myAmountMinor: "20", claimsListed: true }),
+      { claims: [{ id: "bob", amountMinor: "100", claimedAtMs: 2, best: true }, { id: 3 }] }, [], {}));
+    expect(paid?.claims).toEqual([{ id: "bob", amountMinor: "100", claimedAtMs: 2, best: true }]);
     expect(flareRedPacketDetailPlan(packet(details({ myAmountMinor: "not-money" })))).toBeUndefined();
     expect(flareRedPacketDetailPlan(packet(details({ viewerRole: "nobody" })))).toBeUndefined();
     const wallet = flareRedPacketDetailPlan(packet(details({ viewerRole: "claimer", myAmountMinor: "1" }), {},
@@ -91,7 +94,7 @@ describe("red packet review (confirm page, 4.3)", () => {
   it("draws the kit review with the symbol and the kind line, and sends through the host", async () => {
     const { wrapper, action } = render(confirm());
     const review = wrapper.getComponent(FlareRedPacketReview);
-    expect(review.props()).toMatchObject({ amount: "¥8.88", kindLabel: "拼手气红包 · 3 个", blessing: "恭喜发财", submitLabel: "发送红包" });
+    expect(review.props()).toMatchObject({ amount: "¥8.88", kindLabel: "拼手气红包 · 3 份", blessing: "恭喜发财", submitLabel: "发送红包" });
     expect(wrapper.text()).toContain("勿新建红包重复扣款");
     review.vm.$emit("submit");
     expect(action).toHaveBeenCalledExactlyOnceWith("commit");
@@ -147,7 +150,8 @@ describe("FlareRedPacketPage", () => {
     sheet.vm.$emit("viewDetails"); await flushPromises();
     expect(refresh).toHaveBeenCalledOnce();
     expect(action).not.toHaveBeenCalled();
-    expect(sheet.props("open")).toBe(false);
+    expect(sheet.props("open")).toBe(true);
+    expect(document.body.querySelector("button.flare-rp-open__coin")).toBeNull();
   });
 
   it("claims through the host from 開 and opens the wallet from the deposited row", async () => {
@@ -189,11 +193,17 @@ describe("FlareRedPacketPage", () => {
     const { wrapper, action } = render();
     const composer = wrapper.getComponent(FlareRedPacketComposer);
     composer.vm.$emit("update:amount", "6.00"); composer.vm.$emit("update:count", 2); await flushPromises();
-    expect(composer.props("total")).toBe("¥12.00");
+    expect(composer.props("total")).toBe("¥0.00");
+    expect(composer.props("error")).toContain("10.00");
+    expect(composer.get(".flare-rp-composer__submit button").attributes("disabled")).toBeDefined();
     composer.vm.$emit("submit");
     expect(action).not.toHaveBeenCalled();
     composer.vm.$emit("update:amount", "0.01"); await flushPromises();
     composer.vm.$emit("submit");
+    await flushPromises();
+    expect(action).not.toHaveBeenCalled();
+    expect(wrapper.getComponent(FlareRedPacketReview).props("amount")).toBe("¥0.02");
+    wrapper.getComponent(FlareRedPacketReview).vm.$emit("submit");
     expect(action).toHaveBeenCalledExactlyOnceWith("prepare", { formValues: { kind: "normal", amount: { amount: "0.01", currency: "CNY" }, shareCount: 2, greeting: "恭喜发财，大吉大利" } });
   });
 
@@ -214,6 +224,9 @@ describe("FlareRedPacketPage", () => {
     expect(composer.props("kinds")).toEqual(["normal"]);
     composer.vm.$emit("update:amount", "0.01"); await flushPromises();
     composer.vm.$emit("submit");
+    await flushPromises();
+    expect(action).not.toHaveBeenCalled();
+    wrapper.getComponent(FlareRedPacketReview).vm.$emit("submit");
     expect(action).toHaveBeenCalledExactlyOnceWith("prepareDirect", { formValues: { amount: { amount: "0.01", currency: "CNY" }, greeting: "恭喜发财，大吉大利" } });
   });
 
@@ -259,6 +272,9 @@ describe("FlarePluginPage routes the red packet renderers", () => {
     const composer = wrapper.getComponent(FlareRedPacketComposer);
     composer.vm.$emit("update:amount", "0.01"); await flushPromises();
     composer.vm.$emit("submit"); await flushPromises();
+    await flushPromises();
+    expect(action).not.toHaveBeenCalled();
+    wrapper.getComponent(FlareRedPacketReview).vm.$emit("submit");
     expect(action).toHaveBeenCalledExactlyOnceWith("prepare", expect.objectContaining({ page, formValues: expect.objectContaining({ shareCount: 1 }) }));
   });
 
@@ -270,5 +286,204 @@ describe("FlarePluginPage routes the red packet renderers", () => {
     expect(wrapper.findComponent(FlareRedPacketDetail).exists()).toBe(true);
     expect(wrapper.find('[data-action-id="cancel"]').exists()).toBe(true);
     expect(wrapper.find('[data-action-id="claim"]').exists()).toBe(false);
+  });
+});
+
+describe("red packet payment and refund states", () => {
+  it("previews only the blessing and type, resets money on switch and checks the smallest share live", async () => {
+    const { wrapper, action } = render(compose(), { conversation: { name: "登山队" }, memberCount: 5 });
+    const editor = wrapper.getComponent(FlareRedPacketComposer);
+    expect(editor.text()).toContain("登山队");
+    const amount = editor.get('input[inputmode="decimal"]');
+    const count = editor.get('input[inputmode="numeric"]');
+    await amount.setValue("0.12");
+    await count.setValue("4");
+    await editor.get(".flare-rp-composer__greeting").setValue("周末快乐！");
+    const preview = wrapper.get("aside");
+    expect(preview.text()).toContain("周末快乐！");
+    expect(preview.text()).not.toMatch(/[¥0-9]/);
+    await editor.findAll('[role="tab"]')[1].trigger("click");
+    expect(editor.props("amount")).toBe("");
+    await amount.setValue("0.03");
+    expect(editor.text()).toContain("每份至少 ¥0.01");
+    expect(editor.get(".flare-rp-composer__submit button").attributes("disabled")).toBeDefined();
+    await amount.setValue("0.04");
+    expect(editor.props("error")).toBeUndefined();
+    await count.setValue("6");
+    expect(editor.props("errorField")).toBe("count");
+    expect(action).not.toHaveBeenCalled();
+  });
+  it("shows the authorized recipient, exact total and funding source before preparing", async () => {
+    const { wrapper, action } = render(compose({ fundingLabel: "零钱", conversationName: "登山队" }));
+    const editor = wrapper.getComponent(FlareRedPacketComposer);
+    await editor.get('input[inputmode="decimal"]').setValue("0.29");
+    await editor.get('input[inputmode="numeric"]').setValue("3");
+    await editor.get(".flare-rp-composer__submit button").trigger("click");
+    expect(action).not.toHaveBeenCalled();
+    const review = wrapper.getComponent(FlareRedPacketReview);
+    for (const text of ["登山队", "¥0.87", "¥0.29", "零钱", "普通红包", "3 份", "恭喜发财，大吉大利"])
+      expect(review.text()).toContain(text);
+    await review.get("[data-review-edit]").trigger("click");
+    expect(action).not.toHaveBeenCalled();
+    expect(wrapper.getComponent(FlareRedPacketComposer).props("amount")).toBe("0.29");
+  });
+  it("excludes the viewer, selects one current member and clears the choice on switching", async () => {
+    const { wrapper } = render(compose(), { viewerId: "me", members: [{ userId: "me", name: "Me" }, { userId: "a", name: "A" }] });
+    const editor = wrapper.getComponent(FlareRedPacketComposer);
+    const tabs = editor.findAll('[role="tab"]');
+    await tabs[2].trigger("click");
+    await editor.get('input[inputmode="decimal"]').setValue("1.11");
+    expect(editor.get(".flare-rp-composer__submit button").attributes("disabled")).toBeDefined();
+    await editor.get(".flare-rp-composer__recipient button").trigger("click");
+    await flushPromises();
+    expect(document.body.querySelector('[data-user-id="me"]')).toBeNull();
+    document.body.querySelector<HTMLButtonElement>('[data-user-id="a"]')!.click();
+    await flushPromises();
+    expect(editor.get(".flare-rp-composer__recipient").text()).toContain("A");
+    await tabs[1].trigger("click");
+    await tabs[2].trigger("click");
+    expect(editor.get(".flare-rp-composer__recipient").text()).not.toContain("A");
+    expect(editor.props("amount")).toBe("");
+  });
+  it.each([["eligible", "completed", "finished"], ["eligible", "expired", "expired"], ["ineligible", "open", "notEligible"]])
+    ("keeps %s / %s behind a static seal without a claim action", async (viewerRole, status, state) => {
+      const { wrapper, action } = render(packet(details({ viewerRole, status }), {}, [], {}));
+      await flushPromises();
+      const sheet = wrapper.getComponent(FlareRedPacketOpenSheet);
+      expect(sheet.props()).toMatchObject({ open: true, state, canViewDetails: false });
+      expect(document.body.querySelector("button.flare-rp-open__coin")).toBeNull();
+      expect(document.body.querySelector("[data-static-seal]")).not.toBeNull();
+      expect(action).not.toHaveBeenCalled();
+    });
+  const journal = { commandId: "original", known: false, capabilityId: "plugin.redpacket.ui.claim" };
+  const observe = { id: "observe", label: "查询原操作结果" };
+  it("only checks the existing command while claim is unknown, then shows the paid receipt", async () => {
+    const onAction = vi.fn();
+    const view = packet(details(), { journal }, [observe], { observe: "observe" });
+    const wrapper = mount(FlareRedPacketPage, { props: { view, onAction } });
+    const sheet = wrapper.getComponent(FlareRedPacketOpenSheet);
+    expect(sheet.props("open")).toBe(true);
+    expect(document.body.querySelector("button.flare-rp-open__coin")).toBeNull();
+    document.body.querySelector<HTMLButtonElement>(".flare-rp-open__details")!.click();
+    expect(onAction).toHaveBeenCalledExactlyOnceWith("observe");
+    await wrapper.setProps({ view: packet(details({ viewerRole: "claimer", myAmountMinor: "55", totalMinor: "107", claimsListed: true }),
+      { claims: [{ id: "other", amountMinor: "52", claimedAtMs: 222 }] }, [], {}) });
+    expect(sheet.props("open")).toBe(false);
+    expect(wrapper.text()).toContain("¥0.55");
+    expect(wrapper.text()).toContain("¥1.07");
+    expect(wrapper.text()).toContain("¥0.52");
+  });
+  it("checks an unknown send without submitting another payment", async () => {
+    const view = confirm({ commandId: "original", journal: { ...journal, capabilityId: "plugin.redpacket.commit" }, conversationName: "登山队" });
+    view.actions = [...view.actions, observe];
+    view.presentation!.actions.observe = "observe";
+    const { wrapper, action } = render(view);
+    expect(wrapper.text()).toContain("发送结果待确认");
+    expect(wrapper.text()).toContain("登山队");
+    expect(wrapper.text()).toContain("¥8.88");
+    await wrapper.get('button[data-action-id="observe"]').trigger("click");
+    expect(action).toHaveBeenCalledExactlyOnceWith("observe");
+  });
+  const sender = { viewerRole: "sender", totalMinor: "1000", claimedMinor: "780", remainingMinor: "190", claimsListed: true };
+  const cancel = { id: "cancel", label: "退回未领取部分", confirm: "已领取的资金不会退回。" };
+  it("quotes the authorized remaining balance, lets me cancel, then issues one confirmed refund", async () => {
+    const { wrapper, action } = render(packet(details(sender), {}, [cancel], { cancel: "cancel" }));
+    const start = () => wrapper.get('[data-action-id="cancel"]').trigger("click");
+    await start();
+    expect(wrapper.text()).toContain("¥1.90");
+    expect(wrapper.text()).toContain("¥10.00");
+    expect(wrapper.text()).toContain("¥7.80");
+    expect(wrapper.text()).toContain("原付款账户");
+    await wrapper.get("[data-refund-back]").trigger("click");
+    expect(action).not.toHaveBeenCalled();
+    await start();
+    await wrapper.get("[data-refund-confirm]").trigger("click");
+    expect(action).toHaveBeenCalledExactlyOnceWith("cancel");
+  });
+  it("retains claims through closing, refreshes without another refund and waits for the returned amount", async () => {
+    const onRefresh = vi.fn(), onAction = vi.fn();
+    const view = packet(details({ ...sender, status: "closing" }), { claims: [{ id: "a", amountMinor: "780", claimedAtMs: 222 }] }, [], {});
+    const wrapper = mount(FlareRedPacketPage, { props: { view, onRefresh, onAction } });
+    expect(wrapper.text()).toContain("退款处理中");
+    expect(wrapper.text()).toContain("¥1.90");
+    expect(wrapper.text()).not.toContain("已退回");
+    expect(wrapper.get("[data-detail-claim]").text()).toContain("¥7.80");
+    await wrapper.get("[data-refund-refresh]").trigger("click");
+    expect(onRefresh).toHaveBeenCalledOnce();
+    await wrapper.setProps({ view: packet(details({ ...sender, status: "refunded", refundedMinor: "186" }), {}, [], {}) });
+    expect(wrapper.text()).toContain("¥1.86");
+    expect(wrapper.text()).not.toContain("¥1.90");
+    expect(wrapper.text()).toContain("已领取金额不变");
+    expect(wrapper.find("[data-refund-refresh]").exists()).toBe(false);
+    expect(onAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("guarded red packet flows inside the host page", () => {
+  const page = { pluginId: "any.plugin", page: "any.plugin.page.packet" };
+  const cancel = { id: "cancel", label: "退回未领取部分", confirm: "未领取部分将退回原付款账户。", style: "danger" as const };
+  const refundable = () => packet(details({ viewerRole: "sender", totalMinor: "800", claimedMinor: "400", remainingMinor: "380" }),
+    {}, [cancel], { cancel: "cancel" });
+  it("requires review for the current refund version and preserves the manifest warning", async () => {
+    const onAction = vi.fn();
+    const wrapper = mount(FlarePluginPage, { props: { page, view: refundable(), onAction } });
+    const start = () => wrapper.get('[data-action-id="cancel"]').trigger("click");
+    await start();
+    expect(wrapper.text()).toContain(cancel.confirm);
+    expect(wrapper.text()).toContain("以结算结果为准");
+    expect(wrapper.text()).toContain("¥3.80");
+    expect(onAction).not.toHaveBeenCalled();
+    await wrapper.setProps({ view: refundable() });
+    expect(wrapper.find("[data-refund-confirm]").exists()).toBe(false);
+    await start();
+    await wrapper.get("[data-refund-confirm]").trigger("click");
+    expect(onAction).toHaveBeenCalledExactlyOnceWith("cancel", { page });
+    expect(wrapper.find(".flare-danger-confirm").exists()).toBe(false);
+  });
+  it("does not offer another refund through the generic footer when a cancellation is pending", () => {
+    const view = refundable();
+    view.presentation!.props.journal = { commandId: "original", known: false, capabilityId: "plugin.redpacket.ui.cancel" };
+    const wrapper = mount(FlarePluginPage, { props: { page, view, onAction: vi.fn() } });
+    expect(wrapper.text()).not.toContain(cancel.label);
+    expect(wrapper.find('[data-action-id="cancel"]').exists()).toBe(false);
+  });
+  it("does not resolve unauthorized identities from stale detail rows", async () => {
+    const resolveUser = vi.fn();
+    render(packet(details({ viewerRole: "ineligible", claimsListed: true, designatedUserIds: ["target"] }),
+      { claims: [{ id: "other", amountMinor: "52", claimedAtMs: 222 }] }, [], {}), { resolveUser });
+    await flushPromises();
+    expect(resolveUser).toHaveBeenCalledExactlyOnceWith("sender");
+  });
+  it("never quotes a different send while checking a journal slot", async () => {
+    const view = confirm({ commandId: "later", conversationName: "后续发送", amount: "9.34",
+      journal: { commandId: "original", known: false, capabilityId: "plugin.redpacket.commit" } });
+    view.presentation!.actions.observe = "recovery";
+    const onAction = vi.fn();
+    const wrapper = mount(FlarePluginPage, { props: { page, view, onAction } });
+    expect(wrapper.text()).not.toContain("¥9.34");
+    expect(wrapper.text()).not.toContain("后续发送");
+    expect(wrapper.find('[data-action-id="commit"]').exists()).toBe(false);
+    await wrapper.get('[data-action-id="recovery"]').trigger("click");
+    expect(onAction).toHaveBeenCalledExactlyOnceWith("recovery", { page });
+  });
+  it("rejects an over-precise amount, an excessive greeting and a stale review", async () => {
+    const onAction = vi.fn();
+    const wrapper = mount(FlareRedPacketPage, { props: { view: compose(), onAction, conversation: { name: "A" } } });
+    const composer = wrapper.getComponent(FlareRedPacketComposer);
+    composer.vm.$emit("update:amount", "0.011");
+    await flushPromises();
+    expect(composer.props("errorField")).toBe("amount");
+    composer.vm.$emit("update:amount", "0.01");
+    composer.vm.$emit("update:greeting", "字".repeat(65));
+    await flushPromises();
+    expect(composer.props("errorField")).toBe("greeting");
+    composer.vm.$emit("update:greeting", "字".repeat(64));
+    await flushPromises();
+    composer.vm.$emit("submit");
+    await flushPromises();
+    expect(wrapper.get("[data-review-amount]").text()).toBe("¥0.01");
+    await wrapper.setProps({ conversation: { name: "B" } });
+    expect(wrapper.find("[data-review-submit]").exists()).toBe(false);
+    expect(onAction).not.toHaveBeenCalled();
   });
 });

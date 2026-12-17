@@ -7,7 +7,9 @@
 import { computed, ref, useId, watch } from "vue";
 import FlareButton from "../general/FlareButton.vue";
 import FlareStatusBanner from "../general/FlareStatusBanner.vue";
-import RedPacketArch from "./RedPacketArch.vue";
+import FlareAvatar from "../conversation/FlareAvatar.vue";
+import FlareIconTile from "../general/FlareIconTile.vue";
+import FlareIcon from "../general/FlareIcon.vue";
 import FlareSegmentedControl from "../general/FlareSegmentedControl.vue";
 import {
   flareRedPacketAmountMinor,
@@ -47,6 +49,8 @@ const props = withDefaults(
     currencySymbol?: string;
     /** The group's head count: redPacket.groupMembers under the count row (groups only, never 1:1). */
     memberCount?: number;
+    conversationName?: string;
+    conversationAvatar?: string;
   }>(),
   { busy: false, locked: false, currencyExponent: 2 },
 );
@@ -104,7 +108,7 @@ const activeKind = computed<FlareRedPacketKind>(() => {
   return first === undefined || props.kinds.includes(currentKind.value) ? currentKind.value : first;
 });
 const kindIndex = computed(() => Math.max(0, props.kinds.indexOf(activeKind.value)));
-const kindLabels = computed(() => props.kinds.map((k) => t(`redPacket.kind.${k}`)));
+const kindLabels = computed(() => props.kinds.map((k) => t(`redPacket.segment.${k}`)));
 // Only `normal` on offer is a 1:1 conversation: one packet for the one peer, so there is no count to
 // ask for and the amount is simply the amount (spec/red-packet-vectors.json → composer).
 const direct = computed(() => props.kinds.length === 1 && props.kinds[0] === "normal");
@@ -176,7 +180,6 @@ function requestSubmit(): void {
     :aria-busy="busy || undefined"
     :data-kind="activeKind"
   >
-    <RedPacketArch />
     <FlareStatusBanner v-if="formError" :id="errorId" class="flare-rp-composer__banner" role="alert" tone="danger" :text="error!" />
     <fieldset class="flare-rp-composer__fields" :disabled="busy || unavailable" :aria-describedby="error ? errorId : undefined">
       <fieldset v-if="kinds.length > 1" class="flare-rp-composer__set" :disabled="locked">
@@ -189,13 +192,25 @@ function requestSubmit(): void {
           @update:model-value="selectKind"
         />
       </fieldset>
+      <div v-if="conversationName" class="flare-rp-composer__target">
+        <FlareAvatar :name="conversationName" :avatar-url="conversationAvatar" :size="29" />
+        <span>{{ t("redPacket.to", { name: conversationName }) }}</span>
+      </div>
+      <div v-if="showsRecipient" class="flare-rp-composer__group">
+        <div class="flare-rp-composer__row" :class="{ 'is-invalid': invalid('recipient') }">
+          <FlareIconTile icon="person" />
+          <span :id="recipientLabelId" class="flare-rp-composer__label">{{ t("redPacket.recipient") }}</span>
+          <fieldset ref="recipientInput" class="flare-rp-composer__set flare-rp-composer__recipient" :disabled="locked" :aria-labelledby="recipientLabelId" :aria-invalid="invalid('recipient') || undefined" :aria-describedby="invalid('recipient') ? errorId : undefined">
+            <slot name="recipient" />
+          </fieldset>
+        </div>
+      </div>
       <div class="flare-rp-composer__group">
-        <div class="flare-rp-composer__row" :class="{ 'is-invalid': invalid('amount'), 'has-currency': Boolean(currencySymbol) }">
+        <div class="flare-rp-composer__row flare-rp-composer__money" :class="{ 'is-invalid': invalid('amount'), 'has-currency': Boolean(currencySymbol) }">
           <span class="flare-rp-composer__label">
             <span v-if="activeKind === 'lucky'" :id="badgeId" class="flare-rp-composer__badge" data-lucky-badge="true">{{ t("redPacket.badge.luckyShort") }}</span>
             <label :id="amountLabelId" :for="amountId">{{ amountLabel }}</label>
           </span>
-          <!-- The symbol sits against the digits: the field is sized to what it holds and pushed to the end. -->
           <span v-if="currencySymbol" class="flare-rp-composer__currency" aria-hidden="true" data-currency-symbol="true">{{ currencySymbol }}</span>
           <input
             ref="amountInput"
@@ -236,25 +251,22 @@ function requestSubmit(): void {
           <span v-if="t('redPacket.countUnit')" class="flare-rp-composer__unit" aria-hidden="true" data-count-unit="true">{{ t("redPacket.countUnit") }}</span>
         </div>
         <p v-if="showsCount && invalid('count')" :id="errorId" class="flare-rp-composer__field-error" role="alert">{{ error }}</p>
-        <div v-if="showsRecipient" class="flare-rp-composer__row" :class="{ 'is-invalid': invalid('recipient') }">
-          <span :id="recipientLabelId" class="flare-rp-composer__label">{{ t("redPacket.field.recipient") }}</span>
-          <fieldset ref="recipientInput" class="flare-rp-composer__set flare-rp-composer__recipient" :disabled="locked" :aria-labelledby="recipientLabelId" :aria-invalid="invalid('recipient') || undefined" :aria-describedby="invalid('recipient') ? errorId : undefined">
-            <slot name="recipient" />
-          </fieldset>
-        </div>
-        <p v-if="showsRecipient && invalid('recipient')" :id="errorId" class="flare-rp-composer__field-error" role="alert">{{ error }}</p>
       </div>
-      <!-- The count row ends the card, so the head count sits right under it. -->
-      <p v-if="showsCount && memberCount !== undefined" class="flare-rp-composer__members" data-member-count="true">{{ t("redPacket.groupMembers", { count: memberCount }) }}</p>
+      <p class="flare-rp-composer__members">
+        {{ t(`redPacket.hint.${direct ? 'direct' : activeKind}`) }}
+        <span v-if="showsCount && memberCount !== undefined" data-member-count="true">{{ t("redPacket.groupMembers", { count: memberCount }) }}</span>
+      </p>
       <div class="flare-rp-composer__group flare-rp-composer__group--greeting" :class="{ 'is-invalid': invalid('greeting') }">
-        <input
+        <label class="flare-rp-composer__row">
+          <span>{{ t("redPacket.field.greeting") }}</span>
+          <input
           ref="greetingInput"
           class="flare-rp-composer__input flare-rp-composer__greeting"
           type="text"
           autocomplete="off"
           :aria-label="t('redPacket.field.greeting')"
           :placeholder="t('redPacket.defaultGreeting')"
-          maxlength="24"
+          maxlength="128"
           :readonly="locked"
           :value="greeting"
           :aria-invalid="invalid('greeting') || undefined"
@@ -262,11 +274,13 @@ function requestSubmit(): void {
           @input="onGreetingInput"
           @keydown="onFieldKeydown"
         />
+        </label>
         <p v-if="invalid('greeting')" :id="errorId" class="flare-rp-composer__field-error" role="alert">{{ error }}</p>
       </div>
     </fieldset>
+    <p v-if="showsRecipient && invalid('recipient')" :id="errorId" class="flare-rp-composer__field-error" role="alert">{{ error }}</p>
     <div class="flare-rp-composer__summary">
-      <span class="flare-rp-composer__sr">{{ t('redPacket.field.total') }}</span>
+      <span>{{ t("redPacket.sum") }}</span>
       <p class="flare-rp-composer__total" aria-live="polite">{{ total }}</p>
     </div>
     <div class="flare-rp-composer__submit">
@@ -279,7 +293,7 @@ function requestSubmit(): void {
         :disabled="locked || unavailable || blocked"
         @click="requestSubmit"
       />
-      <p class="flare-rp-composer__notice">{{ t('redPacket.refundNotice') }}</p>
+      <p class="flare-rp-composer__notice"><FlareIcon name="lock" size="sm" /> {{ t("redPacket.next") }}</p>
     </div>
   </div>
 </template>
@@ -289,53 +303,52 @@ function requestSubmit(): void {
   display: flex;
   flex-direction: column;
   gap: var(--flare-size-spacing-md);
-  max-width: calc(var(--flare-size-layout-touch-target-min) * 12);
+  width: 100%;
+  max-width: 480px;
+  min-width: 0;
   margin-inline: auto;
-  min-width: 0;
-  padding: 0;
-  box-sizing: border-box;
   color: var(--flare-color-text-primary);
+  font-size: var(--flare-size-font-size-xl);
 }
-.flare-rp-composer__banner { margin-inline: var(--flare-size-spacing-lg); }
-.flare-rp-composer__fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--flare-size-spacing-md);
-  min-width: 0;
-  margin: 0 var(--flare-size-spacing-lg);
-  padding: 0;
+.flare-rp-composer__fields, .flare-rp-composer__set {
   border: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
 }
-.flare-rp-composer__set { min-width: 0; margin: 0; padding: 0; border: none; }
-.flare-rp-composer__kinds { display: flex; width: 100%; box-sizing: border-box; }
-.flare-rp-composer.is-locked .flare-rp-composer__input { color: var(--flare-color-text-secondary); }
+.flare-rp-composer__fields { display: flex; flex-direction: column; gap: var(--flare-size-spacing-lg); }
+.flare-rp-composer__kinds {
+  display: grid;
+  min-height: 50px;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--flare-color-bg-tertiary);
+  --flare-size-font-size-md: var(--flare-size-font-size-xl);
+}
 .flare-rp-composer__group {
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--flare-size-radius-card);
+  border-radius: var(--flare-size-radius-2xl);
   background: var(--flare-color-bg-primary);
-  border: 1px solid var(--flare-color-border-secondary);
+
   overflow: hidden;
 }
-.flare-rp-composer__row {
+.flare-rp-composer__group:focus-within { outline: 2px solid var(--flare-color-border-selected); }
+.flare-rp-composer__row, .flare-rp-composer__target, .flare-rp-composer__notice, .flare-rp-composer__summary {
   display: flex;
   align-items: center;
-  gap: var(--flare-size-spacing-md);
+  gap: var(--flare-size-spacing-sm);
+  overflow-wrap: anywhere;
+}
+.flare-rp-composer__target, .flare-rp-composer__notice { justify-content: center; }
+.flare-rp-composer__target :deep(.im-avatar) { flex: none; }
+.flare-rp-composer__row {
   min-height: var(--flare-size-component-red-packet-form-row-height);
-  padding: 0 var(--flare-size-spacing-lg);
+  padding-inline: var(--flare-size-spacing-lg);
 }
 .flare-rp-composer__row + .flare-rp-composer__row { border-top: 1px solid var(--flare-color-border-secondary); }
-.flare-rp-composer__unit { flex: none; font-size: var(--flare-size-font-size-xl); color: var(--flare-color-text-secondary); }
-.flare-rp-composer__label {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--flare-size-spacing-xs);
-  font-size: var(--flare-size-font-size-xl);
-  color: var(--flare-color-text-primary);
-}
+.flare-rp-composer__money { align-items: baseline; flex-wrap: wrap; padding-block: var(--flare-size-spacing-lg) var(--flare-size-spacing-md); }
+.flare-rp-composer__money .flare-rp-composer__label { flex-basis: 100%; }
 .flare-rp-composer__input {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
   min-height: var(--flare-size-layout-touch-target);
   padding: 0;
@@ -343,94 +356,44 @@ function requestSubmit(): void {
   outline: none;
   background: transparent;
   font: inherit;
-  font-size: var(--flare-size-font-size-xl);
+  font-size: var(--flare-size-font-size-2xl);
   color: var(--flare-color-text-primary);
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
-.flare-rp-composer__amount,
-.flare-rp-composer__currency {
-  font-size: var(--flare-size-font-size-3xl);
-  font-weight: var(--flare-size-font-weight-semibold);
-}
-.flare-rp-composer__currency { flex: none; margin-inline-start: auto; font-variant-numeric: tabular-nums; }
-.flare-rp-composer__row.has-currency { column-gap: var(--flare-size-spacing-2xs); }
-.flare-rp-composer__row.has-currency .flare-rp-composer__label { margin-inline-end: var(--flare-size-spacing-md); }
-.flare-rp-composer__row.has-currency .flare-rp-composer__amount { flex: 0 1 auto; width: auto; }
-/* The lucky packet's 「拼」 mark leads the amount label, in the packet accent (§4.2). */
-.flare-rp-composer__badge {
-  padding: 0 var(--flare-size-spacing-2xs);
-  border-radius: var(--flare-size-radius-sm);
-  background: color-mix(in srgb, var(--flare-color-red-packet-accent) calc(var(--flare-opacity-tint-weak) * 100%), transparent);
-  color: var(--flare-color-red-packet-accent);
-  font-size: var(--flare-size-font-size-sm);
-  font-weight: var(--flare-size-font-weight-semibold);
-  line-height: var(--flare-size-line-height-normal);
-}
-.flare-rp-composer__input::placeholder { color: var(--flare-color-text-tertiary); }
-/* A field error: the row and its caption on the failed-message tint (§4.2). */
-.flare-rp-composer__row.is-invalid,
-.flare-rp-composer__group--greeting.is-invalid,
-.flare-rp-composer__field-error { background: var(--flare-color-message-failed-background); }
+.flare-rp-composer__amount { font-size: clamp(1.875rem, 10cqi, 2.75rem); text-align: start; font-weight: var(--flare-size-font-weight-semibold); }
+.flare-rp-composer__currency { font-size: var(--flare-size-font-size-auth-title); }
+.flare-rp-composer__badge { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.flare-rp-composer__input::placeholder, .flare-rp-composer__unit, .flare-rp-composer.is-locked .flare-rp-composer__input { color: var(--flare-color-text-secondary); }
+.flare-rp-composer__money.is-invalid, .flare-rp-composer__group--greeting.is-invalid { background: var(--flare-color-message-failed-background); }
 .flare-rp-composer__field-error {
   margin: 0;
-  padding: 0 var(--flare-size-spacing-lg) var(--flare-size-spacing-sm);
-  font-size: var(--flare-size-font-size-sm);
-  line-height: var(--flare-size-line-height-normal);
+  padding-inline: var(--flare-size-spacing-xs);
+  font-size: var(--flare-size-font-size-lg);
   color: var(--flare-color-error-text);
   overflow-wrap: anywhere;
 }
-.flare-rp-composer__input:disabled { color: var(--flare-color-text-disabled); }
-.flare-rp-composer__members {
+.flare-rp-composer__members, .flare-rp-composer__notice {
   margin: 0;
-  padding-inline: var(--flare-size-spacing-lg);
-  font-size: var(--flare-size-font-size-sm);
-  line-height: var(--flare-size-line-height-normal);
+  font-size: var(--flare-size-font-size-lg);
   color: var(--flare-color-text-secondary);
 }
-.flare-rp-composer__row:focus-within,
-.flare-rp-composer__group--greeting:focus-within {
-  box-shadow: inset 0 0 0 2px var(--flare-color-border-selected);
-}
-/* Every row of the form is one height (§4.2), the greeting's too. */
-.flare-rp-composer__greeting { min-height: var(--flare-size-component-red-packet-form-row-height); padding: 0 var(--flare-size-spacing-lg); text-align: start; }
-.flare-rp-composer__recipient { flex: 1 1 auto; min-width: 0; display: flex; justify-content: flex-end; }
-.flare-rp-composer__summary { margin: var(--flare-size-spacing-sm) var(--flare-size-spacing-lg) 0; min-width: 0; }
-.flare-rp-composer__sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+.flare-rp-composer__members { margin: calc(-1 * var(--flare-size-spacing-sm)) var(--flare-size-spacing-xs) 0; }
+.flare-rp-composer__members span { margin-inline-start: var(--flare-size-spacing-sm); }
+.flare-rp-composer__greeting { text-align: start; }
+.flare-rp-composer__recipient { flex: 1; display: flex; align-items: center; justify-content: flex-end; }
+.flare-rp-composer__summary { margin: var(--flare-size-spacing-sm) var(--flare-size-spacing-xs) 0; flex-wrap: wrap; justify-content: space-between; }
 .flare-rp-composer__total {
-  min-width: 0;
   margin: 0;
-  text-align: center;
-  font-size: var(--flare-size-component-red-packet-amount-font-size);
-  line-height: var(--flare-size-line-height-tight);
+  min-width: 0;
+  font-size: var(--flare-size-font-size-5xl);
   font-weight: var(--flare-size-font-weight-semibold);
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-  color: var(--flare-color-text-primary);
 }
-/* Standard Kit primary button; red is confined to the main action. */
 .flare-rp-composer__submit {
   --flare-color-primary: var(--flare-color-red-packet-end);
   --flare-color-primary-hover: var(--flare-color-red-packet-end-hover);
   --flare-color-primary-active: var(--flare-color-red-packet-end-active);
-  margin: 0 var(--flare-size-spacing-lg) var(--flare-size-spacing-lg);
-  padding: 0;
 }
-.flare-rp-composer__notice {
-  margin: var(--flare-size-spacing-sm) 0 0;
-  text-align: center;
-  font-size: var(--flare-size-font-size-sm);
-  color: var(--flare-color-text-tertiary);
-}
-/* PC: the total steps down to 36 inside the 420-wide detail pane (§4.2). */
-@media (min-width: 900px) {
-  .flare-rp-composer__total { font-size: var(--flare-size-component-red-packet-amount-font-size-wide); }
-}
+.flare-rp-composer__notice { margin-top: var(--flare-size-spacing-md); }
 </style>

@@ -2663,6 +2663,258 @@
       "zh-CN": "出了点问题，请重试。",
       "en-US": "Something went wrong. Try again."
     },
+    "redPacket.segment.lucky": {
+      "zh-CN": "拼手气",
+      "en-US": "Lucky packet"
+    },
+    "redPacket.segment.normal": {
+      "zh-CN": "普通",
+      "en-US": "Red packet"
+    },
+    "redPacket.segment.exclusive": {
+      "zh-CN": "专属",
+      "en-US": "Exclusive packet"
+    },
+    "redPacket.cardDetails": {
+      "zh-CN": "查看详情",
+      "en-US": "Details"
+    },
+    "redPacket.recordsShow": {
+      "zh-CN": "显示金额",
+      "en-US": "Show amounts"
+    },
+    "redPacket.recordsHide": {
+      "zh-CN": "隐藏金额",
+      "en-US": "Hide amounts"
+    },
+    "redPacket.recordsRecent": {
+      "zh-CN": "最近记录",
+      "en-US": "Recent records"
+    },
+    "redPacket.recordsCount": {
+      "zh-CN": "{count} 个",
+      "en-US": "{count} packets"
+    },
+    "redPacket.recordsOriginal": {
+      "zh-CN": "按发出原额统计，含已退回的金额。",
+      "en-US": "Totals include refunded amounts."
+    },
+    "redPacket.to": {
+      "zh-CN": "发给 {name}",
+      "en-US": "To {name}"
+    },
+    "redPacket.recipient": {
+      "zh-CN": "专属接收人",
+      "en-US": "Recipient"
+    },
+    "redPacket.pick": {
+      "zh-CN": "选择接收人",
+      "en-US": "Choose recipient"
+    },
+    "redPacket.pickOne": {
+      "zh-CN": "仅可选择一位群成员",
+      "en-US": "Choose one member of this group"
+    },
+    "redPacket.member": {
+      "zh-CN": "选择群成员",
+      "en-US": "Choose member"
+    },
+    "redPacket.hint.direct": {
+      "zh-CN": "仅对方可领取",
+      "en-US": "Only the recipient can claim this packet"
+    },
+    "redPacket.hint.normal": {
+      "zh-CN": "每份等额，按份数计算合计",
+      "en-US": "Each share is equal. You pay for all shares."
+    },
+    "redPacket.hint.lucky": {
+      "zh-CN": "每份金额随机，按总金额支付",
+      "en-US": "Shares are random. You pay the total."
+    },
+    "redPacket.hint.exclusive": {
+      "zh-CN": "仅指定成员可领取",
+      "en-US": "Only the chosen member can claim this packet"
+    },
+    "redPacket.minimum": {
+      "zh-CN": "每份至少 {money}，请提高总金额或减少份数。",
+      "en-US": "Allow at least {money} per share. Increase the total or reduce the number of shares."
+    },
+    "redPacket.tooLong": {
+      "zh-CN": "祝福语请控制在 64 个字以内。",
+      "en-US": "Use at most 64 characters for your greeting."
+    },
+    "redPacket.sum": {
+      "zh-CN": "合计",
+      "en-US": "Total"
+    },
+    "redPacket.next": {
+      "zh-CN": "下一步核对付款",
+      "en-US": "Review payment next"
+    },
+    "redPacket.preview": {
+      "zh-CN": "对方看到的红包",
+      "en-US": "Recipient preview"
+    },
+    "redPacket.hidden": {
+      "zh-CN": "金额仅在领取后可见。",
+      "en-US": "The amount appears after claiming."
+    },
+    "redPacket.ready": {
+      "zh-CN": "待领取",
+      "en-US": "Ready to open"
+    },
+    "redPacket.payment": {
+      "zh-CN": "付款方式",
+      "en-US": "Payment method"
+    },
+    "redPacket.group": {
+      "zh-CN": "所在群聊",
+      "en-US": "Group"
+    },
+    "redPacket.funds": {
+      "zh-CN": "当前应用资金账户",
+      "en-US": "Current app funds account"
+    },
+    "redPacket.pay": {
+      "zh-CN": "确认付款",
+      "en-US": "Review payment"
+    },
+    "redPacket.checkout": {
+      "zh-CN": "前往收银台 {amount}",
+      "en-US": "Continue to checkout · {amount}"
+    },
+    "redPacket.edit": {
+      "zh-CN": "返回修改",
+      "en-US": "Edit packet"
+    },
+    "redPacket.authorize": {
+      "zh-CN": "请在收银台核对余额并授权，验证通过后直接发送。",
+      "en-US": "Check your balance at checkout. Authorization sends the packet."
+    },
+    "redPacket.shares": {
+      "zh-CN": "{count} 份",
+      "en-US": "{count} shares"
+    },
+    "redPacket.progress": {
+      "zh-CN": "已领取 {claimed}/{shares} 份",
+      "en-US": "{claimed} of {shares} claimed"
+    },
+    "redPacket.issuer": {
+      "zh-CN": "我发出的{kind}",
+      "en-US": "My {kind}"
+    },
+    "redPacket.issued": {
+      "zh-CN": "{name}的{kind}",
+      "en-US": "{kind} from {name}"
+    },
+    "redPacket.sent": {
+      "zh-CN": "发出总额",
+      "en-US": "Total sent"
+    },
+    "redPacket.paid": {
+      "zh-CN": "已领金额",
+      "en-US": "Claimed amount"
+    },
+    "redPacket.pool": {
+      "zh-CN": "红包总额",
+      "en-US": "Packet total"
+    },
+    "redPacket.deadline": {
+      "zh-CN": "未领部分退回时间",
+      "en-US": "Unclaimed funds return"
+    },
+    "redPacket.claimDetails": {
+      "zh-CN": "领取明细",
+      "en-US": "Claim details"
+    },
+    "redPacket.waiting": {
+      "zh-CN": "正在确认，请勿重复领取",
+      "en-US": "Checking the result. Do not claim again."
+    },
+    "redPacket.checkClaim": {
+      "zh-CN": "查看领取结果",
+      "en-US": "Check claim"
+    },
+    "redPacket.tap": {
+      "zh-CN": "点击「开」领取",
+      "en-US": "Tap Open to claim"
+    },
+    "redPacket.private": {
+      "zh-CN": "此红包仅限指定成员领取",
+      "en-US": "Only the chosen member can claim this packet"
+    },
+    "redPacket.empty": {
+      "zh-CN": "手慢了，红包已领完",
+      "en-US": "Too late, all claimed"
+    },
+    "redPacket.late": {
+      "zh-CN": "红包已过期，无法领取",
+      "en-US": "This packet has expired and cannot be claimed"
+    },
+    "redPacket.unknown": {
+      "zh-CN": "发送结果待确认",
+      "en-US": "Send pending"
+    },
+    "redPacket.checkSend": {
+      "zh-CN": "请先查询上一次付款结果，避免重复发送。",
+      "en-US": "Check the previous payment before sending another packet."
+    },
+    "redPacket.destination": {
+      "zh-CN": "接收方",
+      "en-US": "Recipient"
+    },
+    "redPacket.paymentAmount": {
+      "zh-CN": "本次付款",
+      "en-US": "Payment"
+    },
+    "redPacket.refund": {
+      "zh-CN": "退回未领取部分",
+      "en-US": "Return unclaimed funds"
+    },
+    "redPacket.returnTitle": {
+      "zh-CN": "确认退回 {amount}？",
+      "en-US": "Return {amount}?"
+    },
+    "redPacket.returnEstimate": {
+      "zh-CN": "确认后，其他成员不能再领取。实际退回金额以结算结果为准。",
+      "en-US": "No new claims are allowed after confirmation. The final refund depends on settlement."
+    },
+    "redPacket.returnTo": {
+      "zh-CN": "退回到",
+      "en-US": "Return to"
+    },
+    "redPacket.origin": {
+      "zh-CN": "原付款账户",
+      "en-US": "Original payment account"
+    },
+    "redPacket.stay": {
+      "zh-CN": "暂不退回",
+      "en-US": "Keep open"
+    },
+    "redPacket.confirmReturn": {
+      "zh-CN": "确认退回",
+      "en-US": "Confirm refund"
+    },
+    "redPacket.closing": {
+      "zh-CN": "退款处理中",
+      "en-US": "Refund pending"
+    },
+    "redPacket.refreshReturn": {
+      "zh-CN": "刷新退款状态",
+      "en-US": "Check refund"
+    },
+    "redPacket.returned": {
+      "zh-CN": "已退回原付款账户",
+      "en-US": "Returned to original payment account"
+    },
+    "redPacket.returnNote": {
+      "zh-CN": "未领取部分已退回，已领取金额不变。",
+      "en-US": "Unclaimed funds have been returned. Paid shares are unchanged."
+    },
+    "redPacket.viewFunds": {
+      "zh-CN": "查看资金账户",
+      "en-US": "View account"
+    },
     "redPacket.brand": {
       "zh-CN": "Flare 红包",
       "en-US": "Flare red packet"
@@ -2784,7 +3036,7 @@
       "en-US": "Red packet from {name}"
     },
     "redPacket.openAction": {
-      "zh-CN": "開",
+      "zh-CN": "开",
       "en-US": "Open"
     },
     "redPacket.missed": {
@@ -2864,7 +3116,7 @@
       "en-US": "{count} people in this group"
     },
     "redPacket.countUnit": {
-      "zh-CN": "个",
+      "zh-CN": "份",
       "en-US": ""
     },
     "redPacket.bestLuck": {
@@ -2892,15 +3144,15 @@
       "en-US": "Total"
     },
     "redPacket.field.each": {
-      "zh-CN": "单个金额",
+      "zh-CN": "每份金额",
       "en-US": "Amount each"
     },
     "redPacket.field.amount": {
-      "zh-CN": "金额",
+      "zh-CN": "红包金额",
       "en-US": "Amount"
     },
     "redPacket.field.count": {
-      "zh-CN": "红包个数",
+      "zh-CN": "红包份数",
       "en-US": "Quantity"
     },
     "redPacket.field.recipient": {

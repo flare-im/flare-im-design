@@ -160,14 +160,14 @@ describe("FlareRedPacketComposer", () => {
     expect(wrapper.find(".pick-member").exists()).toBe(false);
 
     const segments = wrapper.findAll('[role="tab"]');
-    expect(segments.map((s) => s.text())).toEqual(["拼手气红包", "普通红包", "专属红包"]);
+    expect(segments.map((s) => s.text())).toEqual(["拼手气", "普通", "专属"]);
     await segments[1].trigger("click");
     expect(model.kind).toBe("normal");
-    expect(label(wrapper, amountId)).toBe("单个金额");
+    expect(label(wrapper, amountId)).toBe("每份金额");
 
     await segments[2].trigger("click");
     expect(model.kind).toBe("exclusive");
-    expect(label(wrapper, amountId)).toBe("金额");
+    expect(label(wrapper, amountId)).toBe("红包金额");
     expect(wrapper.find('input[inputmode="numeric"]').exists()).toBe(false);
     // A fieldset: a named group, and one switch that locks the host's picker with the form.
     expect(wrapper.get(".flare-rp-composer__recipient").element.tagName).toBe("FIELDSET");
@@ -179,7 +179,7 @@ describe("FlareRedPacketComposer", () => {
     await nextTick();
     expect(wrapper.find('[role="tablist"]').exists()).toBe(false);
     expect(model.kind).toBe("normal");
-    expect(label(wrapper, wrapper.get('input[inputmode="decimal"]').attributes("id")!)).toBe("金额");
+    expect(label(wrapper, wrapper.get('input[inputmode="decimal"]').attributes("id")!)).toBe("红包金额");
     expect(wrapper.find('input[inputmode="numeric"]').exists()).toBe(false);
   });
 
@@ -268,9 +268,9 @@ describe("FlareRedPacketComposer", () => {
     expect(button().attributes("disabled")).toBeUndefined();
   });
 
-  it("caps the greeting at 24 characters (§4.2)", () => {
+  it("caps the greeting at 128 UTF-16 units", () => {
     const { wrapper } = mountComposer();
-    expect(wrapper.get(".flare-rp-composer__greeting").attributes("maxlength")).toBe("24");
+    expect(wrapper.get(".flare-rp-composer__greeting").attributes("maxlength")).toBe("128");
   });
 
   it("locks every field and the button while busy", async () => {
@@ -363,15 +363,11 @@ describe("red packet composer service availability and keyboard", () => {
 });
 
 describe("red packet composer layout (docs/plugin-experience.md §4.2)", () => {
-  it("puts the arch outside every card, defaults the key to 塞钱进红包 and notes the 24-hour refund", () => {
+  it("shows the review hint and drops the arch above the form", () => {
     const { wrapper } = mountComposer();
-    const arch = wrapper.get(".flare-packet-arch");
-    // The full arch, as on the detail page: the compact one read as a thin strip under the header.
-    expect(arch.classes()).not.toContain("is-compact");
-    expect(arch.element.closest(".flare-rp-composer__group")).toBeNull();
-    expect(arch.element.parentElement?.classList.contains("flare-rp-composer")).toBe(true);
+    expect(wrapper.find(".flare-packet-arch").exists()).toBe(false);
     expect(wrapper.get(".flare-rp-composer__submit button").text()).toBe("塞钱进红包");
-    expect(wrapper.get(".flare-rp-composer__notice").text()).toBe("未领取的红包将于 24 小时后退回");
+    expect(wrapper.get(".flare-rp-composer__notice").text()).toBe("下一步核对付款");
     expect(wrapper.get(".flare-rp-composer__total").text()).toBe("¥0.00");
   });
 
@@ -467,7 +463,7 @@ describe("red packet composer amount row (§4.2, round 2)", () => {
         return () => h(FlareRedPacketComposer, { kinds: ["lucky", "normal"], kind: "lucky", count: 1, total: "¥0.00" });
       },
     }));
-    expect(draw("zh-CN").get("[data-count-unit]").text()).toBe("个");
+    expect(draw("zh-CN").get("[data-count-unit]").text()).toBe("份");
     expect(draw("en-US").find("[data-count-unit]").exists()).toBe(false);
     expect(draw("zh-CN").find("[data-count-unit]").attributes("aria-hidden")).toBe("true");
   });

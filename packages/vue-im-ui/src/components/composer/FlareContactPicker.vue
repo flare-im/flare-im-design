@@ -239,10 +239,10 @@ function confirm(): void {
           :key="entry.userId"
           type="button"
           class="flare-contact-picker__row"
-          :class="{ 'is-chosen': multiple && isChosen(entry), 'is-pending': isPending(entry) }"
+          :class="{ 'is-chosen': isChosen(entry), 'is-pending': isPending(entry) }"
           :role="multiple ? 'checkbox' : 'option'"
           :aria-checked="multiple ? isChosen(entry) : undefined"
-          :aria-selected="multiple ? undefined : isPending(entry)"
+          :aria-selected="multiple ? undefined : isChosen(entry) || isPending(entry)"
           :aria-busy="isPending(entry) ? 'true' : undefined"
           :disabled="sending || atLimit(entry)"
           :data-user-id="entry.userId"
@@ -259,6 +259,7 @@ function confirm(): void {
             </span>
             <span v-if="entry.subtitle" class="flare-contact-picker__sub">{{ entry.subtitle }}</span>
           </span>
+          <FlareIcon v-if="!multiple && isChosen(entry)" name="check" size="sm" />
           <span v-if="isPending(entry)" class="flare-contact-picker__spinner" aria-hidden="true" />
         </button>
         <div v-if="bottomSpacer" :style="{ height: `${bottomSpacer}px` }" aria-hidden="true" />

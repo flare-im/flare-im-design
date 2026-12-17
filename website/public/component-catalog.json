@@ -12343,8 +12343,8 @@
         ]
       },
       "summary": {
-        "zh": "红包详情 —— 红色弧形头图、发送人与种类、本人金额（大字）、汇总和领取列表。",
-        "en": "Red packet details — red arched header, sender and kind, the viewer's amount drawn large, summary and claim list."
+        "zh": "红包详情展示发送人或领取人的收据、摘要和获授权的领取明细。",
+        "en": "A sender or recipient receipt with a summary and authorized claim rows."
       },
       "aliases": [
         "RedPacket",
@@ -12409,7 +12409,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#RedPacketDetail",
-      "searchText": "redpacketdetail redpacket im-ui stable redpacket red packets 红包 sender claimer eligible ineligible empty back deposited supportsconfiguration red packet details — red arched header, sender and kind, the viewer's amount drawn large, summary and claim list. 红包详情 —— 红色弧形头图、发送人与种类、本人金额（大字）、汇总和领取列表。"
+      "searchText": "redpacketdetail redpacket im-ui stable redpacket red packets 红包 sender claimer eligible ineligible empty back deposited supportsconfiguration a sender or recipient receipt with a summary and authorized claim rows. 红包详情展示发送人或领取人的收据、摘要和获授权的领取明细。"
     },
     {
       "name": "RedPacketPage",
@@ -24991,8 +24991,8 @@
         ]
       },
       "summary": {
-        "en": "Red packet review — the confirm step of sending a red packet (presentation.renderer redPacket.review): arch, total amount, kind and count, blessing, a red send key.",
-        "zh": "红包核对 —— 发红包的确认步骤（presentation.renderer redPacket.review）：红包弧、总金额、类型与个数、祝福语、红色发送键。"
+        "zh": "付款前核对接收方、祝福语、金额、份数和付款方式。",
+        "en": "Review recipient, greeting, amount, quantity and funding source before checkout."
       },
       "aliases": [
         "RedPacket",
@@ -25001,7 +25001,8 @@
         "ready",
         "busy",
         "error",
-        "submit"
+        "submit",
+        "edit"
       ],
       "states": [
         "ready",
@@ -25009,7 +25010,8 @@
         "error"
       ],
       "interactions": [
-        "submit"
+        "submit",
+        "edit"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -25051,7 +25053,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#RedPacketReview",
-      "searchText": "redpacketreview redpacket im-ui stable redpacket red packets 红包 ready busy error submit supportsconfiguration red packet review — the confirm step of sending a red packet (presentation.renderer redpacket.review): arch, total amount, kind and count, blessing, a red send key. 红包核对 —— 发红包的确认步骤（presentation.renderer redpacket.review）：红包弧、总金额、类型与个数、祝福语、红色发送键。"
+      "searchText": "redpacketreview redpacket im-ui stable redpacket red packets 红包 ready busy error submit edit supportsconfiguration review recipient, greeting, amount, quantity and funding source before checkout. 付款前核对接收方、祝福语、金额、份数和付款方式。"
     },
     {
       "name": "CallSurface",

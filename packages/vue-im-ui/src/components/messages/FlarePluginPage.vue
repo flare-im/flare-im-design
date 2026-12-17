@@ -1,11 +1,6 @@
 <script setup lang="ts">
-// A plugin's page contribution (a wallet, a ledger) as a full page (spec PluginPage, rules.page, docs/design/red-
-// packet-v5-roles-and-wallet.md §3.2): the kit Screen with the heading and back key, the select filters of its rows
-// as FilterTabs, the resolved view drawn by the same document renderer as the detail sheet (PluginView embedded, rows
-// as a list), pull to refresh on touch and a refresh key on pointer devices, and load more while the view has a next
-// page. Every action run on the page goes out as the page action request ({page, data?, row?, selection?,
-// formValues?}). The host fetches: refresh, retry, loadMore and filter are requests; the kit calls nothing and draws
-// nothing the view does not declare.
+// A full plugin page (spec PluginPage). The host supplies the view and handles navigation,
+// reads and action requests. Content falls back to the shared embedded document renderer.
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from "vue";
 import { vFlareMotion } from "../../composables/motion";
 import { vFlareLoop } from "../../composables/visible-loop";
@@ -21,6 +16,8 @@ import FlareAccountView from "./account/FlareAccountView.vue";
 import { flareAccountDocument } from "./account/account";
 import type { FlareAccountReveal } from "./account/useAccountBalanceViewModel";
 import FlarePluginView from "./FlarePluginView.vue";
+import FlareRedPacketRecords from "./FlareRedPacketRecords.vue";
+import { flareRedPacketRecords } from "../../shared/contracts/red-packet-records";
 import FlareRedPacketPage from "./FlareRedPacketPage.vue";
 import { flareRedPacketPagePlan } from "../../shared/contracts/red-packet";
 import FlarePluginUpgradeNotice from "./FlarePluginUpgradeNotice.vue";
@@ -129,6 +126,7 @@ const props = withDefaults(
     membersError?: string;
     /** The conversation's group size counting the viewer, for the red packet page's 「本群共 N 人」. */
     memberCount?: number;
+    conversation?: { name: string; avatarUrl?: string };
     onMemberSearch?: (query: string) => void;
     onMembersRetry?: () => void;
     /** The host's settle signal for actions run on the page (PluginView settleToken). */
@@ -230,7 +228,8 @@ onMounted(() => document.addEventListener("visibilitychange", visibility));
 onBeforeUnmount(() => { clearInterval(refreshTimer); clearInterval(pollTimer); clearTimeout(skeletonTimer); document.removeEventListener("visibilitychange", visibility); emit("surfaceHints", { secure: false, maxBrightness: false }); });
 const visibleRefreshing = computed(() => props.refreshing && !automatic.value);
 const encodeQr = computed(() => props.encodePluginCode ? (token: string) => props.encodePluginCode!(props.page.pluginId, token) : undefined);
-const heading = computed(() => props.view?.title || props.title);
+const packetPage = ref<InstanceType<typeof FlareRedPacketPage>>();
+const heading = computed(() => packetPage.value?.stepTitle || props.view?.title || props.title);
 // Opened as a host page: the host's bar shows the heading and the way back.
 const hostChrome = useFlareHostChrome(heading);
 // R12: the account layout follows the view's structure unless the host names one (never by plugin id).
@@ -404,28 +403,34 @@ watch(() => props.settleToken, (now, before) => {
   if (props.actionError || props.formErrors.length || from !== pageKey.value || props.visible === false || props.loading || !props.view?.available) return;
   emit("refresh", "action");
 });
-// The compiled-in red packet pages (redPacket.compose / redPacket.detail, §11) take the content place when the view
-// maps onto them; otherwise the plain document draws. Host content wins.
+// Host content takes precedence over built-in renderers.
 const slots = useSlots();
 const packetPlan = computed(() => (slots.content || !props.view ? undefined : flareRedPacketPagePlan(props.view)));
-const hasContent = computed(() => Boolean(slots.content || packetPlan.value));
-// A red packet page that does not map (an unconfirmed original command, no send key) reads as its plain document:
-// the generic view must not draw the review over its warning and recovery action.
+const records = computed(() => !slots.content && props.view && flareRedPacketRecords(props.view));
+const hasContent = computed(() => Boolean(slots.content || records.value || packetPlan.value));
+// Keep the document's warnings and recovery actions when the renderer cannot bind the view.
 const RED_PACKET_PAGES = new Set(["redPacket.compose", "redPacket.detail", "redPacket.review"]);
 const documentView = computed(() => props.view && RED_PACKET_PAGES.has(props.view.presentation?.renderer ?? "")
   ? { ...props.view, presentation: undefined } : props.view);
 function contentOwns(action: FlarePluginAction): boolean {
-  return Boolean((props.contentActionIds ?? packetPlan.value?.ownedActionIds)?.includes(action.id) && !action.confirm && action.target?.kind !== 'native'
+  const refund = packetPlan.value?.kind === "detail" && packetPlan.value.cancelAction === action;
+  return Boolean((props.contentActionIds ?? packetPlan.value?.ownedActionIds)?.includes(action.id) && (!action.confirm || refund) && action.target?.kind !== 'native'
     && !action.form?.some(id => props.view?.inputs?.find(input => input.id === id)?.kind === 'password'));
+}
+// An unresolved or stale mutation must never reappear as an independent generic button.
+function showGenericAction(action: FlarePluginAction): boolean {
+  const page = packetPlan.value;
+  if (page?.kind === "pending" || (page?.kind === "detail" && action.id === props.view?.presentation?.actions.cancel)) return false;
+  return !contentOwns(action);
 }
 const contentActionsView = computed<FlarePluginPageViewModel | undefined>(() => props.view && ({...props.view,
   fields: [], blocks: [], presentation: undefined,
-  actions: props.view.actions.filter(action => !contentOwns(action)),
-  menuActions: props.view.menuActions?.filter(action => !contentOwns(action)),
+  actions: props.view.actions.filter(showGenericAction),
+  menuActions: props.view.menuActions?.filter(showGenericAction),
 }));
 function contentAction(actionId: string, payload: FlarePluginActionPayload = {}): void {
   const action = props.view?.actions.find(action => action.id === actionId);
-  if (!instance?.vnode.props?.onAction || !props.view?.available || props.view.unavailableReason === 'unbound_copy' || props.busyActionId || props.refreshing || props.loadingMore
+  if (action?.disabledReason || !instance?.vnode.props?.onAction || !props.view?.available || props.view.unavailableReason === 'unbound_copy' || props.busyActionId || props.refreshing || props.loadingMore
     || props.offline || !action || !contentOwns(action)) return;
   runAction(actionId, {
     ...(payload.formValues ? {formValues: payload.formValues} : {}),
@@ -486,10 +491,12 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
     :surface="isAccount ? 'surface' : 'canvas'"
     :back="back && !hostChrome"
     :scroll="false"
-    :content-max-width="contentMaxWidth"
+    :content-max-width="packetPlan?.kind === 'compose' ? 880 : contentMaxWidth"
+    :data-red-packet-cover="packetPage?.opening || undefined"
+    :data-red-packet-compose="packetPlan?.kind === 'compose' || undefined"
     :aria-label="heading || undefined"
     :data-state="state"
-    @back="emit('back')"
+    @back="packetPage?.stepBack() || emit('back')"
   >
     <template v-if="(canRefresh && !coarse) || (headerActions.length && !hasContent)" #actions>
       <FlareButton
@@ -540,6 +547,8 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
       <FlareSegmentedControl
         v-if="tabs.length"
         class="flare-plugin-page__tabs"
+        :class="{ 'is-packet': !!records }"
+        :accent="records ? 'var(--flare-color-text-primary)' : undefined"
         :options="tabs.map((tab) => tab.label)"
         :model-value="tabIndex"
         :aria-label="heading || undefined"
@@ -624,7 +633,10 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
             members, membersLoading, membersRevision, membersError, resolveUser, viewerId,
             onMemberSearch, onMembersRetry, onAction: contentAction, onRefresh: refresh, onBack: () => emit('back'),
           }" />
-          <FlareRedPacketPage
+          <FlareRedPacketRecords v-else-if="records" :key="pageKey" :records="records" :visible="visible && pageVisible"
+            :resolve-user="resolveUser" :busy="!!busyActionId || offline || refreshing || loadingMore || view?.unavailableReason === 'unbound_copy'"
+            @open="(actionId, row) => emit('action', actionId, { page, row })" />
+          <FlareRedPacketPage ref="packetPage" :key="pageKey" :conversation="conversation" :viewer-id="viewerId"
             v-else-if="packetPlan" :view="view" :busy-action-id="busyActionId" :refreshing="refreshing"
             :error="actionError" :form-errors="formErrors" :settle-token="settleToken" :content-state="contentState"
             :members="members" :member-count="memberCount" :members-loading="membersLoading" :members-revision="membersRevision" :members-error="membersError"
@@ -706,6 +718,8 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
 </template>
 
 <style scoped>
+.flare-plugin-page[data-red-packet-cover] { visibility: hidden; }
+.flare-plugin-page[data-red-packet-compose] { container: plugin-page / inline-size; }
 .flare-plugin-page__scroll {
   height: 100%;
   min-height: 0;
@@ -770,6 +784,10 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
 .flare-plugin-page__why { margin: 0 0 var(--flare-size-spacing-md); font-size: var(--flare-size-font-size-sm); color: var(--flare-color-text-secondary); }
 /* rules.pageTabs: the full content width, above banners, filters and blocks. */
 .flare-plugin-page__tabs { display: flex; width: 100%; box-sizing: border-box; margin-bottom: var(--flare-size-spacing-lg); }
+.flare-plugin-page__tabs.is-packet {
+  display: grid; min-height: 50px; background: var(--flare-color-bg-tertiary);
+  --flare-size-font-size-md: var(--flare-size-font-size-xl);
+}
 .flare-plugin-page__filter-row { display: grid; gap: var(--flare-size-spacing-sm); min-width: 0; }
 .flare-plugin-page__filter-label { color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-sm); }
 </style>

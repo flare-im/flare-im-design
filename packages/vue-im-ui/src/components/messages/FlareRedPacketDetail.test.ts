@@ -94,7 +94,8 @@ describe("red packet details by viewer role (spec detail)", () => {
     expect(text("[data-detail-amount]")).toBe(c.expect.amount);
     expect(wrapper.text().includes("已存入钱包")).toBe(c.expect.deposited);
     expect(text("[data-detail-headline]")).toBe(c.expect.headline);
-    expect(text("[data-detail-summary]")).toBe(c.expect.summary);
+    const summary = wrapper.find("[data-detail-summary]");
+    expect(summary.exists() ? summary.attributes("aria-label") ?? summary.text() : null).toBe(c.expect.summary);
     expect(wrapper.findAll("[data-detail-claim]")).toHaveLength(c.expect.claims ? 2 : 0);
     expect(text("[data-detail-note]")).toBe(null);
     // No amount the server did not return: the claim list is the only other place an amount appears.
@@ -103,20 +104,32 @@ describe("red packet details by viewer role (spec detail)", () => {
 });
 
 describe("FlareRedPacketDetail", () => {
+  it.each(["eligible", "ineligible"] as const)("ignores stale payment fields and claim rows for %s readers", viewerRole => {
+    const details = { ...detail.cases[0].details, viewerRole, myAmountMinor: "550" };
+    const claims = [{ id: "other", name: "Other", amountMinor: "88", claimedAtMs: detail.nowMs, best: true }];
+    const wrapper = render({ details, claims });
+    expect(wrapper.html()).not.toMatch(/¥|Other/);
+  });
+  it("keeps the sender's own deposit alongside the original total", () => {
+    const details = detail.cases.find(c => c.id === "sender-open-claimed-own-share")!.details;
+    const wrapper = render({ details });
+    expect(wrapper.get("[data-detail-amount]").text()).toBe("¥1.20");
+    expect(wrapper.get("[data-sent-amount]").text()).toBe("¥10.00");
+  });
   it("leads with the sender, the kind badge and the greeting", () => {
     const wrapper = render();
-    expect(wrapper.get("h2").text()).toBe("小明的红包");
-    expect(wrapper.get("[data-detail-badge]").text()).toBe("拼手气");
+    expect(wrapper.get("h2").text()).toBe("我发出的拼手气红包");
+    expect(wrapper.get("[data-sent-amount]").text()).toBe("¥10.00");
     expect(wrapper.get(".flare-rp-detail__blessing").text()).toBe("恭喜发财，大吉大利");
-    expect(wrapper.get("section").attributes("aria-label")).toBe("小明的红包");
+    expect(wrapper.get("section").attributes("aria-label")).toBe("我发出的拼手气红包");
     expect(wrapper.get("section").attributes("data-viewer-role")).toBe("sender");
   });
 
-  it("stacks the sender avatar above the title, then the greeting (§4.6)", () => {
+  it("stacks the sender envelope above the title, then the greeting (§4.6)", () => {
     const wrapper = render();
     const sender = wrapper.get(".flare-rp-detail__sender").element;
     // Avatar first, title under it, both inside the centred sender block; the greeting follows the block.
-    expect(sender.firstElementChild?.classList.contains("im-avatar")).toBe(true);
+    expect(sender.firstElementChild?.tagName.toLowerCase()).toBe("svg");
     expect(sender.children[1]?.tagName).toBe("H2");
     expect(sender.nextElementSibling?.classList.contains("flare-rp-detail__blessing")).toBe(true);
   });
@@ -152,9 +165,9 @@ describe("FlareRedPacketDetail", () => {
 
   it("uses the library locale for its own copy", () => {
     const wrapper = render({ senderName: "Ming", claims: [{ id: "u2", name: "Zhuang", amountMinor: "88", claimedAtMs: detail.nowMs, best: true }] }, "en-US");
-    expect(wrapper.get("h2").text()).toBe("Red packet from Ming");
+    expect(wrapper.get("h2").text()).toBe("My Lucky packet");
     expect(wrapper.get(".flare-rp-detail__best").text()).toBe("Best luck");
-    expect(wrapper.get("[data-detail-summary]").text()).toBe("2/5 opened, ¥3.88/¥10.00");
+    expect(wrapper.get("[data-detail-summary]").attributes("aria-label")).toBe("2/5 opened, ¥3.88/¥10.00");
   });
 
   it("draws no title bar unless the host listens to back", () => {
@@ -180,7 +193,7 @@ describe("FlareRedPacketDetail", () => {
     const opened: number[] = [];
     const row = render({ details: claimer, onDeposited: () => opened.push(1) } as never).get("[data-detail-deposited]");
     expect(row.element.tagName).toBe("BUTTON");
-    expect(row.text()).toContain("已存入");
+    expect(row.text()).toContain("查看资金账户");
     await row.trigger("click");
     expect(opened).toEqual([1]);
     // No amount for this viewer: no row, whatever the host listens to.

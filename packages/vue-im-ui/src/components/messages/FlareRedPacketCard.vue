@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import RedPacketGlyph from "./RedPacketGlyph.vue";
+import FlareIcon from "../general/FlareIcon.vue";
+import { computed } from "vue";
 import {
   flareRedPacketCardBadge,
   flareRedPacketCardDimmed,
@@ -7,7 +9,7 @@ import {
   type FlareRedPacketCardState,
   type FlareRedPacketKind,
 } from "../../shared/contracts/red-packet";
-import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
+import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { useFlareMessageQuote } from "../../shared/message-renderers";
 import MessageCardQuote from "./MessageCardQuote.vue";
 
@@ -34,7 +36,7 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ (e: "open"): void }>();
 
-const { t } = useFlareI18n();
+const { t } = useFlareI18nOptional();
 const rowQuote = useFlareMessageQuote();
 rowQuote?.claim();
 const quoteShown = computed(() => rowQuote?.active() ? rowQuote : null);
@@ -52,20 +54,6 @@ const STATUS_KEYS = {
   refunded: "redPacket.refunded",
   unavailable: "redPacket.unavailable",
 } as const;
-// The small gold envelope — the same geometry as iOS `RedPacketGlyph` and Compose `RedPacketGlyph`: 30 wide,
-// 1.3 times as tall, corners 0.18 of the width, a flap 0.42 of the height whose curved edge dips 0.3 of the
-// flap below its straight sides, and a seal 0.36 of the width centred on the lowest point of that edge.
-const round = (value: number) => Math.round(value * 100) / 100;
-const GLYPH_WIDTH = 30;
-const GLYPH_HEIGHT = round(GLYPH_WIDTH * 1.3);
-const glyphCorner = round(GLYPH_WIDTH * 0.18);
-const glyphFlap = round(GLYPH_HEIGHT * 0.42);
-const glyphFlapSide = round(glyphFlap - glyphFlap * 0.3);
-// A quadratic curve through (width / 2, flap): its control point sits as far below as the sides are above.
-const glyphFlapPath = `M0 0H${GLYPH_WIDTH}V${glyphFlapSide}Q${GLYPH_WIDTH / 2} ${round(glyphFlap + (glyphFlap - glyphFlapSide))} 0 ${glyphFlapSide}Z`;
-const glyphSealRadius = round((GLYPH_WIDTH * 0.36) / 2);
-const glyphId = `flare-red-packet-glyph-${useId()}`;
-
 const status = computed(() => {
   const key = flareRedPacketCardStatus(props);
   return key === "statusLabel" ? props.statusLabel ?? "" : t(STATUS_KEYS[key]);
@@ -92,30 +80,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
       :aria-label="accessibleName"
       @click="!blocked && emit('open')"
     >
-      <svg
-        class="flare-red-packet__glyph"
-        :viewBox="`0 0 ${GLYPH_WIDTH} ${GLYPH_HEIGHT}`"
-        :width="GLYPH_WIDTH"
-        :height="GLYPH_HEIGHT"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <defs>
-          <linearGradient :id="`${glyphId}-body`" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" class="flare-red-packet__glyph-gold" />
-            <stop offset="1" class="flare-red-packet__glyph-gold-deep" />
-          </linearGradient>
-          <clipPath :id="`${glyphId}-clip`">
-            <rect :width="GLYPH_WIDTH" :height="GLYPH_HEIGHT" :rx="glyphCorner" :ry="glyphCorner" />
-          </clipPath>
-        </defs>
-        <g :clip-path="`url(#${glyphId}-clip)`">
-          <rect :width="GLYPH_WIDTH" :height="GLYPH_HEIGHT" :fill="`url(#${glyphId}-body)`" />
-          <path class="flare-red-packet__glyph-shadow" :d="glyphFlapPath" transform="translate(0 1)" />
-          <path class="flare-red-packet__glyph-flap" :d="glyphFlapPath" />
-          <circle class="flare-red-packet__glyph-seal" :cx="GLYPH_WIDTH / 2" :cy="glyphFlap" :r="glyphSealRadius" />
-        </g>
-      </svg>
+      <RedPacketGlyph class="flare-red-packet__glyph" />
       <span class="flare-red-packet__body">
         <span class="flare-red-packet__blessing">{{ blessing }}</span>
         <span class="flare-red-packet__status" :aria-live="busy ? 'polite' : 'off'" data-red-packet-status="true">{{ status }}</span>
@@ -124,6 +89,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
         <span v-if="badge.badge" class="flare-red-packet__kind" data-red-packet-badge="true">{{ t(`redPacket.badge.${badge.badge}`) }}</span>
         <span v-if="badge.recipient" class="flare-red-packet__recipient" data-red-packet-recipient="true">{{ t("redPacket.forRecipient", { name: badge.recipient }) }}</span>
         <span class="flare-red-packet__brand-name">{{ brandName?.trim() || t("redPacket.brand") }}</span>
+        <span class="flare-red-packet__details">{{ t("redPacket.cardDetails") }} <FlareIcon name="chevron-right" size="sm" /></span>
       </span>
     </button>
   </div>
@@ -137,6 +103,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
   --rp-middle: var(--flare-color-red-packet-end);
   --rp-end: var(--flare-color-red-packet-end);
   --rp-gold: var(--flare-color-red-packet-gold);
+
   --rp-gold-deep: var(--flare-color-red-packet-gold-deep);
   --rp-text: var(--flare-color-red-packet-on-surface);
   --rp-status: var(--flare-color-red-packet-on-surface);
@@ -144,7 +111,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
   --rp-rule: color-mix(in srgb, var(--flare-color-red-packet-on-surface) 28%, transparent);
   display: flex;
   flex-direction: column;
-  width: var(--flare-size-component-red-packet-card-width);
+  width: 17.5rem;
   max-width: 100%;
   min-height: var(--flare-size-layout-touch-target);
   min-width: 0;
@@ -155,7 +122,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
   text-align: left;
   color: var(--rp-status);
   background: linear-gradient(135deg, var(--rp-start) 0%, var(--rp-middle) 52%, var(--rp-end) 100%);
-  box-shadow: var(--flare-shadow-md);
+
   position: relative;
   overflow: hidden;
   transition: transform var(--flare-transition-fast), filter var(--flare-transition-fast);
@@ -170,7 +137,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
   min-width: 0;
   min-height: var(--flare-size-layout-touch-target);
   box-sizing: border-box;
-  padding: var(--flare-size-spacing-2md);
+  padding: var(--flare-size-spacing-lg) var(--flare-size-spacing-lg) 0;
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -197,6 +164,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
   --rp-middle: color-mix(in srgb, var(--flare-color-red-packet-middle), var(--flare-color-red-packet-faded-mix-target) var(--rp-mix));
   --rp-end: color-mix(in srgb, var(--flare-color-red-packet-end), var(--flare-color-red-packet-faded-mix-target) var(--rp-mix));
   --rp-gold: color-mix(in srgb, var(--flare-color-red-packet-gold), var(--flare-color-red-packet-faded-mix-target) var(--rp-mix));
+
   --rp-gold-deep: color-mix(in srgb, var(--flare-color-red-packet-gold-deep), var(--flare-color-red-packet-faded-mix-target) var(--rp-mix));
   --rp-text: var(--flare-color-red-packet-faded-ink);
   --rp-status: var(--flare-color-red-packet-faded-ink);
@@ -204,18 +172,18 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
   --rp-rule: color-mix(in srgb, var(--flare-color-red-packet-faded-ink) 18%, transparent);
   box-shadow: none;
 }
-/* The envelope glyph paints from the same slots, so a spent card's glyph is mixed with the rest. */
-.flare-red-packet__glyph { flex: 0 0 auto; display: block; z-index: 1; }
-.flare-red-packet__glyph-gold { stop-color: var(--rp-gold); }
-.flare-red-packet__glyph-gold-deep { stop-color: var(--rp-gold-deep); }
-.flare-red-packet__glyph-flap { fill: var(--rp-gold-deep); }
-.flare-red-packet__glyph-seal { fill: var(--rp-end); }
-.flare-red-packet__glyph-shadow { fill: var(--flare-color-red-packet-end); opacity: 0.25; }
-.flare-red-packet.is-dimmed .flare-red-packet__glyph-shadow { opacity: 0.12; }
+.flare-red-packet__glyph {
+  width: 40px;
+  height: 46px;
+  outline: 1px solid color-mix(in srgb, var(--rp-gold) 36%, transparent);
+  outline-offset: -2px;
+  border-radius: var(--flare-size-radius-md);
+}
+.flare-red-packet__details { display: flex; align-items: center; margin-inline-start: auto; white-space: nowrap; }
 .flare-red-packet__body { flex: 1; min-width: 0; z-index: 1; }
 .flare-red-packet__blessing {
   display: block;
-  font-size: var(--flare-size-font-size-lg);
+  font-size: var(--flare-size-font-size-2xl);
   line-height: var(--flare-size-line-height-snug);
   font-weight: var(--flare-size-font-weight-semibold);
   color: var(--rp-text);
@@ -225,8 +193,8 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
 }
 .flare-red-packet__status {
   display: block;
-  margin-top: var(--flare-size-spacing-3xs);
-  font-size: var(--flare-size-font-size-sm);
+  margin-top: var(--flare-size-spacing-xs);
+  font-size: var(--flare-size-font-size-md);
   line-height: var(--flare-size-line-height-snug);
   color: var(--rp-status);
   overflow-wrap: anywhere;
@@ -238,9 +206,9 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
   align-items: baseline;
   gap: var(--flare-size-spacing-sm);
   width: 100%;
-  padding-top: var(--flare-size-spacing-sm);
+  padding-block: var(--flare-size-spacing-sm);
   border-top: 1px solid var(--rp-rule);
-  font-size: var(--flare-size-font-size-2xs);
+  font-size: var(--flare-size-font-size-md);
   font-weight: var(--flare-size-font-weight-medium);
   line-height: var(--flare-size-line-height-snug);
   color: var(--rp-soft);
@@ -255,7 +223,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.flare-red-packet__brand-name { margin-inline-start: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flare-red-packet__brand-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   .flare-red-packet__open { transition: none; }
   .flare-red-packet__open:active:not(:disabled) { transform: none; }

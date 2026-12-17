@@ -17,11 +17,11 @@ function render(props: Record<string, unknown>, locale: "zh-CN" | "en-US" = "zh-
 }
 
 describe("FlareRedPacketReview", () => {
-  it("draws the arch, the total, the kind line and the greeting, and sends with the red key", async () => {
+  it("draws the folded envelope, the total, the kind line and the greeting, and sends with the red key", async () => {
     const { wrapper, submits } = render({ kindLabel: "拼手气红包 · 3 个", blessing: "恭喜发财，大吉大利" });
-    expect(wrapper.find(".flare-packet-arch.is-compact").exists()).toBe(true);
+    expect(wrapper.find("svg[viewBox]").exists()).toBe(true);
     expect(wrapper.get("[data-review-amount]").text()).toBe("¥26.64");
-    expect(wrapper.get(".flare-rp-review__kind").text()).toBe("拼手气红包 · 3 个");
+    expect(wrapper.get("dd").text()).toBe("拼手气红包 · 3 个");
     expect(wrapper.get(".flare-rp-review__blessing").text()).toBe("恭喜发财，大吉大利");
     const key = wrapper.get("[data-review-submit]");
     expect(key.text()).toBe("发红包");
@@ -31,7 +31,7 @@ describe("FlareRedPacketReview", () => {
 
   it("draws nothing for an absent kind line or greeting and localizes the key", () => {
     const { wrapper } = render({}, "en-US");
-    expect(wrapper.find(".flare-rp-review__kind").exists()).toBe(false);
+    expect(wrapper.find("dd").exists()).toBe(false);
     expect(wrapper.find(".flare-rp-review__blessing").exists()).toBe(false);
     expect(wrapper.get("[data-review-submit]").text()).toBe("Send");
     expect(render({ submitLabel: "Pay" }).wrapper.get("[data-review-submit]").text()).toBe("Pay");

@@ -898,8 +898,9 @@ title: 数据类型
 | `greeting` | `string` | ✓ | 祝福语。 |
 | `currency` | `string` | ✓ | ISO 4217 币种代码。 |
 | `currencyExponent` | `number` | ✓ | 币种小数位。 |
-| `totalMinor` | `string` |  | 总额，最小单位（仅发送人）。 |
+| `totalMinor` | `string` |  | 最小单位的总额。发送人和已到账的领取人可见。 |
 | `claimedMinor` | `string` |  | 已领额，最小单位（仅发送人）。 |
+| `remainingMinor` | `string` |  | 服务端给出的待退金额，最小单位。仅发送人可见，结算前仍可能变化。 |
 | `refundedMinor` | `string` |  | 退回额，最小单位（仅发送人）。 |
 | `myAmountMinor` | `string` |  | 本人领到的金额，最小单位。 |
 | `claimedCount` | `number` | ✓ | 已领份数。 |
@@ -1465,7 +1466,7 @@ title: 数据类型
 
 > 插件给出的红包状态（公开层）。
 
-`open` · `completed` · `expired` · `refunded`
+`open` · `closing` · `completed` · `expired` · `refunded`
 
 ### RedPacketViewerRole {#red-packet-viewer-role}
 

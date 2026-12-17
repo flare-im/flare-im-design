@@ -53,13 +53,14 @@ function mountSheet(props: Record<string, unknown> = {}, locale: "zh-CN" | "en-U
 const surface = () => document.body.querySelector<HTMLElement>('[role="dialog"]')!;
 const coin = () => surface().querySelector<HTMLButtonElement>(".flare-rp-open__coin");
 const details = () => surface().querySelector<HTMLButtonElement>(".flare-rp-open__details");
+const notice = () => surface().querySelector(".flare-rp-open__foot")!.textContent?.trim();
 const headline = () => surface().querySelector(".flare-rp-open__headline")!.textContent;
 
 describe("FlareRedPacketOpenSheet", () => {
   it("lets a host offer a read-only result check after an opening error", async () => {
     const { events, state } = mountSheet({state:"error",message:"结果暂未确认",reviewOnError:true});
-    await nextTick();expect(coin()).not.toBeNull();expect(details()).not.toBeNull();
-    expect(details()!.textContent?.trim()).toBe("查看结果");
+    await nextTick();expect(coin()).toBeNull();expect(details()).not.toBeNull();
+    expect(details()!.textContent?.trim()).toBe("查看领取结果");
     details()!.click();expect(events).toEqual(["viewDetails"]);
     state.canViewDetails=false;await nextTick();expect(details()).toBeNull();
   });
@@ -70,18 +71,18 @@ describe("FlareRedPacketOpenSheet", () => {
     expect(surface().getAttribute("aria-label")).toBe("小明的红包");
     expect(surface().dataset.flarePresentation).toBe("dialog");
     expect(surface().parentElement!.classList).toContain("flare-overlay-scrim");
-    expect(surface().querySelector(".flare-rp-open__kind")!.textContent).toBe("拼手气红包");
+    expect(surface().querySelector(".flare-rp-open__sender-name")!.textContent).toBe("小明的拼手气红包");
     expect(headline()).toBe("恭喜发财，大吉大利");
     state.open = false;
     await nextTick();
     expect(document.body.querySelector('[role="dialog"]')).toBeNull();
   });
 
-  it("offers 開 when ready, focuses it, and reports the press", async () => {
+  it("offers 开 when ready, focuses it, and reports the press", async () => {
     const { events } = mountSheet();
     await nextTick();
     await nextTick();
-    expect(coin()!.textContent).toContain("開");
+    expect(coin()!.textContent).toContain("开");
     expect(document.activeElement).toBe(coin());
     expect(details()).toBeNull();
     coin()!.click();
@@ -104,7 +105,7 @@ describe("FlareRedPacketOpenSheet", () => {
     expect(events).toEqual(["open"]);
   });
 
-  it("locks 開 while opening and marks the surface busy", async () => {
+  it("locks 开 while opening and marks the surface busy", async () => {
     const { events } = mountSheet({ state: "opening" });
     await nextTick();
     expect(coin()!.disabled).toBe(true);
@@ -117,13 +118,13 @@ describe("FlareRedPacketOpenSheet", () => {
   });
 
   it.each([
-    ["finished", "手慢了，红包派完了"],
-    ["expired", "红包已过期"],
+    ["finished", "手慢了，红包已领完"],
+    ["expired", "红包已过期，无法领取"],
   ] as const)("says why a %s packet does not open and links to the details", async (state, copy) => {
     const { events } = mountSheet({ state });
     await nextTick();
     expect(coin()).toBeNull();
-    expect(headline()).toBe(copy);
+    expect(notice()).toBe(copy);
     details()!.click();
     expect(events).toEqual(["viewDetails"]);
   });
@@ -132,7 +133,7 @@ describe("FlareRedPacketOpenSheet", () => {
     mountSheet({ state: "notEligible", canViewDetails: true });
     await nextTick();
     expect(coin()).toBeNull();
-    expect(headline()).toBe("你不能领取这个红包");
+    expect(notice()).toBe("此红包仅限指定成员领取");
     expect(details()).toBeNull();
   });
 
@@ -150,7 +151,7 @@ describe("FlareRedPacketOpenSheet", () => {
       await nextTick();
       expect(coin() !== null).toBe(vector.coin);
       expect(details() !== null).toBe(vector.details);
-      expect(headline()).toBe(locale === "zh-CN" ? vector.headline.zh : vector.headline.en);
+      expect(notice()).toBe(locale === "zh-CN" ? vector.headline.zh : vector.headline.en);
       expect(surface().dataset.state).toBe("refunded");
     },
   );
@@ -158,11 +159,11 @@ describe("FlareRedPacketOpenSheet", () => {
   it("lets the host notice replace the default copy, spaced like body text and capped at three lines", async () => {
     mountSheet({ state: "notEligible", message: "仅 TA 可领取" });
     await nextTick();
-    expect(headline()).toBe("仅 TA 可领取");
-    expect(surface().querySelector(".flare-rp-open__headline")!.classList).toContain("is-notice");
+    expect(notice()).toBe("仅 TA 可领取");
+    expect(headline()).toBe("恭喜发财，大吉大利");
   });
 
-  it("keeps 開 for a retry after an error and shows why it failed", async () => {
+  it("keeps 开 for a retry after an error and shows why it failed", async () => {
     const { state, events } = mountSheet({ state: "error" });
     await nextTick();
     expect(surface().querySelector('[role="alert"]')!.textContent).toBe("没有领到，请重试");
@@ -185,7 +186,7 @@ describe("FlareRedPacketOpenSheet", () => {
     expect(events).toEqual(["close", "close", "close"]);
   });
 
-  it("cannot be closed while opening, and 開 answers Enter on the envelope (§12.12)", async () => {
+  it("cannot be closed while opening, and 开 answers Enter on the envelope (§12.12)", async () => {
     const { events, state } = mountSheet({ state: "opening" });
     await nextTick();
     surface().parentElement!.click();
@@ -198,11 +199,11 @@ describe("FlareRedPacketOpenSheet", () => {
     expect(events).toEqual(["open"]);
   });
 
-  it("draws the sender avatar at 56 (§4.5)", async () => {
+  it("draws the sender avatar at 34 beside the name", async () => {
     mountSheet();
     await nextTick();
     const avatar = surface().querySelector<HTMLElement>(".flare-rp-open__sender > *")!;
-    expect(avatar.outerHTML).toContain("56px");
+    expect(avatar.outerHTML).toContain("34px");
   });
 
   it("keeps the close key inside the focus trap", async () => {
@@ -211,8 +212,8 @@ describe("FlareRedPacketOpenSheet", () => {
     await nextTick();
     const close = surface().querySelector<HTMLButtonElement>('[aria-label="关闭"]')!;
     close.focus();
-    // §4.5: the close key is first in the focus order, so Shift+Tab from it wraps to the last key in the trap.
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true }));
+    // Tab wraps from the last control to the result link.
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: false }));
     expect(document.activeElement).toBe(details());
   });
 
@@ -231,8 +232,8 @@ describe("FlareRedPacketOpenSheet", () => {
       expect((button.getAttribute("aria-label") ?? button.textContent ?? "").trim()).not.toBe("");
     }
     expect(surface().querySelector<HTMLButtonElement>('[aria-label="关闭"]')).not.toBeNull();
-    // §4.5: the close key is on the envelope (its top trailing corner), the envelope's first child.
-    expect(surface().querySelector(".flare-rp-open__envelope")!.firstElementChild?.getAttribute("aria-label")).toBe("关闭");
+    // The close key stays inside the dialog below the envelope.
+    expect(surface().lastElementChild?.getAttribute("aria-label")).toBe("关闭");
   });
 
   it("does not leave the page locked after it closes", async () => {

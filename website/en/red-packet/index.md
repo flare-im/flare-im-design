@@ -10,24 +10,24 @@ A complete set of interfaces from composing to claiming. Reuse shared money, sta
 | --- | --- | --- |
 | Compose | [RedPacketComposer](/en/components/red-packet-composer) | Kind, amount, count, recipient, and greeting |
 | Message | [RedPacketCard](/en/components/red-packet-card) | Chat entry and claim status, retaining the existing timeline layout |
-| Open | [RedPacketOpenSheet](/en/components/red-packet-open-sheet) | Envelope, open action, loading, retry, and details |
+| Open | [RedPacketOpenSheet](/en/components/red-packet-open-sheet) | Envelope, open action, loading, result checks and details |
 | Inspect | [RedPacketDetail](/en/components/red-packet-detail) | Sender, own amount, claims, and refund notice |
 
 ## Compose and confirm payment
 
-Group chats offer lucky, normal, or exclusive kinds. Direct chats receive only normal, without redundant kind or count fields. Keep amount and count together and show the total before the main action. The app opens the provider’s checkout through a flow. Cancel and failure retain inputs. This demo shows the compose form.
+A direct chat has one share. In a group, changing the kind clears the amount and any designated recipient. Validate in minor units. Review the recipient, amount, greeting, kind, quantity and funding source before checkout. The app’s funding provider checks the balance and authorizes payment.
 
 ## Claim and recover
 
-Ready shows the open action; opening retains the envelope and blocks duplicates; failure shows an inline error with retry. Finished, expired, refunded, and ineligible each explain their outcome. Details appear only when permitted by the host; avoid reducing every outcome to a disabled button.
+Tap Open to claim. Check the original command if a claim is uncertain. A static seal marks finished, expired, refunded and ineligible packets. An uncertain send shows the recipient and amount only for a matching command.
 
 ## Details hierarchy
 
-The red arch uses the shared 72px header size, followed by sender, greeting, own amount, and deposit notice. Summaries and claim rows form a separate section. Display only host-provided amounts, eligibility, and best-luck markers. Never infer private amounts or present an unresolved operation as successful.
+Senders and paid claimants can see authorized totals and individual paid shares. Show the refund estimate before confirmation, keep paid shares visible during processing and show the final amount only after settlement.
 
 ## Desktop and mobile
 
-Compose and details follow container width with a readable content limit; desktop can host them in a page or side panel. Mobile uses a complete page, and long kind labels wrap at 320px. The claim dialog retains its red envelope and gold primary action; narrow and short screens can reach close and details. No essential action depends on hover or gestures.
+The Vue and Flutter composers show a recipient preview in containers at least 830px wide. Cards and previews omit amounts. Records hide amounts by default and hide them again after tab changes, navigation or focus loss.
 
 ## States and accessibility
 

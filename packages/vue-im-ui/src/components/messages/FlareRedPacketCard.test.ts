@@ -271,26 +271,14 @@ describe("FlareRedPacketCard", () => {
     });
   });
 
-  it("draws the shared small envelope instead of an icon", () => {
-    const wrapper = render({ blessing: "Hello" });
-    expect(wrapper.find(".n-icon").exists()).toBe(false);
-    const svg = wrapper.get("svg.flare-red-packet__glyph");
+  it("shares the folded envelope and seal without per-card ids", () => {
+    const svg = render({ blessing: "Hello" }).get("svg.flare-red-packet__glyph");
     expect(svg.attributes("aria-hidden")).toBe("true");
-    expect(svg.attributes("viewBox")).toBe("0 0 30 39");
-    // iOS / Compose RedPacketGlyph: corners 0.18 w, flap 0.42 h dipping 0.3 of itself, seal 0.36 w on the flap's edge.
-    expect(svg.get("clipPath rect").attributes("rx")).toBe("5.4");
-    expect(svg.get(".flare-red-packet__glyph-flap").attributes("d")).toBe("M0 0H30V11.47Q15 21.29 0 11.47Z");
-    const seal = svg.get(".flare-red-packet__glyph-seal");
-    expect([seal.attributes("cx"), seal.attributes("cy"), seal.attributes("r")]).toEqual(["15", "16.38", "5.4"]);
-    // Two cards on one page must not share gradient or clip ids.
-    const page = mount(defineComponent({
-      setup() {
-        useFlareI18nProvider("zh-CN");
-        return () => h("div", [h(FlareRedPacketCard, { blessing: "A" }), h(FlareRedPacketCard, { blessing: "B" })]);
-      },
-    }));
-    const ids = page.findAll("linearGradient").map((g) => g.attributes("id"));
-    expect(ids).toHaveLength(2);
-    expect(ids[0]).not.toBe(ids[1]);
+    expect(svg.attributes("viewBox")).toBe("0 0 44 50");
+    expect(svg.get("rect").attributes("rx")).toBe("8");
+    expect(svg.findAll("path")[1].attributes("d")).toBe("M3 13Q22 32 41 13");
+    const seal = svg.get("circle");
+    expect([seal.attributes("cx"), seal.attributes("cy"), seal.attributes("r")]).toEqual(["22", "22", "6.7"]);
+    expect(svg.find("[id]").exists()).toBe(false);
   });
 });

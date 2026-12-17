@@ -17,7 +17,7 @@ export type FlareRedPacketField = "amount" | "count" | "greeting" | "recipient";
 export type FlareRedPacketCardState = "unopened" | "viewable" | "claimed" | "finished" | "expired" | "refunded";
 
 /** The plugin's packet status (public layer). */
-export type FlareRedPacketStatus = "open" | "completed" | "expired" | "refunded";
+export type FlareRedPacketStatus = "open" | "closing" | "completed" | "expired" | "refunded";
 
 /** Where a tap on the card goes (personal layer): the open sheet, the details, or the not-eligible notice. */
 export type FlareRedPacketTapAction = "open" | "details" | "notEligible";
@@ -57,6 +57,7 @@ export interface FlareRedPacketDetailsView {
   currencyExponent: number;
   totalMinor?: string | null;
   claimedMinor?: string | null;
+  remainingMinor?: string | null;
   refundedMinor?: string | null;
   myAmountMinor?: string | null;
   claimedCount: number;
@@ -219,8 +220,8 @@ export function flareRedPacketDuration(ms: number, strings: FlareRedPacketDetail
 }
 
 /**
- * What RedPacketDetail draws for this viewer (spec detail): only the fields the server returned. The sender is the
- * only one who ever receives totals, so everyone else gets the count line.
+ * What RedPacketDetail draws for this viewer (spec detail): only the fields the server returned. Totals are available to the
+ * sender and paid claimants. Missing amounts must stay absent.
  */
 export function flareRedPacketDetailTexts(
   details: FlareRedPacketDetailsView,
@@ -239,7 +240,7 @@ export function flareRedPacketDetailTexts(
 
   let summary: string | null = null;
   if (!(role === "ineligible" || (role === "eligible" && spent))) {
-    const total = money(details.totalMinor);
+    const total = paidView(details) ? money(details.totalMinor) : null;
     const claimed = money(details.claimedMinor);
     const counts = { claimed: details.claimedCount, shares: details.shareCount };
     if (details.status === "completed" && total && typeof details.completedAtMs === "number") {
@@ -266,7 +267,12 @@ export function flareRedPacketDetailTexts(
     }
   }
 
-  return { amount: money(details.myAmountMinor), headline, summary, claims: details.claimsListed, note };
+  return { amount: paidView(details) ? money(details.myAmountMinor) : null, headline, summary, claims: paidView(details) && details.claimsListed, note };
+}
+
+// Ignore stale private fields even when a cached view contains rows for a previous viewer.
+function paidView(details: FlareRedPacketDetailsView): boolean {
+  return details.viewerRole === "sender" || (details.viewerRole === "claimer" && isMinor(details.myAmountMinor));
 }
 
 /** One claim row's amount and time. */
@@ -394,6 +400,9 @@ export interface FlareRedPacketDetailPlan {
   designatedUserIds: string[];
   /** The bound claim action the open sheet's 開 runs; absent when the viewer cannot claim. */
   claimAction?: FlarePluginAction;
+  cancelAction?: FlarePluginAction;
+  observeAction?: FlarePluginAction;
+  claimPending: boolean;
   /** The bound page action behind 「已存入钱包 ›」. */
   walletAction?: FlarePluginAction;
   /** A paid claim whose original command is still unconfirmed. */
@@ -416,7 +425,14 @@ export interface FlareRedPacketReviewPlan {
   ownedActionIds: string[];
 }
 
-export type FlareRedPacketPagePlan = FlareRedPacketComposePlan | FlareRedPacketDetailPlan | FlareRedPacketReviewPlan;
+export interface FlareRedPacketPendingPlan {
+  kind: "pending";
+  observeAction: FlarePluginAction;
+  matchesCommand: boolean;
+  ownedActionIds: string[];
+}
+
+export type FlareRedPacketPagePlan = FlareRedPacketPendingPlan | FlareRedPacketComposePlan | FlareRedPacketDetailPlan | FlareRedPacketReviewPlan;
 
 const packetRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
@@ -425,11 +441,11 @@ const isPacketKind = (value: unknown): value is FlareRedPacketKind => PACKET_KIN
 const isMinor = (value: unknown): value is string => typeof value === "string" && /^\d+$/.test(value);
 const isCount = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
-/** A bound action the page may run itself: no confirm, no native target, no form (for a one-tap action). */
+/** Only the dedicated refund page can present a bound confirmation. Other guarded actions stay in the generic view. */
 function boundAction(view: FlarePluginViewModel, name: string, withForm: boolean): FlarePluginAction | undefined {
   const id = view.presentation?.actions[name];
   const action = id === undefined ? undefined : view.actions.find((candidate) => candidate.id === id);
-  if (!action || action.confirm || action.target?.kind === "native" || Boolean(action.form?.length) !== withForm) return;
+  if (!action || (action.confirm && name !== "cancel") || action.target?.kind === "native" || Boolean(action.form?.length) !== withForm) return;
   return action;
 }
 
@@ -471,22 +487,28 @@ export function flareRedPacketDetailPlan(view: FlarePluginViewModel): FlareRedPa
   const props = presentation.props;
   const raw = packetRecord(props.details);
   if (!["sender", "claimer", "eligible", "ineligible"].includes(String(raw.viewerRole))
-    || !["open", "completed", "expired", "refunded"].includes(String(raw.status)) || !isPacketKind(raw.kind)
+    || !["open", "closing", "completed", "expired", "refunded"].includes(String(raw.status)) || !isPacketKind(raw.kind)
     || typeof raw.greeting !== "string" || typeof raw.currency !== "string" || !raw.currency
     || !isCount(raw.currencyExponent) || raw.currencyExponent > 12
     || !isCount(raw.claimedCount) || !isCount(raw.shareCount) || !isCount(raw.createdAtMs)
     || !isCount(raw.expiresAtMs) || typeof raw.claimsListed !== "boolean") return;
-  for (const key of ["totalMinor", "claimedMinor", "refundedMinor", "myAmountMinor"])
+  for (const key of ["totalMinor", "claimedMinor", "remainingMinor", "refundedMinor", "myAmountMinor"])
     if (raw[key] != null && !isMinor(raw[key])) return;
   const details = { ...raw } as unknown as FlareRedPacketDetailsView;
   if (isCount(raw.completedInMs) && Number.isSafeInteger(details.createdAtMs + raw.completedInMs))
     details.completedAtMs = details.createdAtMs + raw.completedInMs;
-  const claims = (Array.isArray(props.claims) ? props.claims : []).map(packetRecord)
+  const claims = (paidView(details) && details.claimsListed && Array.isArray(props.claims) ? props.claims : []).map(packetRecord)
     .filter((row) => typeof row.id === "string" && isMinor(row.amountMinor) && Number.isSafeInteger(row.claimedAtMs))
     .map((row) => ({ id: String(row.id), amountMinor: String(row.amountMinor), claimedAtMs: Number(row.claimedAtMs), best: row.best === true }));
-  const designated = raw.designatedUserIds;
+  const designated = paidView(details) ? raw.designatedUserIds : undefined;
   const journal = packetRecord(props.journal);
-  const claimAction = boundAction(view, "claim", false);
+  const unknown = journal.known === false;
+  const claimPending = unknown && ["plugin.redpacket.ui.claim", "plugin.redpacket.claim"].includes(String(journal.capabilityId));
+  const observeAction = claimPending && details.viewerRole === "eligible" ? boundAction(view, "observe", false) : undefined;
+  const claimAction = !unknown && details.viewerRole === "eligible" && details.status === "open" ? boundAction(view, "claim", false) : undefined;
+  const cancelAction = !unknown && details.viewerRole === "sender" && details.status === "open"
+    && details.totalMinor && details.claimedMinor && details.remainingMinor && /[1-9]/.test(details.remainingMinor)
+    ? boundAction(view, "cancel", false) : undefined;
   const walletAction = boundAction(view, "wallet", false);
   return {
     kind: "detail", details, claims,
@@ -494,10 +516,10 @@ export function flareRedPacketDetailPlan(view: FlarePluginViewModel): FlareRedPa
     designatedUserIds: Array.isArray(designated) ? designated.filter((id): id is string => typeof id === "string") : [],
     ...(claimAction ? { claimAction } : {}),
     ...(walletAction ? { walletAction } : {}),
-    paidClaimPending: journal.known === false
-      && ["plugin.redpacket.ui.claim", "plugin.redpacket.claim"].includes(String(journal.capabilityId))
+    claimPending, observeAction, cancelAction,
+    paidClaimPending: claimPending
       && details.viewerRole === "claimer" && typeof details.myAmountMinor === "string",
-    ownedActionIds: [claimAction?.id, walletAction?.id].filter((id): id is string => Boolean(id)),
+    ownedActionIds: [view.presentation?.actions.claim, view.presentation?.actions.cancel, walletAction?.id, observeAction?.id].filter((id): id is string => Boolean(id)),
   };
 }
 
@@ -528,7 +550,16 @@ export function flareRedPacketReviewPlan(view: FlarePluginViewModel): FlareRedPa
   };
 }
 
-/** The red packet page a view draws as, if any (compose, detail or review). */
+/** Only the original observation may run while a send is unconfirmed. */
+export function flareRedPacketPendingPlan(view: FlarePluginViewModel): FlareRedPacketPendingPlan | undefined {
+  const p = view.presentation;
+  if (!p || !["redPacket.compose", "redPacket.review"].includes(p.renderer) || !view.available || view.unavailableReason === "unbound_copy") return;
+  const journal = packetRecord(p.props.journal);
+  const observeAction = boundAction(view, "observe", false);
+  if (!observeAction || typeof journal.commandId !== "string" || journal.known !== false) return;
+  return { kind: "pending", observeAction, matchesCommand: journal.commandId === p.props.commandId, ownedActionIds: [observeAction.id] };
+}
+
 export function flareRedPacketPagePlan(view: FlarePluginViewModel): FlareRedPacketPagePlan | undefined {
-  return flareRedPacketComposePlan(view) ?? flareRedPacketDetailPlan(view) ?? flareRedPacketReviewPlan(view);
+  return flareRedPacketPendingPlan(view) ?? flareRedPacketComposePlan(view) ?? flareRedPacketDetailPlan(view) ?? flareRedPacketReviewPlan(view);
 }
