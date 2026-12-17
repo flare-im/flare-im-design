@@ -603,7 +603,9 @@ async function action(actionId: string, payload: FlarePluginPageActionPayload): 
       else if (result?.status === "unknown") actionError.value = t("pluginRuntime.unavailable");
     }
   } catch (cause) {
-    if (current()) actionError.value = props.errorText?.(cause) ?? t("pluginRuntime.unavailable");
+    const commandChanged = typeof cause === "object" && cause !== null && "reason" in cause
+      && cause.reason === "sdk.plugin_command.command_changed";
+    if (current() && !commandChanged) actionError.value = props.errorText?.(cause) ?? t("pluginRuntime.unavailable");
   } finally {
     if (current()) {
       settleToken.value++;

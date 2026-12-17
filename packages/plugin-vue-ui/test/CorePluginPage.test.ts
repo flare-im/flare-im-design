@@ -691,6 +691,38 @@ describe("CorePluginPage", () => {
     expect(calls(port).at(-1)).toMatchObject({ refresh: true });
   });
 
+  it.each([
+    ["retry", "Retry original"],
+    ["ack", "Acknowledge result"],
+  ])("refreshes a stale %s without showing a failure or running the replacement", async (actionId, label) => {
+    let commandId = "old-command";
+    const port = pagePort(async () => page({
+      fields: [], nextCursor: null,
+      data: { journal: { commandId } },
+      actions: [{ id: actionId, label, style: "primary" }],
+    }), async () => {
+      throw Object.assign(new Error("Invalid parameter"), {
+        code: "INVALID_PARAMETER", reason: "sdk.plugin_command.command_changed",
+      });
+    });
+    const errorText = vi.fn(() => "Action failed");
+    const { wrapper, host } = render(port, { errorText });
+    await flushPromises();
+    commandId = "new-command";
+
+    await wrapper.findAll("button").find((button) => button.text() === label)!.trigger("click");
+    await flushPromises();
+
+    expect(port.invokePageAction).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      actionId, data: { journal: { commandId: "old-command" } },
+    }));
+    expect(errorText).not.toHaveBeenCalled();
+    expect(host().props("actionError")).toBeUndefined();
+    expect(calls(port)).toHaveLength(2);
+    expect(calls(port).at(-1)).toMatchObject({ refresh: true });
+    expect(host().props("view")).toMatchObject({ data: { journal: { commandId: "new-command" } } });
+  });
+
   it("pushes the page a target opens with its own plugin and the payload as arguments; back pops it, then leaves", async () => {
     const port = pagePort(async (request) => page({ title: request.page === "acme.task.board" ? "Board" : "Demo" }),
       async () => ({ kind: "host", target: { kind: "page", page: "acme.task.board" }, payload: { boardId: "b1" } }));

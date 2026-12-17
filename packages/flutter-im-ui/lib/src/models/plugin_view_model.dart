@@ -389,6 +389,8 @@ class FlarePluginPageActionPayload extends FlarePluginActionPayload {
   final FlarePluginPageRef page;
 
   /// The view's data, when it has one.
+  /// Pass it through with `journal.commandId` from the rendered recovery page
+  /// when retrying a command or acknowledging its result.
   final Map<String, Object?>? data;
 
   @override
