@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
-import 'flare_status_banner.dart';
+
+/// Visual emphasis for tags, independent of the status banner's state.
+enum FlareTagTone { info, warning, neutral, success, danger, brand }
 
 /// A presentational status/category label. Its words carry the meaning.
 class FlareTag extends StatelessWidget {
   const FlareTag({
     super.key,
     required this.label,
-    this.tone = FlareStatusTone.neutral,
+    this.tone = FlareTagTone.neutral,
     this.dot = false,
     this.monospace = false,
   });
   final String label;
-  final FlareStatusTone tone;
+  final FlareTagTone tone;
   final bool dot;
   final bool monospace;
 
@@ -21,30 +23,28 @@ class FlareTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final ink = switch (tone) {
-      FlareStatusTone.neutral => colors.textSecondary,
-      FlareStatusTone.info => colors.infoText,
-      FlareStatusTone.success => colors.successText,
-      FlareStatusTone.warning => colors.warningText,
-      FlareStatusTone.danger => colors.errorText,
+      FlareTagTone.brand => colors.primaryText,
+      FlareTagTone.neutral => colors.textSecondary,
+      FlareTagTone.info => colors.infoText,
+      FlareTagTone.success => colors.successText,
+      FlareTagTone.warning => colors.warningText,
+      FlareTagTone.danger => colors.errorText,
     };
     final tint = switch (tone) {
-      FlareStatusTone.neutral => colors.bgTertiary,
-      FlareStatusTone.info => Color.lerp(colors.bgPrimary, colors.info, 0.06)!,
-      FlareStatusTone.success => Color.lerp(
+      FlareTagTone.brand => Color.lerp(colors.bgPrimary, colors.primary, 0.08)!,
+      FlareTagTone.neutral => colors.bgTertiary,
+      FlareTagTone.info => Color.lerp(colors.bgPrimary, colors.info, 0.06)!,
+      FlareTagTone.success => Color.lerp(
         colors.bgPrimary,
         colors.success,
         0.06,
       )!,
-      FlareStatusTone.warning => Color.lerp(
+      FlareTagTone.warning => Color.lerp(
         colors.bgPrimary,
         colors.warning,
         0.06,
       )!,
-      FlareStatusTone.danger => Color.lerp(
-        colors.bgPrimary,
-        colors.error,
-        0.06,
-      )!,
+      FlareTagTone.danger => Color.lerp(colors.bgPrimary, colors.error, 0.06)!,
     };
     return DecoratedBox(
       decoration: BoxDecoration(

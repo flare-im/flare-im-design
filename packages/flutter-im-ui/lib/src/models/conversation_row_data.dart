@@ -1,8 +1,6 @@
 import '../components/flare_avatar.dart';
 import '../components/flare_message_bubble.dart' show FlareConversationKind;
-
-/// Tone for a small inline row tag (group / bot / official / mention markers).
-enum FlareTagTone { info, warning, neutral }
+import '../components/flare_tag.dart' show FlareTagTone;
 
 /// A small inline label rendered next to a conversation title (e.g. "Group",
 /// "Bot", "Official", "@"). Product decides the text/tone; the kit renders it.

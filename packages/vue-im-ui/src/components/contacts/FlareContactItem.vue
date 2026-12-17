@@ -4,7 +4,9 @@ import { flareDesignTokens } from "@flareim/design-tokens";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareCheckbox from "../form/FlareCheckbox.vue";
 import FlareIcon from "../general/FlareIcon.vue";
-import type { FlareContact } from "../../shared/contracts";
+import FlareTag from "../general/FlareTag.vue";
+import { memberIdentity } from "./member-role";
+import type { GroupMemberRole, FlareContact } from "../../shared/contracts";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 
@@ -14,6 +16,7 @@ const AVATAR_SIZE = parseFloat(flareDesignTokens.sizes.component.listAvatarSize)
 const props = withDefaults(
   defineProps<{
     item: FlareContact;
+    memberRole?: GroupMemberRole;
     showPresence?: boolean;
     /** Picker row: a leading checkbox, and a tap toggles instead of selecting. */
     selectable?: boolean;
@@ -33,6 +36,7 @@ const props = withDefaults(
 const emit = defineEmits<{ (e: "select"): void; (e: "toggleSelect"): void }>();
 // A row is drawn inside lists a host may mount without the provider, so the words are optional.
 const { t } = useFlareI18nOptional();
+const identity = computed(() => memberIdentity(t, props.item.name, props.memberRole));
 // Only a relationship worth saying something about gets a tag: "none" is what most rows are.
 const relationTag = computed(() => {
   const relation = props.item.relation;
@@ -49,7 +53,7 @@ const interactive = computed(() => Boolean(instance?.vnode.props?.onSelect));
 </script>
 
 <template>
-  <div class="flare-contact-item" :class="{ 'is-selectable': selectable, 'is-current': current, 'is-phone': isH5 }" :aria-current="current ? 'true' : undefined">
+  <div class="flare-contact-item" :class="{ 'is-member': memberRole, 'is-selectable': selectable, 'is-current': current, 'is-phone': isH5 }" :aria-current="current ? 'true' : undefined">
     <!-- The checkbox is the row's one focus stop, named by the contact; the whole row is its label. -->
     <FlareCheckbox
       v-if="selectable"
@@ -66,11 +70,14 @@ const interactive = computed(() => Boolean(instance?.vnode.props?.onSelect));
       v-else
       :type="interactive ? 'button' : undefined"
       class="flare-contact-item__main"
-      :class="{ 'is-interactive': interactive }"
+      :role="!interactive && identity.tag ? 'group' : undefined"
+      :aria-label="identity.tag ? identity.name : undefined"
+      :class="{ 'is-interactive': interactive, 'has-role': identity.tag }"
       @click="interactive && emit('select')"
     >
       <FlareAvatar :user-id="item.id" :display-name="item.name" :avatar-url="item.avatarUrl" :size="AVATAR_SIZE" :group="group" :presence="showPresence ? item.presence : undefined" :aria-hidden="!showPresence || undefined" />
-      <span class="flare-contact-item__name" :title="item.name">{{ item.name }}</span>
+      <span class="flare-contact-item__name" :aria-hidden="identity.tag ? true : undefined" :title="item.name">{{ item.name }}</span>
+      <FlareTag v-if="identity.tag" v-bind="identity.tag" aria-hidden="true" />
       <span v-if="hint" class="flare-contact-item__hint" :title="hint">{{ hint }}</span>
       <span v-if="interactive && !$slots.trailing" class="flare-contact-item__chev" aria-hidden="true"><FlareIcon name="chevron-right" size="sm" /></span>
     </component>
@@ -137,6 +144,10 @@ const interactive = computed(() => Boolean(instance?.vnode.props?.onSelect));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.is-member .flare-contact-item__name { font-size: max(1em, 0.9375rem); }
+.is-member.is-phone .flare-contact-item__name { font-size: max(1em, 1rem); }
+.flare-contact-item__main.has-role .flare-contact-item__name { flex: 0 1 auto; }
+.flare-contact-item__main .flare-tag { flex: none; margin-inline-end: auto; }
 .flare-contact-item__hint {
   flex: 0 1 auto;
   min-width: 0;

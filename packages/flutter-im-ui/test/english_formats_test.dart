@@ -64,6 +64,7 @@ final Map<String, _Call> _calls = {
       s.systemEventGroupProfileUpdatedNamed(_s(a[0])),
   'announcementReadBarReadCount': (s, a) =>
       s.announcementReadBarReadCount(_i(a[0]), _i(a[1])),
+  'groupMemberNameRole': (s, a) => s.groupMemberNameRole(_s(a[0]), _s(a[1])),
   'groupDetailMemberCount': (s, a) => s.groupDetailMemberCount(_i(a[0])),
   'groupDetailInviteConfirm': (s, a) => s.groupDetailInviteConfirm(_i(a[0])),
   'groupDetailTransferConfirm': (s, a) =>

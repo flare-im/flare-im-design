@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../models/directory_data.dart';
+import '../models/group_management.dart';
 import '../tokens/flare_app_strings.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
+import 'group_member_name.dart';
 import 'flare_button.dart';
 import 'flare_section_title.dart';
 import 'flare_settings_list.dart';
@@ -42,6 +44,7 @@ class FlareContactDetail extends StatelessWidget {
   const FlareContactDetail({
     super.key,
     required this.contact,
+    this.memberRole,
     this.primaryActionLabel,
     this.onPrimaryAction,
     this.primaryActionBusy = false,
@@ -63,6 +66,7 @@ class FlareContactDetail extends StatelessWidget {
   });
 
   final FlareContact contact;
+  final FlareGroupMemberRole? memberRole;
 
   /// Label of the page's primary action for someone who is not a contact yet;
   /// drawn with [onPrimaryAction].
@@ -226,8 +230,12 @@ class FlareContactDetail extends StatelessWidget {
               const SizedBox(height: FlareSizes.spacing2xs),
               Semantics(
                 header: true,
-                child: Text(
+                container: memberRole != null,
+                child: groupMemberName(
+                  context,
                   contact.name,
+                  memberRole,
+                  wrapName: true,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: colors.textPrimary,

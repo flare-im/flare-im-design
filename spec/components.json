@@ -608,8 +608,8 @@
           "type": "boolean",
           "required": true,
           "description": {
-            "en": "Draw the bubble tail: a bubble surface ending its run (spec/message-grouping-vectors.json).",
-            "zh": "画气泡尾角：bubble 表面且是本组最后一条（spec/message-grouping-vectors.json）。"
+            "en": "Every bubble surface draws a tail (spec/message-grouping-vectors.json).",
+            "zh": "每个气泡表面都画尾角（spec/message-grouping-vectors.json）。"
           }
         }
       ]
@@ -7086,8 +7086,8 @@
           "type": "Message",
           "required": true,
           "description": {
-            "en": "The message to render.",
-            "zh": "要渲染的消息。"
+            "en": "Vue and Flutter display optional senderRole (owner or admin) beside a visible group sender name.",
+            "zh": "Vue 和 Flutter 只在群聊中显示名字时，按可选的 senderRole（owner 或 admin）显示身份标签。"
           }
         },
         {
@@ -7403,8 +7403,8 @@
           "type": "Message[]",
           "required": true,
           "description": {
-            "en": "Windowed message slice from the view.",
-            "zh": "视图给出的窗口化消息片段。"
+            "en": "Windowed messages. Vue and Flutter show the sender name and any badge from senderRole on each incoming group message.",
+            "zh": "窗口内的消息。Vue 和 Flutter 在每条收到的群消息上显示发送者姓名，并按 senderRole 显示身份标签。"
           }
         },
         {
@@ -10410,8 +10410,8 @@
           "name": "mentionCandidates",
           "type": "FlareMentionCandidate[]",
           "description": {
-            "en": "Group roster; typing \"@\" at the start of a word (or the mention tool) opens the member picker and the pick replaces the \"@\". Direct chats pass none, so \"@\" stays text.",
-            "zh": "群成员名册；在词首输入“@”（或点提及工具）打开成员选择器，选中后替换掉“@”。单聊不传，“@”保持文本。"
+            "en": "Pass a group roster to open the picker on @. Vue and Flutter forward each optional role to the picker. Leave empty in direct chats.",
+            "zh": "传入群成员名册后输入 @ 打开选择器。Vue 和 Flutter 将可选的 role 交给选择器。单聊不传。"
           },
           "platforms": [
             "vue",
@@ -14969,6 +14969,18 @@
       },
       "props": [
         {
+          "name": "roles",
+          "type": "{ ownerId, adminIds }",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Keep roster or search order and label members by group identity.",
+            "zh": "保留名单或搜索顺序，按群资料标注身份。"
+          }
+        },
+        {
           "name": "items",
           "type": "Contact[]",
           "required": true,
@@ -15172,6 +15184,19 @@
       },
       "props": [
         {
+          "name": "memberRole",
+          "type": "'owner' | 'admin' | 'member'",
+          "required": false,
+          "platforms": [
+            "vue",
+            "flutter"
+          ],
+          "description": {
+            "en": "Group profile role. An owner or admin tag stays visible when the name truncates.",
+            "zh": "群资料中的身份。长名字先截断，群主或管理员标签完整显示。"
+          }
+        },
+        {
           "name": "item",
           "type": "Contact",
           "required": true,
@@ -15296,6 +15321,19 @@
         "zh": "一个 Contact 详情；操作经 client 打开会话 / 发起通话"
       },
       "props": [
+        {
+          "name": "memberRole",
+          "type": "'owner' | 'admin' | 'member'",
+          "required": false,
+          "platforms": [
+            "vue",
+            "flutter"
+          ],
+          "description": {
+            "en": "Group profile role. An owner or admin tag stays visible when the name truncates.",
+            "zh": "群资料中的身份。长名字先截断，群主或管理员标签完整显示。"
+          }
+        },
         {
           "name": "contact",
           "type": "Contact",
@@ -15446,8 +15484,8 @@
           "type": "FlareGroupDetailModel",
           "required": true,
           "description": {
-            "en": "The group detail/management model, including the viewer's `capabilities` and the per-member `memberActions` the host's permission source answered.",
-            "zh": "群详情 / 管理数据模型，含宿主权限来源给出的本人 `capabilities` 与按成员的 `memberActions`。"
+            "en": "Group details with capabilities and memberActions. Vue and Flutter use ownerId and adminIds to pin and label members. Search preserves relevance.",
+            "zh": "群详情含 capabilities 和 memberActions。Vue 和 Flutter 用 ownerId 和 adminIds 标注并置顶群主、管理员，搜索保留相关度顺序。"
           }
         },
         {
@@ -18021,6 +18059,19 @@
       },
       "props": [
         {
+          "name": "roles",
+          "type": "{ ownerId, adminIds }",
+          "required": false,
+          "platforms": [
+            "vue",
+            "flutter"
+          ],
+          "description": {
+            "en": "Pin the owner and admins before clipping. One spoken name includes the full role.",
+            "zh": "先排群主、管理员再截取头像。角标为「主」「管」，读屏时随名字读出完整身份。"
+          }
+        },
+        {
           "name": "members",
           "type": "FlareContact[]",
           "required": true,
@@ -18576,12 +18627,25 @@
       },
       "props": [
         {
+          "name": "editorQuery",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue",
+            "flutter"
+          ],
+          "description": {
+            "en": "The inline query typed after @. Keep the order of matching candidates.",
+            "zh": "在编辑器中紧跟 @ 输入的搜索词。匹配项保留原顺序。"
+          }
+        },
+        {
           "name": "candidates",
           "type": "FlareMentionCandidate[]",
           "required": true,
           "description": {
-            "zh": "可 @ 的候选人列表",
-            "en": "Candidate list available to mention"
+            "en": "Vue and Flutter accept an optional role (owner, admin or member). Roles sort the default list after everyone. Search preserves relevance.",
+            "zh": "Vue 和 Flutter 候选人可带 role（owner、admin、member）。默认在所有人之后依次列群主、管理员和其他成员。搜索保留相关度顺序。"
           }
         },
         {
@@ -30775,8 +30839,8 @@
           "type": "{ id, name, avatarUrl?, role: 'owner'|'admin'|'member', muted }",
           "required": true,
           "description": {
-            "en": "Target member; id must be stable and is echoed in the action payload.",
-            "zh": "目标成员；id 必须稳定，并原样带回 action 事件。"
+            "en": "A stable id identifies the member in actions. Vue and Flutter place a role tag beside the name.",
+            "zh": "操作事件带回稳定的成员 id。Vue 和 Flutter 在名字旁显示身份标签。"
           }
         },
         {
@@ -34752,11 +34816,11 @@
         },
         {
           "name": "tone",
-          "type": "FlareTone",
+          "type": "FlareTone | 'brand'",
           "default": "'neutral'",
           "description": {
-            "en": "What the state means: `info`, `success`, `warning`, `danger`, or `neutral` for a category with no judgement.",
-            "zh": "状态的含义：`info`、`success`、`warning`、`danger`，或无评判的类别 `neutral`。"
+            "en": "Use brand for an owner, neutral for an admin or a category, and info, success, warning or danger for status.",
+            "zh": "群主用 brand，管理员或普通分类用 neutral。状态可用 info、success、warning 或 danger。"
           }
         },
         {
@@ -34805,8 +34869,8 @@
         }
       ],
       "notes": {
-        "en": "Not a control: no hover, focus or click. Each semantic tone uses its text colour on a 6% tint over the primary surface. Vue contrast is verified across brands/modes (lowest 4.64:1). Flutter now exposes the same tag for consumer record states and reuses it in plugin badges; its tone is FlareStatusTone. SwiftUI/Compose reuse their internal PluginBadge views under the same visual contract; no public general Tag API is declared for those kits. closable / close are Vue-only; Flutter's FlareTag has no remove key yet.",
-        "zh": "不是控件：没有悬停、焦点与点击。语义文字色配合 6% 叠加主背景的浅色底；Vue 已验证各品牌明暗对比度（最低 4.64:1）。Flutter 为用户记录状态提供相同的公共标签，插件徽标也复用它，tone 类型为 FlareStatusTone。SwiftUI／Compose 复用现有内部 PluginBadge 视图及相同视觉契约，暂不声明公共通用 Tag API。 closable / close 仅 Vue；Flutter 的 FlareTag 暂无移除键。"
+        "en": "Vue and Flutter use primary text over an 8% primary tint for brand and secondary text on the tertiary background for neutral. Status tones use a 6% tint. Flutter uses FlareTagTone. Only Vue offers closable and close.",
+        "zh": "Vue 和 Flutter 的 brand 档用主题文字色配 8% 主题色底，neutral 档用次要文字色配三级底。状态色使用 6% 浅色底。Flutter 使用 FlareTagTone。只有 Vue 提供 closable 和 close。"
       },
       "platforms": {
         "vue": {

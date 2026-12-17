@@ -6,7 +6,7 @@
  * emits intents; the host performs im.group.* writes and refreshes the model.
  *
  * Every management entry follows the host's answer: `model.capabilities` through `groupManagementEntries`, and each
- * member's sheet through `model.memberActions` (`groupDetailMemberActions`). The kit reads no role or owner rule.
+ * member's sheet through `model.memberActions` (`groupDetailMemberActions`). Display roles never authorize actions.
  */
 import { computed, getCurrentInstance, ref } from "vue";
 import FlareGroupMemberGrid from "./FlareGroupMemberGrid.vue";
@@ -158,12 +158,6 @@ function onSettingToggle(item: FlareSettingsItem, value: boolean) {
   else if (item.key === "shareCard" && can("shareCardPermission")) emit("setFlag", "shareCardPermission", value);
 }
 
-/** The member line previews the first members (it draws the ones that fit); the heading opens everyone. */
-const MEMBER_PREVIEW_CELLS = 20;
-const previewMembers = computed(() => {
-  const members = model.value?.members ?? [];
-  return members.slice(0, can("inviteMembers") ? MEMBER_PREVIEW_CELLS - 1 : MEMBER_PREVIEW_CELLS);
-});
 </script>
 
 <template>
@@ -181,7 +175,8 @@ const previewMembers = computed(() => {
       <!-- One heading over the members on every width (I3): the group's name, the count and a chevron; it opens the roster. -->
       <FlareGroupMemberGrid
         :title="groupName"
-        :members="previewMembers"
+        :members="model.members"
+        :roles="model"
         :total="model.memberCount"
         :show-add="can('inviteMembers')"
         @select="(id) => memberSheets?.openMember(id)"

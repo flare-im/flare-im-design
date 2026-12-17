@@ -295,7 +295,7 @@ export interface GroupDetailMemberState {
 }
 
 /** A member's role on the group page: the owner by `ownerId`, an admin by `adminIds`, otherwise a member. */
-export function groupDetailMemberRole(model: GroupDetailMemberState, memberId: string): GroupMemberRole {
+export function groupDetailMemberRole(model: Pick<GroupDetailMemberState, "ownerId" | "adminIds">, memberId: string): GroupMemberRole {
   if (memberId === model.ownerId) return "owner";
   return model.adminIds.includes(memberId) ? "admin" : "member";
 }

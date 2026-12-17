@@ -559,19 +559,13 @@ extension _FlareComposerLayout on FlareComposerState {
 
   Widget _mentionPanel() {
     final range = _typedMentionRange(_controller.value);
-    final query = range == null
-        ? ''
-        : _controller.text.substring(range.start + 1, range.end).toLowerCase();
-    final candidates = _availableMentionCandidates;
     final conversationKey = widget.conversationKey;
     final controller = _controller;
     final picker = FlareMentionPicker(
-      candidates: query.isEmpty
-          ? candidates
-          : candidates.where((candidate) {
-              return candidate.name.toLowerCase().contains(query) ||
-                  (candidate.detail?.toLowerCase().contains(query) ?? false);
-            }).toList(),
+      candidates: _availableMentionCandidates,
+      editorQuery: range == null || _phone
+          ? null
+          : controller.text.substring(range.start + 1, range.end),
       framed: false,
       docked: _phone,
       onClose: dismissPanel,

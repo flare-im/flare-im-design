@@ -26,6 +26,8 @@ import {
   PersonAddOutline,
   VideocamOutline,
 } from "../../shared/icon-glyphs";
+import FlareTag from "../general/FlareTag.vue";
+import { memberIdentity } from "./member-role";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareSettingsList from "../profile/FlareSettingsList.vue";
 import { useFlareI18n, useFlareLocaleOptional } from "../../shared/i18n/useFlareI18n";
@@ -33,6 +35,7 @@ import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 import { flareMeAppCopy } from "../../utils/meMenu";
 import type {
   FlareContact,
+  GroupMemberRole,
   FlareDetailExtraAction,
   FlareSettingsItem,
   FlareSettingsSection,
@@ -40,6 +43,7 @@ import type {
 
 const props = defineProps<{
   contact: FlareContact;
+  memberRole?: GroupMemberRole;
   /** Label of the page's primary action for someone who is not a contact yet; drawn with a `primaryAction` listener. */
   primaryActionLabel?: string;
   /** The host is carrying out the primary action: that key spins and takes no taps; the rest stay usable. */
@@ -81,6 +85,7 @@ function handles(listener: Listener): boolean {
 
 const contextLines = computed(() => (props.contextLines ?? []).map((line) => line.trim()).filter(Boolean));
 /** 账号　<id>: the public handle after an ideographic space; the account id is internal and never shown. */
+const identity = computed(() => memberIdentity(t, props.contact.name, props.memberRole));
 const accountLine = computed(() => props.contact.flareId ? `${flareMeAppCopy(locale.value, "auth.account.label")}\u3000${props.contact.flareId}` : "");
 
 function sections(): FlareSettingsSection[] {
@@ -146,7 +151,8 @@ function onSelect(item: FlareSettingsItem) {
         :presence="contact.presence"
       />
       <div class="flare-contact-detail__heading">
-        <h2 class="flare-contact-detail__name">{{ contact.name }}</h2>
+        <h2 class="flare-contact-detail__name" :class="{ 'has-role': identity.tag }" :aria-label="identity.name">{{ contact.name }}</h2>
+        <FlareTag v-if="identity.tag" v-bind="identity.tag" aria-hidden="true" />
       </div>
       <p v-if="accountLine" class="flare-contact-detail__account">{{ accountLine }}</p>
       <p v-if="contact.signature?.trim()" class="flare-contact-detail__context">{{ contact.signature }}</p>
@@ -198,6 +204,8 @@ function onSelect(item: FlareSettingsItem) {
   padding: var(--flare-size-layout-control-pad-xmd) var(--flare-size-layout-control-pad-xmd) calc(var(--flare-size-layout-control-pad-xmd) + var(--flare-size-spacing-sm));
 }
 .flare-contact-detail__heading { display: flex; align-items: center; justify-content: center; gap: var(--flare-size-spacing-xs); max-width: 100%; margin-top: var(--flare-size-spacing-2xs); }
+.flare-contact-detail__heading .flare-tag { flex: none; }
+.flare-contact-detail__name.has-role { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .flare-contact-detail__name {
   margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--flare-color-text-primary);
   font-size: var(--flare-text-state-title-font-size); line-height: var(--flare-text-state-title-line-height); font-weight: var(--flare-text-state-title-weight);

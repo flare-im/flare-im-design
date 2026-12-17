@@ -816,6 +816,10 @@
       "zh-CN": "还没有群聊",
       "en-US": "No groups yet"
     },
+    "group.memberNameRole": {
+      "zh-CN": "{name}，{role}",
+      "en-US": "{name}, {role}"
+    },
     "group.owner": {
       "zh-CN": "群主",
       "en-US": "Owner"

@@ -1,6 +1,28 @@
 part of 'flare_message_bubble.dart';
 
 extension _FlareMessageRowSurface on _FlareMessageRowState {
+  String _senderLabel(FlareStrings strings) => groupMemberLabel(
+    strings,
+    message.senderName,
+    _group && b.rowPresentation.showSenderName ? message.senderRole : null,
+  );
+
+  // Read in the row's label.
+  Widget _senderName(BuildContext context, FlareColors colors) => Padding(
+    padding: const EdgeInsets.only(bottom: FlareSizes.spacingXs),
+    child: ExcludeSemantics(
+      child: groupMemberName(
+        context,
+        message.senderName,
+        _group ? message.senderRole : null,
+        style: TextStyle(
+          color: colors.messageMetaForeground,
+          fontSize: FlareSizes.fontSizeMd,
+        ),
+      ),
+    ),
+  );
+
   FlareMessageContentView _content(FlareMessageSurface surface) {
     final self = _self;
     return FlareMessageContentView(

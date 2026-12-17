@@ -6,7 +6,6 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_button.dart';
 import 'flare_empty_state.dart';
-import 'flare_status_banner.dart';
 import 'flare_tag.dart';
 
 /// What a plugin contribution this build cannot draw shows instead
@@ -76,7 +75,7 @@ class FlarePluginUpgradeNotice extends StatelessWidget {
         return FlareTag(
           key: const ValueKey('flare-plugin-upgrade-entry'),
           label: strings.pluginUpgradeBadge,
-          tone: FlareStatusTone.warning,
+          tone: FlareTagTone.warning,
         );
       case FlarePluginUpgradeVariant.page:
         return FlareEmptyState(

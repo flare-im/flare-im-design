@@ -3,6 +3,8 @@ import { useListScrollOffset } from "../../composables/useListScrollOffset";
 import { useContactIndex } from "./contact-index";
 import { useContactWindow } from "./useContactWindow";
 import { computed, getCurrentInstance, nextTick, ref, useId, watch } from "vue";
+import { groupDetailMemberRole } from "../../shared/contracts/group-permissions";
+import type { MemberRoles } from "./member-role";
 import FlareContactItem from "./FlareContactItem.vue";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareIcon from "../general/FlareIcon.vue";
@@ -17,6 +19,8 @@ const props = withDefaults(
   defineProps<{
     items: readonly FlareContact[];
     indexed?: boolean;
+    /** A roster keeps its supplied order instead of grouping by initial. */
+    roles?: MemberRoles;
     loading?: boolean;
     /** Picker mode: every row carries a checkbox and a tap emits `toggleSelect` instead of `select`. */
     selectable?: boolean;
@@ -50,6 +54,7 @@ const chosen = computed(() => props.selectable ? props.selectedItems.filter((ite
 
 // Groups by index letter (Chinese names by pinyin initial), A to Z then "#", names in pinyin order.
 const groups = computed<[string, FlareContact[]][]>(() => {
+  if (props.roles) return [["", [...props.items]]];
   const map = new Map<string, FlareContact[]>();
   for (const c of props.items) {
     const l = contactIndexLetter(c.name, c.indexKey);
@@ -195,13 +200,14 @@ defineExpose({ focusFirst, focusLast, focusContact });
     </slot>
     <div v-else ref="scroller" @scroll.passive="measureScroll(); rememberOffset()" class="flare-contact-list__scroll"
       @wheel.passive="stopJump" @pointerdown="stopJump" @keydown="stopJump(); onKeydown($event)">
-      <div v-for="{ letter: l, rows: people, before, after } in visible" :key="l" role="group" :aria-labelledby="`${groupIdPrefix}-${l === '#' ? 'other' : l}`">
-        <div :id="`${groupIdPrefix}-${l === '#' ? 'other' : l}`" class="flare-contact-list__head" :data-index-letter="l">{{ l }}</div>
+      <div v-for="{ letter: l, rows: people, before, after } in visible" :key="l" role="group" :aria-labelledby="l ? `${groupIdPrefix}-${l === '#' ? 'other' : l}` : undefined">
+        <div v-if="l" :id="`${groupIdPrefix}-${l === '#' ? 'other' : l}`" class="flare-contact-list__head" :data-index-letter="l">{{ l }}</div>
         <div v-if="before" aria-hidden="true" :style="{ height: before + 'px' }" />
         <FlareContactItem
           v-for="p in people"
           :key="p.id"
           :item="p"
+          :member-role="roles && groupDetailMemberRole(roles, p.id)"
           :data-contact-id="p.id"
           :selectable="selectable"
           :selected="selectable && checked.has(p.id)"

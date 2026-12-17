@@ -133,7 +133,7 @@ extension _FlareAccountViewWallet on _FlareAccountViewState {
       if (cell.tone != null || entry.row.cells[i].unmapped) {
         return FlareTag(
           label: cell.text,
-          tone: FlareStatusTone.values.byName(
+          tone: FlareTagTone.values.byName(
             (cell.tone ?? FlarePluginTone.neutral).name,
           ),
         );

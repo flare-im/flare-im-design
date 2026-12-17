@@ -9,6 +9,7 @@ function msg({ id, self, senderId, name, text, ts, status = "sent", reactions = 
   return {
     serverId: String(id), clientMsgId: String(id),
     senderId: self ? me : senderId, senderDisplayName: name ?? "",
+    senderRole: senderId === "ivy" ? "owner" : undefined,
     conversationSeq: id, createdAt: ts, clientCreatedAt: ts, messageType: 1,
     content: { contentType: "text", text: { text } },
     status, isRecalled: false, isRead: true, timelineKey: String(id), timelineSortTs: ts,

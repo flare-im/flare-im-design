@@ -205,7 +205,7 @@ it("previews the first members and opens everyone, searchable, from the grid hea
     return () => h(FlareGroupDetail as Component, { model: bigGroup });
   } }), { attachTo: document.body });
   // Nineteen people and the add key are the preview; the line draws the ones that fit.
-  expect(host.findComponent(FlareGroupMemberGrid).props("members")).toHaveLength(19);
+  expect(host.findComponent(FlareGroupMemberGrid).findAll(".flare-member-grid__cell:not(.flare-member-grid__add)")).toHaveLength(19);
   // 完整名单从成员栅格的头部进去:「群成员 / N 名成员」那一行已经去掉了
   // (人数在同一屏上不写两遍),头部自己带上了陈述入口的 chevron。
   expect(host.findAll(".flare-settings__row").some((row) => row.text().includes("群成员"))).toBe(false);
@@ -258,9 +258,9 @@ it("counts the whole group in the member line heading and keeps long names insid
   // The preview draws 20 keys; the heading counts all 30.
   expect(grid.get(".flare-member-grid__count").text()).toBe("30 名成员");
   expect(grid.props("total")).toBe(30);
-  // One line of keys, without role badges (I4).
+  // One line of keys with an owner badge.
   expect(grid.findAll(".flare-member-grid__line")).toHaveLength(1);
-  expect(grid.find(".flare-member-grid__role").exists()).toBe(false);
+  expect(grid.get(".flare-member-grid__badge").text()).toBe("主");
   expect(grid.findAll(".flare-member-grid__cell")[1].attributes("title")).toBe("产品体验与用户研究中心华东区负责人");
 });
 it("shows a loading state until the model arrives, and the unavailable state only without one", async () => {

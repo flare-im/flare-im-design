@@ -9,10 +9,12 @@ import FlareBottomSheet from "../general/FlareBottomSheet.vue";
 import FlareButton from "../general/FlareButton.vue";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
 import FlareSearchBar from "../general/FlareSearchBar.vue";
+import FlareContactItem from "./FlareContactItem.vue";
+import { pinnedMembers } from "./member-role";
 import FlareContactList from "./FlareContactList.vue";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import type { FlareContact, FlareGroupDetailModel } from "../../shared/contracts";
-import { groupDetailMemberActions, type MemberRoleActionId } from "../../shared/contracts/group-permissions";
+import { groupDetailMemberRole, groupDetailMemberActions, type MemberRoleActionId } from "../../shared/contracts/group-permissions";
 
 const props = defineProps<{
   model: FlareGroupDetailModel | null;
@@ -38,6 +40,7 @@ const { t } = useFlareI18n();
 
 // ── One member ──────────────────────────────────────────────────────────────
 const memberSheet = ref<string | null>(null);
+const selectedMember = computed(() => props.model?.members.find(m => m.id === memberSheet.value));
 const memberIsAdmin = (id: string) => props.model?.adminIds.includes(id) ?? false;
 const memberIsMuted = (id: string) => props.model?.mutedIds.includes(id) ?? false;
 const actionsFor = (id: string) => (props.model ? groupDetailMemberActions(props.model, id) : []);
@@ -86,8 +89,8 @@ watch(memberQuery, (query) => {
 const matchingMembers = computed(() => {
   const query = memberQuery.value.trim().toLocaleLowerCase();
   const members = props.model?.members ?? [];
-  if (props.hostSearch) return members;
-  return query ? members.filter((member) => member.name.toLocaleLowerCase().includes(query)) : members;
+  if (!query && props.model) return pinnedMembers(members, props.model);
+  return props.hostSearch ? members : members.filter(member => member.name.toLocaleLowerCase().includes(query));
 });
 function openRoster() {
   memberQuery.value = "";
@@ -100,9 +103,13 @@ function closeRoster() {
 }
 function onMemberListSelect(member: FlareContact) {
   if (!canAct(member.id)) return;
-  closeRoster();
+  // Keep the search page (including actions) alive for a member outside the first roster page.
+  membersOpen.value = false;
   memberSheet.value = member.id;
 }
+watch([memberSheet, transferTarget], ([member, transfer]) => {
+  if (!member && !transfer && !membersOpen.value) memberQuery.value = "";
+});
 
 // ── Invite ──────────────────────────────────────────────────────────────────
 const inviteOpen = ref(false);
@@ -133,6 +140,7 @@ defineExpose({ openMember, openRoster, openInvite });
 <template>
   <FlareBottomSheet :open="memberSheet !== null" :title="t('group.memberManage')" @close="memberSheet = null">
     <div class="flare-group-detail__sheet flare-group-detail__member-actions">
+      <FlareContactItem v-if="selectedMember && model" :item="selectedMember" :member-role="groupDetailMemberRole(model, selectedMember.id)" />
       <FlareButton size="sm" v-if="memberSheet && model?.memberActions[memberSheet]?.canRequestFriend" variant="secondary" block
         @click="requestMemberFriendship">{{ t("relationActionBar.add") }}</FlareButton>
       <FlareButton size="sm"
@@ -162,7 +170,7 @@ defineExpose({ openMember, openRoster, openInvite });
         <FlareEmptyState v-if="memberSearchError && !moreMembers" role="alert" tone="error" icon="warning" :title="memberSearchError" :action-text="hostSearch ? t('common.retry') : undefined" @action="emit('searchMembers', memberQuery)" />
         <FlareEmptyState v-else-if="memberSearchLoading && !matchingMembers.length" loading :title="t('common.loading')" />
         <template v-else-if="matchingMembers.length">
-          <FlareContactList :items="matchingMembers" :indexed="false" @select="onMemberListSelect" />
+          <FlareContactList :items="matchingMembers" :roles="model ?? undefined" :indexed="false" @select="onMemberListSelect" />
           <FlareButton v-if="moreMembers || memberSearchError" variant="quiet" :loading="memberSearchLoading"
             :label="memberSearchError ? t('common.retry') : t('common.loadMore')" @click="emit('loadMoreMembers')" />
         </template>
@@ -199,7 +207,8 @@ defineExpose({ openMember, openRoster, openInvite });
 .flare-group-detail__member-actions { gap: var(--flare-size-spacing-2sm); }
 .flare-group-detail__confirm { margin: 0; color: var(--flare-color-text-secondary); font-size: 14px; line-height: 1.6; }
 .flare-group-detail__list { max-height: 46vh; overflow-y: auto; border-radius: var(--flare-size-radius-lg); background: var(--flare-color-bg-secondary); }
-.flare-group-detail__members { height: min(56vh, 520px); min-height: 0; border-radius: var(--flare-size-radius-lg); background: var(--flare-color-bg-secondary); overflow: hidden; }
+.flare-group-detail__members { display: flex; flex-direction: column; height: min(56vh, 520px); min-height: 0; border-radius: var(--flare-size-radius-lg); background: var(--flare-color-bg-secondary); overflow: hidden; }
+.flare-group-detail__members .flare-contact-list { flex: 1; min-height: 0; }
 .flare-group-detail__members.has-state { height: auto; min-height: calc(var(--flare-size-layout-touch-target) * 3); }
 .flare-group-detail__empty-row { padding: 20px; text-align: center; color: var(--flare-color-text-tertiary); font-size: 13px; }
 </style>

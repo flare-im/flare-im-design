@@ -12,7 +12,7 @@ const members = [
   <DemoStage>
     <div class="stage">
       <!-- The heading opens the roster: the name, the whole group's count and a chevron. -->
-      <FlareGroupMemberGrid title="Flare 设计评审" :members="members" :total="12" @view-all="() => {}" />
+      <FlareGroupMemberGrid title="Flare 设计评审" :members="members" :roles="{ ownerId: 'mia', adminIds: ['leo'] }" :total="12" @view-all="() => {}" />
     </div>
   </DemoStage>
 </template>

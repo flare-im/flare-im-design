@@ -2343,6 +2343,9 @@
       "// en: No conversations",
       "noConversations",
       "groupMembers",
+      "groupOwnerBadge",
+      "groupAdminBadge",
+      "groupMemberNameRole",
       "groupOwner",
       "groupAdmin",
       "addMember",
@@ -10226,6 +10229,26 @@
         "flutter",
         "ios"
       ]
+    },
+    "groupOwnerBadge": {
+      "zh": "主",
+      "en": "O",
+      "kits": ["flutter", "vue"]
+    },
+    "groupAdminBadge": {
+      "zh": "管",
+      "en": "A",
+      "kits": ["flutter", "vue"]
+    },
+    "groupMemberNameRole": {
+      "zh": "{name}，{role}",
+      "kits": ["flutter"],
+      "params": ["name", "role"],
+      "kit": {
+        "flutter": {
+          "type": "String Function(String name, String role)"
+        }
+      }
     },
     "groupOwner": {
       "zh": "群主",

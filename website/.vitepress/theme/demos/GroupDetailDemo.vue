@@ -9,7 +9,7 @@ const model = {
   announcement: "每周三 14:00 设计评审",
   members: [
     { id: "ivy", name: "Ivy Chen" },
-    { id: "leo", name: "Leo Wang" },
+    { id: "leo", name: "Leo Wang · 移动端与桌面端产品体验设计负责人" },
     { id: "mia", name: "Mia Zhao" },
     { id: "sam", name: "Sam Li" },
   ],

@@ -237,10 +237,16 @@ List<FlareMemberRoleActionEntry> memberRoleActions(
   ];
 }
 
+/// Only the group profile identifies the owner and administrators.
+abstract interface class FlareGroupMemberRoles {
+  String get ownerId;
+  List<String> get adminIds;
+}
+
 /// A member's role on the group page: the owner by `ownerId`, an admin by
 /// `adminIds`, otherwise a member.
 FlareGroupMemberRole groupDetailMemberRole(
-  FlareGroupDetailModel model,
+  FlareGroupMemberRoles model,
   String memberId,
 ) {
   if (memberId == model.ownerId) return FlareGroupMemberRole.owner;

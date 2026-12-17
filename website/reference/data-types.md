@@ -132,7 +132,7 @@ title: 数据类型
 | `reserveAvatarSpace` | `boolean` | ✓ | 头像隐藏时仍保持消息组边槽稳定。 |
 | `showSenderName` | `boolean` | ✓ | 为当前行渲染群聊发送者名称。 |
 | `avatarPlacement` | `'leading' \| 'trailing'` | ✓ | 接收方或可选本人头像的逻辑侧。 |
-| `tail` | `boolean` | ✓ | 画气泡尾角：bubble 表面且是本组最后一条（spec/message-grouping-vectors.json）。 |
+| `tail` | `boolean` | ✓ | 每个气泡表面都画尾角（spec/message-grouping-vectors.json）。 |
 
 ### Contact {#contact}
 

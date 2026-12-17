@@ -68,7 +68,7 @@ describe("FlareTag colours", () => {
   });
 
   it("declares every tone of the shared vocabulary", () => {
-    expect(tones.map((entry) => entry.tone).sort()).toEqual(["danger", "info", "neutral", "success", "warning"]);
+    expect(tones.map((entry) => entry.tone).sort()).toEqual(["brand", "danger", "info", "neutral", "success", "warning"]);
     expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
   });
 

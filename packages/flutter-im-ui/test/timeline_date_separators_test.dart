@@ -8,14 +8,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _strings = FlareStrings();
 
-FlareMessageData _msg(String id, DateTime at, {String sender = 'bob'}) =>
-    FlareMessageData(
-      id: id,
-      senderId: sender,
-      senderName: sender,
-      content: FlareTextContent('text $id'),
-      sentAtMs: at.millisecondsSinceEpoch,
-    );
+FlareMessageData _msg(
+  String id,
+  DateTime at, {
+  String sender = 'bob',
+  FlareGroupMemberRole? senderRole,
+}) => FlareMessageData(
+  id: id,
+  senderId: sender,
+  senderName: sender,
+  senderRole: senderRole,
+  content: FlareTextContent('text $id'),
+  sentAtMs: at.millisecondsSinceEpoch,
+);
 
 Widget _list(
   List<FlareMessageData> messages, {
@@ -199,29 +204,45 @@ void main() {
       expect(line.bottom, lessThanOrEqualTo(message.top));
     });
 
-    testWidgets('every row repeats its sender across a date label', (
-      tester,
-    ) async {
-      // One minute apart: no runs, so each group row shows its sender.
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: FlareMessageList(
-              messages: [
-                _msg('a', DateTime(2024, 5, 1, 23, 58)),
-                _msg('b', DateTime(2024, 5, 1, 23, 59)),
-                _msg('c', DateTime(2024, 5, 2, 0, 0)),
-              ],
-              currentUserId: 'me',
-              conversationKind: FlareConversationKind.group,
-              locale: 'zh-CN',
+    testWidgets(
+      'every incoming group row shows its sender and role across dates',
+      (tester) async {
+        const role = FlareGroupMemberRole.admin;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: FlareMessageList(
+                messages: [
+                  _msg('a', DateTime(2024, 5, 1, 23, 58), senderRole: role),
+                  _msg('b', DateTime(2024, 5, 1, 23, 59), senderRole: role),
+                  _msg('c', DateTime(2024, 5, 2, 0, 0), senderRole: role),
+                ],
+                currentUserId: 'me',
+                conversationKind: FlareConversationKind.group,
+                locale: 'zh-CN',
+              ),
             ),
           ),
-        ),
-      );
-      expect(_pills(tester), ['2024/5/1', '2024/5/2']);
-      expect(find.text('bob'), findsNWidgets(3));
-    });
+        );
+        expect(_pills(tester), ['2024/5/1', '2024/5/2']);
+        for (final id in ['a', 'b', 'c']) {
+          final row = find.byWidgetPredicate(
+            (w) => w is FlareMessageBubble && w.message.id == id,
+          );
+          expect(row, findsOneWidget);
+          expect(
+            find.descendant(of: row, matching: find.text('bob')),
+            findsOneWidget,
+            reason: 'Sender name for message $id',
+          );
+          expect(
+            find.descendant(of: row, matching: find.text('管理员')),
+            findsOneWidget,
+            reason: 'Sender role for message $id',
+          );
+        }
+      },
+    );
 
     testWidgets('the timeline date is plain text; a floating one keeps its '
         'surface', (tester) async {

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import type { FlareMentionCandidate } from '../../shared/contracts';
+import FlareTag from "../general/FlareTag.vue";
+import { memberIdentity, memberRank } from "../contacts/member-role";
 import FlareAvatar from '../conversation/FlareAvatar.vue';
 import ComposerPickerPanel from "./ComposerPickerPanel.vue";
 import { useFlareNativeBack } from "../../shared/platform/useFlareNativeBack";
@@ -28,12 +30,16 @@ const query = ref('');
 const list = ref<HTMLElement>();
 const listId = `flare-mention-${useId()}`;
 const results = computed(() => {
+  const q = (props.docked && query.value ? query.value : props.editorQuery ?? query.value).trim().toLocaleLowerCase();
+  const people = q ? props.candidates : [...props.candidates].sort((a, b) => memberRank(a.role) - memberRank(b.role));
   const all: FlareMentionCandidate[] = props.allowEveryone
-    ? [{ id: '__all__', name: strings.value.everyoneLabel, isEveryone: true }, ...props.candidates]
-    : props.candidates;
-  const q = (props.docked ? query.value : props.editorQuery ?? query.value).trim().toLocaleLowerCase();
+    ? [{ id: '__all__', name: strings.value.everyoneLabel, isEveryone: true }, ...people]
+    : people;
   return all.filter(c => `${c.name} ${c.detail ?? ''}`.toLocaleLowerCase().includes(q));
 });
+const options = computed(() => results.value.map(candidate => ({
+  candidate, identity: memberIdentity(t, candidate.name, candidate.role),
+})));
 // Combobox: focus stays in the search field; the arrows move the highlighted person and Enter picks
 // it, so "@", a few letters and Enter mentions someone without leaving the keyboard.
 const activeIndex = ref(0);
@@ -86,7 +92,9 @@ defineExpose({ onKeydown });
     />
     <div :id="listId" ref="list" :class="docked ? 'panel-scroll' : 'flare-mention__list'" role="listbox" :aria-label="strings.searchPlaceholder">
       <div
-        v-for="(candidate, index) in results"
+        v-for="({ candidate, identity }, index) in options"
+        :aria-label="identity.tag ? identity.name : undefined"
+        :aria-describedby="identity.tag && candidate.detail ? `${listId}-detail-${index}` : undefined"
         :id="`${listId}-${index}`"
         :key="candidate.id"
         class="flare-mention__person"
@@ -99,9 +107,12 @@ defineExpose({ onKeydown });
       >
         <FlareAvatar :user-id="candidate.id" :display-name="candidate.name" :avatar-url="candidate.avatarUrl" :size="docked ? 40 : 32" />
         <span class="flare-mention__copy">
-          <strong>{{ candidate.name }}</strong>
+          <span class="flare-mention__name">
+            <strong>{{ candidate.name }}</strong>
+            <FlareTag v-if="identity.tag" v-bind="identity.tag" />
+          </span>
           <small v-if="docked && candidate.isEveryone">{{ t("mention.everyoneDetail") }}</small>
-          <small v-else-if="candidate.detail">{{ candidate.detail }}</small>
+          <small v-else-if="candidate.detail" :id="`${listId}-detail-${index}`">{{ candidate.detail }}</small>
         </span>
       </div>
       <p v-if="!results.length" role="status">{{ strings.emptyText }}</p>
@@ -124,6 +135,8 @@ defineExpose({ onKeydown });
   box-shadow: inset 0 -1px 0 var(--flare-color-border-selected);
 }
 .flare-mention__copy { display: grid; gap: 2px; min-width: 0; }
+.flare-mention__name { display: flex; align-items: center; gap: var(--flare-size-spacing-xs); min-width: 0; }
+.flare-mention__name .flare-tag { flex: none; }
 .flare-mention__copy strong { font-size: 14px; font-weight: 500; }
 .flare-mention__copy small { font-size: 12px; color: var(--flare-color-text-secondary); }
 .flare-mention__copy strong, .flare-mention__copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

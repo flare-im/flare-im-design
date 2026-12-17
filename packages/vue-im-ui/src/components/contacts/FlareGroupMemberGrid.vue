@@ -3,7 +3,7 @@
  * Group members (I4): the heading is the host's `title` at 13 / 500 (the group's name in chat details) with the member
  * count at its end. When the host handles `viewAll` a chevron follows the count and the whole heading, at least the
  * touch-target height, opens the roster (the user's 12-16 report overrides R16). One line of member keys follows, the
- * add-member key last. A key is 55 wide: the list avatar (35) over the name in 13 secondary text.
+ * add-member key last. A key is 55 wide: a 40 avatar over the name in 13 secondary text.
  * `members` may be longer than one line holds; the keys that fit are drawn.
  */
 import { flareIcons } from "../../shared/icons";
@@ -13,18 +13,24 @@ import FlareIcon from "../general/FlareIcon.vue";
 import { flareDesignTokens } from "@flareim/design-tokens";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
+import { groupDetailMemberRole } from "../../shared/contracts/group-permissions";
+import { memberIdentity, pinnedMembers, type MemberRoles } from "./member-role";
 import type { FlareContact } from "../../shared/contracts";
 
 /** One member key's width (prototype 55) and the gap after it (6). */
+const PREVIEW_CELLS = 20;
 const CELL_WIDTH = 55;
 const CELL_GAP = 6;
-const AVATAR_SIZE = parseFloat(flareDesignTokens.sizes.component.listAvatarSize);
+const AVATAR_SIZE = 40;
+const adminFill = flareDesignTokens.colors.text.secondary;
+const badgeInk = flareDesignTokens.colors.bg.primary;
 
 const props = withDefaults(
   defineProps<{
     /** The heading's label: the host names the section (the group's name in chat details). */
     title: string;
     members: FlareContact[];
+    roles?: MemberRoles;
     showAdd?: boolean;
     /** Members in the group when `members` is a preview of the first few; the roster entry's count uses it. */
     total?: number;
@@ -42,7 +48,7 @@ const opensRoster = computed(() => Boolean(instance?.vnode.props?.onViewAll));
 const { t } = useFlareI18n();
 const count = computed(() => props.total ?? props.members.length);
 
-// How many keys the line holds; unmeasured (0) draws every key passed in.
+// How many keys the line holds; cap the preview at twenty including the add key.
 const line = ref<HTMLElement | null>(null);
 const lineWidth = ref(0);
 let observer: ResizeObserver | null = null;
@@ -53,9 +59,12 @@ onMounted(() => {
 });
 onBeforeUnmount(() => observer?.disconnect());
 const shown = computed(() => {
-  if (!lineWidth.value) return props.members;
-  const fit = Math.max(1, Math.floor((lineWidth.value + CELL_GAP) / (CELL_WIDTH + CELL_GAP)));
-  return props.members.slice(0, props.showAdd ? Math.max(0, fit - 1) : fit);
+  const members = props.roles ? pinnedMembers(props.members, props.roles) : props.members;
+  const limit = props.roles ? PREVIEW_CELLS : members.length + Number(props.showAdd);
+  const fit = lineWidth.value ? Math.max(1, Math.floor((lineWidth.value + CELL_GAP) / (CELL_WIDTH + CELL_GAP))) : limit;
+  return members.slice(0, Math.min(limit, fit) - Number(props.showAdd)).map(m => ({
+    m, identity: memberIdentity(t, m.name, props.roles && groupDetailMemberRole(props.roles, m.id)),
+  }));
 });
 </script>
 
@@ -76,14 +85,19 @@ const shown = computed(() => {
     </component>
     <div v-if="members.length || showAdd" ref="line" class="flare-member-grid__line">
       <button
-        v-for="m in shown"
+        v-for="({ m, identity }) in shown"
+        :aria-label="identity.name"
         :key="m.id"
         type="button"
         class="flare-member-grid__cell"
         :title="m.name"
         @click="emit('select', m.id)"
       >
-        <FlareAvatar :user-id="m.id" :display-name="m.name" :avatar-url="m.avatarUrl" :size="AVATAR_SIZE" />
+        <span class="flare-member-grid__avatar" aria-hidden="true">
+          <FlareAvatar :user-id="m.id" :display-name="m.name" :avatar-url="m.avatarUrl" :size="AVATAR_SIZE" />
+          <span v-if="identity.tag" aria-hidden="true" class="flare-member-grid__badge"
+            :data-tone="identity.tag.tone">{{ identity.badge }}</span>
+        </span>
         <span class="flare-member-grid__name">{{ m.name }}</span>
       </button>
       <button v-if="showAdd" type="button" class="flare-member-grid__cell flare-member-grid__add" @click="emit('addMember')">
@@ -129,7 +143,7 @@ const shown = computed(() => {
   color: var(--flare-color-text-secondary);
 }
 .flare-member-grid__chev { flex: none; display: inline-flex; line-height: 1; color: var(--flare-color-text-secondary); }
-/* One line of 55 x 61 keys (prototype: 6 12 padding, 6 gap). */
+/* One line of 55-wide keys (prototype: 6 12 padding, 6 gap). */
 .flare-member-grid__line {
   display: flex;
   gap: 6px;
@@ -152,6 +166,26 @@ const shown = computed(() => {
   cursor: pointer;
 }
 .flare-member-grid__cell:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
+.flare-member-grid__avatar { display: flex; position: relative; }
+.flare-member-grid__badge {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: min(20px, max(18px, 1.125rem));
+  aspect-ratio: 1;
+  border: 2px solid var(--flare-color-bg-primary);
+  border-radius: 50%;
+  color: v-bind(badgeInk);
+  background: var(--flare-color-primary);
+  font-size: min(calc(var(--flare-size-font-size-xs) * 20 / 18), max(var(--flare-size-font-size-xs), 0.6875rem));
+  line-height: 1;
+  font-weight: var(--flare-size-font-weight-medium);
+}
+/* Keep the solid neutral under white type in dark mode too. */
+.flare-member-grid__badge[data-tone="neutral"] { background: v-bind(adminFill); }
 .flare-member-grid__name {
   max-width: 100%;
   overflow: hidden;
@@ -164,8 +198,9 @@ const shown = computed(() => {
 .flare-member-grid__add-icon {
   display: grid;
   place-items: center;
-  width: var(--flare-size-component-list-avatar-size);
-  height: var(--flare-size-component-list-avatar-size);
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   color: var(--flare-color-text-tertiary);
   border: 1px dashed var(--flare-color-border-hover);

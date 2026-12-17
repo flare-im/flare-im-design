@@ -8179,7 +8179,7 @@
       "previewOpener": null,
       "docsSections": {
         "configuration": true,
-        "variants": false,
+        "variants": true,
         "states": true,
         "interaction": true,
         "responsive": false,
@@ -8189,7 +8189,16 @@
         "customization": false
       },
       "docExamples": {
-        "variants": [],
+        "variants": [
+          {
+            "name": "memberRole",
+            "values": [
+              "owner",
+              "admin",
+              "member"
+            ]
+          }
+        ],
         "states": [
           "online",
           "offline"
@@ -8281,7 +8290,7 @@
       "previewOpener": null,
       "docsSections": {
         "configuration": true,
-        "variants": false,
+        "variants": true,
         "states": true,
         "interaction": true,
         "responsive": false,
@@ -8291,7 +8300,16 @@
         "customization": false
       },
       "docExamples": {
-        "variants": [],
+        "variants": [
+          {
+            "name": "memberRole",
+            "values": [
+              "owner",
+              "admin",
+              "member"
+            ]
+          }
+        ],
         "states": [
           "default"
         ]
@@ -23922,7 +23940,7 @@
       "previewOpener": null,
       "docsSections": {
         "configuration": true,
-        "variants": false,
+        "variants": true,
         "states": true,
         "interaction": true,
         "responsive": false,
@@ -23932,7 +23950,15 @@
         "customization": false
       },
       "docExamples": {
-        "variants": [],
+        "variants": [
+          {
+            "name": "tone",
+            "values": [
+              "FlareTone",
+              "brand"
+            ]
+          }
+        ],
         "states": [
           "default"
         ]

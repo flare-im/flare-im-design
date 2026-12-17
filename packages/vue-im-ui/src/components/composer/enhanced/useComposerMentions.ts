@@ -63,6 +63,7 @@ export function useComposerMentions(
     return props.mentionCandidates
       .map((candidate) => ({
         id: candidate.userId.trim(),
+        role: candidate.role,
         name: candidate.label?.trim() || candidate.userId.trim(),
         avatarUrl: candidate.avatarUrl?.trim() || undefined,
       }))

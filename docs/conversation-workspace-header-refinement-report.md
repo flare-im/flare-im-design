@@ -18,7 +18,7 @@ Direct conversation 的身份区是对方名字。动作由 capability 与 Host 
 
 ## 5. Group conversation behavior
 
-Group conversation 的身份区是群名加行内成员数。桌面动作是查找聊天记录与聊天详情；手机只留聊天详情，查找聊天记录在群详情面板里。群聊每条收到的消息都显示头像和发送者名。Reference Web App 只启用其真实具备的能力，不伪造关系链、加成员或分享能力。
+Group conversation 的身份区是群名加行内成员数。桌面动作是查找聊天记录与聊天详情；手机只留聊天详情，查找聊天记录在群详情面板里。群聊每条收到的消息都显示头像和发送者名。Flutter 和 Vue 在群主或管理员的名字旁显示对应的身份标签。Reference Web App 只启用其真实具备的能力，不伪造关系链、加成员或分享能力。
 
 ## 6. Header actions
 
@@ -46,11 +46,11 @@ Plus 是独立的会话动作入口，不是固定业务按钮。Host 可完整�
 
 ## 12. Message rows (no grouping)
 
-消息不再分组（`spec/message-grouping-vectors.json`）：每条消息单独一行，没有 run 与位置。四端用 `messageRowPresentation` 纯函数给出每行的头像、昵称和头像位置，再把结果传给 Bubble；时间线行只有日期、未读分隔和消息三种（Vue 的 `FlareTimelineRow`）。
+每条消息单独一行（`spec/message-grouping-vectors.json`）。四端用 `messageRowPresentation` 纯函数给出每行的头像、昵称和头像位置，再把结果传给 Bubble；时间线行只有日期、未读分隔和消息三种（Vue 的 `FlareTimelineRow`）。
 
 ## 13. Avatar alignment
 
-每条消息都显示头像，单聊也显示对方头像。群聊里每条收到的消息都带发送者名字；单聊不显示名字。自己的消息默认在尾侧显示自己的头像（`showSelfAvatar` 默认开启）。气泡在头像一侧的顶角是尾角（`radius.bubbleTail`）。
+每条消息都显示头像，单聊也显示对方头像。同一人在群聊里连发时，每条收到的消息都显示发送者名字和适用的身份标签，详见 [C4](message-surface-and-meta.md#c4-分组与日期)。单聊不显示名字。自己的消息默认在尾侧显示自己的头像（`showSelfAvatar` 默认开启）。气泡在头像一侧的顶角是尾角（`radius.bubbleTail`）。
 
 ## 14. MessageMeta
 

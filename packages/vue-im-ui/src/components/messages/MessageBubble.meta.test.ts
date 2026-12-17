@@ -284,3 +284,13 @@ describe("multi-select and the row's reading unit", () => {
     expect(label.split("，")).toHaveLength(4);
   });
 });
+
+it("only puts the role beside a visible group sender", () => {
+  const render = (conversationKind: string, showSenderName: boolean) => setup(
+    { contentType: "text", text: { text: "Hello" } }, false, "pc", { senderRole: "owner" }, {},
+    { conversationKind, rowPresentation: { showSenderName, showAvatar: true, reserveAvatarSpace: true, avatarPlacement: "leading", tail: true } },
+  );
+  expect(render("group", true).get(".message-meta .flare-tag--brand").text()).toBe("群主");
+  expect(render("group", false).find(".flare-tag").exists()).toBe(false);
+  expect(render("single", true).find(".flare-tag").exists()).toBe(false);
+});

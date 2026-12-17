@@ -137,7 +137,7 @@ typedef FlareGroupMemberPage = ({
 /// The full data model for [FlareGroupDetail] — a group's settings/management
 /// page. Presentational: the host maps its own group state onto this and
 /// performs data updates when the component raises an intent.
-class FlareGroupDetailModel {
+class FlareGroupDetailModel implements FlareGroupMemberRoles {
   const FlareGroupDetailModel({
     required this.groupId,
     required this.name,
@@ -175,7 +175,9 @@ class FlareGroupDetailModel {
   /// Changes when a fresh member snapshot invalidates open search results.
   final int membersRevision;
   final String membersCursor;
+  @override
   final String ownerId;
+  @override
   final List<String> adminIds;
 
   /// Muted member ids — drives the per-member mute action label.
@@ -386,12 +388,14 @@ class FlareMentionCandidate {
   final String? avatarUrl;
   final String? detail;
   final bool isEveryone;
+  final FlareGroupMemberRole? role;
   const FlareMentionCandidate({
     required this.id,
     required this.name,
     this.avatarUrl,
     this.detail,
     this.isEveryone = false,
+    this.role,
   });
 }
 

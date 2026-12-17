@@ -935,7 +935,7 @@ class FlarePluginTimelineView extends StatelessWidget {
                             if (item.status case final status?)
                               FlareTag(
                                 label: status.text,
-                                tone: FlareStatusTone.values.byName(
+                                tone: FlareTagTone.values.byName(
                                   status.tone.name,
                                 ),
                               ),

@@ -197,10 +197,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_labels.unsetAdmin), findsOneWidget);
 
+    final tag = find.byType(FlareTag);
+    expect(tester.widget<FlareTag>(tag).label, const FlareStrings().groupAdmin);
+
     // Someone else revoked the role while the sheet was open.
     await tester.pumpWidget(_host(_model(), log));
     await tester.pumpAndSettle();
     expect(find.text(_labels.unsetAdmin), findsNothing);
+    expect(tag, findsNothing);
     await tester.tap(find.text(_labels.setAdmin));
     await tester.pumpAndSettle();
     expect(log, [('promote', 'u2', true)]);

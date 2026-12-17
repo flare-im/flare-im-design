@@ -1,6 +1,7 @@
 import '../components/flare_message_status.dart';
 import 'directory_data.dart' show FlareReactionGroup;
 import 'display_name.dart' show FlareDisplayName;
+import 'group_management.dart';
 import 'message_content.dart';
 import 'message_lifecycle.dart';
 import 'message_surface.dart' show FlareMessageReadSummary;
@@ -42,6 +43,7 @@ class FlareMessageData {
     required this.content,
     this.serverId,
     this.senderAvatarUrl,
+    this.senderRole,
     this.timeLabel = '',
     this.sentAtMs = 0,
     this.status = FlareMessageDeliveryStatus.sent,
@@ -64,6 +66,7 @@ class FlareMessageData {
   final String senderId;
   final String senderName;
   final String? senderAvatarUrl;
+  final FlareGroupMemberRole? senderRole;
   final FlareMessageContent content;
 
   /// Pre-formatted send time (e.g. "14:32").

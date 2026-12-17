@@ -588,9 +588,7 @@ extension _FlareAccountViewLedger on _FlareAccountViewState {
                             child: FlareTag(
                               key: ValueKey('account-entry-badge:${entry.id}'),
                               label: badge.text,
-                              tone: FlareStatusTone.values.byName(
-                                badge.tone.name,
-                              ),
+                              tone: FlareTagTone.values.byName(badge.tone.name),
                             ),
                           ),
                       ],

@@ -6,8 +6,8 @@ import { FlareMentionPicker } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const candidates = [
   { id: "ivy", name: "Ivy Chen", detail: "设计 · 组件组", presence: "online" },
-  { id: "leo", name: "Leo Wang", detail: "前端 · Web" },
-  { id: "ada", name: "Ada Li", detail: "产品经理" },
+  { id: "leo", name: "Leo Wang", role: "admin", detail: "前端 · Web" },
+  { id: "ada", name: "Ada Li", role: "owner", detail: "产品经理" },
   { id: "mia", name: "Mia Zhou", detail: "iOS 客户端" },
   { id: "sam", name: "Sam Gao", detail: "Android 客户端" },
 ];

@@ -13,6 +13,7 @@ function msg({ id, self, senderId, name, text, ts, status = "sent" }) {
     clientMsgId: String(id),
     senderId: self ? me : senderId,
     senderDisplayName: name ?? "",
+    senderRole: senderId === "ivy" ? "admin" : undefined,
     conversationSeq: id,
     createdAt: ts,
     clientCreatedAt: ts,

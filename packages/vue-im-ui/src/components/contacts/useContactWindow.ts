@@ -10,7 +10,7 @@ export function useContactWindow(root: Ref<HTMLElement | null>, groups: Ref<[str
   const layout = computed(() => {
     let top = 0;
     return groups.value.map(([letter, rows]) => {
-      const start = top + headingHeight.value;
+      const start = top + (letter ? headingHeight.value : 0);
       const end = start + rows.length * rowHeight.value;
       top = end;
       return { letter, rows, start, end, step: rowHeight.value };
@@ -59,7 +59,7 @@ export function useContactWindow(root: Ref<HTMLElement | null>, groups: Ref<[str
   function reveal(id: string) {
     const top = position(id);
     if (top == null) return false;
-    moveTo(top - headingHeight.value);
+    moveTo(top - (groups.value[0]?.[0] ? headingHeight.value : 0));
     return true;
   }
   return { visible, measure, measureScroll, reveal };

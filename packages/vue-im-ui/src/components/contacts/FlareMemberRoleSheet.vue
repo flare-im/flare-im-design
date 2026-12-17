@@ -10,6 +10,7 @@
 // come from the host.
 import { computed, ref, watch } from "vue";
 import { NIcon } from "naive-ui";
+import FlareTag from "../general/FlareTag.vue";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import { flareIcons } from "../../shared/icons";
 import {
@@ -158,13 +159,13 @@ function onKeydown(event: KeyboardEvent): void {
     <header class="flare-mrs__head">
       <FlareAvatar :user-id="member.id" :display-name="member.name" :avatar-url="member.avatarUrl" :size="40" />
       <div class="flare-mrs__identity">
-        <span class="flare-mrs__name" :title="member.name">{{ member.name }}</span>
-        <span class="flare-mrs__meta">
-          <span class="flare-mrs__role" :class="`flare-mrs__role--${member.role}`">{{ roleText }}</span>
-          <span v-if="member.muted" class="flare-mrs__muted">
-            <n-icon size="var(--flare-size-icon-size-sm)" :component="flareIcons.silence" aria-hidden="true" />
-            <span>{{ strings.mutedText }}</span>
-          </span>
+        <span class="flare-mrs__meta" role="group" :aria-label="t('group.memberNameRole', { name: member.name, role: roleText })">
+          <span class="flare-mrs__name" aria-hidden="true" :title="member.name">{{ member.name }}</span>
+          <FlareTag aria-hidden="true" :label="roleText" :tone="member.role === 'owner' ? 'brand' : 'neutral'" />
+        </span>
+        <span v-if="member.muted" class="flare-mrs__muted">
+          <n-icon size="var(--flare-size-icon-size-sm)" :component="flareIcons.silence" aria-hidden="true" />
+          <span>{{ strings.mutedText }}</span>
         </span>
       </div>
     </header>
@@ -257,20 +258,8 @@ function onKeydown(event: KeyboardEvent): void {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.flare-mrs__meta { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.flare-mrs__role {
-  padding: 1px 6px;
-  border-radius: var(--flare-size-radius-sm);
-  background: var(--flare-color-bg-secondary);
-  color: var(--flare-color-text-secondary);
-  font-size: var(--flare-size-font-size-sm);
-}
-.flare-mrs__role--owner,
-.flare-mrs__role--admin {
-  background: color-mix(in srgb, var(--flare-color-primary) 12%, var(--flare-color-bg-primary));
-  color: var(--flare-color-primary-text);
-  font-weight: 600;
-}
+.flare-mrs__meta { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.flare-mrs__meta .flare-tag { flex: none; }
 .flare-mrs__muted {
   display: inline-flex;
   align-items: center;

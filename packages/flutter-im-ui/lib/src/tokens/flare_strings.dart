@@ -744,6 +744,9 @@ class FlareStrings {
     // en: No conversations
     this.noConversations = '暂无会话',
     this.groupMembers = '群成员',
+    this.groupOwnerBadge = '主',
+    this.groupAdminBadge = '管',
+    this.groupMemberNameRole = _groupMemberNameRole,
     this.groupOwner = '群主',
     this.groupAdmin = '管理员',
     this.addMember = '加成员',
@@ -2591,6 +2594,9 @@ class FlareStrings {
   // en: No conversations
   final String noConversations;
   final String groupMembers;
+  final String groupOwnerBadge;
+  final String groupAdminBadge;
+  final String Function(String name, String role) groupMemberNameRole;
   final String groupOwner;
   final String groupAdmin;
   final String addMember;
@@ -4362,6 +4368,9 @@ class FlareStrings {
     String? noGroups,
     String? noConversations,
     String? groupMembers,
+    String? groupOwnerBadge,
+    String? groupAdminBadge,
+    String Function(String name, String role)? groupMemberNameRole,
     String? groupOwner,
     String? groupAdmin,
     String? addMember,
@@ -5784,6 +5793,9 @@ class FlareStrings {
       noGroups: noGroups ?? this.noGroups,
       noConversations: noConversations ?? this.noConversations,
       groupMembers: groupMembers ?? this.groupMembers,
+      groupOwnerBadge: groupOwnerBadge ?? this.groupOwnerBadge,
+      groupAdminBadge: groupAdminBadge ?? this.groupAdminBadge,
+      groupMemberNameRole: groupMemberNameRole ?? this.groupMemberNameRole,
       groupOwner: groupOwner ?? this.groupOwner,
       groupAdmin: groupAdmin ?? this.groupAdmin,
       addMember: addMember ?? this.addMember,
@@ -6594,6 +6606,7 @@ class FlareStrings {
   static String _permissionDeniedDescription(String feature, String verb) => '$verb的权限已被拒绝，$feature无法使用。请前往系统设置开启。';
   static String _permissionRestrictedDescription(String feature, String verb) => '$verb的权限受设备或组织策略限制，$feature暂不可用。';
   static String _permissionUnavailableDescription(String feature, String verb) => '当前设备或运行环境不支持$verb，$feature暂不可用。';
+  static String _groupMemberNameRole(String name, String role) => '$name，$role';
   static String _inAppNotificationCount(int count) => '[$count条]';
   static String _quietHoursNextDay(String time) => '次日 $time';
   static String _messageRecalledGroupOther(String name) => '$name 撤回了一条消息';

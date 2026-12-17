@@ -114,10 +114,11 @@ class _GroupMembersSheetState extends State<_GroupMembersSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = FlareStrings.of(context);
-    final members = widget.model?.members ?? const <FlareContact>[];
+    final model = widget.model;
+    final members = model?.members ?? const <FlareContact>[];
     final text = _keyword.toLowerCase();
     final searching = widget.onLoadMembers != null && text.isNotEmpty;
-    final rows = searching
+    final matches = searching
         ? _matches.values.toList()
         : {
             for (final member in members)
@@ -125,6 +126,11 @@ class _GroupMembersSheetState extends State<_GroupMembersSheet> {
                 member.id: member,
             ..._extra,
           }.values.toList();
+    // A directory alphabetizes its entries; a roster preserves the server's
+    // join order inside each rank and the relevance order of a search.
+    final rows = text.isEmpty && model != null
+        ? pinGroupMembers(matches, (m) => groupDetailMemberRole(model, m.id))
+        : matches;
     final cursor = searching ? _searchCursor : _cursor;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -142,10 +148,19 @@ class _GroupMembersSheetState extends State<_GroupMembersSheet> {
         ),
         Expanded(
           child: rows.isNotEmpty
-              ? FlareContactList(
-                  items: rows,
-                  indexed: false,
-                  onSelect: widget.onSelect,
+              ? ListView.builder(
+                  itemCount: rows.length,
+                  itemBuilder: (context, i) {
+                    final member = rows[i];
+                    return FlareContactItem(
+                      key: ValueKey(member.id),
+                      item: member,
+                      memberRole: model == null
+                          ? null
+                          : groupDetailMemberRole(model, member.id),
+                      onSelect: () => widget.onSelect(member),
+                    );
+                  },
                 )
               : _failed || _loading || (_debounce?.isActive ?? false)
               ? const SizedBox.shrink()
@@ -466,7 +481,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
   /// when the host allows any on that member, once the sheet has closed.
   Future<void> _showMembers() async {
     if (_m == null) return;
-    final chosen = await FlareBottomSheet.show<String>(
+    final chosen = await FlareBottomSheet.show<FlareContact>(
       context,
       listenable: _model,
       titleBuilder: (c) {
@@ -483,7 +498,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
           onLoadMembers: widget.onLoadMembers,
           onSelect: (member) {
             if (!_canOpenMember(member.id)) return;
-            Navigator.pop(c, member.id);
+            Navigator.pop(c, member);
           },
         );
       },
@@ -500,11 +515,8 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
             m.memberActions[id]?.canRequestFriend == true);
   }
 
-  void _onMemberSelect(String id) {
-    if (_canOpenMember(id)) _memberActions(id);
-  }
-
-  Future<void> _memberActions(String id) async {
+  Future<void> _onMemberSelect(FlareContact member) async {
+    if (!_canOpenMember(member.id)) return;
     await FlareBottomSheet.show<void>(
       context,
       title: _l.memberManage,
@@ -514,7 +526,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
         // its label names, so the host never re-derives the direction.
         child: ValueListenableBuilder(
           valueListenable: _model,
-          builder: (c, m, _) => _memberActionList(c, id, m),
+          builder: (c, m, _) => _memberActionList(c, member, m),
         ),
       ),
     );
@@ -522,17 +534,30 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
 
   Widget _memberActionList(
     BuildContext c,
-    String id,
+    FlareContact member,
     FlareGroupDetailModel? m,
   ) {
+    final id = member.id;
     // Exactly what the host allows on this member, labelled by its current
     // state (Vue `groupDetailMemberActions`).
     final entries = m == null
         ? const <FlareMemberRoleActionEntry>[]
         : groupDetailMemberActions(m, id);
     final buttons = <Widget>[
+      if (m != null)
+        groupMemberName(
+          c,
+          member.name,
+          groupDetailMemberRole(m, id),
+          style: TextStyle(
+            color: FlareColors.of(c).textPrimary,
+            fontSize: FlareSizes.fontSizeXl,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       if (widget.onRequestFriend != null &&
-          m?.memberActions[id]?.canRequestFriend == true)
+          m?.memberActions[id]?.canRequestFriend == true) ...[
+        const SizedBox(height: FlareSizes.spacingSm),
         FlareButton(
           block: true,
           variant: FlareButtonVariant.secondary,
@@ -542,6 +567,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
             widget.onRequestFriend?.call(id);
           },
         ),
+      ],
     ];
     for (final entry in entries) {
       if (buttons.isNotEmpty) {
@@ -574,7 +600,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
               case FlareMemberRoleAction.unmute:
                 widget.onMuteMember?.call(id, false);
               case FlareMemberRoleAction.transferOwner:
-                _confirmTransfer(id);
+                _confirmTransfer(id, member.name);
               case FlareMemberRoleAction.remove:
                 widget.onRemoveMember?.call(id);
             }
@@ -589,14 +615,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
     );
   }
 
-  Future<void> _confirmTransfer(String id) async {
-    var name = '';
-    for (final x in _m?.members ?? const <FlareContact>[]) {
-      if (x.id == id) {
-        name = x.name;
-        break;
-      }
-    }
+  Future<void> _confirmTransfer(String id, String name) async {
     final ok = await FlareDangerConfirm.show(
       context,
       title: _l.transferOwner,

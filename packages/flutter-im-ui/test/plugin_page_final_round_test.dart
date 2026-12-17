@@ -321,7 +321,7 @@ void main() {
       final tag = find.descendant(of: card, matching: find.byType(FlareTag));
       final link = find.descendant(of: card, matching: find.text('查看明细'));
       expect(tester.widget<FlareTag>(tag).label, '正常');
-      expect(tester.widget<FlareTag>(tag).tone, FlareStatusTone.success);
+      expect(tester.widget<FlareTag>(tag).tone, FlareTagTone.success);
       expect(tester.getCenter(link).dy, closeTo(tester.getCenter(tag).dy, 1));
       expect(
         tester.getTopLeft(link).dx,

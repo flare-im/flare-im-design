@@ -8,7 +8,6 @@ import 'flare_icon.dart';
 import 'flare_icon_button.dart';
 import 'flare_icon_tile.dart';
 import 'flare_section_title.dart';
-import 'flare_status_banner.dart';
 import 'flare_switch.dart';
 import 'flare_tag.dart';
 
@@ -278,7 +277,7 @@ class FlareSettingsRow extends StatelessWidget {
             child: FlareTag(
               key: const ValueKey('flare-settings-row-tag'),
               label: tagLabel,
-              tone: FlareStatusTone.warning,
+              tone: FlareTagTone.warning,
             ),
           );
     Widget wrap(Widget body) {

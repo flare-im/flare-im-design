@@ -9,7 +9,8 @@ import DemoStage from "./DemoStage.vue";
   <DemoStage>
     <div class="tag-demo">
       <div class="tag-demo__row">
-        <FlareTag label="文本" />
+        <FlareTag label="群主" tone="brand" />
+        <FlareTag label="管理员" />
         <FlareTag label="审核中" tone="info" />
         <FlareTag label="正常" tone="success" />
         <FlareTag label="即将到期" tone="warning" />

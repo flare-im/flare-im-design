@@ -31,6 +31,7 @@ function message(id: string, senderId: string, name: string, text: string, offse
     clientMsgId: id,
     senderId,
     senderDisplayName: name,
+    senderRole: senderId === "ivy" ? "owner" as const : undefined,
     conversationSeq: Number(id),
     createdAt: time,
     clientCreatedAt: time,

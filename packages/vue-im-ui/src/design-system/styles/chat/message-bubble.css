@@ -1,6 +1,6 @@
 /* 消息行 / 气泡展示（Flare IM token 驱动） */
 
-/* Every message is its own row (spec/message-grouping-vectors.json): no runs, 14 between rows (the margins of
+/* Every message is its own row (spec/message-grouping-vectors.json): 14 between rows (the margins of
    neighbouring rows collapse), the sender name 4 above its bubble. */
 .message-row {
   position: relative;
@@ -222,7 +222,12 @@ button.message-avatar::after {
   line-height: 1.48;
 }
 
+.message-meta > .flare-tag { flex: none; }
 .message-meta__name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 400;
 }
 

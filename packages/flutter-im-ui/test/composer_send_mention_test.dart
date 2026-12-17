@@ -240,6 +240,35 @@ void main() {
     }
 
     testWidgets(
+      'typing a mention query keeps matching people in the supplied order',
+      (tester) async {
+        tester.view.physicalSize = const Size(1024, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pumpComposer(
+          tester,
+          candidates: const [
+            FlareMentionCandidate(id: '1', name: 'Ann'),
+            FlareMentionCandidate(
+              id: '2',
+              name: 'Anna',
+              role: FlareGroupMemberRole.owner,
+            ),
+          ],
+        );
+        await _type(tester, '@');
+        await tester.pumpAndSettle();
+        double top(String name) => tester.getTopLeft(find.text(name)).dy;
+        expect(top('Anna'), lessThan(top('Ann')));
+        await _type(tester, '@An');
+        await tester.pumpAndSettle();
+        expect(top('Ann'), lessThan(top('Anna')));
+        expect(find.text('群主'), findsOneWidget);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
+
+    testWidgets(
       'wide @ popover stays above the focused editor and filters',
       (tester) async {
         tester.view.physicalSize = const Size(1024, 800);

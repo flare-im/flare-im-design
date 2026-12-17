@@ -7,7 +7,7 @@
  *
  * The tag itself is not a control: no hover, no focus, no click. A filter a person toggles is
  * FilterTabs; an action is a Button. `closable` adds one real control, a remove key after the label
- * named "Remove <label>", which asks the host to drop the tag (`close`); the host removes it. Every tone writes its tone's text colour on a 6% tint of the same tone mixed
+ * named "Remove <label>", which asks the host to drop the tag (`close`); the host removes it. Each status tone writes its text colour on a 6% tint of the same tone mixed
  * into the primary surface, which keeps 4.5:1 in every brand and both modes (asserted by the tests,
  * lowest 4.64:1 for light warning; at 8% the painted light warning tag is 4.49:1, which axe caught).
  */
@@ -20,7 +20,7 @@ withDefaults(
     /** The words. Short: a state or a category, not a sentence. */
     label: string;
     /** What the state means. `neutral` (the default) is a category with no judgement. */
-    tone?: FlareTone;
+    tone?: FlareTone | "brand";
     /** A leading dot, for a live state (online, running) rather than a category. */
     dot?: boolean;
     /** Draw the label in the monospaced face — an identifier, a code, a version. */
@@ -66,7 +66,7 @@ const { t } = useFlareI18nOptional();
   /* A hairline of the ink gives the tag its edge on any surface (a white row, a grey panel) without
      touching the words' contrast; forced colours replace it with a real border below. */
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--flare-tag-ink) 18%, transparent);
-  font-size: var(--flare-text-caption-font-size);
+  font-size: max(var(--flare-size-font-size-sm), 0.75rem);
   font-weight: var(--flare-size-font-weight-medium);
   line-height: var(--flare-text-caption-line-height);
   vertical-align: middle;
@@ -75,6 +75,10 @@ const { t } = useFlareI18nOptional();
 .flare-tag--neutral {
   --flare-tag-ink: var(--flare-color-text-secondary);
   --flare-tag-surface: var(--flare-color-bg-tertiary);
+}
+.flare-tag--brand {
+  --flare-tag-ink: var(--flare-color-primary-text);
+  --flare-tag-surface: color-mix(in srgb, var(--flare-color-primary) 8%, var(--flare-color-bg-primary));
 }
 .flare-tag--info {
   --flare-tag-ink: var(--flare-color-info-text);

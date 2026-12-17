@@ -11,7 +11,7 @@ import {
 } from "../../shared/icon-glyphs";
 import { NButton, NIcon, NInput } from "naive-ui";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
-import type { FlareDraftSelections } from "../../shared/contracts";
+import type { FlareDraftSelections, GroupMemberRole } from "../../shared/contracts";
 import { useDraftSelection } from "./enhanced/useDraftSelection";
 import { useFileDrop } from "../../composables/composer/useFileDrop";
 import type { VoiceRecordingPayload as RecorderPayload } from "../../composables/composer/useVoiceRecorder";
@@ -54,6 +54,7 @@ import { useComposerWidth } from "./enhanced/useComposerWidth";
  */
 export type FlareComposerToolbarPresentation = "minimal" | "expanded";
 export type FlareComposerMentionCandidate = {
+  role?: GroupMemberRole;
   userId: string;
   label?: string;
   avatarUrl?: string;

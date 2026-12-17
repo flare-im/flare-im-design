@@ -34,7 +34,11 @@ for (const width of [390, 1024]) {
   test(`group avatars align with the sender line or outgoing bubble at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`/embed/component-frame?name=ChatWorkspace&viewport=${width < 600 ? "mobile" : "desktop"}`);
-    await expectAvatars(page.locator(".message-list .message-row"), true, width < 900);
+    const rows = page.locator(".message-list .message-row");
+    const incoming = page.locator(".message-list .message-row:not(.message-row--self)");
+    await expect(incoming.locator(".message-meta__name")).toHaveText(["Ivy Chen", "Ivy Chen"]);
+    await expect(incoming.locator(".message-meta .flare-tag__label")).toHaveText(["群主", "群主"]);
+    await expectAvatars(rows, true, width < 900);
   });
 }
 

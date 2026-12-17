@@ -244,6 +244,7 @@ export const flareMessagesZhCN: FlareMessageTree = {
   },
   group: {
     empty: "还没有群聊",
+    memberNameRole: "{name}，{role}",
     owner: "群主",
     admin: "管理员",
     addMember: "加成员",
@@ -2269,6 +2270,8 @@ export const flareMessagesZhCN: FlareMessageTree = {
   groupDetailUnreadPartial: "仅显示部分未读成员",
   groupDetailUnreadUnavailable: "暂时无法查看未读名单",
   groupDetailMemberNickname: "群昵称",
+  groupOwnerBadge: "主",
+  groupAdminBadge: "管",
   imageAnimated: "动图",
   stickerLoadFailed: "贴纸加载失败",
   messageActionCopyTitle: "复制标题",
@@ -2534,6 +2537,7 @@ export const flareMessagesEnUS: FlareMessageTree = {
   },
   group: {
     empty: "No groups yet",
+    memberNameRole: "{name}, {role}",
     owner: "Owner",
     admin: "Admin",
     addMember: "Add",
@@ -4606,6 +4610,8 @@ export const flareMessagesEnUS: FlareMessageTree = {
   groupDetailUnreadPartial: "Only some unread members are shown",
   groupDetailUnreadUnavailable: "The unread list is unavailable",
   groupDetailMemberNickname: "Group nickname",
+  groupOwnerBadge: "O",
+  groupAdminBadge: "A",
   imageAnimated: "Animated",
   stickerLoadFailed: "Sticker failed to load",
   messageActionCopyTitle: "Copy title",

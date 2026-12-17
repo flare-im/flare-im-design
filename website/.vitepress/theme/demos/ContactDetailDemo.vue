@@ -24,6 +24,7 @@ const contact = {
     <div class="stage">
       <FlareContactDetail
         :contact="contact"
+        member-role="owner"
         @message="show('message')"
         @call="show('call')"
         @video="show('video')"

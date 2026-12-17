@@ -18,6 +18,7 @@ import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
+import 'group_member_name.dart';
 import 'flare_ephemeral_message.dart';
 import 'flare_hit_slop.dart';
 import 'flare_icon.dart';
@@ -44,9 +45,8 @@ part 'flare_message_bubble_layout.dart';
 /// join the three that were always here, so a header never needs words of its own.
 enum FlareConversationKind { single, group, channel, ai, system }
 
-/// One message in a thread — content, sender, receipt. Every row stands alone
-/// (`spec/message-grouping-vectors.json`): its own avatar, its sender name in
-/// groups and a tail on its bubble.
+/// One message in a thread — content, sender, receipt. Each incoming group
+/// message shows the sender's name and any role badge.
 /// Spec: Message/MessageBubble (`FlareMessageBubble`). Pure/presentational:
 /// status comes from host-owned state (the core SDK's receipt projection),
 /// never a network wait.
@@ -441,7 +441,11 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
           );
 
     if (message.isEphemeral) {
-      return Semantics(container: true, label: message.senderName, child: body);
+      return Semantics(
+        container: true,
+        label: _senderLabel(strings),
+        child: body,
+      );
     }
     Widget gestures = InkWell(
       // The hover affordance belongs to the compact actions, not a full-width
@@ -566,7 +570,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     final locale =
         b.locale ?? Localizations.maybeLocaleOf(context)?.toLanguageTag();
     final label = flareMessageAccessibilityLabel(
-      sender: message.senderName,
+      sender: _senderLabel(strings),
       // Rich body nodes announce visible runs. Flat text can expose spoilers.
       preview: message.content is FlareRichTextContent
           ? strings.previewRichText
@@ -689,20 +693,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
           : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (b.rowPresentation.showSenderName)
-          Padding(
-            padding: const EdgeInsets.only(bottom: FlareSizes.spacingXs),
-            // Read in the row's label.
-            child: ExcludeSemantics(
-              child: Text(
-                message.senderName,
-                style: TextStyle(
-                  color: colors.messageMetaForeground,
-                  fontSize: FlareSizes.fontSizeMd,
-                ),
-              ),
-            ),
-          ),
+        if (b.rowPresentation.showSenderName) _senderName(context, colors),
         content,
       ],
     );

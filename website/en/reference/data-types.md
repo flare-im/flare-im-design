@@ -132,7 +132,7 @@ title: Data Types
 | `reserveAvatarSpace` | `boolean` | ✓ | Keep the group gutter stable when the avatar is hidden. |
 | `showSenderName` | `boolean` | ✓ | Render the group sender name for this row. |
 | `avatarPlacement` | `'leading' \| 'trailing'` | ✓ | Logical avatar side for incoming or optional self avatars. |
-| `tail` | `boolean` | ✓ | Draw the bubble tail: a bubble surface ending its run (spec/message-grouping-vectors.json). |
+| `tail` | `boolean` | ✓ | Every bubble surface draws a tail (spec/message-grouping-vectors.json). |
 
 ### Contact {#contact}
 

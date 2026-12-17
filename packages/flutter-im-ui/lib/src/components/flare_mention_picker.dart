@@ -6,6 +6,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'composer/flare_composer_picker_panel.dart';
 import 'flare_avatar.dart';
+import 'group_member_name.dart';
 import 'flare_search_bar.dart';
 
 /// @-mention picker — searchable member list with an optional "Everyone" row.
@@ -21,6 +22,7 @@ class FlareMentionPicker extends StatefulWidget {
   const FlareMentionPicker({
     super.key,
     required this.candidates,
+    this.editorQuery,
     this.allowEveryone = false,
     this.onSelect,
     this.onClose,
@@ -34,6 +36,9 @@ class FlareMentionPicker extends StatefulWidget {
   });
 
   final List<FlareMentionCandidate> candidates;
+
+  /// Text following @ in a desktop editor. Its results retain search order.
+  final String? editorQuery;
   final bool allowEveryone;
   final void Function(FlareMentionCandidate)? onSelect;
   final VoidCallback? onClose;
@@ -69,6 +74,12 @@ class _FlareMentionPickerState extends State<FlareMentionPicker> {
   void initState() {
     super.initState();
     _query.addListener(_onQuery);
+  }
+
+  @override
+  void didUpdateWidget(FlareMentionPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.editorQuery != oldWidget.editorQuery) _active = 0;
   }
 
   void _onQuery() {
@@ -134,7 +145,8 @@ class _FlareMentionPickerState extends State<FlareMentionPicker> {
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
-    final q = _query.text.trim().toLowerCase();
+    final local = _query.text.trim();
+    final q = (local.isEmpty ? widget.editorQuery ?? '' : local).toLowerCase();
     final filtered = widget.candidates.where((c) {
       if (q.isEmpty) return true;
       return c.name.toLowerCase().contains(q) ||
@@ -147,13 +159,11 @@ class _FlareMentionPickerState extends State<FlareMentionPicker> {
       name: widget.everyoneLabel ?? strings.everyone,
       isEveryone: true,
     );
+    final people = filtered.where((c) => !c.isEveryone);
     _results = [
       if (showEveryone) everyone,
-      if (widget.docked) ...[
-        ...filtered.where((c) => c.isEveryone),
-        ...filtered.where((c) => !c.isEveryone),
-      ] else
-        ...filtered,
+      ...filtered.where((c) => c.isEveryone),
+      if (q.isEmpty) ...pinGroupMembers(people, (c) => c.role) else ...people,
     ];
     final rows = _results.isEmpty
         ? _empty(colors, strings)
@@ -389,11 +399,13 @@ class _FlareMentionPickerState extends State<FlareMentionPicker> {
         ),
         child: Row(
           children: [
-            FlareAvatar(
-              userId: c.id,
-              displayName: c.name,
-              avatarUrl: c.avatarUrl,
-              size: _avatarSize,
+            ExcludeSemantics(
+              child: FlareAvatar(
+                userId: c.id,
+                displayName: c.name,
+                avatarUrl: c.avatarUrl,
+                size: _avatarSize,
+              ),
             ),
             const SizedBox(width: FlareSizes.spacingMd),
             Expanded(
@@ -401,10 +413,10 @@ class _FlareMentionPickerState extends State<FlareMentionPicker> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  groupMemberName(
+                    context,
                     c.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    c.role,
                     style: TextStyle(
                       color: colors.textPrimary,
                       fontSize: FlareSizes.fontSizeLg,

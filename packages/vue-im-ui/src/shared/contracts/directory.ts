@@ -1,5 +1,5 @@
 import type { RelationState } from "./relation";
-import type { FlareGroupCapabilities, FlareGroupJoinPolicy, FlareMemberActions } from "./group-permissions";
+import type { GroupMemberRole, FlareGroupCapabilities, FlareGroupJoinPolicy, FlareMemberActions } from "./group-permissions";
 // Contacts / Profile / Layout data contracts (Phase C additions).
 
 export interface FlareContact {
@@ -128,6 +128,7 @@ export interface FlareSettingsSection {
 
 /** A candidate person (or "@all") in the mention picker. */
 export interface FlareMentionCandidate {
+  role?: GroupMemberRole;
   id: string;
   name: string;
   avatarUrl?: string;

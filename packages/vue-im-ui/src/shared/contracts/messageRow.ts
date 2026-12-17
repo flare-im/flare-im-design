@@ -1,3 +1,4 @@
+import type { GroupMemberRole } from "./group-permissions";
 import type { FlareMessageContentLike } from "./message";
 import type { MessageLifecycle, MessageStatusState } from "./message-lifecycle";
 import type { FlareMessageReadSummary } from "./message-receipt";
@@ -10,6 +11,7 @@ export type MessageLike = {
   conversationId?: string;
   senderId: string;
   senderDisplayName: string;
+  senderRole?: GroupMemberRole;
   senderAvatar?: string;
   conversationSeq: number;
   createdAt: number;

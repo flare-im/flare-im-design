@@ -149,8 +149,8 @@ class _ToneTag extends StatelessWidget {
         strings: FlareStrings.of(context),
       ),
       tone: unmapped
-          ? FlareStatusTone.neutral
-          : FlareStatusTone.values.byName(tone.name),
+          ? FlareTagTone.neutral
+          : FlareTagTone.values.byName(tone.name),
     );
     final max = maxWidth;
     return max == null

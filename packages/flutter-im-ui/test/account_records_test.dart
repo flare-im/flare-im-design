@@ -141,7 +141,7 @@ void main() {
         findsOneWidget,
       );
       final tag = find.descendant(of: entry, matching: find.byType(FlareTag));
-      expect(tester.widget<FlareTag>(tag).tone, FlareStatusTone.warning);
+      expect(tester.widget<FlareTag>(tag).tone, FlareTagTone.warning);
       expect(
         find.descendant(of: entry, matching: find.text('待审核')),
         findsOneWidget,

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../models/directory_data.dart';
+import '../models/group_management.dart';
+import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import '../utils/latin_letters.dart';
 import '../utils/pinyin_initials.dart';
 import 'flare_avatar.dart';
+import 'group_member_name.dart';
 import 'flare_checkbox.dart';
 import 'flare_icon.dart';
 import 'flare_section_title.dart';
@@ -30,6 +33,7 @@ class FlareContactItem extends StatelessWidget {
   const FlareContactItem({
     super.key,
     required this.item,
+    this.memberRole,
     this.showPresence = true,
     this.onSelect,
     this.selectable = false,
@@ -41,6 +45,7 @@ class FlareContactItem extends StatelessWidget {
   });
 
   final FlareContact item;
+  final FlareGroupMemberRole? memberRole;
 
   /// The row stands for a group: its avatar is the group's rounded square.
   final bool group;
@@ -72,20 +77,23 @@ class FlareContactItem extends StatelessWidget {
           ),
           const SizedBox(width: FlareSizes.spacingMd),
         ],
-        FlareAvatar(
-          userId: item.id,
-          displayName: item.name,
-          avatarUrl: item.avatarUrl,
-          size: FlareSizes.componentListAvatarSize,
-          presence: showPresence ? item.presence : null,
-          group: group,
+        ExcludeSemantics(
+          excluding: memberRole != null,
+          child: FlareAvatar(
+            userId: item.id,
+            displayName: item.name,
+            avatarUrl: item.avatarUrl,
+            size: FlareSizes.componentListAvatarSize,
+            presence: showPresence ? item.presence : null,
+            group: group,
+          ),
         ),
         const SizedBox(width: FlareSizes.spacing2sm),
         Expanded(
-          child: Text(
+          child: groupMemberName(
+            context,
             item.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            memberRole,
             style: TextStyle(
               color: current ? colors.primaryText : colors.textPrimary,
               fontSize: FlareSettingsRow.labelSize(context),
@@ -115,7 +123,11 @@ class FlareContactItem extends StatelessWidget {
       identity = Semantics(
         container: true,
         checked: selected,
-        label: item.name,
+        label: groupMemberLabel(
+          FlareStrings.of(context),
+          item.name,
+          memberRole,
+        ),
         onTap: onToggleSelect,
         excludeSemantics: true,
         child: identity,

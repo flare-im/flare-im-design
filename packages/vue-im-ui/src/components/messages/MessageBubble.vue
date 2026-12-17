@@ -16,6 +16,8 @@ import type { FlareLocationValue } from "../../shared/contracts/location";
 import MessageBubbleHoverToolbar from "./MessageBubbleHoverToolbar.vue";
 import { vFlareLoop } from "../../composables/visible-loop";
 import { vMessageChange } from "./message-motion";
+import FlareTag from "../general/FlareTag.vue";
+import { memberIdentity } from "../contacts/member-role";
 import MessageStatus from "./MessageStatus.vue";
 import MessageMenu from "./MessageMenu.vue";
 import MessageMeta from "./MessageMeta.vue";
@@ -186,6 +188,8 @@ const {
   senderLabel, senderAvatarUrl, senderInitial, senderTint, rowPresentation,
   showSenderMeta, showSenderAvatar, canOpenSender, reserveAvatarSpace, showSelectControl,
 } = useMessageBubbleRow(props, { t, surface, isSystemLike, isRecalled });
+const sender = computed(() => memberIdentity(t, senderLabel.value,
+  showSenderMeta.value && props.conversationKind === "group" ? props.message.senderRole : undefined));
 const recalledHint = computed(() => {
   if (isDeleted.value) return t("message.deleted");
   if (props.self) return t("message.recalledSelf");
@@ -198,7 +202,8 @@ const {
   messageTimeText, showMessageStatus, messageEphemeral, showMessageMeta, metaPlacement, readSummary,
   metaStatus, metaProps, metaUnderSurface, showFailedBadge, bubbleA11yLabel,
 } = useMessageBubbleMeta(props, {
-  t, locale, surface, contentType, deliveryStatus, isFailed, isSystemLike, isRecalled, isEdited, messagePinned, senderLabel,
+  t, locale, surface, contentType, deliveryStatus, isFailed, isSystemLike, isRecalled, isEdited, messagePinned,
+  senderLabel: computed(() => sender.value.name),
 });
 // The read ring and the failed badge are keys only while the host listens for them (listeners are read at render).
 const metaListeners = computed(() => {
@@ -374,6 +379,7 @@ function emitMediaHoverAction(): void {
 
     <div v-if="showSenderMeta" class="message-meta" :aria-hidden="showSelectControl || undefined">
       <span class="message-meta__name">{{ senderLabel }}</span>
+      <FlareTag v-if="sender.tag" v-bind="sender.tag" />
     </div>
 
     <div v-if="isSystemLike" class="message-recalled-hint">

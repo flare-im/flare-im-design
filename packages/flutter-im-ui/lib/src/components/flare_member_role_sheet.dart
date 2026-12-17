@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/group_management.dart';
+import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
 import 'flare_icon.dart';
+import 'group_member_name.dart';
 
 /// The member the sheet acts on; [id] must be stable and is echoed in the callback.
 @immutable
@@ -46,9 +48,9 @@ class FlareMemberRoleSheet extends StatefulWidget {
     this.actions,
     this.muteDurations = const <FlareMemberMuteDuration>[],
     this.busy = false,
-    this.ownerRoleText = '群主',
-    this.adminRoleText = '管理员',
-    this.memberRoleText = '成员',
+    this.ownerRoleText,
+    this.adminRoleText,
+    this.memberRoleText,
     this.mutedText = '已禁言',
     this.promoteText = '设为管理员',
     this.demoteText = '取消管理员',
@@ -74,10 +76,8 @@ class FlareMemberRoleSheet extends StatefulWidget {
   /// Host sets this synchronously before dispatching; disables every action.
   final bool busy;
 
-  final String ownerRoleText,
-      adminRoleText,
-      memberRoleText,
-      mutedText,
+  final String? ownerRoleText, adminRoleText, memberRoleText;
+  final String mutedText,
       promoteText,
       demoteText,
       muteText,
@@ -129,10 +129,12 @@ class _FlareMemberRoleSheetState extends State<FlareMemberRoleSheet> {
     FlareMemberRoleAction.remove => 'remove-member',
   };
 
-  String get _roleText => switch (widget.member.role) {
+  String? get _roleText => switch (widget.member.role) {
     FlareGroupMemberRole.owner => widget.ownerRoleText,
     FlareGroupMemberRole.admin => widget.adminRoleText,
-    FlareGroupMemberRole.member => widget.memberRoleText,
+    FlareGroupMemberRole.member =>
+      widget.memberRoleText ??
+          FlareStrings.of(context).memberRoleSheetMemberRole,
   };
 
   void _select(FlareMemberRoleActionEntry entry) {
@@ -184,7 +186,6 @@ class _FlareMemberRoleSheetState extends State<FlareMemberRoleSheet> {
       child: FocusTraversalGroup(
         child: Semantics(
           container: true,
-          label: widget.member.name,
           child: SafeArea(
             top: false,
             child: Padding(
@@ -232,11 +233,13 @@ class _FlareMemberRoleSheetState extends State<FlareMemberRoleSheet> {
       ),
       child: Row(
         children: [
-          FlareAvatar(
-            userId: widget.member.id,
-            displayName: widget.member.name,
-            avatarUrl: widget.member.avatarUrl,
-            size: 40,
+          ExcludeSemantics(
+            child: FlareAvatar(
+              userId: widget.member.id,
+              displayName: widget.member.name,
+              avatarUrl: widget.member.avatarUrl,
+              size: 40,
+            ),
           ),
           const SizedBox(width: FlareSizes.spacingMd),
           Expanded(
@@ -244,70 +247,32 @@ class _FlareMemberRoleSheetState extends State<FlareMemberRoleSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                groupMemberName(
+                  context,
                   widget.member.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  widget.member.role,
+                  roleLabel: _roleText,
                   style: TextStyle(
                     color: colors.textPrimary,
                     fontSize: FlareSizes.fontSizeXl,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 3),
-                Wrap(
-                  spacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: widget.member.role == FlareGroupMemberRole.member
-                            ? colors.bgSecondary
-                            : colors.primary.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(
-                          FlareSizes.radiusSm,
-                        ),
-                      ),
-                      child: Text(
-                        _roleText,
+                if (widget.member.muted)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FlareIcon('silence', size: 12, color: colors.warningText),
+                      const SizedBox(width: 3),
+                      Text(
+                        widget.mutedText,
                         style: TextStyle(
-                          color:
-                              widget.member.role == FlareGroupMemberRole.member
-                              ? colors.textSecondary
-                              : colors.primary,
+                          color: colors.warningText,
                           fontSize: FlareSizes.fontSizeSm,
-                          fontWeight:
-                              widget.member.role == FlareGroupMemberRole.member
-                              ? FontWeight.w400
-                              : FontWeight.w600,
                         ),
                       ),
-                    ),
-                    if (widget.member.muted)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          FlareIcon(
-                            'silence',
-                            size: 12,
-                            color: colors.warningText,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            widget.mutedText,
-                            style: TextStyle(
-                              color: colors.warningText,
-                              fontSize: FlareSizes.fontSizeSm,
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
+                    ],
+                  ),
               ],
             ),
           ),

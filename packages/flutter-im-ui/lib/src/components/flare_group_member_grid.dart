@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../models/directory_data.dart';
+import '../models/group_management.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
 import 'flare_section_title.dart';
+import 'group_member_name.dart';
 
 /// Group members — a section heading (群成员, the count and a chevron that
 /// opens the roster) over one line of member keys, the add-member key last.
@@ -12,13 +14,14 @@ import 'flare_section_title.dart';
 /// [FlareSizes.touchTargetMin] that opens the roster.
 /// Spec: Contacts/GroupMemberGrid (`FlareGroupMemberGrid`).
 ///
-/// A key is [cellWidth] wide: the [FlareSizes.componentListAvatarSize] avatar
+/// A key is [cellWidth] wide: the 40-point avatar
 /// over the name in 13 secondary text. [members] may be longer than one line
 /// holds; the keys that fit are drawn.
 class FlareGroupMemberGrid extends StatelessWidget {
   const FlareGroupMemberGrid({
     super.key,
-    required this.members,
+    required List<FlareContact> members,
+    this.roles,
     this.showAdd = true,
     this.onSelect,
     this.onAddMember,
@@ -27,9 +30,24 @@ class FlareGroupMemberGrid extends StatelessWidget {
     this.addLabel = '加成员',
     this.memberCountText,
     this.total,
-  });
+  }) : _members = members;
 
-  final List<FlareContact> members;
+  static const _avatarSize = 40.0;
+  final List<FlareContact> _members;
+  final FlareGroupMemberRoles? roles;
+
+  /// Includes the add tile, when present.
+  static const previewMemberCells = 20;
+
+  List<FlareContact> get members {
+    final group = roles;
+    if (group == null) return _members;
+    return pinGroupMembers(
+      _members,
+      (m) => groupDetailMemberRole(group, m.id),
+    ).take(showAdd ? previewMemberCells - 1 : previewMemberCells).toList();
+  }
+
   final bool showAdd;
   final void Function(String id)? onSelect;
   final VoidCallback? onAddMember;
@@ -50,7 +68,8 @@ class FlareGroupMemberGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
-    final count = total ?? members.length;
+    final count = total ?? _members.length;
+    final preview = members;
     final openMembers = onOpenMembers;
     final countText =
         memberCountText?.call(count) ??
@@ -99,16 +118,16 @@ class FlareGroupMemberGrid extends StatelessWidget {
               ),
             ),
           ),
-        if (members.isNotEmpty || showAdd)
+        if (preview.isNotEmpty || showAdd)
           LayoutBuilder(
             builder: (context, constraints) {
               final fit =
                   ((constraints.maxWidth - flarePageInset * 2) / cellWidth)
                       .floor()
                       .clamp(1, 1 << 20);
-              final shown = members
+              final shown = preview
                   .take(showAdd ? fit - 1 : fit)
-                  .map((m) => _cell(colors, m));
+                  .map((m) => _cell(context, colors, m));
               return Padding(
                 padding: const EdgeInsets.fromLTRB(
                   flarePageInset,
@@ -124,17 +143,73 @@ class FlareGroupMemberGrid extends StatelessWidget {
     );
   }
 
-  Widget _cell(FlareColors colors, FlareContact m) => _key(
-    onTap: () => onSelect?.call(m.id),
-    label: m.name,
-    colors: colors,
-    child: FlareAvatar(
-      userId: m.id,
-      displayName: m.name,
-      avatarUrl: m.avatarUrl,
-      size: FlareSizes.componentListAvatarSize,
-    ),
-  );
+  Widget _cell(BuildContext context, FlareColors colors, FlareContact m) {
+    final group = roles;
+    final role = group == null ? null : groupDetailMemberRole(group, m.id);
+    final strings = FlareStrings.of(context);
+    return _key(
+      onTap: onSelect == null ? null : () => onSelect!(m.id),
+      label: m.name,
+      semanticsLabel: groupMemberLabel(strings, m.name, role),
+      colors: colors,
+      child: Stack(
+        alignment: Alignment.bottomRight,
+        children: [
+          FlareAvatar(
+            userId: m.id,
+            displayName: m.name,
+            avatarUrl: m.avatarUrl,
+            size: _avatarSize,
+          ),
+          if (role == FlareGroupMemberRole.owner ||
+              role == FlareGroupMemberRole.admin)
+            _badge(
+              context,
+              colors,
+              strings,
+              role == FlareGroupMemberRole.owner,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _badge(
+    BuildContext context,
+    FlareColors colors,
+    FlareStrings strings,
+    bool owner,
+  ) {
+    final size = MediaQuery.textScalerOf(
+      context,
+    ).scale(18).clamp(0.0, _avatarSize / 2);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        // A translucent secondary label in dark mode cannot back white text.
+        color: owner ? colors.primary : FlareColors.light.textSecondary,
+        border: Border.all(
+          color: colors.bgPrimary,
+          width: FlareSizes.spacing3xs,
+        ),
+      ),
+      alignment: Alignment.center,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          owner ? strings.groupOwnerBadge : strings.groupAdminBadge,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: FlareSizes.fontSizeXs,
+            height: 1,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _addCell(FlareColors colors) => _key(
     onTap: onAddMember,
@@ -144,7 +219,7 @@ class FlareGroupMemberGrid extends StatelessWidget {
     child: CustomPaint(
       painter: _DashedCirclePainter(colors.borderHover),
       child: SizedBox.square(
-        dimension: FlareSizes.componentListAvatarSize,
+        dimension: _avatarSize,
         child: Icon(
           Icons.add,
           color: colors.textTertiary,
@@ -157,27 +232,33 @@ class FlareGroupMemberGrid extends StatelessWidget {
   Widget _key({
     required VoidCallback? onTap,
     required String label,
+    String? semanticsLabel,
     required FlareColors colors,
     required Widget child,
   }) => GestureDetector(
     onTap: onTap,
-    child: SizedBox(
-      width: cellWidth,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          child,
-          const SizedBox(height: FlareSizes.spacingXs),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: colors.textSecondary,
-              fontSize: FlareSizes.fontSizeMd,
+    child: Semantics(
+      label: semanticsLabel ?? label,
+      button: onTap != null,
+      excludeSemantics: true,
+      child: SizedBox(
+        width: cellWidth,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            child,
+            const SizedBox(height: FlareSizes.spacingXs),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontSize: FlareSizes.fontSizeMd,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

@@ -12,7 +12,8 @@ import 'flare_avatar.dart';
 import 'flare_bottom_sheet.dart';
 import 'flare_button.dart';
 import 'flare_checkbox.dart';
-import 'flare_contact_list.dart';
+import 'flare_contact_item.dart';
+import 'group_member_name.dart';
 import 'flare_empty_state.dart';
 import 'flare_group_member_grid.dart';
 import 'flare_qr_card.dart';
@@ -36,15 +37,15 @@ part 'flare_group_detail_sheets.dart';
 ///
 /// Every management entry follows the host's answer: `model.capabilities`
 /// through [groupManagementEntries], and each member's sheet through
-/// `model.memberActions` ([groupDetailMemberActions]). The kit reads no role or
-/// owner rule of its own.
+/// `model.memberActions` ([groupDetailMemberActions]). Displayed roles never
+/// grant management permissions.
 ///
 /// Transferring ownership is confirmed here, inside the member sheet it starts
 /// from. Removing a member and leaving / dissolving are emitted as tapped: the
 /// host confirms them (e.g. with `FlareDangerConfirm.show(action:)`) because it
 /// owns the busy and error states of the write.
 ///
-/// The member grid previews the first [previewMemberCells] cells (the add
+/// The member grid previews the first [FlareGroupMemberGrid.previewMemberCells] cells (the add
 /// tile included when the viewer may invite); its header opens a sheet of
 /// every member with a search field, where choosing a member opens the same
 /// member actions as the grid.
@@ -186,10 +187,6 @@ class FlareGroupDetail extends StatefulWidget {
   /// e.g. a report entry.
   final Widget? footer;
 
-  /// Cells in the member preview grid, the add tile included: four rows of
-  /// five.
-  static const previewMemberCells = 20;
-
   @override
   State<FlareGroupDetail> createState() => _FlareGroupDetailState();
 }
@@ -314,17 +311,14 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
         // 12-16). A manager renames from the 修改群名称 row.
         FlareGroupMemberGrid(
           // A preview: a 500-member group does not draw 500 avatars here.
-          members: m.members
-              .take(
-                _can(FlareGroupManagementEntry.inviteMembers)
-                    ? FlareGroupDetail.previewMemberCells - 1
-                    : FlareGroupDetail.previewMemberCells,
-              )
-              .toList(),
+          members: m.members,
+          roles: m,
           total: m.memberCount,
           title: name,
           showAdd: _can(FlareGroupManagementEntry.inviteMembers),
-          onSelect: _onMemberSelect,
+          onSelect: (id) => _onMemberSelect(
+            m.members.firstWhere((member) => member.id == id),
+          ),
           onAddMember: _openInvite,
           onOpenMembers: _showMembers,
         ),
