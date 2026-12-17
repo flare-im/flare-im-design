@@ -6493,8 +6493,8 @@
         ]
       },
       "summary": {
-        "en": "Compact status strip (connection / sync / runtime) with a tone, an optional pulsing dot and an optional inline action.",
-        "zh": "紧凑状态条（连接 / 同步 / 运行时）—— 语气色 + 可选脉冲圆点 + 可选内联操作。"
+        "en": "Show a status in a compact banner or lead a Vue page with a status card and an optional action.",
+        "zh": "用紧凑横幅提示状态，或在 Vue 页面顶部用卡片展示状态和可选操作。"
       },
       "aliases": [
         "Feedback",
@@ -6550,7 +6550,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#StatusBanner",
-      "searchText": "statusbanner feedback general-ui stable feedback feedback 状态与反馈 default action dismiss supportsconfiguration supportsslots compact status strip (connection / sync / runtime) with a tone, an optional pulsing dot and an optional inline action. 紧凑状态条（连接 / 同步 / 运行时）—— 语气色 + 可选脉冲圆点 + 可选内联操作。"
+      "searchText": "statusbanner feedback general-ui stable feedback feedback 状态与反馈 default action dismiss supportsconfiguration supportsslots show a status in a compact banner or lead a vue page with a status card and an optional action. 用紧凑横幅提示状态，或在 vue 页面顶部用卡片展示状态和可选操作。"
     },
     {
       "name": "ConnectionNotice",
@@ -23715,6 +23715,13 @@
       "docExamples": {
         "variants": [
           {
+            "name": "variant",
+            "values": [
+              "default",
+              "aligned"
+            ]
+          },
+          {
             "name": "labelPlacement",
             "values": [
               "start",
@@ -25407,6 +25414,13 @@
             ]
           },
           {
+            "name": "variant",
+            "values": [
+              "default",
+              "bar"
+            ]
+          },
+          {
             "name": "orientation",
             "values": [
               "horizontal",
@@ -25422,8 +25436,8 @@
         ]
       },
       "summary": {
-        "en": "Steps — progress through a fixed sequence: done, current (in progress / failed / waiting), to come; horizontal or vertical.",
-        "zh": "步骤条 —— 固定流程的进度：已完成、当前（进行中 / 出错 / 等待）、未开始；横向或纵向。"
+        "en": "Show progress through a fixed sequence with numbered markers or a horizontal bar divided into equal segments.",
+        "zh": "用编号或等宽分段横条展示固定流程的进度。"
       },
       "aliases": [
         "Navigation",
@@ -25471,7 +25485,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#Steps",
-      "searchText": "steps navigation general-ui stable navigation navigation 导航 wait process finish error supportsconfiguration steps — progress through a fixed sequence: done, current (in progress / failed / waiting), to come; horizontal or vertical. 步骤条 —— 固定流程的进度：已完成、当前（进行中 / 出错 / 等待）、未开始；横向或纵向。"
+      "searchText": "steps navigation general-ui stable navigation navigation 导航 wait process finish error supportsconfiguration show progress through a fixed sequence with numbered markers or a horizontal bar divided into equal segments. 用编号或等宽分段横条展示固定流程的进度。"
     },
     {
       "name": "DynamicTags",

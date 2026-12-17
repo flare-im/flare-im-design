@@ -52,6 +52,18 @@ describe("description-list rules", () => {
 });
 
 describe("FlareDescriptionList", () => {
+  it("keeps aligned labels and values together in one list, including wide and custom rows", () => {
+    const list = mountList({ items: user, variant: "aligned", appearance: "card", columns: 3, labelPlacement: "top" }, {
+      "item-status": () => h("mark", "在线"),
+    });
+    expect(list.classes()).toContain("flare-description-list--aligned");
+    expect(list.classes()).not.toContain("flare-description-list--label-top");
+    expect(list.attributes("style")).toContain("--flare-description-list-columns: 1");
+    for (const row of list.findAll("dl > div")) expect(row.attributes("style")).toContain("--flare-description-list-span: 1");
+    expect(list.get("dd mark").text()).toBe("在线");
+    expect(list.get("dd button").attributes("aria-label")).toBe("复制用户 ID");
+  });
+
   it("is a real description list: one dt and one dd per line, in order", () => {
     const list = mountList({ items: user });
     const groups = list.findAll("dl > div");

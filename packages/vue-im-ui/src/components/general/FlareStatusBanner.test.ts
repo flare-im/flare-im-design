@@ -16,6 +16,21 @@ function mountBanner(props: Record<string, unknown>, locale: FlareLocale = "zh-C
 }
 
 describe("FlareStatusBanner", () => {
+  it("presents a page status with a tiled icon, heading and optional action", async () => {
+    const banner = mountBanner({ card: true, icon: "clock", title: "Processing", text: "Check again later.", actionText: "History" });
+    expect(banner.classes()).toContain("is-card");
+    expect(banner.attributes("role")).toBe("status");
+    expect(banner.get(".flare-icon-tile").attributes("aria-hidden")).toBe("true");
+    expect(banner.get(".flare-status-banner__title").text()).toBe("Processing");
+    expect(banner.get(".flare-status-banner__text").text()).toBe("Check again later.");
+    const action = banner.get("button");
+    expect(action.text()).toBe("History");
+    await action.trigger("click");
+    expect(banner.emitted("action")).toHaveLength(1);
+    expect(mountBanner({ card: true, text: "Saved", actionText: "Open", actionDisabled: true })
+      .get("button").attributes("disabled")).toBeDefined();
+  });
+
   it("is a polite status strip of one line by default, with nothing to close", () => {
     const banner = mountBanner({ text: "正在同步", tone: "info" });
     expect(banner.attributes("role")).toBe("status");

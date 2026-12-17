@@ -19,6 +19,9 @@ it("switches at the measured pane thresholds and keeps phone actions reachable",
     slots: { footer: () => h(FlareButton, { label: "Filter" }) },
   });
   try {
+    expect(wrapper.getComponent(FlareScreen).props("surface")).toBe("surface");
+    await wrapper.setProps({ surface: "canvas" });
+    expect(wrapper.getComponent(FlareScreen).props("surface")).toBe("canvas");
     expect(wrapper.get<HTMLElement>("main").element.style.getPropertyValue("--flare-screen-safe-bottom")).toBe("28px");
     for (const [width, mode] of [[679, "singlePane"], [680, "dualPane"], [979, "dualPane"], [980, "triplePane"]] as const) {
       resize([{ contentRect: { width } }]);

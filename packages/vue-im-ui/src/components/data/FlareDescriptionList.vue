@@ -27,6 +27,8 @@ const props = withDefaults(
   defineProps<{
     /** The lines, in reading order. */
     items: readonly FlareDescriptionItem[];
+    /** Aligned rows keep a label and a trailing value together, one pair per line. */
+    variant?: "default" | "aligned";
     /** Columns on a wide container (1–4). Under 480px of its own width the list is one column. */
     columns?: number;
     /** `start` puts each label beside its value; `top` puts it above. */
@@ -38,7 +40,7 @@ const props = withDefaults(
     /** Host-provided clipboard writer, such as a sandbox bridge. */
     copyText?: (text: string) => Promise<void>;
   }>(),
-  { columns: 2, labelPlacement: "start", label: undefined, appearance: "plain" },
+  { variant: "default", columns: 2, labelPlacement: "start", label: undefined, appearance: "plain" },
 );
 const emit = defineEmits<{
   /** After a copy key: `copied` is false when the clipboard refused the text. */
@@ -46,7 +48,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useFlareI18nOptional();
-const cols = computed(() => descriptionColumns(props.columns));
+const cols = computed(() => props.variant === "aligned" ? 1 : descriptionColumns(props.columns));
 const style = computed(() => ({ "--flare-description-list-columns": String(cols.value) }));
 
 function copyable(item: FlareDescriptionItem): boolean {
@@ -73,7 +75,7 @@ function copy(item: FlareDescriptionItem): void {
 <template>
   <div
     class="flare-description-list"
-    :class="[`flare-description-list--${appearance}`, `flare-description-list--label-${labelPlacement}`]"
+    :class="[`flare-description-list--${appearance}`, variant === 'aligned' ? 'flare-description-list--aligned' : `flare-description-list--label-${labelPlacement}`]"
     :role="label ? 'group' : undefined"
     :aria-label="label || undefined"
     :style="style"
@@ -168,6 +170,28 @@ function copy(item: FlareDescriptionItem): void {
 }
 .flare-description-list__text.is-monospace { font-family: var(--flare-component-font-family-mono); }
 .flare-description-list__empty { color: var(--flare-color-text-tertiary); }
+.flare-description-list--aligned.flare-description-list--card {
+  padding-block: 0;
+  border: none;
+  border-radius: var(--flare-size-radius-2xl);
+}
+.flare-description-list--aligned .flare-description-list__grid { gap: 0; }
+.flare-description-list--aligned .flare-description-list__item {
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--flare-size-spacing-md);
+  padding-block: var(--flare-size-spacing-2md);
+}
+.flare-description-list--aligned .flare-description-list__item + .flare-description-list__item {
+  border-block-start: 1px solid var(--flare-color-border-secondary);
+}
+.flare-description-list--aligned .flare-description-list__label { font-size: var(--flare-text-body-font-size); }
+.flare-description-list--aligned .flare-description-list__value {
+  justify-content: flex-end;
+  text-align: end;
+  font-size: var(--flare-size-font-size-2xl);
+  font-weight: var(--flare-size-font-weight-semibold);
+}
 /* The key sits on the value's first line and does not make the line taller than its text needs. */
 .flare-description-list__copy {
   flex: none;

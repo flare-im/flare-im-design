@@ -13438,8 +13438,8 @@
       "name": "StatusBanner",
       "category": "Feedback",
       "summary": {
-        "en": "Compact status strip (connection / sync / runtime) with a tone, an optional pulsing dot and an optional inline action.",
-        "zh": "紧凑状态条（连接 / 同步 / 运行时）—— 语气色 + 可选脉冲圆点 + 可选内联操作。"
+        "en": "Show a status in a compact banner or lead a Vue page with a status card and an optional action.",
+        "zh": "用紧凑横幅提示状态，或在 Vue 页面顶部用卡片展示状态和可选操作。"
       },
       "dataSource": {
         "en": "presentational only",
@@ -13488,11 +13488,38 @@
           }
         },
         {
+          "name": "card",
+          "type": "boolean",
+          "description": {
+            "en": "Place the title and action above the message on a card. Use a canvas background behind it.",
+            "zh": "在卡片上方并排显示标题和操作，下方放说明。适合搭配 canvas 页面背景。"
+          },
+          "platforms": ["vue"]
+        },
+        {
+          "name": "icon",
+          "type": "FlareIconName",
+          "description": {
+            "en": "Use a leading icon instead of the dot. Cards show the icon on a tinted tile.",
+            "zh": "用图标替换圆点。卡片模式下，图标显示在左侧带底色的方块内。"
+          },
+          "platforms": ["vue"]
+        },
+        {
+          "name": "actionDisabled",
+          "type": "boolean",
+          "description": {
+            "en": "Disable the action while a request is pending.",
+            "zh": "请求处理中可禁用操作，避免重复触发。"
+          },
+          "platforms": ["vue"]
+        },
+        {
           "name": "title",
           "type": "string",
           "description": {
-            "en": "A bold first line over the text — a notice's subject (a console's platform announcement). Web consoles.",
-            "zh": "正文上方加粗的第一行 —— 通知的主题（控制台的平台公告）。用于 Web 控制台。"
+            "en": "Heading above the status message.",
+            "zh": "状态说明上方的标题。"
           },
           "platforms": [
             "vue"
@@ -34406,6 +34433,15 @@
           }
         },
         {
+          "name": "variant",
+          "type": "'default' | 'aligned'",
+          "default": "'default'",
+          "description": {
+            "en": "Use `aligned` for a single list with labels at the start, bold values at the end and dividers between rows. It overrides `columns` and `labelPlacement`. Pair with `appearance=\"card\"` for a grouped surface.",
+            "zh": "用 `aligned` 每行展示一项，标签靠左，值靠右加粗，行间显示分隔线。此时忽略 `columns` 和 `labelPlacement`。配合 `appearance=\"card\"` 显示为一张卡片。"
+          }
+        },
+        {
           "name": "columns",
           "type": "number",
           "default": "2",
@@ -34442,8 +34478,8 @@
         }
       ],
       "notes": {
-        "en": "Lines render through `item-<key>` scoped slots (`{ item, value }`) when the value is more than text — a Tag, a link, an avatar. A copy key writes the value's text and reports `copy(key, copied)`; the host shows the toast. An empty value is a dash that a screen reader reads as \"Not set\", never a blank or \"null\"; zero is a value. Vue only: native N/A. It is a console component (detail drawers for users, applications, messages and audit events); no Flutter, SwiftUI or Compose app ships an admin console, and a native widget nobody renders would only drift from this one. Add the native kits when a native screen needs it, with the same contract.",
-        "zh": "某一行不只是文字时（标签、链接、头像）用 `item-<key>` 作用域插槽（`{ item, value }`）渲染。复制键写入该值的文字并上报 `copy(key, copied)`，提示由宿主给。空值是一条横线，读屏读作「未设置」，绝不是空白或「null」；0 是值。仅 Vue，原生端 N/A：这是控制台组件（用户、应用、消息与审计事件的详情抽屉）；Flutter、SwiftUI、Compose 端没有任何 App 提供管理控制台，一个无人渲染的原生控件只会和这里渐行渐远。等原生界面真正需要时再按同一契约实现。"
+        "en": "Use the `item-<key>` slot to render a custom value. The copy action reports `copy(key, copied)`. Empty values appear as a dash and are announced as \"Not set\". Zero stays visible. For aligned rows in Flutter use `FlareDescriptionRowsVariant.aligned` on `FlareDescriptionRows`.",
+        "zh": "用 `item-<key>` 插槽定制值。复制操作上报 `copy(key, copied)`。空值显示横线，读屏播报「未设置」，数值 0 正常显示。Flutter 可将 `FlareDescriptionRows` 的 `variant` 设为 `FlareDescriptionRowsVariant.aligned`。"
       },
       "platforms": {
         "vue": {
@@ -36535,8 +36571,8 @@
       "name": "Steps",
       "category": "Navigation",
       "summary": {
-        "en": "Steps — progress through a fixed sequence: done, current (in progress / failed / waiting), to come; horizontal or vertical.",
-        "zh": "步骤条 —— 固定流程的进度：已完成、当前（进行中 / 出错 / 等待）、未开始；横向或纵向。"
+        "en": "Show progress through a fixed sequence with numbered markers or a horizontal bar divided into equal segments.",
+        "zh": "用编号或等宽分段横条展示固定流程的进度。"
       },
       "dataSource": {
         "en": "host-owned step titles and the current index",
@@ -36581,6 +36617,19 @@
           }
         },
         {
+          "name": "variant",
+          "type": "\"default\" | \"bar\"",
+          "required": false,
+          "default": "\"default\"",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Use bar for equal horizontal segments with labels below. Completed and active segments use the primary color, pending ones are gray and failed ones are red.",
+            "zh": "默认显示编号。bar 将等宽横条放在标签上方。已完成和进行中的段用主色，未开始的段用灰色，出错的段用红色。"
+          }
+        },
+        {
           "name": "orientation",
           "type": "\"horizontal\" | \"vertical\"",
           "required": false,
@@ -36589,8 +36638,8 @@
             "vue"
           ],
           "description": {
-            "en": "Layout direction.",
-            "zh": "排列方向。"
+            "en": "Direction of the numbered steps. The bar variant is always horizontal.",
+            "zh": "编号步骤的排列方向。条形变体始终横向排列。"
           }
         },
         {
@@ -36631,8 +36680,8 @@
         }
       },
       "notes": {
-        "en": "Vue only; Flutter, SwiftUI and Compose: not yet implemented. It is an admin-console control (upload and wizard progress); add the native kits with the same contract when a native screen needs it.",
-        "zh": "仅 Vue；Flutter、SwiftUI、Compose 尚未实现。这是控制台控件（upload and wizard progress），原生界面需要时按同一契约实现。"
+        "en": "Use short labels for bars on narrow screens. Longer labels wrap within their segment. Screen readers announce each step’s state. In Flutter use `FlarePluginStepsView` with `FlarePluginStepsVariant.bar`.",
+        "zh": "窄屏条形步骤建议使用简短标签。较长的标签在各自段内换行。读屏会播报每一步的状态。Flutter 可将 `FlarePluginStepsView` 的 `variant` 设为 `FlarePluginStepsVariant.bar`。"
       },
       "accessibility": {
         "role": "list",

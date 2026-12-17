@@ -9,6 +9,14 @@ const noticeOpen = ref(true);
 
 <template>
   <div class="sb-demo">
+    <FlareStatusBanner
+      card
+      icon="clock"
+      title="正在同步"
+      text="同步完成后即可查看最新记录。"
+      action-text="查看进度"
+      @action="log = '查看进度 · view progress'"
+    />
     <FlareStatusBanner tone="info" text="正在连接服务器… · Connecting" pulse />
     <FlareStatusBanner tone="success" text="已连接 · Online" />
     <FlareStatusBanner tone="warning" text="网络不稳定，正在重试 · Reconnecting" pulse />

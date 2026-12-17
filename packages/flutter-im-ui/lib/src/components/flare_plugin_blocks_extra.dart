@@ -14,6 +14,8 @@ import 'flare_status_banner.dart';
 import 'flare_tag.dart';
 import 'qr/flare_qr_code_frame.dart';
 
+part 'flare_plugin_steps_view.dart';
+
 /// What an image block asks the host for: a package asset path or the id of
 /// a file the plugin uploaded privately.
 typedef FlarePluginImageSource = ({String? asset, String? fileId});
@@ -936,149 +938,6 @@ class _FlarePluginHeroViewState extends State<FlarePluginHeroView> {
     );
   }
 }
-
-/// 2 to 6 steps on a line: done (a check), failed (a cross), current (the
-/// brand ring) or pending (its number), the state also said in words.
-class FlarePluginStepsView extends StatelessWidget {
-  const FlarePluginStepsView({super.key, required this.block});
-  final FlarePluginStepsBlock block;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
-    final strings = FlareStrings.of(context);
-    const marker = FlareSizes.spacingXl;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (i, step) in block.items.indexed)
-          Expanded(
-            child: Semantics(
-              key: ValueKey('flare-plugin-step-${step.state.name}'),
-              // §12.5: 第 N 步，共 M 步：label, state.
-              label:
-                  '${strings.pluginViewStepPosition.replaceAll('{index}', '${i + 1}').replaceAll('{count}', '${block.items.length}')}: '
-                  '${step.label}, ${_stepText(strings, step.state)}',
-              excludeSemantics: true,
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: marker,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        if (i > 0)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            child: FractionallySizedBox(
-                              alignment: AlignmentDirectional.centerStart,
-                              widthFactor: 0.5,
-                              child: Container(
-                                height: 2,
-                                color:
-                                    block.items[i - 1].state ==
-                                        FlarePluginStepState.done
-                                    ? colors.primary
-                                    : colors.borderSecondary,
-                              ),
-                            ),
-                          ),
-                        if (i < block.items.length - 1)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            child: FractionallySizedBox(
-                              alignment: AlignmentDirectional.centerEnd,
-                              widthFactor: 0.5,
-                              child: Container(
-                                height: 2,
-                                color: step.state == FlarePluginStepState.done
-                                    ? colors.primary
-                                    : colors.borderSecondary,
-                              ),
-                            ),
-                          ),
-                        Container(
-                          width: marker,
-                          height: marker,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: switch (step.state) {
-                              FlarePluginStepState.done => colors.primary,
-                              FlarePluginStepState.failed => colors.error,
-                              _ => colors.bgPrimary,
-                            },
-                            border: Border.all(
-                              width: 2,
-                              color: switch (step.state) {
-                                FlarePluginStepState.done ||
-                                FlarePluginStepState.current => colors.primary,
-                                FlarePluginStepState.failed => colors.error,
-                                FlarePluginStepState.pending =>
-                                  colors.borderSecondary,
-                              },
-                            ),
-                          ),
-                          child: switch (step.state) {
-                            FlarePluginStepState.done => FlareIcon(
-                              'check',
-                              size: 12,
-                              color: colors.bgPrimary,
-                            ),
-                            FlarePluginStepState.failed => FlareIcon(
-                              'close',
-                              size: 12,
-                              color: colors.bgPrimary,
-                            ),
-                            _ => Text(
-                              '${i + 1}',
-                              style: TextStyle(
-                                fontSize: FlareSizes.fontSizeXs,
-                                color:
-                                    step.state == FlarePluginStepState.current
-                                    ? colors.primaryText
-                                    : colors.textTertiary,
-                              ),
-                            ),
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: FlareSizes.spacingXs),
-                  Text(
-                    step.label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: FlareSizes.fontSizeSm,
-                      fontWeight: step.state == FlarePluginStepState.current
-                          ? FontWeight.w500
-                          : FontWeight.w400,
-                      color: switch (step.state) {
-                        FlarePluginStepState.current => colors.textPrimary,
-                        FlarePluginStepState.failed => colors.errorText,
-                        _ => colors.textSecondary,
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-String _stepText(FlareStrings strings, FlarePluginStepState state) =>
-    switch (state) {
-      FlarePluginStepState.pending => strings.pluginViewStepPending,
-      FlarePluginStepState.current => strings.pluginViewStepCurrent,
-      FlarePluginStepState.done => strings.pluginViewStepDone,
-      FlarePluginStepState.failed => strings.pluginViewStepFailed,
-    };
 
 /// A prominent notice as the kit status banner, with the action it owns.
 class FlarePluginBannerView extends StatelessWidget {

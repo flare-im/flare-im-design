@@ -22,12 +22,14 @@ const props = withDefaults(
     current: number;
     /** State of the current step. */
     status?: "process" | "error" | "wait";
+    /** The bar variant always uses equal horizontal segments with labels below. */
+    variant?: "default" | "bar";
     orientation?: "horizontal" | "vertical";
     compact?: boolean;
     /** Accessible name of the list. */
     label?: string;
   }>(),
-  { status: "process", orientation: "horizontal", label: undefined },
+  { status: "process", variant: "default", orientation: "horizontal", label: undefined },
 );
 defineSlots<{
   /** Extra content under a step's title (progress, a hint); drawn for every step that fills it. */
@@ -40,7 +42,7 @@ const states = computed<FlareStepStatus[]>(() =>
 </script>
 
 <template>
-  <ol class="flare-steps" :class="[`flare-steps--${orientation}`, { 'is-compact': compact }]" :aria-label="label">
+  <ol class="flare-steps" :class="variant === 'bar' ? 'flare-steps--bar' : [`flare-steps--${orientation}`, { 'is-compact': compact }]" :aria-label="label">
     <li
       v-for="(item, index) in items"
       :key="index"
@@ -48,7 +50,7 @@ const states = computed<FlareStepStatus[]>(() =>
       :class="`is-${states[index]}`"
       :aria-current="index === current ? 'step' : undefined"
     >
-      <span class="flare-steps__marker" aria-hidden="true">
+      <span v-if="variant !== 'bar'" class="flare-steps__marker" aria-hidden="true">
         <FlareIcon v-if="states[index] === 'finish'" name="check" :size="14" />
         <FlareIcon v-else-if="states[index] === 'error'" name="close" :size="14" />
         <span v-else>{{ index + 1 }}</span>
@@ -121,6 +123,26 @@ const states = computed<FlareStepStatus[]>(() =>
 .is-finish .flare-steps__title { color: var(--flare-color-text-primary); }
 .is-process .flare-steps__title { font-weight: var(--flare-size-font-weight-medium); }
 .is-error .flare-steps__title { color: var(--flare-color-error-text); }
+.flare-steps--bar { gap: var(--flare-size-spacing-2xs); }
+.flare-steps--bar .flare-steps__item {
+  display: block;
+  border-block-start: 3px solid var(--flare-color-border-primary);
+  padding-block-start: var(--flare-size-spacing-sm);
+  text-align: center;
+  color: var(--flare-color-text-secondary);
+}
+.flare-steps--bar .is-finish,
+.flare-steps--bar .is-process { border-color: var(--flare-color-primary); }
+.flare-steps--bar .is-error { border-color: var(--flare-color-error); }
+.flare-steps--bar .flare-steps__title {
+  font-size: var(--flare-size-font-size-md);
+  font-weight: var(--flare-size-font-weight-medium);
+}
+.flare-steps--bar .is-finish .flare-steps__title { color: inherit; }
+.flare-steps--bar .is-process .flare-steps__title {
+  color: var(--flare-color-primary-text);
+  font-weight: var(--flare-size-font-weight-semibold);
+}
 .flare-steps__desc { font-size: var(--flare-text-caption-font-size); color: var(--flare-color-text-secondary); overflow-wrap: anywhere; }
 /* Spoken, not shown: the colour and the mark already say it on screen. */
 .flare-steps__state {

@@ -19,6 +19,7 @@
 import type { FlareTone } from "../../shared/contracts/tone";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import FlareIcon from "./FlareIcon.vue";
+import FlareIconTile from "./FlareIconTile.vue";
 import type { FlareIconName } from "../../shared/icons";
 import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 import { useFlareResultMotion } from "../../composables/useFlareFeedback";
@@ -30,6 +31,9 @@ withDefaults(
     dot?: boolean;
     pulse?: boolean;
     actionText?: string;
+    actionDisabled?: boolean;
+    /** Lead a grouped page with a status card. The action sits next to the title. */
+    card?: boolean;
     floating?: boolean;
     /** A bold first line over the text (a notice's subject). */
     title?: string;
@@ -52,11 +56,12 @@ const vResultMotion = useFlareResultMotion();
   <div
     class="flare-status-banner"
     v-result-motion="tone === 'danger' && actionText && !busy ? { kind: 'peer', key: true, appear: true } : undefined"
-    :class="[`flare-status-banner--${tone}`, { 'is-floating': floating, 'is-strip': strip, 'is-busy': busy, 'is-phone': isH5 }]"
+    :class="[`flare-status-banner--${tone}`, { 'is-card': card, 'is-floating': floating, 'is-strip': strip, 'is-busy': busy, 'is-phone': isH5 }]"
     :role="announce ? 'status' : undefined"
     :aria-live="announce ? 'polite' : undefined"
   >
-    <FlareIcon v-if="icon" :name="icon" />
+    <FlareIconTile v-if="card && icon" :icon="icon" size="quick" />
+    <FlareIcon v-else-if="icon" :name="icon" />
     <span v-else-if="busy" aria-hidden="true" class="flare-status-banner__ring" />
     <span
       v-else-if="dot && !strip"
@@ -73,6 +78,7 @@ const vResultMotion = useFlareResultMotion();
       v-if="actionText"
       type="button"
       class="flare-status-banner__action"
+      :disabled="actionDisabled"
       @click="emit('action')"
     >
       {{ actionText }}
@@ -215,6 +221,47 @@ const vResultMotion = useFlareResultMotion();
   color: var(--flare-color-text-primary);
   font-weight: var(--flare-size-font-weight-semibold);
   overflow-wrap: anywhere;
+}
+.flare-status-banner__action:disabled { cursor: default; opacity: var(--flare-opacity-disabled); }
+
+/* Keep the full second line for the explanation, even with a trailing action. */
+.flare-status-banner.is-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(38%) auto;
+  align-items: start;
+  gap: 0;
+  padding: var(--flare-size-spacing-xl);
+  border: none;
+  border-radius: var(--flare-size-radius-2xl);
+  background: var(--flare-color-bg-primary);
+  font-size: var(--flare-size-font-size-lg);
+  line-height: var(--flare-size-line-height-normal);
+}
+.is-card > :is(.flare-icon-tile, .flare-status-banner__dot, .flare-status-banner__ring) {
+  grid-area: 1 / 1 / 3 / 2;
+  margin-inline-end: var(--flare-size-spacing-2md);
+}
+.is-card .flare-status-banner__body { display: contents; }
+.is-card .flare-status-banner__title { grid-area: 1 / 2; font-size: var(--flare-size-font-size-3xl); }
+.is-card .flare-status-banner__text { grid-area: 1 / 2; color: var(--flare-color-text-secondary); }
+.is-card .flare-status-banner__body .flare-status-banner__text {
+  grid-area: 2 / 2 / 3 / 4;
+  margin-top: var(--flare-size-spacing-xs);
+}
+.is-card .flare-status-banner__action {
+  grid-area: 1 / 3;
+  min-width: var(--flare-size-layout-touch-target-min);
+  min-height: var(--flare-size-layout-touch-target-min);
+  max-width: none;
+  margin-block: calc(-1 * var(--flare-size-spacing-sm));
+  padding: 0;
+  margin-inline-start: var(--flare-size-spacing-sm);
+  text-decoration: none;
+  color: var(--flare-color-primary-text);
+}
+.is-card .flare-status-banner__dismiss { grid-area: 1 / 4; }
+@media (max-width: 360px) {
+  .flare-status-banner.is-card { padding: var(--flare-size-spacing-2md); }
 }
 /* The close key keeps the touch target the action key has, and sits at the top of a two-line notice. */
 .flare-status-banner__dismiss {

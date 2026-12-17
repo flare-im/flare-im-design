@@ -27,8 +27,9 @@ function onCopy(key, copied) {
 <template>
   <DemoStage>
     <div class="description-demo">
-      <FlareSegmentedControl v-model="placementIndex" :options="['标签在旁', '标签在上']" />
-      <FlareDescriptionList label="消息详情" :items="items" :columns="2" :label-placement="labelPlacement" appearance="card" @copy="onCopy">
+      <FlareSegmentedControl v-model="placementIndex" :options="['标签在旁', '标签在上', '两端对齐']" />
+      <FlareDescriptionList label="消息详情" :items="items" :variant="placementIndex === 2 ? 'aligned' : 'default'"
+        :label-placement="labelPlacement" appearance="card" @copy="onCopy">
         <template #item-kind="{ value }"><FlareTag :label="String(value)" /></template>
         <template #item-status="{ value }"><FlareTag :label="value === 'recalled' ? '已撤回' : '正常'" :tone="value === 'recalled' ? 'warning' : 'success'" /></template>
       </FlareDescriptionList>

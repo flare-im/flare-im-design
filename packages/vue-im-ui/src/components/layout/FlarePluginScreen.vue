@@ -15,6 +15,8 @@ import FlareScreenHeader from "./FlareScreenHeader.vue";
 
 const props = withDefaults(defineProps<{
   title: string;
+  /** Use the grouped screen background when the page brings its own cards. */
+  surface?: "surface" | "canvas" | "brand";
   textScale?: number;
   /** Leave the body edge to edge when the page supplies its own panes. */
   flush?: boolean;
@@ -52,7 +54,7 @@ onScopeDispose(() => observer?.disconnect());
 
 <template>
   <main ref="root" class="flare-plugin-screen" :data-pane-mode="mode" :style="insets">
-    <FlareScreen :padded="!flush" :scroll="!flush" surface="surface" :content-max-width="contentMaxWidth ?? flareLayout.messageTimelineContentMaxWidth">
+    <FlareScreen :padded="!flush" :scroll="!flush" :surface="surface" :content-max-width="contentMaxWidth ?? flareLayout.messageTimelineContentMaxWidth">
       <template v-if="!hostChrome" #header>
         <FlareScreenHeader as="div" :title="title" wrap>
           <template #leading>

@@ -39,6 +39,36 @@ The package implements the General UI, IM UI, form, layout, media, contacts, cal
 
 `FlareServiceCenter` resolves `recentIds` against the supplied visible catalog. The host handles `onClearRecent` and `onRetryRecent` and supplies the next confirmed IDs. Recent rows share the normal open callback and are hidden during search or category filtering.
 
+### 步骤条
+
+`FlarePluginStepsView` 默认使用编号标记。选择 `FlarePluginStepsVariant.bar` 时，2 至 6 个步骤均分可用宽度，文字在横条下方居中，可换行。已完成和当前段使用主色，待处理段显示灰色，失败段使用错误色。读屏会播报每一步的位置、名称和状态。
+
+```dart
+const FlarePluginStepsView(
+  variant: FlarePluginStepsVariant.bar,
+  block: FlarePluginStepsBlock(items: [
+    (label: '填写资料', state: FlarePluginStepState.done),
+    (label: '核对材料', state: FlarePluginStepState.current),
+    (label: '审核', state: FlarePluginStepState.pending),
+    (label: '结果', state: FlarePluginStepState.pending),
+  ]),
+)
+```
+
+### 详情列表
+
+`FlareDescriptionRows` 默认使用浅色卡片。选择 `FlareDescriptionRowsVariant.aligned` 时，标签靠左、值加粗靠右，行间显示分隔线。两列的长文本都可换行。
+
+```dart
+const FlareDescriptionRows(
+  variant: FlareDescriptionRowsVariant.aligned,
+  fields: [
+    FlarePluginField(label: '类型', value: '文档'),
+    FlarePluginField(label: '状态', value: '已保存'),
+  ],
+)
+```
+
 ## Usage
 
 中断重建时，宿主可在滚动结束后读取 `FlareMessageListController.readingAnchor`，

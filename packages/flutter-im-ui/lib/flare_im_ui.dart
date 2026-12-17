@@ -272,7 +272,11 @@ export 'src/components/flare_plugin_detail_sheet.dart';
 export 'src/components/flare_plugin_page.dart';
 export 'src/components/flare_plugin_upgrade_notice.dart';
 export 'src/components/flare_plugin_blocks_extra.dart'
-    show FlarePluginImageResolver, FlarePluginImageSource;
+    show
+        FlarePluginImageResolver,
+        FlarePluginImageSource,
+        FlarePluginStepsView,
+        FlarePluginStepsVariant;
 export 'src/components/flare_account_view.dart';
 export 'src/components/flare_result_view.dart';
 export 'src/components/flare_document_slot.dart';

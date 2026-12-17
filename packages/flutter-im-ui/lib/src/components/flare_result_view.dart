@@ -228,48 +228,72 @@ class FlareResultView extends StatelessWidget {
   }
 }
 
-/// Label/value rows on a quiet card (the kit DescriptionList): the label 13
-/// secondary at the start, the value 14 primary at the end, amounts in
-/// tabular figures.
+enum FlareDescriptionRowsVariant { quiet, aligned }
+
+/// Label/value rows (the kit DescriptionList) with tabular figures.
+/// [FlareDescriptionRowsVariant.aligned] separates rows and emphasizes values.
 class FlareDescriptionRows extends StatelessWidget {
-  const FlareDescriptionRows({super.key, required this.fields});
+  const FlareDescriptionRows({
+    super.key,
+    required this.fields,
+    this.variant = FlareDescriptionRowsVariant.quiet,
+  });
   final List<FlarePluginField> fields;
+  final FlareDescriptionRowsVariant variant;
 
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
+    final aligned = variant == FlareDescriptionRowsVariant.aligned;
+    Widget label(String text) {
+      final title = Text(
+        text,
+        style: TextStyle(
+          fontSize: aligned ? FlareSizes.fontSizeXl : FlareSizes.fontSizeMd,
+          color: colors.textSecondary,
+        ),
+      );
+      return aligned ? Expanded(child: title) : title;
+    }
+
     return Container(
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         horizontal: FlareSizes.spacingLg,
-        vertical: FlareSizes.spacingSm,
+        vertical: aligned ? 0 : FlareSizes.spacingSm,
       ),
       decoration: BoxDecoration(
-        color: colors.bgSecondary,
+        color: aligned ? colors.bgPrimary : colors.bgSecondary,
         borderRadius: BorderRadius.circular(FlareSizes.radiusCard),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final field in fields)
+          for (final (index, field) in fields.indexed) ...[
+            if (aligned && index > 0)
+              Divider(height: 1, thickness: 1, color: colors.borderSecondary),
             MergeSemantics(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: FlareSizes.spacingSm,
+              child: Container(
+                constraints: aligned
+                    ? const BoxConstraints(minHeight: 54)
+                    : null,
+                padding: EdgeInsets.symmetric(
+                  vertical: aligned
+                      ? FlareSizes.spacingMd
+                      : FlareSizes.spacingSm,
                 ),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: aligned
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  spacing: aligned
+                      ? FlareSizes.spacing2sm
+                      : FlareSizes.spacingLg,
                   children: [
-                    Text(
-                      field.label,
-                      style: TextStyle(
-                        fontSize: FlareSizes.fontSizeMd,
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(width: FlareSizes.spacingLg),
+                    label(field.label),
                     Expanded(
+                      flex: aligned ? 2 : 1,
                       child: Text(
                         flarePluginStatusText(
                           flarePluginFormatText(
@@ -283,7 +307,10 @@ class FlareDescriptionRows extends StatelessWidget {
                         ),
                         textAlign: TextAlign.end,
                         style: TextStyle(
-                          fontSize: FlareSizes.fontSizeLg,
+                          fontSize: aligned
+                              ? FlareSizes.fontSize2xl
+                              : FlareSizes.fontSizeLg,
+                          fontWeight: aligned ? FontWeight.w600 : null,
                           color: colors.textPrimary,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
@@ -293,6 +320,7 @@ class FlareDescriptionRows extends StatelessWidget {
                 ),
               ),
             ),
+          ],
         ],
       ),
     );
