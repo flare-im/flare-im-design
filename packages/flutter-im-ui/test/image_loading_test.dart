@@ -39,6 +39,10 @@ void main() {
     }
   });
 
+  test('a narrow album tile stays within its own width', () {
+    expect(flareImageFrameHeight(42, 800, 600), 42);
+  });
+
   group('placeholder data URL', () {
     const url = 'data:image/png;base64,$_red';
 
@@ -161,6 +165,86 @@ void main() {
       tester.getSize(find.byType(FlareImageMessage)).height,
       closeTo(72.5, 0.01),
     );
+  });
+
+  testWidgets(
+    'album tiles reserve the picture frame and decode at tile width',
+    (tester) async {
+      const placeholder = 'data:image/png;base64,$_red';
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: FlareImageGroupMessage(
+              images: [
+                FlareImageContent(
+                  url: 'data:image/png;base64,$_transparent',
+                  width: 4000,
+                  height: 3000,
+                  placeholderDataUrl: placeholder,
+                ),
+                FlareImageContent(url: '', width: 1000, height: 2000),
+                FlareImageContent(url: ''),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final width = (240 - 2 * FlareSizes.spacingXs) / 3;
+      Size tile(int n) =>
+          tester.getSize(find.bySemanticsLabel(RegExp('第 $n 张图片')));
+      expect(tile(1).height, closeTo(width * 3 / 4, 0.01));
+      expect(tile(2).height, closeTo(width, 0.01));
+      expect(tile(3).height, closeTo(width, 0.01));
+      final loading = find.byWidgetPredicate(
+        (w) =>
+            w is Image &&
+            identical(w.image, flarePlaceholderImage(placeholder)),
+      );
+      expect(tester.getSize(loading), tile(1));
+      final picture = find.byWidgetPredicate(
+        (w) => w is Image && w.image is ResizeImage,
+      );
+      final decode = tester.widget<Image>(picture).image as ResizeImage;
+      expect(decode.width, (width * tester.view.devicePixelRatio).ceil());
+    },
+  );
+
+  testWidgets('a tall album picture decodes at most one tile high', (
+    tester,
+  ) async {
+    final png = await tester.runAsync(() async {
+      final source = await createTestImage(width: 60, height: 2400);
+      final bytes = await source.toByteData(format: ui.ImageByteFormat.png);
+      source.dispose();
+      return bytes!.buffer.asUint8List();
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlareImageGroupMessage(
+            images: [
+              FlareImageContent(
+                url: 'data:image/png;base64,${base64Encode(png!)}',
+                width: 60,
+                height: 2400,
+              ),
+              const FlareImageContent(url: ''),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final image = find.byType(Image);
+    final provider = tester.widget<Image>(image).image;
+    final pixels = (tester.getSize(image).height * tester.view.devicePixelRatio)
+        .ceil();
+    await tester.runAsync(() => precacheImage(provider, tester.element(image)));
+    await tester.pumpAndSettle();
+    final decoded = tester.widget<RawImage>(find.byType(RawImage)).image!;
+    expect(decoded.height, pixels);
+    expect(decoded.width, (pixels / 40).floor());
   });
 
   group('gallery', () {

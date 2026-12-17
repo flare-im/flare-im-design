@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watchEffect } from "vue";
+import { imagePictureHints } from "../../../../utils/imageFrame";
 import { imageInfoIsMotion } from "../../../../utils/motionImage";
 import { DownloadOutline } from "../../../../shared/icon-glyphs";
 import { flareIcons } from "../../../../shared/icons";
@@ -31,7 +32,11 @@ const payload = computed(() => {
   return Object.keys(nested).length ? nested : (props.content as Record<string, unknown>);
 });
 const rawImages = computed(() => readArray(payload.value, "images").map(asRecord));
-const images = computed(() => rawImages.value.map((image) => ({ animated: imageInfoIsMotion(image), alt: readString(image, "description", "title") })));
+const images = computed(() => rawImages.value.map((image) => ({
+  ...imagePictureHints(image),
+  animated: imageInfoIsMotion(image),
+  alt: readString(image, "description", "title"),
+})));
 const description = computed(() => readString(payload.value, "description"));
 
 const resolved = reactive(new Map<number, ImageGroupCellResolution>());
@@ -89,8 +94,8 @@ async function download(): Promise<void> {
 <template>
   <div class="im-image-group">
     <FlareImageGroupMessage :images="images" :description="description" :self="isSelf" @open="openTile">
-      <template #image="{ index }">
-        <ImageGroupCell :image="rawImages[index]" :index="index" :message-id="messageId" @resolved="onResolved" />
+      <template #image="{ image, index }">
+        <ImageGroupCell :image="rawImages[index]" :index="index" :tile="image" :message-id="messageId" @resolved="onResolved" />
       </template>
     </FlareImageGroupMessage>
     <ImagePreviewModal

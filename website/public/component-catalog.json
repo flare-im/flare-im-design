@@ -3207,8 +3207,8 @@
         "states": []
       },
       "summary": {
-        "en": "Album body: square tiles laid out by the shared rule, the last drawn tile covered with the count of images not drawn, and the album's description. MessageBubble owns the surface, grouping and metadata.",
-        "zh": "图组（相册）消息体：按共享规则排列的方形格子，超出时最后一格覆盖未显示的张数，下方为图组说明。表面、分组和元信息由 MessageBubble 负责。"
+        "en": "Album tiles follow the shared column and overflow rules. Vue and Flutter reserve each frame from the picture dimensions and draw the blurred placeholder until it loads. SwiftUI and Compose use square tiles.",
+        "zh": "图组（相册）按统一规则分列，超出时在最后一格标出张数。Vue 和 Flutter 按图片尺寸预留位置，加载时显示模糊占位图。SwiftUI 和 Compose 保持方格。"
       },
       "aliases": [
         "MessageContent",
@@ -3260,7 +3260,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ImageGroupMessage",
-      "searchText": "imagegroupmessage messagecontent im-ui stable messagecontent message content 消息内容 open supportsconfiguration album body: square tiles laid out by the shared rule, the last drawn tile covered with the count of images not drawn, and the album's description. messagebubble owns the surface, grouping and metadata. 图组（相册）消息体：按共享规则排列的方形格子，超出时最后一格覆盖未显示的张数，下方为图组说明。表面、分组和元信息由 messagebubble 负责。"
+      "searchText": "imagegroupmessage messagecontent im-ui stable messagecontent message content 消息内容 open supportsconfiguration album tiles follow the shared column and overflow rules. vue and flutter reserve each frame from the picture dimensions and draw the blurred placeholder until it loads. swiftui and compose use square tiles. 图组（相册）按统一规则分列，超出时在最后一格标出张数。vue 和 flutter 按图片尺寸预留位置，加载时显示模糊占位图。swiftui 和 compose 保持方格。"
     },
     {
       "name": "VideoMessage",

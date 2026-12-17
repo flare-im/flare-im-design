@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue";
 import ImageBadge from "./ImageBadge.vue";
 import MsgIcon from "./MsgIcon.vue";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
-import { placeholderBackground } from "../../../utils/imageFrame";
+import MessagePicture from "./MessagePicture.vue";
 
 // Presentational — emits `click`; the host opens the full-size viewer. A fixed
 // `width` × `height` crops the thumbnail; give `maxWidth` / `maxHeight` instead
@@ -36,7 +36,6 @@ const { t } = useFlareI18nOptional();
 
 const failed = ref(false);
 const retryKey = ref(0);
-const loaded = ref(false);
 watch(
   () => props.src,
   () => {
@@ -58,7 +57,6 @@ const sizeStyle = computed(() =>
     : { width: `${props.width}px`, height: `${props.height}px` },
 );
 const showImage = computed(() => Boolean(props.src) && !failed.value);
-const placeholderStyle = computed(() => (loaded.value || failed.value ? undefined : placeholderBackground(props.placeholder ?? "")));
 const placeholderText = computed(() => {
   if (props.loading) return t("mediaMessage.loading");
   if (failed.value) return `${t("mediaMessage.imageFailed")} · ${t("mediaMessage.tapToRetry")}`;
@@ -88,34 +86,29 @@ function onClick(): void {
     @click="onClick"
   >
     <!-- Keyed by retries only: a new src on the same element keeps the old picture on screen until it loads. -->
-    <img
-      v-if="showImage"
+    <MessagePicture
       :key="retryKey"
-      :src="src"
+      :src="showImage ? src : ''"
       :alt="alt"
-      :style="placeholderStyle"
-      loading="lazy"
-      decoding="async"
-      @load="loaded = true"
+      :placeholder="failed ? '' : placeholder"
       @error="failed = true; emit('load-error', src)"
-    />
-    <span v-else-if="placeholderStyle" class="ph ph--picture" :style="placeholderStyle" />
-    <span v-else class="ph">
-      <MsgIcon name="image" size="lg" />
-      <small v-if="placeholderText">{{ placeholderText }}</small>
-    </span>
+    >
+      <span class="ph">
+        <MsgIcon name="image" size="lg" />
+        <small v-if="placeholderText">{{ placeholderText }}</small>
+      </span>
+    </MessagePicture>
     <ImageBadge v-if="badge && showImage">{{ badge }}</ImageBadge>
   </button>
 </template>
 <style scoped>
 .fm-img { position: relative; padding: 0; border: none; border-radius: var(--flare-size-radius-card); overflow: hidden; background: var(--flare-color-bg-tertiary); display: grid; place-items: center; color: var(--flare-color-text-tertiary); cursor: pointer; }
-.fm-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fm-img :deep(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fm-img:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 .fm-img--flex { width: auto; height: auto; min-width: min(220px, 100%); min-height: 132px; max-width: min(var(--fm-img-max-w), 100%); }
-.fm-img--flex img { width: auto; height: auto; min-height: 132px; max-width: 100%; max-height: var(--fm-img-max-h); object-fit: contain; }
+.fm-img--flex :deep(img) { width: auto; height: auto; min-height: 132px; max-width: 100%; max-height: var(--fm-img-max-h); object-fit: contain; }
 .fm-img--framed { min-height: 48px; max-height: var(--fm-img-max-h); }
-.fm-img--framed img { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; }
-.ph--picture { width: 100%; height: 100%; padding: 0; }
+.fm-img--framed :deep(img) { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; }
 .ph { display: grid; place-items: center; gap: var(--flare-size-spacing-2xs); padding: var(--flare-size-spacing-md); color: var(--flare-color-text-secondary); }
 .ph small { font-size: var(--flare-size-font-size-xs); color: var(--flare-color-text-tertiary); text-align: center; }
 </style>

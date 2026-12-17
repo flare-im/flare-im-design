@@ -1,4 +1,4 @@
-/// How an image-group (album) body lays out its images: square tiles in
+/// How an image-group (album) body lays out its images: tiles in
 /// [columns] columns, [visible] of them drawn, and the last drawn tile reading
 /// `+more` when there are more images than tiles. The rule is shared with the
 /// other three kits (`spec/image-group-layout-vectors.json`).

@@ -1,5 +1,5 @@
 /**
- * How an image-group (album) body lays out `count` images: square tiles in `columns` columns, `visible`
+ * How an image-group (album) body lays out `count` images: tiles in `columns` columns, `visible`
  * of them drawn, and the last drawn tile reading `+more` when there are more images than tiles. The rule
  * is shared with the three native kits (`spec/image-group-layout-vectors.json`).
  */

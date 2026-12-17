@@ -82,6 +82,7 @@ double flareImageFrameHeight(double frameWidth, double? width, double? height) {
   if (width == null || height == null || width <= 0 || height <= 0) {
     return frameWidth * 3 / 4;
   }
+  if (frameWidth < 48) return frameWidth;
   return (frameWidth * height / width).clamp(48.0, frameWidth);
 }
 
@@ -97,9 +98,9 @@ ImageFrameBuilder flareKeepFrame(Widget placeholder) =>
 
 /// [flareMediaImageProvider] drawn, or [placeholder] when there is no picture,
 /// while the first picture is still loading, or when it fails to load.
-/// [allowLocalFile]: see [flareMediaImageProvider]. [cacheWidth], in physical
-/// pixels, decodes the picture at that width instead of its own (a thumbnail
-/// on screen never holds a full-size bitmap).
+/// [allowLocalFile]: see [flareMediaImageProvider]. [cacheWidth] and
+/// [cacheHeight] bound the decode in physical pixels, preserving the aspect
+/// ratio. Set both to cap the long edge even for a picture of unknown size.
 ///
 /// Until the first frame arrives the [placeholder] shows: a picture on a slow
 /// link used to be an empty hole the size of the bubble for as long as the
@@ -113,11 +114,19 @@ Widget flareMediaImage(
   bool gaplessPlayback = false,
   bool allowLocalFile = false,
   int? cacheWidth,
+  int? cacheHeight,
 }) {
   final provider = flareMediaImageProvider(url, allowLocalFile: allowLocalFile);
   if (provider == null) return placeholder;
   return Image(
-    image: ResizeImage.resizeIfNeeded(cacheWidth, null, provider),
+    image: cacheHeight == null
+        ? ResizeImage.resizeIfNeeded(cacheWidth, null, provider)
+        : ResizeImage(
+            provider,
+            width: cacheWidth,
+            height: cacheHeight,
+            policy: ResizeImagePolicy.fit,
+          ),
     fit: fit,
     gaplessPlayback: gaplessPlayback,
     frameBuilder: gaplessPlayback

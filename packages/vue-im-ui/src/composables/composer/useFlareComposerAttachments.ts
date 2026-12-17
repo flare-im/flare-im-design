@@ -14,7 +14,7 @@ function attachmentKind(file: File): AttachmentKind {
 export function useFlareComposerAttachments(options: {
   maxImages: number;
   allowReadOnce?: boolean;
-  /** Offer 原图 for one picture (an album goes as picked); the choice rides on `send` as `original`. */
+  /** Offer 原图 for pictures and albums; the choice rides on `send` as `original`. */
   allowOriginal?: boolean;
   /** True once the timeline owns the attachment, including when its row is available to retry. */
   send: (request: {
@@ -33,6 +33,7 @@ export function useFlareComposerAttachments(options: {
 
   const kind = computed<AttachmentKind | "imageGroup">(() =>
     attachments.value.length > 1 ? "imageGroup" : attachments.value[0]?.kind ?? "file");
+  const allowOriginal = computed(() => Boolean(options.allowOriginal) && (kind.value === "image" || kind.value === "imageGroup"));
   const previewProps = computed(() => ({
     key: selectionKey.value,
     show: open.value,
@@ -46,7 +47,7 @@ export function useFlareComposerAttachments(options: {
     error: failed.value ? t("composer.attachmentSendFailed") : "",
     initialDescription: description.value,
     allowReadOnce: options.allowReadOnce,
-    allowOriginal: Boolean(options.allowOriginal) && kind.value === "image",
+    allowOriginal: allowOriginal.value,
     showDescription: kind.value !== "file",
   }));
 
@@ -91,7 +92,7 @@ export function useFlareComposerAttachments(options: {
     const ticket = generation;
     const request = { files: attachments.value.map((item) => item.file), kind: kind.value, description: text,
       ...(readOnce ? { readOnce } : {}),
-      ...(original && !readOnce && options.allowOriginal && kind.value === "image" ? { original } : {}) };
+      ...(original && !readOnce && allowOriginal.value ? { original } : {}) };
     description.value = text;
     sending.value = true;
     failed.value = false;

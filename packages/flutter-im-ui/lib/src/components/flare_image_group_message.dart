@@ -12,10 +12,9 @@ import 'flare_icon.dart';
 import 'flare_media_controller.dart' show FlareAlbumPressScope;
 import 'flare_media_image.dart';
 
-/// image group — an album: square tiles laid out by the shared rule
-/// (`spec/image-group-layout-vectors.json`), the last drawn tile covered with
-/// `+N` when the album holds more images than tiles, and the album's
-/// [description] under them.
+/// Tiles use the single-picture frame, or a square if the size is unknown.
+/// The column count and last tile's `+N` follow the shared layout rule
+/// (`spec/image-group-layout-vectors.json`). The [description] sits below.
 ///
 /// Presentational: a tile calls [onOpen] with its image's index — the covered
 /// tile opens its own image — and the host decides what opens (one image, or
@@ -51,17 +50,18 @@ class FlareImageGroupMessage extends StatelessWidget {
     final layout = flareImageGroupLayout(count);
     final press = FlareAlbumPressScope.maybeOf(context);
     const gap = FlareSizes.spacingXs;
-    final side = (width - gap * (layout.columns - 1)) / layout.columns;
+    final tileWidth = (width - gap * (layout.columns - 1)) / layout.columns;
     final rows = <Widget>[];
     for (var start = 0; start < layout.visible; start += layout.columns) {
       final end = (start + layout.columns).clamp(0, layout.visible);
       rows.add(
         Row(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: gap,
           children: [
             for (var index = start; index < end; index++)
-              _tile(context, index, side, layout, colors, strings, press),
+              _tile(context, index, tileWidth, layout, colors, strings, press),
           ],
         ),
       );
@@ -106,22 +106,13 @@ class FlareImageGroupMessage extends StatelessWidget {
   Widget _tile(
     BuildContext context,
     int index,
-    double side,
+    double tileWidth,
     FlareImageGroupLayout layout,
     FlareColors colors,
     FlareStrings strings,
     ValueChanged<int?>? press,
   ) {
     final image = images[index];
-    final picture = flarePictureSource(image);
-    final src = picture.src;
-    final placeholder = flareImagePlaceholder(
-      image.placeholderDataUrl,
-      ColoredBox(
-        color: colors.bgTertiary,
-        child: Center(child: FlareIcon('image', color: colors.textTertiary)),
-      ),
-    );
     final covered = layout.covers(index);
     final open = onOpen;
     final label = covered
@@ -132,8 +123,10 @@ class FlareImageGroupMessage extends StatelessWidget {
           )
         : strings.messageImageGroupItem(index + 1, images.length);
     return SizedBox(
-      width: side,
-      height: side,
+      width: tileWidth,
+      height: flareImageAspect(image) == null
+          ? tileWidth
+          : flareImageFrameHeight(tileWidth, image.width, image.height),
       child: Semantics(
         container: true,
         button: open != null,
@@ -146,39 +139,62 @@ class FlareImageGroupMessage extends StatelessWidget {
           child: _pressReport(
             press,
             index,
-            Stack(
-              fit: StackFit.expand,
-              children: [
-                flareMediaImage(
-                  src,
-                  placeholder: placeholder,
-                  gaplessPlayback: true,
-                  allowLocalFile: allowLocalFile || picture.local,
-                  cacheWidth: flareDecodeWidth(
-                    context,
-                    side * flareSquareCoverScale(image),
-                  ),
-                ),
-                if (image.animated) const FlareAnimatedImageBadge(),
-                if (covered)
-                  ColoredBox(
-                    color: const Color(0x73000000),
-                    child: Center(
-                      child: Text(
-                        '+${layout.more}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: FlareSizes.fontSize2xl,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+            _picture(
+              context,
+              image,
+              tileWidth,
+              colors,
+              covered ? layout.more : 0,
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _picture(
+    BuildContext context,
+    FlareImageContent image,
+    double tileWidth,
+    FlareColors colors,
+    int more,
+  ) {
+    final pixels = flareDecodeWidth(context, tileWidth);
+    final picture = flarePictureSource(image);
+    final placeholder = flareImagePlaceholder(
+      image.placeholderDataUrl,
+      ColoredBox(
+        color: colors.bgTertiary,
+        child: Center(child: FlareIcon('image', color: colors.textTertiary)),
+      ),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        flareMediaImage(
+          picture.src,
+          placeholder: placeholder,
+          gaplessPlayback: true,
+          allowLocalFile: allowLocalFile || picture.local,
+          cacheWidth: pixels,
+          cacheHeight: pixels,
+        ),
+        if (image.animated) const FlareAnimatedImageBadge(),
+        if (more > 0)
+          ColoredBox(
+            color: const Color(0x73000000),
+            child: Center(
+              child: Text(
+                '+$more',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: FlareSizes.fontSize2xl,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 

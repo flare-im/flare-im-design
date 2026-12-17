@@ -8818,8 +8818,8 @@
       "name": "ImageGroupMessage",
       "category": "MessageContent",
       "summary": {
-        "en": "Album body: square tiles laid out by the shared rule, the last drawn tile covered with the count of images not drawn, and the album's description. MessageBubble owns the surface, grouping and metadata.",
-        "zh": "图组（相册）消息体：按共享规则排列的方形格子，超出时最后一格覆盖未显示的张数，下方为图组说明。表面、分组和元信息由 MessageBubble 负责。"
+        "en": "Album tiles follow the shared column and overflow rules. Vue and Flutter reserve each frame from the picture dimensions and draw the blurred placeholder until it loads. SwiftUI and Compose use square tiles.",
+        "zh": "图组（相册）按统一规则分列，超出时在最后一格标出张数。Vue 和 Flutter 按图片尺寸预留位置，加载时显示模糊占位图。SwiftUI 和 Compose 保持方格。"
       },
       "dataSource": {
         "en": "host-provided props — the album's images (resolved addresses) and description. The dispatcher MessageContentView builds these from `image_group` content; a host that resolves images itself draws each tile through the image slot.",
@@ -8835,8 +8835,8 @@
           "type": "FlareImageGroupItem[]",
           "required": true,
           "description": {
-            "en": "The album's images in order: `src`, an optional `thumbnailSrc` drawn in the tile, and `alt`. Tiles follow spec/image-group-layout-vectors.json (at most nine, the ninth covered with `+N`).",
-            "zh": "按顺序排列的图片：`src`、可选的格子缩略图 `thumbnailSrc` 与 `alt`。格子按 spec/image-group-layout-vectors.json 排列（最多九格，第九格覆盖 `+N`）。"
+            "en": "Supply images in order with `src`, optional `thumbnailSrc`, and `alt`. Vue also accepts pixel `width`, `height`, and a `placeholder` image data URL. The grid shows up to nine tiles and marks overflow with `+N`.",
+            "zh": "按顺序提供图片的 `src`、可选缩略图 `thumbnailSrc` 与 `alt`。Vue 可传像素尺寸 `width`、`height` 和占位图数据地址 `placeholder`。最多九格，超出时第九格显示 `+N`。"
           }
         },
         {

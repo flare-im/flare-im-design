@@ -48,7 +48,7 @@ it("releases removed previews and ignores a send failure from a previous selecti
   }
 });
 
-it("offers 原图 for one picture only and sends it, never for an album or with read-once", async () => {
+it("sends 原图 for a picture or an album, never for video or read-once", async () => {
   const create = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:x");
   const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
   const send = vi.fn(async () => true);
@@ -64,6 +64,15 @@ it("offers 原图 for one picture only and sends it, never for an album or with 
   const picture = (name: string) => new File([], `${name}.png`, { type: "image/png" });
   try {
     attachments.select([picture("a"), picture("b")]);
+    expect(attachments.previewProps.value.allowOriginal).toBe(true);
+    await attachments.previewEvents.submit("album", false, true);
+    expect(send).toHaveBeenLastCalledWith({ files: [expect.any(File), expect.any(File)], kind: "imageGroup", description: "album", original: true });
+
+    attachments.select([picture("a"), picture("b")]);
+    await attachments.previewEvents.submit("");
+    expect(send).toHaveBeenLastCalledWith({ files: [expect.any(File), expect.any(File)], kind: "imageGroup", description: "" });
+
+    attachments.select([new File([], "clip.mp4", { type: "video/mp4" })]);
     expect(attachments.previewProps.value.allowOriginal).toBe(false);
     await attachments.previewEvents.submit("", false, true);
     expect(send).toHaveBeenLastCalledWith(expect.not.objectContaining({ original: true }));
