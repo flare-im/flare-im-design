@@ -93,9 +93,10 @@ const mediaLabel = computed(() => {
 // The group is named by what the card says; the button inside names itself.
 const accessibleName = computed(() => t("callRecord.label", { media: mediaLabel.value, status: statusText.value }));
 
+const inspectOnly = computed(() => props.scope === "group" && props.state === "ended" && !props.disabled);
 const details = ref(false);
 const confirming = ref(false);
-watch([action, () => props.busy, () => props.media], () => {
+watch([action, inspectOnly, () => props.busy, () => props.media], () => {
   details.value = false;
   confirming.value = false;
 });
@@ -104,7 +105,7 @@ function confirmCallBack() {
   if (!props.busy && action.value === "callBack") emit("callBack");
 }
 function onCardAction() {
-  if (action.value === "callBack" && !props.busy) details.value = true;
+  if ((action.value === "callBack" || inspectOnly.value) && !props.busy) details.value = true;
 }
 function onAction() {
   if (props.busy || !action.value) return;
@@ -118,9 +119,9 @@ function onAction() {
 <template>
   <div
     class="flare-call-record"
-    :class="[`is-${tone}`, { 'has-action': action, 'has-action-control': action }]"
-    :role="action === 'callBack' ? 'button' : 'group'"
-    :tabindex="action === 'callBack' && !busy ? 0 : undefined"
+    :class="[`is-${tone}`, { 'has-action': action || inspectOnly, 'has-action-control': action || inspectOnly }]"
+    :role="action === 'callBack' || inspectOnly ? 'button' : 'group'"
+    :tabindex="(action === 'callBack' || inspectOnly) && !busy ? 0 : undefined"
     :aria-busy="busy || undefined"
     @click="onCardAction"
     @keydown.enter.self.prevent="onCardAction"
@@ -146,15 +147,15 @@ function onAction() {
       :data-call-record-action="action"
       @click="details = true"
     />
-    <FlareIcon v-else-if="action === 'callBack'" name="chevron-right" size="sm" aria-hidden="true" />
+    <FlareIcon v-else-if="action === 'callBack' || inspectOnly" name="chevron-right" size="sm" aria-hidden="true" />
   </div>
   <FlareModal :open="details" :title="`${t('callRecordDetails')} · ${mediaText}`" @close="details = false">
     <p v-if="scope === 'single' && peer">{{ peer }}</p>
     <p v-if="scope === 'single' && timeLabel">{{ timeLabel }}</p>
     <p>{{ statusText }}</p>
     <template #footer>
-      <FlareButton variant="secondary" :label="t('common.cancel')" @click="details = false" />
-      <FlareButton :label="action === 'join' ? t('callRecordJoinCall') : actionLabel" :disabled="busy || !action" @click="onAction" />
+      <FlareButton variant="secondary" :label="t(inspectOnly ? 'common.close' : 'common.cancel')" @click="details = false" />
+      <FlareButton v-if="!inspectOnly" :label="action === 'join' ? t('callRecordJoinCall') : actionLabel" :disabled="busy || !action" @click="onAction" />
     </template>
   </FlareModal>
   <FlareModal :open="confirming" :title="`${actionLabel} · ${mediaText}`" @close="confirming = false">

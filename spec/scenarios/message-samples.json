@@ -295,7 +295,7 @@
       "scene": "bundle",
       "conversationKind": "single",
       "rows": [
-        {"id": "bundle-0", "source": "bundle", "sourceIndex": 0, "variant": "link", "senderId": "周屿", "senderName": "周屿", "time": "13:20", "status": "sent", "content": {"contentType": "link_card", "link_card": {"title": "一日徒步，怎样轻装出发？", "siteName": "户外笔记", "url": "https://outdoors.example/guide", "description": ""}}},
+        {"id": "bundle-0", "source": "bundle", "sourceIndex": 0, "variant": "link", "senderId": "周屿", "senderName": "周屿", "time": "13:20", "status": "sent", "content": {"contentType": "link_card", "link_card": {"title": "一日徒步，怎样轻装出发？", "siteName": "户外笔记", "readingTimeLabel": "约 5 分钟阅读", "thumbnailUrl": "./message-samples-media/photo-0.jpg", "url": "https://outdoors.example/guide", "description": ""}}},
         {"id": "bundle-1", "source": "bundle", "sourceIndex": 1, "variant": "bundle", "senderId": "me", "senderName": "我", "time": "13:23", "status": "sent", "content": {"contentType": "forward", "forward": {"title": "周末徒步小队的聊天记录", "mode": 2, "items": [{"senderName": "唐果", "plainText": "周六从哪儿上山？"}, {"senderName": "周屿", "plainText": "我看了两条路线，第二条坡度缓。"}, {"senderName": "顾南", "plainText": "我也投第二条。"}, {"senderName": "唐果", "plainText": "好，那就第二条。"}, {"senderName": "周屿", "plainText": "七点集合。"}, {"senderName": "顾南", "plainText": "我带地图。"}, {"senderName": "苏晚晴", "plainText": "收到。"}]}}},
         {"id": "bundle-2", "source": "bundle", "sourceIndex": 2, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "13:35", "status": "sent", "content": {"contentType": "text", "text": {"text": "了解，按第二条路线走。"}}}
       ]

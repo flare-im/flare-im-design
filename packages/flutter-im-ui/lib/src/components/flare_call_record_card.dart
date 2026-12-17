@@ -141,6 +141,11 @@ class FlareCallRecordCard extends StatefulWidget {
     return detail.isEmpty ? name : '$name · $detail';
   }
 
+  bool get _inspectOnly =>
+      scope == FlareCallRecordScope.group &&
+      state == FlareCallRecordState.ended &&
+      !disabled;
+
   Widget _buildCard(BuildContext context, VoidCallback? activate) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
@@ -245,7 +250,8 @@ class FlareCallRecordCard extends StatefulWidget {
                       onPressed: activate,
                     ),
                   ),
-                ] else if (action == FlareCallRecordAction.callBack) ...[
+                ] else if (action == FlareCallRecordAction.callBack ||
+                    _inspectOnly) ...[
                   const SizedBox(width: FlareSizes.spacingSm),
                   FlareIcon(
                     'chevron-right',
@@ -338,7 +344,7 @@ class _FlareCallRecordCardState extends State<FlareCallRecordCard> {
         };
 
   Future<void> _activate() async {
-    if (_confirming || _handler == null) return;
+    if (_confirming || (_handler == null && !widget._inspectOnly)) return;
     _confirming = true;
     final strings = FlareStrings.of(context);
     final action = widget.action;
@@ -349,6 +355,21 @@ class _FlareCallRecordCardState extends State<FlareCallRecordCard> {
         ? widget.statusFor(strings)
         : strings.callRecordConfirmCallBack;
     try {
+      if (widget._inspectOnly) {
+        await _ask(
+          (ctx) => FlareModal(
+            title: '${strings.callRecordDetails} · $media',
+            child: Text(widget.statusFor(strings)),
+            footer: [
+              FlareButton(
+                label: strings.close,
+                onPressed: () => Navigator.of(ctx).pop(),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
       final info = context
           .getInheritedWidgetOfExactType<FlareCallRecordDetails>();
       if (!join && info != null) {
@@ -386,6 +407,10 @@ class _FlareCallRecordCardState extends State<FlareCallRecordCard> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      widget._buildCard(context, _handler == null ? null : _activate);
+  Widget build(BuildContext context) => widget._buildCard(
+    context,
+    _handler != null || (widget._inspectOnly && !widget.busy)
+        ? _activate
+        : null,
+  );
 }

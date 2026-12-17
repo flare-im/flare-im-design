@@ -35,7 +35,7 @@ const mismatch = computed(() => linkMismatch(safeHref.value, siteName.value)
 const host = computed(() => parsedUrl.value?.hostname.replace(/^www\./i, "") ?? "");
 const siteLabel = computed(() => mismatch.value?.source ?? siteName.value);
 const title = computed(() => rawTitle.value || siteLabel.value || host.value || rawUrl.value || t("composer.link"));
-const subtitle = computed(() => description.value || (siteLabel.value !== title.value ? siteLabel.value : ""));
+const subtitle = description;
 const domain = computed(() => {
   if (mismatch.value) return t("linkCardViewAddress");
   if (parsedUrl.value && siteLabel.value) return [siteLabel.value, readingTime.value].filter(Boolean).join(" · ");
@@ -59,7 +59,7 @@ const linkAttrs = computed(() => {
     v-bind="linkAttrs"
   >
     <FlareLinkCardMessage :title="title" :domain="domain" :thumb="mismatch ? undefined : thumbnailUrl" :description="subtitle"
-      :source="mismatch ? flareMeAppCopy(locale, 'chat.linkSourceWarning') : siteLabel"
+      :source="mismatch ? flareMeAppCopy(locale, 'chat.linkSourceWarning') : thumbnailUrl ? undefined : siteLabel"
       :warning="!!mismatch" />
   </component>
 </template>

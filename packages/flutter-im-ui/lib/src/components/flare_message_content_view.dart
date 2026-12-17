@@ -527,7 +527,7 @@ class FlareMessageContentView extends StatelessWidget {
       description: card.description,
       thumb: mismatch == null ? card.imageUrl : null,
       source: mismatch == null
-          ? site
+          ? (card.imageUrl?.isNotEmpty == true ? '' : site)
           : FlareAppStrings.of(context).chatLinkSourceWarning,
       warning: mismatch != null,
       domain: footer,

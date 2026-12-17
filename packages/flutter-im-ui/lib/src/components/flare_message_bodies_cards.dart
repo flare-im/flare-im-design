@@ -360,7 +360,7 @@ class FlareLinkCardMessage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
                   child: SizedBox(
                     width: double.infinity,
-                    height: 110,
+                    height: 144,
                     child: _netImage(
                       thumb,
                       placeholder: ColoredBox(color: c.bgTertiary),

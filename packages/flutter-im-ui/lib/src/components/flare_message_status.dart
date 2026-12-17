@@ -220,16 +220,25 @@ class FlareMessageStatus extends StatelessWidget {
         const side = FlareSizes.componentReadReceiptRingSize;
         return SizedBox.square(
           dimension: side,
-          child: Center(
-            child: Transform.scale(
-              // Material's filled circle occupies 20 of its 24 logical units.
-              scale: 24 / 20,
-              child: Icon(
-                Icons.error_rounded,
-                size: side,
-                color: colors.messageStatusFailed,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // The exclamation is cut out of the Material glyph. Give it the
+              // same contrasting surface as the Vue receipt, even on purple.
+              ColoredBox(
+                color: colors.bgPrimary,
+                child: SizedBox(width: side / 3, height: side * .66),
               ),
-            ),
+              Transform.scale(
+                // Material's filled circle occupies 20 of its 24 logical units.
+                scale: 24 / 20,
+                child: Icon(
+                  Icons.error_rounded,
+                  size: side,
+                  color: colors.messageStatusFailed,
+                ),
+              ),
+            ],
           ),
         );
     }
