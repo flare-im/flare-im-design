@@ -178,6 +178,7 @@ const {
   quoteLocatable,
   swipeReplyEnabled,
   swipeAffordance,
+  dismissPhoneKeyboard,
   onTimelineTouchStart,
   onTimelineTouchMove,
   onTimelineTouchEnd,
@@ -234,6 +235,7 @@ defineExpose({
       @scroll="onScroll"
       @keydown="onTimelineKeydown"
       @wheel.passive="onReaderMoves"
+      @click.capture="dismissPhoneKeyboard"
       @touchstart.passive="onTimelineTouchStart"
       @touchmove.passive="onTimelineTouchMove"
       @touchend.passive="onTimelineTouchEnd"

@@ -1,7 +1,7 @@
 # 聊天输入组件 · Web 实现契约
 
 实现：`packages/vue-im-ui/src/components/composer/EnhancedComposer.vue`（公共导出 `FlareComposer`）。
-样式随组件加载：`composer-studio.css`。Web 示例 ChatView 已接入；Android/iOS/Flutter 原生组件未在本次修改。
+样式随组件加载：`composer-studio.css`。Web 示例 ChatView 已接入。
 
 ## 视觉与布局
 
@@ -43,6 +43,10 @@
 ```
 
 组件沿用受控草稿及 `send/build` 事件。视频从「+」附件菜单选择。平台文件选择器、输入框拖放与粘贴都通过 `files-drop` 返回文件。
+
+手机上点发送时，输入框就地清空并保留焦点。表情面板打开时可连续选表情发送，宿主应保留 `activePanel`。点消息区或竖向拖动消息列表超过 10 个 CSS 像素可以收键盘。横滑回复不会触发拖动收键盘。
+
+宿主在接受回复、保存编辑后撤下对应的上下文条。构建失败时，通过 `v-model` 恢复原文，用 `statusHint` 在输入框上方说明原因。编辑保存失败时保留编辑状态。详见[手机发送规则](composer-cross-platform-composition.md#sending-on-phones)。
 
 用 `useFlareComposerAttachments({ maxImages, send })` 将 `files-drop` 接到 `select`，再将 `previewProps` 和 `previewEvents` 分别通过 `v-bind` 和 `v-on` 绑定到 `FlareComposerMediaPreview`。组件库管理预览、可选说明、提交前失败重试和本地预览资源。宿主的 `send` 回调负责 SDK 发送，消息已进入时间线（包括可在气泡上重试的失败消息）时返回 `true`。切换会话时调用 `reset` 清除上一会话的附件。传 `allowOriginal: true` 时，单张图片的预览显示「原图」（每次打开都为关），勾选后 `send` 收到 `original: true`，宿主把它放进图片构建请求的 `sendOriginal`；相册和「仅看一次」不带。
 

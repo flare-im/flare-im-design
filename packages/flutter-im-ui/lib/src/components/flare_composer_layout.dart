@@ -319,10 +319,7 @@ extension _FlareComposerLayout on FlareComposerState {
             (widget.onSend != null || widget.onSendRich != null),
         disabledReason: _sendDisabledReason,
         busy: _sending,
-        onTap: () {
-          _focusNode.unfocus();
-          _send();
-        },
+        onTap: _send,
         compact: m.wide,
         label: widget.editing ? s.composerSaveEdit : null,
       ),

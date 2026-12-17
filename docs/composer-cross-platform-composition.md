@@ -29,6 +29,14 @@ Emoji and stickers, member mentions, and More use one active panel. On desktop t
 
 On phones, the More panel keeps its title as a screen reader heading without a visible row. Wider layouts show the heading. The emoji tab lists available recents followed by the full catalog, with no search field. Its grid opens on whole rows and centres each complete first frame in its cell. The member picker keeps its search field.
 
+## Sending on phones
+
+Flutter and mobile web follow [the send cases](../spec/composer-send-vectors.json). Tapping Send keeps the focused editor and keyboard open. If the emoji panel is open, it stays in place so the next emoji can be picked immediately. Tapping the message area or dragging the timeline vertically dismisses the keyboard.
+
+An accepted send clears the submitted text, returns the editor to one line and closes the mention picker and heading menu. The host clears the reply or ends the saved edit. If the host cannot build a message, keep the text available for retry and show the reason in `statusHint` above the field. Flutter's `onSend` returns `false` in that case. Vue hosts restore the controlled draft and leave a rejected edit open.
+
+## Conversation list and theme
+
 The inbox uses the shared conversation filters and list. It does not repeat the global search entry as a local conversation search field. Search inside an open chat and the destination picker used when forwarding are independent.
 
 Theme propagation covers the input surface, border, focus ring, send action, disabled action, attachment controls, reply preview, mention treatment, errors, offline state, and upload progress. Components consume semantic or component tokens only.

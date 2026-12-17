@@ -26,6 +26,7 @@ Components emit intent callbacks. The host owns data, permissions, persistence, 
 
 ## Keyboard
 Enter/newline policy is explicit; Primary+Enter sends in modifier mode; Escape closes panels.
+On Flutter and mobile web, [sending keeps the keyboard or emoji panel open](../composer-cross-platform-composition.md#sending-on-phones).
 
 ## Accessibility
 Provide a localized name, role, state, availability, focus order, visible focus, and reduced-motion equivalent. Decorative imagery is hidden.

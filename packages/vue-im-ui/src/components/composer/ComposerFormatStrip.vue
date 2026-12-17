@@ -76,6 +76,7 @@ function onHeadingSelect(id: string): void {
 
 // 手机:级别行就地展开,占掉三个格式组的位置;再点触发器或 Escape 收起,不改值。
 const levelsOpen = ref(false);
+defineExpose({ closeLevels: () => { levelsOpen.value = false; } });
 const levelsId = useId();
 function toggleLevels(): void {
   if (props.disabled) return;

@@ -23,7 +23,8 @@ function click() {
 </script>
 
 <template>
-  <button class="flare-send" :class="{ active }" :disabled="!active" @click="click" :aria-label="strings.label">
+  <button class="flare-send" :class="{ active }" :disabled="!active" :aria-label="strings.label"
+    @pointerdown="$event.pointerType === 'touch' && $event.preventDefault()" @click="click">
     <span v-flare-motion="{ key: $attrs['aria-busy'] === true, kind: 'peer' }" aria-hidden="true">
       <FlareIcon :name="$attrs['aria-busy'] === true ? 'clock' : 'send'" size="md" />
     </span>

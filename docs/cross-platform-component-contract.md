@@ -26,4 +26,6 @@ The kit draws dialogs, drawers, bottom sheets, menus, context menus, navigation 
 
 `platformDifferences` records how each platform implements a contract today. A difference outside the list above is a defect to fix, not a policy. When the kits disagree, the Flutter kit as used by the Flutter reference app decides, and the decision is recorded in a shared vector or in `spec/cross-platform-visual-contract.json`.
 
+Flutter and Vue test [phone send behavior](composer-cross-platform-composition.md#sending-on-phones) against [composer-send-vectors.json](../spec/composer-send-vectors.json). The SwiftUI and Compose kits do not yet run these cases.
+
 The completeness gate is `node tooling/check-component-contracts.mjs`. Public signature drift remains independently enforced by `node spec/signature-report.mjs --json`.

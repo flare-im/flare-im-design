@@ -492,9 +492,14 @@ extension _FlareMessageListScroll on _FlareMessageListState {
           _controller.position.correctBy(previous - height);
         }
 
+        final caps = flareCapabilitiesOf(context);
         return CustomScrollView(
           key: _viewportKey,
           controller: _controller,
+          keyboardDismissBehavior:
+              caps.bottomSheet && caps.pointer == FlarePointerKind.coarse
+              ? ScrollViewKeyboardDismissBehavior.onDrag
+              : ScrollViewKeyboardDismissBehavior.manual,
           reverse: true,
           center: _centerKey,
           slivers: [

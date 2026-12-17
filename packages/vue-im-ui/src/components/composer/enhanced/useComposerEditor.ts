@@ -26,7 +26,6 @@ export function useComposerEditor(context: {
   });
   const inputFocused = ref(false);
   const richInputRef = ref<InstanceType<typeof ComposerRichMarkdownInput> | null>(null);
-  const plainInputResetKey = ref(0);
   const inputRows = computed(() => ({
     minRows: inputExpanded.value ? 6 : 1,
     maxRows: inputExpanded.value ? 14 : 6,
@@ -123,7 +122,6 @@ export function useComposerEditor(context: {
     };
     if (!useRichEditor.value) {
       applyPlainInputValue();
-      plainInputResetKey.value += 1;
       void nextTick(applyPlainInputValue);
     }
   }
@@ -156,7 +154,7 @@ export function useComposerEditor(context: {
     richFormatState.value = next;
   }
   return {
-    richFormatState, inputFocused, richInputRef, plainInputResetKey, inputRows, textarea, touchKeyboard,
+    richFormatState, inputFocused, richInputRef, inputRows, textarea, touchKeyboard,
     dismissTouchKeyboard, focusInput, onInputRowMousedown, insertAtCursor, resetInput, applyFormat, applyHeadingLevel,
     updateRichFormatState,
   };

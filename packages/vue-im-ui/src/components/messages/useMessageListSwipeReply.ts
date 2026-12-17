@@ -1,5 +1,6 @@
 // MessageList's swipe to reply (spec/swipe-reply-vectors.json).
 import { ref, watch } from "vue";
+import { BREAKPOINT_TABLET_PX, useOptionalViewport } from "../../composables/useViewport";
 import { FLARE_SWIPE_REPLY_ARM_DISTANCE, FLARE_SWIPE_REPLY_NONE, flareSwipeReplyGesture } from "../../shared/contracts/swipe-reply";
 import type { FlareSwipeReplyGesture } from "../../shared/contracts/swipe-reply";
 import type { MessageListEmit, MessageListProps } from "./useMessageList";
@@ -28,14 +29,13 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
     return Boolean(instance?.vnode.props?.onSwipeReply) && !props.multiSelectMode;
   }
   interface SwipeTrack {
-    touchId: number;
-    startX: number;
-    startY: number;
     row: HTMLElement;
     messageId: string;
     rtl: boolean;
     gesture: FlareSwipeReplyGesture;
   }
+  const viewport = useOptionalViewport();
+  let startTouch: Touch | null = null;
   let swipeTrack: SwipeTrack | null = null;
   /** The reply glyph beside the dragged row: where it sits in the list root, and how strongly it is drawn (0 to 1). */
   const swipeAffordance = ref<{ top: number; height: number; progress: number } | null>(null);
@@ -53,42 +53,50 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
   function onTimelineTouchStart(event: TouchEvent): void {
     onReaderMoves();
     releaseSwipe(false);
-    if (!swipeReplyEnabled() || event.touches?.length !== 1) return;
-    const touch = event.touches[0];
+    // Scrolling dismisses the phone keyboard even without a swipe-to-reply listener.
+    if (event.touches?.length !== 1) return;
+    startTouch = event.touches[0];
+    if (!swipeReplyEnabled()) return;
     const row = swipeRowFor(event.target);
     const messageId = row?.dataset.messageId;
-    if (!touch || !row || !messageId) return;
+    if (!row || !messageId) return;
     const rtl = typeof getComputedStyle === "function" && getComputedStyle(row).direction === "rtl";
-    swipeTrack = { touchId: touch.identifier, startX: touch.clientX, startY: touch.clientY, row, messageId, rtl, gesture: FLARE_SWIPE_REPLY_NONE };
+    swipeTrack = { row, messageId, rtl, gesture: FLARE_SWIPE_REPLY_NONE };
+  }
+
+  function dismissPhoneKeyboard(): void {
+    const phone = viewport?.isMobile.value ?? window.innerWidth < BREAKPOINT_TABLET_PX;
+    const editor = document.activeElement;
+    if (phone && editor instanceof HTMLElement && editor.closest(".composer-input")) editor.blur();
   }
 
   function onTimelineTouchMove(event: TouchEvent): void {
-    const track = swipeTrack;
-    if (!track) return;
-    const touches = Array.from(event.touches ?? []);
-    const touch = touches.find((item) => item.identifier === track.touchId);
-    if (!touch || touches.length !== 1) {
+    if (!startTouch) return;
+    const touch = event.touches?.[0];
+    if (!touch || touch.identifier !== startTouch.identifier || event.touches.length !== 1) {
       releaseSwipe(false);
       return;
     }
-    const dx = touch.clientX - track.startX;
-    const dy = touch.clientY - track.startY;
-    const gesture = flareSwipeReplyGesture(dx, dy, { rtl: track.rtl });
+    const dx = touch.clientX - startTouch.clientX;
+    const dy = touch.clientY - startTouch.clientY;
+    const track = swipeTrack;
+    const gesture = track ? flareSwipeReplyGesture(dx, dy, { rtl: track.rtl }) : FLARE_SWIPE_REPLY_NONE;
     // The scroll took this touch: it never went sideways and has moved up or down.
-    if (gesture.travel === 0 && track.gesture.travel === 0 && Math.abs(dy) > SWIPE_SCROLL_SLOP_PX) {
-      swipeTrack = null;
+    if (gesture.travel === 0 && !track?.gesture.travel && Math.abs(dy) > SWIPE_SCROLL_SLOP_PX) {
+      if (Math.abs(dy) > Math.abs(dx)) dismissPhoneKeyboard();
+      releaseSwipe(false);
       return;
     }
+    if (!track) return;
     track.gesture = gesture;
     drawSwipe(track);
   }
 
   function onTimelineTouchEnd(event: TouchEvent): void {
-    const track = swipeTrack;
-    if (!track) return;
-    const ended = Array.from(event.changedTouches ?? []).some((item) => item.identifier === track.touchId);
+    if (!startTouch) return;
+    const ended = Array.from(event.changedTouches ?? []).some((item) => item.identifier === startTouch?.identifier);
     if (!ended) return;
-    releaseSwipe(event.type === "touchend" && track.gesture.armed);
+    releaseSwipe(event.type === "touchend" && !!swipeTrack?.gesture.armed);
   }
 
   function drawSwipe(track: SwipeTrack): void {
@@ -114,6 +122,7 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
   /** Puts the dragged row back (animated unless the reader asked for less motion) and replies when `reply`. */
   function releaseSwipe(reply: boolean): void {
     const track = swipeTrack;
+    startTouch = null;
     swipeTrack = null;
     swipeAffordance.value = null;
     if (!track) return;
@@ -136,6 +145,7 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
     swipeTrack,
     swipeAffordance,
     swipeRowFor,
+    dismissPhoneKeyboard,
     onTimelineTouchStart,
     onTimelineTouchMove,
     onTimelineTouchEnd,

@@ -63,8 +63,6 @@ function onSend(text) {
   const body = (text ?? draft.value).trim();
   if (!body) return;
   messages.value.push(textMsg({ self: true, text: body }));
-  draft.value = "";
-  activePanel.value = null;
 }
 function onInsertEmoji(key) {
   composerRef.value?.insertAtCursor(`[${key}]`);

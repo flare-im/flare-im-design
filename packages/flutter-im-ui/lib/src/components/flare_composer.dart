@@ -593,11 +593,7 @@ class FlareComposerState extends State<FlareComposer> {
       widget.onSendRich!(
         RichComposerMarkdownSerializer.serialize(text, _formatting),
       );
-      _clearWithoutTyping();
-      setState(() {
-        _resizeTarget = null;
-        _closeTransientPanels();
-      });
+      _finishSend(input);
       return;
     }
     final onSend = widget.onSend;
@@ -617,12 +613,17 @@ class FlareComposerState extends State<FlareComposer> {
       if (_sending && mounted) setState(() => _sending = false);
     }
     if (!sent || !mounted || controller != _controller) return;
+    _finishSend(input);
+  }
+
+  void _finishSend(String input) {
     // Preserve any changes made while the request was in flight.
-    if (controller.text == input) _clearWithoutTyping();
+    if (_controller.text == input) _clearWithoutTyping();
     if (widget.replyTo != null) widget.onCancelReply?.call();
     setState(() {
       _resizeTarget = null;
-      _closeTransientPanels();
+      _formatLevelsOpen = false;
+      if (_panel != _ComposerPanel.emoji) _closeTransientPanels();
     });
   }
 

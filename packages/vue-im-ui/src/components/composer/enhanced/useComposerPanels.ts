@@ -105,6 +105,8 @@ export function useComposerPanels(
     }
     if (root.value?.contains(target as Node)) return;
     closePanels();
+    // The timeline distinguishes taps and scrolls from a sideways swipe to reply.
+    if (event.pointerType === "touch" && target instanceof Element && target.closest(".message-list")) return;
     dismissTouchKeyboard();
   }
   function onPanelEscape(event: KeyboardEvent): void {

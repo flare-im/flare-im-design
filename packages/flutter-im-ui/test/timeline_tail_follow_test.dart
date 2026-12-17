@@ -89,6 +89,57 @@ class _Harness {
 }
 
 void main() {
+  for (final (width, platform, dismiss) in [
+    (390.0, TargetPlatform.android, true),
+    (390.0, TargetPlatform.macOS, false),
+    (820.0, TargetPlatform.android, false),
+  ]) {
+    testWidgets(
+      'drag dismisses only a phone keyboard ($platform, $width)',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = Size(width, 780);
+        addTearDown(tester.view.reset);
+        final focus = FocusNode();
+        addTearDown(focus.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Column(
+                children: [
+                  Expanded(
+                    child: FlareMessageList(
+                      currentUserId: 'me',
+                      messages: _range(0, 30),
+                    ),
+                  ),
+                  FlareComposer(focusNode: focus),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.byKey(const ValueKey('composer-input')));
+        await tester.pumpAndSettle();
+        expect(focus.hasFocus, isTrue);
+        expect(tester.testTextInput.isVisible, isTrue);
+
+        // Check during the drag, before the composer's outside tap-up handler.
+        final drag = await tester.startGesture(
+          tester.getCenter(find.byType(CustomScrollView)),
+        );
+        await drag.moveBy(const Offset(0, 30));
+        await drag.moveBy(const Offset(0, 80));
+        await tester.pumpAndSettle();
+        expect(focus.hasFocus, !dismiss);
+        expect(tester.testTextInput.isVisible, !dismiss);
+        await drag.up();
+        await tester.pumpAndSettle();
+      },
+      variant: TargetPlatformVariant.only(platform),
+    );
+  }
+
   testWidgets('opens at the newest message when there are more than fit', (
     tester,
   ) async {

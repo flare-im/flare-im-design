@@ -4,6 +4,7 @@ import { h, ref, type Component } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
+import EnhancedComposer from "../composer/EnhancedComposer.vue";
 import MessageBubble from "./MessageBubble.vue";
 import MessageList from "./MessageList.vue";
 
@@ -29,10 +30,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function mountList(props: Record<string, unknown>) {
+function mountList(props: Record<string, unknown>, richMode?: boolean) {
   const host = mount(FlareUiProvider, {
     props: { themeMode: "light", locale: "en-US", layoutMode: "h5" },
-    slots: { default: () => h(MessageList as Component, { currentUserId: "me", hasOlder: false, messages: rows, ...props }) },
+    slots: { default: () => [
+      h(MessageList as Component, { currentUserId: "me", hasOlder: false, messages: rows, ...props }),
+      richMode == null ? null : h(EnhancedComposer, { richMode }),
+    ] },
     attachTo: document.body,
   });
   mounted.push(host);
@@ -49,6 +53,7 @@ function touch(target: Element, type: string, x: number, y: number): boolean {
 }
 
 function swipe(target: Element, dx: number, dy = 0, end = "touchend"): void {
+  target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
   touch(target, "touchstart", 100, 300);
   touch(target, "touchmove", 100 + dx / 2, 300 + dy / 2);
   touch(target, "touchmove", 100 + dx, 300 + dy);
@@ -56,6 +61,43 @@ function swipe(target: Element, dx: number, dy = 0, end = "touchend"): void {
 }
 
 const row = (host: ReturnType<typeof mountList>, id: string) => host.get(`.message-row[data-message-id="${id}"]`);
+
+describe("MessageList touch keyboard", () => {
+  it.each([false, true])("dismisses the phone editor only on a vertical drag (richMode %s)", async richMode => {
+    vi.stubGlobal("innerWidth", 390);
+    const onSwipeReply = vi.fn();
+    const host = mountList(richMode ? { onSwipeReply } : {}, richMode);
+    await flushPromises();
+    const editor = host.get<HTMLElement>(richMode ? "[contenteditable='true']" : "textarea").element;
+    const list = row(host, "server-1").get(".message-bubble").element;
+    editor.focus();
+    swipe(list, 0, 10);
+    expect(document.activeElement).toBe(editor);
+    swipe(list, 82, 15);
+    expect(onSwipeReply).toHaveBeenCalledTimes(richMode ? 1 : 0);
+    expect(document.activeElement).toBe(editor);
+    swipe(list, 0, 50);
+    expect(document.activeElement).not.toBe(editor);
+
+    editor.focus();
+    list.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+    touch(list, "touchstart", 100, 300);
+    touch(list, "touchend", 100, 300);
+    list.dispatchEvent(new PointerEvent("click", { bubbles: true, pointerType: "touch" }));
+    expect(document.activeElement).not.toBe(editor);
+
+    const search = document.body.appendChild(document.createElement("input"));
+    search.focus();
+    swipe(list, 0, 50);
+    expect(document.activeElement).toBe(search);
+
+    vi.stubGlobal("innerWidth", 1024);
+    window.dispatchEvent(new Event("resize"));
+    editor.focus();
+    swipe(list, 0, 50);
+    expect(document.activeElement).toBe(editor);
+  });
+});
 
 describe("MessageList long press", () => {
   beforeEach(() => {

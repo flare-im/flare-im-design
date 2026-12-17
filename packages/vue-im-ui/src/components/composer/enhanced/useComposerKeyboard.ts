@@ -14,12 +14,10 @@ export function useComposerKeyboard(
     value: Ref<string>;
     canSend: ComputedRef<boolean>;
     useRichEditor: ComputedRef<boolean>;
-    mediaPanelActive: ComputedRef<boolean>;
     inputExpanded: Ref<boolean>;
     resolvedActivePanel: ComputedRef<ComposerPanel>;
     setActivePanel: (panel: null) => void;
     showReply: ComputedRef<boolean>;
-    plainInputResetKey: Ref<number>;
     textarea: () => HTMLTextAreaElement | null;
     touchKeyboard: () => boolean;
     focusInput: () => void;
@@ -33,8 +31,8 @@ export function useComposerKeyboard(
   },
 ) {
   const {
-    root, value, canSend, useRichEditor, mediaPanelActive, inputExpanded, resolvedActivePanel, setActivePanel, showReply,
-    plainInputResetKey, textarea, touchKeyboard, focusInput, closeMention, mentionMenuOpen, typedMentionContext, mentionPickerRef,
+    root, value, canSend, useRichEditor, inputExpanded, resolvedActivePanel, setActivePanel, showReply,
+    textarea, touchKeyboard, focusInput, closeMention, mentionMenuOpen, typedMentionContext, mentionPickerRef,
   } = context;
 
   function submit(): void {
@@ -47,17 +45,14 @@ export function useComposerKeyboard(
     }
     if (!canSend.value) return;
     const submittedText = value.value;
-    const keepKeyboardClosed = mediaPanelActive.value && touchKeyboard();
+    const touch = touchKeyboard();
     inputExpanded.value = false;
     closeMention();
-    setActivePanel(null);
+    if (!touch || resolvedActivePanel.value === "more") setActivePanel(null);
     context.onSend(submittedText);
     // The host ends an edit only after acceptance, keeping a rejected save available for retry.
-    if (!props.editing) {
-      value.value = "";
-      if (!useRichEditor.value) plainInputResetKey.value += 1;
-    }
-    if (!keepKeyboardClosed) focusInput();
+    if (!props.editing) value.value = "";
+    if (!touch) focusInput();
   }
 
   function handleKeydown(event: KeyboardEvent): void {

@@ -1,0 +1,13 @@
+{
+  "note": "Phone composer state after tapping send. Start with the named surface open and the given text. The host accepts the submission and ends a saved edit, except in rejected where no message was built. Keyboard means the editor retains focus and the software keyboard stays visible. Format refers to the temporary style menu, not rich mode.",
+  "cases": [
+    { "id": "keyboard", "text": "one\ntwo", "expected": { "text": "", "keyboard": true, "expanded": false } },
+    { "id": "emoji", "text": "🙂", "expected": { "text": "", "emoji": true, "keyboard": false } },
+    { "id": "expanded", "text": "longer draft", "expected": { "text": "", "expanded": false, "keyboard": true } },
+    { "id": "mention", "text": "hello", "expected": { "text": "", "mention": false } },
+    { "id": "format", "text": "heading", "expected": { "text": "", "format": false } },
+    { "id": "reply", "text": "answer", "expected": { "text": "", "reply": false, "keyboard": true } },
+    { "id": "edit", "text": "corrected", "expected": { "text": "", "editing": false, "keyboard": true } },
+    { "id": "rejected", "text": "try again", "expected": { "text": "try again", "keyboard": true } }
+  ]
+}

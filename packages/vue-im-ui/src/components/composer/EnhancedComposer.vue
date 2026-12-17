@@ -202,6 +202,7 @@ function setActivePanel(panel: ComposerPanel): void {
 }
 const voicePanelOpen = ref(false);
 const inputExpanded = ref(false);
+const formatStrip = ref<InstanceType<typeof ComposerFormatStrip> | null>(null);
 
 // The user's own edits: keystrokes, IME commits, paste, an inserted emoji or mention, a format
 // shortcut. They report `user-input` (hosts drive typing indicators from it) and may open the member
@@ -224,18 +225,25 @@ const {
 });
 const { stripSlot, resizeInput } = useComposerMotion(root, inputExpanded, stripKey, () => props.conversationKey);
 const canSend = computed(() => !submissionBlocked.value && value.value.trim().length > 0);
-const hasInlineEmoji = computed(() => /\[[a-z][a-z0-9_]*\]/.test(value.value));
-const useRichEditor = computed(() => !props.editing && (richActive.value || sendAsRichDoc.value || hasInlineEmoji.value));
+// Clearing the last inline emoji must not replace a focused phone editor.
+const inlineEmojiEditor = computed<boolean>(previous =>
+  /\[[a-z][a-z0-9_]*\]/.test(value.value) || (previous === true && mobilePanels.value && inputFocused.value));
+const useRichEditor = computed(() => !props.editing && (richActive.value || sendAsRichDoc.value || inlineEmojiEditor.value));
 const expandedToolbar = computed(() => props.toolbarPresentation === "expanded");
 const inputPlaceholder = computed(
   () => props.placeholder || (props.editing ? t("composer.editingPlaceholder") : props.targetName ? t("composer.sendToTarget", { name: props.targetName }) : t("composer.messagePlaceholder")),
 );
+// Disabling the focused textarea would dismiss the phone keyboard while the host saves.
+const keepEditFocus = computed(() => mobilePanels.value && inputFocused.value &&
+  props.editing && props.sending && !props.disabled && !props.readOnly);
 const composerInputProps = computed(() => ({
   spellcheck: false,
   autocomplete: "off",
   autocapitalize: "off",
   autocorrect: "off",
   inputmode: "text",
+  "aria-readonly": keepEditFocus.value || undefined,
+  onBeforeinput: keepEditFocus.value ? (event: Event) => event.preventDefault() : undefined,
   "aria-label": editingBlocked.value ? props.statusHint || inputPlaceholder.value : inputPlaceholder.value,
 } as const));
 
@@ -293,7 +301,7 @@ const { popover, anchor: popoverAnchor } = useComposerPopover({ root, resolvedAc
 
 // ── Editor ─────────────────────────────────────────────────────────────────
 const {
-  richFormatState, inputFocused, richInputRef, plainInputResetKey, inputRows, textarea, touchKeyboard,
+  richFormatState, inputFocused, richInputRef, inputRows, textarea, touchKeyboard,
   dismissTouchKeyboard, focusInput, onInputRowMousedown, insertAtCursor, resetInput, applyFormat, applyHeadingLevel,
   updateRichFormatState,
 } = useComposerEditor({
@@ -353,9 +361,10 @@ const {
 });
 
 const { submit, handleKeydown } = useComposerKeyboard(props, {
-  root, value, canSend, useRichEditor, mediaPanelActive: pickerPanelActive, inputExpanded, resolvedActivePanel, setActivePanel, showReply,
-  plainInputResetKey, textarea, touchKeyboard, focusInput, closeMention, mentionMenuOpen, typedMentionContext, mentionPickerRef,
+  root, value, canSend, useRichEditor, inputExpanded, resolvedActivePanel, setActivePanel, showReply,
+  textarea, touchKeyboard, focusInput, closeMention, mentionMenuOpen, typedMentionContext, mentionPickerRef,
   onSend(text) {
+    formatStrip.value?.closeLevels();
     if (props.conversationKey) props.draftSelections?.delete(props.conversationKey);
     if (mentionsEveryone()) emit("send", text, true);
     else emit("send", text);
@@ -465,6 +474,7 @@ watch(useRichEditor, (enabled) => {
       <div class="composer-editor-area">
       <ComposerFormatStrip
         v-if="richActive"
+        ref="formatStrip"
         :state="richFormatState"
         :disabled="editingBlocked"
         :image-disabled-reason="disabledReason"
@@ -508,11 +518,10 @@ watch(useRichEditor, (enabled) => {
           />
           <n-input
             v-else
-            :key="plainInputResetKey"
             :value="value"
             class="composer-input"
             type="textarea"
-            :disabled="editingBlocked"
+            :disabled="editingBlocked && !keepEditFocus"
             :maxlength="maxLength"
             :autosize="inputRows"
             :input-props="composerInputProps"
@@ -520,7 +529,7 @@ watch(useRichEditor, (enabled) => {
             @focus="onInputFocus"
             @blur="inputFocused = false"
             @keydown="handleKeydown"
-            @update:value="setUserText"
+            @update:value="!editingBlocked && setUserText($event)"
           />
           <button
             type="button"

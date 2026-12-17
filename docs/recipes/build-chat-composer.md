@@ -36,7 +36,6 @@ function onSend(text: string) {
   // A rich send that fails before the message exists gives the text back.
   else if (sendAsRich.value) void sendRich(body).catch(() => { draft.value = body; });
   else void sendText(body);
-  draft.value = "";
 }
 </script>
 
@@ -103,7 +102,7 @@ Compose places the active emoji and sticker, mention, or attachment panel below 
 | Typing | `user-input` fires only for the user's own edits (not for a restored draft or the clear after send); send the typing signal from it and let the core throttle |
 | Format mode | Send a normalised document: `rich_doc_v2.normalize_from_markdown` with the Markdown, then `message_builder.create_rich_doc` with its `docJson`, `contentSchema`, `plainText` and the other fields it returns. A `{ markdown }` request fails on the real core (SDK gap S19); a failed normalise or create is a failed send |
 | Upload in progress | Bubble shows progress from the message's `localState` |
-| Send failed before the message exists | Text returns to the composer, with a failure toast |
+| Send failed before the message exists | Keep the draft and show the reason above the field with `statusHint`. See [sending on phones](../composer-cross-platform-composition.md#sending-on-phones). |
 | Voice | Offered only with `send-voice-handler` (or a `send-voice` listener); the microphone then sits in the toolbar and the "+" grid |
 
 ## Do and don't
