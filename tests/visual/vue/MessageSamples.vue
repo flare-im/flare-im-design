@@ -5,7 +5,7 @@ import { provideFlareMessageRenderers } from '@flareim/design-vue/composables';
 import { defaultMessageLifecycle, type MessageLike, type MessageMediaDownloadUiState } from '@flareim/design-vue/contracts';
 import scenario from '../../../spec/scenarios/message-samples.json';
 
-type SampleRow = Pick<MessageLike, 'senderId' | 'readSummary' | 'replyTo' | 'quotePreview' | 'quoteSenderName'> & {
+type SampleRow = Pick<MessageLike, 'senderId' | 'readSummary' | 'replyTo' | 'quotePreview' | 'quoteSenderName' | 'cardPresentation'> & {
   id: string;
   senderName: string;
   time: string;
@@ -16,6 +16,7 @@ type SampleRow = Pick<MessageLike, 'senderId' | 'readSummary' | 'replyTo' | 'quo
   isRecalled?: boolean;
   unreadDivider?: boolean;
   uploadProgress?: number;
+  transfer?: string;
 };
 
 const query = new URLSearchParams(location.search);
@@ -85,9 +86,10 @@ const messages: MessageLike[] = rows.filter(row => !row.unreadDivider).map((row,
     messageType: 0, content: { ...payload, contentType: kind, [kind]: payload },
     status: row.status as MessageLike['status'],
     isRead: row.status === 'read', isRecalled: Boolean(row.isRecalled),
+    cardPresentation: assets(row.cardPresentation) as MessageLike["cardPresentation"],
     readSummary: row.readSummary, replyTo: row.replyTo, quotePreview: row.quotePreview,
     quoteSenderName: row.quoteSenderName,
-    localState: row.uploadProgress ? { uploading: true, uploadProgress: row.uploadProgress } : undefined,
+    localState: row.uploadProgress ? { uploading: true, uploadProgress: row.uploadProgress, uploadPaused: row.transfer === "paused" } : undefined,
     lifecycle: row.ephemeral ? {
       ...defaultMessageLifecycle, ephemeral: row.ephemeral as 'readOnce' | 'burnAfterRead' | 'expired',
     } : undefined,
@@ -116,7 +118,7 @@ const active = sample.scene !== 'projection' && sample.id !== 'all-apps';
         :media-download-states="downloadStates"
         :show-self-avatar="false"
         current-user-id="me"
-        :available-intents="['openFile', 'cardOpen', 'readReceiptOpen', 'mediaAction', ...(active ? ['vote', 'taskToggle'] as const : [])]"
+        :available-intents="['openFile', 'cardOpen', 'readReceiptOpen', 'mediaAction', ...(active ? ['vote', 'taskToggle', 'confirmAnnouncement', 'checkIn', 'acceptSchedule', 'declineSchedule', 'joinChain', 'openMiniProgram', 'acceptGroupInvite', 'openDiscussion', 'openDraft'] as const : [])]"
         @intent="() => {}"
       />
     </main>

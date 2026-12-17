@@ -50,7 +50,7 @@ describe("MessageStatus", () => {
   it("keeps failed passive without a resend listener", () => {
     const wrapper = mountWithI18n(MessageStatus, { status: "failed" });
     expect(wrapper.find("button").exists()).toBe(false);
-    expect(wrapper.attributes("aria-label")).toBe("发送失败，重试");
+    expect(wrapper.attributes("aria-label")).toBe("发送失败");
   });
 
   it("maps the outgoing tone contract to the tokenized CSS class", () => {

@@ -137,7 +137,11 @@ class FlareContentScope extends InheritedWidget {
   ) => flareMessageSurface(
     flareMessageSurfaceInputOf(
       message,
-      registered: surfaceFor(context, message.content.type),
+      registered:
+          surfaceFor(context, message.content.type) ??
+          (message.cardPresentation != null && !message.isEphemeral
+              ? FlareMessageSurface.card
+              : null),
     ),
   );
 

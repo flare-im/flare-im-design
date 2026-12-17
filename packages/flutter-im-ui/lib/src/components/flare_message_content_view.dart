@@ -337,11 +337,16 @@ class FlareMessageContentView extends StatelessWidget {
 
   Widget _linkCard(BuildContext context, FlareLinkCardContent card) {
     final url = safeExternalUrl(card.url);
-    // Only the site label claims a source; a title or description is free
-    // text ("Node.js", "README.md") and the card shows the real host anyway.
+    final title = card.title.trim();
+    final titleClaimsAddress =
+        RegExp(r'^https?://', caseSensitive: false).hasMatch(title) ||
+        !RegExp(r'\s').hasMatch(title);
     final mismatch = url == null
         ? null
-        : FlareLinkMismatch.check(url, [card.siteName]);
+        : FlareLinkMismatch.check(url, [
+            card.siteName,
+            if (titleClaimsAddress) title,
+          ]);
     VoidCallback? open = onLocate;
     if (open == null && url != null) {
       if (onMediaAction != null) {
@@ -497,7 +502,7 @@ class FlareMessageContentView extends StatelessWidget {
           description: c.description,
           self: self,
           onOpen: onMediaAction != null
-              ? (_) => onMediaAction!(c)
+              ? (index) => _openHostAlbum(context, c, index)
               : (index) => flareOpenImage(
                   context,
                   c.images[index],
@@ -551,7 +556,7 @@ class FlareMessageContentView extends StatelessWidget {
       ),
       FlareLocationContent c => FlareLocationMessage(
         title: c.name,
-        address: c.address,
+        address: c.address == c.name ? '' : c.address,
         latitude: _coordinate(c).$1,
         longitude: _coordinate(c).$2,
         snapshotUrl: c.snapshotUrl,
@@ -590,6 +595,7 @@ class FlareMessageContentView extends StatelessWidget {
       FlareCalendarContent c => FlareLinkCardMessage(
         title: c.title,
         description: c.timeRange,
+        domain: FlareStrings.of(context).actionSchedule,
         onOpen: action(c),
         icon: const Icon(Icons.calendar_month_outlined),
       ),
@@ -597,6 +603,7 @@ class FlareMessageContentView extends StatelessWidget {
       FlareAnnouncementContent c => FlareLinkCardMessage(
         title: c.title,
         description: c.body,
+        domain: FlareStrings.of(context).actionAnnouncement,
         descriptionMaxLines: null,
         icon: const Icon(Icons.campaign_outlined),
         onOpen: action(c),
@@ -667,6 +674,21 @@ class FlareMessageContentView extends StatelessWidget {
 
   /// An album in a timeline tells it which picture a press is on, so the menu
   /// that press opens saves or locates that picture only.
+  void _openHostAlbum(
+    BuildContext context,
+    FlareImageGroupContent album,
+    int index,
+  ) {
+    final id = messageId;
+    final press = FlareMediaScope.pressPictureOf(context);
+    if (id != null) press?.call(id, index);
+    try {
+      onMediaAction?.call(album);
+    } finally {
+      if (id != null) press?.call(id, null);
+    }
+  }
+
   Widget _albumPress(BuildContext context, Widget album) {
     final id = messageId;
     final press = FlareMediaScope.pressPictureOf(context);

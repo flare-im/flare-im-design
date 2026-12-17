@@ -165,4 +165,28 @@ describe("MessageList host intents", () => {
     expect(done).toEqual([false]);
     expect(wrap(poll.content, {}).findAll("button.opt")).toHaveLength(0);
   });
+
+  it("keeps a projected announcement readable and offers only an available confirmation", async () => {
+    const announcement = {
+      ...message("notice", 3, { contentType: "announcement", announcement: { title: "Meeting moved" } }),
+      cardPresentation: {
+        label: "Announcement", title: "Meeting moved", status: "Awaiting confirmation",
+        actions: [{ action: "confirmAnnouncement", label: "Confirm" }],
+      },
+    };
+    const onIntent = vi.fn();
+    const host = mountList({ messages: [announcement], onIntent });
+    await flushPromises();
+    expect(host.text()).toContain("Awaiting confirmation");
+    expect(host.findAll("button").some(button => button.text() === "Confirm")).toBe(false);
+    host.unmount();
+
+    const available = mountList({ messages: [announcement], availableIntents: ["confirmAnnouncement"], onIntent });
+    await flushPromises();
+    const confirm = available.findAll("button").find(button => button.text() === "Confirm");
+    expect(confirm).toBeDefined();
+    await confirm!.trigger("click");
+    expect(onIntent).toHaveBeenCalledExactlyOnceWith({ action: "confirmAnnouncement", messageId: "server-notice" });
+    available.unmount();
+  });
 });

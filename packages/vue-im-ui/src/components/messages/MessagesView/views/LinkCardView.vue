@@ -26,11 +26,14 @@ const thumbnailUrl = computed(() => readString(payload.value, "thumbnailUrl", "t
 
 const safeHref = computed(() => safeExternalUrl(rawUrl.value));
 const parsedUrl = computed(() => safeHref.value ? new URL(safeHref.value) : null);
-// Only the site field claims a source. Titles and descriptions are free text.
-const mismatch = computed(() => linkMismatch(safeHref.value, siteName.value));
+const rawTitle = computed(() => readString(payload.value, "title"));
+const mismatch = computed(() => linkMismatch(safeHref.value, siteName.value)
+  ?? (/^https?:\/\//i.test(rawTitle.value) || !/\s/.test(rawTitle.value)
+    ? linkMismatch(safeHref.value, rawTitle.value)
+    : null));
 const host = computed(() => parsedUrl.value?.hostname.replace(/^www\./i, "") ?? "");
 const siteLabel = computed(() => mismatch.value?.source ?? siteName.value);
-const title = computed(() => readString(payload.value, "title") || siteLabel.value || host.value || rawUrl.value || t("composer.link"));
+const title = computed(() => rawTitle.value || siteLabel.value || host.value || rawUrl.value || t("composer.link"));
 const subtitle = computed(() => description.value || (siteLabel.value !== title.value ? siteLabel.value : ""));
 const domain = computed(() => {
   if (mismatch.value) return flareMeAppCopy(locale.value, "chat.linkSourceWarning");

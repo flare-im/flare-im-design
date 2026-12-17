@@ -350,12 +350,14 @@ class FlareAudioContent extends FlareMessageContent {
     required this.url,
     this.localPath,
     this.durationSec = 0,
+    this.unplayed = false,
   });
   final String url;
 
   /// Trusted host/SDK cache result, never a path decoded from message content.
   final String? localPath;
   final int durationSec;
+  final bool unplayed;
   @override
   String get type => 'audio';
 }

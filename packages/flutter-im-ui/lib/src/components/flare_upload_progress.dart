@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
+import '../tokens/flare_strings.dart';
 
 /// A message's media upload: a thin bar and its percent. The bubble draws it
 /// while [FlareMessageData.uploadProgress] is set — under the body inside a
@@ -11,6 +12,7 @@ class FlareUploadProgress extends StatelessWidget {
     super.key,
     required this.percent,
     this.overlay = false,
+    this.paused = false,
     this.color,
   });
 
@@ -19,6 +21,7 @@ class FlareUploadProgress extends StatelessWidget {
 
   /// Drawn over an image or video instead of under a body.
   final bool overlay;
+  final bool paused;
 
   /// Colour of the bar and the percent when inline; the bubble passes its own
   /// text colour so the bar reads on both message surfaces.
@@ -30,6 +33,10 @@ class FlareUploadProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = percent.clamp(0, 100);
+    final strings = FlareStrings.of(context);
+    final label = paused
+        ? strings.mediaUploadPaused
+        : strings.mediaUploadProgress;
     final base = overlay
         ? Colors.white
         : color ?? FlareColors.of(context).textSecondary;
@@ -39,10 +46,9 @@ class FlareUploadProgress extends StatelessWidget {
       children: [
         _bar(foreground, value, expand: overlay),
         const SizedBox(width: 7),
-        SizedBox(
-          width: 30,
+        Flexible(
           child: Text(
-            '$value%',
+            paused ? '$label · $value%' : '$value%',
             textAlign: TextAlign.right,
             maxLines: 1,
             style: TextStyle(
@@ -56,7 +62,7 @@ class FlareUploadProgress extends StatelessWidget {
       ],
     );
     return Semantics(
-      label: 'upload $value%',
+      label: '$label $value%',
       excludeSemantics: true,
       child: overlay
           ? DecoratedBox(

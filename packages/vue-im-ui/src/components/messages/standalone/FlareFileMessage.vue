@@ -12,7 +12,7 @@ import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
 // (`openFolder`, or `downloaded` right after the save), then a folder that emits `reveal` — the host shows the file
 // in its folder, or passes `idle` again when the file is gone. Without an `open` / `download` listener the matching
 // affordance is not rendered.
-type FileState = "idle" | "downloading" | "downloaded" | "openFolder" | "unavailable";
+type FileState = "idle" | "downloading" | "downloaded" | "openFolder" | "unavailable" | "moved" | "failed";
 
 const props = withDefaults(
   defineProps<{
@@ -41,11 +41,19 @@ const badgeTone = computed(() => {
   if (ext === "PDF") return "red";
   return SHEETS.has(ext) ? "green" : "amber";
 });
+const storageLabel = computed(() => {
+  if (saved.value) return t("mediaMessage.savedToDevice");
+  if (props.state === "moved") return t("common.fileMoved");
+  if (props.state === "failed") return t("common.downloadFailed");
+  return "";
+});
 const actionLabel = computed(() => {
   if (saved.value) return t("common.showInFolder");
   switch (props.state) {
     case "downloading":
       return props.cancelSave ? t("media.cancelSave") : t("messageMenu.downloadingMedia");
+    case "moved": return t("common.resave");
+    case "failed": return t("common.retry");
     case "unavailable":
       return t("mediaMessage.noDownloadUrl");
     default:
@@ -79,6 +87,7 @@ function onAction(): void {
       </slot>
       <span class="meta">
         <b>{{ name }}</b>
+        <small v-if="storageLabel" class="file-storage-status">{{ storageLabel }}</small>
         <small v-if="description" class="desc">{{ description }}</small>
         <small v-if="size" class="sub">{{ size }}</small>
       </span>
@@ -190,6 +199,7 @@ button.main:focus-visible { outline: 2px solid var(--flare-color-border-selected
   line-height: 1.38;
   overflow-wrap: anywhere;
 }
+.meta .file-storage-status { white-space: normal; overflow-wrap: anywhere; }
 .meta small {
   margin-top: var(--flare-size-spacing-xs);
   overflow: hidden;

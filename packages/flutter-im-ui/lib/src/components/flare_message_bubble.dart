@@ -29,6 +29,7 @@ import 'flare_route_scope.dart';
 import 'flare_message_reaction_picker.dart';
 import 'flare_message_card_shell.dart';
 import 'flare_message_content_view.dart';
+import 'flare_projected_message_card.dart';
 import 'flare_locate_highlight_scope.dart';
 import 'flare_message_meta.dart';
 import 'flare_message_motion_scope.dart';

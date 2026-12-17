@@ -3,6 +3,7 @@ import 'directory_data.dart' show FlareReactionGroup;
 import 'display_name.dart' show FlareDisplayName;
 import 'group_management.dart';
 import 'message_content.dart';
+import 'message_card_presentation.dart';
 import 'message_lifecycle.dart';
 import 'message_surface.dart' show FlareMessageReadSummary;
 
@@ -52,7 +53,9 @@ class FlareMessageData {
     this.reactions = const [],
     this.replyTo,
     this.uploadProgress,
+    this.uploadPaused = false,
     this.readSummary,
+    this.cardPresentation,
   });
 
   final String id;
@@ -68,6 +71,7 @@ class FlareMessageData {
   final String? senderAvatarUrl;
   final FlareGroupMemberRole? senderRole;
   final FlareMessageContent content;
+  final FlareMessageCardPresentation? cardPresentation;
 
   /// Pre-formatted send time (e.g. "14:32").
   final String timeLabel;
@@ -91,6 +95,7 @@ class FlareMessageData {
   /// percent (`FlareUploadProgress`), the same as the Vue kit's
   /// `localState.uploadProgress`.
   final int? uploadProgress;
+  final bool uploadPaused;
 
   /// The core SDK's group read summary of the viewer's own message
   /// (MessageReceiptView.readSummary): with status sent or read it replaces

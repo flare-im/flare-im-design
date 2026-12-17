@@ -26,7 +26,9 @@ const name = computed(() => {
   return title && title !== cardId.value ? title : t("composer.card");
 });
 const avatar = computed(() => readString(payload.value, "avatar", "avatarUrl"));
-const subtitle = computed(() => readString(payload.value, "subtitle"));
+const subtitle = computed(() => kind.value === "generic"
+  ? readString(payload.value, "subtitle")
+  : readString(payload.value, "sourceLabel", "subtitle"));
 // Only the wire discriminator can identify a person's card. Opaque attributes never grant a profile action.
 const cardType = computed(() => readString(payload.value, "cardType"));
 const kind = computed(() => (cardType.value === "user" ? "personal" : cardType.value === "group" ? "group" : "generic"));

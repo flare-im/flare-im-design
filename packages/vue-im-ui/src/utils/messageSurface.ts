@@ -62,15 +62,29 @@ export function messageSurfaceInput(
 }
 
 /** The surface the host registered for this message's content key, most specific key first. */
+function registeredMessageRenderer(
+  message: MessageLike,
+  registry: FlareMessageRendererRegistry,
+) {
+  const keys = messageRendererKeys(normalizeToContentElem(message.content));
+  return resolveFlareMessageRenderer(registry, keys);
+}
+
 export function registeredMessageSurface(
   message: MessageLike,
   registry: FlareMessageRendererRegistry,
 ): FlareMessageRegisteredSurface | undefined {
-  const keys = messageRendererKeys(normalizeToContentElem(message.content));
-  return resolveFlareMessageRenderer(registry, keys)?.surface;
+  return registeredMessageRenderer(message, registry)?.surface;
+}
+
+export function projectedMessageCard(message: MessageLike, registry: FlareMessageRendererRegistry) {
+  if ((message.lifecycle?.ephemeral ?? "none") !== "none") return undefined;
+  return registeredMessageRenderer(message, registry) ? undefined : message.cardPresentation;
 }
 
 /** The surface a timeline row draws its content on (C1), from the message and the host's renderer registry. */
 export function messageSurfaceOf(message: MessageLike, registry: FlareMessageRendererRegistry = {}): FlareMessageSurface {
-  return flareMessageSurface(messageSurfaceInput(message, registeredMessageSurface(message, registry)));
+  const registered = registeredMessageSurface(message, registry);
+  const projected = projectedMessageCard(message, registry);
+  return flareMessageSurface(messageSurfaceInput(message, registered ?? (projected ? "card" : undefined)));
 }

@@ -11,6 +11,7 @@ import { flareAlbumPictureIndex } from "../../utils/messageMedia";
 import { messageMenuSource } from "./message-menu-source";
 import { useMessageMenuInteraction } from "../../composables/chat/useMessageMenuInteraction";
 import FlareIcon from "../general/FlareIcon.vue";
+import FlareProjectedMessageCard from "./FlareProjectedMessageCard.vue";
 import MessageContentView from "./MessageContentView.vue";
 import type { FlareLocationValue } from "../../shared/contracts/location";
 import MessageBubbleHoverToolbar from "./MessageBubbleHoverToolbar.vue";
@@ -32,7 +33,7 @@ import { useMessageBubbleRow } from "./useMessageBubbleRow";
 import { resolveMessageId, type MessageLike } from "../../shared/contracts/messageRow";
 import { cancelMediaSaveKey, type MessageMenuConfig } from "../../shared/config/messageMenu";
 import { buildMessageContextSheetModel, type MessageMenuExtension } from "../../utils/buildMessageMenuOptions";
-import { messageSurfaceOf } from "../../utils/messageSurface";
+import { messageSurfaceOf, projectedMessageCard } from "../../utils/messageSurface";
 import { previewTextFromMessageContent } from "../../utils/messagePreview";
 import { useFlareMessageRenderers } from "../../shared/message-renderers";
 import MessageCardQuote from "./MessageCardQuote.vue";
@@ -156,6 +157,7 @@ const systemText = computed(() => previewTextFromMessageContent(
 const isRecalled = computed(() => props.message.isRecalled || isDeleted.value);
 const deliveryStatus = computed(() => resolveMessageStatus(props.message));
 const messageRenderers = useFlareMessageRenderers();
+const projectedCard = computed(() => projectedMessageCard(props.message, messageRenderers));
 // The surface (C1): bubble, bareMedia (the media is the surface), card (the content's own shell is the surface: no
 // bubble background, border, padding or tail around it) or centered (a notice line).
 const surface = computed<FlareMessageSurface>(() => props.surface ?? messageSurfaceOf(props.message, messageRenderers));
@@ -220,6 +222,9 @@ const uploadProgress = computed(() => {
   const n = Number(props.message.localState?.uploadProgress) || 0;
   return Math.max(0, Math.min(100, Math.round(n)));
 });
+const uploadLabel = computed(() => props.message.localState?.uploadPaused
+  ? t("mediaMessage.uploadPaused")
+  : "");
 const showUploadProgress = computed(() =>
   !isSystemLike.value &&
   !isRecalled.value &&
@@ -466,7 +471,13 @@ function emitMediaHoverAction(): void {
                 :plain="!isChromelessCard" :sender-name="message.quoteSenderName"
                 :locate="locateCardQuote()"
               />
+              <FlareProjectedMessageCard
+                v-if="isChromelessCard && projectedCard"
+                :card="projectedCard"
+                :message-id="messageId()"
+              />
               <MessageContentView
+                v-else
                 :content="message.content"
                 :self="self"
                 :message-id="messageId()"
@@ -477,7 +488,7 @@ function emitMediaHoverAction(): void {
                 :sender-id="message.senderId"
                 :sender-display-name="message.senderDisplayName ?? ''"
                 :media-action="fileInlineMediaAction?.action"
-                :media-state="fileInlineMediaAction?.state"
+                :media-state="contentType === 'file' && mediaDownloadState !== 'idle' ? mediaDownloadState : fileInlineMediaAction?.state"
                 :picture-media-action="pictureMediaAction"
                 :selection-mode="Boolean(multiSelectMode)"
                 :can-select-code="canSelectCode"
@@ -487,7 +498,7 @@ function emitMediaHoverAction(): void {
               />
             </div>
             <button
-              v-if="mediaIssue"
+              v-if="mediaIssue && contentType !== 'file'"
               type="button"
               class="message-media-issue"
               :class="`message-media-issue--${mediaIssue.state}`"
@@ -514,7 +525,7 @@ function emitMediaHoverAction(): void {
               v-if="showUploadProgress"
               class="message-upload-progress"
               :class="{ 'message-upload-progress--media': uploadProgressOnMedia }"
-              :aria-label="`upload ${uploadProgress}%`"
+              :aria-label="`${uploadLabel || t('mediaMessage.uploadProgress')} ${uploadProgress}%`"
             >
               <span class="message-upload-progress__bar">
                 <span
@@ -522,7 +533,7 @@ function emitMediaHoverAction(): void {
                   :style="{ width: `${Math.max(4, uploadProgress)}%` }"
                 />
               </span>
-              <span class="message-upload-progress__text">{{ uploadProgress }}%</span>
+              <span class="message-upload-progress__text">{{ uploadLabel ? `${uploadLabel} · ` : '' }}{{ uploadProgress }}%</span>
             </div>
           </div>
           <MessageMeta

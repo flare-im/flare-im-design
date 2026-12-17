@@ -24,6 +24,15 @@ enum FlareMessageIntentAction {
   react,
   readReceiptOpen,
   locate,
+  confirmAnnouncement,
+  checkIn,
+  acceptSchedule,
+  declineSchedule,
+  joinChain,
+  openMiniProgram,
+  acceptGroupInvite,
+  openDiscussion,
+  openDraft,
 }
 
 /// Message actions reach the host through one callback. Only a retry that
@@ -44,11 +53,18 @@ final class FlareRowIntent extends FlareMessageIntent {
 }
 
 final class FlareMessageMediaIntent extends FlareMessageIntent {
-  const FlareMessageMediaIntent(super.action, super.message, this.content);
+  const FlareMessageMediaIntent(
+    super.action,
+    super.message,
+    this.content, {
+    int? pictureIndex,
+  }) : _pictureIndex = pictureIndex;
 
   final FlareMessageContent content;
+  final int? _pictureIndex;
 
   int? get pictureIndex {
+    if (_pictureIndex != null) return _pictureIndex;
     if (message.content case FlareImageGroupContent(:final images)) {
       if (content is! FlareImageContent) return null;
       final index = images.indexOf(content as FlareImageContent);

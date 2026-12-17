@@ -1,6 +1,7 @@
 import type { GroupMemberRole } from "./group-permissions";
 import type { FlareMessageContentLike } from "./message";
 import type { MessageLifecycle, MessageStatusState } from "./message-lifecycle";
+import type { FlareMessageCardPresentation } from "./message-card-presentation";
 import type { FlareMessageReadSummary } from "./message-receipt";
 
 /** Framework-neutral message row consumed by the presentation package. */
@@ -20,6 +21,7 @@ export type MessageLike = {
   content?: FlareMessageContentLike & Record<string, unknown>;
   /** The SDK's receipt status (MessageReceiptView.status). */
   status: MessageStatusState;
+  cardPresentation?: FlareMessageCardPresentation;
   /**
    * The SDK's group read summary of the viewer's own message (MessageReceiptView.readSummary); absent in single chats,
    * for incoming messages, above the large-group threshold and while there is no data.
@@ -44,6 +46,7 @@ export type MessageLike = {
   localState?: Readonly<Record<string, unknown>> & {
     uploading?: boolean;
     uploadProgress?: number;
+    uploadPaused?: boolean;
   };
 };
 

@@ -284,7 +284,6 @@ class FlareLinkCardMessage extends StatelessWidget {
     title: card.title,
     description: card.description,
     thumb: card.thumbnailUrl,
-    domain: card.appId,
     onOpen: onPreview,
     icon: card.thumbnailUrl?.isNotEmpty == true
         ? null

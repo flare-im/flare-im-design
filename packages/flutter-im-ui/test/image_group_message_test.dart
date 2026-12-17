@@ -108,5 +108,36 @@ void main() {
         );
       },
     );
+
+    testWidgets('the timeline hands the host the album and tapped index', (
+      tester,
+    ) async {
+      final content = FlareImageGroupContent(images: album(3));
+      final actions = <FlareMessageIntent>[];
+      await pump(
+        tester,
+        FlareMessageList(
+          messages: [
+            FlareMessageData(
+              id: 'album',
+              senderId: 'ann',
+              senderName: 'Ann',
+              content: content,
+            ),
+          ],
+          currentUserId: 'me',
+          availableIntents: const {FlareMessageIntentAction.mediaOpen},
+          onIntent: (intent) {
+            actions.add(intent);
+            return null;
+          },
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel(RegExp('第 3 张图片')));
+      final action = actions.single as FlareMessageMediaIntent;
+      expect(action.messageId, 'album');
+      expect(action.content, same(content));
+      expect(action.pictureIndex, 2);
+    });
   });
 }

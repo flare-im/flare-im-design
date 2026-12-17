@@ -103,10 +103,13 @@ describe("timeline content bodies are the contract bodies", () => {
     expect(bad.find("a").exists()).toBe(false);
     expect(bad.find(".fm-link").exists()).toBe(true);
   });
-  it("checks the site label alone and replaces mismatched card anchors with a warning", async () => {
-    const data = { title: "other.test", description: "more.example", url: "https://nodejs.org/docs?secret=1" };
+  it("checks address claims in the site and the title", async () => {
+    const data = { title: "Node.js", description: "more.example", url: "https://nodejs.org/docs?secret=1" };
     const allowed = mountContent({ contentType: "link_card", data: { ...data, siteName: "Node.js" } });
     expect(allowed.get("a.im-link-card").attributes("href")).toBe(data.url);
+    const mismatchedTitle = mountContent({ contentType: "link_card", data: { ...data, title: "other.test" } });
+    expect(mismatchedTitle.find("a").exists()).toBe(false);
+    expect(mismatchedTitle.text()).toContain("来源待核实");
     const blocked = mountContent({ contentType: "link_card", data: {
       url: data.url, siteName: "https://person:private@Node.js?sourceSecret=2",
     } });
@@ -162,6 +165,18 @@ describe("media bodies: File / Image / Video", () => {
     await w.get("button.dl").trigger("click");
     const content = w.findComponent(ContentView);
     expect(content.emitted("media-action")?.[0]).toEqual(["download"]);
+  });
+  it.each([
+    ["downloaded", "已保存到本机", "openFolder"],
+    ["moved", "文件已移走", "download"],
+  ] as const)("file %s displays the storage state under the filename", async (state, text, action) => {
+    const w = await mountMedia(
+      { contentType: "file", data: { fileName: "map.pdf", fileSize: 512, url: "https://cdn.example.com/map.pdf" } },
+      { mediaAction: action, mediaState: state },
+    );
+    expect(w.get(".fm-file .meta b + small").text()).toBe(text);
+    await w.get("button.dl").trigger("click");
+    expect(w.findComponent(ContentView).emitted("media-action")?.[0]).toEqual([action]);
   });
   it("file → without a host media action there is no download affordance", async () => {
     const w = await mountMedia({ contentType: "file", data: { fileName: "a.pdf", fileSize: 10, url: "https://cdn.example.com/a.pdf" } });

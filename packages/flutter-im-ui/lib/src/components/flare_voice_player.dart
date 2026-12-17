@@ -161,6 +161,19 @@ class FlareVoicePlayer extends StatelessWidget {
                   ),
                 ),
               ),
+              if (unplayed && !playing && !failed) ...[
+                const SizedBox(width: FlareSizes.spacingXs),
+                Semantics(
+                  label: strings.voiceUnplayed,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: colors.error,
+                    ),
+                    child: const SizedBox.square(dimension: 6),
+                  ),
+                ),
+              ],
               if (!failed && onCycleSpeed != null) ...[
                 const SizedBox(width: FlareSizes.spacingSm),
                 _speedPill(colors),
@@ -333,20 +346,6 @@ class FlareVoicePlayer extends StatelessWidget {
                       ),
               ),
             ),
-            if (unplayed && !playing)
-              Positioned(
-                top: (_key - _disc) / 2 - 1,
-                right: (_key - _disc) / 2 - 1,
-                child: Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colors.error,
-                    border: Border.all(color: colors.bgPrimary, width: 1.5),
-                  ),
-                ),
-              ),
           ],
         ),
       ),

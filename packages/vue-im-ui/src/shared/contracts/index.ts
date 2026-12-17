@@ -504,3 +504,4 @@ export * from "./plugin-experience";
 export * from "./reauth";
 
 export type { FlareMessageIntent, FlareMessageIntentAction } from "./message-intent";
+export type { FlareMessageCardAction, FlareMessageCardPresentation } from "./message-card-presentation";

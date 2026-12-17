@@ -668,6 +668,7 @@ class FlareVoicePlaybackMessage extends StatefulWidget {
 class _FlareVoicePlaybackMessageState extends State<FlareVoicePlaybackMessage> {
   FlareMediaController? _scoped;
   FlareMediaController? _own;
+  bool _heard = false;
   _VoiceView _view = const _VoiceView(_VoiceStatus.idle, 0, 0, 1);
 
   FlareMediaController get _controller =>
@@ -693,13 +694,19 @@ class _FlareVoicePlaybackMessageState extends State<FlareVoicePlaybackMessage> {
     if (oldWidget.messageId != widget.messageId ||
         oldWidget.content.url != widget.content.url ||
         oldWidget.content.localPath != widget.content.localPath) {
+      _heard = false;
       _view = _controller._viewOf(_key);
     }
   }
 
   void _sync() {
     final next = _controller._viewOf(_key);
-    if (next != _view && mounted) setState(() => _view = next);
+    if (next != _view && mounted) {
+      setState(() {
+        _view = next;
+        if (next.status == _VoiceStatus.playing) _heard = true;
+      });
+    }
   }
 
   @override
@@ -727,6 +734,7 @@ class _FlareVoicePlaybackMessageState extends State<FlareVoicePlaybackMessage> {
     return FlareVoicePlayer(
       framed: false,
       durationLabel: flareVoiceClock((shownMs / 1000).ceil()),
+      unplayed: widget.content.unplayed && !_heard,
       progress: active && lengthMs > 0 ? view.positionMs / lengthMs : 0,
       playing: view.status == _VoiceStatus.playing,
       loading: view.status == _VoiceStatus.loading,

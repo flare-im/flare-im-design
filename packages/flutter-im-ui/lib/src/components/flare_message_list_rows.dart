@@ -429,6 +429,13 @@ extension _FlareMessageListRows on _FlareMessageListState {
           ? (target) => _locate(msg, target)
           : null,
     );
+    if (msg.cardPresentation != null) {
+      bubble = FlareMessageCardActions(
+        available: widget.availableIntents,
+        invoke: _sendIntent,
+        child: bubble,
+      );
+    }
     // Notices (system lines, recalled messages) carry no message actions; the
     // bubble itself wires no long-press for them.
     if (!msg.isEphemeral &&

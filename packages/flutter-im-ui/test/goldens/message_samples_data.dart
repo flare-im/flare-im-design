@@ -75,6 +75,7 @@ FlareMessageContent sampleContent(SampleJson content) {
       return FlareAudioContent(
         url: _url(data),
         durationSec: data['durationSeconds'] as int,
+        unplayed: data['unplayed'] == true,
       );
     case 'file':
       return FlareFileContent(
@@ -194,6 +195,36 @@ FlareMessageContent sampleContent(SampleJson content) {
   }
 }
 
+FlareMessageCardPresentation? _cardPresentation(SampleJson? data) {
+  if (data == null) return null;
+  return FlareMessageCardPresentation(
+    label: data['label'] as String,
+    title: data['title'] as String,
+    body: data['body'] as String? ?? '',
+    status: data['status'] as String? ?? '',
+    previewUrl: data['previewUrl'] == null
+        ? null
+        : _imageUrl(data['previewUrl'] as String),
+    details: [
+      for (final detail in List<SampleJson>.from(
+        data['details'] as List? ?? [],
+      ))
+        (label: detail['label'] as String, value: detail['value'] as String),
+    ],
+    actions: [
+      for (final action in List<SampleJson>.from(
+        data['actions'] as List? ?? [],
+      ))
+        FlareMessageCardAction(
+          action: FlareMessageIntentAction.values.byName(
+            action['action'] as String,
+          ),
+          label: action['label'] as String,
+        ),
+    ],
+  );
+}
+
 FlareMessageData sampleMessage(SampleJson row) {
   final id = row['id'] as String;
   final time = row['time'] as String;
@@ -204,6 +235,7 @@ FlareMessageData sampleMessage(SampleJson row) {
   return FlareMessageData(
     id: id,
     serverId: id,
+    cardPresentation: _cardPresentation(row['cardPresentation'] as SampleJson?),
     senderId: row['senderId'] as String,
     senderName: row['senderName'] as String,
     content: sampleContent(row['content'] as SampleJson),
@@ -213,6 +245,7 @@ FlareMessageData sampleMessage(SampleJson row) {
         : DateTime.parse('2025-12-13T$time:00+08:00').millisecondsSinceEpoch,
     status: status,
     uploadProgress: row['uploadProgress'] as int?,
+    uploadPaused: row['transfer'] == 'paused',
     lifecycle: row['ephemeral'] != null
         ? FlareMessageLifecycle(
             ephemeral: FlareMessageEphemeralState.values.byName(

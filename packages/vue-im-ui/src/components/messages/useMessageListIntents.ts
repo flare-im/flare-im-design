@@ -1,5 +1,5 @@
 // MessageList's intents: the host capability projection, the menu it offers, file drop and the two ends.
-import { computed, getCurrentInstance, watch } from "vue";
+import { computed, getCurrentInstance, provide, watch } from "vue";
 import { mergeMessageMenuConfig, unhandledMessageMenuActions } from "../../shared/config/messageMenu";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import { useFileDrop } from "../../composables/composer/useFileDrop";
@@ -8,6 +8,7 @@ import { resolveMessageId, type MessageLike } from "../../shared/contracts/messa
 import type { FlareLocationValue } from "../../shared/contracts/location";
 import { flareMessageListEdge } from "./messageListPaging";
 import type { FlareMessageListEnd } from "./messageListPaging";
+import { messageCardActions } from "./message-card-actions";
 import type { MessageListEmit, MessageListProps } from "./useMessageList";
 
 export function useMessageListIntents(props: MessageListProps, emit: MessageListEmit) {
@@ -28,6 +29,13 @@ export function useMessageListIntents(props: MessageListProps, emit: MessageList
   function sendIntent(intent: FlareMessageIntent): void {
     if (canIntent(intent.action)) emit("intent", intent);
   }
+
+  provide(messageCardActions, {
+    available: action => !props.multiSelectMode && canIntent(action),
+    invoke: (action, messageId) => {
+      if (!props.multiSelectMode) sendIntent({ action, messageId });
+    },
+  });
 
   function onContentLink(event: MouseEvent): void {
     if (!canIntent("openLink") || props.multiSelectMode || !(event.target instanceof Element)) return;

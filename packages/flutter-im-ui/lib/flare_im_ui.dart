@@ -19,6 +19,7 @@ export 'src/models/conversation_row_data.dart';
 export 'src/models/conversation_filter.dart';
 export 'src/models/navigation_visit.dart';
 export 'src/models/workspace_layout.dart';
+export 'src/models/message_card_presentation.dart';
 export 'src/models/message_content.dart';
 export 'src/models/location.dart';
 export 'src/models/display_name.dart';

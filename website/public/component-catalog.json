@@ -3501,7 +3501,9 @@
               "downloading",
               "downloaded",
               "openFolder",
-              "unavailable"
+              "unavailable",
+              "moved",
+              "failed"
             ]
           }
         ],

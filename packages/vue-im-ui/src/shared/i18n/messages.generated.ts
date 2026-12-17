@@ -989,6 +989,8 @@ export const flareMessagesZhCN: FlareMessageTree = {
     tapToRetry: "点按重试",
     generatingCover: "正在生成封面",
     coverFailed: "封面加载失败",
+    uploadPaused: "上传已暂停",
+    uploadProgress: "上传进度",
     savedToDevice: "已保存到本机",
     noDownloadUrl: "暂无可下载地址",
     /** A picture, a video or a voice message with no address to load: still that kind of message, never "unsupported". */
@@ -997,6 +999,7 @@ export const flareMessagesZhCN: FlareMessageTree = {
     unavailableAudio: "语音暂时无法加载",
   },
   voicePlayer: {
+    unplayed: "未播放",
     voice: "语音",
     play: "播放",
     pause: "暂停",
@@ -3291,6 +3294,8 @@ export const flareMessagesEnUS: FlareMessageTree = {
     tapToRetry: "Tap to retry",
     generatingCover: "Generating cover",
     coverFailed: "Cover failed to load",
+    uploadPaused: "Upload paused",
+    uploadProgress: "Upload progress",
     savedToDevice: "Saved to device",
     noDownloadUrl: "No download URL",
     unavailableImage: "Image isn't available right now",
@@ -3298,6 +3303,7 @@ export const flareMessagesEnUS: FlareMessageTree = {
     unavailableAudio: "Voice message isn't available right now",
   },
   voicePlayer: {
+    unplayed: "Unplayed",
     voice: "Voice message",
     play: "Play",
     pause: "Pause",

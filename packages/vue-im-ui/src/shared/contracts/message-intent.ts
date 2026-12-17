@@ -1,8 +1,10 @@
 import type { FlareLocationValue } from "./location";
+import type { FlareMessageCardAction } from "./message-card-presentation";
 import type { MessageLike } from "./messageRow";
 
 export type FlareMessageIntent = { messageId: string } & (
   | { action: "reply" | "swipeReply" | "edit" | "delete" | "mark" | "preview" | "forward" | "recall" | "multiSelect" | "toggleSelect" | "openFile" | "readReceiptOpen" }
+  | { action: FlareMessageCardAction }
   | { action: "locate"; targetMessageId: string }
   | { action: "openLink"; url: string }
   | { action: "pin"; pinned: boolean; scope: "conversation" | "self" }

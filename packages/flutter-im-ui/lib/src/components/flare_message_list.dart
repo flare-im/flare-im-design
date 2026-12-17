@@ -34,6 +34,7 @@ import 'flare_message_motion_scope.dart';
 import 'flare_message_status.dart';
 import 'flare_overlay.dart' show flareReduceMotion;
 import 'flare_message_content_view.dart';
+import 'flare_projected_message_card.dart';
 import 'flare_action_menu.dart';
 import 'flare_message_action_sheet.dart';
 import 'flare_message_menu.dart';

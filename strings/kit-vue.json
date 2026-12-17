@@ -3311,6 +3311,18 @@
       "zh-CN": "封面加载失败",
       "en-US": "Cover failed to load"
     },
+    "mediaMessage.uploadPaused": {
+      "zh-CN": "上传已暂停",
+      "en-US": "Upload paused"
+    },
+    "mediaMessage.uploadProgress": {
+      "zh-CN": "上传进度",
+      "en-US": "Upload progress"
+    },
+    "voicePlayer.unplayed": {
+      "zh-CN": "未播放",
+      "en-US": "Unplayed"
+    },
     "mediaMessage.savedToDevice": {
       "zh-CN": "已保存到本机",
       "en-US": "Saved to device"

@@ -131,4 +131,49 @@ void main() {
       expect(intents, ['vote m1:2', 'task m2:true']);
     },
   );
+
+  testWidgets('a projected confirmation is optional and identifies its row', (
+    tester,
+  ) async {
+    const notice = FlareMessageData(
+      id: 'notice',
+      senderId: 'ann',
+      senderName: 'Ann',
+      content: FlareAnnouncementContent(id: 'a', title: '会议改期', body: '周五'),
+      cardPresentation: FlareMessageCardPresentation(
+        label: '公告',
+        title: '会议改期',
+        status: '等待确认',
+        actions: [
+          FlareMessageCardAction(
+            action: FlareMessageIntentAction.confirmAnnouncement,
+            label: '确认',
+          ),
+        ],
+      ),
+    );
+    final actions = <FlareMessageIntent>[];
+    Widget timeline(Set<FlareMessageIntentAction> available) => host(
+      FlareMessageList(
+        messages: const [notice],
+        currentUserId: 'me',
+        availableIntents: available,
+        onIntent: (intent) {
+          actions.add(intent);
+          return null;
+        },
+      ),
+    );
+    await tester.pumpWidget(timeline({}));
+    await tester.pumpAndSettle();
+    expect(find.text('等待确认'), findsOneWidget);
+    expect(find.text('确认'), findsNothing);
+    await tester.pumpWidget(
+      timeline({FlareMessageIntentAction.confirmAnnouncement}),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('确认'));
+    expect(actions.single.messageId, 'notice');
+    expect(actions.single.action, FlareMessageIntentAction.confirmAnnouncement);
+  });
 }

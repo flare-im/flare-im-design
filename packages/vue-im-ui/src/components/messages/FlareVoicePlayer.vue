@@ -104,7 +104,6 @@ function onWaveKey(event: KeyboardEvent): void {
         @click="emit('toggle')"
       >
         <n-icon v-flare-motion="{ key: playing, kind: 'peer' }" aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="playing ? Pause : Play" />
-        <span v-if="unplayed && !playing" class="flare-voice-player__dot" />
       </button>
 
       <div
@@ -128,11 +127,14 @@ function onWaveKey(event: KeyboardEvent): void {
           v-for="(a, i) in bars"
           :key="i"
           :class="{ 'is-filled': i < filled }"
-          :style="{ height: `${Math.round(4 + a * 18)}px` }"
+          :style="{ height: `${Math.round(3 + a * 14)}px` }"
         />
       </div>
 
-      <span class="flare-voice-player__time">{{ playing && elapsedLabel ? elapsedLabel : durationLabel }}</span>
+      <span class="flare-voice-player__time">
+        {{ playing && elapsedLabel ? elapsedLabel : durationLabel }}
+        <span v-if="unplayed && !playing" class="flare-voice-player__dot" role="img" :aria-label="t('voicePlayer.unplayed')" />
+      </span>
 
       <button
         type="button"
@@ -206,18 +208,16 @@ function onWaveKey(event: KeyboardEvent): void {
 }
 .flare-voice-player__play:active { transform: scale(0.94); }
 .flare-voice-player__dot {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 8px;
-  height: 8px;
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--flare-color-error);
-  border: 1.5px solid var(--flare-color-bg-primary);
 }
 .flare-voice-player__wave {
   flex: 1;
-  min-width: 120px;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -237,7 +237,7 @@ function onWaveKey(event: KeyboardEvent): void {
 /* A paused or scrubbed wave keeps its progress until playback ends or returns to zero. */
 .flare-voice-player__wave i {
   flex: 1;
-  min-width: 2px;
+  min-width: 0;
   border-radius: 2px;
   background: var(--flare-color-primary);
   opacity: .76;
@@ -245,6 +245,9 @@ function onWaveKey(event: KeyboardEvent): void {
 .flare-voice-player__wave.has-progress i { opacity: .34; }
 .flare-voice-player__wave.has-progress i.is-filled { opacity: 1; }
 .flare-voice-player__time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flare-size-spacing-xs);
   flex: 0 0 auto;
   margin-inline-start: 3px;
   font-size: var(--flare-size-font-size-md);

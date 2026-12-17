@@ -2286,6 +2286,10 @@
       "/// A saved file's key: shows it in its folder (desktop), or where it was saved.",
       "showInFolder",
       "mediaFileMoved",
+      "mediaSavedToDevice",
+      "mediaUploadPaused",
+      "mediaUploadProgress",
+      "voiceUnplayed",
       "mediaResave",
       "mediaCancelSave",
       "mediaDownloadFailed",
@@ -17376,6 +17380,26 @@
         "flutter",
         "ios"
       ]
+    },
+    "mediaSavedToDevice": {
+      "zh": "已保存到本机",
+      "en": "Saved to device",
+      "kits": ["flutter"]
+    },
+    "mediaUploadPaused": {
+      "zh": "上传已暂停",
+      "en": "Upload paused",
+      "kits": ["flutter"]
+    },
+    "mediaUploadProgress": {
+      "zh": "上传进度",
+      "en": "Upload progress",
+      "kits": ["flutter"]
+    },
+    "voiceUnplayed": {
+      "zh": "未播放",
+      "en": "Unplayed",
+      "kits": ["flutter"]
     },
     "mediaFileMoved": {
       "zh": "文件已移走",

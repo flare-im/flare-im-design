@@ -812,7 +812,6 @@ void main() {
                     }
                   case FlareOpenFileIntent():
                     {
-                      final file = intent.file;
                       taps.add('file');
                     }
                   default:

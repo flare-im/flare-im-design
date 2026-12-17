@@ -22,6 +22,7 @@ const payload = computed(() => {
 const source = computed(() => asRecord(payload.value.source));
 const audioRef = ref<HTMLAudioElement | null>(null);
 const isPlaying = ref(false);
+const played = ref(false);
 const currentSeconds = ref(0);
 const loadedDurationSeconds = ref(0);
 const playbackError = ref(false);
@@ -104,6 +105,7 @@ function onPlay(): void {
   // A play event queued before another row took over must not reclaim the timeline.
   if (!playback.owns(stop)) return;
   isPlaying.value = true;
+  played.value = true;
   if (audioRef.value) audioRef.value.playbackRate = speed.value;
 }
 
@@ -161,6 +163,7 @@ onBeforeUnmount(stop);
       :framed="false"
       :outbound="isSelf"
       :duration-label="durationLabel"
+      :unplayed="!isSelf && payload.unplayed === true && !played"
       :playing="isPlaying"
       :progress="progressRatio"
       :speed="speed"

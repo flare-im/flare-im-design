@@ -23,7 +23,16 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
     ),
   );
 
-  FlareMessageContentView _content(FlareMessageSurface surface) {
+  Widget _content(BuildContext context, FlareMessageSurface surface) {
+    if (surface == FlareMessageSurface.card &&
+        !message.isEphemeral &&
+        message.cardPresentation != null &&
+        FlareContentScope.builderFor(context, message.content.type) == null) {
+      return FlareProjectedMessageCard(
+        message: message,
+        selecting: b.multiSelectMode,
+      );
+    }
     final self = _self;
     return FlareMessageContentView(
       content: message.content,
@@ -182,7 +191,10 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
     final voice =
         surface == FlareMessageSurface.bubble && key.contentType == 'audio';
     final hasMeta = _hasMeta && !_hasReactions;
-    final body = FlareMessageMotionScope.body(context, _content(surface));
+    final body = FlareMessageMotionScope.body(
+      context,
+      _content(context, surface),
+    );
 
     /// [frame] with the meta row under it at the trailing edge, the side
     /// controls beside the frame.
@@ -226,7 +238,10 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
                 body,
                 Padding(
                   padding: const EdgeInsets.only(top: 7),
-                  child: FlareUploadProgress(percent: message.uploadProgress!),
+                  child: FlareUploadProgress(
+                    percent: message.uploadProgress!,
+                    paused: message.uploadPaused,
+                  ),
                 ),
               ],
             );
@@ -266,6 +281,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
                       child: IgnorePointer(
                         child: FlareUploadProgress(
                           percent: message.uploadProgress!,
+                          paused: message.uploadPaused,
                           overlay: true,
                         ),
                       ),
@@ -306,6 +322,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
           padding: const EdgeInsets.only(top: 7),
           child: FlareUploadProgress(
             percent: message.uploadProgress!,
+            paused: message.uploadPaused,
             color: self && !failed ? colors.messageStatusOnOutgoing : null,
           ),
         ),

@@ -489,12 +489,13 @@ class FlareFileMessage extends StatelessWidget {
         ? '${strings.downloading} $pct%'
         : strings.downloading;
     final issue = flareMediaIssue(downloadState, strings);
-    final sub = issue != null
-        ? '${issue.problem} · ${issue.action}'
-        : [
-            if (size.isNotEmpty) size,
-            if (ext != null && ext!.isNotEmpty) ext!,
-          ].join(' · ');
+    final storage = issue == null
+        ? (saved ? strings.mediaSavedToDevice : '')
+        : '${issue.problem} · ${issue.action}';
+    final sub = [
+      if (size.isNotEmpty) size,
+      if (ext != null && ext!.isNotEmpty) ext!,
+    ].join(' · ');
     final key = _key(
       c,
       strings,
@@ -530,6 +531,14 @@ class FlareFileMessage extends StatelessWidget {
                       color: c.textPrimary,
                     ),
                   ),
+                  if (storage.isNotEmpty)
+                    Text(
+                      storage,
+                      style: TextStyle(
+                        fontSize: FlareSizes.fontSizeSm,
+                        color: c.messageMetaForeground,
+                      ),
+                    ),
                   if (sub.isNotEmpty || downloading && pct == 0)
                     DefaultTextStyle.merge(
                       maxLines: 1,

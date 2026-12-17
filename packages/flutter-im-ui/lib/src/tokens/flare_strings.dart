@@ -693,6 +693,10 @@ class FlareStrings {
     // en: Show in folder
     this.showInFolder = '在文件夹中显示',
     this.mediaFileMoved = '文件已移走',
+    this.mediaSavedToDevice = '已保存到本机',
+    this.mediaUploadPaused = '上传已暂停',
+    this.mediaUploadProgress = '上传进度',
+    this.voiceUnplayed = '未播放',
     this.mediaResave = '重新保存',
     this.mediaCancelSave = '取消保存',
     this.mediaDownloadFailed = '下载失败',
@@ -2537,6 +2541,10 @@ class FlareStrings {
   /// A saved file's key: shows it in its folder (desktop), or where it was saved.
   final String showInFolder;
   final String mediaFileMoved;
+  final String mediaSavedToDevice;
+  final String mediaUploadPaused;
+  final String mediaUploadProgress;
+  final String voiceUnplayed;
   final String mediaResave;
   final String mediaCancelSave;
   final String mediaDownloadFailed;
@@ -4327,6 +4335,10 @@ class FlareStrings {
     String? download,
     String? showInFolder,
     String? mediaFileMoved,
+    String? mediaSavedToDevice,
+    String? mediaUploadPaused,
+    String? mediaUploadProgress,
+    String? voiceUnplayed,
     String? mediaResave,
     String? mediaCancelSave,
     String? mediaDownloadFailed,
@@ -5752,6 +5764,10 @@ class FlareStrings {
       download: download ?? this.download,
       showInFolder: showInFolder ?? this.showInFolder,
       mediaFileMoved: mediaFileMoved ?? this.mediaFileMoved,
+      mediaSavedToDevice: mediaSavedToDevice ?? this.mediaSavedToDevice,
+      mediaUploadPaused: mediaUploadPaused ?? this.mediaUploadPaused,
+      mediaUploadProgress: mediaUploadProgress ?? this.mediaUploadProgress,
+      voiceUnplayed: voiceUnplayed ?? this.voiceUnplayed,
       mediaResave: mediaResave ?? this.mediaResave,
       mediaCancelSave: mediaCancelSave ?? this.mediaCancelSave,
       mediaDownloadFailed: mediaDownloadFailed ?? this.mediaDownloadFailed,

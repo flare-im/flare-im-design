@@ -17,8 +17,16 @@ extension _FlareMessageListIntents on _FlareMessageListState {
     FlareMessageIntentAction action,
   ) {
     if (!_allows(action)) return null;
-    return (message, content) =>
-        _sendIntent(FlareMessageMediaIntent(action, message, content));
+    return (message, content) => _sendIntent(
+      FlareMessageMediaIntent(
+        action,
+        message,
+        content,
+        pictureIndex: action == FlareMessageIntentAction.mediaOpen
+            ? _pressedPictureOf(message)
+            : null,
+      ),
+    );
   }
 
   void _emitReaction(FlareMessageData message, String emoji) =>
