@@ -940,3 +940,13 @@ describe("CorePluginPage", () => {
     } finally { request.mockRestore(); create.mockRestore(); revoke.mockRestore(); }
   });
 });
+
+it("forwards the host conversation identity to the packet composer", async () => {
+  const conversation = { name: "林夏", avatarUrl: "avatar" };
+  const { host, rootRef } = render(pagePort(async () => page()), { conversation, root: { ...root, conversationId: "chat" } });
+  await flushPromises();
+  expect(host().props()).toMatchObject({ conversation });
+  rootRef.value = root;
+  await flushPromises();
+  expect(host().props()).toMatchObject({ conversation: undefined });
+});

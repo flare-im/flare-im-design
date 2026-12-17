@@ -89,6 +89,7 @@ const props = withDefaults(defineProps<{
   resolveUser?: FlarePluginResolveUser;
   /** The viewer's user id (the me tag in entries). */
   viewerId?: string;
+  conversation?: { name: string; avatarUrl?: string };
   /** Choices already authorized by the host's member query, never a global people directory. */
   members?: FlarePluginMember[];
   membersLoading?: boolean;
@@ -699,6 +700,7 @@ const contentPresentation = computed(() => view.value && props.pageContent?.(
     :back="!top.flowId && (stack.length > 1 || rootBack)"
     :resolve-user="resolveUser"
     :viewer-id="viewerId"
+    :conversation="top.conversationId && top.conversationId === root.conversationId ? conversation : undefined"
     :members="members"
     :members-loading="membersLoading"
     :members-error="membersError"
