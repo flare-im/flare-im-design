@@ -21,7 +21,12 @@ void main() {
           FlareMessageData(
             id: row['id'] as String,
             senderId: row['senderId'] as String,
-            senderName: (row['senderId'] as String).toUpperCase(),
+            senderName:
+                row['senderName'] as String? ??
+                (row['senderId'] as String).toUpperCase(),
+            senderRole: row['senderRole'] == 'owner'
+                ? FlareGroupMemberRole.owner
+                : null,
             sentAtMs: 1792632600000 + index * 30000,
             timeLabel: '09:00',
             content: row['surface'] == 'card'
@@ -94,6 +99,15 @@ void main() {
           row['name'],
           reason: id.toString(),
         );
+
+        final badge = row['roleBadge'] as String?;
+        if (badge != null) {
+          expect(
+            find.descendant(of: bubble, matching: find.text(badge)),
+            findsOneWidget,
+            reason: id.toString(),
+          );
+        }
 
         final surface = find.descendant(
           of: bubble,

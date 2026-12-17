@@ -93,7 +93,7 @@ export function useMessageBubbleMeta(
     const status = showMessageStatus.value ? flareMessageReceiptLabel(receipt.value, t) : "";
     const summary = props.message.content?.contentType === "rich_text" ? t("preview.richText") : previewTextFromMessageContent(props.message.content, locale.value) || props.message.textPreview || "";
     return flareMessageAccessibilityLabel(
-      [props.self ? t("call.you") : senderLabel.value, summary, timeText(props.message.createdAt || props.message.clientCreatedAt), status],
+      [senderLabel.value, summary, timeText(props.message.createdAt || props.message.clientCreatedAt), status],
       locale.value,
     );
   }

@@ -7412,8 +7412,8 @@
           "type": "Message[]",
           "required": true,
           "description": {
-            "en": "Windowed messages. Vue and Flutter show the sender name and any badge from senderRole on each incoming group message.",
-            "zh": "窗口内的消息。Vue 和 Flutter 在每条收到的群消息上显示发送者姓名，并按 senderRole 显示身份标签。"
+            "en": "Windowed messages. Vue and Flutter show the sender name and any badge from senderRole on each leading group message, including your own in leading alignment.",
+            "zh": "窗口内的消息。Vue 和 Flutter 在每条靠行首的群消息上显示发送者姓名及 senderRole 对应的身份标签，包括全部靠左时自己发的消息。"
           }
         },
         {

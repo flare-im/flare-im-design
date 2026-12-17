@@ -188,8 +188,11 @@ const {
   senderLabel, senderAvatarUrl, senderInitial, senderTint, rowPresentation,
   showSenderMeta, showSenderAvatar, canOpenSender, reserveAvatarSpace, showSelectControl,
 } = useMessageBubbleRow(props, { t, surface, isSystemLike, isRecalled });
-const sender = computed(() => memberIdentity(t, senderLabel.value,
-  showSenderMeta.value && props.conversationKind === "group" ? props.message.senderRole : undefined));
+const sender = computed(() => memberIdentity(
+  t,
+  props.self ? t("call.you") : senderLabel.value,
+  showSenderMeta.value && props.conversationKind === "group" ? props.message.senderRole : undefined,
+));
 const recalledHint = computed(() => {
   if (isDeleted.value) return t("message.deleted");
   if (props.self) return t("message.recalledSelf");

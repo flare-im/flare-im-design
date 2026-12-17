@@ -815,6 +815,17 @@
       ]
     },
     {
+      "name": "leading group shows my name and owner badge on each message",
+      "alignment": "leading",
+      "conversationKind": "group",
+      "direction": "ltr",
+      "locale": "zh-CN",
+      "rows": [
+        {"id": "owner-first", "senderId": "me", "senderName": "林夏", "senderRole": "owner", "roleBadge": "群主", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": true},
+        {"id": "owner-next", "senderId": "me", "senderName": "林夏", "senderRole": "owner", "roleBadge": "群主", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": true}
+      ]
+    },
+    {
       "name": "leading group rtl",
       "alignment": "leading",
       "conversationKind": "group",
