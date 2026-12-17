@@ -17,6 +17,119 @@ const item = FlareTaskItem(
 );
 
 void main() {
+  testWidgets('task rows use round controls, status dots and bold titles', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlareTaskList(
+            source: source,
+            items: const [
+              item,
+              FlareTaskItem(
+                id: 'b',
+                title: '已归档',
+                creator: '唐果',
+                status: FlareTaskStatus.done,
+                action: FlareTaskAction.reopen,
+                doneCount: 1,
+                assignees: [],
+              ),
+              FlareTaskItem(
+                id: 'c',
+                title: '已撤销',
+                creator: '唐果',
+                status: FlareTaskStatus.cancelled,
+                action: FlareTaskAction.readOnly,
+                doneCount: 0,
+                assignees: [],
+              ),
+            ],
+            outstanding: 1,
+            overdue: 1,
+            status: null,
+            offline: false,
+            onStatus: (_) {},
+            onOpen: (_) {},
+            onToggle: (_) {},
+          ),
+        ),
+      ),
+    );
+    final controls = find.descendant(
+      of: find.byType(FlareCheckbox),
+      matching: find.byType(AnimatedContainer),
+    );
+    final boxes = tester
+        .widgetList<AnimatedContainer>(controls)
+        .map((c) => c.decoration! as BoxDecoration)
+        .toList();
+    final palette = FlareColors.of(tester.element(find.byType(FlareTaskList)));
+    expect(boxes.map((d) => d.shape), [BoxShape.circle, BoxShape.circle]);
+    expect(boxes.map((d) => d.color), [palette.bgPrimary, palette.primary]);
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((w) => w is FlareIcon && w.name == 'block'),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<Text>(find.text(item.title)).style?.fontWeight,
+      FontWeight.bold,
+    );
+    final dot = find.byWidgetPredicate(
+      (w) =>
+          w is DecoratedBox &&
+          w.decoration is BoxDecoration &&
+          (w.decoration as BoxDecoration).shape == BoxShape.circle &&
+          (w.decoration as BoxDecoration).color == palette.errorText,
+    );
+    expect(tester.getSize(dot), const Size.square(6));
+  });
+
+  testWidgets(
+    'a task file has a tinted tile, stacked size and a muted chevron',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FlareTaskFiles(
+              files: const [FlareTaskFile(id: 'a', name: '路线.txt', size: 40)],
+              onPreview: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getTopLeft(find.text('40 B')).dy,
+        greaterThan(tester.getTopLeft(find.text('路线.txt')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('40 B')).dx,
+        tester.getTopLeft(find.text('路线.txt')).dx,
+      );
+      expect(
+        tester.widget<Text>(find.text('路线.txt')).style?.fontWeight,
+        FontWeight.bold,
+      );
+      expect(
+        tester.widget<FlareIconTile>(find.byType(FlareIconTile)).tone,
+        FlareTileTone.violet,
+      );
+      final arrow = tester.widget<FlareIcon>(
+        find.byWidgetPredicate(
+          (w) => w is FlareIcon && w.name == 'chevron-right',
+        ),
+      );
+      expect(
+        arrow.color,
+        FlareColors.of(
+          tester.element(find.byType(FlareTaskFiles)),
+        ).textSecondary,
+      );
+    },
+  );
+
   testWidgets(
     'history and recipient sheet use the fixed audience, attachments preview is explicit',
     (tester) async {

@@ -5,6 +5,8 @@ import { useFileDropTarget } from "../../shared/useFileDropTarget";
 import { formatBytes } from "../../shared/contracts/storage-usage";
 import FlareBottomSheet from "../general/FlareBottomSheet.vue";
 import FlareIcon from "../general/FlareIcon.vue";
+import FlareIconTile from "../general/FlareIconTile.vue";
+import PluginImageBlock from "./plugin/blocks/PluginImageBlock.vue";
 import FlareButton from "../general/FlareButton.vue";
 import type { FlareTaskAttachment, FlareTaskReader } from "./task-page";
 
@@ -69,16 +71,20 @@ function close() {
   failed.value = image.value = false;
 }
 onBeforeUnmount(close);
+const isImage = (type: string) => /^image\/(jpeg|png|webp|gif)$/.test(type);
+function readFile(row: Entry) {
+  return row.local ?? (row.remote && props.read?.(row.remote));
+}
 async function open(row: Entry) {
   close();
   preview.value = row;
   try {
-    const blob = row.local ?? (row.remote && await props.read?.(row.remote));
+    const blob = await readFile(row);
     if (!blob) throw new Error();
     const content = blob.type === "text/plain" ? await blob.slice(0, 65536).text() : "";
     if (preview.value !== row) return;
     text.value = content;
-    image.value = /^image\/(jpeg|png|webp|gif)$/.test(blob.type);
+    image.value = isImage(blob.type);
     // Never navigate the webview to user-supplied active content.
     url.value = URL.createObjectURL(image.value ? blob : blob.slice(0, blob.size, "application/octet-stream"));
   } catch {
@@ -89,7 +95,8 @@ async function open(row: Entry) {
 
 <template>
   <section v-if="upload || rows.length" :class="{ dragging }" @dragenter="enter" @dragover="over" @dragleave="leave" @drop="dropped">
-    <header>{{ t("app.task.attachments") }}<span v-if="rows.length"> · {{ rows.length }}</span>
+    <header>
+      <span>{{ t("app.task.attachments") }}<template v-if="rows.length"> · {{ rows.length }}</template></span>
       <template v-if="upload">
         <input ref="input" hidden type="file" multiple @change="picked" />
         <FlareButton data-task-add-file appearance="text" :disabled="!canAdd" @click="input?.click()">
@@ -100,11 +107,15 @@ async function open(row: Entry) {
     <div class="files">
       <div v-for="(row, index) in rows" :key="index" class="file">
         <button class="preview" type="button" :disabled="!row.local && (disabled || !read)" @click="open(row)">
-          <FlareIcon name="file" size="md" />
-          <span><strong>{{ row.name }}</strong>
+          <div v-if="row.remote && isImage(row.remote.contentType)" class="thumbnail">
+            <PluginImageBlock thumbnail :block="{ kind: 'image', fileId: row.remote.fileId, aspect: '1:1', alt: row.name }"
+              :resolve="!disabled && (row.local || read) ? () => readFile(row) : undefined" />
+          </div>
+          <FlareIconTile v-else icon="file" tone="violet" />
+          <span class="copy"><strong>{{ row.name }}</strong>
             <small>{{ row.uploading ? t("app.task.uploading") : formatBytes(row.size, locale) }}</small>
           </span>
-          <FlareIcon v-if="!upload" name="chevron-right" size="sm" />
+          <FlareIcon v-if="!upload" class="arrow" name="chevron-right" size="sm" />
         </button>
         <FlareButton v-if="!row.remote && !row.uploading" appearance="text" :disabled="disabled" :label="t('app.task.fileRetry')" @click="send(row)" />
         <FlareButton v-if="upload" data-task-remove-file :aria-label="t('app.task.removeFile')" appearance="text" :disabled="disabled"
@@ -136,12 +147,15 @@ section { margin-top: var(--flare-size-spacing-lg); }
 header, .file, .preview { display: flex; align-items: center; }
 header, small { font-size: var(--flare-size-font-size-md); color: var(--flare-color-text-secondary); }
 header { font-weight: var(--flare-size-font-weight-semibold); padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-xs); }
-header :last-child { margin-inline-start: auto; }
+header [data-task-add-file] { margin-inline-start: auto; }
 .files { border-radius: var(--flare-size-radius-2xl); background: var(--flare-color-bg-primary); padding-inline: var(--flare-size-spacing-lg); }
 .file + .file { border-top: 1px solid var(--flare-color-border-secondary); }
-.preview { font: inherit; text-align: start; border: none; color: inherit; background: none; gap: var(--flare-size-spacing-md); min-height: 64px; padding: 0; flex: 1; min-width: 0; cursor: pointer; }
-.preview span { flex: 1; overflow-wrap: anywhere; }
-.preview :first-child:not(strong), a { color: var(--flare-color-primary-text); }
+.preview { font: inherit; text-align: start; border: none; color: inherit; background: none; gap: var(--flare-size-spacing-md); min-height: var(--flare-size-component-record-row-height); padding: 0; flex: 1; min-width: 0; cursor: pointer; }
+.thumbnail { flex: none; width: var(--flare-size-component-record-icon-size); }
+.copy { flex: 1; min-width: 0; }
+.copy strong { display: block; font-size: var(--flare-size-font-size-xl); font-weight: var(--flare-size-font-weight-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arrow { color: var(--flare-color-text-secondary); }
+a { color: var(--flare-color-primary-text); }
 small { display: block; margin-top: var(--flare-size-spacing-xs); }
 .problem { color: var(--flare-color-error-text); }
 .content { padding: var(--flare-size-spacing-lg); overflow-wrap: anywhere; }

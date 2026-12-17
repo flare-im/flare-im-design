@@ -13,6 +13,7 @@ class FlareCheckbox extends StatelessWidget {
     this.label,
     this.indeterminate = false,
     this.disabled = false,
+    this.round = false,
     this.onChanged,
   });
 
@@ -20,6 +21,9 @@ class FlareCheckbox extends StatelessWidget {
   final String? label;
   final bool indeterminate;
   final bool disabled;
+
+  /// Use a circle for completion controls. Form checkboxes keep rounded corners.
+  final bool round;
   final void Function(bool)? onChanged;
 
   @override
@@ -53,9 +57,16 @@ class FlareCheckbox extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: on ? colors.primary : colors.bgPrimary,
-                      borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
+                      shape: round ? BoxShape.circle : BoxShape.rectangle,
+                      borderRadius: round
+                          ? null
+                          : BorderRadius.circular(FlareSizes.radiusSm),
                       border: Border.all(
-                        color: on ? colors.primary : colors.borderHover,
+                        color: on
+                            ? colors.primary
+                            : round
+                            ? colors.textSecondary
+                            : colors.borderHover,
                         width: 1.5,
                       ),
                     ),

@@ -4,11 +4,11 @@
  * 20) or a quick tile (`quick`, 46, radius `xl`, glyph 24). Decorative: the row or tile around it carries the name.
  */
 import { computed } from "vue";
-import { flareTileTone } from "../../shared/icons";
+import { flareTileTone, type FlareTileTone } from "../../shared/icons";
 import FlareGlyph from "./FlareGlyph.vue";
 
-const props = withDefaults(defineProps<{ icon: string; size?: "row" | "quick" }>(), { size: "row" });
-const tone = computed(() => flareTileTone(props.icon));
+const props = withDefaults(defineProps<{ icon: string; tone?: FlareTileTone; size?: "row" | "quick" }>(), { size: "row" });
+const tone = computed(() => props.tone ?? flareTileTone(props.icon));
 </script>
 
 <template>

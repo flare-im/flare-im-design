@@ -19,6 +19,7 @@ class FlareTaskDetail extends StatelessWidget {
     this.historyCount = 0,
     this.files = const [],
     this.onPreview,
+    this.resolveImage,
   });
 
   final FlarePluginMember source;
@@ -31,6 +32,7 @@ class FlareTaskDetail extends StatelessWidget {
   final int historyCount;
   final List<FlareTaskFile> files;
   final ValueChanged<String>? onPreview;
+  final FlarePluginImageResolver? resolveImage;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +80,7 @@ class FlareTaskDetail extends StatelessWidget {
             FlareTaskFiles(
               files: files,
               onPreview: onPreview,
+              resolveImage: resolveImage,
               disabled: offline,
             ),
           const SizedBox(height: FlareSizes.spacingXl),

@@ -21,6 +21,7 @@ class FlareTaskFiles extends StatelessWidget {
     required this.files,
     this.disabled = false,
     this.onPreview,
+    this.resolveImage,
     this.onAdd,
     this.onRemove,
     this.onRetry,
@@ -28,6 +29,7 @@ class FlareTaskFiles extends StatelessWidget {
   final List<FlareTaskFile> files;
   final bool disabled;
   final VoidCallback? onAdd;
+  final FlarePluginImageResolver? resolveImage;
   final ValueChanged<String>? onPreview, onRemove, onRetry;
 
   @override
@@ -62,44 +64,111 @@ class FlareTaskFiles extends StatelessWidget {
         const SizedBox(height: FlareSizes.spacingSm),
         if (files.isNotEmpty)
           _panel(colors, [
-            for (final file in files)
-              Row(
-                children: [
-                  Expanded(
-                    child: _taskLink(
-                      file.image ? 'image' : 'file',
-                      file.name,
-                      file.uploading
-                          ? s.taskUploading
-                          : formatBytes(file.size) ?? '',
-                      disabled || onPreview == null
-                          ? null
-                          : () => onPreview!(file.id),
-                      colors,
-                    ),
-                  ),
-                  if (file.failed && onRetry != null)
-                    FlareButton(
-                      label: s.taskFileRetry,
-                      size: FlareControlSize.sm,
-                      disabled: disabled,
-                      onPressed: () => onRetry!(file.id),
-                    ),
-                  if (onRemove != null)
-                    FlareIconButton(
-                      key: ValueKey('task-remove-${file.id}'),
-                      icon: 'close',
-                      semanticLabel: '${s.taskRemoveFile} ${file.name}',
-                      disabled: disabled,
-                      onPressed: () => onRemove!(file.id),
-                    ),
-                ],
-              ),
-          ], padding: FlareSizes.spacingSm),
+            for (final file in files) ...[
+              if (file != files.first)
+                Divider(height: 1, color: colors.borderSecondary),
+              _row(file, s, colors),
+            ],
+          ], padding: 0),
         if (onRemove != null) Text(s.taskFileHint, style: _quiet(colors)),
         if (files.any((file) => file.failed))
           Text(s.taskUploadFailed, style: TextStyle(color: colors.errorText)),
       ],
+    );
+  }
+
+  Widget _row(FlareTaskFile file, FlareAppStrings s, FlareColors colors) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: FlareSizes.spacingLg),
+        child: Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                onTap: disabled || onPreview == null
+                    ? null
+                    : () => onPreview!(file.id),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: FlareSizes.componentRecordRowHeight,
+                  ),
+                  child: Row(
+                    children: [
+                      _tile(file),
+                      const SizedBox(width: FlareSizes.spacingMd),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              file.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: FlareSizes.fontSizeXl,
+                                fontWeight: FontWeight.bold,
+                                color: colors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: FlareSizes.spacingXs),
+                            Text(
+                              file.uploading
+                                  ? s.taskUploading
+                                  : formatBytes(file.size) ?? '',
+                              style: _quiet(colors),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (onRemove == null)
+                        FlareIcon(
+                          'chevron-right',
+                          size: FlareSizes.iconSizeSm,
+                          color: colors.textSecondary,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (file.failed && onRetry != null)
+              FlareButton(
+                label: s.taskFileRetry,
+                size: FlareControlSize.sm,
+                disabled: disabled,
+                onPressed: () => onRetry!(file.id),
+              ),
+            if (onRemove != null)
+              FlareIconButton(
+                key: ValueKey('task-remove-${file.id}'),
+                icon: 'close',
+                semanticLabel: '${s.taskRemoveFile} ${file.name}',
+                disabled: disabled,
+                onPressed: () => onRemove!(file.id),
+              ),
+          ],
+        ),
+      );
+
+  Widget _tile(FlareTaskFile file) {
+    const size = FlareSizes.componentRecordIconSize;
+    if (!file.image) {
+      return const FlareIconTile(
+        icon: 'file',
+        tone: FlareTileTone.violet,
+        size: size,
+      );
+    }
+    return SizedBox.square(
+      dimension: size,
+      child: FlarePluginImageView(
+        block: FlarePluginImageBlock(
+          fileId: file.id,
+          aspect: '1:1',
+          alt: file.name,
+        ),
+        thumbnail: true,
+        resolve: disabled ? null : resolveImage,
+      ),
     );
   }
 }

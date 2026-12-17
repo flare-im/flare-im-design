@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import 'flare_bottom_sheet.dart';
 import 'flare_icon_button.dart';
+import 'flare_icon_tile.dart';
+import 'flare_plugin_blocks_extra.dart'
+    show FlarePluginImageResolver, FlarePluginImageView;
 import 'flare_storage_usage.dart' show formatBytes;
 
 import '../models/directory_data.dart';
@@ -148,13 +151,25 @@ Widget _panel(
 TextStyle _quiet(FlareColors colors) =>
     TextStyle(fontSize: FlareSizes.fontSizeMd, color: colors.textSecondary);
 
-Widget _badge(FlareTaskStatus status, FlareAppStrings s, FlareColors colors) =>
-    Text(
-      '• ${status.label(s)}',
-      style: _quiet(
-        colors,
-      ).copyWith(color: status.ink(colors), fontWeight: FontWeight.w600),
-    );
+Widget _badge(FlareTaskStatus status, FlareAppStrings s, FlareColors colors) {
+  final ink = status.ink(colors);
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SizedBox.square(
+        dimension: FlareSizes.spacing2xs,
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
+        ),
+      ),
+      const SizedBox(width: FlareSizes.spacingXs),
+      Text(
+        status.label(s),
+        style: _quiet(colors).copyWith(color: ink, fontWeight: FontWeight.w600),
+      ),
+    ],
+  );
+}
 
 Widget _offline(BuildContext context, VoidCallback? reconnect) =>
     FlareStatusBanner(
@@ -352,28 +367,7 @@ class FlareTaskList extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox.square(
-          dimension: FlareSizes.touchTarget,
-          child: Center(
-            child: item.status == FlareTaskStatus.cancelled
-                ? FlareIcon(
-                    'block',
-                    size: FlareSizes.iconSizeMd,
-                    color: colors.textSecondary,
-                  )
-                : Semantics(
-                    label: '${item._button(s)} · ${item.title}',
-                    child: FlareCheckbox(
-                      value: checked,
-                      disabled:
-                          offline ||
-                          busy ||
-                          item.action == FlareTaskAction.readOnly,
-                      onChanged: (_) => onToggle(item.id),
-                    ),
-                  ),
-          ),
-        ),
+        _control(item, s, colors, checked),
         Expanded(
           child: InkWell(
             onTap: () => onOpen(item.id),
@@ -401,7 +395,7 @@ class FlareTaskList extends StatelessWidget {
                             item.title,
                             style: TextStyle(
                               fontSize: FlareSizes.fontSize2xl,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.bold,
                               color: colors.textPrimary,
                             ),
                           ),
@@ -466,4 +460,31 @@ class FlareTaskList extends StatelessWidget {
       ],
     );
   }
+
+  Widget _control(
+    FlareTaskItem item,
+    FlareAppStrings s,
+    FlareColors colors,
+    bool checked,
+  ) => SizedBox.square(
+    dimension: FlareSizes.touchTarget,
+    child: Center(
+      child: item.status == FlareTaskStatus.cancelled
+          ? FlareIcon(
+              'block',
+              size: FlareSizes.iconSizeMd,
+              color: colors.textSecondary,
+            )
+          : Semantics(
+              label: '${item._button(s)} · ${item.title}',
+              child: FlareCheckbox(
+                value: checked,
+                round: true,
+                disabled:
+                    offline || busy || item.action == FlareTaskAction.readOnly,
+                onChanged: (_) => onToggle(item.id),
+              ),
+            ),
+    ),
+  );
 }
