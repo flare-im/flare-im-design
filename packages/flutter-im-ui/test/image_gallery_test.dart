@@ -451,9 +451,24 @@ void main() {
             body: FlareMessageList(
               messages: messages,
               currentUserId: 'me',
-              onMediaDownload: (message, content) => downloads.add(
-                '${message.id}:${(content as FlareImageContent).url}',
-              ),
+              availableIntents: {FlareMessageIntentAction.mediaDownload},
+              onIntent: (intent) {
+                switch (intent) {
+                  case FlareMessageMediaIntent(
+                    action: FlareMessageIntentAction.mediaDownload,
+                  ):
+                    {
+                      final message = intent.message;
+                      final content = intent.content;
+                      downloads.add(
+                        '${message.id}:${(content as FlareImageContent).url}',
+                      );
+                    }
+                  default:
+                    break;
+                }
+                return null;
+              },
             ),
           ),
         ),

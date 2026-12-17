@@ -103,17 +103,43 @@ class _ChatState extends State<_Chat> {
         currentUserId: 'me',
         locale: 'zh-CN',
         mediaDownloadStates: states,
-        onOpenFile: (message, _) => opened.add(message.id),
-        onMediaDownload: (message, _) {
-          downloads.add(message.id);
-          set(
-            message.id,
-            const FlareMediaDownloadState(
-              status: FlareMediaDownloadStatus.downloading,
-            ),
-          );
+        availableIntents: {
+          FlareMessageIntentAction.openFile,
+          FlareMessageIntentAction.mediaDownload,
+          FlareMessageIntentAction.mediaReveal,
         },
-        onMediaReveal: (message, _) => reveals.add(message.id),
+        onIntent: (intent) {
+          switch (intent) {
+            case FlareOpenFileIntent():
+              {
+                final message = intent.message;
+                opened.add(message.id);
+              }
+            case FlareMessageMediaIntent(
+              action: FlareMessageIntentAction.mediaDownload,
+            ):
+              {
+                final message = intent.message;
+                downloads.add(message.id);
+                set(
+                  message.id,
+                  const FlareMediaDownloadState(
+                    status: FlareMediaDownloadStatus.downloading,
+                  ),
+                );
+              }
+            case FlareMessageMediaIntent(
+              action: FlareMessageIntentAction.mediaReveal,
+            ):
+              {
+                final message = intent.message;
+                reveals.add(message.id);
+              }
+            default:
+              break;
+          }
+          return null;
+        },
       ),
     ),
   );

@@ -1,3 +1,4 @@
+import type { FlareMessageIntentAction } from "../contracts/message-intent";
 import type { InjectionKey, ComputedRef } from "vue";
 import type { MessageLike } from "../contracts/messageRow";
 import type { MessageActionAvailability } from "../../utils/messageActionAvailability";
@@ -187,35 +188,29 @@ export function isMessageMenuActionEnabled(
   return true;
 }
 
-/** The host listener each menu action needs; `copy` is handled inside the kit. */
-const MENU_ACTION_LISTENERS: Partial<Record<MessageMenuActionId, string>> = {
-  react: "onReact",
-  reply: "onReply",
-  forward: "onForward",
-  multiSelect: "onMultiSelect",
-  edit: "onEdit",
-  recall: "onRecall",
-  resend: "onResend",
-  pin: "onPin",
-  pinSelf: "onPin",
-  unpin: "onPin",
-  preview: "onPreview",
-  save: "onMediaAction",
-  locate: "onMediaAction",
-  mark: "onMark",
-  deleteSelf: "onDelete",
+/** The host intent each menu action needs. Copy is handled inside the kit. */
+const MENU_ACTION_INTENTS: Partial<Record<MessageMenuActionId, FlareMessageIntentAction>> = {
+  react: "react",
+  reply: "reply",
+  forward: "forward",
+  multiSelect: "multiSelect",
+  edit: "edit",
+  recall: "recall",
+  resend: "resend",
+  pin: "pin",
+  pinSelf: "pin",
+  unpin: "pin",
+  preview: "preview",
+  save: "mediaAction",
+  locate: "mediaAction",
+  mark: "mark",
+  deleteSelf: "delete",
 };
 
-/**
- * Actions whose intent no host listener handles, switched off. A menu entry
- * nobody handles is a control that does nothing, so it is not offered — the same
- * rule the kit applies to retry and empty-state actions. `listeners` are the
- * component's vnode props (`onReply`, `onPin`, …).
- */
-export function unhandledMessageMenuActions(listeners: Readonly<Record<string, unknown>> | null | undefined): MessageMenuActionsConfig {
+export function unhandledMessageMenuActions(canIntent: (action: FlareMessageIntentAction) => boolean): MessageMenuActionsConfig {
   const unhandled: MessageMenuActionsConfig = {};
-  for (const [action, listener] of Object.entries(MENU_ACTION_LISTENERS) as [MessageMenuActionId, string][]) {
-    if (!listeners?.[listener]) unhandled[action] = false;
+  for (const [action, intent] of Object.entries(MENU_ACTION_INTENTS) as [MessageMenuActionId, FlareMessageIntentAction][]) {
+    if (!canIntent(intent)) unhandled[action] = false;
   }
   return unhandled;
 }

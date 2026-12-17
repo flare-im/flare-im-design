@@ -12,7 +12,7 @@ import type { MessageLike, MessageMediaDownloadUiState } from "./MessageBubble.v
 import type { MessageMenuConfig } from "../../shared/config/messageMenu";
 import { resolveMessageId } from "../../shared/contracts/messageRow";
 import type { MessageMenuExtension } from "../../utils/buildMessageMenuOptions";
-import type { FlareLocationValue } from "../../shared/contracts/location";
+import type { FlareMessageIntent, FlareMessageIntentAction } from "../../shared/contracts/message-intent";
 import { useMessageList } from "./useMessageList";
 import { useOverlayMotion } from "../general/overlay-motion";
 
@@ -57,14 +57,14 @@ export interface MessageListProps {
   menuConfig?: MessageMenuConfig;
   /**
    * Host actions (report, translate, ...) listed in every message menu, filtered per message by
-   * `available`; selecting one emits `action` with the action id and the message id.
+   * `available`; selecting one emits an extension intent with the action id and the message id.
    */
   actions?: readonly MessageMenuExtension[];
   mediaDownloadStates?: Record<string, MessageMediaDownloadUiState>;
   showIncomingAvatar?: boolean;
   interactiveSenderAvatar?: boolean;
-  /** Only supply a consumer while the chat can open an incoming single-use message online. */
-  openEphemeral?: (message: MessageLike) => void;
+  /** Host capability projection for this timeline. Built-in row rules still apply. */
+  availableIntents?: readonly FlareMessageIntentAction[];
   showSelfAvatar?: boolean;
   showGroupSenderName?: boolean;
   /**
@@ -82,23 +82,8 @@ const props = withDefaults(defineProps<MessageListProps>(), {
 });
 
 const emit = defineEmits<{
-  /** A deliberate link gesture. The host routes it through its scan pipeline. */
-  (event: "openLink", url: string): void;
+  (event: "intent", intent: FlareMessageIntent): void;
   (event: "files-drop", files: File[]): void;
-  (event: "react", messageId: string, emoji: string): void;
-  (event: "edit", messageId: string): void;
-  (event: "delete", messageId: string): void;
-  (event: "pin", messageId: string, pinned: boolean, scope: "conversation" | "self"): void;
-  (event: "mark", messageId: string): void;
-  (event: "preview", messageId: string): void;
-  /** `pictureIndex`: the album picture a menu save or locate is about (P6-8). */
-  (event: "mediaAction", messageId: string, action: "download" | "openFolder", pictureIndex?: number): void;
-  (event: "reply", messageId: string): void;
-  (event: "forward", messageId: string): void;
-  (event: "recall", messageId: string): void;
-  (event: "resend", clientMsgId: string): void;
-  (event: "multiSelect", messageId: string): void;
-  (event: "toggle-select", messageId: string): void;
   /**
    * Whether the reader is at the bottom of the window (`spec/message-list-paging-vectors.json` `atBottom`): the end of
    * the timeline at most 80 CSS px below the viewport. Emitted when the answer changes and once after the list's first
@@ -112,32 +97,6 @@ const emit = defineEmits<{
   (event: "load-newer"): void;
   /** The back-to-latest key of a detached window: replace the window with the latest messages. */
   (event: "jump-to-latest"): void;
-  (event: "locate-message", messageId: string): void;
-  (event: "action", actionId: string, messageId: string): void;
-  /** After Copy: `copied` is false when the clipboard refused the text. */
-  (event: "copy", messageId: string, copied: boolean): void;
-  /** A tapped poll option, by its index. Without a listener polls are read-only. */
-  (event: "vote", messageId: string, optionIndex: number): void;
-  /** A tapped task checkbox, with the done state asked for. Without a listener tasks are read-only. */
-  (event: "taskToggle", messageId: string, done: boolean): void;
-  /** A tapped person's card, with its user id: the host opens the profile. Without a listener cards only display. */
-  (event: "cardOpen", messageId: string, userId: string): void;
-  (event: "senderOpen", userId: string): void;
-  /** A tapped location card. Without a listener the card links to the web map of its provider. */
-  (event: "locationOpen", messageId: string, location: FlareLocationValue): void;
-  /** A tapped group read summary ("3 unread"): the host fills ReadReceiptSheet. Without a listener it is text. */
-  (event: "readReceiptOpen", messageId: string): void;
-  /**
-   * The body of a file message's card was opened (tap, Enter or Space): the host opens the file. The download and
-   * folder keys keep raising `mediaAction`. Without a listener the card body is not a control.
-   */
-  (event: "openFile", messageId: string): void;
-  /**
-   * A touch drag of a message towards the trailing edge (leading under RTL) went past the arming distance and was let
-   * go (spec/swipe-reply-vectors.json): the host starts a reply to it. Without a listener rows do not follow the
-   * finger. With it and no `reply` listener, the menu's Reply raises it too, as on Flutter.
-   */
-  (event: "swipeReply", messageId: string): void;
   /**
    * The conversation's gallery shows picture `index` of message `messageId`: raised when it opens and on every move to
    * another picture. The host asks the core to fetch that picture and its neighbours (`view.timeline.prefetch_gallery`);
@@ -157,6 +116,8 @@ const {
   onReplyIntent,
   effectiveActions,
   bodyIntentListeners,
+  sendIntent,
+  canIntent,
   olderEdge,
   newerEdge,
   newerBandShown,
@@ -278,25 +239,25 @@ defineExpose({
             :row-presentation="item.presentation"
             :surface="item.surface"
             :quote-locatable="quoteLocatable(item.message)"
-            :interactive-sender-avatar="interactiveSenderAvatar"
-            :open-ephemeral="openEphemeral"
-            @sender-open="$emit('senderOpen', $event)"
-            @react="(id: string, emoji: string) => $emit('react', id, emoji)"
-            @edit="$emit('edit', $event)"
-            @delete="$emit('delete', $event)"
-            @pin="(id: string, pinned: boolean, scope: 'conversation' | 'self') => $emit('pin', id, pinned, scope)"
-            @mark="$emit('mark', $event)"
-            @preview="$emit('preview', $event)"
-            @media-action="(id: string, action: 'download' | 'openFolder', picture?: number) => picture === undefined ? $emit('mediaAction', id, action) : $emit('mediaAction', id, action, picture)"
+            :interactive-sender-avatar="interactiveSenderAvatar && canIntent('senderOpen')"
+            :open-ephemeral="canIntent('openEphemeral') ? message => sendIntent({ action: 'openEphemeral', messageId: resolveMessageId(message), message }) : undefined"
+            @sender-open="userId => sendIntent({ action: 'senderOpen', messageId: resolveMessageId(item.message), userId })"
+            @react="(messageId, emoji) => sendIntent({ action: 'react', messageId, emoji })"
+            @edit="messageId => sendIntent({ action: 'edit', messageId })"
+            @delete="messageId => sendIntent({ action: 'delete', messageId })"
+            @pin="(messageId, pinned, scope) => sendIntent({ action: 'pin', messageId, pinned, scope })"
+            @mark="messageId => sendIntent({ action: 'mark', messageId })"
+            @preview="messageId => sendIntent({ action: 'preview', messageId })"
+            @media-action="(messageId, mediaAction, pictureIndex) => sendIntent({ action: 'mediaAction', messageId, mediaAction, ...(pictureIndex === undefined ? {} : { pictureIndex }) })"
             @reply="onReplyIntent"
-            @forward="$emit('forward', $event)"
-            @recall="$emit('recall', $event)"
-            @multi-select="$emit('multiSelect', $event)"
-            @toggle-select="$emit('toggle-select', $event)"
-            @locate-message="onLocateMessage"
-            @action="(actionId: string, id: string) => $emit('action', actionId, id)"
-            @copy="(id: string, copied: boolean) => $emit('copy', id, copied)"
-            v-on="bodyIntentListeners"
+            @forward="messageId => sendIntent({ action: 'forward', messageId })"
+            @recall="messageId => sendIntent({ action: 'recall', messageId })"
+            @multi-select="messageId => sendIntent({ action: 'multiSelect', messageId })"
+            @toggle-select="messageId => sendIntent({ action: 'toggleSelect', messageId })"
+            @locate-message="target => onLocateMessage(target, resolveMessageId(item.message))"
+            @action="(actionId, messageId) => sendIntent({ action: 'extension', messageId, actionId })"
+            @copy="(messageId, copied) => sendIntent({ action: 'copy', messageId, copied })"
+            v-on="bodyIntentListeners(item.message)"
           />
         </template>
         <div v-if="$slots.footer" ref="footerRef" class="message-list-footer">

@@ -493,10 +493,29 @@ void main() {
                   ),
                 ),
               ],
-              onCardOpen: (message, userId) =>
-                  events.add('${message.id}:$userId'),
-              onLocationOpen: (message, location) =>
-                  events.add('${message.id}:${location.name}'),
+              availableIntents: {
+                FlareMessageIntentAction.cardOpen,
+                FlareMessageIntentAction.locationOpen,
+              },
+              onIntent: (intent) {
+                switch (intent) {
+                  case FlareOpenContactCardIntent():
+                    {
+                      final message = intent.message;
+                      final userId = intent.userId;
+                      events.add('${message.id}:$userId');
+                    }
+                  case FlareOpenLocationIntent():
+                    {
+                      final message = intent.message;
+                      final location = intent.location;
+                      events.add('${message.id}:${location.name}');
+                    }
+                  default:
+                    break;
+                }
+                return null;
+              },
             ),
           ),
         ),

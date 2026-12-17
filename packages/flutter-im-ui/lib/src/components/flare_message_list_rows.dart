@@ -375,7 +375,7 @@ extension _FlareMessageListRows on _FlareMessageListState {
       selected: widget.selectedIds.contains(msg.id),
       mediaState: widget.mediaDownloadStates[msg.id],
       onLongPress: widget.menu == null
-          ? widget.onMessageLongPress
+          ? _rowAction(FlareMessageIntentAction.longPress)
           : _openMenuSheet,
       onContextMenu: widget.menu == null
           ? null
@@ -384,46 +384,63 @@ extension _FlareMessageListRows on _FlareMessageListState {
               position,
               presentation.avatarPlacement,
             ),
-      onAvatarTap: widget.onAvatarTap,
-      onMediaAction: widget.onMediaAction,
-      onOpenFile: widget.onOpenFile,
-      onOpenLink: widget.onOpenLink,
-      onMediaDownload: widget.onMediaDownload,
-      onMediaReveal: widget.onMediaReveal,
-      onVote: widget.onVote,
-      onTaskToggle: widget.onTaskToggle,
-      onCardOpen: widget.onCardOpen,
-      onLocationOpen: widget.onLocationOpen,
-      onResend: widget.onResend,
+      onAvatarTap: _rowAction(FlareMessageIntentAction.avatar),
+      onMediaAction: _mediaAction(FlareMessageIntentAction.mediaOpen),
+      onOpenFile: _allows(FlareMessageIntentAction.openFile)
+          ? (message, file) => _sendIntent(FlareOpenFileIntent(message, file))
+          : null,
+      onOpenLink: _allows(FlareMessageIntentAction.openLink)
+          ? (message, url) =>
+                _sendIntent(FlareOpenMessageLinkIntent(message, url))
+          : null,
+      onMediaDownload: _mediaAction(FlareMessageIntentAction.mediaDownload),
+      onMediaReveal: _mediaAction(FlareMessageIntentAction.mediaReveal),
+      onVote: _allows(FlareMessageIntentAction.vote)
+          ? (message, index) => _sendIntent(FlareVoteIntent(message, index))
+          : null,
+      onTaskToggle: _allows(FlareMessageIntentAction.taskToggle)
+          ? (message, done) => _sendIntent(FlareTaskToggleIntent(message, done))
+          : null,
+      onCardOpen: _allows(FlareMessageIntentAction.cardOpen)
+          ? (message, userId) =>
+                _sendIntent(FlareOpenContactCardIntent(message, userId))
+          : null,
+      onLocationOpen: _allows(FlareMessageIntentAction.locationOpen)
+          ? (message, location) =>
+                _sendIntent(FlareOpenLocationIntent(message, location))
+          : null,
+      onResend: _rowAction(FlareMessageIntentAction.resend),
       resendDisabledReason: widget.resendDisabledReason,
-      onToggleSelect: widget.onToggleSelect,
-      onReact: widget.onReact,
-      // The hover toolbar's ☺ follows the core's answer when the list owns
-      // the menus.
+      onToggleSelect: _rowAction(FlareMessageIntentAction.toggleSelect),
+      onReact: _allows(FlareMessageIntentAction.react) ? _emitReaction : null,
       canReact: menu == null || availability?.canReact == true,
       canCopy:
           availability?.canCopy == true &&
           !menu!.hiddenActions.contains('copy'),
-      onReply: widget.onReply ?? widget.onSwipeReply,
-      onReadReceiptOpen: widget.onReadReceiptOpen,
+      onReply:
+          _rowAction(FlareMessageIntentAction.reply) ??
+          _rowAction(FlareMessageIntentAction.swipeReply),
+      onReadReceiptOpen: _rowAction(FlareMessageIntentAction.readReceiptOpen),
       // Loaded quotes scroll here; others go to the host when it can load them.
       onLocateMessage:
           quotedId != null &&
-              (widget.onLocateMessage != null ||
+              (_allows(FlareMessageIntentAction.locate) ||
                   _locatable.containsKey(quotedId))
-          ? _locate
+          ? (target) => _locate(msg, target)
           : null,
     );
     // Notices (system lines, recalled messages) carry no message actions; the
     // bubble itself wires no long-press for them.
     if (!msg.isEphemeral &&
-        widget.onSwipeReply != null &&
+        _allows(FlareMessageIntentAction.swipeReply) &&
         !widget.multiSelectMode &&
         surface != FlareMessageSurface.centered) {
       bubble = _SwipeReplyRow(
         key: ValueKey('swipe-reply-${msg.id}'),
         side: presentation.avatarPlacement,
-        onReply: () => widget.onSwipeReply!(msg),
+        onReply: () => _sendIntent(
+          FlareRowIntent(FlareMessageIntentAction.swipeReply, msg),
+        ),
         child: bubble,
       );
     }
@@ -461,13 +478,25 @@ extension _FlareMessageListRows on _FlareMessageListState {
   void _downloadGalleryPicture(FlareImageGalleryItem item) {
     final target = _galleryTarget(item);
     if (target != null)
-      widget.onMediaDownload?.call(target.message, target.image);
+      _sendIntent(
+        FlareMessageMediaIntent(
+          FlareMessageIntentAction.mediaDownload,
+          target.message,
+          target.image,
+        ),
+      );
   }
 
   void _revealGalleryPicture(FlareImageGalleryItem item) {
     final target = _galleryTarget(item);
     if (target != null)
-      widget.onMediaReveal?.call(target.message, target.image);
+      _sendIntent(
+        FlareMessageMediaIntent(
+          FlareMessageIntentAction.mediaReveal,
+          target.message,
+          target.image,
+        ),
+      );
   }
 
   ValueListenable<FlareMediaDownloadState?>? _galleryPictureState(

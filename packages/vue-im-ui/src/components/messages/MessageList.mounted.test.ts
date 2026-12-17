@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { FlareMessageIntent } from "../../shared/contracts/message-intent";
 import { flushPromises, mount } from "@vue/test-utils";
 import { h, nextTick, ref, type Component } from "vue";
 import { afterEach, describe, expect, it } from "vitest";
@@ -164,8 +165,11 @@ function mountList(initial: MessageLike[], options: { multiSelectMode?: boolean;
         hasOlder: true, loadingOlder: loadingOlder.value,
         onLoadOlder: () => { olderAsked.push(messages.value.length); loadingOlder.value = true; },
         onGalleryShow: (id: string, index: number) => shown.push(`${id}#${index}`),
-        onLocateMessage: (id: string) => located.push(id),
-        onToggleSelect: (id: string) => toggled.push(id),
+        availableIntents: ["locate", "toggleSelect"],
+        onIntent: (intent: FlareMessageIntent) => {
+          if (intent.action === "locate") located.push(intent.targetMessageId);
+          if (intent.action === "toggleSelect") toggled.push(intent.messageId);
+        },
         ...options,
       }),
     },

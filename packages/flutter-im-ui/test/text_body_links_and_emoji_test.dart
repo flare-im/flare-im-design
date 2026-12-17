@@ -33,7 +33,20 @@ Widget _chat(
       messages: messages,
       currentUserId: 'me',
       locale: 'zh-CN',
-      onOpenLink: onOpenLink,
+      availableIntents: {
+        if (onOpenLink != null) FlareMessageIntentAction.openLink,
+      },
+      onIntent: (intent) {
+        switch (intent) {
+          case FlareOpenMessageLinkIntent():
+            {
+              onOpenLink?.call(intent.message, intent.url);
+            }
+          default:
+            break;
+        }
+        return null;
+      },
     ),
   ),
 );

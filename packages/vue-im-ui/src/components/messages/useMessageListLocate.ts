@@ -32,7 +32,7 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
     const id = quoteId(message);
     if (!id) return false;
     const source = findMessage(prior.displayMessages.value, id);
-    if (!source) return Boolean(prior.instance?.vnode.props?.onLocateMessage);
+    if (!source) return prior.canIntent("locate");
     return !source.isRecalled && (source.lifecycle?.ephemeral ?? "none") === "none" && source.lifecycle?.mutation !== "recalled"
       && source.lifecycle?.mutation !== "deleted" && source.content?.contentType !== "placeholder";
   }

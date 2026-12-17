@@ -92,9 +92,27 @@ void main() {
           messages: [message('m1', poll), message('m2', openTask)],
           currentUserId: 'me',
           multiSelectMode: selecting,
-          onToggleSelect: (message) => picked.add(message.id),
-          onVote: (m, index) => intents.add('vote ${m.id}:$index'),
-          onTaskToggle: (m, done) => intents.add('task ${m.id}:$done'),
+          availableIntents: const {
+            FlareMessageIntentAction.toggleSelect,
+            FlareMessageIntentAction.vote,
+            FlareMessageIntentAction.taskToggle,
+          },
+          onIntent: (intent) {
+            switch (intent) {
+              case FlareVoteIntent(:final messageId, :final optionIndex):
+                intents.add('vote $messageId:$optionIndex');
+              case FlareTaskToggleIntent(:final messageId, :final done):
+                intents.add('task $messageId:$done');
+              case FlareRowIntent(
+                action: FlareMessageIntentAction.toggleSelect,
+                :final messageId,
+              ):
+                picked.add(messageId);
+              default:
+                break;
+            }
+            return null;
+          },
         ),
       );
       await tester.pumpWidget(list());

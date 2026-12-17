@@ -80,7 +80,20 @@ class _HostState extends State<_Host> {
         windowId: window,
         canLocateMessage: (_) => allowed,
         messages: messages,
-        onReact: (m, emoji) => widget.log.add('react ${m.id} $emoji'),
+        availableIntents: {FlareMessageIntentAction.react},
+        onIntent: (intent) {
+          switch (intent) {
+            case FlareReactIntent():
+              {
+                final m = intent.message;
+                final emoji = intent.emoji;
+                widget.log.add('react ${m.id} $emoji');
+              }
+            default:
+              break;
+          }
+          return null;
+        },
         menu: FlareMessageMenuSource(
           availability: (m) => snapshots[m.id],
           prefetch: (ids) => widget.log.add('prefetch ${ids.join(',')}'),

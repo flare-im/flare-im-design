@@ -2262,14 +2262,6 @@
         "atBottomChange",
         "visibleTail",
         "react",
-        "reply",
-        "edit",
-        "delete",
-        "recall",
-        "forward",
-        "pin",
-        "mark",
-        "preview",
         "resend",
         "mediaAction",
         "loadOlder",
@@ -2280,8 +2272,6 @@
         "avatarTap",
         "locateMessage",
         "swipeReply",
-        "action",
-        "copy",
         "openFile",
         "mediaDownload",
         "mediaReveal",
@@ -2294,7 +2284,8 @@
         "readReceiptOpen",
         "openEphemeral",
         "retryImage",
-        "galleryShow"
+        "galleryShow",
+        "intent"
       ],
       "states": [
         "loading",
@@ -2310,17 +2301,8 @@
         "atBottomChange",
         "visibleTail",
         "react",
-        "reply",
-        "edit",
-        "delete",
-        "recall",
-        "forward",
-        "pin",
-        "mark",
-        "preview",
         "resend",
         "mediaAction",
-        "multiSelect",
         "loadOlder",
         "loadNewer",
         "jumpToLatest",
@@ -2329,8 +2311,6 @@
         "avatarTap",
         "locateMessage",
         "swipeReply",
-        "action",
-        "copy",
         "openFile",
         "mediaDownload",
         "mediaReveal",
@@ -2343,7 +2323,8 @@
         "readReceiptOpen",
         "openEphemeral",
         "retryImage",
-        "galleryShow"
+        "galleryShow",
+        "intent"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -2385,7 +2366,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#MessageList",
-      "searchText": "messagelist message im-ui stable message message 消息 loading empty loadingolder loadingnewer atbottom multiselect oldererror newererror atbottomchange visibletail react reply edit delete recall forward pin mark preview resend mediaaction multiselect loadolder loadnewer jumptolatest toggleselect messagelongpress avatartap locatemessage swipereply action copy openfile mediadownload mediareveal openlink filesdrop vote tasktoggle cardopen locationopen readreceiptopen openephemeral retryimage galleryshow supportsconfiguration supportscustomcontent supportsslots supportsresponsive the virtualised message thread — grouping, load-older and load-newer, back to latest, multi-select, per-message actions, media state. 虚拟化消息线程 —— 分组、加载更早与更新、回到最新、多选、逐条操作、媒体状态。"
+      "searchText": "messagelist message im-ui stable message message 消息 loading empty loadingolder loadingnewer atbottom multiselect oldererror newererror atbottomchange visibletail react resend mediaaction loadolder loadnewer jumptolatest toggleselect messagelongpress avatartap locatemessage swipereply openfile mediadownload mediareveal openlink filesdrop vote tasktoggle cardopen locationopen readreceiptopen openephemeral retryimage galleryshow intent supportsconfiguration supportscustomcontent supportsslots supportsresponsive the virtualised message thread — grouping, load-older and load-newer, back to latest, multi-select, per-message actions, media state. 虚拟化消息线程 —— 分组、加载更早与更新、回到最新、多选、逐条操作、媒体状态。"
     },
     {
       "name": "ConversationHeader",
@@ -13389,6 +13370,7 @@
         "referenceLoad",
         "memberSearch",
         "membersRetry",
+        "membersChanged",
         "fileAction",
         "locationAction",
         "submitState",
@@ -13409,6 +13391,7 @@
         "referenceLoad",
         "memberSearch",
         "membersRetry",
+        "membersChanged",
         "fileAction",
         "locationAction",
         "submitState",
@@ -13454,7 +13437,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#PluginForm",
-      "searchText": "pluginform plugin im-ui stable plugin plugin interfaces 插件界面 editing invalid busy error submit cancel selectionsearch selectionretry selectionmore referenceload membersearch membersretry fileaction locationaction submitstate draftchange supportsconfiguration plugin form — the resolved inputs of a plugin action (text, textarea, number, toggle, select, datetime, options, members) with light client checks and the host's errors; rendered in a kit sheet or embedded in a page. 插件表单 —— 插件动作的解析后输入（文本、多行、数字、开关、单选、日期时间、选项列表、成员），客户端轻校验加宿主错误；可放入 kit 底部面板或嵌入页面。"
+      "searchText": "pluginform plugin im-ui stable plugin plugin interfaces 插件界面 editing invalid busy error submit cancel selectionsearch selectionretry selectionmore referenceload membersearch membersretry memberschanged fileaction locationaction submitstate draftchange supportsconfiguration plugin form — the resolved inputs of a plugin action (text, textarea, number, toggle, select, datetime, options, members) with light client checks and the host's errors; rendered in a kit sheet or embedded in a page. 插件表单 —— 插件动作的解析后输入（文本、多行、数字、开关、单选、日期时间、选项列表、成员），客户端轻校验加宿主错误；可放入 kit 底部面板或嵌入页面。"
     },
     {
       "name": "PluginDetailSheet",

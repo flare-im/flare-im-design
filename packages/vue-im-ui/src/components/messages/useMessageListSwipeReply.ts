@@ -3,14 +3,15 @@ import { ref, watch } from "vue";
 import { BREAKPOINT_TABLET_PX, useOptionalViewport } from "../../composables/useViewport";
 import { FLARE_SWIPE_REPLY_ARM_DISTANCE, FLARE_SWIPE_REPLY_NONE, flareSwipeReplyGesture } from "../../shared/contracts/swipe-reply";
 import type { FlareSwipeReplyGesture } from "../../shared/contracts/swipe-reply";
-import type { MessageListEmit, MessageListProps } from "./useMessageList";
+import type { MessageListProps } from "./useMessageList";
 import type { useMessageListIntents } from "./useMessageListIntents";
 import type { useMessageListLocate } from "./useMessageListLocate";
 import type { useMessageListScroll } from "./useMessageListScroll";
 
-export function useMessageListSwipeReply(props: MessageListProps, emit: MessageListEmit, prior: ReturnType<typeof useMessageListIntents> & ReturnType<typeof useMessageListLocate> & ReturnType<typeof useMessageListScroll>) {
+export function useMessageListSwipeReply(props: MessageListProps, prior: ReturnType<typeof useMessageListIntents> & ReturnType<typeof useMessageListLocate> & ReturnType<typeof useMessageListScroll>) {
   const {
-    instance,
+    canIntent,
+    sendIntent,
     scheduleTimer,
     scrollContainerRef,
     onReaderMoves,
@@ -26,7 +27,7 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
   const SWIPE_SETTLE_MS = 240;
   /** Read at the time of the touch (not cached): a host may bind the listener after the first render. */
   function swipeReplyEnabled(): boolean {
-    return Boolean(instance?.vnode.props?.onSwipeReply) && !props.multiSelectMode;
+    return canIntent("swipeReply") && !props.multiSelectMode;
   }
   interface SwipeTrack {
     row: HTMLElement;
@@ -136,7 +137,7 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
       row.style.transform = "";
       scheduleTimer(() => row.classList.remove("message-row--swipe-settling"), SWIPE_SETTLE_MS);
     }
-    if (reply && swipeReplyEnabled()) emit("swipeReply", track.messageId);
+    if (reply && swipeReplyEnabled()) sendIntent({ action: "swipeReply", messageId: track.messageId });
   }
 
   // Entering multi-select mid-drag puts the row back without replying.

@@ -172,7 +172,8 @@ describe("MessageList image gallery", () => {
       slots: { default: () => h(MessageList as Component, {
         currentUserId: "me", hasOlder: false, messages: timeline,
         menuConfig: { resolveMediaAction: (ctx: { pictureIndex?: number }) => (ctx.pictureIndex === 1 ? "locate" : "save") },
-        onMediaAction: (...args: unknown[]) => calls.push(args),
+        availableIntents: ["mediaAction"],
+        onIntent: ({ messageId, mediaAction, pictureIndex }: { messageId: string; mediaAction: string; pictureIndex?: number }) => calls.push([messageId, mediaAction, pictureIndex]),
       }) },
     });
     await flushPromises();

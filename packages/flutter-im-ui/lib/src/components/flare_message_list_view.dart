@@ -29,12 +29,16 @@ extension _FlareMessageListView on _FlareMessageListState {
             _pressedPicture = index == null ? null : (id: id, index: index),
         child: FlareImageGalleryScope(
           items: _gallery(),
-          retryImage: widget.onRetryImage,
+          retryImage: _allows(FlareMessageIntentAction.retryImage)
+              ? _retryGalleryPicture
+              : null,
           onShow: widget.onGalleryShow,
-          download: widget.onMediaDownload == null
+          download: !_allows(FlareMessageIntentAction.mediaDownload)
               ? null
               : _downloadGalleryPicture,
-          reveal: widget.onMediaReveal == null ? null : _revealGalleryPicture,
+          reveal: !_allows(FlareMessageIntentAction.mediaReveal)
+              ? null
+              : _revealGalleryPicture,
           downloadStateOf: _galleryPictureState,
           // The chat canvas the four kits share (`message.canvas`, Vue
           // `--flare-component-chat-window-bg`): the white incoming bubble is

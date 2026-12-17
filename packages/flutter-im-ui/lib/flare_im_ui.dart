@@ -204,7 +204,8 @@ export 'src/components/flare_section_title.dart';
 export 'src/components/flare_segmented_control.dart';
 export 'src/components/flare_select.dart';
 export 'src/components/flare_settings_list.dart';
-export 'src/components/flare_skeleton.dart' show FlareSkeleton, FlareSkeletonVariant;
+export 'src/components/flare_skeleton.dart'
+    show FlareSkeleton, FlareSkeletonVariant;
 export 'src/components/flare_slash_command_menu.dart';
 export 'src/components/flare_slider.dart';
 export 'src/components/flare_start_conversation_sheet.dart';
@@ -296,3 +297,5 @@ export 'src/components/flare_reauth_sheet.dart';
 
 export 'src/components/flare_plugin_qr.dart';
 export 'src/components/qr/flare_qr_png.dart';
+
+export 'src/models/message_intent.dart';

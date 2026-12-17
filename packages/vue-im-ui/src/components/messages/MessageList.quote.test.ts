@@ -67,12 +67,12 @@ describe("MessageList locating a quoted message", () => {
   it("renders the projected summary for a plain reply and sends the source id to locate", async () => {
     const onLocateMessage = vi.fn();
     const reply = { ...message("3", "me", 2), replyTo: "server-2", quoteSenderName: "Alex", quotePreview: "current edited text" };
-    const { host } = mountList({ messages: [reply] }, { onLocateMessage });
+    const { host } = mountList({ messages: [reply] }, { availableIntents: ["locate"], onIntent: onLocateMessage });
     const quote = host.get(".message-card-quote");
     expect(quote.text()).toBe("Alex · current edited text");
     expect(quote.find("svg").exists()).toBe(false);
     await quote.trigger("click");
-    expect(onLocateMessage).toHaveBeenCalledWith("server-2");
+    expect(onLocateMessage).toHaveBeenCalledWith(expect.objectContaining({ action: "locate", targetMessageId: "server-2" }));
     expect(host.text()).toContain("message 3");
     host.unmount();
   });
@@ -80,7 +80,7 @@ describe("MessageList locating a quoted message", () => {
   it("does not announce or navigate to a hidden original when its source row still has an old body", () => {
     const source = { ...message("2", "me", 1), isRecalled: true };
     const reply = { ...coreQuoteOf("3", "server-2", 2), quotePreview: "Message recalled" };
-    const { host } = mountList({ messages: [source, reply] }, { onLocateMessage: vi.fn() });
+    const { host } = mountList({ messages: [source, reply] }, { availableIntents: ["locate"], onIntent: vi.fn() });
     expect(host.get(".im-quote__source").text()).toContain("Message recalled");
     expect(host.find(".im-quote__source--clickable").exists()).toBe(false);
     host.unmount();
@@ -102,7 +102,7 @@ describe("MessageList locating a quoted message", () => {
     const onLocateMessage = vi.fn();
     const host = mount(FlareUiProvider, {
       props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
-      slots: { default: () => h(MessageList as Component, { currentUserId: "me", messages: [message("1", "ivy", 0), message("2", "me", 1), coreQuoteOf("3", "server-2", 2)], onLocateMessage }) },
+      slots: { default: () => h(MessageList as Component, { currentUserId: "me", messages: [message("1", "ivy", 0), message("2", "me", 1), coreQuoteOf("3", "server-2", 2)], availableIntents: ["locate"], onIntent: onLocateMessage }) },
     });
     await host.get(".im-quote__source--clickable").trigger("click");
     expect(onLocateMessage).not.toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe("MessageList locating a quoted message", () => {
 
   it("shows a quoted message it is drawing itself, and asks the host only for one it does not have", async () => {
     const onLocateMessage = vi.fn();
-    const { host } = mountList({}, { onLocateMessage });
+    const { host } = mountList({}, { availableIntents: ["locate"], onIntent: onLocateMessage });
     const quote = host.get(".im-quote__source--clickable");
     await quote.trigger("click");
     await nextTick();
@@ -136,12 +136,13 @@ describe("MessageList locating a quoted message", () => {
         default: () => h(MessageList as Component, {
           currentUserId: "me",
           messages: [message("1", "ivy", 0), quoteOf("3", "server-gone", 2)],
-          onLocateMessage,
+          availableIntents: ["locate"],
+          onIntent: onLocateMessage,
         }),
       },
     });
     await missing.get(".im-quote__source--clickable").trigger("click");
-    expect(onLocateMessage).toHaveBeenCalledWith("server-gone");
+    expect(onLocateMessage).toHaveBeenCalledWith(expect.objectContaining({ action: "locate", targetMessageId: "server-gone" }));
     missing.unmount();
   });
 

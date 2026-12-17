@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import MessageBubble from "./MessageBubble.vue";
-import MessageList from "./MessageList.vue";
+import MessageList, { type MessageListProps } from "./MessageList.vue";
+import type { FlareMessageIntent } from "../../shared/contracts/message-intent";
 import MessageMenu from "./MessageMenu.vue";
 import FlareActionMenu from "../general/FlareActionMenu.vue";
 import type { MessageMenuConfig } from "../../shared/config/messageMenu";
@@ -18,7 +19,7 @@ const message: MessageLike = {
   timelineKey: "server:server-1", timelineSortTs: 1, attributes: {},
 };
 
-function bubbleActions(listeners: Record<string, () => void>) {
+function bubbleActions(listeners: Pick<MessageListProps, "availableIntents">) {
   const host = mount(FlareUiProvider, {
     props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
     slots: { default: () => h(MessageList, { messages: [message], currentUserId: "me", hasOlder: false, ...listeners }) },
@@ -30,12 +31,12 @@ function bubbleActions(listeners: Record<string, () => void>) {
 
 describe("MessageList menu intents", () => {
   it("keeps the actions whose intent the host handles", () => {
-    const actions = bubbleActions({ onReply: () => {}, onForward: () => {}, onReact: () => {} });
+    const actions = bubbleActions({ availableIntents: ["reply", "forward", "react"] });
     expect(actions).toMatchObject({ reply: true, forward: true, react: true });
   });
 
   it("drops the actions nobody handles", () => {
-    const actions = bubbleActions({ onReply: () => {} });
+    const actions = bubbleActions({ availableIntents: ["reply"] });
     expect(actions).toMatchObject({ reply: true, forward: false, react: false, pin: false, deleteSelf: false });
   });
 
@@ -58,8 +59,7 @@ describe("MessageList menu intents", () => {
           currentUserId: "me",
           hasOlder: false,
           onEdit: () => {},
-          onForward: () => {},
-          onPin: () => {},
+          availableIntents: ["forward", "pin", "edit"],
         }),
       },
     });
@@ -103,8 +103,7 @@ describe("MessageList menu and the core's snapshot", () => {
           currentUserId: "me",
           hasOlder: false,
           menuConfig: menuConfig(),
-          onReply: () => {},
-          onForward: () => {},
+          availableIntents: ["reply", "forward"],
         }),
       },
     });
@@ -180,11 +179,11 @@ describe("MessageList host actions", () => {
       props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
       slots: { default: () => h(MessageList, { messages: [message], currentUserId: "me", hasOlder: false, actions, ...listeners }) },
     });
-    const silent = mountWith({ onReply: () => {} });
+    const silent = mountWith({ availableIntents: ["reply"] });
     expect(silent.findComponent(MessageBubble).props("actions")).toEqual([]);
     silent.unmount();
     const calls: unknown[][] = [];
-    const handled = mountWith({ onAction: (...args: unknown[]) => calls.push(args) });
+    const handled = mountWith({ availableIntents: ["extension"], onIntent: ({ actionId, messageId }: { actionId: string; messageId: string }) => calls.push([actionId, messageId]) });
     const bubble = handled.findComponent(MessageBubble);
     expect(bubble.props("actions")).toEqual(actions);
     bubble.vm.$emit("action", "report", "server-1");
@@ -196,7 +195,7 @@ describe("MessageList host actions", () => {
 describe("MessageList reaction pills", () => {
   const reacted: MessageLike = { ...message, reactions: [{ emoji: "👍", count: 2, selected: true }, { emoji: "🎉", count: 1 }] };
 
-  function mountList(listeners: Record<string, (...args: unknown[]) => void>, row = reacted) {
+  function mountList(listeners: Pick<MessageListProps, "availableIntents"> & { onIntent?: (intent: FlareMessageIntent) => void }, row = reacted) {
     return mount(FlareUiProvider, {
       props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
       slots: { default: () => h(MessageList, { messages: [row], currentUserId: "me", hasOlder: false, ...listeners }) },
@@ -205,7 +204,7 @@ describe("MessageList reaction pills", () => {
 
   it("toggles the viewer's reaction when the host handles react", async () => {
     const calls: unknown[][] = [];
-    const host = mountList({ onReact: (...args) => calls.push(args) });
+    const host = mountList({ availableIntents: ["react"], onIntent: (intent) => { if (intent.action === "react") calls.push([intent.messageId, intent.emoji]); } });
     const pills = host.findAll(".message-reactions > button");
     expect(pills.map((pill) => pill.attributes("aria-pressed"))).toEqual(["true", "false"]);
     await pills[1].trigger("click");
@@ -226,7 +225,7 @@ describe("MessageList reaction pills", () => {
   });
 
   it("shows display-only pills when nobody handles react", () => {
-    const host = mountList({ onReply: () => {} });
+    const host = mountList({ availableIntents: ["reply"] });
     expect(host.findAll(".message-reactions > button")).toHaveLength(0);
     expect(host.findAll(".message-reactions > span")).toHaveLength(2);
     host.unmount();

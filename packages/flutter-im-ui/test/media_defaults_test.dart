@@ -105,7 +105,22 @@ Widget _chat(
       messages: messages,
       currentUserId: 'me',
       locale: 'zh-CN',
-      onMediaAction: onMediaAction,
+      availableIntents: {
+        if (onMediaAction != null) FlareMessageIntentAction.mediaOpen,
+      },
+      onIntent: (intent) {
+        switch (intent) {
+          case FlareMessageMediaIntent(
+            action: FlareMessageIntentAction.mediaOpen,
+          ):
+            {
+              onMediaAction?.call(intent.message, intent.content);
+            }
+          default:
+            break;
+        }
+        return null;
+      },
       mediaController: mediaController,
     ),
   ),
@@ -594,7 +609,21 @@ void main() {
               ],
               currentUserId: 'me',
               multiSelectMode: true,
-              onToggleSelect: (message) => toggled.add(message.id),
+              availableIntents: {FlareMessageIntentAction.toggleSelect},
+              onIntent: (intent) {
+                switch (intent) {
+                  case FlareRowIntent(
+                    action: FlareMessageIntentAction.toggleSelect,
+                  ):
+                    {
+                      final message = intent.message;
+                      toggled.add(message.id);
+                    }
+                  default:
+                    break;
+                }
+                return null;
+              },
             ),
           ),
         ),
@@ -711,8 +740,20 @@ void main() {
                 ),
               ],
               currentUserId: 'me',
-              onOpenFile: (message, file) =>
-                  files.add('${message.id}:${file.name}'),
+              availableIntents: {FlareMessageIntentAction.openFile},
+              onIntent: (intent) {
+                switch (intent) {
+                  case FlareOpenFileIntent():
+                    {
+                      final message = intent.message;
+                      final file = intent.file;
+                      files.add('${message.id}:${file.name}');
+                    }
+                  default:
+                    break;
+                }
+                return null;
+              },
             ),
           ),
         ),
@@ -757,8 +798,28 @@ void main() {
                 ),
               ],
               currentUserId: 'me',
-              onMediaAction: (message, content) => taps.add('media'),
-              onOpenFile: (message, file) => taps.add('file'),
+              availableIntents: {
+                FlareMessageIntentAction.mediaOpen,
+                FlareMessageIntentAction.openFile,
+              },
+              onIntent: (intent) {
+                switch (intent) {
+                  case FlareMessageMediaIntent(
+                    action: FlareMessageIntentAction.mediaOpen,
+                  ):
+                    {
+                      taps.add('media');
+                    }
+                  case FlareOpenFileIntent():
+                    {
+                      final file = intent.file;
+                      taps.add('file');
+                    }
+                  default:
+                    break;
+                }
+                return null;
+              },
             ),
           ),
         ),

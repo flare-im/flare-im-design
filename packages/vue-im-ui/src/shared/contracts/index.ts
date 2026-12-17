@@ -502,3 +502,5 @@ export * from "./qr";
 export * from "./plugin-refresh";
 export * from "./plugin-experience";
 export * from "./reauth";
+
+export type { FlareMessageIntent, FlareMessageIntentAction } from "./message-intent";

@@ -29,10 +29,10 @@ it("keeps mismatched links out of the timeline capture handler while forwarding 
   const onOpenLink = vi.fn();
   const host = mount(FlareUiProvider, {
     props: { locale: "en-US" },
-    slots: { default: () => h(MessageList as Component, { currentUserId: "me", hasOlder: false, messages, onOpenLink }) },
+    slots: { default: () => h(MessageList as Component, { currentUserId: "me", hasOlder: false, messages, availableIntents: ["openLink"], onIntent: onOpenLink }) },
   });
   await host.get("a.im-link-card").trigger("click");
-  expect(onOpenLink).toHaveBeenCalledExactlyOnceWith(url);
+  expect(onOpenLink).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ action: "openLink", url }));
   for (const selector of ["button.im-link-card", "button.fm-rich__run"]) {
     await host.get(selector).trigger("click");
     expect(onOpenLink).toHaveBeenCalledTimes(1);

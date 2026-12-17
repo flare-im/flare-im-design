@@ -150,7 +150,21 @@ void main() {
                       conversationId: 'a',
                       currentUserId: 'me',
                       messages: [_row('a')],
-                      onSwipeReply: (row) => replies.add(row.id),
+                      availableIntents: {FlareMessageIntentAction.swipeReply},
+                      onIntent: (intent) {
+                        switch (intent) {
+                          case FlareRowIntent(
+                            action: FlareMessageIntentAction.swipeReply,
+                          ):
+                            {
+                              final row = intent.message;
+                              replies.add(row.id);
+                            }
+                          default:
+                            break;
+                        }
+                        return null;
+                      },
                     ),
                   ),
                   const TextField(),

@@ -186,9 +186,9 @@ extension _FlareMessageListScroll on _FlareMessageListState {
 
   bool _canLocate(String id) => widget.canLocateMessage?.call(id) ?? true;
 
-  void _locate(String id) {
+  void _locate(FlareMessageData message, String id) {
     if (_handle._rows.containsKey(id) && _handle.scrollToMessage(id)) return;
-    widget.onLocateMessage?.call(id);
+    _sendIntent(FlareLocateMessageIntent(message, id));
   }
 
   /// Brings a loaded row into view. Rows are built lazily, so a row outside

@@ -30,7 +30,19 @@ void main() {
         FlareMessageList(
           currentUserId: 'me',
           messages: [_message('m1', '第一条')],
-          onSwipeReply: (message) => replied.add(message.id),
+          availableIntents: {FlareMessageIntentAction.swipeReply},
+          onIntent: (intent) {
+            switch (intent) {
+              case FlareRowIntent(action: FlareMessageIntentAction.swipeReply):
+                {
+                  final message = intent.message;
+                  replied.add(message.id);
+                }
+              default:
+                break;
+            }
+            return null;
+          },
         ),
       ),
     );
@@ -78,7 +90,19 @@ void main() {
         FlareMessageList(
           currentUserId: 'me',
           messages: [_message('m1', '第一条')],
-          onSwipeReply: (message) => replied.add(message.id),
+          availableIntents: {FlareMessageIntentAction.swipeReply},
+          onIntent: (intent) {
+            switch (intent) {
+              case FlareRowIntent(action: FlareMessageIntentAction.swipeReply):
+                {
+                  final message = intent.message;
+                  replied.add(message.id);
+                }
+              default:
+                break;
+            }
+            return null;
+          },
         ),
       ),
     );
@@ -106,7 +130,19 @@ void main() {
         FlareMessageList(
           currentUserId: 'me',
           messages: [_message('m1', '第一条')],
-          onSwipeReply: (message) => replied.add(message.id),
+          availableIntents: {FlareMessageIntentAction.swipeReply},
+          onIntent: (intent) {
+            switch (intent) {
+              case FlareRowIntent(action: FlareMessageIntentAction.swipeReply):
+                {
+                  final message = intent.message;
+                  replied.add(message.id);
+                }
+              default:
+                break;
+            }
+            return null;
+          },
         ),
       ),
     );
@@ -132,7 +168,19 @@ void main() {
         FlareMessageList(
           currentUserId: 'me',
           messages: [for (var i = 0; i < 40; i++) _message('m$i', '第 $i 条')],
-          onSwipeReply: (message) => replied.add(message.id),
+          availableIntents: {FlareMessageIntentAction.swipeReply},
+          onIntent: (intent) {
+            switch (intent) {
+              case FlareRowIntent(action: FlareMessageIntentAction.swipeReply):
+                {
+                  final message = intent.message;
+                  replied.add(message.id);
+                }
+              default:
+                break;
+            }
+            return null;
+          },
         ),
       ),
     );
@@ -159,7 +207,19 @@ void main() {
         FlareMessageList(
           currentUserId: 'me',
           messages: [for (var i = 0; i < 40; i++) _message('m$i', '第 $i 条')],
-          onSwipeReply: (message) => replied.add(message.id),
+          availableIntents: {FlareMessageIntentAction.swipeReply},
+          onIntent: (intent) {
+            switch (intent) {
+              case FlareRowIntent(action: FlareMessageIntentAction.swipeReply):
+                {
+                  final message = intent.message;
+                  replied.add(message.id);
+                }
+              default:
+                break;
+            }
+            return null;
+          },
         ),
       ),
     );

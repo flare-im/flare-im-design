@@ -194,7 +194,7 @@ extension _FlareMessageListMenu on _FlareMessageListState {
     if (action != null) {
       _performMenuAction(current, action, picture);
     } else if (reaction != null) {
-      widget.onReact?.call(current, reaction);
+      _emitReaction(current, reaction);
     }
   }
 
@@ -231,8 +231,8 @@ extension _FlareMessageListMenu on _FlareMessageListState {
       :final images,
     ) when picture != null && picture < images.length) {
       final handler = switch (actionId) {
-        'save' => widget.onMediaDownload,
-        'locate' => widget.onMediaReveal,
+        'save' => _mediaAction(FlareMessageIntentAction.mediaDownload),
+        'locate' => _mediaAction(FlareMessageIntentAction.mediaReveal),
         _ => null,
       };
       if (handler != null) {
@@ -299,7 +299,7 @@ extension _FlareMessageListMenu on _FlareMessageListState {
         strings,
         reactions:
             entries != null &&
-            widget.onReact != null &&
+            _allows(FlareMessageIntentAction.react) &&
             menu.availability(message)?.canReact == true,
       ),
     );
@@ -370,7 +370,7 @@ extension _FlareMessageListMenu on _FlareMessageListState {
         final allowed = _allowed(target, picked);
         if (allowed == null) return;
         if (emoji == FlareMessageReactionPicker.escaped) continue;
-        widget.onReact?.call(allowed, emoji);
+        _emitReaction(allowed, emoji);
         return;
       }
     } finally {
@@ -404,7 +404,7 @@ extension _FlareMessageListMenu on _FlareMessageListState {
           if (!listEquals(items, _pointerItems.value)) _cancelMenu();
         case _MessageMenuKind.reactions:
           if (menu.availability(message)?.canReact != true ||
-              widget.onReact == null)
+              !_allows(FlareMessageIntentAction.react))
             _cancelMenu();
         case _MessageMenuKind.pointer:
           if (entries == null && !target.asked) _requestPrefetch(message.id);

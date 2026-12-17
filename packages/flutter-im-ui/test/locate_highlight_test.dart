@@ -180,7 +180,18 @@ void main() {
           currentUserId: 'me',
           controller: controller,
           canLocateMessage: (id) => allowed && id == 'original',
-          onLocateMessage: unavailable.add,
+          availableIntents: {FlareMessageIntentAction.locate},
+          onIntent: (intent) {
+            switch (intent) {
+              case FlareLocateMessageIntent():
+                {
+                  unavailable.add(intent.targetMessageId);
+                }
+              default:
+                break;
+            }
+            return null;
+          },
         ),
       ),
     );

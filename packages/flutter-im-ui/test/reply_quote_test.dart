@@ -243,7 +243,20 @@ void main() {
             messages: messages,
             currentUserId: 'me',
             controller: controller,
-            onLocateMessage: onLocateMessage,
+            availableIntents: {
+              if (onLocateMessage != null) FlareMessageIntentAction.locate,
+            },
+            onIntent: (intent) {
+              switch (intent) {
+                case FlareLocateMessageIntent():
+                  {
+                    onLocateMessage?.call(intent.targetMessageId);
+                  }
+                default:
+                  break;
+              }
+              return null;
+            },
           ),
           reduceMotion: reduceMotion,
         ),
@@ -383,7 +396,18 @@ void main() {
                 messages: messages,
                 currentUserId: 'me',
                 controller: controller,
-                onLocateMessage: host.add,
+                availableIntents: {FlareMessageIntentAction.locate},
+                onIntent: (intent) {
+                  switch (intent) {
+                    case FlareLocateMessageIntent():
+                      {
+                        host.add(intent.targetMessageId);
+                      }
+                    default:
+                      break;
+                  }
+                  return null;
+                },
               );
             },
           ),

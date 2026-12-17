@@ -101,7 +101,7 @@ for (const { id, downloadStatus } of rows) {
 const unread = rows.findIndex(row => row.unreadDivider);
 const unreadFromId = unread >= 0 ? rows[unread + 1]?.id : undefined;
 const active = sample.scene !== 'projection' && sample.id !== 'all-apps';
-const action = () => {};
+
 </script>
 
 <template>
@@ -116,11 +116,8 @@ const action = () => {};
         :media-download-states="downloadStates"
         :show-self-avatar="false"
         current-user-id="me"
-        @open-file="action"
-        @card-open="action"
-        @read-receipt-open="action"
-        @media-action="action"
-        v-on="active ? { vote: action, taskToggle: action } : {}"
+        :available-intents="['openFile', 'cardOpen', 'readReceiptOpen', 'mediaAction', ...(active ? ['vote', 'taskToggle'] as const : [])]"
+        @intent="() => {}"
       />
     </main>
   </FlareUiProvider>

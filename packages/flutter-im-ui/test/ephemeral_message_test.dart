@@ -372,9 +372,36 @@ void main() {
               messages: [_row(FlareMessageEphemeralState.expired)],
               currentUserId: 'recipient',
               multiSelectMode: selecting,
-              onMessageLongPress: (_) => calls++,
-              onSwipeReply: (_) => calls++,
-              onToggleSelect: (_) => calls++,
+              availableIntents: {
+                FlareMessageIntentAction.longPress,
+                FlareMessageIntentAction.swipeReply,
+                FlareMessageIntentAction.toggleSelect,
+              },
+              onIntent: (intent) {
+                switch (intent) {
+                  case FlareRowIntent(
+                    action: FlareMessageIntentAction.longPress,
+                  ):
+                    {
+                      calls++;
+                    }
+                  case FlareRowIntent(
+                    action: FlareMessageIntentAction.swipeReply,
+                  ):
+                    {
+                      calls++;
+                    }
+                  case FlareRowIntent(
+                    action: FlareMessageIntentAction.toggleSelect,
+                  ):
+                    {
+                      calls++;
+                    }
+                  default:
+                    break;
+                }
+                return null;
+              },
             ),
           ),
         ),

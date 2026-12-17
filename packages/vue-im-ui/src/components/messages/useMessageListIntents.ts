@@ -1,8 +1,10 @@
-// MessageList's intents: which ones the host takes (listeners), the menu it offers, file drop and the two ends.
+// MessageList's intents: the host capability projection, the menu it offers, file drop and the two ends.
 import { computed, getCurrentInstance, watch } from "vue";
 import { mergeMessageMenuConfig, unhandledMessageMenuActions } from "../../shared/config/messageMenu";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import { useFileDrop } from "../../composables/composer/useFileDrop";
+import type { FlareMessageIntent, FlareMessageIntentAction } from "../../shared/contracts/message-intent";
+import { resolveMessageId, type MessageLike } from "../../shared/contracts/messageRow";
 import type { FlareLocationValue } from "../../shared/contracts/location";
 import { flareMessageListEdge } from "./messageListPaging";
 import type { FlareMessageListEnd } from "./messageListPaging";
@@ -19,53 +21,44 @@ export function useMessageListIntents(props: MessageListProps, emit: MessageList
   const fileDragging = fileDrop.active;
   watch([() => props.conversationId, () => props.fileDropEnabled, () => props.fileDropBlocked, () => props.multiSelectMode], fileDrop.reset);
 
-  function onContentLink(event: MouseEvent): void {
-    if (!instance?.vnode.props?.onOpenLink || props.multiSelectMode || !(event.target instanceof Element)) return;
-    const anchor = event.target.closest<HTMLAnchorElement>("a[href]");
-    if (!anchor || anchor.hasAttribute("download")) return;
-    const raw = anchor.getAttribute("href");
-    if (!raw) return;
-    event.preventDefault();
-    event.stopPropagation();
-    emit("openLink", raw);
+  function canIntent(action: FlareMessageIntentAction): boolean {
+    return props.availableIntents?.includes(action) === true;
   }
 
-  // Host policy first, then the handled-intent mask: an entry with no listener is never offered. A host that takes only
-  // the swipe has Reply in the menu as well (Flutter's onReply defaults to onSwipeReply): one intent, two gestures.
-  const effectiveMenuConfig = computed(() => {
-    const listeners = instance?.vnode.props;
-    const handled = listeners?.onSwipeReply && !listeners?.onReply ? { ...listeners, onReply: listeners.onSwipeReply } : listeners;
-    return mergeMessageMenuConfig(props.menuConfig, { actions: unhandledMessageMenuActions(handled) });
-  });
-  /** Reply from the menu, the hover toolbar or a key: `reply`, else the swipe's intent when only that is taken. */
-  function onReplyIntent(messageId: string): void {
-    const listeners = instance?.vnode.props;
-    if (!listeners?.onReply && listeners?.onSwipeReply) emit("swipeReply", messageId);
-    else emit("reply", messageId);
+  function sendIntent(intent: FlareMessageIntent): void {
+    if (canIntent(intent.action)) emit("intent", intent);
   }
-  const effectiveActions = computed(() => (instance?.vnode.props?.onAction ? props.actions ?? [] : []));
-  // A poll or a task is a control only while the host takes its intent.
-  const bodyIntentListeners = computed(() => ({
-    ...(instance?.vnode.props?.onVote
-      ? { vote: (id: string, optionIndex: number) => emit("vote", id, optionIndex) }
-      : {}),
-    ...(instance?.vnode.props?.onTaskToggle
-      ? { taskToggle: (id: string, done: boolean) => emit("taskToggle", id, done) }
-      : {}),
-    ...(instance?.vnode.props?.onCardOpen
-      ? { cardOpen: (id: string, userId: string) => emit("cardOpen", id, userId) }
-      : {}),
-    ...(instance?.vnode.props?.onLocationOpen
-      ? { locationOpen: (id: string, location: FlareLocationValue) => emit("locationOpen", id, location) }
-      : {}),
-    // Retry and the read summary are keys only while the host takes them.
-    ...(instance?.vnode.props?.onResend ? { resend: (clientMsgId: string) => emit("resend", clientMsgId) } : {}),
-    ...(instance?.vnode.props?.onReadReceiptOpen
-      ? { readReceiptOpen: (id: string) => emit("readReceiptOpen", id) }
-      : {}),
-    // A file card's body is a key only while the host opens files.
-    ...(instance?.vnode.props?.onOpenFile ? { openFile: (id: string) => emit("openFile", id) } : {}),
+
+  function onContentLink(event: MouseEvent): void {
+    if (!canIntent("openLink") || props.multiSelectMode || !(event.target instanceof Element)) return;
+    const anchor = event.target.closest<HTMLAnchorElement>("a[href]");
+    if (!anchor || anchor.hasAttribute("download")) return;
+    const url = anchor.getAttribute("href");
+    const messageId = anchor.closest<HTMLElement>(".message-row[data-message-id]")?.dataset.messageId;
+    if (!url || !messageId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    sendIntent({ action: "openLink", messageId, url });
+  }
+
+  const effectiveMenuConfig = computed(() => mergeMessageMenuConfig(props.menuConfig, {
+    actions: unhandledMessageMenuActions(action => canIntent(action) || (action === "reply" && canIntent("swipeReply"))),
   }));
+  function onReplyIntent(messageId: string): void {
+    sendIntent({ action: canIntent("reply") ? "reply" : "swipeReply", messageId });
+  }
+  const effectiveActions = computed(() => canIntent("extension") ? props.actions ?? [] : []);
+  function bodyIntentListeners(message: MessageLike) {
+    return {
+      ...(canIntent("vote") ? { vote: (messageId: string, optionIndex: number) => sendIntent({ action: "vote", messageId, optionIndex }) } : {}),
+      ...(canIntent("taskToggle") ? { taskToggle: (messageId: string, done: boolean) => sendIntent({ action: "taskToggle", messageId, done }) } : {}),
+      ...(canIntent("cardOpen") ? { cardOpen: (messageId: string, userId: string) => sendIntent({ action: "cardOpen", messageId, userId }) } : {}),
+      ...(canIntent("locationOpen") ? { locationOpen: (messageId: string, location: FlareLocationValue) => sendIntent({ action: "locationOpen", messageId, location }) } : {}),
+      ...(canIntent("resend") ? { resend: (clientMsgId: string) => sendIntent({ action: "resend", messageId: resolveMessageId(message), clientMsgId }) } : {}),
+      ...(canIntent("readReceiptOpen") ? { readReceiptOpen: (messageId: string) => sendIntent({ action: "readReceiptOpen", messageId }) } : {}),
+      ...(canIntent("openFile") ? { openFile: (messageId: string) => sendIntent({ action: "openFile", messageId }) } : {}),
+    };
+  }
 
   /** Whether the host takes an intent: an end or a key with no listener is never offered and never asks. */
   function listens(handler: "onLoadOlder" | "onLoadNewer" | "onJumpToLatest"): boolean {
@@ -84,7 +77,6 @@ export function useMessageListIntents(props: MessageListProps, emit: MessageList
   return {
     t,
     locale,
-    instance,
     fileDrop,
     fileDragging,
     onContentLink,
@@ -92,6 +84,8 @@ export function useMessageListIntents(props: MessageListProps, emit: MessageList
     onReplyIntent,
     effectiveActions,
     bodyIntentListeners,
+    canIntent,
+    sendIntent,
     listens,
     olderEnd,
     newerEnd,

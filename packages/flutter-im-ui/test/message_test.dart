@@ -395,7 +395,19 @@ void main() {
           FlareMessageList(
             currentUserId: 'me',
             messages: [_msg('m1', 'bob', const FlareTextContent('one'))],
-            onMessageLongPress: (m) => pressed = m,
+            availableIntents: {FlareMessageIntentAction.longPress},
+            onIntent: (intent) {
+              switch (intent) {
+                case FlareRowIntent(action: FlareMessageIntentAction.longPress):
+                  {
+                    final m = intent.message;
+                    pressed = m;
+                  }
+                default:
+                  break;
+              }
+              return null;
+            },
           ),
         ),
       );
@@ -412,7 +424,21 @@ void main() {
           FlareMessageList(
             currentUserId: 'me',
             messages: [_msg('m1', 'bob', const FlareTextContent('one'))],
-            onSwipeReply: (message) => replied = message,
+            availableIntents: {FlareMessageIntentAction.swipeReply},
+            onIntent: (intent) {
+              switch (intent) {
+                case FlareRowIntent(
+                  action: FlareMessageIntentAction.swipeReply,
+                ):
+                  {
+                    final message = intent.message;
+                    replied = message;
+                  }
+                default:
+                  break;
+              }
+              return null;
+            },
           ),
         ),
       );

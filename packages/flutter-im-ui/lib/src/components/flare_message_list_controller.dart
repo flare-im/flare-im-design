@@ -7,7 +7,7 @@ part of 'flare_message_list.dart';
 /// that made it; a list without one makes its own.
 ///
 /// The list shows a quoted message that is loaded by itself and only reports a
-/// quote it cannot reach ([FlareMessageList.onLocateMessage]).
+/// quote it cannot reach ([FlareLocateMessageIntent]).
 /// [scrollToMessage] is the way back from that report: the host reads the
 /// history holding the message and asks the list to show it, so the reader
 /// taps the quote once.
@@ -33,7 +33,7 @@ class FlareMessageListController {
   /// the list stops following the newest message. A row answers both to its
   /// own [FlareMessageData.id] and to the core id it was drawn from
   /// ([FlareMessageData.serverId]), so the id a quote reported
-  /// ([FlareMessageList.onLocateMessage]) goes back in unchanged.
+  /// ([FlareLocateMessageIntent]) goes back in unchanged.
   ///
   /// Returns whether the list holds that row. False — and nothing moves —
   /// when the message is not in the loaded window, so a host that has just

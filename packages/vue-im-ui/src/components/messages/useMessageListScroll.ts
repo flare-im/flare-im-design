@@ -455,17 +455,17 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
 
   /**
    * A tap on a quote. The list shows the message itself when it is drawing it — the same jump a host
-   * would ask for — and only asks the host (`locate-message`) for one it does not have, which is the
+   * would ask for, and only asks the host for one it does not have, which is the
    * case that needs history read. The three native kits split it the same way.
    */
-  function onLocateMessage(messageId: string): void {
-    const id = String(messageId ?? "").trim();
+  function onLocateMessage(target: string, messageId: string): void {
+    const id = target.trim();
     if (!id) return;
     if (findMessage(displayMessages.value, id)) void scrollToMessage(id);
     else {
       cancelLocate();
       clearLocated();
-      emit("locate-message", id);
+      prior.sendIntent({ action: "locate", messageId, targetMessageId: id });
     }
   }
 

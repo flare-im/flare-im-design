@@ -41,7 +41,20 @@ void main() {
           messages: [_message('m', 'ann', 'shipped')],
           multiSelectMode: true,
           selectedIds: const {'m'},
-          onToggleSelect: (_) => toggles++,
+          availableIntents: {FlareMessageIntentAction.toggleSelect},
+          onIntent: (intent) {
+            switch (intent) {
+              case FlareRowIntent(
+                action: FlareMessageIntentAction.toggleSelect,
+              ):
+                {
+                  toggles++;
+                }
+              default:
+                break;
+            }
+            return null;
+          },
         ),
       ),
     );
@@ -128,8 +141,22 @@ void main() {
               _message('2', 'me', 'secret B', lifecycle: _recalled),
               _message('3', 'ann', 'still here'),
             ],
-            onMessageLongPress: (message) => pressed.add(message.id),
-            onSwipeReply: (_) {},
+            availableIntents: {
+              FlareMessageIntentAction.longPress,
+              FlareMessageIntentAction.swipeReply,
+            },
+            onIntent: (intent) {
+              switch (intent) {
+                case FlareRowIntent(action: FlareMessageIntentAction.longPress):
+                  {
+                    final message = intent.message;
+                    pressed.add(message.id);
+                  }
+                default:
+                  break;
+              }
+              return null;
+            },
           ),
         ),
       );
@@ -207,7 +234,20 @@ void main() {
                 reactions: const [FlareReactionGroup(emoji: '❤️', count: 1)],
               ),
             ],
-            onReact: (message, emoji) => toggled.add((message.id, emoji)),
+            availableIntents: {FlareMessageIntentAction.react},
+            onIntent: (intent) {
+              switch (intent) {
+                case FlareReactIntent():
+                  {
+                    final message = intent.message;
+                    final emoji = intent.emoji;
+                    toggled.add((message.id, emoji));
+                  }
+                default:
+                  break;
+              }
+              return null;
+            },
           ),
         ),
       );
@@ -238,7 +278,19 @@ void main() {
             currentUserId: 'me',
             multiSelectMode: true,
             messages: [_message('1', 'ann', 'shipped', reactions: reactions)],
-            onReact: (message, emoji) => toggled.add(emoji),
+            availableIntents: {FlareMessageIntentAction.react},
+            onIntent: (intent) {
+              switch (intent) {
+                case FlareReactIntent():
+                  {
+                    final emoji = intent.emoji;
+                    toggled.add(emoji);
+                  }
+                default:
+                  break;
+              }
+              return null;
+            },
           ),
         ),
       );

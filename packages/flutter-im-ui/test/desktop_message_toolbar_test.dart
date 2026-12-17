@@ -473,7 +473,19 @@ void main() {
               body: FlareMessageList(
                 currentUserId: 'me',
                 messages: [_message('target')],
-                onReact: (_, emoji) => calls.add(emoji),
+                availableIntents: {FlareMessageIntentAction.react},
+                onIntent: (intent) {
+                  switch (intent) {
+                    case FlareReactIntent():
+                      {
+                        final emoji = intent.emoji;
+                        calls.add(emoji);
+                      }
+                    default:
+                      break;
+                  }
+                  return null;
+                },
                 menu: FlareMessageMenuSource(
                   availability: (_) => const FlareMessageActionAvailability(
                     canReact: true,

@@ -17,7 +17,7 @@ function message(id: string, senderId: string, minute: number, extra: Partial<Me
   };
 }
 
-const listeners = { onReply: () => {}, onReact: () => {}, onForward: () => {} };
+const listeners = { availableIntents: ["reply", "react", "forward"], onIntent: () => {} };
 
 function mountList(messages: MessageLike[]) {
   return mount(FlareUiProvider, {

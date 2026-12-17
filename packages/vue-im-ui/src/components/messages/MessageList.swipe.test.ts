@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { FlareMessageIntent } from "../../shared/contracts/message-intent";
 import { flushPromises, mount } from "@vue/test-utils";
 import { h, ref, type Component } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -66,7 +67,7 @@ describe("MessageList touch keyboard", () => {
   it.each([false, true])("dismisses the phone editor only on a vertical drag (richMode %s)", async richMode => {
     vi.stubGlobal("innerWidth", 390);
     const onSwipeReply = vi.fn();
-    const host = mountList(richMode ? { onSwipeReply } : {}, richMode);
+    const host = mountList(richMode ? { availableIntents: ["swipeReply"], onIntent: onSwipeReply } : {}, richMode);
     await flushPromises();
     const editor = host.get<HTMLElement>(richMode ? "[contenteditable='true']" : "textarea").element;
     const list = row(host, "server-1").get(".message-bubble").element;
@@ -122,7 +123,7 @@ describe("MessageList long press", () => {
   });
 
   it.each(["scroll", "blur", "multitouch", "touchcancel", "touchmove"])("clears press feedback and aborts on %s", async cause => {
-    const host = mountList({ onPin: vi.fn() });
+    const host = mountList({ availableIntents: ["pin"], onIntent: vi.fn() });
     await flushPromises();
     const bubble = row(host, "server-1").get(".message-bubble").element;
     touch(bubble, "touchstart", 171, 600);
@@ -141,7 +142,7 @@ describe("MessageList long press", () => {
 
   it.each(["pin", "backdrop"])("keeps the sheet open on release over %s until the next tap", async (over) => {
     const onPin = vi.fn();
-    const host = mountList({ onPin });
+    const host = mountList({ availableIntents: ["pin"], onIntent: onPin });
     await flushPromises();
     const bubble = row(host, "server-1").get(".message-bubble").element;
     const y = over === "pin" ? 700 : 121;
@@ -165,7 +166,7 @@ describe("MessageList long press", () => {
   });
 
   it("only cancels a completed hold, even if the finger moves slightly after it fires", async () => {
-    const host = mountList({ onPin: vi.fn() });
+    const host = mountList({ availableIntents: ["pin"], onIntent: vi.fn() });
     await flushPromises();
     const bubble = row(host, "server-1").get(".message-bubble").element;
     touch(bubble, "touchstart", 171, 700);
@@ -180,7 +181,7 @@ describe("MessageList long press", () => {
 describe("MessageList swipe to reply", () => {
   it("replies to a row dragged past the arming distance", async () => {
     const replies: string[] = [];
-    const host = mountList({ onSwipeReply: (id: string) => replies.push(id) });
+    const host = mountList({ availableIntents: ["swipeReply"], onIntent: ({ messageId }: FlareMessageIntent) => replies.push(messageId) });
     await flushPromises();
     const bubble = row(host, "server-1").get(".message-bubble").element;
     touch(bubble, "touchstart", 100, 300);
@@ -198,7 +199,7 @@ describe("MessageList swipe to reply", () => {
 
   it("does nothing for a short drag, a trailing drag, a mostly vertical drag or a cancelled touch", async () => {
     const replies: string[] = [];
-    const host = mountList({ onSwipeReply: (id: string) => replies.push(id) });
+    const host = mountList({ availableIntents: ["swipeReply"], onIntent: ({ messageId }: FlareMessageIntent) => replies.push(messageId) });
     await flushPromises();
     const bubble = row(host, "server-1").get(".message-bubble").element;
     swipe(bubble, 40);
@@ -211,10 +212,10 @@ describe("MessageList swipe to reply", () => {
 
   it("leaves notices, selection and hosts without the listener alone", async () => {
     const replies: string[] = [];
-    const host = mountList({ onSwipeReply: (id: string) => replies.push(id) });
+    const host = mountList({ availableIntents: ["swipeReply"], onIntent: ({ messageId }: FlareMessageIntent) => replies.push(messageId) });
     await flushPromises();
     swipe(row(host, "server-2").element, 90);
-    const selecting = mountList({ multiSelectMode: true, onSwipeReply: (id: string) => replies.push(`selecting ${id}`) });
+    const selecting = mountList({ multiSelectMode: true, availableIntents: ["swipeReply"], onIntent: ({ messageId }: FlareMessageIntent) => replies.push(`selecting ${messageId}`) });
     await flushPromises();
     swipe(row(selecting, "server-1").element, 90);
     await flushPromises();
@@ -230,7 +231,7 @@ describe("MessageList swipe to reply", () => {
 
   it("offers Reply in the menu through the swipe intent when only the swipe is taken", async () => {
     const replies: string[] = [];
-    const host = mountList({ onSwipeReply: (id: string) => replies.push(id) });
+    const host = mountList({ availableIntents: ["swipeReply"], onIntent: ({ messageId }: FlareMessageIntent) => replies.push(messageId) });
     await flushPromises();
     const bubble = host.findComponent(MessageBubble);
     expect(bubble.props("menuConfig")?.actions).toMatchObject({ reply: true });
@@ -238,7 +239,7 @@ describe("MessageList swipe to reply", () => {
     expect(replies).toEqual(["server-1"]);
 
     const both: string[] = [];
-    const withReply = mountList({ onSwipeReply: () => both.push("swipe"), onReply: () => both.push("reply") });
+    const withReply = mountList({ availableIntents: ["swipeReply", "reply"], onIntent: (intent: FlareMessageIntent) => both.push(intent.action === "reply" ? "reply" : "swipe") });
     await flushPromises();
     withReply.findComponent(MessageBubble).vm.$emit("reply", "server-1");
     expect(both).toEqual(["reply"]);

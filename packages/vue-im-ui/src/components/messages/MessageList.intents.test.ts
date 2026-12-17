@@ -95,24 +95,28 @@ describe("MessageList host intents", () => {
   });
 
   it("hands the host the message and the option, and the done state asked for", async () => {
-    const calls: unknown[][] = [];
+    const calls: unknown[] = [];
     const host = mountList({
-      onVote: (...args: unknown[]) => calls.push(["vote", ...args]),
-      onTaskToggle: (...args: unknown[]) => calls.push(["taskToggle", ...args]),
+      availableIntents: ["vote", "taskToggle"],
+      onIntent: (intent: unknown) => calls.push(intent),
     });
     await flushPromises();
     const options = host.findAll(".fm-vote button.opt");
     expect(options).toHaveLength(3);
     await options[2].trigger("click");
     await host.get(".fm-task button.box").trigger("click");
-    expect(calls).toEqual([["vote", "server-1", 2], ["taskToggle", "server-2", true]]);
+    expect(calls).toEqual([
+      { action: "vote", messageId: "server-1", optionIndex: 2 },
+      { action: "taskToggle", messageId: "server-2", done: true },
+    ]);
     host.unmount();
   });
 
   it("toggles the selected row instead of activating a card while selecting", async () => {
     const cardAction = vi.fn();
     const onToggleSelect = vi.fn();
-    const host = mountList({ multiSelectMode: true, onToggleSelect, onVote: cardAction, onTaskToggle: cardAction });
+    const host = mountList({ multiSelectMode: true, availableIntents: ["toggleSelect", "vote", "taskToggle"],
+      onIntent: (intent: { action: string; messageId: string }) => intent.action === "toggleSelect" ? onToggleSelect(intent.messageId) : cardAction(intent) });
     await flushPromises();
     expect(host.findAll(".fm-vote button.opt")).toHaveLength(0);
     expect(host.find(".fm-task button.box").exists()).toBe(false);
@@ -131,13 +135,13 @@ describe("MessageList host intents", () => {
     quiet.unmount();
 
     const opened: string[] = [];
-    const host = mountList({ messages: [file], onOpenFile: (id: string) => opened.push(id) });
+    const host = mountList({ messages: [file], availableIntents: ["openFile"], onIntent: (intent: { messageId: string }) => opened.push(intent.messageId) });
     await flushPromises();
     await host.get(".fm-file button.main").trigger("click");
     expect(opened).toEqual(["server-3"]);
     host.unmount();
 
-    const selecting = mountList({ messages: [file], multiSelectMode: true, onOpenFile: () => opened.push("selecting") });
+    const selecting = mountList({ messages: [file], multiSelectMode: true, availableIntents: ["openFile"], onIntent: () => opened.push("selecting") });
     await flushPromises();
     expect(selecting.find(".fm-file button.main").exists()).toBe(false);
     selecting.unmount();

@@ -42,8 +42,34 @@ class _Chat extends StatelessWidget {
         currentUserId: 'me',
         locale: 'zh-CN',
         mediaDownloadStates: states,
-        onMediaDownload: (m, c) => log.add('save ${_item(m, c)}'),
-        onMediaReveal: (m, c) => log.add('locate ${_item(m, c)}'),
+        availableIntents: {
+          FlareMessageIntentAction.mediaDownload,
+          FlareMessageIntentAction.mediaReveal,
+        },
+        onIntent: (intent) {
+          switch (intent) {
+            case FlareMessageMediaIntent(
+              action: FlareMessageIntentAction.mediaDownload,
+            ):
+              {
+                final m = intent.message;
+                final c = intent.content;
+                log.add('save ${_item(m, c)}');
+              }
+            case FlareMessageMediaIntent(
+              action: FlareMessageIntentAction.mediaReveal,
+            ):
+              {
+                final m = intent.message;
+                final c = intent.content;
+                log.add('locate ${_item(m, c)}');
+              }
+            default:
+              break;
+          }
+          return null;
+        },
+
         menu: FlareMessageMenuSource(
           availability: (_) =>
               const FlareMessageActionAvailability(canSave: true),

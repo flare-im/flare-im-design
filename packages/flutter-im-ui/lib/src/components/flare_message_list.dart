@@ -11,6 +11,7 @@ import 'package:flutter/semantics.dart';
 import '../models/image_gallery.dart';
 import '../models/message_content.dart';
 import '../models/message_data.dart';
+import '../models/message_intent.dart';
 import '../models/haptics.dart';
 import '../models/locate_highlight.dart';
 import '../models/message_grouping.dart';
@@ -48,6 +49,7 @@ part 'flare_message_list_scroll.dart';
 part 'flare_message_list_entry.dart';
 part 'flare_message_list_rows.dart';
 part 'flare_message_list_menu.dart';
+part 'flare_message_list_intents.dart';
 
 /// The virtualised message thread — grouping, load-older, multi-select, media
 /// state. Spec: Message/MessageList (`FlareMessageList`).
@@ -124,29 +126,12 @@ class FlareMessageList extends StatefulWidget {
     this.mediaDownloadStates = const {},
     this.controller,
     this.onLoadOlder,
-    this.onMessageLongPress,
-    this.onAvatarTap,
-    this.onMediaAction,
-    this.onOpenFile,
-    this.onOpenLink,
-    this.onMediaDownload,
-    this.onRetryImage,
+    this.onIntent,
+    this.availableIntents = const {},
     this.onGalleryShow,
-    this.onMediaReveal,
-    this.onVote,
-    this.onTaskToggle,
-    this.onCardOpen,
-    this.onLocationOpen,
-    this.onResend,
     this.resendDisabledReason,
-    this.onToggleSelect,
-    this.onSwipeReply,
-    this.onReply,
-    this.onReact,
-    this.onReadReceiptOpen,
     this.menu,
     this.canLocateMessage,
-    this.onLocateMessage,
     this.emptyPlaceholder,
     this.footer,
     this.showIncomingAvatar = true,
@@ -240,118 +225,26 @@ class FlareMessageList extends StatefulWidget {
   /// when this is null.
   final FlareMessageListController? controller;
   final VoidCallback? onLoadOlder;
-  final void Function(FlareMessageData message)? onMessageLongPress;
-  final void Function(FlareMessageData message)? onAvatarTap;
 
-  /// Host takes every media tap; without it the kit opens images and videos
-  /// and plays voice messages ([mediaController]), a file tap goes to
-  /// [onOpenFile] and a link to [onOpenLink]. A location goes to
-  /// [onLocationOpen], else its map link to [onOpenLink].
-  final void Function(FlareMessageData message, FlareMessageContent content)?
-  onMediaAction;
+  /// Handles user actions declared by [availableIntents]. Scrolling and
+  /// gallery visibility use their own callbacks.
+  final FlareMessageIntentHandler? onIntent;
 
-  /// A file tap when there is no [onMediaAction]: the host opens the file
-  /// (after `safeExternalUrl` for a remote one) while images, videos and voice
-  /// keep the kit defaults.
-  final void Function(FlareMessageData message, FlareFileContent file)?
-  onOpenFile;
+  /// Capabilities the host supplies for this timeline. Message and selection
+  /// state may narrow them further.
+  final Set<FlareMessageIntentAction> availableIntents;
 
-  /// A link tapped in a text body or on a link card. Flutter has no URL
-  /// launcher, so without this the link does nothing; the kit reports only an
-  /// address that passed `safeExternalUrl` and never opens it itself.
-  final void Function(FlareMessageData message, String url)? onOpenLink;
-
-  /// The download key of a file card, the kit's image preview and its video
-  /// player; without it none of them has a download key. A tapped picture
-  /// opens the conversation's gallery, and the key saves the picture on screen
-  /// with the message it belongs to; a video's key saves that video, a file
-  /// card's that file. The host reports the download in [mediaDownloadStates].
-  final void Function(FlareMessageData message, FlareMessageContent content)?
-  onMediaDownload;
-
-  /// Refresh a failed original using the host's current message access.
-  final Future<FlareImageContent?> Function(FlareImageGalleryItem)?
-  onRetryImage;
-
-  /// The picture on screen in the conversation's gallery, by message id and
-  /// picture index ([FlareImageGalleryItem]): told when the gallery opens on a
-  /// picture and each time it pages to another one, so the host can load the
-  /// pictures around it ahead (the core's `view.timeline.prefetch_gallery`).
-  /// The kit loads only the picture on screen.
+  /// Reports each displayed gallery picture so the host can prefetch.
   final void Function(String messageId, int index)? onGalleryShow;
 
-  /// The folder key that replaces the download key once [mediaDownloadStates]
-  /// says a message's media is saved on this device (`done`): the host shows
-  /// the file in the system file manager, or — when the file is gone — sets
-  /// the state back to idle so the key offers the download again. Without it
-  /// a saved media has no key.
-  final void Function(FlareMessageData message, FlareMessageContent content)?
-  onMediaReveal;
-
-  /// A tapped poll option, by its index; without it polls are read-only.
-  final void Function(FlareMessageData message, int optionIndex)? onVote;
-
-  /// A tapped task checkbox, with the done state asked for; without it tasks
-  /// are read-only.
-  final void Function(FlareMessageData message, bool done)? onTaskToggle;
-
-  /// A tapped person's card, with its user id: the host opens the profile.
-  /// Without it cards only display.
-  final void Function(FlareMessageData message, String userId)? onCardOpen;
-
-  /// A tapped location card. Without it the platform's default map link goes
-  /// to [onOpenLink]; without either the card only displays.
-  final void Function(FlareMessageData message, FlareLocationContent location)?
-  onLocationOpen;
-
-  /// A failed message's retry: its red badge outside the bubble and the row's
-  /// retry action.
-  final void Function(FlareMessageData message)? onResend;
-
-  /// Why a retry cannot run now (offline, say): the failed badges stay, their
-  /// retry is off and they say this instead.
+  /// The failed badge remains visible when retry is unavailable.
   final String? resendDisabledReason;
-  final void Function(FlareMessageData message)? onToggleSelect;
-  final void Function(FlareMessageData message)? onSwipeReply;
 
-  /// The reply intent from the desktop hover toolbar and the row's reply
-  /// action for screen readers; defaults to [onSwipeReply], the same intent.
-  final void Function(FlareMessageData message)? onReply;
-
-  /// Reaction pill tap (toggle the current user's reaction), the hover
-  /// toolbar's reaction picker and the menus' reactions.
-  final void Function(FlareMessageData message, String emoji)? onReact;
-
-  /// The read ring of the viewer's own group message was tapped: the host
-  /// fills the read receipt sheet for it.
-  final void Function(FlareMessageData message)? onReadReceiptOpen;
-
-  /// One source for a message's long-press sheet and its pointer menu (the
-  /// secondary click on a fine pointer, and the hover toolbar's more key):
-  /// the list reads the host's availability snapshot, builds both menus from
-  /// the same entries ([messageMenuEntries]) and hands the chosen entry to
-  /// [FlareMessageMenuSource.perform] (a reaction from the sheet goes to
-  /// [onReact]). It asks the host to prefetch the rows coming on screen.
-  /// Without a snapshot the pointer menu shows one disabled "loading" entry
-  /// and prefetches, also when the host drops the snapshot while the menu is
-  /// open (the list asks again itself); a long press waits for the snapshot,
-  /// then opens the sheet. With [menu] the list owns the menus and
-  /// [onMessageLongPress] is not called; without it a long press and a
-  /// secondary click both raise [onMessageLongPress].
+  /// The host's availability snapshot and actions for the row menus.
   final FlareMessageMenuSource? menu;
 
-  /// Recheck a loaded target before scrolling. A rejected quote tap goes back to
-  /// the host for an explanation, just like an unavailable target.
+  /// Rechecks known quote targets before the list scrolls to them.
   final bool Function(String id)? canLocateMessage;
-
-  /// A quote was tapped whose message is not accessible in [messages] (the host may load
-  /// older history to reach it, then show it with
-  /// [FlareMessageListController.scrollToMessage], which takes this same id
-  /// back unchanged). An accessible loaded message is scrolled into view by
-  /// the list itself, without calling this — loaded means some row answers to
-  /// the quote's [FlareReplyTarget.messageId], by its own id or by its
-  /// [FlareMessageData.serverId].
-  final ValueChanged<String>? onLocateMessage;
   final Widget? emptyPlaceholder;
 
   /// Host content under the newest message, scrolling with the timeline — the contract's `footer` slot,
