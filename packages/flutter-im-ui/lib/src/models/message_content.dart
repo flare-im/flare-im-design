@@ -479,6 +479,7 @@ class FlareLinkCardContent extends FlareMessageContent {
     this.siteName,
     this.description,
     this.imageUrl,
+    this.readingTimeLabel,
   });
   final String url;
   final String title;
@@ -487,6 +488,7 @@ class FlareLinkCardContent extends FlareMessageContent {
   final String? siteName;
   final String? description;
   final String? imageUrl;
+  final String? readingTimeLabel;
   @override
   String get type => 'linkCard';
 }

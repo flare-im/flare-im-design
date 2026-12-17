@@ -28,7 +28,7 @@ const inset = Object.fromEntries(['left', 'top', 'width', 'height'].map(key => [
 ]));
 const renderers = {
   'custom:plugin.call.record': defineComponent({
-    props: ['content', 'isSelf'],
+    props: ['content', 'isSelf', 'senderName'],
     setup: props => () => {
       const card = props.content.custom;
       const [minutes, seconds] = (card.duration ?? '0:0').split(':').map(Number);
@@ -40,6 +40,7 @@ const renderers = {
         durationSeconds: minutes * 60 + seconds,
         viewerIsInitiator: props.isSelf,
         joinedCount: card.count,
+        initiatorName: card.group ? (props.isSelf ? "我" : props.senderName) : undefined,
         canJoin: Boolean(card.canJoin),
         canCallBack: !card.group,
       });
@@ -129,7 +130,7 @@ const projectedActions = rows.flatMap(({ cardPresentation: card }) => [
         :menu-config="{ resolveMediaAction: ({ message }) => downloadStates[message.clientMsgId] === 'downloaded' ? 'locate' : 'save' }"
         :show-self-avatar="false"
         current-user-id="me"
-        :available-intents="['openFile', 'cardOpen', 'readReceiptOpen', 'mediaAction', 'resend', 'resumeUpload', 'cancelUpload', ...projectedActions, ...(active ? ['vote', 'openPollDetails', 'taskToggle'] as const : [])]"
+        :available-intents="['openFile', 'cardOpen', 'readReceiptOpen', 'mediaAction', 'resend', 'resumeUpload', 'cancelUpload', 'openEphemeral', ...projectedActions, ...(active ? ['vote', 'openPollDetails', 'taskToggle'] as const : [])]"
         @intent="() => {}"
       />
     </main>

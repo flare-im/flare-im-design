@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../models/directory_data.dart';
 import '../models/message_data.dart';
 import '../models/message_lifecycle.dart';
 import '../models/message_surface.dart';
@@ -40,48 +41,86 @@ class FlareEphemeralMessageCard extends StatelessWidget {
     final open = context
         .dependOnInheritedWidgetOfExactType<FlareContentScope>()
         ?.onOpenEphemeral;
-    return FlareMessageCardShell(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: FlareSizes.spacingSm,
-        children: [
-          Row(
+    return Column(
+      crossAxisAlignment: self
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: FlareSizes.spacingXs,
+      children: [
+        FlareMessageCardShell(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: FlareSizes.spacingSm,
             children: [
-              FlareIcon(photo ? 'eye-off' : 'clock', color: colors.primaryText),
-              const SizedBox(width: FlareSizes.spacingSm),
-              Expanded(
-                child: Text(
-                  photo ? words.messageReadOnce : words.messageBurnAfterRead,
-                  style: TextStyle(
-                    color: colors.textPrimary,
-                    fontSize: FlareSizes.fontSizeLg,
-                    fontWeight: FontWeight.w600,
+              Row(
+                spacing: FlareSizes.spacingSm,
+                children: [
+                  FlareIcon(
+                    photo ? 'eye-off' : 'clock',
+                    color: colors.primaryText,
                   ),
-                ),
+                  Expanded(
+                    child: Text(
+                      photo
+                          ? words.messageReadOnce
+                          : words.messageBurnAfterRead,
+                      style: TextStyle(
+                        color: colors.textPrimary,
+                        fontSize: FlareSizes.fontSizeLg,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    photo
+                        ? words.messageEphemeralPhotoType
+                        : words.messageEphemeralTextType,
+                    style: TextStyle(
+                      color: colors.textSecondary,
+                      fontSize: FlareSizes.fontSizeSm,
+                    ),
+                  ),
+                ],
               ),
+              Text(
+                photo ? words.messageReadOnceHint : words.messageBurnHint,
+                style: TextStyle(color: colors.textSecondary),
+              ),
+              if (!self)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    FlareButton(
+                      label: open == null
+                          ? words.messageOpenOnline
+                          : words.messageOpenOnce,
+                      appearance: FlareButtonAppearance.text,
+                      size: FlareControlSize.sm,
+                      maintainTouchTarget: true,
+                      disabled: selecting || open == null,
+                      onPressed: selecting || open == null
+                          ? null
+                          : () => open(message),
+                    ),
+                    if (open != null && !selecting)
+                      FlareIcon(
+                        'chevron-right',
+                        size: FlareSizes.iconSizeSm,
+                        color: colors.primaryText,
+                      ),
+                  ],
+                ),
             ],
           ),
-          Text(
-            photo ? words.messageReadOnceHint : words.messageBurnHint,
-            style: TextStyle(color: colors.textSecondary),
-          ),
-          if (!self)
-            FlareButton(
-              label: open == null
-                  ? words.messageOpenOnline
-                  : words.messageOpenOnce,
-              disabled: selecting || open == null,
-              onPressed: selecting || open == null ? null : () => open(message),
-              block: true,
-            ),
-          FlareMessageMeta(
-            timestamp: message.timeLabel,
-            placement: FlareMessageMetaPlacement.below,
-            status: self ? message.status : null,
-          ),
-        ],
-      ),
+        ),
+        FlareMessageMeta(
+          timestamp: message.timeLabel,
+          placement: FlareMessageMetaPlacement.below,
+          status: self ? message.status : null,
+        ),
+      ],
     );
   }
 }

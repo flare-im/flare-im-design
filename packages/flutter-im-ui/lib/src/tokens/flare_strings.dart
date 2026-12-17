@@ -189,6 +189,10 @@ class FlareStrings {
     this.messageEdited = '已编辑',
     this.messageReadOnce = '仅可查看一次',
     this.messageBurnAfterRead = '阅后即焚',
+    this.linkCardViewAddress = '查看地址',
+    this.messageEphemeralPhotoType = '照片',
+    this.messageEphemeralTextType = '文字',
+    this.callRecordStartedBy = '{name}发起',
     this.messageOpenOnce = '打开查看',
     this.messageOpenOnline = '联网后可查看',
     this.messageReadOnceHint = '关闭后无法再次查看。',
@@ -2001,6 +2005,10 @@ class FlareStrings {
   final String messageEdited;
   final String messageReadOnce;
   final String messageBurnAfterRead;
+  final String linkCardViewAddress;
+  final String messageEphemeralPhotoType;
+  final String messageEphemeralTextType;
+  final String callRecordStartedBy;
   final String messageOpenOnce;
   final String messageOpenOnline;
   final String messageReadOnceHint;
@@ -3896,6 +3904,10 @@ class FlareStrings {
     String? messageEdited,
     String? messageReadOnce,
     String? messageBurnAfterRead,
+    String? linkCardViewAddress,
+    String? messageEphemeralPhotoType,
+    String? messageEphemeralTextType,
+    String? callRecordStartedBy,
     String? messageOpenOnce,
     String? messageOpenOnline,
     String? messageReadOnceHint,
@@ -5336,6 +5348,10 @@ class FlareStrings {
       messageEdited: messageEdited ?? this.messageEdited,
       messageReadOnce: messageReadOnce ?? this.messageReadOnce,
       messageBurnAfterRead: messageBurnAfterRead ?? this.messageBurnAfterRead,
+      linkCardViewAddress: linkCardViewAddress ?? this.linkCardViewAddress,
+      messageEphemeralPhotoType: messageEphemeralPhotoType ?? this.messageEphemeralPhotoType,
+      messageEphemeralTextType: messageEphemeralTextType ?? this.messageEphemeralTextType,
+      callRecordStartedBy: callRecordStartedBy ?? this.callRecordStartedBy,
       messageOpenOnce: messageOpenOnce ?? this.messageOpenOnce,
       messageOpenOnline: messageOpenOnline ?? this.messageOpenOnline,
       messageReadOnceHint: messageReadOnceHint ?? this.messageReadOnceHint,

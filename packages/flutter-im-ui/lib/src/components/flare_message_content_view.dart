@@ -489,24 +489,48 @@ class FlareMessageContentView extends StatelessWidget {
             card.siteName,
             if (titleClaimsAddress) title,
           ]);
-    VoidCallback? open = onLocate;
-    if (open == null && url != null) {
-      if (onMediaAction != null) {
-        open = () => onMediaAction!(card);
-      } else if (onOpenLink != null) {
-        open = () => onOpenLink!(url);
-      }
-      if (open != null && mismatch != null) open = () => mismatch.show(context);
-    }
+    final strings = FlareStrings.of(context);
+    final uri = url == null ? null : Uri.parse(url);
+    final site = card.siteName?.trim() ?? '';
+    final path = uri?.path == '/' ? '' : uri?.path ?? '';
+    final host =
+        uri?.host.replaceFirst(RegExp(r'^www\.', caseSensitive: false), '') ??
+        '';
+    final address =
+        '$host$path${uri?.hasQuery == true ? '?' + uri!.query : ''}';
+    final footer = mismatch != null
+        ? strings.linkCardViewAddress
+        : site.isNotEmpty && uri != null
+        ? [
+            site,
+            if (card.readingTimeLabel case final time? when time.isNotEmpty)
+              time,
+          ].join(' · ')
+        : address.length > 54
+        ? '${address.substring(0, 52)}…'
+        : address;
+    final open =
+        onLocate ??
+        (mismatch != null
+            ? () => mismatch.show(context)
+            : url == null
+            ? null
+            : onMediaAction != null
+            ? () => onMediaAction!(card)
+            : onOpenLink != null
+            ? () => onOpenLink!(url)
+            : null);
     return FlareLinkCardMessage(
-      title: card.title.trim().isEmpty
-          ? url ?? FlareStrings.of(context).previewLink
-          : card.title,
+      title: title.isEmpty
+          ? (site.isEmpty ? (host.isEmpty ? strings.previewLink : host) : site)
+          : title,
       description: card.description,
-      thumb: card.imageUrl,
-      domain: mismatch == null
-          ? (url == null ? '' : Uri.parse(url).host)
+      thumb: mismatch == null ? card.imageUrl : null,
+      source: mismatch == null
+          ? site
           : FlareAppStrings.of(context).chatLinkSourceWarning,
+      warning: mismatch != null,
+      domain: footer,
       onOpen: open,
     );
   }

@@ -219,8 +219,8 @@ void main() {
         ),
       ),
     );
-    expect(find.bySemanticsLabel('语音通话'), findsOneWidget);
-    final node = tester.getSemantics(find.bySemanticsLabel('语音通话'));
+    expect(find.bySemanticsLabel('语音通话 · 呼入'), findsOneWidget);
+    final node = tester.getSemantics(find.bySemanticsLabel('语音通话 · 呼入'));
     expect(node.value, '未接听');
     final context = tester.element(find.byType(FlareCallRecordCard));
     final colors = FlareColors.of(context);

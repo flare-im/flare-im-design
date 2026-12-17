@@ -103,6 +103,17 @@ describe("timeline content bodies are the contract bodies", () => {
     expect(bad.find("a").exists()).toBe(false);
     expect(bad.find(".fm-link").exists()).toBe(true);
   });
+  it("presents the source and reading time supplied by the link preview", () => {
+    const card = mountContent({ contentType: "link_card", data: {
+      title: "Trail guide", url: "https://example.com/guide",
+      siteName: "Field notes", readingTimeLabel: "约 1 分钟",
+    } });
+    expect(card.text()).toContain("Field notes");
+    expect(card.text()).toContain("约 1 分钟");
+    expect(card.text()).not.toContain("example.com/guide");
+    expect(card.get("a.im-link-card").attributes("href")).toBe("https://example.com/guide");
+  });
+
   it("checks address claims in the site and the title", async () => {
     const data = { title: "Node.js", description: "more.example", url: "https://nodejs.org/docs?secret=1" };
     const allowed = mountContent({ contentType: "link_card", data: { ...data, siteName: "Node.js" } });

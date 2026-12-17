@@ -1744,6 +1744,10 @@
       "messageEdited",
       "messageReadOnce",
       "messageBurnAfterRead",
+      "linkCardViewAddress",
+      "messageEphemeralPhotoType",
+      "messageEphemeralTextType",
+      "callRecordStartedBy",
       "messageOpenOnce",
       "messageOpenOnline",
       "messageReadOnceHint",
@@ -11712,6 +11716,10 @@
         "ios"
       ]
     },
+    "linkCardViewAddress": {"zh": "查看地址", "en": "View address", "kits": ["flutter", "vue"]},
+    "messageEphemeralPhotoType": {"zh": "照片", "en": "Photo", "kits": ["flutter", "vue"]},
+    "messageEphemeralTextType": {"zh": "文字", "en": "Text", "kits": ["flutter", "vue"]},
+    "callRecordStartedBy": {"zh": "{name}发起", "en": "Started by {name}", "kits": ["flutter", "vue"]},
     "messageOpenOnce": {
       "zh": "打开查看",
       "en": "Open",

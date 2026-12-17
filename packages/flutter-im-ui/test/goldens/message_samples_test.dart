@@ -153,6 +153,7 @@ Future<void> _mount(
                   rect: bounds,
                   child: FlareContentScope(
                     builders: sampleRenderers,
+                    onOpenEphemeral: (_) {},
                     child: FlareMessageList(
                       controller: controller,
                       conversationId: sample['id'] as String,

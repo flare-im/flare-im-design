@@ -77,7 +77,7 @@ describe("FlareCallRecordCard", () => {
   it("names the media and keeps the icon out of the accessibility tree", () => {
     const voice = render({ media: "audio", scope: "single", state: "ended", endReason: "missed", viewerIsInitiator: false, canJoin: false, canCallBack: false });
     expect(voice.get(".flare-call-record").attributes("role")).toBe("group");
-    expect(voice.get(".flare-call-record").attributes("aria-label")).toBe("语音通话，未接听");
+    expect(voice.get(".flare-call-record").attributes("aria-label")).toBe("语音通话 · 呼入，未接听");
     expect(voice.get(".flare-call-record__icon").attributes("aria-hidden")).toBe("true");
     const video = render({ media: "video", scope: "single", state: "ringing", viewerIsInitiator: true, canJoin: false, canCallBack: false }, "en-US");
     expect(video.get(".flare-call-record").attributes("aria-label")).toBe("Video call, Waiting for answer");

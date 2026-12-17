@@ -36,6 +36,7 @@ const props = withDefaults(
     /** The host's visible conversation title and timeline time for direct call details. */
     peer?: string;
     timeLabel?: string;
+    initiatorName?: string;
     /** Host-decided: a group call in progress the viewer is not in. */
     canJoin: boolean;
     /** Host-decided: calls are available for this conversation. */
@@ -83,9 +84,12 @@ const statusText = computed(() =>
 );
 const mediaText = computed(() => (props.media === "video" ? t("callRecord.video") : t("callRecord.voice")));
 const actionLabel = computed(() => (action.value === "join" ? t("callRecord.join") : t("callRecord.callBack")));
-const mediaLabel = computed(() => status.value === "duration"
-  ? `${mediaText.value} · ${t(props.viewerIsInitiator ? "callRecordDirectionOutgoing" : "callRecordDirectionIncoming")}`
-  : mediaText.value);
+const mediaLabel = computed(() => {
+  const detail = props.scope === "single"
+    ? t(props.viewerIsInitiator ? "callRecordDirectionOutgoing" : "callRecordDirectionIncoming")
+    : props.initiatorName && t("callRecordStartedBy", { name: props.initiatorName });
+  return detail ? `${mediaText.value} · ${detail}` : mediaText.value;
+});
 // The group is named by what the card says; the button inside names itself.
 const accessibleName = computed(() => t("callRecord.label", { media: mediaLabel.value, status: statusText.value }));
 
@@ -114,7 +118,7 @@ function onAction() {
 <template>
   <div
     class="flare-call-record"
-    :class="[`is-${tone}`, { 'has-action': action, 'has-action-control': action === 'join' }]"
+    :class="[`is-${tone}`, { 'has-action': action, 'has-action-control': action }]"
     :role="action === 'callBack' ? 'button' : 'group'"
     :tabindex="action === 'callBack' && !busy ? 0 : undefined"
     :aria-busy="busy || undefined"
@@ -135,13 +139,14 @@ function onAction() {
     <FlareButton
       v-if="action === 'join'"
       class="flare-call-record__action"
-      variant="secondary"
+      variant="tonal"
       size="sm"
       :label="actionLabel"
       :loading="busy"
       :data-call-record-action="action"
       @click="details = true"
     />
+    <FlareIcon v-else-if="action === 'callBack'" name="chevron-right" size="sm" aria-hidden="true" />
   </div>
   <FlareModal :open="details" :title="`${t('callRecordDetails')} · ${mediaText}`" @close="details = false">
     <p v-if="scope === 'single' && peer">{{ peer }}</p>
@@ -204,7 +209,7 @@ function onAction() {
 }
 .flare-call-record__status {
   font-size: var(--flare-size-font-size-lg);
-  font-weight: var(--flare-size-font-weight-medium);
+  font-weight: 700;
   line-height: var(--flare-size-line-height-snug);
   overflow-wrap: anywhere;
 }

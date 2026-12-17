@@ -104,6 +104,8 @@ FlareMessageContent sampleContent(SampleJson content) {
         url: _url(data),
         title: title,
         siteName: data['siteName'] as String?,
+        readingTimeLabel: data['readingTimeLabel'] as String?,
+        imageUrl: _imageUrl(_url(data, 'thumbnailUrl')),
         description: data['description'] as String?,
       );
     case 'sticker':
@@ -321,6 +323,9 @@ final sampleRenderers = <String, FlareContentBuilder>{
       ),
       durationSeconds: duration[0] * 60 + duration[1],
       joinedCount: card['count'] as int?,
+      initiatorName: card['group'] == true
+          ? (render.self ? '我' : render.senderName)
+          : null,
       viewerIsInitiator: render.self,
       canJoin: card['canJoin'] == true,
       canCallBack: card['group'] != true,

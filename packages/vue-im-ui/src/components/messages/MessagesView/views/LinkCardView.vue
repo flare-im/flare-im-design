@@ -22,6 +22,7 @@ const payload = computed(() => {
 const rawUrl = computed(() => readString(payload.value, "url"));
 const description = computed(() => readString(payload.value, "description", "subtitle"));
 const siteName = computed(() => readString(payload.value, "siteName", "site_name"));
+const readingTime = computed(() => readString(payload.value, "readingTimeLabel"));
 const thumbnailUrl = computed(() => readString(payload.value, "thumbnailUrl", "thumbnail_url"));
 
 const safeHref = computed(() => safeExternalUrl(rawUrl.value));
@@ -36,7 +37,8 @@ const siteLabel = computed(() => mismatch.value?.source ?? siteName.value);
 const title = computed(() => rawTitle.value || siteLabel.value || host.value || rawUrl.value || t("composer.link"));
 const subtitle = computed(() => description.value || (siteLabel.value !== title.value ? siteLabel.value : ""));
 const domain = computed(() => {
-  if (mismatch.value) return flareMeAppCopy(locale.value, "chat.linkSourceWarning");
+  if (mismatch.value) return t("linkCardViewAddress");
+  if (parsedUrl.value && siteLabel.value) return [siteLabel.value, readingTime.value].filter(Boolean).join(" · ");
   if (!parsedUrl.value) return siteName.value || rawUrl.value.slice(0, 48);
   const path = parsedUrl.value.pathname === "/" ? "" : parsedUrl.value.pathname;
   const full = `${host.value}${path}${parsedUrl.value.search}`;
@@ -56,7 +58,9 @@ const linkAttrs = computed(() => {
     :href="mismatch ? undefined : safeHref ?? undefined"
     v-bind="linkAttrs"
   >
-    <FlareLinkCardMessage :title="title" :domain="domain" :thumb="thumbnailUrl" :description="subtitle" />
+    <FlareLinkCardMessage :title="title" :domain="domain" :thumb="mismatch ? undefined : thumbnailUrl" :description="subtitle"
+      :source="mismatch ? flareMeAppCopy(locale, 'chat.linkSourceWarning') : siteLabel"
+      :warning="!!mismatch" />
   </component>
 </template>
 

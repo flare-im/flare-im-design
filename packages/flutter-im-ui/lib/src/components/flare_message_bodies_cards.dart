@@ -294,6 +294,8 @@ class FlareLinkCardMessage extends StatelessWidget {
     super.key,
     required this.title,
     this.domain = '',
+    this.source = '',
+    this.warning = false,
     this.thumb,
     this.description,
     this.onOpen,
@@ -303,6 +305,8 @@ class FlareLinkCardMessage extends StatelessWidget {
 
   final String title;
   final String domain;
+  final String source;
+  final bool warning;
   final String? thumb;
   final String? description;
   final VoidCallback? onOpen;
@@ -314,84 +318,89 @@ class FlareLinkCardMessage extends StatelessWidget {
     final c = FlareColors.of(context);
     return _tap(
       onOpen,
-      Container(
-        constraints: const BoxConstraints(maxWidth: 300),
-        padding: const EdgeInsets.symmetric(
-          horizontal: FlareSizes.spacing2sm,
-          vertical: 8,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null)
-              icon!
-            else
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: _netImage(
-                    thumb,
-                    placeholder: Container(
-                      alignment: Alignment.center,
-                      color: c.bgTertiary,
-                      child: Icon(
-                        Icons.image_outlined,
-                        size: 22,
-                        color: c.textTertiary,
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: FlareSizes.spacing2xs),
+        child: SizedBox(
+          width: 300,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: FlareSizes.spacingXs,
+            children: [
+              if (source.isNotEmpty)
+                Row(
+                  spacing: FlareSizes.spacingXs,
+                  children: [
+                    FlareIcon(
+                      warning ? 'warning' : 'file',
+                      size: FlareSizes.iconSizeSm,
+                      color: c.primaryText,
+                    ),
+                    Expanded(
+                      child: Text(
+                        source,
+                        style: TextStyle(
+                          color: c.primaryText,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
+                    ),
+                  ],
+                ),
+              if (icon != null) icon!,
+              if (thumb?.isNotEmpty == true)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 110,
+                    child: _netImage(
+                      thumb,
+                      placeholder: ColoredBox(color: c.bgTertiary),
                     ),
                   ),
                 ),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: FlareSizes.fontSizeLg,
+                  fontWeight: FontWeight.w700,
+                  color: c.textPrimary,
+                ),
               ),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: FlareSizes.fontSizeLg,
-                      fontWeight: FontWeight.w500,
-                      color: c.textPrimary,
-                    ),
+              if (description case final words? when words.isNotEmpty)
+                Text(
+                  words,
+                  maxLines: descriptionMaxLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: FlareSizes.fontSizeSm,
+                    color: c.textSecondary,
                   ),
-                  if (description != null && description!.isNotEmpty)
-                    Text(
-                      description!,
-                      maxLines: descriptionMaxLines,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: c.textSecondary),
-                    ),
-                  const SizedBox(height: 3),
-                  if (domain.isNotEmpty)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.link, size: 12, color: c.textTertiary),
-                        const SizedBox(width: 3),
-                        Flexible(
-                          child: Text(
-                            domain,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: c.textTertiary,
-                            ),
-                          ),
+                ),
+              if (domain.isNotEmpty)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: FlareSizes.spacingXs,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        domain,
+                        style: TextStyle(
+                          fontSize: FlareSizes.fontSizeSm,
+                          color: c.primaryText,
                         ),
-                      ],
+                      ),
                     ),
-                ],
-              ),
-            ),
-          ],
+                    FlareIcon(
+                      'chevron-right',
+                      size: FlareSizes.iconSizeSm,
+                      color: c.primaryText,
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -56,6 +56,7 @@ class FlareCallRecordCard extends StatefulWidget {
     this.endReason,
     this.durationSeconds,
     this.joinedCount,
+    this.initiatorName,
     required this.viewerIsInitiator,
     required this.canJoin,
     required this.canCallBack,
@@ -77,6 +78,7 @@ class FlareCallRecordCard extends StatefulWidget {
 
   /// People in a group call in progress.
   final int? joinedCount;
+  final String? initiatorName;
   final bool viewerIsInitiator;
   final bool canJoin;
   final bool canCallBack;
@@ -127,11 +129,16 @@ class FlareCallRecordCard extends StatefulWidget {
 
   String _mediaLabel(FlareStrings strings) {
     final name = _mediaName(strings);
-    if (status != FlareCallRecordStatus.duration) return name;
-    final direction = viewerIsInitiator
-        ? strings.callRecordDirectionOutgoing
-        : strings.callRecordDirectionIncoming;
-    return '$name · $direction';
+    final detail = scope == FlareCallRecordScope.single
+        ? (viewerIsInitiator
+              ? strings.callRecordDirectionOutgoing
+              : strings.callRecordDirectionIncoming)
+        : switch (initiatorName) {
+            final value? when value.isNotEmpty =>
+              strings.callRecordStartedBy.replaceFirst('{name}', value),
+            _ => '',
+          };
+    return detail.isEmpty ? name : '$name · $detail';
   }
 
   Widget _buildCard(BuildContext context, VoidCallback? activate) {
@@ -220,13 +227,30 @@ class FlareCallRecordCard extends StatefulWidget {
                 ),
                 if (action == FlareCallRecordAction.join && onJoin != null) ...[
                   const SizedBox(width: FlareSizes.spacingSm),
-                  FlareButton(
-                    key: actionKey,
-                    label: strings.callRecordJoin,
-                    variant: FlareButtonVariant.secondary,
-                    size: FlareControlSize.sm,
-                    loading: busy,
-                    onPressed: activate,
+                  FlareTheme(
+                    colors: colors.copyWith(
+                      bgSecondary: Color.alphaBlend(
+                        colors.primary.withValues(alpha: .12),
+                        colors.bgPrimary,
+                      ),
+                      borderPrimary: Colors.transparent,
+                      textPrimary: colors.primaryText,
+                    ),
+                    child: FlareButton(
+                      key: actionKey,
+                      label: strings.callRecordJoin,
+                      variant: FlareButtonVariant.secondary,
+                      size: FlareControlSize.sm,
+                      loading: busy,
+                      onPressed: activate,
+                    ),
+                  ),
+                ] else if (action == FlareCallRecordAction.callBack) ...[
+                  const SizedBox(width: FlareSizes.spacingSm),
+                  FlareIcon(
+                    'chevron-right',
+                    size: FlareSizes.iconSizeSm,
+                    color: colors.textSecondary,
                   ),
                 ],
               ],
