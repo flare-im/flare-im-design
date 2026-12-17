@@ -1,4 +1,5 @@
 import { shallowRef, triggerRef } from "vue";
+import { flareAppMessagesEnUS, flareAppMessagesZhCN } from "./app-messages.generated";
 import { flareMessagesEnUS, flareMessagesZhCN } from "./messages.generated";
 
 /** Locales shipped with the kit. */
@@ -16,6 +17,12 @@ export type FlareMessageTree = {
 /** Fallback for every lookup miss and the locale used when nothing is stored. */
 export const FLARE_DEFAULT_LOCALE: FlareLocale = "zh-CN";
 
+// Task components also render outside the reference app. Keep host overrides
+// separate from the generated copy shared by the native and web apps.
+function taskMessages(catalog: FlareMessageTree): FlareMessageTree {
+  return { task: structuredClone((catalog.app as FlareMessageTree).task) };
+}
+
 /**
  * The built-in locales. Their trees are generated (messages.generated.ts, from strings/kit-vue.json);
  * hosts add or extend locales with {@link registerFlareMessages}.
@@ -23,6 +30,7 @@ export const FLARE_DEFAULT_LOCALE: FlareLocale = "zh-CN";
 export const flareMessages: Record<string, FlareMessageTree> = {
   "zh-CN": {
     ...flareMessagesZhCN,
+    app: taskMessages(flareAppMessagesZhCN),
     voicePress: {
       phone: "按住说话，松开发送", pointer: "按住鼠标左键说话",
       keyboard: "键盘或读屏激活可免按录音。满 65 秒自动发送。",
@@ -36,6 +44,7 @@ export const flareMessages: Record<string, FlareMessageTree> = {
   },
   "en-US": {
     ...flareMessagesEnUS,
+    app: taskMessages(flareAppMessagesEnUS),
     voicePress: {
       phone: "Hold to talk, release to send", pointer: "Hold the left mouse button to talk",
       keyboard: "Press Enter or Space, or activate with a screen reader to record hands-free. Sends automatically after 65 seconds.",

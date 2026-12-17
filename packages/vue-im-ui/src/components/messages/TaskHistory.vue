@@ -10,7 +10,7 @@ import type { FlareTaskPeople, FlareTaskRow } from "./task-page";
 
 const props = defineProps<{ detail: FlareTaskRow; title: string; people?: FlareTaskPeople }>();
 const { t, locale } = useFlareI18n();
-const expanded = ref(props.detail.history[0]?.version);
+const expanded = ref<number | undefined>(props.detail.history[0]?.version);
 const name = (id: string) => props.people?.get(id)?.name || id;
 const label = (field: string) => t("app.task." + (field === "deadlineMs" ? "due" : field === "assigneeIds" ? "assignees" : field));
 function value(field: string, text?: string | null) {
