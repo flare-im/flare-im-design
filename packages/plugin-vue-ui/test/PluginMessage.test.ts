@@ -520,7 +520,10 @@ describe("CorePluginMessage", () => {
 });
 
 it("opens an authorized local detail while disconnected, without unlocking card commands or invoking the remote sheet", async () => {
-  const port = fakePort({ presentMessage: vi.fn(async () => card({ detail: true, blocks: [] })) });
+  const port = fakePort({ presentMessage: vi.fn(async () => card({ actions: [
+    { id: "details", label: "Details", target: { kind: "page", page: "acme.poll.list" } },
+    { id: "note", label: "Note" },
+  ], blocks: [] })) });
   const openPage = vi.fn();
   const detail = { page: "acme.poll.list", pluginId: "acme.poll", args: { pollId: "p1" }, title: "Details" };
   const { wrapper } = mountWithSession(port, () => h({ setup() {

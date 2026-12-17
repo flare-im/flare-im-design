@@ -2906,8 +2906,26 @@ class FlareAppStrings private constructor(
     /** 正在读取消息 · Reading messages */
     val syncLoadingConversations: String get() = text("sync.loadingConversations")
 
+    /** {name}修改了任务 · {name} edited the task */
+    fun taskActor(name: Any): String = format("task.actor", "name" to name)
+
+    /** 新增负责人 · Newly assigned */
+    val taskAdd: String get() = text("task.add")
+
+    /** 添加附件 · Add attachment */
+    val taskAddFile: String get() = text("task.addFile")
+
+    /** 可查看新任务和截止时间 · Can view the assignment and deadline */
+    val taskAddHint: String get() = text("task.addHint")
+
+    /** 新增 · Added */
+    val taskAdded: String get() = text("task.added")
+
     /** 调整截止时间 · Change deadline */
     val taskAdjust: String get() = text("task.adjust")
+
+    /** 改为 · After */
+    val taskAfter: String get() = text("task.after")
 
     /** 全部 · All */
     val taskAll: String get() = text("task.all")
@@ -2917,6 +2935,12 @@ class FlareAppStrings private constructor(
 
     /** 负责人 · Assignees */
     val taskAssignees: String get() = text("task.assignees")
+
+    /** 附件 · Attachments */
+    val taskAttachments: String get() = text("task.attachments")
+
+    /** 原来 · Before */
+    val taskBefore: String get() = text("task.before")
 
     /** 取消任务 · Cancel task */
     val taskCancel: String get() = text("task.cancel")
@@ -2930,6 +2954,9 @@ class FlareAppStrings private constructor(
     /** 由{name}取消 · Cancelled by {name} */
     fun taskCancelledBy(name: Any): String = format("task.cancelledBy", "name" to name)
 
+    /** 清空 · Clear */
+    val taskClear: String get() = text("task.clear")
+
     /** 任务已取消，不能再更新进度。 · This task was cancelled. Progress is locked. */
     val taskClosed: String get() = text("task.closed")
 
@@ -2939,14 +2966,26 @@ class FlareAppStrings private constructor(
     /** 新建 · New */
     val taskCreate: String get() = text("task.create")
 
+    /** 创建任务 · Create a task */
+    val taskCreateTask: String get() = text("task.createTask")
+
     /** {name}创建 · Created by {name} */
     fun taskCreator(name: Any): String = format("task.creator", "name" to name)
 
     /** {time} 截止 · Due {time} */
     fun taskDeadline(time: Any): String = format("task.deadline", "time" to time)
 
+    /** 说明 · Description */
+    val taskDescription: String get() = text("task.description")
+
     /** 任务详情 · Task details */
     val taskDetail: String get() = text("task.detail")
+
+    /** 放弃修改 · Discard changes */
+    val taskDiscard: String get() = text("task.discard")
+
+    /** 尚未保存，确认放弃修改？ · Discard your unsaved changes? */
+    val taskDiscardHint: String get() = text("task.discardHint")
 
     /** 已完成 · Done */
     val taskDone: String get() = text("task.done")
@@ -2954,8 +2993,23 @@ class FlareAppStrings private constructor(
     /** 截止时间 · Deadline */
     val taskDue: String get() = text("task.due")
 
+    /** 编辑 · Edit */
+    val taskEdit: String get() = text("task.edit")
+
+    /** 编辑任务 · Edit task */
+    val taskEditTask: String get() = text("task.editTask")
+
     /** 暂无{status}的任务 · No tasks · {status} */
     fun taskEmpty(status: Any): String = format("task.empty", "status" to status)
+
+    /** 选择任务查看详情 · Select a task to view details */
+    val taskEmptyDetail: String get() = text("task.emptyDetail")
+
+    /** 最多添加 5 个附件，每个不超过 5 MiB · Up to 5 files of 5 MiB each */
+    val taskFileHint: String get() = text("task.fileHint")
+
+    /** 重试 · Retry */
+    val taskFileRetry: String get() = text("task.fileRetry")
 
     /** 全员已完成 · Everyone is done */
     val taskFinished: String get() = text("task.finished")
@@ -2963,8 +3017,29 @@ class FlareAppStrings private constructor(
     /** 你的部分已完成，所有人都已完成。 · You finished your part. Everyone is done. */
     val taskFinishedAll: String get() = text("task.finishedAll")
 
+    /** 修改记录 · Change history */
+    val taskHistory: String get() = text("task.history")
+
+    /** {count} 次 · {count} edits */
+    fun taskHistoryCount(count: Any): String = format("task.historyCount", "count" to count)
+
+    /** 暂时没有修改记录 · No edits yet */
+    val taskHistoryEmpty: String get() = text("task.historyEmpty")
+
+    /** 暂无修改 · No changes */
+    val taskHistoryNone: String get() = text("task.historyNone")
+
+    /** 继续负责 · Still assigned */
+    val taskKeep: String get() = text("task.keep")
+
+    /** 可查看本次修改 · Can view the changes */
+    val taskKeepHint: String get() = text("task.keepHint")
+
     /** {count} 项已逾期 · {count} overdue */
     fun taskLate(count: Any): String = format("task.late", "count" to count)
+
+    /** 最新 · Latest */
+    val taskLatest: String get() = text("task.latest")
 
     /** {name}（我） · {name} (me) */
     fun taskMe(name: Any): String = format("task.me", "name" to name)
@@ -2981,8 +3056,14 @@ class FlareAppStrings private constructor(
     /** 本群暂无分配给我的任务 · No tasks assigned to you here */
     val taskNoItems: String get() = text("task.noItems")
 
+    /** 无需通知 · No notifications */
+    val taskNoNotify: String get() = text("task.noNotify")
+
     /** 暂无待办 · Nothing to do */
     val taskNoTodo: String get() = text("task.noTodo")
+
+    /** 保存后通知 · Notify on save */
+    val taskNotify: String get() = text("task.notify")
 
     /** 离线，仅可查看已保存的任务 · Offline. Saved tasks are read-only. */
     val taskOffline: String get() = text("task.offline")
@@ -2996,8 +3077,41 @@ class FlareAppStrings private constructor(
     /** 待完成 · Pending */
     val taskPending: String get() = text("task.pending")
 
+    /** {count} 人 · {count} people */
+    fun taskPeople(count: Any): String = format("task.people", "count" to count)
+
+    /** 无法预览附件，请重试 · Could not preview attachment. Try again. */
+    val taskPreviewFailed: String get() = text("task.previewFailed")
+
     /** {done} / {total} 已完成 · {done} / {total} complete */
     fun taskProgress(done: Any, total: Any): String = format("task.progress", "done" to done, "total" to total)
+
+    /** 查看修改 · View changes */
+    val taskReadUpdate: String get() = text("task.readUpdate")
+
+    /** 读取中 · Loading */
+    val taskReading: String get() = text("task.reading")
+
+    /** 通知范围 · Recipients */
+    val taskRecipients: String get() = text("task.recipients")
+
+    /** 不再负责 · Unassigned */
+    val taskRemove: String get() = text("task.remove")
+
+    /** 移除已完成的负责人 · Remove a person who completed their part */
+    val taskRemoveDone: String get() = text("task.removeDone")
+
+    /** 移除后，该负责人的完成记录不再计入进度。 · Their completed work will no longer count toward progress. */
+    val taskRemoveDoneHint: String get() = text("task.removeDoneHint")
+
+    /** 移除附件 · Remove attachment */
+    val taskRemoveFile: String get() = text("task.removeFile")
+
+    /** 仅提示无需再处理，不显示新内容 · Sees only the removal notice, without new content */
+    val taskRemoveHint: String get() = text("task.removeHint")
+
+    /** 移除 · Removed */
+    val taskRemoved: String get() = text("task.removed")
 
     /** 撤销完成 · Undo completion */
     val taskReopen: String get() = text("task.reopen")
@@ -3005,14 +3119,50 @@ class FlareAppStrings private constructor(
     /** {status} · {count} 项 · {status} · {count} */
     fun taskResult(status: Any, count: Any): String = format("task.result", "status" to status, "count" to count)
 
+    /** 保存 · Save */
+    val taskSave: String get() = text("task.save")
+
+    /** 保存后，以下成员会在任务列表里看到更新，群里不会发新消息。 · These members will see the update in their task list. No message will be sent to the group. */
+    val taskSaveHint: String get() = text("task.saveHint")
+
+    /** 创建并发送 · Create and send */
+    val taskSend: String get() = text("task.send")
+
+    /** 创建并发送到群聊 · Create and send to group */
+    val taskSendGroup: String get() = text("task.sendGroup")
+
     /** 查看全部 · Show all */
     val taskShowAll: String get() = text("task.showAll")
 
     /** 任务状态 · Task status */
     val taskStatus: String get() = text("task.status")
 
+    /** 标题 · Title */
+    val taskTitle: String get() = text("task.title")
+
     /** {count} 项待办 · {count} to do */
     fun taskTodo(count: Any): String = format("task.todo", "count" to count)
+
+    /** 未填写 · Not provided */
+    val taskUnspecified: String get() = text("task.unspecified")
+
+    /** 你有一项新任务 · You have a new assignment */
+    val taskUpdateAdd: String get() = text("task.updateAdd")
+
+    /** 更新了你负责的任务 · A task assigned to you changed */
+    val taskUpdateKeep: String get() = text("task.updateKeep")
+
+    /** 你无需继续处理这项任务 · You are no longer assigned to this task */
+    val taskUpdateRemove: String get() = text("task.updateRemove")
+
+    /** 任务已更新 · Task updated */
+    val taskUpdated: String get() = text("task.updated")
+
+    /** 请重试或移除失败的附件 · Retry or remove the failed attachment */
+    val taskUploadFailed: String get() = text("task.uploadFailed")
+
+    /** 上传中 · Uploading */
+    val taskUploading: String get() = text("task.uploading")
 
     /** 你的部分已完成，任务仍在等待其他人。 · You finished your part. Waiting for others. */
     val taskWaiting: String get() = text("task.waiting")
@@ -4087,48 +4237,101 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["storage.clearTitle"] = "清理{name}"
     table["sync.failed"] = "同步失败"
     table["sync.loadingConversations"] = "正在读取消息"
+    table["task.actor"] = "{name}修改了任务"
+    table["task.add"] = "新增负责人"
+    table["task.addFile"] = "添加附件"
+    table["task.addHint"] = "可查看新任务和截止时间"
+    table["task.added"] = "新增"
     table["task.adjust"] = "调整截止时间"
+    table["task.after"] = "改为"
     table["task.all"] = "全部"
     table["task.assigned"] = "分配给我"
     table["task.assignees"] = "负责人"
+    table["task.attachments"] = "附件"
+    table["task.before"] = "原来"
     table["task.cancel"] = "取消任务"
     table["task.cancelHint"] = "取消后负责人不能再更新进度"
     table["task.cancelled"] = "已取消"
     table["task.cancelledBy"] = "由{name}取消"
+    table["task.clear"] = "清空"
     table["task.closed"] = "任务已取消，不能再更新进度。"
     table["task.complete"] = "完成我的部分"
     table["task.create"] = "新建"
+    table["task.createTask"] = "创建任务"
     table["task.creator"] = "{name}创建"
     table["task.deadline"] = "{time} 截止"
+    table["task.description"] = "说明"
     table["task.detail"] = "任务详情"
+    table["task.discard"] = "放弃修改"
+    table["task.discardHint"] = "尚未保存，确认放弃修改？"
     table["task.done"] = "已完成"
     table["task.due"] = "截止时间"
+    table["task.edit"] = "编辑"
+    table["task.editTask"] = "编辑任务"
     table["task.empty"] = "暂无{status}的任务"
+    table["task.emptyDetail"] = "选择任务查看详情"
+    table["task.fileHint"] = "最多添加 5 个附件，每个不超过 5 MiB"
+    table["task.fileRetry"] = "重试"
     table["task.finished"] = "全员已完成"
     table["task.finishedAll"] = "你的部分已完成，所有人都已完成。"
+    table["task.history"] = "修改记录"
+    table["task.historyCount"] = "{count} 次"
+    table["task.historyEmpty"] = "暂时没有修改记录"
+    table["task.historyNone"] = "暂无修改"
+    table["task.keep"] = "继续负责"
+    table["task.keepHint"] = "可查看本次修改"
     table["task.late"] = "{count} 项已逾期"
+    table["task.latest"] = "最新"
     table["task.me"] = "{name}（我）"
     table["task.mine"] = "我的任务"
     table["task.myDone"] = "我已完成"
     table["task.noDeadline"] = "无截止时间"
     table["task.noItems"] = "本群暂无分配给我的任务"
+    table["task.noNotify"] = "无需通知"
     table["task.noTodo"] = "暂无待办"
+    table["task.notify"] = "保存后通知"
     table["task.offline"] = "离线，仅可查看已保存的任务"
     table["task.open"] = "进行中"
     table["task.overdue"] = "已逾期"
     table["task.pending"] = "待完成"
+    table["task.people"] = "{count} 人"
+    table["task.previewFailed"] = "无法预览附件，请重试"
     table["task.progress"] = "{done} / {total} 已完成"
+    table["task.readUpdate"] = "查看修改"
+    table["task.reading"] = "读取中"
+    table["task.recipients"] = "通知范围"
+    table["task.remove"] = "不再负责"
+    table["task.removeDone"] = "移除已完成的负责人"
+    table["task.removeDoneHint"] = "移除后，该负责人的完成记录不再计入进度。"
+    table["task.removeFile"] = "移除附件"
+    table["task.removeHint"] = "仅提示无需再处理，不显示新内容"
+    table["task.removed"] = "移除"
     table["task.reopen"] = "撤销完成"
     table["task.result"] = "{status} · {count} 项"
+    table["task.save"] = "保存"
+    table["task.saveHint"] = "保存后，以下成员会在任务列表里看到更新，群里不会发新消息。"
+    table["task.send"] = "创建并发送"
+    table["task.sendGroup"] = "创建并发送到群聊"
     table["task.showAll"] = "查看全部"
     table["task.status"] = "任务状态"
+    table["task.title"] = "标题"
     table["task.todo"] = "{count} 项待办"
+    table["task.unspecified"] = "未填写"
+    table["task.updateAdd"] = "你有一项新任务"
+    table["task.updateKeep"] = "更新了你负责的任务"
+    table["task.updateRemove"] = "你无需继续处理这项任务"
+    table["task.updated"] = "任务已更新"
+    table["task.uploadFailed"] = "请重试或移除失败的附件"
+    table["task.uploading"] = "上传中"
     table["task.waiting"] = "你的部分已完成，任务仍在等待其他人。"
     table["time.daysAgo"] = "{count}天前"
     table["time.hoursAgo"] = "{count}小时前"
     table["time.justNow"] = "刚刚"
     table["time.minutesAgo"] = "{count}分钟前"
     table["transport.protocolLabel"] = "传输协议"
+}
+
+private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["upload.avatarHint"] = "选择图片预览，确认上传后更新头像。"
     table["upload.coverHint"] = "选择图片预览，确认后用作封面。"
     table["upload.imageAddress"] = "图片地址（可选）"
@@ -4154,7 +4357,7 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(2044)
+    val table = HashMap<String, String>(2144)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -4162,6 +4365,7 @@ private fun flareAppStringsZhCNTable(): Map<String, String> {
     flareAppStringsZhCNPart4(table)
     flareAppStringsZhCNPart5(table)
     flareAppStringsZhCNPart6(table)
+    flareAppStringsZhCNPart7(table)
     return table
 }
 
@@ -5142,48 +5346,101 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["storage.clearTitle"] = "Clear {name}"
     table["sync.failed"] = "Sync failed"
     table["sync.loadingConversations"] = "Reading messages"
+    table["task.actor"] = "{name} edited the task"
+    table["task.add"] = "Newly assigned"
+    table["task.addFile"] = "Add attachment"
+    table["task.addHint"] = "Can view the assignment and deadline"
+    table["task.added"] = "Added"
     table["task.adjust"] = "Change deadline"
+    table["task.after"] = "After"
     table["task.all"] = "All"
     table["task.assigned"] = "Assigned to me"
     table["task.assignees"] = "Assignees"
+    table["task.attachments"] = "Attachments"
+    table["task.before"] = "Before"
     table["task.cancel"] = "Cancel task"
     table["task.cancelHint"] = "Assignees will no longer be able to update progress."
     table["task.cancelled"] = "Cancelled"
     table["task.cancelledBy"] = "Cancelled by {name}"
+    table["task.clear"] = "Clear"
     table["task.closed"] = "This task was cancelled. Progress is locked."
     table["task.complete"] = "Complete my part"
     table["task.create"] = "New"
+    table["task.createTask"] = "Create a task"
     table["task.creator"] = "Created by {name}"
     table["task.deadline"] = "Due {time}"
+    table["task.description"] = "Description"
     table["task.detail"] = "Task details"
+    table["task.discard"] = "Discard changes"
+    table["task.discardHint"] = "Discard your unsaved changes?"
     table["task.done"] = "Done"
     table["task.due"] = "Deadline"
+    table["task.edit"] = "Edit"
+    table["task.editTask"] = "Edit task"
     table["task.empty"] = "No tasks · {status}"
+    table["task.emptyDetail"] = "Select a task to view details"
+    table["task.fileHint"] = "Up to 5 files of 5 MiB each"
+    table["task.fileRetry"] = "Retry"
     table["task.finished"] = "Everyone is done"
     table["task.finishedAll"] = "You finished your part. Everyone is done."
+    table["task.history"] = "Change history"
+    table["task.historyCount"] = "{count} edits"
+    table["task.historyEmpty"] = "No edits yet"
+    table["task.historyNone"] = "No changes"
+    table["task.keep"] = "Still assigned"
+    table["task.keepHint"] = "Can view the changes"
     table["task.late"] = "{count} overdue"
+    table["task.latest"] = "Latest"
     table["task.me"] = "{name} (me)"
     table["task.mine"] = "My tasks"
     table["task.myDone"] = "My part is done"
     table["task.noDeadline"] = "No deadline"
     table["task.noItems"] = "No tasks assigned to you here"
+    table["task.noNotify"] = "No notifications"
     table["task.noTodo"] = "Nothing to do"
+    table["task.notify"] = "Notify on save"
     table["task.offline"] = "Offline. Saved tasks are read-only."
     table["task.open"] = "Open"
     table["task.overdue"] = "Overdue"
     table["task.pending"] = "Pending"
+    table["task.people"] = "{count} people"
+    table["task.previewFailed"] = "Could not preview attachment. Try again."
     table["task.progress"] = "{done} / {total} complete"
+    table["task.readUpdate"] = "View changes"
+    table["task.reading"] = "Loading"
+    table["task.recipients"] = "Recipients"
+    table["task.remove"] = "Unassigned"
+    table["task.removeDone"] = "Remove a person who completed their part"
+    table["task.removeDoneHint"] = "Their completed work will no longer count toward progress."
+    table["task.removeFile"] = "Remove attachment"
+    table["task.removeHint"] = "Sees only the removal notice, without new content"
+    table["task.removed"] = "Removed"
     table["task.reopen"] = "Undo completion"
     table["task.result"] = "{status} · {count}"
+    table["task.save"] = "Save"
+    table["task.saveHint"] = "These members will see the update in their task list. No message will be sent to the group."
+    table["task.send"] = "Create and send"
+    table["task.sendGroup"] = "Create and send to group"
     table["task.showAll"] = "Show all"
     table["task.status"] = "Task status"
+    table["task.title"] = "Title"
     table["task.todo"] = "{count} to do"
+    table["task.unspecified"] = "Not provided"
+    table["task.updateAdd"] = "You have a new assignment"
+    table["task.updateKeep"] = "A task assigned to you changed"
+    table["task.updateRemove"] = "You are no longer assigned to this task"
+    table["task.updated"] = "Task updated"
+    table["task.uploadFailed"] = "Retry or remove the failed attachment"
+    table["task.uploading"] = "Uploading"
     table["task.waiting"] = "You finished your part. Waiting for others."
     table["time.daysAgo"] = "{count}d ago"
     table["time.hoursAgo"] = "{count}h ago"
     table["time.justNow"] = "Just now"
     table["time.minutesAgo"] = "{count}m ago"
     table["transport.protocolLabel"] = "Transport"
+}
+
+private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["upload.avatarHint"] = "Preview the image, then upload to update your avatar."
     table["upload.coverHint"] = "Choose an image to preview and apply as the cover."
     table["upload.imageAddress"] = "Image address (optional)"
@@ -5209,7 +5466,7 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(2044)
+    val table = HashMap<String, String>(2144)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)
@@ -5217,5 +5474,6 @@ private fun flareAppStringsEnUSTable(): Map<String, String> {
     flareAppStringsEnUSPart4(table)
     flareAppStringsEnUSPart5(table)
     flareAppStringsEnUSPart6(table)
+    flareAppStringsEnUSPart7(table)
     return table
 }

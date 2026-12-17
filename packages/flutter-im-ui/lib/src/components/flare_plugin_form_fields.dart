@@ -566,6 +566,9 @@ extension _FlarePluginFormFields on FlarePluginFormState {
                   onChanged: (v) => _setDatePart(input.id, time: v),
                 ),
               ),
+              if (!input.required && (parts.date.isNotEmpty || parts.time.isNotEmpty))
+                FlareIconButton(icon:'close',semanticLabel:strings.clear,disabled:disabled,
+                  onPressed:()=>_setDatePart(input.id,date:'',time:'')),
             ],
           ),
         );

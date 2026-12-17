@@ -368,3 +368,14 @@ describe("composer menu exports", () => {
   });
 });
 
+
+it("offers a task editor slot only for an enabled declarative create action", async () => {
+  const port = fakePort({ presentMessage: vi.fn(async () => formView()) });
+  const entry = { ...item, pluginId: "plugin.task", contributionId: "plugin.task.compose" };
+  const { wrapper } = mountWithSession(port, () => h(PluginComposerSheet, { item: entry, conversationId: "group-1" },
+    { task: () => h("div", { "data-task-slot": "" }) }));
+  await flushPromises();
+  expect(wrapper.find("[data-task-slot]").exists()).toBe(true);
+  expect(wrapper.findComponent(FlarePluginForm).exists()).toBe(false);
+  expect(port.invokeAction).not.toHaveBeenCalled();
+});

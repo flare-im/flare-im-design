@@ -1,4 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+
+import 'flare_bottom_sheet.dart';
+import 'flare_icon_button.dart';
+import 'flare_storage_usage.dart' show formatBytes;
 
 import '../models/directory_data.dart';
 import '../models/plugin_view.dart';
@@ -18,6 +24,42 @@ import 'flare_select.dart';
 import 'flare_status_banner.dart';
 
 part 'flare_task_detail.dart';
+part 'flare_task_files.dart';
+part 'flare_task_history.dart';
+
+/// Keeps a selected task alongside its list when both panes fit.
+class FlareTaskWorkspace extends StatelessWidget {
+  const FlareTaskWorkspace({super.key, this.list, this.detail});
+  final Widget? list, detail;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      if (list == null || box.maxWidth < FlareSizes.appShellCompactMinWidth) {
+        return detail ?? list ?? const SizedBox.shrink();
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(width: FlareSizes.componentSheetWidth, child: list),
+          VerticalDivider(
+            width: 1,
+            color: FlareColors.of(context).borderSecondary,
+          ),
+          Expanded(
+            child:
+                detail ??
+                Center(
+                  child: FlareEmptyState(
+                    icon: 'success',
+                    title: FlareAppStrings.of(context).taskEmptyDetail,
+                  ),
+                ),
+          ),
+        ],
+      );
+    },
+  );
+}
 
 enum FlareTaskStatus {
   open,
@@ -58,6 +100,7 @@ class FlareTaskItem {
     this.deadline,
     this.description,
     this.cancelledBy,
+    this.fileCount = 0,
   });
 
   final String id, title, creator;
@@ -65,7 +108,7 @@ class FlareTaskItem {
   final FlareTaskStatus status;
   final FlareTaskAction action;
   final List<FlareTaskAssignee> assignees;
-  final int doneCount;
+  final int doneCount, fileCount;
 
   String _progress(FlareAppStrings s) =>
       s.taskProgress(done: doneCount, total: assignees.length);
@@ -137,6 +180,7 @@ class FlareTaskList extends StatelessWidget {
     required this.onStatus,
     required this.onOpen,
     required this.onToggle,
+    this.selectedId,
     this.onCreate,
     this.onBack,
     this.onReconnect,
@@ -144,6 +188,7 @@ class FlareTaskList extends StatelessWidget {
     this.notice,
   });
   final FlarePluginMember source;
+  final String? selectedId;
   final List<FlareTaskItem> items;
   final int outstanding, overdue;
   final FlareTaskStatus? status;
@@ -332,67 +377,88 @@ class FlareTaskList extends StatelessWidget {
         Expanded(
           child: InkWell(
             onTap: () => onOpen(item.id),
-            child: Container(
-              margin: const EdgeInsets.only(right: FlareSizes.spacingLg),
-              padding: const EdgeInsets.symmetric(
-                vertical: FlareSizes.spacingMd,
-              ),
-              decoration: item == items.last
-                  ? null
-                  : BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(color: colors.borderSecondary),
+            child: Ink(
+              color: selectedId == item.id ? colors.bgSecondary : null,
+              child: Container(
+                margin: const EdgeInsets.only(right: FlareSizes.spacingLg),
+                padding: const EdgeInsets.symmetric(
+                  vertical: FlareSizes.spacingMd,
+                ),
+                decoration: item == items.last
+                    ? null
+                    : BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: colors.borderSecondary),
+                        ),
                       ),
-                    ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          style: TextStyle(
-                            fontSize: FlareSizes.fontSize2xl,
-                            fontWeight: FontWeight.w600,
-                            color: colors.textPrimary,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.title,
+                            style: TextStyle(
+                              fontSize: FlareSizes.fontSize2xl,
+                              fontWeight: FontWeight.w600,
+                              color: colors.textPrimary,
+                            ),
                           ),
                         ),
-                      ),
-                      _badge(item.status, s, colors),
-                    ],
-                  ),
-                  const SizedBox(height: FlareSizes.spacingXs),
-                  Text(subtitle, style: _quiet(colors)),
-                  const SizedBox(height: FlareSizes.spacingSm),
-                  Row(
-                    children: [
-                      for (final a in item.assignees.take(3))
-                        _avatar(a.member, size: FlareSizes.iconSizeMd),
-                      const SizedBox(width: FlareSizes.spacingSm),
-                      Expanded(
-                        child: Wrap(
-                          spacing: FlareSizes.spacingSm,
-                          children: [
-                            Text(item._progress(s), style: _quiet(colors)),
-                            if (checked && item.status != FlareTaskStatus.done)
-                              Text(
-                                s.taskMyDone,
-                                style: _quiet(
-                                  colors,
-                                ).copyWith(color: colors.successText),
+                        _badge(item.status, s, colors),
+                      ],
+                    ),
+                    const SizedBox(height: FlareSizes.spacingXs),
+                    Wrap(
+                      spacing: FlareSizes.spacingSm,
+                      children: [
+                        Text(subtitle, style: _quiet(colors)),
+                        if (item.fileCount > 0)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              FlareIcon(
+                                'attachment',
+                                size: FlareSizes.iconSizeSm,
+                                color: colors.textSecondary,
                               ),
-                          ],
+                              Text('${item.fileCount}', style: _quiet(colors)),
+                            ],
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: FlareSizes.spacingSm),
+                    Row(
+                      children: [
+                        for (final a in item.assignees.take(3))
+                          _avatar(a.member, size: FlareSizes.iconSizeMd),
+                        const SizedBox(width: FlareSizes.spacingSm),
+                        Expanded(
+                          child: Wrap(
+                            spacing: FlareSizes.spacingSm,
+                            children: [
+                              Text(item._progress(s), style: _quiet(colors)),
+                              if (checked &&
+                                  item.status != FlareTaskStatus.done)
+                                Text(
+                                  s.taskMyDone,
+                                  style: _quiet(
+                                    colors,
+                                  ).copyWith(color: colors.successText),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      FlareIcon(
-                        'chevron-right',
-                        size: FlareSizes.iconSizeSm,
-                        color: colors.textSecondary,
-                      ),
-                    ],
-                  ),
-                ],
+                        FlareIcon(
+                          'chevron-right',
+                          size: FlareSizes.iconSizeSm,
+                          color: colors.textSecondary,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -14,6 +14,11 @@ class FlareTaskDetail extends StatelessWidget {
     this.busy = false,
     this.onCancel,
     this.onAdjust,
+    this.onEdit,
+    this.onHistory,
+    this.historyCount = 0,
+    this.files = const [],
+    this.onPreview,
   });
 
   final FlarePluginMember source;
@@ -22,6 +27,10 @@ class FlareTaskDetail extends StatelessWidget {
   final ValueChanged<String> onToggle;
   final VoidCallback? onBack, onReconnect, onCancel, onAdjust;
   final Widget? notice;
+  final VoidCallback? onEdit, onHistory;
+  final int historyCount;
+  final List<FlareTaskFile> files;
+  final ValueChanged<String>? onPreview;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +40,16 @@ class FlareTaskDetail extends StatelessWidget {
     final finished = item.action == FlareTaskAction.reopen;
     return FlareScreen(
       title: s.taskDetail,
+      actions: [
+        if (onEdit != null)
+          FlareButton(
+            icon: 'edit',
+            label: s.taskEdit,
+            appearance: FlareButtonAppearance.text,
+            disabled: offline || busy,
+            onPressed: onEdit,
+          ),
+      ],
       onBack: onBack,
       detail: true,
       surface: FlareScreenSurface.canvas,
@@ -55,6 +74,12 @@ class FlareTaskDetail extends StatelessWidget {
           if (offline) _offline(context, onReconnect),
           ?notice,
           _lead(s, colors),
+          if (files.isNotEmpty)
+            FlareTaskFiles(
+              files: files,
+              onPreview: onPreview,
+              disabled: offline,
+            ),
           const SizedBox(height: FlareSizes.spacingXl),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -173,6 +198,18 @@ class FlareTaskDetail extends StatelessWidget {
           Text(s.taskCreator(name: item.creator), style: _quiet(colors)),
         ],
       ),
+      if (onHistory != null) ...[
+        Divider(color: colors.borderSecondary),
+        _taskLink(
+          'clock',
+          s.taskHistory,
+          historyCount == 0
+              ? s.taskHistoryNone
+              : s.taskHistoryCount(count: historyCount),
+          onHistory,
+          colors,
+        ),
+      ],
     ]);
   }
 

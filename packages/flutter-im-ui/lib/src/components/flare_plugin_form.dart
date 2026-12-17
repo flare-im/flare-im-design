@@ -61,6 +61,9 @@ class FlarePluginForm extends StatefulWidget {
     this.onMemberSearch,
     this.onMembersRetry,
     this.onSubmit,
+    this.beforeSubmit,
+    this.onMembersChanged,
+    this.submitDisabled = false,
     this.onCancel,
     this.fileStates = const {},
     this.onFileAction,
@@ -119,6 +122,11 @@ class FlarePluginForm extends StatefulWidget {
   final ValueChanged<String>? onMemberSearch;
   final VoidCallback? onMembersRetry;
   final ValueChanged<Map<String, Object?>>? onSubmit;
+
+  /// Host-owned controls following the declared fields, e.g. attachments.
+  final Widget? beforeSubmit;
+  final bool submitDisabled;
+  final void Function(String id, List<String> members)? onMembersChanged;
   final VoidCallback? onCancel;
   final Map<String, FlarePluginFileState> fileStates;
   final ValueChanged<FlarePluginFileAction>? onFileAction;
@@ -542,6 +550,11 @@ class FlarePluginFormState extends State<FlarePluginForm> {
       }
     });
     for (final event in events) widget.onFileAction?.call(event);
+    if (value is List && widget.inputs.any(
+      (input) => input.id == id && input.kind == FlarePluginInputKind.members,
+    )) {
+      widget.onMembersChanged?.call(id, value.whereType<String>().toList());
+    }
     widget.onDraftChanged?.call({
       for (final input in _visible)
         if (const {
@@ -645,6 +658,7 @@ class FlarePluginFormState extends State<FlarePluginForm> {
       .length;
 
   bool get _submitDisabled =>
+      widget.submitDisabled ||
       widget.busy ||
       widget.offline ||
       _unchangedText ||
@@ -755,6 +769,7 @@ class FlarePluginFormState extends State<FlarePluginForm> {
                 if (i > 0) const SizedBox(height: FlareSizes.spacingLg),
                 drawn[i],
               ],
+              ?widget.beforeSubmit,
             ],
           );
           return Column(

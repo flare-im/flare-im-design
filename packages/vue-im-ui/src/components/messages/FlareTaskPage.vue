@@ -13,29 +13,18 @@ import FlareStatusBanner from "../general/FlareStatusBanner.vue";
 import FlareCheckbox from "../form/FlareCheckbox.vue";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
 
-interface Row {
-  taskId: string;
-  title: string;
-  status: string;
-  description?: string | null;
-  creatorId: string;
-  deadlineMs?: number | null;
-  cancelledBy?: string | null;
-  assigneeIds: readonly string[];
-  assigneeCount: number;
-  doneCount: number;
-  done: readonly { userId: string }[];
-  pending: readonly { userId: string }[];
-  viewerAction: string;
-  canManage: boolean;
-}
+import TaskFiles from "./TaskFiles.vue";
+import TaskHistory from "./TaskHistory.vue";
+import type { FlareTaskRow as Row, FlareTaskAttachment, FlareTaskUpdate } from "./task-page";
 const props = defineProps<{
   title: string;
   avatarUrl?: string;
   taskId?: string;
   viewerId: string;
   status: string;
-  list?: { items: readonly Row[]; total: number; outstanding: number; overdue: number; available: boolean };
+  focused?: Row;
+  readAttachment?: (taskId: string, file: FlareTaskAttachment) => Promise<Blob>;
+  list?: { updates: FlareTaskUpdate[]; items: readonly Row[]; total: number; outstanding: number; overdue: number; available: boolean };
   people?: ReadonlyMap<string, { name: string; avatar?: string }>;
   loading?: boolean;
   writing?: boolean;
@@ -49,13 +38,23 @@ const emit = defineEmits<{
   back: [];
   retry: [];
   create: [];
+  select: [id: string | undefined];
+  edit: [id: string];
 }>();
 const { t, locale } = useFlareI18n();
 const states = ["all", "open", "overdue", "done", "cancelled"];
 const labels = computed(() => states.map(value => t("app.task." + value)));
-const selected = ref<string>();
-const detail = computed(() => props.list?.items.find(row => row.taskId === (props.taskId || selected.value)));
-watch(() => [props.taskId, props.viewerId, props.status], () => { selected.value = undefined; });
+const selected = ref(props.taskId);
+const history = ref(false);
+const detail = computed(() => props.focused?.taskId === selected.value && props.focused
+  ? props.focused : props.list?.items.find(row => row.taskId === selected.value));
+watch([() => props.taskId, () => props.viewerId], () => { selected.value = props.taskId; history.value = false; });
+watch(() => props.status, () => select(undefined));
+function select(id: string | undefined, changes = false) {
+  selected.value = id;
+  history.value = changes;
+  emit("select", id);
+}
 const locked = computed(() => props.offline || props.writing || props.loading);
 const name = (id: string) => props.people?.get(id)?.name || id;
 const progress = (row: Row) => t("app.task.progress", { done: row.doneCount, total: row.assigneeCount });
@@ -77,23 +76,27 @@ function toggle(row: Row) {
   if (!locked.value && (row.viewerAction === "complete" || row.viewerAction === "reopen")) emit("command", row.taskId, row.viewerAction);
 }
 function back() {
-  if (selected.value) selected.value = undefined;
+  if (history.value) history.value = false;
+  else if (selected.value && selected.value !== props.taskId) select(undefined);
   else emit("back");
 }
 </script>
 
 <template>
-  <FlareScreen :title="t(detail || taskId ? 'app.task.detail' : 'app.task.mine')" back padded surface="canvas" @back="back">
-    <template v-if="canCreate && !taskId && !detail" #actions>
-      <FlareButton data-task-create appearance="text" :disabled="locked" @click="emit('create')">
+  <FlareScreen class="task-page" :title="t(history ? 'app.task.history' : selected ? 'app.task.detail' : 'app.task.mine')" back padded surface="canvas" @back="back">
+    <template v-if="!history" #actions>
+      <FlareButton v-if="detail?.canManage" data-task-edit appearance="text" :disabled="locked" :label="t('app.task.edit')" @click="emit('edit', detail.taskId)" />
+      <FlareButton v-if="canCreate && !detail" data-task-create appearance="text" :disabled="locked" @click="emit('create')">
         <FlareIcon name="add" size="sm" />{{ t("app.task.create") }}
       </FlareButton>
     </template>
     <FlareStatusBanner v-if="offline" :text="t('app.task.offline')" tone="warning" :action-text="t('connection.retry')" @action="emit('retry')" />
     <FlareStatusBanner v-if="error" :text="error" tone="danger" :action-text="t('common.retry')" @action="emit('retry')" />
-    <FlareEmptyState v-if="!list?.available || (taskId && !detail)" :loading="loading || (!list && !error)"
+    <FlareEmptyState v-if="!list?.available && !detail" :loading="loading || (!list && !error)"
       :title="offline ? t('state.offline') : t('pluginRuntime.unavailable')" />
-    <section v-else-if="!detail" class="tasks">
+    <TaskHistory v-else-if="history && detail" :title="title" :detail="detail" :people="people" />
+    <div v-else class="columns" :class="{ selected }">
+    <section v-if="list" class="tasks rail">
       <div class="group">
         <FlareAvatar :avatar-url="avatarUrl" :name="title" :size="44" group />
         <div><strong>{{ title }}</strong>
@@ -102,19 +105,23 @@ function back() {
           </p>
         </div>
       </div>
+      <FlareStatusBanner v-for="notice in list.updates" :key="notice.taskId + '/' + notice.version"
+        :text="t(notice.kind === 'remove' ? 'app.task.updateRemove' : notice.kind === 'add' ? 'app.task.updateAdd' : 'app.task.updateKeep')"
+        :action-text="notice.kind === 'remove' ? undefined : t('app.task.readUpdate')" @action="select(notice.taskId, true)" />
       <div class="tabs">
         <FlareSegmentedControl :options="labels" :model-value="states.indexOf(status)" :aria-label="t('app.task.status')"
           @change="index => emit('filter', states[index])" />
       </div>
       <h3>{{ t("app.task.result", { status: status === "all" ? t("app.task.assigned") : t("app.task." + status), count: list.items.length }) }}</h3>
       <div class="card">
-        <div v-for="row in list.items" :key="row.taskId" class="row">
+        <div v-for="row in list.items" :key="row.taskId" class="row" :class="{ active: row.taskId === selected }">
           <FlareIcon v-if="row.status === 'cancelled'" name="block" size="md" class="muted" />
           <FlareCheckbox v-else round :aria-label="row.title" :model-value="row.viewerAction === 'reopen'"
             :disabled="locked || row.viewerAction === 'readOnly'" @change="toggle(row)" />
-          <button type="button" class="open" :data-task-open="row.taskId" @click="selected = row.taskId">
+          <button type="button" class="open" :data-task-open="row.taskId" @click="select(row.taskId)">
             <span class="line"><strong>{{ row.title }}</strong><span class="state" :data-status="row.status">{{ t("app.task." + row.status) }}</span></span>
-            <span class="muted">{{ subtitle(row) }}</span>
+            <span class="muted line">{{ subtitle(row) }}<template v-if="row.attachments.length">
+              <FlareIcon name="attachment" size="sm" /> {{ row.attachments.length }}</template></span>
             <span class="muted line">
               <span class="faces" aria-hidden="true">
                 <FlareAvatar v-for="id in row.assigneeIds.slice(0, 3)" :key="id" :size="20" :name="name(id)" :avatar-url="people?.get(id)?.avatar" />
@@ -129,7 +136,7 @@ function back() {
       <FlareEmptyState v-if="!list.items.length" :title="status === 'all' ? t('app.task.noItems') : t('app.task.empty', {status: t('app.task.' + status)})"
         :action-text="status === 'all' ? undefined : t('app.task.showAll')" @action="emit('filter', 'all')" />
     </section>
-    <section v-else class="tasks">
+    <section v-if="detail" :key="detail.taskId" class="tasks selected-detail">
       <div class="card summary">
         <div class="line muted">
           <FlareAvatar :avatar-url="avatarUrl" :name="title" :size="28" group />{{ title }}
@@ -143,7 +150,13 @@ function back() {
           </span>
           <span class="end">{{ t("app.task.creator", { name: name(detail.creatorId) }) }}</span>
         </div>
+        <button type="button" class="history line" data-task-history @click="history = true">
+          <FlareIcon name="clock" size="sm" /> {{ t("app.task.history") }}
+          <span class="end muted">{{ detail.historyCount ? t("app.task.historyCount", { count: detail.historyCount }) : t("app.task.historyNone") }}</span>
+          <FlareIcon name="chevron-right" size="sm" />
+        </button>
       </div>
+      <TaskFiles :files="detail.attachments" :read="readAttachment && (file => readAttachment!(detail!.taskId, file))" :disabled="offline" />
       <h3 class="line">{{ t("app.task.assignees") }}<span class="end">{{ progress(detail) }}</span></h3>
       <div class="card team">
         <FlareProgressBar :value="detail.doneCount / detail.assigneeCount" :label="progress(detail)" />
@@ -159,7 +172,9 @@ function back() {
       <FlareButton v-if="detail.canManage" variant="danger" appearance="text" block :label="t('app.task.cancel')" :disabled="locked"
         @click="emit('command', detail.taskId, 'cancel')" />
     </section>
-    <template v-if="detail && (detail.viewerAction === 'complete' || detail.viewerAction === 'reopen')" #footer>
+    <FlareEmptyState v-else class="placeholder" :loading="loading" :title="selected ? t('pluginRuntime.unavailable') : t('app.task.emptyDetail')" />
+    </div>
+    <template v-if="!history && detail && (detail.viewerAction === 'complete' || detail.viewerAction === 'reopen')" #footer>
       <div class="action">
         <FlareButton data-task-command size="lg" block :loading="writing" :disabled="locked" :label="t('app.task.' + detail.viewerAction)" @click="toggle(detail)" />
       </div>
@@ -192,8 +207,19 @@ h2 { font-size: var(--flare-size-font-size-4xl); margin: var(--flare-size-spacin
 .faces > * { margin-inline-start: calc(-1 * var(--flare-size-spacing-xs)); outline: 1px solid var(--flare-color-bg-primary); }
 .summary { padding-block: var(--flare-size-spacing-lg); }
 .summary .note { white-space: pre-wrap; line-height: 1.65; }
-.summary > .line:last-child { margin-top: var(--flare-size-spacing-lg); }
+.summary > .line:not(:first-child) { margin-top: var(--flare-size-spacing-lg); }
 .team { padding-top: var(--flare-size-spacing-2md); }
 .person { min-height: 54px; }
 .action { padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-lg); }
+.task-page { container-type: inline-size; }
+.history { width: 100%; border: 0; background: none; font: inherit; color: inherit; padding: var(--flare-size-spacing-md) 0 0; cursor: pointer; border-top: 1px solid var(--flare-color-border-secondary); }
+.selected .rail, .columns:not(.selected) .placeholder { display: none; }
+@container (min-width: 730px) {
+  .columns { display: grid; grid-template-columns: minmax(340px, 42%) minmax(0, 1fr); gap: var(--flare-size-spacing-xl); height: 100%; }
+  .selected .rail, .columns:not(.selected) .placeholder { display: block; }
+  .tasks { overflow: auto; }
+  .active { background: var(--flare-color-bg-selected); margin-inline: calc(-1 * var(--flare-size-spacing-lg)); padding-inline: var(--flare-size-spacing-lg); }
+  .active strong { color: var(--flare-color-primary-text); }
+  .action { width: 56%; margin-inline-start: auto; }
+}
 </style>

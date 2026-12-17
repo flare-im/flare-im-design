@@ -59,7 +59,19 @@ const placeholder = (): FlarePluginViewModel => ({
 });
 const view = shallowRef<FlarePluginViewModel>(placeholder());
 const card = computed(() => solitairePresentation(envelope.value, view.value, t("app.plugin.solitaireEditMine")));
-const shownView = computed(() => (props.previewMode ? flarePluginReadOnlyCopy(card.value.view) : card.value.view));
+const localDetail = computed(() => {
+  if (!openPage || props.previewMode || !view.value.available || view.value.unavailableReason || !envelope.value) return;
+  const page = pluginHost.detailPage?.(envelope.value);
+  if (page && view.value.actions.some(action => action.id === "details" && action.disabledReason == null &&
+      action.target?.kind === "page" && action.target.page === page.page &&
+      (action.target.pluginId ?? envelope.value?.pluginId) === page.pluginId)) return page;
+});
+const shownView = computed(() => {
+  const model = card.value.view;
+  if (props.previewMode) return flarePluginReadOnlyCopy(model);
+  if (!localDetail.value) return model;
+  return { ...model, detail: true, actions: model.actions.filter(action => action.id !== "details") };
+});
 let viewGeneration = 0;
 /**
  * Core merges the stored card state before it resolves the view; nothing is merged here. A view
@@ -216,10 +228,8 @@ function bundleDetailFallback(): void {
   bundleDetail.value = null;
   openDeclarativeDetail();
 }
-const localDetail = computed(() => openPage && !props.previewMode && view.value.available && view.value.detail &&
-  !view.value.unavailableReason && envelope.value ? pluginHost.detailPage?.(envelope.value) : undefined);
 function openDetail(): void {
-  if (!view.value.available || !view.value.detail || props.previewMode || inDetail.busyActionId || onCard.busyActionId) return;
+  if (!view.value.available || !shownView.value.detail || props.previewMode || inDetail.busyActionId || onCard.busyActionId) return;
   if (localDetail.value) return openPage?.(localDetail.value);
   if (offline()) return;
   const message = session.value?.envelope(props.content);

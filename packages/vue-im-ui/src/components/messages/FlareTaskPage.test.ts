@@ -9,13 +9,14 @@ it("keeps status and detail navigation usable while the viewer's completion acti
   registerFlareMessages("zh-CN", flareAppMessagesZhCN);
   const command = vi.fn(), filter = vi.fn(), create = vi.fn();
   const state = reactive({ offline: true });
-  const row = { taskId: "t", title: "Review", status: "overdue", viewerAction: "complete", canManage: false,
+  const row = { taskId: "t", title: "Review", status: "overdue", viewerAction: "complete", canManage: true, version: 2, attachments: [{ fileId:"a", name:"Meet.txt", contentType:"text/plain", sizeBytes:1 }],
+    historyCount: 1, history: [{version:2, actorId:"Lin", atMs:1, changes:[{field:"title", before:"Old", after:"Review", added:[], removed:[]}], recipients:[{ userId:"Tim", kind:"keep" }]}],
     description: "Checklist", creatorId: "Lin", assigneeIds: ["Tim", "Lin"], doneCount: 1, assigneeCount: 2,
     done: [{ userId: "Lin" }], pending: [{ userId: "Tim" }] };
   const wrapper = mount(defineComponent({ setup() {
     useFlareI18nProvider("zh-CN");
     return () => h(FlareTaskPage, { ...state, viewerId: "Tim", status: "all", title: "Design",
-      list: { items: [row], total: 1, outstanding: 1, overdue: 1, available: true },
+      list: { items: [row], updates: [], total: 1, outstanding: 1, overdue: 1, available: true },
       onCommand: command, onFilter: filter, onCreate: create, canCreate: true });
   } }));
   expect(wrapper.get("[data-task-create]").attributes("disabled")).toBeDefined();
@@ -32,6 +33,12 @@ it("keeps status and detail navigation usable while the viewer's completion acti
   expect(filter).toHaveBeenCalledWith("overdue");
   await wrapper.get("[data-task-open]").trigger("click");
   for (const word of ["Checklist", "Lin创建", "Tim（我）", "待完成", "1 / 2 已完成"]) expect(wrapper.text()).toContain(word);
+  expect(wrapper.get("[data-task-edit]").attributes("disabled")).toBeDefined();
+  expect(wrapper.text()).toContain("Meet.txt");
+  await wrapper.get("[data-task-history]").trigger("click");
+  expect(wrapper.text()).toContain("Old");
+  expect(wrapper.text()).toContain("通知范围");
+  await wrapper.get(".flare-screen__back").trigger("click");
   expect(wrapper.get("[data-task-command]").attributes("disabled")).toBeDefined();
   state.offline = false;
   await nextTick();

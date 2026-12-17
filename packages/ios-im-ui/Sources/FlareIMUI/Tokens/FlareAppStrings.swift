@@ -2922,8 +2922,26 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 正在读取消息 · Reading messages
     public var syncLoadingConversations: String { text("sync.loadingConversations") }
 
+    /// {name}修改了任务 · {name} edited the task
+    public func taskActor(name: Any) -> String { format("task.actor", [("name", name)]) }
+
+    /// 新增负责人 · Newly assigned
+    public var taskAdd: String { text("task.add") }
+
+    /// 添加附件 · Add attachment
+    public var taskAddFile: String { text("task.addFile") }
+
+    /// 可查看新任务和截止时间 · Can view the assignment and deadline
+    public var taskAddHint: String { text("task.addHint") }
+
+    /// 新增 · Added
+    public var taskAdded: String { text("task.added") }
+
     /// 调整截止时间 · Change deadline
     public var taskAdjust: String { text("task.adjust") }
+
+    /// 改为 · After
+    public var taskAfter: String { text("task.after") }
 
     /// 全部 · All
     public var taskAll: String { text("task.all") }
@@ -2933,6 +2951,12 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 负责人 · Assignees
     public var taskAssignees: String { text("task.assignees") }
+
+    /// 附件 · Attachments
+    public var taskAttachments: String { text("task.attachments") }
+
+    /// 原来 · Before
+    public var taskBefore: String { text("task.before") }
 
     /// 取消任务 · Cancel task
     public var taskCancel: String { text("task.cancel") }
@@ -2946,6 +2970,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 由{name}取消 · Cancelled by {name}
     public func taskCancelledBy(name: Any) -> String { format("task.cancelledBy", [("name", name)]) }
 
+    /// 清空 · Clear
+    public var taskClear: String { text("task.clear") }
+
     /// 任务已取消，不能再更新进度。 · This task was cancelled. Progress is locked.
     public var taskClosed: String { text("task.closed") }
 
@@ -2955,14 +2982,26 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 新建 · New
     public var taskCreate: String { text("task.create") }
 
+    /// 创建任务 · Create a task
+    public var taskCreateTask: String { text("task.createTask") }
+
     /// {name}创建 · Created by {name}
     public func taskCreator(name: Any) -> String { format("task.creator", [("name", name)]) }
 
     /// {time} 截止 · Due {time}
     public func taskDeadline(time: Any) -> String { format("task.deadline", [("time", time)]) }
 
+    /// 说明 · Description
+    public var taskDescription: String { text("task.description") }
+
     /// 任务详情 · Task details
     public var taskDetail: String { text("task.detail") }
+
+    /// 放弃修改 · Discard changes
+    public var taskDiscard: String { text("task.discard") }
+
+    /// 尚未保存，确认放弃修改？ · Discard your unsaved changes?
+    public var taskDiscardHint: String { text("task.discardHint") }
 
     /// 已完成 · Done
     public var taskDone: String { text("task.done") }
@@ -2970,8 +3009,23 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 截止时间 · Deadline
     public var taskDue: String { text("task.due") }
 
+    /// 编辑 · Edit
+    public var taskEdit: String { text("task.edit") }
+
+    /// 编辑任务 · Edit task
+    public var taskEditTask: String { text("task.editTask") }
+
     /// 暂无{status}的任务 · No tasks · {status}
     public func taskEmpty(status: Any) -> String { format("task.empty", [("status", status)]) }
+
+    /// 选择任务查看详情 · Select a task to view details
+    public var taskEmptyDetail: String { text("task.emptyDetail") }
+
+    /// 最多添加 5 个附件，每个不超过 5 MiB · Up to 5 files of 5 MiB each
+    public var taskFileHint: String { text("task.fileHint") }
+
+    /// 重试 · Retry
+    public var taskFileRetry: String { text("task.fileRetry") }
 
     /// 全员已完成 · Everyone is done
     public var taskFinished: String { text("task.finished") }
@@ -2979,8 +3033,29 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 你的部分已完成，所有人都已完成。 · You finished your part. Everyone is done.
     public var taskFinishedAll: String { text("task.finishedAll") }
 
+    /// 修改记录 · Change history
+    public var taskHistory: String { text("task.history") }
+
+    /// {count} 次 · {count} edits
+    public func taskHistoryCount(count: Any) -> String { format("task.historyCount", [("count", count)]) }
+
+    /// 暂时没有修改记录 · No edits yet
+    public var taskHistoryEmpty: String { text("task.historyEmpty") }
+
+    /// 暂无修改 · No changes
+    public var taskHistoryNone: String { text("task.historyNone") }
+
+    /// 继续负责 · Still assigned
+    public var taskKeep: String { text("task.keep") }
+
+    /// 可查看本次修改 · Can view the changes
+    public var taskKeepHint: String { text("task.keepHint") }
+
     /// {count} 项已逾期 · {count} overdue
     public func taskLate(count: Any) -> String { format("task.late", [("count", count)]) }
+
+    /// 最新 · Latest
+    public var taskLatest: String { text("task.latest") }
 
     /// {name}（我） · {name} (me)
     public func taskMe(name: Any) -> String { format("task.me", [("name", name)]) }
@@ -2997,8 +3072,14 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 本群暂无分配给我的任务 · No tasks assigned to you here
     public var taskNoItems: String { text("task.noItems") }
 
+    /// 无需通知 · No notifications
+    public var taskNoNotify: String { text("task.noNotify") }
+
     /// 暂无待办 · Nothing to do
     public var taskNoTodo: String { text("task.noTodo") }
+
+    /// 保存后通知 · Notify on save
+    public var taskNotify: String { text("task.notify") }
 
     /// 离线，仅可查看已保存的任务 · Offline. Saved tasks are read-only.
     public var taskOffline: String { text("task.offline") }
@@ -3012,8 +3093,41 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 待完成 · Pending
     public var taskPending: String { text("task.pending") }
 
+    /// {count} 人 · {count} people
+    public func taskPeople(count: Any) -> String { format("task.people", [("count", count)]) }
+
+    /// 无法预览附件，请重试 · Could not preview attachment. Try again.
+    public var taskPreviewFailed: String { text("task.previewFailed") }
+
     /// {done} / {total} 已完成 · {done} / {total} complete
     public func taskProgress(done: Any, total: Any) -> String { format("task.progress", [("done", done), ("total", total)]) }
+
+    /// 查看修改 · View changes
+    public var taskReadUpdate: String { text("task.readUpdate") }
+
+    /// 读取中 · Loading
+    public var taskReading: String { text("task.reading") }
+
+    /// 通知范围 · Recipients
+    public var taskRecipients: String { text("task.recipients") }
+
+    /// 不再负责 · Unassigned
+    public var taskRemove: String { text("task.remove") }
+
+    /// 移除已完成的负责人 · Remove a person who completed their part
+    public var taskRemoveDone: String { text("task.removeDone") }
+
+    /// 移除后，该负责人的完成记录不再计入进度。 · Their completed work will no longer count toward progress.
+    public var taskRemoveDoneHint: String { text("task.removeDoneHint") }
+
+    /// 移除附件 · Remove attachment
+    public var taskRemoveFile: String { text("task.removeFile") }
+
+    /// 仅提示无需再处理，不显示新内容 · Sees only the removal notice, without new content
+    public var taskRemoveHint: String { text("task.removeHint") }
+
+    /// 移除 · Removed
+    public var taskRemoved: String { text("task.removed") }
 
     /// 撤销完成 · Undo completion
     public var taskReopen: String { text("task.reopen") }
@@ -3021,14 +3135,50 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// {status} · {count} 项 · {status} · {count}
     public func taskResult(status: Any, count: Any) -> String { format("task.result", [("status", status), ("count", count)]) }
 
+    /// 保存 · Save
+    public var taskSave: String { text("task.save") }
+
+    /// 保存后，以下成员会在任务列表里看到更新，群里不会发新消息。 · These members will see the update in their task list. No message will be sent to the group.
+    public var taskSaveHint: String { text("task.saveHint") }
+
+    /// 创建并发送 · Create and send
+    public var taskSend: String { text("task.send") }
+
+    /// 创建并发送到群聊 · Create and send to group
+    public var taskSendGroup: String { text("task.sendGroup") }
+
     /// 查看全部 · Show all
     public var taskShowAll: String { text("task.showAll") }
 
     /// 任务状态 · Task status
     public var taskStatus: String { text("task.status") }
 
+    /// 标题 · Title
+    public var taskTitle: String { text("task.title") }
+
     /// {count} 项待办 · {count} to do
     public func taskTodo(count: Any) -> String { format("task.todo", [("count", count)]) }
+
+    /// 未填写 · Not provided
+    public var taskUnspecified: String { text("task.unspecified") }
+
+    /// 你有一项新任务 · You have a new assignment
+    public var taskUpdateAdd: String { text("task.updateAdd") }
+
+    /// 更新了你负责的任务 · A task assigned to you changed
+    public var taskUpdateKeep: String { text("task.updateKeep") }
+
+    /// 你无需继续处理这项任务 · You are no longer assigned to this task
+    public var taskUpdateRemove: String { text("task.updateRemove") }
+
+    /// 任务已更新 · Task updated
+    public var taskUpdated: String { text("task.updated") }
+
+    /// 请重试或移除失败的附件 · Retry or remove the failed attachment
+    public var taskUploadFailed: String { text("task.uploadFailed") }
+
+    /// 上传中 · Uploading
+    public var taskUploading: String { text("task.uploading") }
 
     /// 你的部分已完成，任务仍在等待其他人。 · You finished your part. Waiting for others.
     public var taskWaiting: String { text("task.waiting") }
@@ -4086,42 +4236,92 @@ private let flareAppStringsZhCN: [String: String] = [
     "storage.clearTitle": "清理{name}",
     "sync.failed": "同步失败",
     "sync.loadingConversations": "正在读取消息",
+    "task.actor": "{name}修改了任务",
+    "task.add": "新增负责人",
+    "task.addFile": "添加附件",
+    "task.addHint": "可查看新任务和截止时间",
+    "task.added": "新增",
     "task.adjust": "调整截止时间",
+    "task.after": "改为",
     "task.all": "全部",
     "task.assigned": "分配给我",
     "task.assignees": "负责人",
+    "task.attachments": "附件",
+    "task.before": "原来",
     "task.cancel": "取消任务",
     "task.cancelHint": "取消后负责人不能再更新进度",
     "task.cancelled": "已取消",
     "task.cancelledBy": "由{name}取消",
+    "task.clear": "清空",
     "task.closed": "任务已取消，不能再更新进度。",
     "task.complete": "完成我的部分",
     "task.create": "新建",
+    "task.createTask": "创建任务",
     "task.creator": "{name}创建",
     "task.deadline": "{time} 截止",
+    "task.description": "说明",
     "task.detail": "任务详情",
+    "task.discard": "放弃修改",
+    "task.discardHint": "尚未保存，确认放弃修改？",
     "task.done": "已完成",
     "task.due": "截止时间",
+    "task.edit": "编辑",
+    "task.editTask": "编辑任务",
     "task.empty": "暂无{status}的任务",
+    "task.emptyDetail": "选择任务查看详情",
+    "task.fileHint": "最多添加 5 个附件，每个不超过 5 MiB",
+    "task.fileRetry": "重试",
     "task.finished": "全员已完成",
     "task.finishedAll": "你的部分已完成，所有人都已完成。",
+    "task.history": "修改记录",
+    "task.historyCount": "{count} 次",
+    "task.historyEmpty": "暂时没有修改记录",
+    "task.historyNone": "暂无修改",
+    "task.keep": "继续负责",
+    "task.keepHint": "可查看本次修改",
     "task.late": "{count} 项已逾期",
+    "task.latest": "最新",
     "task.me": "{name}（我）",
     "task.mine": "我的任务",
     "task.myDone": "我已完成",
     "task.noDeadline": "无截止时间",
     "task.noItems": "本群暂无分配给我的任务",
+    "task.noNotify": "无需通知",
     "task.noTodo": "暂无待办",
+    "task.notify": "保存后通知",
     "task.offline": "离线，仅可查看已保存的任务",
     "task.open": "进行中",
     "task.overdue": "已逾期",
     "task.pending": "待完成",
+    "task.people": "{count} 人",
+    "task.previewFailed": "无法预览附件，请重试",
     "task.progress": "{done} / {total} 已完成",
+    "task.readUpdate": "查看修改",
+    "task.reading": "读取中",
+    "task.recipients": "通知范围",
+    "task.remove": "不再负责",
+    "task.removeDone": "移除已完成的负责人",
+    "task.removeDoneHint": "移除后，该负责人的完成记录不再计入进度。",
+    "task.removeFile": "移除附件",
+    "task.removeHint": "仅提示无需再处理，不显示新内容",
+    "task.removed": "移除",
     "task.reopen": "撤销完成",
     "task.result": "{status} · {count} 项",
+    "task.save": "保存",
+    "task.saveHint": "保存后，以下成员会在任务列表里看到更新，群里不会发新消息。",
+    "task.send": "创建并发送",
+    "task.sendGroup": "创建并发送到群聊",
     "task.showAll": "查看全部",
     "task.status": "任务状态",
+    "task.title": "标题",
     "task.todo": "{count} 项待办",
+    "task.unspecified": "未填写",
+    "task.updateAdd": "你有一项新任务",
+    "task.updateKeep": "更新了你负责的任务",
+    "task.updateRemove": "你无需继续处理这项任务",
+    "task.updated": "任务已更新",
+    "task.uploadFailed": "请重试或移除失败的附件",
+    "task.uploading": "上传中",
     "task.waiting": "你的部分已完成，任务仍在等待其他人。",
     "time.daysAgo": "{count}天前",
     "time.hoursAgo": "{count}小时前",
@@ -5111,42 +5311,92 @@ private let flareAppStringsEnUS: [String: String] = [
     "storage.clearTitle": "Clear {name}",
     "sync.failed": "Sync failed",
     "sync.loadingConversations": "Reading messages",
+    "task.actor": "{name} edited the task",
+    "task.add": "Newly assigned",
+    "task.addFile": "Add attachment",
+    "task.addHint": "Can view the assignment and deadline",
+    "task.added": "Added",
     "task.adjust": "Change deadline",
+    "task.after": "After",
     "task.all": "All",
     "task.assigned": "Assigned to me",
     "task.assignees": "Assignees",
+    "task.attachments": "Attachments",
+    "task.before": "Before",
     "task.cancel": "Cancel task",
     "task.cancelHint": "Assignees will no longer be able to update progress.",
     "task.cancelled": "Cancelled",
     "task.cancelledBy": "Cancelled by {name}",
+    "task.clear": "Clear",
     "task.closed": "This task was cancelled. Progress is locked.",
     "task.complete": "Complete my part",
     "task.create": "New",
+    "task.createTask": "Create a task",
     "task.creator": "Created by {name}",
     "task.deadline": "Due {time}",
+    "task.description": "Description",
     "task.detail": "Task details",
+    "task.discard": "Discard changes",
+    "task.discardHint": "Discard your unsaved changes?",
     "task.done": "Done",
     "task.due": "Deadline",
+    "task.edit": "Edit",
+    "task.editTask": "Edit task",
     "task.empty": "No tasks · {status}",
+    "task.emptyDetail": "Select a task to view details",
+    "task.fileHint": "Up to 5 files of 5 MiB each",
+    "task.fileRetry": "Retry",
     "task.finished": "Everyone is done",
     "task.finishedAll": "You finished your part. Everyone is done.",
+    "task.history": "Change history",
+    "task.historyCount": "{count} edits",
+    "task.historyEmpty": "No edits yet",
+    "task.historyNone": "No changes",
+    "task.keep": "Still assigned",
+    "task.keepHint": "Can view the changes",
     "task.late": "{count} overdue",
+    "task.latest": "Latest",
     "task.me": "{name} (me)",
     "task.mine": "My tasks",
     "task.myDone": "My part is done",
     "task.noDeadline": "No deadline",
     "task.noItems": "No tasks assigned to you here",
+    "task.noNotify": "No notifications",
     "task.noTodo": "Nothing to do",
+    "task.notify": "Notify on save",
     "task.offline": "Offline. Saved tasks are read-only.",
     "task.open": "Open",
     "task.overdue": "Overdue",
     "task.pending": "Pending",
+    "task.people": "{count} people",
+    "task.previewFailed": "Could not preview attachment. Try again.",
     "task.progress": "{done} / {total} complete",
+    "task.readUpdate": "View changes",
+    "task.reading": "Loading",
+    "task.recipients": "Recipients",
+    "task.remove": "Unassigned",
+    "task.removeDone": "Remove a person who completed their part",
+    "task.removeDoneHint": "Their completed work will no longer count toward progress.",
+    "task.removeFile": "Remove attachment",
+    "task.removeHint": "Sees only the removal notice, without new content",
+    "task.removed": "Removed",
     "task.reopen": "Undo completion",
     "task.result": "{status} · {count}",
+    "task.save": "Save",
+    "task.saveHint": "These members will see the update in their task list. No message will be sent to the group.",
+    "task.send": "Create and send",
+    "task.sendGroup": "Create and send to group",
     "task.showAll": "Show all",
     "task.status": "Task status",
+    "task.title": "Title",
     "task.todo": "{count} to do",
+    "task.unspecified": "Not provided",
+    "task.updateAdd": "You have a new assignment",
+    "task.updateKeep": "A task assigned to you changed",
+    "task.updateRemove": "You are no longer assigned to this task",
+    "task.updated": "Task updated",
+    "task.uploadFailed": "Retry or remove the failed attachment",
+    "task.uploading": "Uploading",
     "task.waiting": "You finished your part. Waiting for others.",
     "time.daysAgo": "{count}d ago",
     "time.hoursAgo": "{count}h ago",

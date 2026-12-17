@@ -221,7 +221,10 @@ watch(() => [props.item, props.conversationId, session.value], () => { void load
 </script>
 
 <template>
-  <component :is="pageMode ? FlareDrawer : FlareBottomSheet" :open="Boolean(item)" :title="title" :dismissible="!busyActionId"
+  <slot v-if="$slots.task && !bundleShown && !loading && !directing && item?.pluginId === 'plugin.task'
+      && item.contributionId === 'plugin.task.compose' && formAction?.id === 'create'" name="task"
+      :inputs="formInputs" :members="members" />
+  <component v-else :is="pageMode ? FlareDrawer : FlareBottomSheet" :open="Boolean(item)" :title="title" :dismissible="!busyActionId"
     v-bind="pageMode ? { titleHidden: true, showClose: false, contentPadding: 'none' } : {}" @close="close">
     <component :is="pageMode ? FlareScreen : 'div'" v-bind="pageMode ? { title, back: true, scroll: false, surface: 'surface' } : {}" @back="close">
     <div :class="{ 'core-plugin-entry__page': pageMode }">
