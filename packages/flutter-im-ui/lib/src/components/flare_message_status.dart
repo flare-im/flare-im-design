@@ -7,6 +7,7 @@ import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
 import 'flare_hit_slop.dart';
 import 'flare_message_change.dart';
+import 'flare_receipt_focus.dart';
 
 /// The receipt status a bubble draws (the core SDK's MessageReceiptView
 /// status, or the visual projection of the lifecycle): five states, with no
@@ -157,16 +158,20 @@ class FlareMessageStatus extends StatelessWidget {
           button: true,
           label: strings.messageSendFailedRetry,
           excludeSemantics: true,
-          child: Tooltip(
-            message: strings.messageSendFailedRetry,
-            triggerMode: TooltipTriggerMode.manual,
-            excludeFromSemantics: true,
-            child: FlareHitSlop(
-              key: retryKey,
-              child: GestureDetector(
-                onTap: onResend,
-                behavior: HitTestBehavior.opaque,
-                child: glyph,
+          child: FlareHitSlop(
+            key: retryKey,
+            child: GestureDetector(
+              onTap: onResend,
+              behavior: HitTestBehavior.opaque,
+              child: FlareReceiptFocus(
+                onActivate: onResend!,
+                glyph: (key) => Tooltip(
+                  key: key,
+                  message: strings.messageSendFailedRetry,
+                  triggerMode: TooltipTriggerMode.manual,
+                  excludeFromSemantics: true,
+                  child: glyph,
+                ),
               ),
             ),
           ),

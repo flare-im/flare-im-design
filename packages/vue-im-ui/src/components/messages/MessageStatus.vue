@@ -6,6 +6,7 @@ import {
   type MessageLifecycle,
   type MessageStatusState,
 } from "../../shared/contracts/message-lifecycle";
+import { flareListSeparator } from "../../shared/contracts/message-receipt";
 import MessageDoubleCheckIcon from "./MessageDoubleCheckIcon.vue";
 import { flareIcons } from "../../shared/icons";
 
@@ -29,7 +30,7 @@ const emit = defineEmits<{
   (event: "resend"): void;
 }>();
 
-const { t } = useFlareI18n();
+const { t, locale } = useFlareI18n();
 const instance = getCurrentInstance();
 
 const effectiveStatus = computed<MessageStatusState>(() => {
@@ -43,8 +44,13 @@ const STATE_KEYS: Record<MessageStatusState, string> = {
   read: "message.peerRead",
   failed: "message.sendFailedRetry",
 };
-const stateLabel = computed(() => t(STATE_KEYS[effectiveStatus.value]));
 const canResend = computed(() => Boolean(instance?.vnode.props?.onResend));
+const stateLabel = computed(() => {
+  if (effectiveStatus.value !== "failed" || (canResend.value && !props.retryUnavailableReason)) {
+    return t(STATE_KEYS[effectiveStatus.value]);
+  }
+  return [t("message.failed"), props.retryUnavailableReason].filter(Boolean).join(flareListSeparator(locale.value));
+});
 const toneClass = computed(() => props.tone === "onOutgoing" ? "on-outgoing" : "default");
 /** Tapped while retry cannot run: the reason shows beside the badge until the pointer or focus leaves. */
 const reasonShown = ref(false);

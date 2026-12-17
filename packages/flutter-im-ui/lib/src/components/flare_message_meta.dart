@@ -7,6 +7,7 @@ import '../models/message_surface.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_hit_slop.dart';
+import 'flare_receipt_focus.dart';
 import 'flare_message_change.dart';
 import 'flare_message_status.dart';
 
@@ -255,7 +256,7 @@ class FlareMessageMeta extends StatelessWidget {
       child: _action(
         readRingKey,
         open,
-        _FocusRing(onActivate: open, glyph: glyph),
+        FlareReceiptFocus(onActivate: open, glyph: glyph),
       ),
     );
   }
@@ -286,53 +287,6 @@ class FlareMessageMeta extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A keyboard stop around the read ring: Enter or Space opens the read list,
-/// with the focus ring drawn while the keyboard is in use.
-class _FocusRing extends StatefulWidget {
-  const _FocusRing({required this.onActivate, required this.glyph});
-
-  final VoidCallback onActivate;
-  final Widget Function(Key) glyph;
-
-  @override
-  State<_FocusRing> createState() => _FocusRingState();
-}
-
-class _FocusRingState extends State<_FocusRing> {
-  bool _focused = false;
-  var _tooltip = GlobalKey<TooltipState>();
-
-  @override
-  Widget build(BuildContext context) => FocusableActionDetector(
-    onShowFocusHighlight: (value) => setState(() => _focused = value),
-    onFocusChange: (focused) {
-      if (focused) {
-        _tooltip.currentState?.ensureTooltipVisible();
-      } else {
-        // Retire this tooltip only. Another ring may already have focus.
-        setState(() => _tooltip = GlobalKey<TooltipState>());
-      }
-    },
-    actions: {
-      ActivateIntent: CallbackAction<ActivateIntent>(
-        onInvoke: (_) {
-          widget.onActivate();
-          return null;
-        },
-      ),
-    },
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: _focused
-            ? Border.all(color: FlareColors.of(context).focusRing, width: 2)
-            : null,
-      ),
-      child: widget.glyph(_tooltip),
-    ),
-  );
 }
 
 /// The read ring: [FlareMessageReadRingState.none] an empty ring, partial a

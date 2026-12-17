@@ -1,5 +1,6 @@
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'glyph_finder.dart';
@@ -231,6 +232,10 @@ void main() {
             const Offset(2, 2),
       );
       expect(resent, 2);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(resent, 3);
     });
 
     testWidgets('without onResend the failed glyph is inert', (tester) async {

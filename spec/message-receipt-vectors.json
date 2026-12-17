@@ -469,6 +469,10 @@
     }
   ],
   "markRules": {
+    "interactionTarget": {
+      "mobileMinPx": 44,
+      "desktopMinPx": 28
+    },
     "note": "P5 (five-app UI alignment) replaces glyphs, cases, accessibility and the rules glyph, readSummary, readSummaryTap and summaryColour. Kits read marks and labels; the older keys are deleted once all four kits have moved.",
     "mark": "Own messages only; incoming messages show nothing. pending dots, sending a static clock (no animation), failed a red round exclamation badge outside the bubble (tap retries in place; offline keeps the badge, disables retry and says why), sent a single check, read a double check in status.read. Glyph accessible names: messagePending, messageSending, messageSendFailedRetry, messageSent, messagePeerRead.",
     "ring": "Group, own, status sent or read, with a valid readSummary: readCount, unreadCount and total are non-negative integers, total > 0 and readCount + unreadCount == total. The mark is a 17 (sizes.component.readReceiptRingSize) read ring after the time: state none (readCount 0) an empty ring, partial a sector growing clockwise from 12 o'clock by fraction = readCount / total, all (unreadCount 0) a solid circle with a check. White inside an outgoing bubble, the brand accent on surfaces. Any other summary (missing, contradictory, zero total) falls back to the send status, and a group message without a ring always shows a single check (never a double check), with no list entry.",

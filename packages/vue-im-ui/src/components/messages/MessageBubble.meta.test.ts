@@ -182,7 +182,7 @@ describe("media message metadata", () => {
     expect(onResend).toHaveBeenCalledWith("client-1");
     const passive = setup(contents[0], true, "pc", { status: "failed" });
     expect(passive.find(".message-failed-badge button").exists()).toBe(false);
-    expect(passive.get(".message-failed-badge").attributes("aria-label")).toBe("发送失败，重试");
+    expect(passive.get(".message-failed-badge").attributes("aria-label")).toBe("发送失败");
     const offline = vi.fn();
     const reason = { menuConfig: { retryUnavailableReason: "离线，暂不可发送" } };
     // A text can wait in the outbox, so it still retries offline.
@@ -191,6 +191,7 @@ describe("media message metadata", () => {
     const blocked = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "failed", messageType: 19 }, { onResend: offline }, reason);
     const key = blocked.get(".message-failed-badge button");
     expect(key.attributes("aria-disabled")).toBe("true");
+    expect(key.attributes("aria-label")).toBe("发送失败，离线，暂不可发送");
     expect(key.attributes("title")).toBe("离线，暂不可发送");
     await key.trigger("click");
     expect(offline).not.toHaveBeenCalled();
