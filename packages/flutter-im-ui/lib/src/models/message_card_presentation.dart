@@ -1,10 +1,29 @@
 import 'message_intent.dart';
 
+enum FlareMessageCardKind {
+  chain,
+  schedule,
+  announcement,
+  draft,
+  task,
+  miniProgram,
+  topic,
+  application,
+}
+
+enum FlareMessageCardActionAppearance { primary, link, secondary }
+
 /// Card copy and action state from a host projection.
 class FlareMessageCardPresentation {
   const FlareMessageCardPresentation({
     required this.label,
     required this.title,
+    this.kind,
+    this.date,
+    this.note = '',
+    this.progress,
+    this.done,
+    this.headerAction,
     this.body = '',
     this.status = '',
     this.previewUrl,
@@ -13,6 +32,12 @@ class FlareMessageCardPresentation {
     this.actions = const [],
   });
 
+  final FlareMessageCardKind? kind;
+  final ({String month, String day})? date;
+  final String note;
+  final ({int completed, int total, String label})? progress;
+  final bool? done;
+  final FlareMessageCardAction? headerAction;
   final String label;
   final String title;
   final String body;
@@ -24,8 +49,13 @@ class FlareMessageCardPresentation {
 }
 
 class FlareMessageCardAction {
-  const FlareMessageCardAction({required this.action, required this.label});
+  const FlareMessageCardAction({
+    required this.action,
+    required this.label,
+    this.appearance = FlareMessageCardActionAppearance.primary,
+  });
 
   final FlareMessageIntentAction action;
+  final FlareMessageCardActionAppearance appearance;
   final String label;
 }

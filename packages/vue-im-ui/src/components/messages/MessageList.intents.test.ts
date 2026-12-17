@@ -166,6 +166,23 @@ describe("MessageList host intents", () => {
     expect(wrap(poll.content, {}).findAll("button.opt")).toHaveLength(0);
   });
 
+  it("shows a projected schedule date with no available booking action", async () => {
+    const schedule = {
+      ...message("schedule", 3, { contentType: "schedule", schedule: { title: "Night shift" } }),
+      cardPresentation: {
+        label: "Schedule", title: "Night shift", body: "03:00 – 04:00",
+        date: { month: "DEC", day: "14" }, note: "Starts in 14 hours",
+        actions: [{ action: "acceptSchedule", label: "Accept" }] as const,
+      },
+    };
+    const host = mountList({ messages: [schedule], onIntent: vi.fn() });
+    await flushPromises();
+    expect(host.text()).toContain("DEC");
+    expect(host.text()).toContain("Starts in 14 hours");
+    expect(host.findAll("button").some(button => button.text() === "Accept")).toBe(false);
+    host.unmount();
+  });
+
   it("keeps a projected announcement readable and offers only an available confirmation", async () => {
     const announcement = {
       ...message("notice", 3, { contentType: "announcement", announcement: { title: "Meeting moved" } }),

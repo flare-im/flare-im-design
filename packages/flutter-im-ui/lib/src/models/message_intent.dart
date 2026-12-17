@@ -36,6 +36,14 @@ enum FlareMessageIntentAction {
   openPollDetails,
   openDiscussion,
   openDraft,
+  renewDraft,
+  openScheduleDetails,
+  tentativeSchedule,
+  openChainDetails,
+  openAnnouncementDetails,
+  openTaskDetails,
+  completeTask,
+  openTopic,
 }
 
 /// Message actions reach the host through one callback. Only a retry that

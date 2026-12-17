@@ -109,6 +109,10 @@ for (const { id, downloadStatus } of rows) {
 const unread = rows.findIndex(row => row.unreadDivider);
 const unreadFromId = unread >= 0 ? rows[unread + 1]?.id : undefined;
 const active = sample.scene !== 'projection' && sample.id !== 'all-apps';
+const projectedActions = rows.flatMap(({ cardPresentation: card }) => [
+  ...(card?.headerAction ? [card.headerAction.action] : []),
+  ...(card?.actions ?? []).map(item => item.action),
+]);
 
 </script>
 
@@ -125,7 +129,7 @@ const active = sample.scene !== 'projection' && sample.id !== 'all-apps';
         :menu-config="{ resolveMediaAction: ({ message }) => downloadStates[message.clientMsgId] === 'downloaded' ? 'locate' : 'save' }"
         :show-self-avatar="false"
         current-user-id="me"
-        :available-intents="['openFile', 'cardOpen', 'readReceiptOpen', 'mediaAction', 'resend', 'resumeUpload', 'cancelUpload', ...(active ? ['vote', 'openPollDetails', 'taskToggle', 'confirmAnnouncement', 'checkIn', 'acceptSchedule', 'declineSchedule', 'joinChain', 'openMiniProgram', 'acceptGroupInvite', 'openDiscussion', 'openDraft'] as const : [])]"
+        :available-intents="['openFile', 'cardOpen', 'readReceiptOpen', 'mediaAction', 'resend', 'resumeUpload', 'cancelUpload', ...projectedActions, ...(active ? ['vote', 'openPollDetails', 'taskToggle'] as const : [])]"
         @intent="() => {}"
       />
     </main>

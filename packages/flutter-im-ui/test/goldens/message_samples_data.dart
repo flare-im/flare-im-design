@@ -200,9 +200,41 @@ FlareMessageContent sampleContent(SampleJson content) {
   }
 }
 
+FlareMessageCardAction _cardAction(SampleJson action) => FlareMessageCardAction(
+  action: FlareMessageIntentAction.values.byName(action['action'] as String),
+  label: action['label'] as String,
+  appearance: FlareMessageCardActionAppearance.values.byName(
+    action['appearance'] as String? ?? 'primary',
+  ),
+);
+
 FlareMessageCardPresentation? _cardPresentation(SampleJson? data) {
   if (data == null) return null;
   return FlareMessageCardPresentation(
+    kind: data['kind'] == null
+        ? null
+        : FlareMessageCardKind.values.byName(data['kind'] as String),
+    date: switch (data['date']) {
+      {'month': final String month, 'day': final String day} => (
+        month: month,
+        day: day,
+      ),
+      _ => null,
+    },
+    progress: switch (data['progress']) {
+      {
+        'completed': final int completed,
+        'total': final int total,
+        'label': final String label,
+      } =>
+        (completed: completed, total: total, label: label),
+      _ => null,
+    },
+    note: data['note'] as String? ?? '',
+    done: data['done'] as bool?,
+    headerAction: data['headerAction'] == null
+        ? null
+        : _cardAction(data['headerAction'] as SampleJson),
     label: data['label'] as String,
     title: data['title'] as String,
     body: data['body'] as String? ?? '',
@@ -217,17 +249,9 @@ FlareMessageCardPresentation? _cardPresentation(SampleJson? data) {
       ))
         (label: detail['label'] as String, value: detail['value'] as String),
     ],
-    actions: [
-      for (final action in List<SampleJson>.from(
-        data['actions'] as List? ?? [],
-      ))
-        FlareMessageCardAction(
-          action: FlareMessageIntentAction.values.byName(
-            action['action'] as String,
-          ),
-          label: action['label'] as String,
-        ),
-    ],
+    actions: List<SampleJson>.from(
+      data['actions'] as List? ?? [],
+    ).map(_cardAction).toList(),
   );
 }
 

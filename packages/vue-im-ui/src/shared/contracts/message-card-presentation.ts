@@ -9,9 +9,25 @@ export type FlareMessageCardAction =
   | "acceptGroupInvite"
   | "openPollDetails"
   | "openDiscussion"
-  | "openDraft";
+  | "openDraft"
+  | "renewDraft"
+  | "openScheduleDetails"
+  | "tentativeSchedule"
+  | "openChainDetails"
+  | "openAnnouncementDetails"
+  | "openTaskDetails"
+  | "completeTask"
+  | "openTopic";
+
+type CardAction = { action: FlareMessageCardAction; label: string; appearance?: "link" | "secondary" };
 
 export type FlareMessageCardPresentation = {
+  kind?: "chain" | "schedule" | "announcement" | "draft" | "task" | "miniProgram" | "topic" | "application";
+  date?: { month: string; day: string };
+  note?: string;
+  progress?: { completed: number; total: number; label: string };
+  done?: boolean;
+  headerAction?: CardAction;
   label: string;
   title: string;
   body?: string;
@@ -19,5 +35,5 @@ export type FlareMessageCardPresentation = {
   previewUrl?: string;
   participants?: readonly string[];
   details?: readonly { label: string; value: string }[];
-  actions?: readonly { action: FlareMessageCardAction; label: string }[];
+  actions?: readonly CardAction[];
 };

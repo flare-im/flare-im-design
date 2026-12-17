@@ -187,17 +187,12 @@ Future<void> _mount(
                         if (active) FlareMessageIntentAction.vote,
                         if (active) FlareMessageIntentAction.openPollDetails,
                         if (active) FlareMessageIntentAction.taskToggle,
-                        if (active) ...{
-                          FlareMessageIntentAction.confirmAnnouncement,
-                          FlareMessageIntentAction.checkIn,
-                          FlareMessageIntentAction.acceptSchedule,
-                          FlareMessageIntentAction.declineSchedule,
-                          FlareMessageIntentAction.joinChain,
-                          FlareMessageIntentAction.openMiniProgram,
-                          FlareMessageIntentAction.acceptGroupInvite,
-                          FlareMessageIntentAction.openDiscussion,
-                          FlareMessageIntentAction.openDraft,
-                        },
+                        for (final row in messages)
+                          if (row.cardPresentation case final card?) ...{
+                            if (card.headerAction case final action?)
+                              action.action,
+                            for (final item in card.actions) item.action,
+                          },
                       },
                       onIntent: (_) => null,
                     ),
