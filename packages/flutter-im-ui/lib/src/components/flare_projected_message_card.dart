@@ -54,6 +54,8 @@ class FlareProjectedMessageCard extends StatelessWidget {
     FlareMessageCardKind.miniProgram => 'mini-app',
     FlareMessageCardKind.topic => 'chats',
     FlareMessageCardKind.application => 'folder',
+    FlareMessageCardKind.payment => 'file',
+    FlareMessageCardKind.groupInvitation => 'people',
     null => _discussion ? 'chats' : null,
   };
 
@@ -72,6 +74,8 @@ class FlareProjectedMessageCard extends StatelessWidget {
     final preview = flareMediaImageProvider(card.previewUrl);
     final schedule = card.kind == FlareMessageCardKind.schedule;
     final draft = card.kind == FlareMessageCardKind.draft;
+    final payment = card.kind == FlareMessageCardKind.payment;
+    final invite = card.kind == FlareMessageCardKind.groupInvitation;
     final miniProgram = card.kind == FlareMessageCardKind.miniProgram;
     final inline =
         _discussion ||
@@ -146,13 +150,18 @@ class FlareProjectedMessageCard extends StatelessWidget {
                   FlareIcon(
                     icon,
                     size: FlareSizes.iconSizeSm,
-                    color: colors.primaryText,
+                    color: payment ? colors.successText : colors.primaryText,
                   ),
                 Expanded(
                   child: Text(
                     miniProgram ? card.body : card.label,
                     style: muted.copyWith(
-                      color: icon == null ? null : colors.primaryText,
+                      color: icon == null
+                          ? null
+                          : payment
+                          ? colors.successText
+                          : colors.primaryText,
+                      fontSize: payment ? FlareSizes.fontSizeLg : null,
                       fontWeight: icon == null ? null : FontWeight.w600,
                     ),
                   ),
@@ -192,8 +201,8 @@ class FlareProjectedMessageCard extends StatelessWidget {
                 ],
               )
             else ...[
-              if (!draft) title,
-              if (card.body.isNotEmpty && !miniProgram)
+              if (!draft && !invite && !payment) title,
+              if (card.body.isNotEmpty && !miniProgram && !invite && !payment)
                 Text(
                   card.body,
                   style: muted.copyWith(
@@ -201,6 +210,38 @@ class FlareProjectedMessageCard extends StatelessWidget {
                   ),
                 ),
             ],
+            if (invite)
+              Row(
+                spacing: FlareSizes.spacingSm,
+                children: [
+                  if (card.participants.isNotEmpty)
+                    SizedBox(
+                      width: 42,
+                      child: Wrap(
+                        spacing: 2,
+                        runSpacing: 2,
+                        children: [
+                          for (final name in card.participants.take(4))
+                            FlareAvatar(
+                              userId: name,
+                              displayName: name,
+                              size: 20,
+                            ),
+                        ],
+                      ),
+                    ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        title,
+                        if (card.body.isNotEmpty) Text(card.body, style: muted),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             for (final (index, detail) in card.details.indexed)
               Row(
                 spacing: FlareSizes.spacingXs,
@@ -217,6 +258,10 @@ class FlareProjectedMessageCard extends StatelessWidget {
                   Flexible(child: Text(detail.value, textAlign: TextAlign.end)),
                 ],
               ),
+            if (payment && card.body.isNotEmpty) ...[
+              Divider(height: 1, thickness: 1, color: colors.borderSecondary),
+              Text(card.body, style: muted),
+            ],
             if (card.progress case final progress? when progress.total > 0)
               LinearProgressIndicator(
                 borderRadius: BorderRadius.circular(FlareSizes.radiusFull),

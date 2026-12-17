@@ -9,6 +9,8 @@ enum FlareMessageCardKind {
   miniProgram,
   topic,
   application,
+  payment,
+  groupInvitation,
 }
 
 enum FlareMessageCardActionAppearance { primary, link, secondary }
@@ -28,6 +30,8 @@ class FlareMessageCardPresentation {
     this.status = '',
     this.previewUrl,
     this.details = const [],
+    this.recipientName,
+    this.amountLabel,
     this.participants = const [],
     this.actions = const [],
   });
@@ -45,6 +49,8 @@ class FlareMessageCardPresentation {
   final String? previewUrl;
   final List<String> participants;
   final List<({String label, String value})> details;
+  final String? recipientName;
+  final String? amountLabel;
   final List<FlareMessageCardAction> actions;
 }
 

@@ -11,7 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// packets stay tappable — that is how the viewer reaches the details.
 /// The colours the envelope glyph is painted with (its painter is private to
 /// the kit, so they are read by name).
-({Color body, Color bodyDeep, Color seal}) glyphOf(WidgetTester tester) {
+({Color body, Color flap, Color edge, Color seal}) glyphOf(
+  WidgetTester tester,
+) {
   final painter =
       tester
               .widget<CustomPaint>(find.byKey(FlareRedPacketCard.glyphKey))
@@ -19,7 +21,8 @@ import 'package:flutter_test/flutter_test.dart';
           as dynamic;
   return (
     body: painter.body as Color,
-    bodyDeep: painter.bodyDeep as Color,
+    flap: painter.flap as Color,
+    edge: painter.edge as Color,
     seal: painter.seal as Color,
   );
 }
@@ -43,6 +46,26 @@ List<Color> faceOf(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets(
+    'shows the details affordance only when the host opens the packet',
+    (tester) async {
+      Future<void> draw(VoidCallback? onOpen) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FlareRedPacketCard(blessing: '红包', onOpen: onOpen),
+          ),
+        ),
+      );
+      await draw(null);
+      expect(find.text('查看详情'), findsNothing);
+      var opened = 0;
+      await draw(() => opened++);
+      expect(find.text('查看详情'), findsOneWidget);
+      await tester.tap(find.text('查看详情'));
+      expect(opened, 1);
+    },
+  );
+
   final table =
       jsonDecode(File('../../spec/red-packet-vectors.json').readAsStringSync())
           as Map<String, dynamic>;
@@ -384,12 +407,13 @@ void main() {
           // The envelope glyph is painted from the same mixed colours.
           final glyph = glyphOf(tester);
           final target = colors.redPacketFadedMixTarget;
-          expectClose(glyph.body, fadedToward(colors.redPacketGold, target));
+          expectClose(glyph.body, fadedToward(colors.redPacketEnd, target));
+          expectClose(glyph.flap, fadedToward(colors.redPacketStart, target));
           expectClose(
-            glyph.bodyDeep,
+            glyph.edge,
             fadedToward(colors.redPacketGoldDeep, target),
           );
-          expectClose(glyph.seal, fadedToward(colors.redPacketEnd, target));
+          expectClose(glyph.seal, fadedToward(colors.redPacketGold, target));
           expect(find.byType(ColorFiltered), findsNothing);
           expect(find.byType(Opacity), findsNothing);
         },
@@ -441,9 +465,10 @@ void main() {
           );
           expect(find.text(flags.busy ? '处理中…' : '暂不可用'), findsOneWidget);
           final glyph = glyphOf(tester);
-          expect(glyph.body, colors.redPacketGold);
-          expect(glyph.bodyDeep, colors.redPacketGoldDeep);
-          expect(glyph.seal, colors.redPacketEnd);
+          expect(glyph.body, colors.redPacketEnd);
+          expect(glyph.flap, colors.redPacketStart);
+          expect(glyph.edge, colors.redPacketGoldDeep);
+          expect(glyph.seal, colors.redPacketGold);
           expect(find.byType(Opacity), findsNothing);
           expect(find.byType(ColorFiltered), findsNothing);
         },

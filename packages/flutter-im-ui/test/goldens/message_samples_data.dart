@@ -233,6 +233,8 @@ FlareMessageCardPresentation? _cardPresentation(SampleJson? data) {
       _ => null,
     },
     note: data['note'] as String? ?? '',
+    recipientName: data['recipientName'] as String?,
+    amountLabel: data['amountLabel'] as String?,
     done: data['done'] as bool?,
     headerAction: data['headerAction'] == null
         ? null
@@ -333,10 +335,14 @@ final sampleRenderers = <String, FlareContentBuilder>{
       onCallBack: () {},
     );
   },
-  'custom:plugin.redpacket.card': (context, content, render) =>
-      FlareRedPacketCard(
-        blessing: (content as FlareGenericContent).label,
-        brandName: 'Flare 红包',
-        onOpen: () {},
-      ),
+  'custom:plugin.redpacket.card': (context, content, render) {
+    final packet = content as FlareGenericContent;
+    final data = jsonDecode(packet.payloadJson!) as SampleJson;
+    return FlareRedPacketCard(
+      blessing: packet.label,
+      brandName: 'Flare 红包',
+      statusLabel: data['statusLabel'] as String?,
+      onOpen: () {},
+    );
+  },
 };

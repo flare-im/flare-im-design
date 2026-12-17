@@ -1829,6 +1829,7 @@
       "expand",
       "// 红包",
       "packetFinished",
+      "packetCardDetails",
       "packetTapToClaim",
       "packetBrand",
       "packetBusy",
@@ -13865,6 +13866,7 @@
         "ios"
       ]
     },
+    "packetCardDetails": {"zh": "查看详情", "en": "Details", "kits": ["flutter"]},
     "packetTapToClaim": {
       "zh": "领取红包",
       "en": "Open",

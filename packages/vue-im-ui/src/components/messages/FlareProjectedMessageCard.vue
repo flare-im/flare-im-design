@@ -19,6 +19,7 @@ const discussion = computed(() => props.card.actions?.some(item => item.action =
 const kindIcons: Record<NonNullable<FlareMessageCardPresentation["kind"]>, FlareIconName> = {
   chain: "multi-select", schedule: "calendar", announcement: "announcement", draft: "rich-text",
   task: "multi-select", miniProgram: "mini-app", topic: "chats", application: "folder",
+  payment: "file", groupInvitation: "people",
 };
 const icon = computed(() => discussion.value ? "chats" : props.card.kind && kindIcons[props.card.kind]);
 const preview = computed(() => safeExternalUrl(props.card.previewUrl));
@@ -46,9 +47,18 @@ const inlineFooter = computed(() => Boolean(discussion.value || props.card.kind 
       </div>
     </div>
     <template v-else>
-      <strong v-if="card.kind !== 'draft'" class="im-rich-message-card__title">{{ card.title }}</strong>
-      <p v-if="card.body && card.kind !== 'miniProgram'" class="im-rich-message-card__subtitle">{{ card.body }}</p>
+      <strong v-if="card.kind !== 'draft' && card.kind !== 'groupInvitation'" class="im-rich-message-card__title">{{ card.title }}</strong>
+      <p v-if="card.body && card.kind !== 'miniProgram' && card.kind !== 'payment' && card.kind !== 'groupInvitation'" class="im-rich-message-card__subtitle">{{ card.body }}</p>
     </template>
+    <div v-if="card.kind === 'groupInvitation'" class="im-projected-card__invite">
+      <div v-if="card.participants?.length" class="im-projected-card__mosaic">
+        <FlareAvatar v-for="name in card.participants.slice(0, 4)" :key="name" :user-id="name" :display-name="name" :size="20" />
+      </div>
+      <div>
+        <strong class="im-rich-message-card__title">{{ card.title }}</strong>
+        <p v-if="card.body" class="im-rich-message-card__subtitle">{{ card.body }}</p>
+      </div>
+    </div>
     <dl v-if="card.details?.length" :class="{ 'im-projected-card__numbered': card.kind === 'chain' }">
       <div v-for="(detail, index) in card.details" :key="index">
         <dt>
@@ -58,9 +68,13 @@ const inlineFooter = computed(() => Boolean(discussion.value || props.card.kind 
           </template>
           {{ detail.label }}
         </dt>
-        <dd>{{ detail.value }}</dd>
+        <dd :class="{ 'im-projected-card__amount': detail.label === card.amountLabel }">
+          <FlareAvatar v-if="detail.value === card.recipientName" :user-id="detail.value" :display-name="detail.value" :size="24" />
+          {{ detail.value }}
+        </dd>
       </div>
     </dl>
+    <p v-if="card.kind === 'payment' && card.body" class="im-projected-card__disclaimer">{{ card.body }}</p>
     <div v-if="card.progress && card.progress.total > 0" class="im-projected-card__progress">
       <progress :aria-label="card.progress.label" :value="card.progress.completed" :max="card.progress.total" />
     </div>
@@ -126,4 +140,11 @@ const inlineFooter = computed(() => Boolean(discussion.value || props.card.kind 
   display: block; width: 100%; height: var(--flare-size-spacing-xs); accent-color: var(--flare-color-primary);
 }
 .im-projected-card__done { color: var(--flare-color-success-text); }
+.im-projected-card--payment .im-projected-card__label { color: var(--flare-color-success-text); font-size: var(--flare-size-font-size-lg); }
+.im-projected-card--payment .im-rich-message-card__title { display: none; }
+.im-projected-card dd { display: flex; align-items: center; gap: var(--flare-size-spacing-xs); }
+.im-projected-card__amount { font-weight: 700; font-size: var(--flare-size-font-size-xl); }
+.im-projected-card__disclaimer { margin: 0; padding-block-start: var(--flare-size-spacing-xs); border-top: 1px solid var(--flare-color-border-secondary); color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-sm); }
+.im-projected-card__invite { display: flex; align-items: center; gap: var(--flare-size-spacing-sm); }
+.im-projected-card__mosaic { display: grid; grid-template-columns: repeat(2, 20px); gap: 2px; flex: none; }
 </style>

@@ -823,6 +823,7 @@ const FlareStrings flareStringsEnglish = FlareStrings(
   packetBestLuck: 'Best luck',
   packetBrand: 'Flare red packet',
   packetBusy: 'Processing…',
+  packetCardDetails: 'Details',
   packetCheckClaim: 'Check claim',
   packetCheckSend: 'Check the previous payment before sending another packet.',
   packetCheckout: 'Continue to checkout · {amount}',

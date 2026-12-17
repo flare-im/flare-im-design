@@ -267,6 +267,7 @@ class FlareStrings {
     this.expand = '展开',
     // 红包
     this.packetFinished = '已被领完',
+    this.packetCardDetails = '查看详情',
     this.packetTapToClaim = '领取红包',
     this.packetBrand = 'Flare 红包',
     this.packetBusy = '处理中…',
@@ -2090,6 +2091,7 @@ class FlareStrings {
   final String expand;
   // 红包
   final String packetFinished;
+  final String packetCardDetails;
   final String packetTapToClaim;
   final String packetBrand;
   final String packetBusy;
@@ -3967,6 +3969,7 @@ class FlareStrings {
     String? collapse,
     String? expand,
     String? packetFinished,
+    String? packetCardDetails,
     String? packetTapToClaim,
     String? packetBrand,
     String? packetBusy,
@@ -5411,6 +5414,7 @@ class FlareStrings {
       collapse: collapse ?? this.collapse,
       expand: expand ?? this.expand,
       packetFinished: packetFinished ?? this.packetFinished,
+      packetCardDetails: packetCardDetails ?? this.packetCardDetails,
       packetTapToClaim: packetTapToClaim ?? this.packetTapToClaim,
       packetBrand: packetBrand ?? this.packetBrand,
       packetBusy: packetBusy ?? this.packetBusy,

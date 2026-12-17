@@ -52,6 +52,8 @@ const renderers = {
       blessing: props.content.custom.title,
       brandName: 'Flare 红包',
       state: 'unopened',
+      statusLabel: props.content.custom.statusLabel,
+      onOpen: () => {},
     }),
   }),
 };

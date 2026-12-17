@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/red_packet.dart';
 import '../tokens/flare_tokens.dart';
 import '../tokens/flare_strings.dart';
+import 'flare_icon.dart';
 import 'flare_message_card_shell.dart';
 import 'red_packet_tint.dart';
 
@@ -114,7 +115,13 @@ class FlareRedPacketCard extends StatelessWidget {
                 FlareSizes.spacingLg,
                 FlareSizes.spacingSm,
               ),
-              child: _contents(palette, status, brandLabel, badge),
+              child: _contents(
+                palette,
+                status,
+                brandLabel,
+                badge,
+                canOpen ? strings.packetCardDetails : null,
+              ),
             ),
           ),
         ),
@@ -166,6 +173,7 @@ class FlareRedPacketCard extends StatelessWidget {
     String status,
     String brandLabel,
     ({String? badge, String? recipient}) badge,
+    String? details,
   ) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,59 +217,43 @@ class FlareRedPacketCard extends StatelessWidget {
       const SizedBox(height: FlareSizes.spacingMd),
       Container(height: 1, color: palette.rule),
       const SizedBox(height: FlareSizes.spacingSm),
-      if (badge.badge == null && badge.recipient == null)
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Text(
-            brandLabel,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _brandStyle(palette),
+      Row(
+        spacing: FlareSizes.spacingXs,
+        children: [
+          Expanded(
+            child: Wrap(
+              spacing: FlareSizes.spacingSm,
+              children: [
+                for (final value in [
+                  ?badge.badge,
+                  ?badge.recipient,
+                  brandLabel,
+                ])
+                  Text(
+                    value,
+                    style: _brandStyle(palette),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
           ),
-        )
-      else
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
+          if (details != null)
             Flexible(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (badge.badge case final label?)
-                    Flexible(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _brandStyle(palette),
-                      ),
-                    ),
-                  if (badge.recipient case final recipient?) ...[
-                    const SizedBox(width: FlareSizes.spacingSm),
-                    Flexible(
-                      child: Text(
-                        recipient,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _brandStyle(palette),
-                      ),
-                    ),
-                  ],
+                  Flexible(child: Text(details, style: _brandStyle(palette))),
+                  FlareIcon(
+                    'chevron-right',
+                    color: palette.soft,
+                    size: FlareSizes.iconSizeSm,
+                  ),
                 ],
               ),
             ),
-            const SizedBox(width: FlareSizes.spacingSm),
-            Flexible(
-              child: Text(
-                brandLabel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: _brandStyle(palette),
-              ),
-            ),
-          ],
-        ),
+        ],
+      ),
     ],
   );
 
@@ -280,10 +272,10 @@ class FlareRedPacketCard extends StatelessWidget {
         _GlyphPainter.width * _GlyphPainter.aspect,
       ),
       painter: _GlyphPainter(
-        body: palette.gold,
-        bodyDeep: palette.goldDeep,
-        seal: palette.end,
-        shadow: palette.flapShadow,
+        body: palette.end,
+        flap: palette.envelopeFlap,
+        seal: palette.gold,
+        edge: palette.goldDeep,
       ),
     ),
   );
@@ -297,6 +289,7 @@ class _Palette {
     : start = faded
           ? _tone(colors.redPacketStart, colors, true)
           : colors.redPacketEnd,
+      envelopeFlap = _tone(colors.redPacketStart, colors, faded),
       middle = faded
           ? _tone(colors.redPacketMiddle, colors, true)
           : colors.redPacketEnd,
@@ -310,8 +303,7 @@ class _Palette {
           : colors.redPacketOnSurface,
       rule = faded
           ? colors.redPacketFadedInk.withValues(alpha: 0.18)
-          : colors.redPacketOnSurface.withValues(alpha: 0.28),
-      flapShadow = colors.redPacketEnd.withValues(alpha: faded ? 0.12 : 0.25);
+          : colors.redPacketOnSurface.withValues(alpha: 0.28);
 
   final Color start;
   final Color middle;
@@ -322,82 +314,69 @@ class _Palette {
   final Color status;
   final Color soft;
   final Color rule;
-  final Color flapShadow;
+  final Color envelopeFlap;
 
   static Color _tone(Color color, FlareColors colors, bool faded) =>
       faded ? flareRedPacketFaded(color, colors) : color;
 }
 
-/// The small gold envelope on a card — body, flap and a red seal — drawn to
-/// the same geometry as iOS `RedPacketGlyph` and Compose `RedPacketGlyph`:
-/// 40 wide, 1.15 times as tall, corners 0.18 of the width, a flap 0.42 of the
-/// height whose curved edge dips 0.3 of the flap below its straight sides, and
-/// a seal 0.36 of the width centred on the lowest point of that edge. The body
-/// runs gold to goldDeep top to bottom; the flap is goldDeep over a one-pixel
-/// shadow of the deep red; the seal is the deep red. A spent card passes the
-/// colours already mixed toward the fade target.
+/// The envelope and seal use the same proportions as Vue's RedPacketGlyph.
 class _GlyphPainter extends CustomPainter {
   _GlyphPainter({
     required this.body,
-    required this.bodyDeep,
+    required this.flap,
     required this.seal,
-    required this.shadow,
+    required this.edge,
   });
 
   static const double width = 40;
   static const double aspect = 1.15;
-  static const double cornerShare = 0.18;
-  static const double flapShare = 0.42;
-  static const double flapDepthShare = 0.3;
-  static const double sealShare = 0.36;
-
   final Color body;
-  final Color bodyDeep;
+  final Color flap;
   final Color seal;
-  final Color shadow;
-
-  /// The flap: a rectangle whose bottom edge bows down to [flap] at the middle.
-  static Path flapPath(double w, double flap) {
-    final side = flap - flap * flapDepthShare;
-    // A quadratic curve through (w / 2, flap): its control point sits as far
-    // below the curve's lowest point as the sides are above it.
-    return Path()
-      ..moveTo(0, 0)
-      ..lineTo(w, 0)
-      ..lineTo(w, side)
-      ..quadraticBezierTo(w / 2, flap + (flap - side), 0, side)
-      ..close();
-  }
+  final Color edge;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final flap = size.height * flapShare;
     canvas.save();
-    canvas.clipRRect(
-      RRect.fromRectAndRadius(rect, Radius.circular(size.width * cornerShare)),
+    canvas.scale(size.width / 44, size.height / 50);
+    final envelope = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(2, 2, 40, 46),
+      const Radius.circular(8),
     );
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [body, bodyDeep],
-        ).createShader(rect),
-    );
-    final path = flapPath(size.width, flap);
+    canvas.drawRRect(envelope, Paint()..color = body);
+    final crease = Path()
+      ..moveTo(3, 13)
+      ..quadraticBezierTo(22, 32, 41, 13);
+    canvas.clipRRect(envelope);
+    final lid = Path()
+      ..moveTo(2, 2)
+      ..lineTo(42, 2)
+      ..lineTo(42, 13)
+      ..quadraticBezierTo(22, 33, 2, 13)
+      ..close();
+    canvas.drawPath(lid, Paint()..color = flap);
     canvas.drawPath(
-      path.shift(const Offset(0, 1)),
+      crease,
       Paint()
-        ..color = shadow
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
+        ..color = edge
+        ..strokeWidth = 1.6
+        ..style = PaintingStyle.stroke,
     );
-    canvas.drawPath(path, Paint()..color = bodyDeep);
-    canvas.drawCircle(
-      Offset(size.width / 2, flap),
-      size.width * sealShare / 2,
-      Paint()..color = seal,
+    canvas.drawCircle(const Offset(22, 22), 6.7, Paint()..color = seal);
+    final mark = Path()
+      ..moveTo(19, 25)
+      ..lineTo(20.6, 19)
+      ..lineTo(25.6, 19)
+      ..moveTo(20, 22)
+      ..lineTo(24, 22);
+    canvas.drawPath(
+      mark,
+      Paint()
+        ..color = body
+        ..strokeWidth = 1.8
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke,
     );
     canvas.restore();
   }
@@ -405,7 +384,7 @@ class _GlyphPainter extends CustomPainter {
   @override
   bool shouldRepaint(_GlyphPainter old) =>
       old.body != body ||
-      old.bodyDeep != bodyDeep ||
+      old.flap != flap ||
       old.seal != seal ||
-      old.shadow != shadow;
+      old.edge != edge;
 }

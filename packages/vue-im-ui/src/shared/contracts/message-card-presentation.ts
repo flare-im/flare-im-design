@@ -22,9 +22,11 @@ export type FlareMessageCardAction =
 type CardAction = { action: FlareMessageCardAction; label: string; appearance?: "link" | "secondary" };
 
 export type FlareMessageCardPresentation = {
-  kind?: "chain" | "schedule" | "announcement" | "draft" | "task" | "miniProgram" | "topic" | "application";
+  kind?: "chain" | "schedule" | "announcement" | "draft" | "task" | "miniProgram" | "topic" | "application" | "payment" | "groupInvitation";
   date?: { month: string; day: string };
   note?: string;
+  recipientName?: string;
+  amountLabel?: string;
   progress?: { completed: number; total: number; label: string };
   done?: boolean;
   headerAction?: CardAction;

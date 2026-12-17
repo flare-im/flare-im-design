@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import RedPacketGlyph from "./RedPacketGlyph.vue";
 import FlareIcon from "../general/FlareIcon.vue";
-import { computed } from "vue";
+import { computed, getCurrentInstance } from "vue";
 import {
   flareRedPacketCardBadge,
   flareRedPacketCardDimmed,
@@ -42,6 +42,7 @@ rowQuote?.claim();
 const quoteShown = computed(() => rowQuote?.active() ? rowQuote : null);
 // Every state but busy and disabled stays tappable: the host routes by the viewer's tapAction.
 const blocked = computed(() => props.disabled || props.busy);
+const instance = getCurrentInstance();
 const dimmed = computed(() => flareRedPacketCardDimmed(props.state));
 const badge = computed(() => flareRedPacketCardBadge(props.kind, props.recipientName));
 const STATUS_KEYS = {
@@ -89,7 +90,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
         <span v-if="badge.badge" class="flare-red-packet__kind" data-red-packet-badge="true">{{ t(`redPacket.badge.${badge.badge}`) }}</span>
         <span v-if="badge.recipient" class="flare-red-packet__recipient" data-red-packet-recipient="true">{{ t("redPacket.forRecipient", { name: badge.recipient }) }}</span>
         <span class="flare-red-packet__brand-name">{{ brandName?.trim() || t("redPacket.brand") }}</span>
-        <span class="flare-red-packet__details">{{ t("redPacket.cardDetails") }} <FlareIcon name="chevron-right" size="sm" /></span>
+        <span v-if="!blocked && instance?.vnode.props?.onOpen" class="flare-red-packet__details">{{ t("redPacket.cardDetails") }} <FlareIcon name="chevron-right" size="sm" /></span>
       </span>
     </button>
   </div>

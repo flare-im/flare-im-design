@@ -80,7 +80,7 @@ describe("FlareCallRecordCard", () => {
     expect(voice.get(".flare-call-record").attributes("aria-label")).toBe("语音通话 · 呼入，未接听");
     expect(voice.get(".flare-call-record__icon").attributes("aria-hidden")).toBe("true");
     const video = render({ media: "video", scope: "single", state: "ringing", viewerIsInitiator: true, canJoin: false, canCallBack: false }, "en-US");
-    expect(video.get(".flare-call-record").attributes("aria-label")).toBe("Video call, Waiting for answer");
+    expect(video.get(".flare-call-record").attributes("aria-label")).toBe("Video call · Outgoing, Waiting for answer");
   });
 
   it("emits join and callBack from its one action, and nothing while busy", async () => {
