@@ -302,6 +302,8 @@ class FlareLinkCardMessage extends StatelessWidget {
     required this.title,
     this.domain = '',
     this.source = '',
+    this.sourceIcon,
+    this.sourceTrailingLabel,
     this.warning = false,
     this.thumb,
     this.description,
@@ -313,6 +315,8 @@ class FlareLinkCardMessage extends StatelessWidget {
   final String title;
   final String domain;
   final String source;
+  final String? sourceIcon;
+  final String? sourceTrailingLabel;
   final bool warning;
   final String? thumb;
   final String? description;
@@ -339,7 +343,7 @@ class FlareLinkCardMessage extends StatelessWidget {
                   spacing: FlareSizes.spacingXs,
                   children: [
                     FlareIcon(
-                      warning ? 'warning' : 'file',
+                      sourceIcon ?? (warning ? 'warning' : 'file'),
                       size: FlareSizes.iconSizeSm,
                       color: c.primaryText,
                     ),
@@ -352,6 +356,17 @@ class FlareLinkCardMessage extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (sourceTrailingLabel case final label?)
+                      Flexible(
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            color: c.textSecondary,
+                            fontSize: FlareSizes.fontSizeXs,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               if (icon != null) icon!,

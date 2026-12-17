@@ -319,64 +319,17 @@ class FlareMessageContentView extends StatelessWidget {
     String icon,
     String label,
     VoidCallback? open,
-  ) {
-    final colors = FlareColors.of(context);
-    final content = SizedBox(
-      width: FlareSizes.componentRichCardWidth,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        spacing: FlareSizes.spacingXs,
-        children: [
-          Row(
-            spacing: FlareSizes.spacingXs,
-            children: [
-              FlareIcon(
-                icon,
-                size: FlareSizes.iconSizeSm,
-                color: colors.primaryText,
-              ),
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: colors.primaryText,
-                    fontWeight: FontWeight.w600,
-                    fontSize: FlareSizes.fontSizeSm,
-                  ),
-                ),
-              ),
-              if (open == null)
-                Text(
-                  FlareStrings.of(context).pollMessageReadOnly,
-                  style: TextStyle(
-                    color: colors.textSecondary,
-                    fontSize: FlareSizes.fontSizeXs,
-                  ),
-                ),
-            ],
-          ),
-          Text(
-            title,
-            style: TextStyle(
-              color: colors.textPrimary,
-              fontWeight: FontWeight.w700,
-              fontSize: FlareSizes.fontSizeLg,
-            ),
-          ),
-          if (body.isNotEmpty)
-            Text(
-              body,
-              style: TextStyle(
-                color: colors.textSecondary,
-                fontSize: FlareSizes.fontSizeSm,
-              ),
-            ),
-        ],
-      ),
-    );
-    return open == null ? content : InkWell(onTap: open, child: content);
-  }
+  ) => FlareLinkCardMessage(
+    title: title,
+    description: body,
+    descriptionMaxLines: null,
+    source: label,
+    sourceIcon: icon,
+    sourceTrailingLabel: open == null
+        ? FlareStrings.of(context).pollMessageReadOnly
+        : null,
+    onOpen: open,
+  );
 
   Widget _withMediaCaption(Widget media) {
     final caption = flareMediaCaption(content);
