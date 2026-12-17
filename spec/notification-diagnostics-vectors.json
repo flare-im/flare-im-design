@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "note": "What the notification check page (NotificationDiagnostics) shows for the host's `diagnostics.reach` result and the set of actions the host handles. The engine decides every check, its order, status, value and action; the kits only turn them into words, tones and buttons. The Vue and Flutter kits run this table against their own rules (`flareNotificationDiagnostics` and its helpers); SwiftUI and Compose are on the native backlog.",
+  "rules": {
+    "statuses": "ok, advice, warn and fail, in the tones success, info, warning and danger, with the icons success, info, warning and error. Any other status is unknown.",
+    "tone": "The banner's tone is the tone of the diagnosis' status; an unknown status reads neutral.",
+    "level": "push, link, periodic and foreground pick the banner's words; any other level, or none, reads foreground.",
+    "rows": "One row per check, in the order the engine sent them. A check whose id is not one of notifications, push, residentLink, batteryOptimization, standbyBucket, lastExit, autoStart and link, or whose status is unknown, is skipped. No checks leaves the banner alone.",
+    "text": "A row's words come from its id and value when the kit knows that value (table `texts`); otherwise from its id and status where the kit has words for them (notifications ok/warn/fail, autoStart advice); otherwise from the status alone (statusOk, statusAdvice, statusWarn, statusFail). The link values are the phases of `connection://status`: syncing, connecting, switching, reconnecting, waitingForNetwork and serviceUnavailable reuse the connection notice's words (connection*; switching reads as connecting, as the connection label does).",
+    "action": "A row offers its action only when it is one of requestNotificationPermission, openNotificationSettings, requestBatteryExemption, openBatterySettings, openAutoStartSettings, enableResidentLink and openConnectionDiagnostics and the host handles it. Otherwise the row is information only."
+  },
+  "driver": "`statuses` runs the tone and icon of a check status. `levels` runs the level rule. `texts` runs the text rule on one check (a missing value is null). `cases` runs flareNotificationDiagnostics(diagnosis, actions) and compares tone, level and rows (each row's id, tone, text and action; a missing action is null).",
+  "statuses": [
+    { "status": "ok", "tone": "success", "icon": "success" },
+    { "status": "advice", "tone": "info", "icon": "info" },
+    { "status": "warn", "tone": "warning", "icon": "warning" },
+    { "status": "fail", "tone": "danger", "icon": "error" }
+  ],
+  "levels": [
+    { "level": "push", "expect": "push" },
+    { "level": "link", "expect": "link" },
+    { "level": "periodic", "expect": "periodic" },
+    { "level": "foreground", "expect": "foreground" },
+    { "level": "satellite", "expect": "foreground" },
+    { "level": null, "expect": "foreground" }
+  ],
+  "texts": [
+    { "id": "notifications", "status": "ok", "value": null, "text": "notificationsOk" },
+    { "id": "notifications", "status": "warn", "value": null, "text": "notificationsNotAsked" },
+    { "id": "notifications", "status": "fail", "value": null, "text": "notificationsDenied" },
+    { "id": "notifications", "status": "advice", "value": null, "text": "statusAdvice" },
+    { "id": "push", "status": "ok", "value": "ready", "text": "pushReady" },
+    { "id": "push", "status": "warn", "value": "notEnabled", "text": "pushNotEnabled" },
+    { "id": "push", "status": "fail", "value": "notEnabled", "text": "pushNotEnabled" },
+    { "id": "push", "status": "warn", "value": "unavailable", "text": "pushUnavailable" },
+    { "id": "push", "status": "warn", "value": "pending", "text": "pushPending" },
+    { "id": "push", "status": "warn", "value": null, "text": "statusWarn" },
+    { "id": "residentLink", "status": "ok", "value": "running", "text": "residentLinkRunning" },
+    { "id": "residentLink", "status": "ok", "value": "pausedForPowerSaver", "text": "residentLinkPausedForPowerSaver" },
+    { "id": "residentLink", "status": "ok", "value": "notNeeded", "text": "residentLinkNotNeeded" },
+    { "id": "residentLink", "status": "warn", "value": "forbidden", "text": "residentLinkForbidden" },
+    { "id": "residentLink", "status": "warn", "value": "off", "text": "residentLinkOff" },
+    { "id": "residentLink", "status": "fail", "value": "notRunning", "text": "residentLinkNotRunning" },
+    { "id": "batteryOptimization", "status": "fail", "value": "restricted", "text": "batteryRestricted" },
+    { "id": "batteryOptimization", "status": "ok", "value": "exempt", "text": "batteryExempt" },
+    { "id": "batteryOptimization", "status": "warn", "value": "optimized", "text": "batteryOptimized" },
+    { "id": "batteryOptimization", "status": "ok", "value": "optimized", "text": "batteryOptimized" },
+    { "id": "batteryOptimization", "status": "ok", "value": "mystery", "text": "statusOk" },
+    { "id": "standbyBucket", "status": "ok", "value": "active", "text": "standbyActive" },
+    { "id": "standbyBucket", "status": "ok", "value": "workingSet", "text": "standbyWorkingSet" },
+    { "id": "standbyBucket", "status": "ok", "value": "frequent", "text": "standbyFrequent" },
+    { "id": "standbyBucket", "status": "warn", "value": "rare", "text": "standbyRare" },
+    { "id": "standbyBucket", "status": "ok", "value": "rare", "text": "standbyRare" },
+    { "id": "standbyBucket", "status": "fail", "value": "restricted", "text": "standbyRestricted" },
+    { "id": "standbyBucket", "status": "fail", "value": null, "text": "statusFail" },
+    { "id": "lastExit", "status": "warn", "value": "userRequested", "text": "lastExitUserRequested" },
+    { "id": "lastExit", "status": "advice", "value": "lowMemory", "text": "lastExitLowMemory" },
+    { "id": "lastExit", "status": "advice", "value": "other", "text": "statusAdvice" },
+    { "id": "autoStart", "status": "advice", "value": null, "text": "autoStartAdvice" },
+    { "id": "autoStart", "status": "ok", "value": null, "text": "statusOk" },
+    { "id": "link", "status": "ok", "value": "online", "text": "linkOnline" },
+    { "id": "link", "status": "ok", "value": "syncing", "text": "connectionSyncing" },
+    { "id": "link", "status": "warn", "value": "connecting", "text": "connectionConnecting" },
+    { "id": "link", "status": "warn", "value": "switching", "text": "connectionConnecting" },
+    { "id": "link", "status": "warn", "value": "reconnecting", "text": "connectionReconnecting" },
+    { "id": "link", "status": "warn", "value": "waitingForNetwork", "text": "connectionWaitingForNetwork" },
+    { "id": "link", "status": "warn", "value": "serviceUnavailable", "text": "connectionServiceUnavailable" },
+    { "id": "link", "status": "fail", "value": "actionRequired", "text": "linkActionRequired" },
+    { "id": "link", "status": "warn", "value": "teleporting", "text": "statusWarn" },
+    { "id": "link", "status": "fail", "value": null, "text": "statusFail" }
+  ],
+  "cases": [
+    {
+      "name": "android with push ready: every row is fine and offers nothing",
+      "diagnosis": {
+        "status": "ok",
+        "level": "push",
+        "checks": [
+          { "id": "notifications", "status": "ok" },
+          { "id": "push", "status": "ok", "value": "ready" },
+          { "id": "residentLink", "status": "ok", "value": "notNeeded" },
+          { "id": "batteryOptimization", "status": "ok", "value": "optimized" },
+          { "id": "link", "status": "ok", "value": "online" }
+        ]
+      },
+      "actions": ["requestNotificationPermission", "openNotificationSettings", "requestBatteryExemption", "openBatterySettings", "openAutoStartSettings", "enableResidentLink", "openConnectionDiagnostics"],
+      "expect": {
+        "tone": "success",
+        "level": "push",
+        "rows": [
+          { "id": "notifications", "tone": "success", "text": "notificationsOk", "action": null },
+          { "id": "push", "tone": "success", "text": "pushReady", "action": null },
+          { "id": "residentLink", "tone": "success", "text": "residentLinkNotNeeded", "action": null },
+          { "id": "batteryOptimization", "tone": "success", "text": "batteryOptimized", "action": null },
+          { "id": "link", "tone": "success", "text": "linkOnline", "action": null }
+        ]
+      }
+    },
+    {
+      "name": "notifications denied leads and offers the settings the host opens",
+      "diagnosis": {
+        "status": "fail",
+        "level": "foreground",
+        "checks": [
+          { "id": "notifications", "status": "fail", "action": "openNotificationSettings" },
+          { "id": "link", "status": "ok", "value": "online" }
+        ]
+      },
+      "actions": ["openNotificationSettings"],
+      "expect": {
+        "tone": "danger",
+        "level": "foreground",
+        "rows": [
+          { "id": "notifications", "tone": "danger", "text": "notificationsDenied", "action": "openNotificationSettings" },
+          { "id": "link", "tone": "success", "text": "linkOnline", "action": null }
+        ]
+      }
+    },
+    {
+      "name": "an action the host does not handle draws no button",
+      "diagnosis": {
+        "status": "fail",
+        "level": "foreground",
+        "checks": [{ "id": "notifications", "status": "fail", "action": "openNotificationSettings" }]
+      },
+      "actions": [],
+      "expect": {
+        "tone": "danger",
+        "level": "foreground",
+        "rows": [{ "id": "notifications", "tone": "danger", "text": "notificationsDenied", "action": null }]
+      }
+    },
+    {
+      "name": "android without push: the resident link is off, auto-start is advised, order is the engine's",
+      "diagnosis": {
+        "status": "warn",
+        "level": "periodic",
+        "checks": [
+          { "id": "push", "status": "warn", "value": "unavailable" },
+          { "id": "residentLink", "status": "warn", "value": "off", "action": "enableResidentLink" },
+          { "id": "standbyBucket", "status": "warn", "value": "rare" },
+          { "id": "autoStart", "status": "advice", "action": "openAutoStartSettings" },
+          { "id": "notifications", "status": "ok" },
+          { "id": "link", "status": "ok", "value": "syncing" }
+        ]
+      },
+      "actions": ["enableResidentLink", "openAutoStartSettings"],
+      "expect": {
+        "tone": "warning",
+        "level": "periodic",
+        "rows": [
+          { "id": "push", "tone": "warning", "text": "pushUnavailable", "action": null },
+          { "id": "residentLink", "tone": "warning", "text": "residentLinkOff", "action": "enableResidentLink" },
+          { "id": "standbyBucket", "tone": "warning", "text": "standbyRare", "action": null },
+          { "id": "autoStart", "tone": "info", "text": "autoStartAdvice", "action": "openAutoStartSettings" },
+          { "id": "notifications", "tone": "success", "text": "notificationsOk", "action": null },
+          { "id": "link", "tone": "success", "text": "connectionSyncing", "action": null }
+        ]
+      }
+    },
+    {
+      "name": "a refused service, a restricted app and a recent user stop",
+      "diagnosis": {
+        "status": "fail",
+        "level": "link",
+        "checks": [
+          { "id": "residentLink", "status": "fail", "value": "notRunning", "action": "openBatterySettings" },
+          { "id": "batteryOptimization", "status": "fail", "value": "restricted", "action": "openBatterySettings" },
+          { "id": "standbyBucket", "status": "fail", "value": "restricted", "action": "openBatterySettings" },
+          { "id": "lastExit", "status": "warn", "value": "userRequested", "action": "openAutoStartSettings" },
+          { "id": "notifications", "status": "ok" }
+        ]
+      },
+      "actions": ["openBatterySettings", "requestBatteryExemption"],
+      "expect": {
+        "tone": "danger",
+        "level": "link",
+        "rows": [
+          { "id": "residentLink", "tone": "danger", "text": "residentLinkNotRunning", "action": "openBatterySettings" },
+          { "id": "batteryOptimization", "tone": "danger", "text": "batteryRestricted", "action": "openBatterySettings" },
+          { "id": "standbyBucket", "tone": "danger", "text": "standbyRestricted", "action": "openBatterySettings" },
+          { "id": "lastExit", "tone": "warning", "text": "lastExitUserRequested", "action": null },
+          { "id": "notifications", "tone": "success", "text": "notificationsOk", "action": null }
+        ]
+      }
+    },
+    {
+      "name": "unknown ids and statuses are skipped, an unknown action draws nothing, an unknown value falls back",
+      "diagnosis": {
+        "status": "warn",
+        "level": "link",
+        "checks": [
+          { "id": "vendorPush", "status": "warn", "action": "openNotificationSettings" },
+          { "id": "push", "status": "critical", "value": "ready" },
+          { "id": "residentLink", "status": "warn", "value": "off", "action": "rebootPhone" },
+          { "id": "link", "status": "warn", "value": "teleporting", "action": "openConnectionDiagnostics" }
+        ]
+      },
+      "actions": ["openNotificationSettings", "rebootPhone", "openConnectionDiagnostics"],
+      "expect": {
+        "tone": "warning",
+        "level": "link",
+        "rows": [
+          { "id": "residentLink", "tone": "warning", "text": "residentLinkOff", "action": null },
+          { "id": "link", "tone": "warning", "text": "statusWarn", "action": "openConnectionDiagnostics" }
+        ]
+      }
+    },
+    {
+      "name": "no checks leaves the banner alone",
+      "diagnosis": { "status": "ok", "level": "link", "checks": [] },
+      "actions": ["openConnectionDiagnostics"],
+      "expect": { "tone": "success", "level": "link", "rows": [] }
+    },
+    {
+      "name": "an unknown level reads foreground and an unknown status is neutral",
+      "diagnosis": { "status": "critical", "level": "satellite", "checks": [{ "id": "notifications", "status": "ok" }] },
+      "actions": [],
+      "expect": {
+        "tone": "neutral",
+        "level": "foreground",
+        "rows": [{ "id": "notifications", "tone": "success", "text": "notificationsOk", "action": null }]
+      }
+    },
+    {
+      "name": "ios without deliverable push fails and the link offers the line page",
+      "diagnosis": {
+        "status": "fail",
+        "level": "periodic",
+        "checks": [
+          { "id": "push", "status": "fail", "value": "notEnabled" },
+          { "id": "link", "status": "warn", "value": "reconnecting", "action": "openConnectionDiagnostics" },
+          { "id": "notifications", "status": "ok" }
+        ]
+      },
+      "actions": ["requestNotificationPermission", "openNotificationSettings", "openConnectionDiagnostics"],
+      "expect": {
+        "tone": "danger",
+        "level": "periodic",
+        "rows": [
+          { "id": "push", "tone": "danger", "text": "pushNotEnabled", "action": null },
+          { "id": "link", "tone": "warning", "text": "connectionReconnecting", "action": "openConnectionDiagnostics" },
+          { "id": "notifications", "tone": "success", "text": "notificationsOk", "action": null }
+        ]
+      }
+    },
+    {
+      "name": "desktop: a permission not asked yet, a link that needs the person, a low-memory exit",
+      "diagnosis": {
+        "status": "fail",
+        "level": "link",
+        "checks": [
+          { "id": "link", "status": "fail", "value": "actionRequired", "action": "openConnectionDiagnostics" },
+          { "id": "notifications", "status": "warn", "action": "requestNotificationPermission" },
+          { "id": "lastExit", "status": "advice", "value": "lowMemory" }
+        ]
+      },
+      "actions": ["requestNotificationPermission", "openNotificationSettings", "openConnectionDiagnostics"],
+      "expect": {
+        "tone": "danger",
+        "level": "link",
+        "rows": [
+          { "id": "link", "tone": "danger", "text": "linkActionRequired", "action": "openConnectionDiagnostics" },
+          { "id": "notifications", "tone": "warning", "text": "notificationsNotAsked", "action": "requestNotificationPermission" },
+          { "id": "lastExit", "tone": "info", "text": "lastExitLowMemory", "action": null }
+        ]
+      }
+    }
+  ]
+}

@@ -122,6 +122,31 @@ export const curatedExamples = {
     },
   ],
 
+  NotificationDiagnostics: [
+    {
+      title: { en: "Notification check page, fed by diagnostics.reach", zh: "消息提醒检测页，接 diagnostics.reach" },
+      description: { en: "Run `diagnostics.reach` when the page opens, on return to the foreground and when a permission or the background state changes, and pass the result through. Name the action ids the app maps to a platform entry; rows with any other action are information only. The host owns the clipboard: export writes the result's `report`, then reports `copied` or `failed`.", zh: "页面打开、回到前台、权限或后台状态变化时调 `diagnostics.reach`，把结果原样传入。列出应用能映射到平台入口的动作 id，其它动作的行只作信息展示。剪贴板归宿主：导出时写入结果的 `report`，再告知 `copied` 或 `failed`。" },
+      vue: `<FlareNotificationDiagnostics
+  :diagnosis="diagnosis"
+  :failed="failed"
+  :actions="['requestNotificationPermission', 'openNotificationSettings', 'openConnectionDiagnostics']"
+  :export-outcome="exportOutcome"
+  @action="runAction"
+  @export="copyReport"
+  @retry="diagnose"
+/>`,
+      flutter: `FlareNotificationDiagnostics(
+  diagnosis: diagnosis,
+  failed: failed,
+  actions: const {'requestNotificationPermission', 'openNotificationSettings', 'requestBatteryExemption', 'openBatterySettings', 'openAutoStartSettings', 'enableResidentLink', 'openConnectionDiagnostics'},
+  exportOutcome: exportOutcome,
+  onAction: runAction,
+  onExport: copyReport,
+  onRetry: diagnose,
+)`,
+    },
+  ],
+
   UpdatePrompt: [
     {
       title: { en: "App shell, fed by the update status", zh: "应用外壳，接更新状态" },

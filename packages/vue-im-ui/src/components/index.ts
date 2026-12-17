@@ -60,6 +60,7 @@ export { default as FlareStartConversationDialog } from "./shell/FlareStartConve
 export { default as FlareConnectionLabel } from "./shell/FlareConnectionLabel.vue";
 export { default as FlareConnectionNotice } from "./shell/FlareConnectionNotice.vue";
 export { default as FlareAccessDiagnostics } from "./shell/FlareAccessDiagnostics.vue";
+export { default as FlareNotificationDiagnostics } from "./shell/FlareNotificationDiagnostics.vue";
 export { default as FlareUpdatePrompt } from "./shell/FlareUpdatePrompt.vue";
 
 // Phase C — general / contacts

@@ -1678,6 +1678,62 @@ class FlareStrings {
     this.reauthUnavailable = '没有可用的验证方式',
     this.scanContinueLogin = '登录后继续',
     this.scanProvidedBy = '由 {name} 提供',
+    // 消息提醒检测（NotificationDiagnostics，spec/notification-diagnostics-vectors.json）；链路几种状态用 connection*
+    this.notificationDiagnosticsEntry = '消息提醒检测',
+    this.notificationDiagnosticsLevelPush = '新消息由系统推送提醒',
+    this.notificationDiagnosticsLevelLink = '新消息由应用自己的连接提醒，应用要保持运行',
+    this.notificationDiagnosticsLevelPeriodic = '后台定期检查，提醒可能延迟',
+    this.notificationDiagnosticsLevelForeground = '只在打开应用时显示新消息',
+    this.notificationDiagnosticsNotifications = '通知权限',
+    this.notificationDiagnosticsPush = '系统推送',
+    this.notificationDiagnosticsResidentLink = '后台连接',
+    this.notificationDiagnosticsBatteryOptimization = '电池优化',
+    this.notificationDiagnosticsStandbyBucket = '待机分组',
+    this.notificationDiagnosticsLastExit = '上次退出',
+    this.notificationDiagnosticsAutoStart = '自启动',
+    this.notificationDiagnosticsLink = '消息连接',
+    this.notificationDiagnosticsNotificationsOk = '已允许',
+    this.notificationDiagnosticsNotificationsNotAsked = '还没有允许，新消息不会弹出提醒',
+    this.notificationDiagnosticsNotificationsDenied = '已关闭，新消息不会弹出提醒',
+    this.notificationDiagnosticsPushReady = '可用，应用不在前台时也能提醒',
+    this.notificationDiagnosticsPushNotEnabled = '这个应用还没有开通推送',
+    this.notificationDiagnosticsPushUnavailable = '本机暂时拿不到推送通道',
+    this.notificationDiagnosticsPushPending = '正在登记推送',
+    this.notificationDiagnosticsResidentLinkRunning = '正在运行',
+    this.notificationDiagnosticsResidentLinkPausedForPowerSaver = '省电模式下暂停，由系统推送提醒',
+    this.notificationDiagnosticsResidentLinkNotNeeded = '不需要，由系统推送提醒',
+    this.notificationDiagnosticsResidentLinkForbidden = '这个应用不允许后台连接',
+    this.notificationDiagnosticsResidentLinkOff = '已关闭，应用不在前台时收不到新消息',
+    this.notificationDiagnosticsResidentLinkNotRunning = '没有运行，可能被系统停止了',
+    this.notificationDiagnosticsBatteryRestricted = '后台受限，退到后台后会被停止',
+    this.notificationDiagnosticsBatteryExempt = '不受限制',
+    this.notificationDiagnosticsBatteryOptimized = '受系统电池优化管理',
+    this.notificationDiagnosticsStandbyActive = '活跃',
+    this.notificationDiagnosticsStandbyWorkingSet = '常用',
+    this.notificationDiagnosticsStandbyFrequent = '较常用',
+    this.notificationDiagnosticsStandbyRare = '很少使用，后台任务会被推迟',
+    this.notificationDiagnosticsStandbyRestricted = '受限，后台运行受到严格限制',
+    this.notificationDiagnosticsLastExitUserRequested = '最近被强行停止或划掉，再次打开前收不到提醒',
+    this.notificationDiagnosticsLastExitLowMemory = '最近因内存不足被系统关闭',
+    this.notificationDiagnosticsAutoStartAdvice = '允许自启动，并在最近任务里锁定应用',
+    this.notificationDiagnosticsLinkOnline = '已连接',
+    this.notificationDiagnosticsLinkActionRequired = '需要处理后才能收到消息',
+    this.notificationDiagnosticsStatusOk = '正常',
+    this.notificationDiagnosticsStatusAdvice = '建议调整',
+    this.notificationDiagnosticsStatusWarn = '可能影响提醒',
+    this.notificationDiagnosticsStatusFail = '会收不到提醒',
+    this.notificationDiagnosticsRequestNotificationPermission = '去允许',
+    this.notificationDiagnosticsOpenNotificationSettings = '去设置',
+    this.notificationDiagnosticsRequestBatteryExemption = '取消优化',
+    this.notificationDiagnosticsOpenBatterySettings = '电池设置',
+    this.notificationDiagnosticsOpenAutoStartSettings = '自启动设置',
+    this.notificationDiagnosticsEnableResidentLink = '开启',
+    this.notificationDiagnosticsOpenConnectionDiagnostics = '网络与线路',
+    this.notificationDiagnosticsLastAlert = '最近一次系统通知',
+    this.notificationDiagnosticsLastAlertNone = '本次启动后还没有',
+    this.notificationDiagnosticsCatchUpAlerts = '补提醒次数',
+    this.notificationDiagnosticsExport = '复制诊断信息',
+    this.notificationDiagnosticsReadFailed = '检测失败',
   });
 
   // 通话
@@ -3481,6 +3537,62 @@ class FlareStrings {
   final String reauthUnavailable;
   final String scanContinueLogin;
   final String scanProvidedBy;
+  // 消息提醒检测（NotificationDiagnostics，spec/notification-diagnostics-vectors.json）；链路几种状态用 connection*
+  final String notificationDiagnosticsEntry;
+  final String notificationDiagnosticsLevelPush;
+  final String notificationDiagnosticsLevelLink;
+  final String notificationDiagnosticsLevelPeriodic;
+  final String notificationDiagnosticsLevelForeground;
+  final String notificationDiagnosticsNotifications;
+  final String notificationDiagnosticsPush;
+  final String notificationDiagnosticsResidentLink;
+  final String notificationDiagnosticsBatteryOptimization;
+  final String notificationDiagnosticsStandbyBucket;
+  final String notificationDiagnosticsLastExit;
+  final String notificationDiagnosticsAutoStart;
+  final String notificationDiagnosticsLink;
+  final String notificationDiagnosticsNotificationsOk;
+  final String notificationDiagnosticsNotificationsNotAsked;
+  final String notificationDiagnosticsNotificationsDenied;
+  final String notificationDiagnosticsPushReady;
+  final String notificationDiagnosticsPushNotEnabled;
+  final String notificationDiagnosticsPushUnavailable;
+  final String notificationDiagnosticsPushPending;
+  final String notificationDiagnosticsResidentLinkRunning;
+  final String notificationDiagnosticsResidentLinkPausedForPowerSaver;
+  final String notificationDiagnosticsResidentLinkNotNeeded;
+  final String notificationDiagnosticsResidentLinkForbidden;
+  final String notificationDiagnosticsResidentLinkOff;
+  final String notificationDiagnosticsResidentLinkNotRunning;
+  final String notificationDiagnosticsBatteryRestricted;
+  final String notificationDiagnosticsBatteryExempt;
+  final String notificationDiagnosticsBatteryOptimized;
+  final String notificationDiagnosticsStandbyActive;
+  final String notificationDiagnosticsStandbyWorkingSet;
+  final String notificationDiagnosticsStandbyFrequent;
+  final String notificationDiagnosticsStandbyRare;
+  final String notificationDiagnosticsStandbyRestricted;
+  final String notificationDiagnosticsLastExitUserRequested;
+  final String notificationDiagnosticsLastExitLowMemory;
+  final String notificationDiagnosticsAutoStartAdvice;
+  final String notificationDiagnosticsLinkOnline;
+  final String notificationDiagnosticsLinkActionRequired;
+  final String notificationDiagnosticsStatusOk;
+  final String notificationDiagnosticsStatusAdvice;
+  final String notificationDiagnosticsStatusWarn;
+  final String notificationDiagnosticsStatusFail;
+  final String notificationDiagnosticsRequestNotificationPermission;
+  final String notificationDiagnosticsOpenNotificationSettings;
+  final String notificationDiagnosticsRequestBatteryExemption;
+  final String notificationDiagnosticsOpenBatterySettings;
+  final String notificationDiagnosticsOpenAutoStartSettings;
+  final String notificationDiagnosticsEnableResidentLink;
+  final String notificationDiagnosticsOpenConnectionDiagnostics;
+  final String notificationDiagnosticsLastAlert;
+  final String notificationDiagnosticsLastAlertNone;
+  final String notificationDiagnosticsCatchUpAlerts;
+  final String notificationDiagnosticsExport;
+  final String notificationDiagnosticsReadFailed;
 
   FlareStrings copyWith({
     String? microphone,
@@ -4784,6 +4896,61 @@ class FlareStrings {
     String? reauthUnavailable,
     String? scanContinueLogin,
     String? scanProvidedBy,
+    String? notificationDiagnosticsEntry,
+    String? notificationDiagnosticsLevelPush,
+    String? notificationDiagnosticsLevelLink,
+    String? notificationDiagnosticsLevelPeriodic,
+    String? notificationDiagnosticsLevelForeground,
+    String? notificationDiagnosticsNotifications,
+    String? notificationDiagnosticsPush,
+    String? notificationDiagnosticsResidentLink,
+    String? notificationDiagnosticsBatteryOptimization,
+    String? notificationDiagnosticsStandbyBucket,
+    String? notificationDiagnosticsLastExit,
+    String? notificationDiagnosticsAutoStart,
+    String? notificationDiagnosticsLink,
+    String? notificationDiagnosticsNotificationsOk,
+    String? notificationDiagnosticsNotificationsNotAsked,
+    String? notificationDiagnosticsNotificationsDenied,
+    String? notificationDiagnosticsPushReady,
+    String? notificationDiagnosticsPushNotEnabled,
+    String? notificationDiagnosticsPushUnavailable,
+    String? notificationDiagnosticsPushPending,
+    String? notificationDiagnosticsResidentLinkRunning,
+    String? notificationDiagnosticsResidentLinkPausedForPowerSaver,
+    String? notificationDiagnosticsResidentLinkNotNeeded,
+    String? notificationDiagnosticsResidentLinkForbidden,
+    String? notificationDiagnosticsResidentLinkOff,
+    String? notificationDiagnosticsResidentLinkNotRunning,
+    String? notificationDiagnosticsBatteryRestricted,
+    String? notificationDiagnosticsBatteryExempt,
+    String? notificationDiagnosticsBatteryOptimized,
+    String? notificationDiagnosticsStandbyActive,
+    String? notificationDiagnosticsStandbyWorkingSet,
+    String? notificationDiagnosticsStandbyFrequent,
+    String? notificationDiagnosticsStandbyRare,
+    String? notificationDiagnosticsStandbyRestricted,
+    String? notificationDiagnosticsLastExitUserRequested,
+    String? notificationDiagnosticsLastExitLowMemory,
+    String? notificationDiagnosticsAutoStartAdvice,
+    String? notificationDiagnosticsLinkOnline,
+    String? notificationDiagnosticsLinkActionRequired,
+    String? notificationDiagnosticsStatusOk,
+    String? notificationDiagnosticsStatusAdvice,
+    String? notificationDiagnosticsStatusWarn,
+    String? notificationDiagnosticsStatusFail,
+    String? notificationDiagnosticsRequestNotificationPermission,
+    String? notificationDiagnosticsOpenNotificationSettings,
+    String? notificationDiagnosticsRequestBatteryExemption,
+    String? notificationDiagnosticsOpenBatterySettings,
+    String? notificationDiagnosticsOpenAutoStartSettings,
+    String? notificationDiagnosticsEnableResidentLink,
+    String? notificationDiagnosticsOpenConnectionDiagnostics,
+    String? notificationDiagnosticsLastAlert,
+    String? notificationDiagnosticsLastAlertNone,
+    String? notificationDiagnosticsCatchUpAlerts,
+    String? notificationDiagnosticsExport,
+    String? notificationDiagnosticsReadFailed,
   }) {
     return FlareStrings(
       microphone: microphone ?? this.microphone,
@@ -6087,6 +6254,61 @@ class FlareStrings {
       reauthUnavailable: reauthUnavailable ?? this.reauthUnavailable,
       scanContinueLogin: scanContinueLogin ?? this.scanContinueLogin,
       scanProvidedBy: scanProvidedBy ?? this.scanProvidedBy,
+      notificationDiagnosticsEntry: notificationDiagnosticsEntry ?? this.notificationDiagnosticsEntry,
+      notificationDiagnosticsLevelPush: notificationDiagnosticsLevelPush ?? this.notificationDiagnosticsLevelPush,
+      notificationDiagnosticsLevelLink: notificationDiagnosticsLevelLink ?? this.notificationDiagnosticsLevelLink,
+      notificationDiagnosticsLevelPeriodic: notificationDiagnosticsLevelPeriodic ?? this.notificationDiagnosticsLevelPeriodic,
+      notificationDiagnosticsLevelForeground: notificationDiagnosticsLevelForeground ?? this.notificationDiagnosticsLevelForeground,
+      notificationDiagnosticsNotifications: notificationDiagnosticsNotifications ?? this.notificationDiagnosticsNotifications,
+      notificationDiagnosticsPush: notificationDiagnosticsPush ?? this.notificationDiagnosticsPush,
+      notificationDiagnosticsResidentLink: notificationDiagnosticsResidentLink ?? this.notificationDiagnosticsResidentLink,
+      notificationDiagnosticsBatteryOptimization: notificationDiagnosticsBatteryOptimization ?? this.notificationDiagnosticsBatteryOptimization,
+      notificationDiagnosticsStandbyBucket: notificationDiagnosticsStandbyBucket ?? this.notificationDiagnosticsStandbyBucket,
+      notificationDiagnosticsLastExit: notificationDiagnosticsLastExit ?? this.notificationDiagnosticsLastExit,
+      notificationDiagnosticsAutoStart: notificationDiagnosticsAutoStart ?? this.notificationDiagnosticsAutoStart,
+      notificationDiagnosticsLink: notificationDiagnosticsLink ?? this.notificationDiagnosticsLink,
+      notificationDiagnosticsNotificationsOk: notificationDiagnosticsNotificationsOk ?? this.notificationDiagnosticsNotificationsOk,
+      notificationDiagnosticsNotificationsNotAsked: notificationDiagnosticsNotificationsNotAsked ?? this.notificationDiagnosticsNotificationsNotAsked,
+      notificationDiagnosticsNotificationsDenied: notificationDiagnosticsNotificationsDenied ?? this.notificationDiagnosticsNotificationsDenied,
+      notificationDiagnosticsPushReady: notificationDiagnosticsPushReady ?? this.notificationDiagnosticsPushReady,
+      notificationDiagnosticsPushNotEnabled: notificationDiagnosticsPushNotEnabled ?? this.notificationDiagnosticsPushNotEnabled,
+      notificationDiagnosticsPushUnavailable: notificationDiagnosticsPushUnavailable ?? this.notificationDiagnosticsPushUnavailable,
+      notificationDiagnosticsPushPending: notificationDiagnosticsPushPending ?? this.notificationDiagnosticsPushPending,
+      notificationDiagnosticsResidentLinkRunning: notificationDiagnosticsResidentLinkRunning ?? this.notificationDiagnosticsResidentLinkRunning,
+      notificationDiagnosticsResidentLinkPausedForPowerSaver: notificationDiagnosticsResidentLinkPausedForPowerSaver ?? this.notificationDiagnosticsResidentLinkPausedForPowerSaver,
+      notificationDiagnosticsResidentLinkNotNeeded: notificationDiagnosticsResidentLinkNotNeeded ?? this.notificationDiagnosticsResidentLinkNotNeeded,
+      notificationDiagnosticsResidentLinkForbidden: notificationDiagnosticsResidentLinkForbidden ?? this.notificationDiagnosticsResidentLinkForbidden,
+      notificationDiagnosticsResidentLinkOff: notificationDiagnosticsResidentLinkOff ?? this.notificationDiagnosticsResidentLinkOff,
+      notificationDiagnosticsResidentLinkNotRunning: notificationDiagnosticsResidentLinkNotRunning ?? this.notificationDiagnosticsResidentLinkNotRunning,
+      notificationDiagnosticsBatteryRestricted: notificationDiagnosticsBatteryRestricted ?? this.notificationDiagnosticsBatteryRestricted,
+      notificationDiagnosticsBatteryExempt: notificationDiagnosticsBatteryExempt ?? this.notificationDiagnosticsBatteryExempt,
+      notificationDiagnosticsBatteryOptimized: notificationDiagnosticsBatteryOptimized ?? this.notificationDiagnosticsBatteryOptimized,
+      notificationDiagnosticsStandbyActive: notificationDiagnosticsStandbyActive ?? this.notificationDiagnosticsStandbyActive,
+      notificationDiagnosticsStandbyWorkingSet: notificationDiagnosticsStandbyWorkingSet ?? this.notificationDiagnosticsStandbyWorkingSet,
+      notificationDiagnosticsStandbyFrequent: notificationDiagnosticsStandbyFrequent ?? this.notificationDiagnosticsStandbyFrequent,
+      notificationDiagnosticsStandbyRare: notificationDiagnosticsStandbyRare ?? this.notificationDiagnosticsStandbyRare,
+      notificationDiagnosticsStandbyRestricted: notificationDiagnosticsStandbyRestricted ?? this.notificationDiagnosticsStandbyRestricted,
+      notificationDiagnosticsLastExitUserRequested: notificationDiagnosticsLastExitUserRequested ?? this.notificationDiagnosticsLastExitUserRequested,
+      notificationDiagnosticsLastExitLowMemory: notificationDiagnosticsLastExitLowMemory ?? this.notificationDiagnosticsLastExitLowMemory,
+      notificationDiagnosticsAutoStartAdvice: notificationDiagnosticsAutoStartAdvice ?? this.notificationDiagnosticsAutoStartAdvice,
+      notificationDiagnosticsLinkOnline: notificationDiagnosticsLinkOnline ?? this.notificationDiagnosticsLinkOnline,
+      notificationDiagnosticsLinkActionRequired: notificationDiagnosticsLinkActionRequired ?? this.notificationDiagnosticsLinkActionRequired,
+      notificationDiagnosticsStatusOk: notificationDiagnosticsStatusOk ?? this.notificationDiagnosticsStatusOk,
+      notificationDiagnosticsStatusAdvice: notificationDiagnosticsStatusAdvice ?? this.notificationDiagnosticsStatusAdvice,
+      notificationDiagnosticsStatusWarn: notificationDiagnosticsStatusWarn ?? this.notificationDiagnosticsStatusWarn,
+      notificationDiagnosticsStatusFail: notificationDiagnosticsStatusFail ?? this.notificationDiagnosticsStatusFail,
+      notificationDiagnosticsRequestNotificationPermission: notificationDiagnosticsRequestNotificationPermission ?? this.notificationDiagnosticsRequestNotificationPermission,
+      notificationDiagnosticsOpenNotificationSettings: notificationDiagnosticsOpenNotificationSettings ?? this.notificationDiagnosticsOpenNotificationSettings,
+      notificationDiagnosticsRequestBatteryExemption: notificationDiagnosticsRequestBatteryExemption ?? this.notificationDiagnosticsRequestBatteryExemption,
+      notificationDiagnosticsOpenBatterySettings: notificationDiagnosticsOpenBatterySettings ?? this.notificationDiagnosticsOpenBatterySettings,
+      notificationDiagnosticsOpenAutoStartSettings: notificationDiagnosticsOpenAutoStartSettings ?? this.notificationDiagnosticsOpenAutoStartSettings,
+      notificationDiagnosticsEnableResidentLink: notificationDiagnosticsEnableResidentLink ?? this.notificationDiagnosticsEnableResidentLink,
+      notificationDiagnosticsOpenConnectionDiagnostics: notificationDiagnosticsOpenConnectionDiagnostics ?? this.notificationDiagnosticsOpenConnectionDiagnostics,
+      notificationDiagnosticsLastAlert: notificationDiagnosticsLastAlert ?? this.notificationDiagnosticsLastAlert,
+      notificationDiagnosticsLastAlertNone: notificationDiagnosticsLastAlertNone ?? this.notificationDiagnosticsLastAlertNone,
+      notificationDiagnosticsCatchUpAlerts: notificationDiagnosticsCatchUpAlerts ?? this.notificationDiagnosticsCatchUpAlerts,
+      notificationDiagnosticsExport: notificationDiagnosticsExport ?? this.notificationDiagnosticsExport,
+      notificationDiagnosticsReadFailed: notificationDiagnosticsReadFailed ?? this.notificationDiagnosticsReadFailed,
     );
   }
 

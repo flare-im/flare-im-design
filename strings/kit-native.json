@@ -3352,7 +3352,63 @@
       "reauthResendIn",
       "reauthUnavailable",
       "scanContinueLogin",
-      "scanProvidedBy"
+      "scanProvidedBy",
+      "// 消息提醒检测（NotificationDiagnostics，spec/notification-diagnostics-vectors.json）；链路几种状态用 connection*",
+      "notificationDiagnosticsEntry",
+      "notificationDiagnosticsLevelPush",
+      "notificationDiagnosticsLevelLink",
+      "notificationDiagnosticsLevelPeriodic",
+      "notificationDiagnosticsLevelForeground",
+      "notificationDiagnosticsNotifications",
+      "notificationDiagnosticsPush",
+      "notificationDiagnosticsResidentLink",
+      "notificationDiagnosticsBatteryOptimization",
+      "notificationDiagnosticsStandbyBucket",
+      "notificationDiagnosticsLastExit",
+      "notificationDiagnosticsAutoStart",
+      "notificationDiagnosticsLink",
+      "notificationDiagnosticsNotificationsOk",
+      "notificationDiagnosticsNotificationsNotAsked",
+      "notificationDiagnosticsNotificationsDenied",
+      "notificationDiagnosticsPushReady",
+      "notificationDiagnosticsPushNotEnabled",
+      "notificationDiagnosticsPushUnavailable",
+      "notificationDiagnosticsPushPending",
+      "notificationDiagnosticsResidentLinkRunning",
+      "notificationDiagnosticsResidentLinkPausedForPowerSaver",
+      "notificationDiagnosticsResidentLinkNotNeeded",
+      "notificationDiagnosticsResidentLinkForbidden",
+      "notificationDiagnosticsResidentLinkOff",
+      "notificationDiagnosticsResidentLinkNotRunning",
+      "notificationDiagnosticsBatteryRestricted",
+      "notificationDiagnosticsBatteryExempt",
+      "notificationDiagnosticsBatteryOptimized",
+      "notificationDiagnosticsStandbyActive",
+      "notificationDiagnosticsStandbyWorkingSet",
+      "notificationDiagnosticsStandbyFrequent",
+      "notificationDiagnosticsStandbyRare",
+      "notificationDiagnosticsStandbyRestricted",
+      "notificationDiagnosticsLastExitUserRequested",
+      "notificationDiagnosticsLastExitLowMemory",
+      "notificationDiagnosticsAutoStartAdvice",
+      "notificationDiagnosticsLinkOnline",
+      "notificationDiagnosticsLinkActionRequired",
+      "notificationDiagnosticsStatusOk",
+      "notificationDiagnosticsStatusAdvice",
+      "notificationDiagnosticsStatusWarn",
+      "notificationDiagnosticsStatusFail",
+      "notificationDiagnosticsRequestNotificationPermission",
+      "notificationDiagnosticsOpenNotificationSettings",
+      "notificationDiagnosticsRequestBatteryExemption",
+      "notificationDiagnosticsOpenBatterySettings",
+      "notificationDiagnosticsOpenAutoStartSettings",
+      "notificationDiagnosticsEnableResidentLink",
+      "notificationDiagnosticsOpenConnectionDiagnostics",
+      "notificationDiagnosticsLastAlert",
+      "notificationDiagnosticsLastAlertNone",
+      "notificationDiagnosticsCatchUpAlerts",
+      "notificationDiagnosticsExport",
+      "notificationDiagnosticsReadFailed"
     ],
     "ios": [
       "// Call",
@@ -18220,6 +18276,281 @@
         "flutter",
         "ios"
       ]
+    },
+    "notificationDiagnosticsEntry": {
+      "zh": "消息提醒检测",
+      "en": "Notification check",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLevelPush": {
+      "zh": "新消息由系统推送提醒",
+      "en": "New messages arrive through system push",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLevelLink": {
+      "zh": "新消息由应用自己的连接提醒，应用要保持运行",
+      "en": "New messages arrive over the app's own connection, so keep the app running",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLevelPeriodic": {
+      "zh": "后台定期检查，提醒可能延迟",
+      "en": "The app checks in the background now and then, so alerts may be late",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLevelForeground": {
+      "zh": "只在打开应用时显示新消息",
+      "en": "New messages show only while the app is open",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsNotifications": {
+      "zh": "通知权限",
+      "en": "Notifications",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsPush": {
+      "zh": "系统推送",
+      "en": "System push",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsResidentLink": {
+      "zh": "后台连接",
+      "en": "Background connection",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsBatteryOptimization": {
+      "zh": "电池优化",
+      "en": "Battery optimization",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsStandbyBucket": {
+      "zh": "待机分组",
+      "en": "App standby",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLastExit": {
+      "zh": "上次退出",
+      "en": "Last exit",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsAutoStart": {
+      "zh": "自启动",
+      "en": "Auto-start",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLink": {
+      "zh": "消息连接",
+      "en": "Message connection",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsNotificationsOk": {
+      "zh": "已允许",
+      "en": "Allowed",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsNotificationsNotAsked": {
+      "zh": "还没有允许，新消息不会弹出提醒",
+      "en": "Not allowed yet, so new messages don't alert you",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsNotificationsDenied": {
+      "zh": "已关闭，新消息不会弹出提醒",
+      "en": "Turned off, so new messages don't alert you",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsPushReady": {
+      "zh": "可用，应用不在前台时也能提醒",
+      "en": "Ready, so alerts arrive while the app is closed",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsPushNotEnabled": {
+      "zh": "这个应用还没有开通推送",
+      "en": "Push isn't set up for this app",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsPushUnavailable": {
+      "zh": "本机暂时拿不到推送通道",
+      "en": "This device has no push channel yet",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsPushPending": {
+      "zh": "正在登记推送",
+      "en": "Registering for push",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsResidentLinkRunning": {
+      "zh": "正在运行",
+      "en": "Running",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsResidentLinkPausedForPowerSaver": {
+      "zh": "省电模式下暂停，由系统推送提醒",
+      "en": "Paused in power saver; push alerts you",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsResidentLinkNotNeeded": {
+      "zh": "不需要，由系统推送提醒",
+      "en": "Not needed; push alerts you",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsResidentLinkForbidden": {
+      "zh": "这个应用不允许后台连接",
+      "en": "This app doesn't allow it",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsResidentLinkOff": {
+      "zh": "已关闭，应用不在前台时收不到新消息",
+      "en": "Off, so new messages wait until you open the app",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsResidentLinkNotRunning": {
+      "zh": "没有运行，可能被系统停止了",
+      "en": "Not running; the system may have stopped it",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsBatteryRestricted": {
+      "zh": "后台受限，退到后台后会被停止",
+      "en": "Restricted; the app stops in the background",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsBatteryExempt": {
+      "zh": "不受限制",
+      "en": "Unrestricted",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsBatteryOptimized": {
+      "zh": "受系统电池优化管理",
+      "en": "Managed by battery optimization",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsStandbyActive": {
+      "zh": "活跃",
+      "en": "Active",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsStandbyWorkingSet": {
+      "zh": "常用",
+      "en": "Working set",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsStandbyFrequent": {
+      "zh": "较常用",
+      "en": "Frequent",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsStandbyRare": {
+      "zh": "很少使用，后台任务会被推迟",
+      "en": "Rare; background work is delayed",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsStandbyRestricted": {
+      "zh": "受限，后台运行受到严格限制",
+      "en": "Restricted; background work is held back",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLastExitUserRequested": {
+      "zh": "最近被强行停止或划掉，再次打开前收不到提醒",
+      "en": "Recently stopped or swiped away; no alerts until you open it",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLastExitLowMemory": {
+      "zh": "最近因内存不足被系统关闭",
+      "en": "Recently closed by the system to free memory",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsAutoStartAdvice": {
+      "zh": "允许自启动，并在最近任务里锁定应用",
+      "en": "Allow auto-start and lock the app in recent apps",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLinkOnline": {
+      "zh": "已连接",
+      "en": "Connected",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLinkActionRequired": {
+      "zh": "需要处理后才能收到消息",
+      "en": "Needs your attention before messages arrive",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsStatusOk": {
+      "zh": "正常",
+      "en": "OK",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsStatusAdvice": {
+      "zh": "建议调整",
+      "en": "Worth changing",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsStatusWarn": {
+      "zh": "可能影响提醒",
+      "en": "May delay alerts",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsStatusFail": {
+      "zh": "会收不到提醒",
+      "en": "Alerts won't arrive",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsRequestNotificationPermission": {
+      "zh": "去允许",
+      "en": "Allow",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsOpenNotificationSettings": {
+      "zh": "去设置",
+      "en": "Settings",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsRequestBatteryExemption": {
+      "zh": "取消优化",
+      "en": "Don't optimize",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsOpenBatterySettings": {
+      "zh": "电池设置",
+      "en": "Battery settings",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsOpenAutoStartSettings": {
+      "zh": "自启动设置",
+      "en": "Set auto-start",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsEnableResidentLink": {
+      "zh": "开启",
+      "en": "Turn on",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsOpenConnectionDiagnostics": {
+      "zh": "网络与线路",
+      "en": "Check network",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLastAlert": {
+      "zh": "最近一次系统通知",
+      "en": "Last system notification",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsLastAlertNone": {
+      "zh": "本次启动后还没有",
+      "en": "None since the app started",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsCatchUpAlerts": {
+      "zh": "补提醒次数",
+      "en": "Catch-up alerts",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsExport": {
+      "zh": "复制诊断信息",
+      "en": "Copy diagnostics",
+      "kits": ["flutter"]
+    },
+    "notificationDiagnosticsReadFailed": {
+      "zh": "检测失败",
+      "en": "Couldn't run the check",
+      "kits": ["flutter"]
     }
   }
 }

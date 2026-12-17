@@ -142,10 +142,10 @@
     "supportsDensity": "The component takes a density of its own (its prop says what the values mean); the kit has no global density scale."
   },
   "counts": {
-    "total": 232,
-    "stable": 230,
+    "total": 233,
+    "stable": 231,
     "general": 78,
-    "im": 149
+    "im": 150
   },
   "specializedMessageGroups": {
     "Text": [
@@ -7302,6 +7302,125 @@
       },
       "sourceOfTruth": "spec/components.json#AccessDiagnostics",
       "searchText": "accessdiagnostics feedback im-ui stable feedback feedback 状态与反馈 normal recovering warning pin unpin refresh importrecovery exportdiagnostics retry supportsconfiguration the network and line diagnostics page's body — the access directory the host read in; the current line, the lines by region, the recovery tools and the kit's words out, decided the same way in every app. 网络与线路诊断页的主体 —— 输入宿主读到的接入目录，输出当前线路、按区域分组的线路、恢复工具与 kit 统一的文案，各应用判断方式一致。"
+    },
+    {
+      "name": "NotificationDiagnostics",
+      "slug": "notification-diagnostics",
+      "category": "Feedback",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": true,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [
+          {
+            "name": "diagnosis",
+            "values": [
+              "FlareReachDiagnosis",
+              "null"
+            ]
+          },
+          {
+            "name": "exportOutcome",
+            "values": [
+              "copied",
+              "failed",
+              "null"
+            ]
+          }
+        ],
+        "states": [
+          "loading",
+          "failed",
+          "ready"
+        ]
+      },
+      "summary": {
+        "en": "The notification check page's body — the engine's reach diagnosis in; who brings new messages, one row per check with its words and fix, the last alert and copy out, said the same way in every app.",
+        "zh": "消息提醒检测页的主体 —— 输入引擎的触达诊断，输出新消息由谁提醒、每项检查一行（文案与处理办法）、最近一次提醒与复制，各应用说法一致。"
+      },
+      "aliases": [
+        "Feedback",
+        "状态与反馈",
+        "loading",
+        "failed",
+        "ready",
+        "action",
+        "export",
+        "retry"
+      ],
+      "states": [
+        "loading",
+        "failed",
+        "ready"
+      ],
+      "interactions": [
+        "action",
+        "export",
+        "retry"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareNotificationDiagnostics"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareNotificationDiagnostics"
+        },
+        "compose": {
+          "support": "not-applicable",
+          "reason": "Deferred to the native backlog (K5): the native apps and their kits wait."
+        },
+        "ios": {
+          "support": "not-applicable",
+          "reason": "Deferred to the native backlog (K5): the native apps and their kits wait."
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/shell/FlareNotificationDiagnostics.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_notification_diagnostics.dart"
+      },
+      "docs": {
+        "zh": "website/components/notification-diagnostics.md",
+        "en": "website/en/components/notification-diagnostics.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#NotificationDiagnostics",
+      "searchText": "notificationdiagnostics feedback im-ui stable feedback feedback 状态与反馈 loading failed ready action export retry supportsconfiguration the notification check page's body — the engine's reach diagnosis in; who brings new messages, one row per check with its words and fix, the last alert and copy out, said the same way in every app. 消息提醒检测页的主体 —— 输入引擎的触达诊断，输出新消息由谁提醒、每项检查一行（文案与处理办法）、最近一次提醒与复制，各应用说法一致。"
     },
     {
       "name": "UpdatePrompt",

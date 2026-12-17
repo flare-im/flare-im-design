@@ -189,6 +189,7 @@
         "DeviceSessions",
         "NotificationPreferences",
         "NotificationAlertSettings",
+        "NotificationDiagnostics",
         "SettingsList",
         "Switch",
         "RadioGroup",

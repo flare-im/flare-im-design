@@ -7271,6 +7271,226 @@
       "zh-CN": "刷新页面",
       "en-US": "Reload page",
       "ja-JP": "ページを再読み込み"
+    },
+    "notificationDiagnostics.entry": {
+      "zh-CN": "消息提醒检测",
+      "en-US": "Notification check"
+    },
+    "notificationDiagnostics.levelPush": {
+      "zh-CN": "新消息由系统推送提醒",
+      "en-US": "New messages arrive through system push"
+    },
+    "notificationDiagnostics.levelLink": {
+      "zh-CN": "新消息由应用自己的连接提醒，应用要保持运行",
+      "en-US": "New messages arrive over the app's own connection, so keep the app running"
+    },
+    "notificationDiagnostics.levelPeriodic": {
+      "zh-CN": "后台定期检查，提醒可能延迟",
+      "en-US": "The app checks in the background now and then, so alerts may be late"
+    },
+    "notificationDiagnostics.levelForeground": {
+      "zh-CN": "只在打开应用时显示新消息",
+      "en-US": "New messages show only while the app is open"
+    },
+    "notificationDiagnostics.notifications": {
+      "zh-CN": "通知权限",
+      "en-US": "Notifications"
+    },
+    "notificationDiagnostics.push": {
+      "zh-CN": "系统推送",
+      "en-US": "System push"
+    },
+    "notificationDiagnostics.residentLink": {
+      "zh-CN": "后台连接",
+      "en-US": "Background connection"
+    },
+    "notificationDiagnostics.batteryOptimization": {
+      "zh-CN": "电池优化",
+      "en-US": "Battery optimization"
+    },
+    "notificationDiagnostics.standbyBucket": {
+      "zh-CN": "待机分组",
+      "en-US": "App standby"
+    },
+    "notificationDiagnostics.lastExit": {
+      "zh-CN": "上次退出",
+      "en-US": "Last exit"
+    },
+    "notificationDiagnostics.autoStart": {
+      "zh-CN": "自启动",
+      "en-US": "Auto-start"
+    },
+    "notificationDiagnostics.link": {
+      "zh-CN": "消息连接",
+      "en-US": "Message connection"
+    },
+    "notificationDiagnostics.notificationsOk": {
+      "zh-CN": "已允许",
+      "en-US": "Allowed"
+    },
+    "notificationDiagnostics.notificationsNotAsked": {
+      "zh-CN": "还没有允许，新消息不会弹出提醒",
+      "en-US": "Not allowed yet, so new messages don't alert you"
+    },
+    "notificationDiagnostics.notificationsDenied": {
+      "zh-CN": "已关闭，新消息不会弹出提醒",
+      "en-US": "Turned off, so new messages don't alert you"
+    },
+    "notificationDiagnostics.pushReady": {
+      "zh-CN": "可用，应用不在前台时也能提醒",
+      "en-US": "Ready, so alerts arrive while the app is closed"
+    },
+    "notificationDiagnostics.pushNotEnabled": {
+      "zh-CN": "这个应用还没有开通推送",
+      "en-US": "Push isn't set up for this app"
+    },
+    "notificationDiagnostics.pushUnavailable": {
+      "zh-CN": "本机暂时拿不到推送通道",
+      "en-US": "This device has no push channel yet"
+    },
+    "notificationDiagnostics.pushPending": {
+      "zh-CN": "正在登记推送",
+      "en-US": "Registering for push"
+    },
+    "notificationDiagnostics.residentLinkRunning": {
+      "zh-CN": "正在运行",
+      "en-US": "Running"
+    },
+    "notificationDiagnostics.residentLinkPausedForPowerSaver": {
+      "zh-CN": "省电模式下暂停，由系统推送提醒",
+      "en-US": "Paused in power saver; push alerts you"
+    },
+    "notificationDiagnostics.residentLinkNotNeeded": {
+      "zh-CN": "不需要，由系统推送提醒",
+      "en-US": "Not needed; push alerts you"
+    },
+    "notificationDiagnostics.residentLinkForbidden": {
+      "zh-CN": "这个应用不允许后台连接",
+      "en-US": "This app doesn't allow it"
+    },
+    "notificationDiagnostics.residentLinkOff": {
+      "zh-CN": "已关闭，应用不在前台时收不到新消息",
+      "en-US": "Off, so new messages wait until you open the app"
+    },
+    "notificationDiagnostics.residentLinkNotRunning": {
+      "zh-CN": "没有运行，可能被系统停止了",
+      "en-US": "Not running; the system may have stopped it"
+    },
+    "notificationDiagnostics.batteryRestricted": {
+      "zh-CN": "后台受限，退到后台后会被停止",
+      "en-US": "Restricted; the app stops in the background"
+    },
+    "notificationDiagnostics.batteryExempt": {
+      "zh-CN": "不受限制",
+      "en-US": "Unrestricted"
+    },
+    "notificationDiagnostics.batteryOptimized": {
+      "zh-CN": "受系统电池优化管理",
+      "en-US": "Managed by battery optimization"
+    },
+    "notificationDiagnostics.standbyActive": {
+      "zh-CN": "活跃",
+      "en-US": "Active"
+    },
+    "notificationDiagnostics.standbyWorkingSet": {
+      "zh-CN": "常用",
+      "en-US": "Working set"
+    },
+    "notificationDiagnostics.standbyFrequent": {
+      "zh-CN": "较常用",
+      "en-US": "Frequent"
+    },
+    "notificationDiagnostics.standbyRare": {
+      "zh-CN": "很少使用，后台任务会被推迟",
+      "en-US": "Rare; background work is delayed"
+    },
+    "notificationDiagnostics.standbyRestricted": {
+      "zh-CN": "受限，后台运行受到严格限制",
+      "en-US": "Restricted; background work is held back"
+    },
+    "notificationDiagnostics.lastExitUserRequested": {
+      "zh-CN": "最近被强行停止或划掉，再次打开前收不到提醒",
+      "en-US": "Recently stopped or swiped away; no alerts until you open it"
+    },
+    "notificationDiagnostics.lastExitLowMemory": {
+      "zh-CN": "最近因内存不足被系统关闭",
+      "en-US": "Recently closed by the system to free memory"
+    },
+    "notificationDiagnostics.autoStartAdvice": {
+      "zh-CN": "允许自启动，并在最近任务里锁定应用",
+      "en-US": "Allow auto-start and lock the app in recent apps"
+    },
+    "notificationDiagnostics.linkOnline": {
+      "zh-CN": "已连接",
+      "en-US": "Connected"
+    },
+    "notificationDiagnostics.linkActionRequired": {
+      "zh-CN": "需要处理后才能收到消息",
+      "en-US": "Needs your attention before messages arrive"
+    },
+    "notificationDiagnostics.statusOk": {
+      "zh-CN": "正常",
+      "en-US": "OK"
+    },
+    "notificationDiagnostics.statusAdvice": {
+      "zh-CN": "建议调整",
+      "en-US": "Worth changing"
+    },
+    "notificationDiagnostics.statusWarn": {
+      "zh-CN": "可能影响提醒",
+      "en-US": "May delay alerts"
+    },
+    "notificationDiagnostics.statusFail": {
+      "zh-CN": "会收不到提醒",
+      "en-US": "Alerts won't arrive"
+    },
+    "notificationDiagnostics.requestNotificationPermission": {
+      "zh-CN": "去允许",
+      "en-US": "Allow"
+    },
+    "notificationDiagnostics.openNotificationSettings": {
+      "zh-CN": "去设置",
+      "en-US": "Settings"
+    },
+    "notificationDiagnostics.requestBatteryExemption": {
+      "zh-CN": "取消优化",
+      "en-US": "Don't optimize"
+    },
+    "notificationDiagnostics.openBatterySettings": {
+      "zh-CN": "电池设置",
+      "en-US": "Battery settings"
+    },
+    "notificationDiagnostics.openAutoStartSettings": {
+      "zh-CN": "自启动设置",
+      "en-US": "Set auto-start"
+    },
+    "notificationDiagnostics.enableResidentLink": {
+      "zh-CN": "开启",
+      "en-US": "Turn on"
+    },
+    "notificationDiagnostics.openConnectionDiagnostics": {
+      "zh-CN": "网络与线路",
+      "en-US": "Check network"
+    },
+    "notificationDiagnostics.lastAlert": {
+      "zh-CN": "最近一次系统通知",
+      "en-US": "Last system notification"
+    },
+    "notificationDiagnostics.lastAlertNone": {
+      "zh-CN": "本次启动后还没有",
+      "en-US": "None since the app started"
+    },
+    "notificationDiagnostics.catchUpAlerts": {
+      "zh-CN": "补提醒次数",
+      "en-US": "Catch-up alerts"
+    },
+    "notificationDiagnostics.export": {
+      "zh-CN": "复制诊断信息",
+      "en-US": "Copy diagnostics"
+    },
+    "notificationDiagnostics.readFailed": {
+      "zh-CN": "检测失败",
+      "en-US": "Couldn't run the check"
     }
   }
 }

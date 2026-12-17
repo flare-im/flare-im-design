@@ -116,6 +116,22 @@ export {
   type FlareAccessStatus,
 } from "./accessDiagnostics";
 export {
+  flareNotificationDiagnostics,
+  flareNotificationDiagnosticsTextKey,
+  flareReachCheckText,
+  flareReachLevel,
+  flareReachStatusIcon,
+  flareReachStatusTone,
+  FLARE_REACH_ACTIONS,
+  FLARE_REACH_CHECK_IDS,
+  type FlareNotificationDiagnosticsLevel,
+  type FlareNotificationDiagnosticsModel,
+  type FlareNotificationDiagnosticsRow,
+  type FlareNotificationDiagnosticsTone,
+  type FlareReachCheck,
+  type FlareReachDiagnosis,
+} from "./notificationDiagnostics";
+export {
   FLARE_UPDATE_METERED_CODE,
   flareProgressBarValue,
   flareUpdateFailure,

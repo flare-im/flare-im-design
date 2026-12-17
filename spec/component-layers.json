@@ -107,6 +107,7 @@
     "ConversationLoadingHeader": "im-ui",
     "ConversationRestingPane": "im-ui",
     "AccessDiagnostics": "im-ui",
+    "NotificationDiagnostics": "im-ui",
     "UpdatePrompt": "im-ui",
     "ProgressBar": "general-ui",
     "FilterTabs": "general-ui",

@@ -1550,6 +1550,22 @@
       }
     },
     {
+      "name": "NotificationDiagnostics",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareNotificationDiagnostics",
+          "sourcePath": "packages/vue-im-ui/src/components/shell/FlareNotificationDiagnostics.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareNotificationDiagnostics",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_notification_diagnostics.dart"
+        }
+      }
+    },
+    {
       "name": "UpdatePrompt",
       "status": "stable",
       "platforms": {

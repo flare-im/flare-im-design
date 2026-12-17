@@ -33,6 +33,7 @@ const imExceptions = new Set([
   "AnnouncementReadBar",
   "ConnectionNotice",
   "MessageStatus",
+  "NotificationDiagnostics",
   "SearchPanel",
   "UpdatePrompt",
 ]);

@@ -14163,6 +14163,109 @@
       }
     },
     {
+      "name": "NotificationDiagnostics",
+      "category": "Feedback",
+      "summary": {
+        "en": "The notification check page's body — the engine's reach diagnosis in; who brings new messages, one row per check with its words and fix, the last alert and copy out, said the same way in every app.",
+        "zh": "消息提醒检测页的主体 —— 输入引擎的触达诊断，输出新消息由谁提醒、每项检查一行（文案与处理办法）、最近一次提醒与复制，各应用说法一致。"
+      },
+      "dataSource": {
+        "en": "The host passes what `diagnostics.reach` returned, as plain data, and runs every action: each action id in `actions` maps to a settings or permission entry the platform already has (requestNotificationPermission, openNotificationSettings, requestBatteryExemption, openBatterySettings, openAutoStartSettings, enableResidentLink, openConnectionDiagnostics); export writes the result's `report` to the clipboard and feeds back `copied` or `failed`. The host reruns the op when the page opens, on return to the foreground and when a permission or the background state changes. Which checks show, their order and actions are the engine's; what each says is the kit's (spec/notification-diagnostics-vectors.json). The component performs no SDK call and never touches the clipboard.",
+        "zh": "宿主把 `diagnostics.reach` 的结果作为纯数据传入，并执行所有动作：`actions` 里的每个动作 id 由宿主映射到平台已有的设置或授权入口（requestNotificationPermission、openNotificationSettings、requestBatteryExemption、openBatterySettings、openAutoStartSettings、enableResidentLink、openConnectionDiagnostics）；导出时把结果的 `report` 写进剪贴板，再告知 `copied` 或 `failed`。页面打开、回到前台、权限或后台状态变化时宿主重跑一次。出哪些检查、顺序和动作由引擎决定；每项在屏幕上说什么由 kit 决定（spec/notification-diagnostics-vectors.json）。组件不调 SDK，也不碰剪贴板。"
+      },
+      "props": [
+        {
+          "name": "diagnosis",
+          "type": "FlareReachDiagnosis | null",
+          "required": true,
+          "description": {
+            "en": "What `diagnostics.reach` returned: status, level, checks (id, status, value, action), lastAlertAtMs and catchUpAlerts. null while it is read: a skeleton.",
+            "zh": "`diagnostics.reach` 的结果：status、level、checks（id、status、value、action）、lastAlertAtMs 与 catchUpAlerts。读取中为 null，显示骨架。"
+          }
+        },
+        {
+          "name": "failed",
+          "type": "boolean",
+          "default": "false",
+          "description": {
+            "en": "The read failed: a notice with retry instead of the page.",
+            "zh": "读取失败：用一条带重试的提示代替页面。"
+          }
+        },
+        {
+          "name": "actions",
+          "type": "readonly string[]",
+          "default": "[]",
+          "description": {
+            "en": "The action ids the host handles (Flutter `Set<String>`). A row offers its action only when it is named here.",
+            "zh": "宿主处理的动作 id（Flutter 为 `Set<String>`）。只有列在这里的动作，对应行才可点。"
+          }
+        },
+        {
+          "name": "exporting",
+          "type": "boolean",
+          "default": "false",
+          "description": {
+            "en": "The host is copying the report; the copy row waits.",
+            "zh": "宿主正在复制报告，复制行处于等待状态。"
+          }
+        },
+        {
+          "name": "exportOutcome",
+          "type": "\"copied\" | \"failed\" | null",
+          "description": {
+            "en": "The host's word on the clipboard.",
+            "zh": "宿主告知剪贴板的结果。"
+          }
+        }
+      ],
+      "states": [
+        "loading",
+        "failed",
+        "ready"
+      ],
+      "events": [
+        "action",
+        "export",
+        "retry"
+      ],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareNotificationDiagnostics"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareNotificationDiagnostics"
+        }
+      },
+      "notApplicablePlatforms": {
+        "compose": "Deferred to the native backlog (K5): the native apps and their kits wait.",
+        "ios": "Deferred to the native backlog (K5): the native apps and their kits wait."
+      },
+      "accessibility": {
+        "role": "region",
+        "labelRequired": false,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Tab visits the rows that offer an action, then copy and retry, in visual order",
+          "Enter or Space activates a row or button"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "The skeleton stays still under reduced motion; the page changes without motion.",
+        "screenReaderSemantics": "The page is a region named 消息提醒检测. Each row reads its title, then its words, which state the finding (allowed, turned off, restricted, ...), then its action; the status icon repeats what the words say, so nothing is told by colour alone. A row without an action is information, not a button. The banner, and then the copy answer, is announced politely when it changes (a live region on the web, an announcement on Flutter)."
+      },
+      "notes": {
+        "en": "Rules: spec/notification-diagnostics-vectors.json, run by the Vue and Flutter kits (flareNotificationDiagnostics and its helpers). The banner's tone follows the diagnosis' status (ok success, advice info, warn warning, fail danger, anything else neutral) and its words the level (push: system push; link: the app's own connection, keep it running; periodic: background checks, alerts may be late; foreground and anything else: only while the app is open). Rows keep the engine's order; an unknown id or status is skipped. A row's words come from its id and value, else its id and status, else its status alone; the link states (the phases of `connection://status`) syncing, connecting, switching, reconnecting, waitingForNetwork and serviceUnavailable reuse the connection notice's words, switching reading as connecting. The last section shows the last system notification (the conversation list's time format), the catch-up count and, while the host listens, copy. SwiftUI and Compose are on the native backlog (K5, deferred with the native apps). Copy lives in the strings table (Vue `notificationDiagnostics.*`, Flutter `notificationDiagnostics*`); `notificationDiagnostics.entry` is the host's settings entry row.",
+        "zh": "规则：spec/notification-diagnostics-vectors.json，Vue 与 Flutter 两端共跑（flareNotificationDiagnostics 及其辅助函数）。横幅语气随诊断的 status（ok success、advice info、warn warning、fail danger，其它 neutral），文字随 level（push：系统推送；link：应用自己的连接，要保持运行；periodic：后台定期检查，提醒可能延迟；foreground 及其它：只在打开应用时）。各行保持引擎的顺序；不认识的 id 或 status 跳过。每行的说明先按 id 与 value，再按 id 与 status，最后只按 status；链路的几种状态（`connection://status` 的 phase）syncing、connecting、switching、reconnecting、waitingForNetwork、serviceUnavailable 复用连接提示的文案，switching 读作 connecting。最后一节是最近一次系统通知（会话列表的时间格式）、补提醒次数，以及宿主监听时的「复制诊断信息」。SwiftUI 与 Compose 在原生待办（K5，随原生 app 暂缓）。文案在词条表里（Vue `notificationDiagnostics.*`，Flutter `notificationDiagnostics*`）；`notificationDiagnostics.entry` 是宿主设置页的入口行。"
+      }
+    },
+    {
       "name": "UpdatePrompt",
       "category": "Feedback",
       "summary": {

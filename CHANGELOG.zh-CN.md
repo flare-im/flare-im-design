@@ -6,6 +6,8 @@
 
 ### 设计系统与跨端组件
 
+- **NotificationDiagnostics（Vue、Flutter）**：「消息提醒检测」页的主体。宿主传入 `diagnostics.reach` 的结果（`FlareReachDiagnosis`：`status`、`level`、`checks`（`FlareReachCheck` 的 `id` / `status` / `value` / `action`）、`lastAlertAtMs`、`catchUpAlerts`）、自己处理的动作 id（`actions`）、`failed`、`exporting` 与 `exportOutcome`，接收 `action(id)`、`export`、`retry`。顶部横幅按 level 说明新消息由谁提醒，语气随诊断的 status；每项检查一行设置行（状态图标、标题、说明，宿主处理时带动作）；最后一节是最近一次系统通知、补提醒次数与复制。规则在 `flareNotificationDiagnostics` 及其辅助函数（Vue `./utils`），两端共跑新增的 `spec/notification-diagnostics-vectors.json`。文案：Vue `notificationDiagnostics.*`，Flutter `notificationDiagnostics*`（链路几种状态复用 `connection*`；`notificationDiagnostics.entry` 是设置页入口行）。SwiftUI 与 Compose 暂缓，进原生待办。
+
 - 四端会话摘要读插件卡的 `pv`（Core 按卡片文档每种语言写的一行，`""` 是声明原文）：读者的语言精确匹配优先，其次同一语言，再其次 `""`，都没有时照旧显示 `d`。`spec/message-preview-vectors.json` 新增对应的 stored 用例。
 
 - 四端图标库新增统计图表 `chart` 和礼物 `gift`，在契约顺序中分别位于第 112 和 113 位。
