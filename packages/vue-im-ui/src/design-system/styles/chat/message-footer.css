@@ -29,7 +29,7 @@
   contain-intrinsic-inline-size: calc(2 * var(--reaction-footer-chip-width) + var(--reaction-footer-meta-width));
 }
 
-.message-row--own .message-reactions {
+.message-row--self .message-reactions {
   /* Reserve the extra space a delivery indicator uses next to the time. */
   --reaction-footer-meta-width: calc(var(--flare-size-layout-touch-target-min) + var(--flare-size-icon-size-md));
 }

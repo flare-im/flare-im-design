@@ -60,6 +60,7 @@ describe("message alignment vectors", () => {
         expect(bubble.findAll(".message-meta .flare-tag").map(tag => tag.text()), expected.id)
           .toEqual(expected.roleBadge ? [expected.roleBadge] : []);
         expect(bubble.attributes("data-surface"), expected.id).toBe(expected.surface);
+        expect(bubble.classes().includes("message-row--self"), expected.id).toBe(expected.senderId === "me");
         expect(bubble.classes().includes("message-row--trailing"), expected.id).toBe(expected.side === "trailing");
         if (expected.surface === "card") expect(bubble.get(".im-contact-card").text()).toContain("Card");
         if (expected.surface === "bubble") {

@@ -332,7 +332,7 @@ function emitMediaHoverAction(): void {
     class="message-row"
     :class="{
       'message-row--trailing': trailing,
-      'message-row--own': self,
+      'message-row--self': self,
       'message-row--selected': showSelectControl && selected,
       'message-row--system': isSystemLike,
       'message-row--recalled': isRecalled,
