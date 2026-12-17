@@ -573,6 +573,61 @@ void main() {
       expect(find.text('第 540 条'), findsOneWidget);
       expect(find.byType(FlareScrollToLatest), findsNothing);
     });
+
+    // Rows added below a reader at the oldest row leave it at the top of the
+    // far end. The list used to pin the top row, which left a blank screen
+    // above it once scrolled back there. Rows inserted on screen push the
+    // rows above them up; a message appended moves nothing.
+    for (final (name, first, next, older) in [
+      (
+        'rows inserted under the oldest',
+        [...rows(1, 2, sender: 'me'), ...rows(40, 55)],
+        [...rows(1, 2, sender: 'me'), ...rows(20, 55)],
+        true,
+      ),
+      ('a message appended', rows(1, 30), rows(1, 31), false),
+    ]) {
+      testWidgets('$name leave no blank above the oldest row', (tester) async {
+        var messages = first;
+        Future<void> render() => tester.pumpWidget(
+          host(
+            FlareMessageList(
+              messages: messages,
+              currentUserId: 'me',
+              hasOlder: older,
+              onLoadOlder: older ? () {} : null,
+            ),
+          ),
+        );
+        await render();
+        await tester.pumpAndSettle();
+        final timeline = tester
+            .widget<CustomScrollView>(find.byType(CustomScrollView))
+            .controller!;
+        // Rows not yet laid out are estimated: jump until the far end holds.
+        Future<void> toOldestEnd() async {
+          do {
+            timeline.jumpTo(timeline.position.maxScrollExtent);
+            await tester.pumpAndSettle();
+          } while (timeline.position.pixels <
+              timeline.position.maxScrollExtent);
+        }
+
+        await toOldestEnd();
+        final listTop = tester.getTopLeft(find.byType(CustomScrollView)).dy;
+        final oldest = find.text('第 1 条');
+        final before = tester.getTopLeft(oldest).dy - listTop;
+
+        messages = next;
+        await render();
+        await tester.pumpAndSettle();
+        if (!older) {
+          expect(tester.getTopLeft(oldest).dy - listTop, closeTo(before, 1));
+        }
+        await toOldestEnd();
+        expect(tester.getTopLeft(oldest).dy - listTop, closeTo(before, 1));
+      });
+    }
   });
 
   group('at the bottom', () {

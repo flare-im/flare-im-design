@@ -380,13 +380,45 @@ extension _FlareMessageListScroll on _FlareMessageListState {
   void _keepReaderInPlace(Set<String> surviving) {
     if (_keepLocatedRow(surviving)) return;
     final viewport = _viewportKey.currentContext?.findRenderObject();
-    final anchor = _visibleAnchor(surviving);
-    if (anchor == null || viewport is! RenderBox || !viewport.hasSize) {
+    final anchor = viewport is RenderBox && viewport.hasSize
+        ? _pivotRow(surviving, viewport)
+        : null;
+    if (anchor == null || viewport is! RenderBox) {
       if (_pivotId != null && !surviving.contains(_pivotId)) _pivotId = null;
       return;
     }
     _pivotId = anchor.id;
     _correctPixels(anchor.offset - viewport.size.height);
+  }
+
+  /// The top row on screen, unless less than a screen of the list lies above
+  /// it. Scrolled to the far end the center sits at the bottom edge, so that
+  /// pivot would leave a blank above the oldest row; the first row with a
+  /// screen above it takes its place.
+  ({String id, double offset})? _pivotRow(
+    Set<String> surviving,
+    RenderBox viewport,
+  ) {
+    final top = _visibleAnchor(surviving);
+    final controller = _laidOutController ?? _controller;
+    if (top == null || !controller.hasClients) return top;
+    final position = controller.position;
+    if (!position.hasContentDimensions || !position.hasPixels) return top;
+    final height = viewport.size.height;
+    final aboveScreen = position.maxScrollExtent - position.pixels;
+    if (top.offset + aboveScreen >= height) return top;
+    final origin = viewport.localToGlobal(Offset.zero).dy;
+    ({String id, double offset})? pivot;
+    for (final entry in _rowKeys.entries) {
+      if (!surviving.contains(entry.key)) continue;
+      final box = entry.value.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.attached || !box.hasSize) continue;
+      final y = box.localToGlobal(Offset.zero).dy - origin;
+      if (y + aboveScreen >= height && (pivot == null || y < pivot.offset)) {
+        pivot = (id: entry.key, offset: y);
+      }
+    }
+    return pivot ?? top;
   }
 
   /// Under a locate the located row is what stays (`locateAfterReplace`): it
