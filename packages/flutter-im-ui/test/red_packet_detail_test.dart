@@ -138,8 +138,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(host(detail(id: 'claimer-open', claims: claims)));
-    expect(find.text('小明的红包'), findsOneWidget);
-    expect(find.text('拼手气'), findsOneWidget);
+    expect(find.text('小明的拼手气红包'), findsOneWidget);
     expect(find.text('恭喜发财，大吉大利'), findsOneWidget);
     final amount = tester.widget<Text>(
       find.byKey(FlareRedPacketDetail.amountKey),
@@ -149,8 +148,8 @@ void main() {
       amount.style!.fontSize,
       FlareSizes.componentRedPacketDetailAmountFontSize,
     );
-    expect(find.text('已存入钱包'), findsOneWidget);
-    expect(find.text('已领取 2/5 个'), findsOneWidget);
+    expect(find.text('已领取 · 已存入资金账户'), findsOneWidget);
+    expect(find.text('2 / 5 份'), findsOneWidget);
   });
 
   testWidgets('the not-designated viewer sees no amount and no records', (
@@ -161,7 +160,8 @@ void main() {
         detail(id: 'ineligible-named', designatedName: 'Bob', claims: claims),
       ),
     );
-    expect(find.text('仅 Bob 可领取'), findsOneWidget);
+    expect(find.textContaining('Bob'), findsNothing);
+    expect(find.text('你不能领取这个红包'), findsOneWidget);
     expect(find.byKey(FlareRedPacketDetail.amountKey), findsNothing);
     expect(find.byKey(FlareRedPacketDetail.summaryKey), findsNothing);
     expect(find.byKey(FlareRedPacketDetail.claimsKey), findsNothing);
@@ -169,26 +169,33 @@ void main() {
     expect(find.textContaining('¥'), findsNothing);
   });
 
-  testWidgets('an eligible member who came too late sees the records only', (
+  testWidgets('an eligible member who did not claim cannot see records', (
     tester,
   ) async {
     await tester.pumpWidget(
       host(detail(id: 'eligible-completed', claims: claims)),
     );
     expect(find.text('手慢了，红包派完了'), findsOneWidget);
-    expect(find.text('已领取 5/5 个'), findsOneWidget);
-    expect(find.text('阿花'), findsOneWidget);
-    expect(find.text('¥0.62'), findsOneWidget);
+    expect(find.text('阿花'), findsNothing);
+    expect(find.textContaining('¥'), findsNothing);
   });
 
   testWidgets('the sender gets totals and the refund time', (tester) async {
     await tester.pumpWidget(host(detail(claims: claims)));
-    expect(find.byKey(FlareRedPacketDetail.amountKey), findsNothing);
     expect(
-      tester.widget<Text>(find.byKey(FlareRedPacketDetail.summaryKey)).data,
-      '已领取 2/5 个，共 ¥3.88/¥10.00',
+      tester.widget<Text>(find.byKey(FlareRedPacketDetail.amountKey)).data,
+      '¥10.00',
     );
-    expect(find.byKey(FlareRedPacketDetail.noteKey), findsOneWidget);
+    expect(find.byKey(FlareRedPacketDetail.summaryKey), findsOneWidget);
+    for (final label in [
+      '2 / 5 份',
+      '已领金额',
+      '¥3.88',
+      '未领部分退回时间',
+      '10月23日 09:30',
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
   });
 
   testWidgets(
@@ -210,7 +217,23 @@ void main() {
   testWidgets('says nobody has claimed yet when the list is shown empty', (
     tester,
   ) async {
-    await tester.pumpWidget(host(detail()));
+    await tester.pumpWidget(
+      host(
+        const FlareRedPacketDetail(
+          senderName: '小明',
+          details: FlareRedPacketDetailsView(
+            viewerRole: FlareRedPacketViewerRole.sender,
+            status: FlareRedPacketStatus.open,
+            greeting: '新年快乐',
+            currency: 'CNY',
+            currencyExponent: 2,
+            shareCount: 5,
+            createdAtMs: 1000,
+            expiresAtMs: 100000,
+          ),
+        ),
+      ),
+    );
     expect(find.text('暂无人领取'), findsOneWidget);
   });
 
@@ -227,6 +250,17 @@ void main() {
     }
   });
 
+  testWidgets('aligns claim amounts with the right edge of the summary', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(detail(claims: claims)));
+    final list = tester.getRect(find.byKey(FlareRedPacketDetail.claimsKey));
+    expect(
+      tester.getTopRight(find.text('¥0.88')).dx,
+      closeTo(list.right - FlareSizes.spacingLg, 0.5),
+    );
+  });
+
   testWidgets('localizes its own copy', (tester) async {
     await tester.pumpWidget(
       host(
@@ -234,7 +268,7 @@ void main() {
         strings: flareStringsEnglish,
       ),
     );
-    expect(find.text('Red packet from Ming'), findsOneWidget);
+    expect(find.text('My Lucky packet'), findsOneWidget);
     expect(find.text('Best luck'), findsOneWidget);
   });
 
@@ -323,7 +357,7 @@ void main() {
     expect(opens, 1);
   });
 
-  testWidgets('a PC pane keeps the arch and the list in a 420 column', (
+  testWidgets('a PC pane keeps the summary and the list in a 420 column', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 900);
@@ -332,19 +366,17 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(host(detail(id: 'claimer-open', claims: claims)));
     expect(find.byKey(FlareRedPacketDetail.depositedKey), findsNothing);
-    final arch = find.byWidgetPredicate(
-      (w) => w.runtimeType.toString() == 'FlareRedPacketArch',
-    );
-    expect(tester.getSize(arch).width, FlareSizes.detailPaneMaxWidth);
-    expect(tester.getCenter(arch).dx, 640);
+    final summary = find.byKey(FlareRedPacketDetail.summaryKey);
+    expect(tester.getSize(summary).width, FlareSizes.detailPaneMaxWidth);
+    expect(tester.getCenter(summary).dx, 640);
   });
 
-  testWidgets('§4.6 metrics: sender 56, claim rows 64 with a 40 avatar', (
+  testWidgets('§4.6 metrics: sender 48, claim rows 64 with a 40 avatar', (
     tester,
   ) async {
     await tester.pumpWidget(host(detail(id: 'claimer-open', claims: claims)));
     final avatars = tester.widgetList<FlareAvatar>(find.byType(FlareAvatar));
-    expect(avatars.first.size, 56);
+    expect(avatars.first.size, 48);
     expect(
       avatars.skip(1).map((a) => a.size),
       everyElement(FlareSizes.componentMessageAvatarSize),
@@ -376,7 +408,7 @@ void main() {
         (w) =>
             w is Semantics &&
             w.properties.role == SemanticsRole.region &&
-            w.properties.label == '小明的红包',
+            w.properties.label == '我发出的拼手气红包',
       ),
       findsOneWidget,
     );

@@ -8,9 +8,9 @@ import '../tokens/flare_tokens.dart';
 import 'flare_button.dart';
 import 'flare_segmented_control.dart';
 import 'flare_status_banner.dart';
-import 'flare_tag.dart';
+import 'flare_avatar.dart';
 import 'red_packet_tint.dart';
-import 'red_packet_arch.dart';
+import 'flare_icon.dart';
 
 /// The send-a-red-packet form: a kind switch (lucky / normal / exclusive), the
 /// amount, the share count (lucky and normal), the [recipient] slot (exclusive),
@@ -27,8 +27,7 @@ import 'red_packet_arch.dart';
 /// total for lucky, amount each for normal, amount for exclusive. While [busy]
 /// every field and the button are locked.
 ///
-/// The compact [FlareRedPacketArch] spans the top edge (the host's page header
-/// sits right above it); [errorField] puts the host [error] on its row and
+/// [errorField] puts the host [error] on its row and
 /// [focusField] moves focus there (docs/plugin-experience.md §4.2).
 class FlareRedPacketComposer extends StatefulWidget {
   const FlareRedPacketComposer({
@@ -49,6 +48,8 @@ class FlareRedPacketComposer extends StatefulWidget {
     this.focusField,
     this.currencySymbol,
     this.memberCount,
+    this.conversationName,
+    this.conversationAvatar,
     this.onKindChange,
     this.onAmountChange,
     this.onCountChange,
@@ -102,6 +103,8 @@ class FlareRedPacketComposer extends StatefulWidget {
 
   /// Group chats: how many members, read as "本群共 N 人" under the fields.
   final int? memberCount;
+  final String? conversationName;
+  final String? conversationAvatar;
   final ValueChanged<FlareRedPacketKind>? onKindChange;
   final ValueChanged<String>? onAmountChange;
   final ValueChanged<int>? onCountChange;
@@ -139,10 +142,6 @@ class _FlareRedPacketComposerState extends State<FlareRedPacketComposer> {
   );
 
   static String _countText(int count) => count > 0 ? '$count' : '';
-
-  // shortcut: §4.2's 24-character greeting has no token or contract field;
-  // move it there once one exists.
-  static const int _greetingMaxLength = 24;
 
   FlareRedPacketKind get _kind => widget.kinds.contains(widget.kind)
       ? widget.kind
@@ -217,15 +216,15 @@ class _FlareRedPacketComposerState extends State<FlareRedPacketComposer> {
   String _amountLabel(FlareStrings strings) => switch (_kind) {
     FlareRedPacketKind.lucky => strings.packetFieldTotal,
     FlareRedPacketKind.normal =>
-      _direct ? strings.packetFieldAmount : strings.packetFieldEach,
-    FlareRedPacketKind.exclusive => strings.packetFieldAmount,
+      _direct ? strings.packetAmountTitle : strings.packetAmountEach,
+    FlareRedPacketKind.exclusive => strings.packetFieldTotal,
   };
 
   String _kindLabel(FlareStrings strings, FlareRedPacketKind kind) =>
       switch (kind) {
-        FlareRedPacketKind.lucky => strings.packetKindLucky,
-        FlareRedPacketKind.normal => strings.packetKindNormal,
-        FlareRedPacketKind.exclusive => strings.packetKindExclusive,
+        FlareRedPacketKind.lucky => strings.packetBadgeLucky,
+        FlareRedPacketKind.normal => strings.packetPlain,
+        FlareRedPacketKind.exclusive => strings.packetBadgeExclusive,
       };
 
   /// §4.2: no sending a zero total or past a field error. The total is the
@@ -235,7 +234,9 @@ class _FlareRedPacketComposerState extends State<FlareRedPacketComposer> {
   bool get _blocked =>
       widget.locked ||
       widget.kinds.isEmpty ||
-      (num.tryParse(widget.amount.trim().isEmpty ? '0' : widget.amount) == 0) ||
+      (flareRedPacketAmountMinor(widget.amount, widget.currencyExponent) ??
+              '0') ==
+          '0' ||
       (widget.error != null &&
           widget.errorField != null &&
           widget.errorField != FlareRedPacketField.form);
@@ -266,238 +267,262 @@ class _FlareRedPacketComposerState extends State<FlareRedPacketComposer> {
     final banner = onRow ? null : error;
     Widget mark(FlareRedPacketField field, Widget row) =>
         onRow && errorField == field ? _invalid(colors, error!, row) : row;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Spans the page right under its header, never clipped in a card.
-        const FlareRedPacketArch(),
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: FlareSizes.detailPaneMaxWidth,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(FlareSizes.spacingLg),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.kinds.length > 1) ...[
-                    Semantics(
-                      label: strings.packetKindPicker,
-                      container: true,
-                      // Locked for pointer and keyboard alike.
-                      child: ExcludeFocus(
-                        excluding: off,
+    final hint = _direct
+        ? strings.packetHintDirect
+        : switch (kind) {
+            FlareRedPacketKind.lucky => strings.packetHintLucky,
+            FlareRedPacketKind.normal => strings.packetHintNormal,
+            FlareRedPacketKind.exclusive => strings.packetHintExclusive,
+          };
+    final muted = TextStyle(
+      color: colors.textSecondary,
+      fontSize: FlareSizes.fontSizeMd,
+    );
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: FlareSizes.detailPaneMaxWidth,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: FlareSizes.spacingLg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.kinds.length > 1) _switch(colors, strings, off),
+              if (widget.conversationName case final name? when name.isNotEmpty)
+                _conversation(name, strings, muted),
+              if (banner != null)
+                Semantics(
+                  liveRegion: true,
+                  child: FlareStatusBanner(
+                    text: banner,
+                    tone: FlareStatusTone.danger,
+                  ),
+                ),
+              if (showsRecipient) ...[
+                _group(colors, [
+                  mark(
+                    FlareRedPacketField.recipient,
+                    _row(
+                      colors,
+                      label: strings.packetRecipient,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
                         child: IgnorePointer(
                           ignoring: off,
-                          child: FlareSegmentedControl(
-                            accent: colors.redPacketAccent,
-                            options: [
-                              for (final k in widget.kinds)
-                                _kindLabel(strings, k),
-                            ],
-                            selectedIndex: widget.kinds.indexOf(kind),
-                            onSelect: off
-                                ? null
-                                : (index) {
-                                    final next = widget.kinds[index];
-                                    if (next != kind) {
-                                      widget.onKindChange?.call(next);
-                                    }
-                                  },
+                          child: Focus(
+                            focusNode: _recipientFocus,
+                            child: widget.recipient ?? const SizedBox.shrink(),
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: FlareSizes.spacingMd),
-                  ],
-                  if (banner != null) ...[
-                    Semantics(
-                      liveRegion: true,
-                      child: FlareStatusBanner(
-                        text: banner,
-                        tone: FlareStatusTone.danger,
-                      ),
-                    ),
-                    const SizedBox(height: FlareSizes.spacingMd),
-                  ],
-                  _group(colors, [
-                    mark(
-                      FlareRedPacketField.amount,
-                      _field(
-                        colors,
-                        label: _amountLabel(strings),
-                        controller: _amount,
-                        focusNode: _amountFocus,
-                        placeholder: flareRedPacketAmountPlaceholder(exponent),
-                        keyboardType: exponent == 0
-                            ? TextInputType.number
-                            : const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
-                        formatter: FlareRedPacketAmountFormatter(
-                          exponent: exponent,
-                        ),
-                        money: true,
-                        // §4.2: a lucky packet marks its total 「拼」.
-                        badge: kind == FlareRedPacketKind.lucky
-                            ? strings.packetBadgeLuckyShort
-                            : null,
-                        onChanged: (value) =>
-                            widget.onAmountChange?.call(value),
-                      ),
-                    ),
-                    if (showsCount)
-                      mark(
-                        FlareRedPacketField.count,
-                        _field(
-                          colors,
-                          label: strings.packetFieldCount,
-                          controller: _count,
-                          focusNode: _countFocus,
-                          placeholder: strings.packetCountPlaceholder,
-                          keyboardType: TextInputType.number,
-                          formatter: const FlareRedPacketCountFormatter(),
-                          unit: strings.packetCountUnit.isEmpty
-                              ? null
-                              : strings.packetCountUnit,
-                          onChanged: (value) => widget.onCountChange?.call(
-                            flareRedPacketCount(value),
-                          ),
-                        ),
-                      ),
-                    if (showsRecipient)
-                      mark(
-                        FlareRedPacketField.recipient,
-                        _row(
-                          colors,
-                          label: strings.packetFieldRecipient,
-                          child: Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: IgnorePointer(
-                              ignoring: off,
-                              child: Focus(
-                                focusNode: _recipientFocus,
-                                child:
-                                    widget.recipient ?? const SizedBox.shrink(),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ]),
-                  if (widget.memberCount case final members?)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        FlareSizes.spacingLg,
-                        FlareSizes.spacingXs,
-                        FlareSizes.spacingLg,
-                        0,
-                      ),
-                      child: Text(
-                        strings.packetGroupMembers.replaceAll(
-                          '{count}',
-                          '$members',
-                        ),
-                        style: TextStyle(
-                          color: colors.textTertiary,
-                          fontSize: FlareSizes.fontSizeSm,
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: FlareSizes.spacingMd),
-                  _group(colors, [
-                    mark(
-                      FlareRedPacketField.greeting,
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: FlareSizes.spacingLg,
-                        ),
-                        child: ConstrainedBox(
-                          // §4.2: every form row is the same 56 high.
-                          constraints: const BoxConstraints(
-                            minHeight:
-                                FlareSizes.componentRedPacketFormRowHeight,
-                          ),
-                          child: Center(
-                            // The placeholder is the default greeting, so the
-                            // field is named separately for a screen reader.
-                            child: MergeSemantics(
-                              child: Semantics(
-                                label: strings.packetGreetingLabel,
-                                child: TextField(
-                                  controller: _greeting,
-                                  focusNode: _greetingFocus,
-                                  enabled:
-                                      !widget.busy && widget.kinds.isNotEmpty,
-                                  readOnly: widget.locked,
-                                  // §4.2: a greeting holds 24 characters.
-                                  inputFormatters: [
-                                    LengthLimitingTextInputFormatter(
-                                      _greetingMaxLength,
-                                    ),
-                                  ],
-                                  style: _inputStyle(colors),
-                                  decoration: InputDecoration.collapsed(
-                                    hintText: strings.packetDefaultGreeting,
-                                    hintStyle: _hintStyle(colors),
-                                  ),
-                                  onChanged: (value) =>
-                                      widget.onGreetingChange?.call(value),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ]),
-                  const SizedBox(height: FlareSizes.spacing2xl),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      widget.total,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: colors.textPrimary,
-                        fontSize: flareRedPacketAmountFontSize(context),
-                        height: FlareSizes.lineHeightTight,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
-                  const SizedBox(height: FlareSizes.spacingXl),
-                  FlareRedPacketTint(
-                    child: FlareButton(
-                      block: true,
-                      size: FlareControlSize.lg,
-                      variant: FlareButtonVariant.primary,
-                      label: widget.submitLabel ?? strings.packetSubmit,
-                      loading: widget.busy,
-                      disabled: _blocked,
-                      onPressed: _submit,
-                    ),
-                  ),
-                  const SizedBox(height: FlareSizes.spacingSm),
-                  Text(
-                    strings.packetRefundNotice,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: colors.textTertiary,
-                      fontSize: FlareSizes.fontSizeSm,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                ]),
+                const SizedBox(height: FlareSizes.spacingMd),
+              ],
+              _moneyFields(colors, strings, exponent, showsCount, mark),
+              const SizedBox(height: FlareSizes.spacingSm),
+              Text(hint, style: muted),
+              if (widget.memberCount case final members?)
+                Text(
+                  strings.packetGroupMembers.replaceAll('{count}', '$members'),
+                  style: muted,
+                ),
+              const SizedBox(height: FlareSizes.spacingLg),
+              _group(colors, [
+                mark(
+                  FlareRedPacketField.greeting,
+                  _greetingField(colors, strings),
+                ),
+              ]),
+              const SizedBox(height: FlareSizes.spacingXl),
+              _checkout(colors, strings, muted),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
+
+  Widget _conversation(String name, FlareStrings strings, TextStyle muted) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: FlareSizes.spacingLg),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ExcludeSemantics(
+              child: FlareAvatar(
+                userId: name,
+                displayName: name,
+                avatarUrl: widget.conversationAvatar,
+                group: !_direct,
+                size: FlareSizes.controlHeightSm,
+              ),
+            ),
+            const SizedBox(width: FlareSizes.spacingSm),
+            Flexible(
+              child: Text(
+                strings.packetTo.replaceAll('{name}', name),
+                style: muted,
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _moneyFields(
+    FlareColors colors,
+    FlareStrings strings,
+    int exponent,
+    bool showsCount,
+    Widget Function(FlareRedPacketField, Widget) mark,
+  ) => _group(colors, [
+    mark(
+      FlareRedPacketField.amount,
+      _field(
+        colors,
+        label: _amountLabel(strings),
+        controller: _amount,
+        focusNode: _amountFocus,
+        placeholder: flareRedPacketAmountPlaceholder(exponent),
+        keyboardType: exponent == 0
+            ? TextInputType.number
+            : const TextInputType.numberWithOptions(decimal: true),
+        formatter: FlareRedPacketAmountFormatter(exponent: exponent),
+        money: true,
+        onChanged: (value) => widget.onAmountChange?.call(value),
+      ),
+    ),
+    if (showsCount)
+      mark(
+        FlareRedPacketField.count,
+        _field(
+          colors,
+          label: strings.packetQty,
+          controller: _count,
+          focusNode: _countFocus,
+          placeholder: strings.packetCountPlaceholder,
+          keyboardType: TextInputType.number,
+          formatter: const FlareRedPacketCountFormatter(),
+          unit: strings.packetUnit,
+          onChanged: (value) =>
+              widget.onCountChange?.call(flareRedPacketCount(value)),
+        ),
+      ),
+  ]);
+
+  Widget _checkout(FlareColors colors, FlareStrings strings, TextStyle muted) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text(
+                strings.packetSum,
+                style: TextStyle(
+                  color: colors.textPrimary,
+                  fontSize: FlareSizes.fontSizeLg,
+                ),
+              ),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    widget.total,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      color: colors.textPrimary,
+                      fontSize: FlareSizes.fontSize5xl,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: FlareSizes.spacingMd),
+          FlareRedPacketTint(
+            child: FlareButton(
+              block: true,
+              size: FlareControlSize.lg,
+              variant: FlareButtonVariant.primary,
+              label: widget.submitLabel ?? strings.packetSubmit,
+              loading: widget.busy,
+              disabled: _blocked,
+              onPressed: _submit,
+            ),
+          ),
+          const SizedBox(height: FlareSizes.spacingMd),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              FlareIcon(
+                'lock',
+                size: FlareSizes.iconSizeSm,
+                color: colors.textSecondary,
+              ),
+              const SizedBox(width: FlareSizes.spacingXs),
+              Flexible(
+                child: Text(
+                  strings.packetNext,
+                  textAlign: TextAlign.center,
+                  style: muted,
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+
+  Widget _switch(FlareColors colors, FlareStrings strings, bool off) => Padding(
+    padding: const EdgeInsets.only(bottom: FlareSizes.spacingSm),
+    child: Semantics(
+      label: strings.packetKindPicker,
+      container: true,
+      child: ExcludeFocus(
+        excluding: off,
+        child: IgnorePointer(
+          ignoring: off,
+          child: FlareSegmentedControl(
+            accent: colors.redPacketAccent,
+            options: [for (final k in widget.kinds) _kindLabel(strings, k)],
+            selectedIndex: widget.kinds.indexOf(_kind),
+            onSelect: off
+                ? null
+                : (index) {
+                    final next = widget.kinds[index];
+                    if (next != _kind) widget.onKindChange?.call(next);
+                  },
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _greetingField(FlareColors colors, FlareStrings strings) =>
+      MergeSemantics(
+        child: _row(
+          colors,
+          label: strings.packetGreetingLabel,
+          child: TextField(
+            controller: _greeting,
+            focusNode: _greetingFocus,
+            enabled: !widget.busy && widget.kinds.isNotEmpty,
+            readOnly: widget.locked,
+            inputFormatters: [LengthLimitingTextInputFormatter(64)],
+            style: _inputStyle(colors),
+            decoration: InputDecoration.collapsed(
+              hintText: strings.packetDefaultGreeting,
+              hintStyle: _hintStyle(colors),
+            ),
+            onChanged: (value) => widget.onGreetingChange?.call(value),
+          ),
+        ),
+      );
 
   /// The row the host error belongs to: the failed tint and the reason under
   /// it, read out when it appears.
@@ -570,7 +595,6 @@ class _FlareRedPacketComposerState extends State<FlareRedPacketComposer> {
     FlareColors colors, {
     required String label,
     required Widget child,
-    String? badge,
   }) {
     return ConstrainedBox(
       constraints: const BoxConstraints(
@@ -580,10 +604,6 @@ class _FlareRedPacketComposerState extends State<FlareRedPacketComposer> {
         padding: const EdgeInsets.symmetric(horizontal: FlareSizes.spacingLg),
         child: Row(
           children: [
-            if (badge != null) ...[
-              FlareTag(label: badge),
-              const SizedBox(width: FlareSizes.spacingXs),
-            ],
             Text(
               label,
               style: TextStyle(
@@ -609,13 +629,11 @@ class _FlareRedPacketComposerState extends State<FlareRedPacketComposer> {
     required TextInputFormatter formatter,
     required ValueChanged<String> onChanged,
     bool money = false,
-    String? badge,
     String? unit,
   }) {
-    // The amount is the row's figure: 18/600 after the currency sign.
     TextStyle big(TextStyle style) => money
         ? style.copyWith(
-            fontSize: FlareSizes.fontSize3xl,
+            fontSize: FlareSizes.componentRedPacketDetailAmountFontSize,
             fontWeight: FontWeight.w600,
           )
         : style;
@@ -626,7 +644,7 @@ class _FlareRedPacketComposerState extends State<FlareRedPacketComposer> {
       readOnly: widget.locked,
       keyboardType: keyboardType,
       inputFormatters: [formatter],
-      textAlign: TextAlign.end,
+      textAlign: money ? TextAlign.start : TextAlign.end,
       style: big(_inputStyle(colors)),
       decoration: InputDecoration.collapsed(
         hintText: placeholder,
@@ -634,37 +652,53 @@ class _FlareRedPacketComposerState extends State<FlareRedPacketComposer> {
       ),
       onChanged: onChanged,
     );
-    final sign = money ? _currencySign : null;
-    // One node: the visible label names the field for a screen reader.
+    if (money) {
+      return MergeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            FlareSizes.spacingLg,
+            FlareSizes.spacingLg,
+            FlareSizes.spacingLg,
+            FlareSizes.spacingMd,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  color: colors.textPrimary,
+                  fontSize: FlareSizes.fontSizeLg,
+                ),
+              ),
+              const SizedBox(height: FlareSizes.spacingSm),
+              Row(
+                children: [
+                  if (_currencySign case final sign?) ...[
+                    Text(sign, style: big(_inputStyle(colors))),
+                    const SizedBox(width: FlareSizes.spacingSm),
+                  ],
+                  Expanded(child: input),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return MergeSemantics(
       child: _row(
         colors,
         label: label,
-        badge: badge,
-        child: unit != null
-            ? Row(
-                children: [
-                  Expanded(child: input),
-                  const SizedBox(width: FlareSizes.spacingXs),
-                  Text(unit, style: _inputStyle(colors)),
-                ],
-              )
-            : sign == null
-            ? input
-            // The sign sits right before the figure, so the input is only as
-            // wide as its text; a tap anywhere on the row still reaches it.
-            : GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: focusNode.requestFocus,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(sign, style: big(_inputStyle(colors))),
-                    const SizedBox(width: FlareSizes.spacingXs),
-                    Flexible(child: IntrinsicWidth(child: input)),
-                  ],
-                ),
-              ),
+        child: Row(
+          children: [
+            Expanded(child: input),
+            if (unit != null && unit.isNotEmpty) ...[
+              const SizedBox(width: FlareSizes.spacingXs),
+              Text(unit, style: _inputStyle(colors)),
+            ],
+          ],
+        ),
       ),
     );
   }

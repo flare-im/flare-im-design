@@ -19,20 +19,20 @@ import 'flare_red_packet_detail.dart';
 import 'flare_red_packet_open_sheet.dart';
 import 'flare_red_packet_review.dart';
 import 'flare_status_banner.dart';
+import 'flare_icon.dart';
+import 'flare_red_packet_card.dart';
+import 'plugin_action_scope.dart';
+import 'red_packet_summary.dart';
 
-/// A plugin page drawn by the kit's red packet components (docs/plugin-experience.md
-/// §4, §11 「从 + 到详情都是红包版式」): `FlarePluginPage` draws it for a view whose
-/// presentation renderer is `redPacket.compose` ([FlareRedPacketComposer], sends
-/// the bound submit with the form values), `redPacket.review`
-/// ([FlareRedPacketReview], the send confirmation) or `redPacket.detail`
-/// ([FlareRedPacketDetail] with [FlareRedPacketOpenSheet] over it while the bound
-/// claim is offered). Which page it is comes from the renderer, never the plugin
-/// id ([flareRedPacketComposePlan], [flareRedPacketDetailPlan]); the actions the
-/// page does not run itself (cancel, recovery) draw below as the generic list.
+part 'red_packet_confirmation.dart';
+part 'red_packet_compose.dart';
+
+/// `redPacket.compose` reviews the draft before dispatching prepare. The
+/// payment provider owns authorization. An uncertain send only offers the
+/// bound recovery action. A claim settles when the host re-reads the packet.
 ///
-/// Actions go out through [onAction] like any page action; the host settles
-/// them and, on success, the page re-reads (R4): a claimed packet's claim goes,
-/// so the sheet closes onto the details.
+/// The renderer and resolved actions determine which UI is available.
+/// All operations leave through [onAction], including a confirmed refund.
 class FlareRedPacketPage extends StatefulWidget {
   const FlareRedPacketPage({
     super.key,
@@ -44,6 +44,8 @@ class FlareRedPacketPage extends StatefulWidget {
     this.settleToken = 0,
     this.members = const [],
     this.memberCount,
+    this.conversationName,
+    this.conversationAvatar,
     this.membersLoading = false,
     this.membersError,
     this.membersRevision = 0,
@@ -72,6 +74,8 @@ class FlareRedPacketPage extends StatefulWidget {
   /// The group's size counting the viewer, from the host's own group or
   /// conversation data (never the length of [members]).
   final int? memberCount;
+  final String? conversationName;
+  final String? conversationAvatar;
   final bool membersLoading;
   final String? membersError;
   final int membersRevision;
@@ -89,9 +93,6 @@ class FlareRedPacketPage extends StatefulWidget {
 
   /// Close the page (the open sheet's close key).
   final VoidCallback? onBack;
-
-  /// The details' claim key, shown once the sheet was set aside (tests).
-  static const Key claimKey = ValueKey('flare-red-packet-page-claim');
 
   /// The exclusive recipient key (tests).
   static const Key recipientKey = ValueKey('flare-red-packet-page-recipient');
@@ -114,7 +115,9 @@ class _FlareRedPacketPageState extends State<FlareRedPacketPage> {
   FlareRedPacketField? _focus;
   final _memberRevision = ValueNotifier(0);
   // Detail.
-  bool _dismissed = false;
+  bool _claimSent = false;
+  bool _confirming = false;
+
   Map<String, FlarePluginUser> _people = const {};
   String _peopleKey = '';
   int _peopleEpoch = 0;
@@ -138,7 +141,20 @@ class _FlareRedPacketPageState extends State<FlareRedPacketPage> {
   void didUpdateWidget(FlareRedPacketPage old) {
     super.didUpdateWidget(old);
     final before = flareRedPacketComposePlan(old.view)?.action.id;
-    if (_compose?.action.id != before) _reset();
+    final props = old.view.presentation?['props'];
+    if (old.viewerId != widget.viewerId ||
+        (props is Map && props['conversationId'] != _prop('conversationId'))) {
+      _peopleKey = '';
+      _people = {};
+      _reset();
+    } else if (_compose?.action.id != before) {
+      _reset();
+    }
+    if (old.settleToken != widget.settleToken ||
+        old.busyActionId != null && widget.busyActionId == null ||
+        old.view != widget.view) {
+      _claimSent = false;
+    }
     if (old.membersRevision != widget.membersRevision) _recipient = null;
     if (old.settleToken != widget.settleToken) _hostErrors = true;
     if (!identical(old.members, widget.members) ||
@@ -176,247 +192,7 @@ class _FlareRedPacketPageState extends State<FlareRedPacketPage> {
     _hostErrors = false;
   });
 
-  // ── compose ───────────────────────────────────────────────────────────────
-
-  String? _totalMinor(FlareRedPacketComposePlan plan) {
-    final minor = flareRedPacketAmountMinor(_amount, plan.scale);
-    if (minor == null) return null;
-    if (_kind != FlareRedPacketKind.normal || plan.kinds.length == 1) {
-      return minor;
-    }
-    return (BigInt.parse(minor) * BigInt.from(_count > 0 ? _count : 0))
-        .toString();
-  }
-
-  Map<String, Object?> _draft(FlareRedPacketComposePlan plan) {
-    final greeting = _greeting.trim();
-    return {
-      'kind': _kind.name,
-      'amount': _amount,
-      'shareCount':
-          _kind == FlareRedPacketKind.exclusive || plan.kinds.length == 1
-          ? 1
-          : _count,
-      'greeting': greeting.isEmpty ? plan.greetingDefault : _greeting,
-      'designatedUserIds': [?_recipient?.userId],
-    };
-  }
-
-  static FlareRedPacketField _fieldFor(String input) => switch (input) {
-    'amount' => FlareRedPacketField.amount,
-    'shareCount' => FlareRedPacketField.count,
-    'greeting' => FlareRedPacketField.greeting,
-    'designatedUserIds' => FlareRedPacketField.recipient,
-    _ => FlareRedPacketField.form,
-  };
-
-  String _issueText(
-    FlareRedPacketComposePlan plan,
-    FlarePluginFormIssue issue,
-    String inputId,
-    FlareStrings strings,
-  ) {
-    // §4.2: a missing exclusive recipient reads 请选择发给谁, not "<label>: 必填" (as Vue, Compose).
-    if (_fieldFor(inputId) == FlareRedPacketField.recipient &&
-        (issue == FlarePluginFormIssue.required ||
-            issue == FlarePluginFormIssue.tooFewItems)) {
-      return strings.packetChooseRecipient;
-    }
-    final input = plan.inputs.where((i) => i.id == inputId).firstOrNull;
-    final text = flarePluginIssueText(issue, input, strings);
-    return input == null ? text : '${input.label}: $text';
-  }
-
-  String _rangeText(FlareRedPacketComposePlan plan, FlareStrings strings) {
-    final rules = plan.money.money;
-    return strings.pluginFormMoneyRange
-        .replaceAll('{min}', rules?.min ?? '')
-        .replaceAll('{max}', rules?.max ?? '')
-        .replaceAll('{currency}', plan.currency);
-  }
-
-  _Issue? _validation(FlareRedPacketComposePlan plan, FlareStrings strings) {
-    final draft = _draft(plan);
-    for (final input in flarePluginVisibleInputs(plan.inputs, draft)) {
-      final value = draft[input.id];
-      final count =
-          input.id == 'shareCount' && input.kind == FlarePluginInputKind.number;
-      if (count && value is int) {
-        final limits = [
-          if (input.max case final max? when max > 0) max.toInt(),
-          ?plan.maxRecipients,
-        ];
-        if (limits.isNotEmpty) {
-          final max = limits.reduce((a, b) => a < b ? a : b);
-          if (value > max) {
-            return (
-              field: FlareRedPacketField.count,
-              text: strings.packetCountLimit.replaceAll('{n}', '$max'),
-            );
-          }
-        }
-      }
-      // The composer's empty count is 0; the generic check only asks for a
-      // number, so the declared range is checked here before any payment.
-      final issue = count
-          ? (value is! int || value <= 0
-                ? FlarePluginFormIssue.required
-                : (input.min != null && value < input.min!) ||
-                      (input.max != null && value > input.max!)
-                ? FlarePluginFormIssue.outOfRange
-                : null)
-          : flarePluginCheckInput(input, value);
-      if (issue == null) continue;
-      if (input.kind == FlarePluginInputKind.money &&
-          input.money?.min != null &&
-          input.money?.max != null) {
-        return (field: _fieldFor(input.id), text: _rangeText(plan, strings));
-      }
-      return (
-        field: _fieldFor(input.id),
-        text: _issueText(plan, issue, input.id, strings),
-      );
-    }
-    final max = plan.money.money?.max;
-    final maxMinor = max == null
-        ? null
-        : flareRedPacketAmountMinor(max, plan.scale);
-    final total = _totalMinor(plan);
-    if (total != null &&
-        maxMinor != null &&
-        BigInt.parse(total) > BigInt.parse(maxMinor)) {
-      return (
-        field: FlareRedPacketField.amount,
-        text: '${strings.packetFieldTotal}: ${_rangeText(plan, strings)}',
-      );
-    }
-    return null;
-  }
-
-  _Issue? _shownIssue(FlareRedPacketComposePlan plan, FlareStrings strings) {
-    final error = widget.error;
-    if (error != null && error.isNotEmpty) {
-      return (field: FlareRedPacketField.form, text: error);
-    }
-    if (_hostErrors && widget.formErrors.isNotEmpty) {
-      final first = widget.formErrors.first;
-      return (
-        field: _fieldFor(first.input),
-        text: _issueText(plan, first.issue, first.input, strings),
-      );
-    }
-    return _attempted ? _validation(plan, strings) : null;
-  }
-
-  void _submit(FlareRedPacketComposePlan plan, FlareStrings strings) {
-    if (_busy) return;
-    final issue = _validation(plan, strings);
-    setState(() {
-      _attempted = true;
-      if (issue != null && issue.field != FlareRedPacketField.form) {
-        _focus = issue.field;
-      }
-    });
-    if (issue != null) return;
-    widget.onAction?.call(
-      plan.action.id,
-      FlarePluginActionPayload(
-        formValues: flarePluginFormValues(plan.inputs, _draft(plan)),
-      ),
-    );
-  }
-
-  Future<void> _pickRecipient(FlareStrings strings) async {
-    if (_busy) return;
-    final revision = widget.membersRevision;
-    widget.onMemberSearch?.call('');
-    final picked = await FlareBottomSheet.show<List<FlareContactPickerEntry>>(
-      context,
-      title: strings.packetFieldRecipient,
-      fill: true,
-      listenable: _memberRevision,
-      builder: (sheetContext) => FlareContactPicker(
-        groups: [
-          FlareContactPickerGroup(
-            id: 'members',
-            entries: [
-              for (final m in widget.members)
-                FlareContactPickerEntry(
-                  userId: m.userId,
-                  name: m.name,
-                  avatarUrl: m.avatarUrl,
-                ),
-            ],
-          ),
-        ],
-        title: strings.packetFieldRecipient,
-        loading: widget.membersLoading,
-        error: widget.membersError,
-        onSearch: widget.onMemberSearch,
-        onRetry: widget.onMembersRetry,
-        onSelect: (chosen) => Navigator.of(sheetContext).pop(chosen),
-        onCancel: () => Navigator.of(sheetContext).pop(),
-      ),
-    );
-    final entry = picked?.firstOrNull;
-    if (entry == null || !mounted || revision != widget.membersRevision) return;
-    _edit(
-      () => _recipient = FlarePluginMember(
-        userId: entry.userId,
-        name: entry.name,
-        avatarUrl: entry.avatarUrl,
-      ),
-    );
-  }
-
-  Widget _composer(FlareRedPacketComposePlan plan, FlareStrings strings) {
-    final issue = _shownIssue(plan, strings);
-    final total =
-        flareRedPacketMoney(
-          _totalMinor(plan) ?? '0',
-          plan.scale,
-          plan.currency,
-        ) ??
-        '';
-    final symbol = flareRedPacketCurrencySymbols[plan.currency.toUpperCase()];
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ?_notes(),
-        FlareRedPacketComposer(
-          kinds: plan.kinds,
-          kind: _kind,
-          amount: _amount,
-          currencyExponent: plan.scale,
-          currencySymbol: symbol,
-          count: _count,
-          greeting: _greeting,
-          // A group's head count under the count row (packetGroupMembers).
-          memberCount: plan.kinds.length > 1 ? widget.memberCount : null,
-          total: total,
-          busy: _busy,
-          error: issue?.text,
-          errorField: issue?.field,
-          focusField: _focus,
-          submitLabel: plan.action.label.isEmpty ? null : plan.action.label,
-          recipient: FlareButton(
-            key: FlareRedPacketPage.recipientKey,
-            label: _recipient?.name ?? strings.select,
-            size: FlareControlSize.sm,
-            variant: FlareButtonVariant.text,
-            disabled: _busy,
-            onPressed: () => unawaited(_pickRecipient(strings)),
-          ),
-          onKindChange: (kind) => _edit(() => _kind = kind),
-          onAmountChange: (amount) => _edit(() => _amount = amount),
-          onCountChange: (count) => _edit(() => _count = count),
-          onGreetingChange: (greeting) => _edit(() => _greeting = greeting),
-          onSubmit: () => _submit(plan, strings),
-        ),
-      ],
-    );
-  }
+  void _change(VoidCallback change) => setState(change);
 
   /// The plugin's own warnings (a danger or warning note) above the page.
   Widget? _notes() {
@@ -468,18 +244,14 @@ class _FlareRedPacketPageState extends State<FlareRedPacketPage> {
               flareCurrencyAmountText(plan.amount, plan.currency ?? '') ??
               plan.amount,
           kindLabel: kindLabel,
+          recipientName: _target(strings),
           blessing: plan.blessing,
           submitLabel: plan.action.label.isEmpty ? null : plan.action.label,
           busy: _busy,
-          error: error.isEmpty ? null : error,
-          onSubmit: () {
-            if (!_busy) {
-              widget.onAction?.call(
-                plan.action.id,
-                const FlarePluginActionPayload(),
-              );
-            }
-          },
+          error: plan.action.disabledReason ?? (error.isEmpty ? null : error),
+          onSubmit: plan.action.disabledReason == null
+              ? () => _run(plan.action)
+              : null,
         ),
       ],
     );
@@ -489,11 +261,16 @@ class _FlareRedPacketPageState extends State<FlareRedPacketPage> {
 
   void _resolvePeople() {
     final plan = _detail;
-    if (plan == null) return;
+    final recipients = _props['designatedUserIds'];
     final ids = <String>{
-      if (plan.senderId.isNotEmpty) plan.senderId,
-      for (final claim in plan.claims) claim.id,
-      ...plan.designatedUserIds,
+      if (plan != null) ...[
+        if (plan.senderId.isNotEmpty) plan.senderId,
+        if (plan.details.claimsListed)
+          for (final claim in plan.claims) claim.id,
+        if (plan.details.viewerRole != FlareRedPacketViewerRole.ineligible)
+          ...plan.designatedUserIds,
+      ] else if (recipients is List)
+        ...recipients.whereType<String>(),
     };
     final key = ids.join('\u0000');
     if (key == _peopleKey) return;
@@ -524,51 +301,82 @@ class _FlareRedPacketPageState extends State<FlareRedPacketPage> {
   String _name(String id, FlareStrings strings) =>
       _people[id]?.name ?? strings.displayNameUnknownUser;
 
-  void _claim(FlarePluginAction action) {
-    if (!_busy)
+  void _run(FlarePluginAction action) {
+    if (!_busy && action.disabledReason == null)
       widget.onAction?.call(action.id, const FlarePluginActionPayload());
   }
 
-  void _reviewDetails() {
-    setState(() => _dismissed = true);
-    if ((widget.error ?? '').isNotEmpty && !_busy) widget.onRefresh?.call();
+  Widget _envelope(
+    FlareRedPacketDetailPlan plan,
+    FlareStrings strings,
+    FlareRedPacketOpenState state,
+  ) {
+    final error = widget.error ?? '';
+    final observe = plan.observeAction;
+    final blocked = plan.claimAction?.disabledReason;
+    final pending =
+        plan.claimPending ||
+        (error.isNotEmpty || blocked != null) &&
+            state == FlareRedPacketOpenState.ready;
+    final opening = _busy || _claimSent;
+    final phase = pending
+        ? FlareRedPacketOpenState.error
+        : opening && state == FlareRedPacketOpenState.ready
+        ? FlareRedPacketOpenState.opening
+        : state;
+    return OverlayPortal(
+      controller: _sheet,
+      overlayChildBuilder: (_) => Positioned.fill(
+        child: FlareRedPacketOpenSheet(
+          senderName: _name(plan.senderId, strings),
+          senderAvatar: _people[plan.senderId]?.avatarUrl,
+          blessing: plan.details.greeting,
+          kindLabel: _kindTitle(strings, plan.details.kind),
+          state: phase,
+          message: switch (phase) {
+            FlareRedPacketOpenState.error => blocked ?? strings.packetWaiting,
+            FlareRedPacketOpenState.refunded
+                when plan.details.status == FlareRedPacketStatus.closing =>
+              strings.packetClosing,
+            FlareRedPacketOpenState.notEligible => strings.packetPrivate,
+            FlareRedPacketOpenState.expired => strings.packetLate,
+            FlareRedPacketOpenState.finished => strings.packetEmpty,
+            _ => null,
+          },
+          reviewOnError: pending,
+          canViewDetails: false,
+          onOpen: () {
+            final action = plan.claimAction;
+            if (phase != FlareRedPacketOpenState.ready ||
+                _busy ||
+                _claimSent ||
+                action == null ||
+                widget.onAction == null)
+              return;
+            setState(() => _claimSent = true);
+            _run(action);
+          },
+          onViewDetails: opening || observe?.disabledReason != null
+              ? null
+              : observe == null
+              ? widget.onRefresh
+              : () => _run(observe),
+          onClose: widget.onBack,
+        ),
+      ),
+      child: const SizedBox.shrink(),
+    );
   }
 
   Widget _details(FlareRedPacketDetailPlan plan, FlareStrings strings) {
+    if (plan.envelope case final phase?) return _envelope(plan, strings, phase);
     final details = plan.details;
     final error = widget.error ?? '';
-    final claim = plan.claimAction;
     final wallet = plan.walletAction;
     final sender = _people[plan.senderId];
     final designated = plan.designatedUserIds.firstOrNull;
-    final open = claim != null && !_dismissed;
-    final kindLabel = switch (details.kind) {
-      FlareRedPacketKind.lucky => strings.packetKindLucky,
-      FlareRedPacketKind.normal => strings.packetKindNormal,
-      FlareRedPacketKind.exclusive => strings.packetKindExclusive,
-    };
-    return OverlayPortal(
-      controller: _sheet,
-      overlayChildBuilder: (_) => !open
-          ? const SizedBox.shrink()
-          : Positioned.fill(
-              child: FlareRedPacketOpenSheet(
-                senderName: _name(plan.senderId, strings),
-                senderAvatar: sender?.avatarUrl,
-                blessing: details.greeting,
-                kindLabel: kindLabel,
-                state: _busy
-                    ? FlareRedPacketOpenState.opening
-                    : error.isNotEmpty
-                    ? FlareRedPacketOpenState.error
-                    : FlareRedPacketOpenState.ready,
-                message: error.isEmpty ? null : error,
-                reviewOnError: widget.onRefresh != null,
-                onOpen: () => _claim(claim),
-                onViewDetails: _reviewDetails,
-                onClose: widget.onBack,
-              ),
-            ),
+    final owner = details.viewerRole == FlareRedPacketViewerRole.sender;
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -603,21 +411,40 @@ class _FlareRedPacketPageState extends State<FlareRedPacketPage> {
                 ),
             ],
             nowMs: widget.nowMs,
-            onDeposited: wallet == null || _busy
+            onDeposited:
+                wallet == null || _busy || wallet.disabledReason != null
                 ? null
-                : () => widget.onAction?.call(
-                    wallet.id,
-                    const FlarePluginActionPayload(),
-                  ),
+                : () => _run(wallet),
           ),
-          if (claim != null && _dismissed) ...[
+          if (owner &&
+              plan.cancelAction != null &&
+              details.status == FlareRedPacketStatus.open &&
+              details.remainingMinor != null &&
+              details.claimedMinor != null &&
+              details.totalMinor != null) ...[
             const SizedBox(height: FlareSizes.spacingLg),
             FlareButton(
-              key: FlareRedPacketPage.claimKey,
-              label: claim.label,
+              label: strings.packetRefund,
+              variant: FlareButtonVariant.secondary,
               block: true,
               loading: _busy,
-              onPressed: () => setState(() => _dismissed = false),
+              disabled:
+                  widget.onAction == null ||
+                  plan.cancelAction?.disabledReason != null,
+              onPressed: () => unawaited(_refund(plan, strings)),
+            ),
+            if (plan.cancelAction?.disabledReason case final reason?)
+              Text(reason),
+          ],
+          if (owner && details.status == FlareRedPacketStatus.closing) ...[
+            const SizedBox(height: FlareSizes.spacingLg),
+            FlareButton(
+              label: strings.packetRefreshReturn,
+              variant: FlareButtonVariant.secondary,
+              block: true,
+              loading: _busy,
+              disabled: widget.onRefresh == null,
+              onPressed: widget.onRefresh,
             ),
           ],
         ],
@@ -661,6 +488,7 @@ class _FlareRedPacketPageState extends State<FlareRedPacketPage> {
   @override
   Widget build(BuildContext context) {
     final strings = FlareStrings.of(context);
+    if (flareRedPacketSendPending(widget.view)) return _pendingSend(strings);
     final compose = _compose;
     final review = compose == null
         ? flareRedPacketReviewPlan(widget.view)
@@ -676,6 +504,9 @@ class _FlareRedPacketPageState extends State<FlareRedPacketPage> {
       owned = review.ownedActionIds;
     } else if (detail != null) {
       body = _details(detail, strings);
+      if (detail.envelope != null ||
+          detail.details.status == FlareRedPacketStatus.closing)
+        return body;
       owned = detail.ownedActionIds;
     } else {
       // Not a red packet page: the host draws the generic document instead.

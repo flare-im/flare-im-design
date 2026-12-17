@@ -9,7 +9,7 @@ import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 import 'flare_avatar.dart';
 import 'flare_icon.dart';
-import 'red_packet_arch.dart';
+import 'red_packet_summary.dart';
 import 'flare_icon_button.dart';
 
 /// Red packet details — the body of an ordinary page, not an overlay: the host
@@ -17,18 +17,9 @@ import 'flare_icon_button.dart';
 /// scrolling. Spec: Message/RedPacketDetail (`FlareRedPacketDetail`); red
 /// packet v5 §2.
 ///
-/// It draws the plugin's [details] for this viewer and nothing else
-/// ([flareRedPacketDetailPresentation], `spec/red-packet-vectors.json` →
-/// detail): the viewer's own amount large with "已存入钱包" when the server
-/// returned it; a headline for the eligible who came too late ("手慢了，红包派完
-/// 了" / "红包已过期") and for a viewer the packet is not meant for ("仅
-/// [designatedName] 可领取"); the summary line, with totals only when the
-/// server sent them (to the sender); the claim list only when
-/// [FlareRedPacketDetailsView.claimsListed], with "best luck" on the row the
-/// server marked; the sender's refund note. An amount the server did not send
-/// is never drawn. Amounts are formatted from minor units with the
-/// currency's exponent ([flareRedPacketMoney]); times read [nowMs] (the plugin
-/// view clock, `flarePluginNowMs`, by default).
+/// The envelope owner sees the sent total and settlement, a paid recipient
+/// sees their share and the account link. The list contains only server
+/// supplied claims, formatted from integer minor units.
 class FlareRedPacketDetail extends StatelessWidget {
   const FlareRedPacketDetail({
     super.key,
@@ -64,7 +55,7 @@ class FlareRedPacketDetail extends StatelessWidget {
   final int? nowMs;
 
   /// With it the page draws its own neutral title bar — back key and [title] —
-  /// above the shallow red arch, and the host hides its own navigation bar.
+  /// and the host hides its own navigation bar.
   final VoidCallback? onBack;
 
   /// With it the "已存入钱包 ›" line under the viewer's amount opens the
@@ -80,207 +71,246 @@ class FlareRedPacketDetail extends StatelessWidget {
       details,
       strings: strings,
       nowMs: now,
-      designatedName: designatedName,
+      designatedName: details.viewerRole == FlareRedPacketViewerRole.ineligible
+          ? null
+          : designatedName,
     );
-    final heading = strings.packetFromSender(senderName);
-    final badge = flareRedPacketCardBadge(strings, kind: details.kind).badge;
-    final amount = view.amount;
-    final headline = view.headline;
-    final summary = view.summary;
-    final note = view.note;
-    // The page is one region named for the packet ("小明的红包").
+    final owner = details.viewerRole == FlareRedPacketViewerRole.sender;
+    final paid = details.viewerRole == FlareRedPacketViewerRole.claimer;
+    final kind = switch (details.kind) {
+      FlareRedPacketKind.lucky => strings.packetKindLucky,
+      FlareRedPacketKind.normal => strings.packetKindNormal,
+      FlareRedPacketKind.exclusive => strings.packetKindExclusive,
+    };
+    final heading = (owner ? strings.packetIssuer : strings.packetIssued)
+        .replaceAll('{kind}', kind)
+        .replaceAll('{name}', senderName);
+    final amount = owner
+        ? _money(details.totalMinor)
+        : paid
+        ? view.amount
+        : null;
     return Semantics(
       container: true,
       explicitChildNodes: true,
       role: SemanticsRole.region,
       label: heading,
-      child: ColoredBox(
-        color: colors.bgPrimary,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (onBack != null)
-              flarePhoneControls(context)
-                  ? FlareHeaderIconScope(child: _bar(colors, strings))
-                  : _bar(colors, strings),
-            // A PC pane keeps the arch and the list in one centred column.
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: FlareSizes.detailPaneMaxWidth,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const FlareRedPacketArch(),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        FlareSizes.spacingXl,
-                        FlareSizes.spacingLg,
-                        FlareSizes.spacingXl,
-                        FlareSizes.spacingLg,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ExcludeSemantics(
-                            child: FlareAvatar(
-                              userId: senderName,
-                              displayName: senderName,
-                              avatarUrl: senderAvatar,
-                              size:
-                                  FlareSizes.componentRedPacketDetailAvatarSize,
-                            ),
-                          ),
-                          const SizedBox(height: FlareSizes.spacingSm),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Semantics(
-                                  header: true,
-                                  child: Text(
-                                    heading,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: colors.textPrimary,
-                                      fontSize: FlareSizes.fontSize2xl,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              if (badge != null) ...[
-                                const SizedBox(width: FlareSizes.spacingSm),
-                                _kindBadge(colors, badge),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: FlareSizes.spacingSm),
-                          Text(
-                            details.greeting,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: colors.textSecondary,
-                              fontSize: FlareSizes.fontSizeLg,
-                            ),
-                          ),
-                          if (headline != null) ...[
-                            const SizedBox(height: FlareSizes.spacingMd),
-                            Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                headline,
-                                key: headlineKey,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: colors.textPrimary,
-                                  fontSize: FlareSizes.fontSizeXl,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                          if (amount != null) ...[
-                            const SizedBox(height: FlareSizes.spacingMd),
-                            Text(
-                              amount,
-                              key: amountKey,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: colors.textPrimary,
-                                fontSize: FlareSizes
-                                    .componentRedPacketDetailAmountFontSize,
-                                height: FlareSizes.lineHeightTight,
-                                fontWeight: FontWeight.w600,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: FlareSizes.spacingSm),
-                            _deposited(colors, strings),
-                          ],
-                        ],
-                      ),
-                    ),
-                    if (summary != null || view.claims)
-                      Container(height: 1, color: colors.borderPrimary),
-                    if (summary != null) ...[
-                      Container(
-                        color: colors.bgSecondary,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (onBack != null)
+            flarePhoneControls(context)
+                ? FlareHeaderIconScope(child: _bar(colors, strings))
+                : _bar(colors, strings),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: FlareSizes.detailPaneMaxWidth,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _header(
+                    colors,
+                    strings,
+                    heading,
+                    owner,
+                    amount,
+                    view.headline,
+                  ),
+                  if (owner || paid) ...[
+                    _summary(strings, owner, now),
+                    if (view.claims && claims.isNotEmpty) ...[
+                      Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: FlareSizes.spacingLg,
                           vertical: FlareSizes.spacingMd,
                         ),
                         child: Text(
-                          summary,
-                          key: summaryKey,
+                          strings.packetClaimDetails,
                           style: TextStyle(
-                            color: colors.textSecondary,
                             fontSize: FlareSizes.fontSizeMd,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ),
-                      Container(height: 1, color: colors.borderPrimary),
-                    ],
-                    if (view.claims)
-                      if (claims.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: FlareSizes.spacingLg,
-                            vertical: FlareSizes.spacingXl,
-                          ),
-                          child: Text(
-                            strings.packetNoClaims,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: colors.textTertiary,
-                              fontSize: FlareSizes.fontSizeMd,
+                      Semantics(
+                        key: claimsKey,
+                        label: strings.packetClaims,
+                        explicitChildNodes: true,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: colors.bgPrimary,
+                            borderRadius: BorderRadius.circular(
+                              FlareSizes.radiusCard,
                             ),
                           ),
-                        )
-                      else
-                        Semantics(
-                          key: claimsKey,
-                          label: strings.packetClaims,
-                          explicitChildNodes: true,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               for (final claim in claims)
                                 _row(colors, strings, claim, now),
                             ],
                           ),
                         ),
-                    if (note != null)
+                      ),
+                    ] else if (owner && details.claimedCount == 0)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          FlareSizes.spacingLg,
-                          FlareSizes.spacingLg,
-                          FlareSizes.spacingLg,
-                          FlareSizes.spacingXl,
-                        ),
+                        padding: const EdgeInsets.all(FlareSizes.spacingLg),
                         child: Text(
-                          note,
+                          strings.packetNoClaims,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    if (owner && _returned != null)
+                      Padding(
+                        padding: const EdgeInsets.all(FlareSizes.spacingLg),
+                        child: Text(
+                          strings.packetReturnNote,
                           key: noteKey,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: colors.textTertiary,
-                            fontSize: FlareSizes.fontSizeMd,
-                          ),
+                          style: TextStyle(color: colors.successText),
                         ),
                       ),
                   ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String? _money(String? value) =>
+      flareRedPacketMoney(value, details.currencyExponent, details.currency);
+
+  String? get _returned {
+    if (details.status != FlareRedPacketStatus.refunded &&
+        details.status != FlareRedPacketStatus.expired)
+      return null;
+    return (details.refundedMinor ?? '').replaceAll('0', '').isEmpty
+        ? null
+        : _money(details.refundedMinor);
+  }
+
+  Widget _summary(FlareStrings strings, bool owner, int now) {
+    final shares = strings.packetShares.replaceAll(
+      '{count}',
+      '${details.shareCount}',
+    );
+    return flareRedPacketSummary([
+      if (designatedName case final recipient?)
+        (strings.packetRecipient, recipient),
+      (strings.packetStateClaimed, '${details.claimedCount} / $shares'),
+      if (_money(owner ? details.claimedMinor : details.totalMinor)
+          case final value?)
+        (owner ? strings.packetPaid : strings.packetPool, value),
+      if (owner &&
+          details.status == FlareRedPacketStatus.open &&
+          details.expiresAtMs > 0)
+        (
+          strings.packetDeadline,
+          flareRedPacketTime(details.expiresAtMs, now, strings),
+        ),
+      if (owner && details.status == FlareRedPacketStatus.closing)
+        (strings.packetClosing, _money(details.remainingMinor) ?? '—'),
+      if (owner && _returned != null) (strings.packetReturned, _returned!),
+    ], key: summaryKey);
+  }
+
+  Widget _header(
+    FlareColors colors,
+    FlareStrings strings,
+    String heading,
+    bool owner,
+    String? amount,
+    String? headline,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.all(FlareSizes.spacingXl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(
+            child: owner
+                ? FlareIcon(
+                    'red-packet',
+                    size: FlareSizes.componentMessageAvatarSize,
+                    color: colors.redPacketEnd,
+                  )
+                : FlareAvatar(
+                    userId: senderName,
+                    displayName: senderName,
+                    avatarUrl: senderAvatar,
+                    size: FlareSizes.touchTarget,
+                  ),
+          ),
+          const SizedBox(height: FlareSizes.spacingMd),
+          Semantics(
+            header: true,
+            child: Text(
+              heading,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colors.textPrimary,
+                fontSize: FlareSizes.fontSize2xl,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: FlareSizes.spacingSm),
+          Text(
+            details.greeting,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: colors.textSecondary,
+              fontSize: FlareSizes.fontSizeLg,
+            ),
+          ),
+          if (headline != null) ...[
+            const SizedBox(height: FlareSizes.spacingMd),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                headline,
+                key: headlineKey,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colors.textPrimary,
+                  fontSize: FlareSizes.fontSizeXl,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
           ],
-        ),
+          if (amount != null) ...[
+            const SizedBox(height: FlareSizes.spacingMd),
+            Text(
+              amount,
+              key: amountKey,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colors.redPacketAccent,
+                fontSize: FlareSizes.componentRedPacketDetailAmountFontSize,
+                height: FlareSizes.lineHeightTight,
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: FlareSizes.spacingSm),
+            Text(
+              owner ? strings.packetSent : strings.packetPaidIn,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontSize: FlareSizes.fontSizeMd,
+              ),
+            ),
+            if (!owner && onDeposited != null) _deposited(colors, strings),
+          ],
+        ],
       ),
     );
   }
@@ -316,7 +346,7 @@ class FlareRedPacketDetail extends StatelessWidget {
         const SizedBox(width: FlareSizes.spacingXs),
         Flexible(
           child: Text(
-            strings.packetDeposited,
+            strings.packetViewFunds,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: colors.successText,
@@ -407,27 +437,6 @@ class FlareRedPacketDetail extends StatelessWidget {
     ),
   );
 
-  Widget _kindBadge(FlareColors colors, String label) => Container(
-    constraints: const BoxConstraints(
-      minWidth: FlareSizes.iconSizeMd,
-      minHeight: FlareSizes.iconSizeMd,
-    ),
-    padding: const EdgeInsets.symmetric(horizontal: FlareSizes.spacingXs),
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: colors.bgSecondary,
-      borderRadius: BorderRadius.circular(FlareSizes.radiusXs),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(
-        color: colors.textSecondary,
-        fontSize: FlareSizes.fontSizeXs,
-        fontWeight: FontWeight.w600,
-      ),
-    ),
-  );
-
   Widget _row(
     FlareColors colors,
     FlareStrings strings,
@@ -491,7 +500,7 @@ class FlareRedPacketDetail extends StatelessWidget {
               ),
             ),
             const SizedBox(width: FlareSizes.spacingMd),
-            Flexible(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,

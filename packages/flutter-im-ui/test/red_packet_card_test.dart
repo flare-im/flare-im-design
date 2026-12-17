@@ -483,7 +483,7 @@ void main() {
       ),
     );
     final size = tester.getSize(find.byKey(FlareRedPacketCard.glyphKey));
-    expect(size, const Size(30, 39));
+    expect(size, const Size(40, 46));
     expect(find.byType(Icon), findsNothing);
   });
 }

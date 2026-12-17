@@ -42,14 +42,14 @@ void main() {
 
   final coin = find.byKey(FlareRedPacketOpenSheet.coinKey);
 
-  testWidgets('ready offers 開 under the sender and the blessing', (
+  testWidgets('ready offers 开 under the sender and the blessing', (
     tester,
   ) async {
     await tester.pumpWidget(host(sheet(kindLabel: '拼手气红包')));
-    expect(find.text('小明的红包'), findsOneWidget);
-    expect(find.text('拼手气红包'), findsOneWidget);
+    expect(find.text('小明的拼手气红包'), findsOneWidget);
+    expect(find.text('点击「开」领取'), findsOneWidget);
     expect(find.text('恭喜发财，大吉大利'), findsOneWidget);
-    expect(find.text('開'), findsOneWidget);
+    expect(find.text('开'), findsOneWidget);
     expect(find.text('查看领取详情'), findsNothing);
     await tester.tap(coin);
     expect(events, ['open']);
@@ -76,14 +76,14 @@ void main() {
         tester.getSize(coin).width,
         FlareSizes.componentRedPacketOpenButtonSize,
       );
-      expect(find.text('開'), findsNothing);
+      expect(find.text('开'), findsNothing);
       await tester.tap(coin, warnIfMissed: false);
       expect(events, isEmpty);
       await tester.pump(const Duration(seconds: 2));
       expect(events, isEmpty);
       expect(find.text(const FlareStrings().packetBusy), findsOneWidget);
       await tester.pumpWidget(host(sheet()));
-      expect(find.text('開'), findsOneWidget);
+      expect(find.text('开'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     },
   );
@@ -109,7 +109,7 @@ void main() {
       ),
       findsNothing,
     );
-    expect(find.text('開'), findsNothing);
+    expect(find.text('开'), findsNothing);
     expect(find.text(const FlareStrings().packetBusy), findsOneWidget);
     expect(tester.getRect(coin), rect);
     expect(tester.getRect(label), labelRect);
@@ -129,7 +129,7 @@ void main() {
       await tester.pumpWidget(host(sheet(state: entry.$1)));
       expect(coin, findsNothing);
       expect(find.text(entry.$2), findsOneWidget);
-      expect(find.text('恭喜发财，大吉大利'), findsNothing);
+      expect(find.text('恭喜发财，大吉大利'), findsOneWidget);
       await tester.tap(find.text('查看领取详情'));
       expect(events, ['viewDetails']);
     });
@@ -197,7 +197,7 @@ void main() {
     expect(notice.style!.height, FlareSizes.lineHeightNormal);
   });
 
-  testWidgets('an error keeps 開 for a retry and says what failed', (
+  testWidgets('an error keeps 开 for a retry and says what failed', (
     tester,
   ) async {
     await tester.pumpWidget(host(sheet(state: FlareRedPacketOpenState.error)));
@@ -211,7 +211,7 @@ void main() {
     expect(events, ['open']);
   });
 
-  testWidgets('reviewOnError: the error key reads 查看结果 and views details', (
+  testWidgets('reviewOnError: the error key reads 查看领取结果 and views details', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -229,7 +229,7 @@ void main() {
     );
     expect(coin, findsNothing);
     expect(find.text('查看领取详情'), findsNothing);
-    await tester.tap(find.text('查看结果'));
+    await tester.tap(find.text('查看领取结果'));
     expect(events, ['viewDetails']);
   });
 
@@ -245,9 +245,7 @@ void main() {
     expect(events, ['close', 'close', 'close']);
   });
 
-  testWidgets('the 36 close key sits in the envelope top trailing corner', (
-    tester,
-  ) async {
+  testWidgets('the 36 close key sits below the envelope', (tester) async {
     await tester.pumpWidget(host(sheet()));
     final close = find.byType(FlareIconButton);
     expect(
@@ -257,9 +255,9 @@ void main() {
     expect(tester.widget<FlareIconButton>(close).semanticLabel, '关闭');
     expect(tester.getSize(close).height, greaterThanOrEqualTo(48));
     final title = find.text('小明的红包');
-    expect(tester.getCenter(close).dy, lessThan(tester.getCenter(title).dy));
-    expect(tester.getCenter(close).dx, greaterThan(tester.getCenter(title).dx));
-    expect(tester.getCenter(close).dy, lessThan(tester.getCenter(coin).dy));
+    expect(tester.getCenter(close).dy, greaterThan(tester.getCenter(title).dy));
+    expect(tester.getCenter(close).dx, tester.getCenter(coin).dx);
+    expect(tester.getCenter(close).dy, greaterThan(tester.getCenter(coin).dy));
   });
 
   testWidgets('nothing closes it while it opens', (tester) async {
@@ -277,19 +275,19 @@ void main() {
   });
 
   testWidgets(
-    '§4.5 type: 56 sender, 15/600 title, 20/600 blessing on two lines',
+    '§4.5 type: 32 sender, 15/600 title, 24/600 blessing on three lines',
     (tester) async {
       await tester.pumpWidget(host(sheet()));
       expect(
         tester.widget<FlareAvatar>(find.byType(FlareAvatar)).size,
-        FlareSizes.componentRedPacketDetailAvatarSize,
+        FlareSizes.controlHeightSm,
       );
       final title = tester.widget<Text>(find.text('小明的红包'));
       expect(title.style!.fontSize, FlareSizes.fontSizeXl);
       expect(title.style!.fontWeight, FontWeight.w600);
       final blessing = tester.widget<Text>(find.text('恭喜发财，大吉大利'));
-      expect(blessing.style!.fontSize, FlareSizes.fontSize4xl);
-      expect(blessing.maxLines, 2);
+      expect(blessing.style!.fontSize, FlareSizes.fontSize5xl);
+      expect(blessing.maxLines, 3);
     },
   );
 
@@ -389,13 +387,13 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      final envelope = tester.getRect(find.text('小明的红包'));
+      final envelope = tester.getRect(find.text('小明的拼手气红包'));
       expect(envelope.left, greaterThanOrEqualTo(0));
       expect(envelope.right, lessThanOrEqualTo(width));
     });
   }
 
-  testWidgets('§4.5 Enter or Space on the focused 開 opens it', (tester) async {
+  testWidgets('§4.5 Enter or Space on the focused 开 opens it', (tester) async {
     await tester.pumpWidget(host(sheet()));
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);

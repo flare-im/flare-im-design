@@ -10,7 +10,7 @@ Widget host(Widget child, {Size size = const Size(390, 844)}) => MaterialApp(
 );
 
 void main() {
-  testWidgets('draws the arch, the total, kind and blessing and submits', (
+  testWidgets('draws the envelope, the total, kind and blessing and submits', (
     tester,
   ) async {
     var submits = 0;
@@ -24,12 +24,8 @@ void main() {
         ),
       ),
     );
-    expect(
-      tester
-          .widget<FlareRedPacketArch>(find.byType(FlareRedPacketArch))
-          .compact,
-      isTrue,
-    );
+    expect(find.byType(FlareRedPacketArch), findsNothing);
+    expect(find.byType(FlareIcon), findsOneWidget);
     final amount = tester.widget<Text>(
       find.byKey(FlareRedPacketReview.amountKey),
     );

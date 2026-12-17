@@ -21,6 +21,7 @@ import 'flare_plugin_blocks_extra.dart';
 import 'flare_plugin_upgrade_notice.dart';
 import 'flare_plugin_view.dart';
 import 'flare_red_packet_page.dart';
+import 'red_packet_records.dart';
 import 'flare_result_view.dart';
 import 'flare_route_scope.dart';
 import 'flare_screen.dart';
@@ -105,6 +106,8 @@ class FlarePluginPage extends StatefulWidget {
     this.membersRevision = 0,
     this.membersError,
     this.memberCount,
+    this.conversationName,
+    this.conversationAvatar,
     this.onMemberSearch,
     this.onMembersRetry,
     this.settleToken = 0,
@@ -243,6 +246,10 @@ class FlarePluginPage extends StatefulWidget {
   /// The conversation's group size counting the viewer, from the host's own
   /// group data: the red packet page's 「本群共 N 人」.
   final int? memberCount;
+
+  /// Host display details for the active conversation, never action inputs.
+  final String? conversationName;
+  final String? conversationAvatar;
   final ValueChanged<String>? onMemberSearch;
   final VoidCallback? onMembersRetry;
 

@@ -5,13 +5,12 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_button.dart';
 import 'flare_status_banner.dart';
-import 'red_packet_arch.dart';
+import 'flare_icon.dart';
+import 'red_packet_summary.dart';
 import 'red_packet_tint.dart';
 
-/// The confirm step of sending a red packet (presentation.renderer
-/// `redPacket.review`): the compact arch, the total large, kind and count, the
-/// blessing and the red send key. Spec: RedPacket/RedPacketReview
-/// (`FlareRedPacketReview`); docs/plugin-experience.md §4.3.
+/// The compose draft asks for confirmation before entering the cashier.
+/// The authorized `redPacket.review` page uses the same summary for a retry.
 ///
 /// Every value is already formatted by the host or the plugin. While [busy]
 /// the key spins and is locked; [error] reads in a danger banner above it.
@@ -20,6 +19,11 @@ class FlareRedPacketReview extends StatelessWidget {
     super.key,
     required this.amount,
     this.kindLabel,
+    this.recipientName,
+    this.groupName,
+    this.amountEach,
+    this.fundingLabel,
+    this.onEdit,
     this.blessing,
     this.submitLabel,
     this.busy = false,
@@ -32,6 +36,11 @@ class FlareRedPacketReview extends StatelessWidget {
 
   /// Kind and count, such as "拼手气红包 · 3 个".
   final String? kindLabel;
+  final String? recipientName;
+  final String? groupName;
+  final String? amountEach;
+  final String? fundingLabel;
+  final VoidCallback? onEdit;
   final String? blessing;
 
   /// The send key's label; `packetSend` ("发红包") when null.
@@ -45,6 +54,29 @@ class FlareRedPacketReview extends StatelessWidget {
 
   /// The send key (tests).
   static const Key submitKey = ValueKey('flare-red-packet-review-submit');
+
+  Widget _recipient(FlareColors colors, FlareStrings strings) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      FlareIcon(
+        'red-packet',
+        size: FlareSizes.componentMessageAvatarSize,
+        color: colors.redPacketEnd,
+      ),
+      if (recipientName case final name?) ...[
+        const SizedBox(height: FlareSizes.spacingMd),
+        Text(
+          strings.packetTo.replaceAll('{name}', name),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: FlareSizes.fontSize2xl,
+            fontWeight: FontWeight.w600,
+            color: colors.textPrimary,
+          ),
+        ),
+      ],
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +100,7 @@ class FlareRedPacketReview extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const FlareRedPacketArch(compact: true),
+          _recipient(colors, strings),
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
@@ -100,10 +132,6 @@ class FlareRedPacketReview extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (kind.isNotEmpty) ...[
-                      const SizedBox(height: FlareSizes.spacingSm),
-                      Text(kind, textAlign: TextAlign.center, style: secondary),
-                    ],
                     if (greeting.isNotEmpty) ...[
                       const SizedBox(height: FlareSizes.spacingXs),
                       Text(
@@ -113,6 +141,26 @@ class FlareRedPacketReview extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: FlareSizes.spacing2xl),
+                    if (kind.isNotEmpty || fundingLabel != null) ...[
+                      flareRedPacketSummary([
+                        if (kind.isNotEmpty) (strings.packetKindPicker, kind),
+                        if (amountEach case final amount?)
+                          (strings.packetAmountEach, amount),
+                        if (groupName case final name?)
+                          (strings.packetGroup, name),
+                        if (fundingLabel case final label?)
+                          (strings.packetPayment, label),
+                      ]),
+                      const SizedBox(height: FlareSizes.spacingMd),
+                    ],
+                    if (fundingLabel != null) ...[
+                      Text(
+                        strings.packetAuthorize,
+                        textAlign: TextAlign.center,
+                        style: secondary,
+                      ),
+                      const SizedBox(height: FlareSizes.spacingLg),
+                    ],
                     if (failure.isNotEmpty) ...[
                       Semantics(
                         liveRegion: true,
@@ -135,6 +183,12 @@ class FlareRedPacketReview extends StatelessWidget {
                         onPressed: onSubmit,
                       ),
                     ),
+                    if (onEdit != null)
+                      FlareButton(
+                        variant: FlareButtonVariant.text,
+                        label: strings.packetEdit,
+                        onPressed: onEdit,
+                      ),
                   ],
                 ),
               ),

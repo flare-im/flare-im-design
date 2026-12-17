@@ -134,19 +134,19 @@ void main() {
   ) async {
     await tester.pumpWidget(host(const _Harness()));
     expect(find.text('总金额'), findsOneWidget);
-    expect(find.text('红包个数'), findsOneWidget);
+    expect(find.text('红包份数'), findsOneWidget);
     expect(find.text('选择成员'), findsNothing);
 
-    await tester.tap(find.text('普通红包'));
+    await tester.tap(find.text('普通'));
     await tester.pump();
     expect(harness(tester).kind, FlareRedPacketKind.normal);
-    expect(find.text('单个金额'), findsOneWidget);
+    expect(find.text('每份金额'), findsOneWidget);
 
-    await tester.tap(find.text('专属红包'));
+    await tester.tap(find.text('专属'));
     await tester.pump();
-    expect(find.text('金额'), findsOneWidget);
-    expect(find.text('红包个数'), findsNothing);
-    expect(find.text('发给谁'), findsOneWidget);
+    expect(find.text('总金额'), findsOneWidget);
+    expect(find.text('红包份数'), findsNothing);
+    expect(find.text('专属接收人'), findsOneWidget);
     expect(find.text('选择成员'), findsOneWidget);
   });
 
@@ -162,9 +162,10 @@ void main() {
       ),
     );
     expect(find.byType(FlareSegmentedControl), findsNothing);
-    expect(find.text('金额'), findsOneWidget);
-    expect(find.text('单个金额'), findsNothing);
-    expect(find.text('红包个数'), findsNothing);
+    expect(find.text('红包金额'), findsOneWidget);
+    expect(find.text('仅对方可领取'), findsOneWidget);
+    expect(find.text('每份金额'), findsNothing);
+    expect(find.text('红包份数'), findsNothing);
   });
 
   for (final v in (table['composer'] as List).cast<Map<String, dynamic>>()) {
@@ -184,16 +185,19 @@ void main() {
       final label = switch (v['amountLabel'] as String) {
         'total' => 'Total',
         'each' => 'Amount each',
-        'amount' => 'Amount',
+        'amount' => kinds.length == 1 ? 'Amount' : 'Total',
         final other => throw StateError('unknown label $other'),
       };
-      expect(find.text(label), findsOneWidget);
+      expect(
+        find.text(label),
+        label == 'Total' ? findsNWidgets(2) : findsOneWidget,
+      );
       expect(
         find.text('Quantity'),
         v['showsCount'] as bool ? findsOneWidget : findsNothing,
       );
       expect(
-        find.text('Send to'),
+        find.text('Recipient'),
         v['showsRecipient'] as bool ? findsOneWidget : findsNothing,
       );
       expect(
@@ -288,7 +292,7 @@ void main() {
     expect(submits, 1);
   });
 
-  testWidgets('a field error keeps the key off; the greeting holds 24', (
+  testWidgets('a field error keeps the key off; the greeting holds 64', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -305,9 +309,9 @@ void main() {
       tester.widget<FlareButton>(find.byType(FlareButton)).disabled,
       isTrue,
     );
-    await tester.enterText(field(2), '一' * 30);
+    await tester.enterText(field(2), '一' * 70);
     await tester.pump();
-    expect(tester.widget<TextField>(field(2)).controller!.text.length, 24);
+    expect(tester.widget<TextField>(field(2)).controller!.text.length, 64);
   });
 
   testWidgets('the same field reported again with a new error refocuses', (
@@ -357,13 +361,13 @@ void main() {
     );
   });
 
-  testWidgets('the count reads 个; the form stays 420 wide', (tester) async {
+  testWidgets('the count reads 份; the form stays 420 wide', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(host(const _Harness()));
-    expect(find.text('个'), findsOneWidget);
+    expect(find.text('份'), findsOneWidget);
     expect(
       tester.getSize(find.byType(FlareButton)).width,
       FlareSizes.detailPaneMaxWidth - 2 * FlareSizes.spacingLg,
@@ -396,7 +400,7 @@ void main() {
     for (var i = 0; i < 3; i++) {
       expect(tester.widget<TextField>(field(i)).enabled, isFalse);
     }
-    await tester.tap(find.text('普通红包'), warnIfMissed: false);
+    await tester.tap(find.text('普通'), warnIfMissed: false);
     await tester.pump();
     expect(harness(tester).kind, FlareRedPacketKind.lucky);
     final button = tester.widget<FlareButton>(find.byType(FlareButton));
@@ -416,24 +420,22 @@ void main() {
       final button = tester.widget<FlareButton>(find.byType(FlareButton));
       expect(button.variant, FlareButtonVariant.primary);
       expect(button.size, FlareControlSize.lg);
-      expect(find.text('未领取的红包将于 24 小时后退回'), findsOneWidget);
+      expect(find.text('下一步核对付款'), findsOneWidget);
     },
   );
 
-  testWidgets('the full arch, as on the detail page, spans the top, outside '
-      'any card', (tester) async {
-    await tester.pumpWidget(host(const _Harness()));
-    final arch = find.byType(FlareRedPacketArch);
-    expect(tester.widget<FlareRedPacketArch>(arch).compact, isFalse);
-    expect(
-      tester.getSize(arch).height,
-      FlareSizes.componentRedPacketDetailHeaderHeight,
-    );
-    expect(
-      tester.getSize(arch).width,
-      tester.getSize(find.byType(FlareRedPacketComposer)).width,
-    );
-  });
+  testWidgets(
+    'starts at the kind control with no arch and a right-aligned total',
+    (tester) async {
+      await tester.pumpWidget(host(const _Harness()));
+      expect(find.byType(FlareRedPacketArch), findsNothing);
+      expect(
+        tester.getTopLeft(find.byType(FlareSegmentedControl)).dy,
+        lessThan(tester.getTopLeft(field(0)).dy),
+      );
+      expect(tester.widget<Text>(find.text('¥')).textAlign, TextAlign.end);
+    },
+  );
 
   testWidgets('errorField tints its row, writes the reason under it and '
       'focusField moves focus there', (tester) async {
@@ -458,7 +460,7 @@ void main() {
     expect(
       find.descendant(
         of: find.ancestor(of: caption, matching: find.byType(ColoredBox)).first,
-        matching: find.text('红包个数'),
+        matching: find.text('红包份数'),
       ),
       findsOneWidget,
     );
@@ -467,7 +469,7 @@ void main() {
     expect(tester.widget<TextField>(field(1)).focusNode!.hasFocus, isTrue);
   });
 
-  testWidgets('the amount is 18/600 after the currency sign, 拼 first', (
+  testWidgets('the amount is 32/600 on its own line after the currency sign', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -480,7 +482,10 @@ void main() {
       ),
     );
     final amount = tester.widget<TextField>(field(0));
-    expect(amount.style!.fontSize, FlareSizes.fontSize3xl);
+    expect(
+      amount.style!.fontSize,
+      FlareSizes.componentRedPacketDetailAmountFontSize,
+    );
     expect(amount.style!.fontWeight, FontWeight.w600);
     expect(
       amount.keyboardType,
@@ -506,12 +511,11 @@ void main() {
           .height,
       greaterThanOrEqualTo(FlareSizes.componentRedPacketFormRowHeight),
     );
-    final badge = find.widgetWithText(FlareTag, '拼');
-    expect(badge, findsOneWidget);
     expect(
-      tester.getTopLeft(badge).dx,
-      lessThan(tester.getTopLeft(find.text('总金额')).dx),
+      tester.getBottomLeft(find.text('总金额')).dy,
+      lessThan(tester.getTopLeft(field(0)).dy),
     );
+    expect(find.text('每份金额随机，按总金额支付'), findsOneWidget);
   });
 
   testWidgets('currencySymbol sets the sign; absent or empty draws none', (
@@ -548,7 +552,7 @@ void main() {
     expect(find.text('本群共 12 人'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('本群共 12 人')).dy,
-      greaterThan(tester.getTopLeft(find.text('红包个数')).dy),
+      greaterThan(tester.getTopLeft(find.text('红包份数')).dy),
     );
     await tester.pumpWidget(
       host(
@@ -589,14 +593,14 @@ void main() {
         const FlareRedPacketComposer(
           kinds: [FlareRedPacketKind.normal],
           total: '¥0.00',
-          error: '请选择发给谁',
+          error: '请选择专属接收人',
           errorField: FlareRedPacketField.recipient,
         ),
       ),
     );
     expect(
       tester.widget<FlareStatusBanner>(find.byType(FlareStatusBanner)).text,
-      '请选择发给谁',
+      '请选择专属接收人',
     );
     expect(find.byKey(FlareRedPacketComposer.errorCaptionKey), findsNothing);
   });
@@ -605,8 +609,8 @@ void main() {
     await tester.pumpWidget(
       host(const _Harness(), strings: flareStringsEnglish),
     );
-    expect(find.text('Lucky packet'), findsOneWidget);
-    expect(find.text('Total'), findsOneWidget);
+    expect(find.text('Lucky'), findsOneWidget);
+    expect(find.text('Total'), findsNWidgets(2));
     expect(find.text('Put money in'), findsOneWidget);
   });
 
@@ -635,10 +639,10 @@ void main() {
       find.byType(FlareSegmentedControl),
     );
     expect(control.accent, FlareColors.light.redPacketAccent);
-    final selected = tester.widget<Text>(find.text('拼手气红包'));
+    final selected = tester.widget<Text>(find.text('拼手气'));
     expect(selected.style!.color, FlareColors.light.redPacketAccent);
     expect(
-      tester.widget<Text>(find.text('普通红包')).style!.color,
+      tester.widget<Text>(find.text('普通')).style!.color,
       FlareColors.light.textSecondary,
     );
   });
@@ -655,7 +659,7 @@ void main() {
         expect(input.readOnly, isTrue);
         expect(input.enabled, isTrue);
       }
-      await tester.tap(find.text('普通红包'), warnIfMissed: false);
+      await tester.tap(find.text('普通'), warnIfMissed: false);
       await tester.pump();
       expect(harness(tester).kind, FlareRedPacketKind.lucky);
       final button = tester.widget<FlareButton>(find.byType(FlareButton));

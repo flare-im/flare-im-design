@@ -166,6 +166,9 @@ class FlareRedPacketDetailPlan {
     this.designatedUserIds = const [],
     this.claimAction,
     this.walletAction,
+    this.cancelAction,
+    this.observeAction,
+    this.claimPending = false,
     this.paidClaimPending = false,
   });
 
@@ -180,11 +183,36 @@ class FlareRedPacketDetailPlan {
   /// The bound `wallet`: 「已存入钱包 ›」.
   final FlarePluginAction? walletAction;
 
+  final FlarePluginAction? cancelAction;
+  final FlarePluginAction? observeAction;
+  final bool claimPending;
+
+  FlareRedPacketOpenState? get envelope {
+    if (details.viewerRole == FlareRedPacketViewerRole.ineligible) {
+      return FlareRedPacketOpenState.notEligible;
+    }
+    if (details.viewerRole != FlareRedPacketViewerRole.eligible) return null;
+    if (claimPending) return FlareRedPacketOpenState.error;
+    return switch (details.status) {
+      FlareRedPacketStatus.open =>
+        claimAction == null ? null : FlareRedPacketOpenState.ready,
+      FlareRedPacketStatus.completed => FlareRedPacketOpenState.finished,
+      FlareRedPacketStatus.expired => FlareRedPacketOpenState.expired,
+      FlareRedPacketStatus.closing ||
+      FlareRedPacketStatus.refunded => FlareRedPacketOpenState.refunded,
+    };
+  }
+
   /// The viewer's claim is paid while its original command is unconfirmed.
   final bool paidClaimPending;
 
   /// The actions this page runs itself; the rest stay generic.
-  List<String> get ownedActionIds => [?claimAction?.id, ?walletAction?.id];
+  List<String> get ownedActionIds => [
+    ?claimAction?.id,
+    ?walletAction?.id,
+    ?cancelAction?.id,
+    ?observeAction?.id,
+  ];
 }
 
 final _digits = RegExp(r'^\d+$');
@@ -213,6 +241,7 @@ FlareRedPacketDetailPlan? flareRedPacketDetailPlan(FlarePluginViewModel view) {
       }.contains(raw['viewerRole']) ||
       !const {
         'open',
+        'closing',
         'completed',
         'expired',
         'refunded',
@@ -234,6 +263,7 @@ FlareRedPacketDetailPlan? flareRedPacketDetailPlan(FlarePluginViewModel view) {
     'totalMinor',
     'claimedMinor',
     'refundedMinor',
+    'remainingMinor',
     'myAmountMinor',
   ]) {
     if (raw[key] != null && !_minor(raw[key])) return null;
@@ -248,6 +278,13 @@ FlareRedPacketDetailPlan? flareRedPacketDetailPlan(FlarePluginViewModel view) {
   final claim = _bound(view, 'claim');
   final wallet = _bound(view, 'wallet');
   final designated = raw['designatedUserIds'];
+  final cancel = _bound(view, 'cancel');
+  final pending =
+      journal['known'] == false &&
+      const {
+        'plugin.redpacket.ui.claim',
+        'plugin.redpacket.claim',
+      }.contains(journal['capabilityId']);
   return FlareRedPacketDetailPlan(
     details: details,
     claims: [
@@ -276,12 +313,14 @@ FlareRedPacketDetailPlan? flareRedPacketDetailPlan(FlarePluginViewModel view) {
         wallet != null && _ownable(view, wallet) && wallet.form.isEmpty
         ? wallet
         : null,
+    cancelAction:
+        cancel != null && cancel.form.isEmpty && cancel.target?.kind != 'native'
+        ? cancel
+        : null,
+    observeAction: pending ? flareRedPacketObserve(view) : null,
+    claimPending: pending,
     paidClaimPending:
-        journal['known'] == false &&
-        const {
-          'plugin.redpacket.ui.claim',
-          'plugin.redpacket.claim',
-        }.contains(journal['capabilityId']) &&
+        pending &&
         raw['viewerRole'] == 'claimer' &&
         raw['myAmountMinor'] is String,
   );
@@ -350,8 +389,32 @@ FlareRedPacketReviewPlan? flareRedPacketReviewPlan(FlarePluginViewModel view) {
   );
 }
 
+/// Only the engine's read-only observation may check an uncertain command.
+FlarePluginAction? flareRedPacketObserve(FlarePluginViewModel view) {
+  if (!view.available ||
+      view.unavailableReason == FlarePluginUnavailableReason.unboundCopy)
+    return null;
+  final observe = _bound(view, 'observe');
+  if (observe == null || !_ownable(view, observe) || observe.form.isNotEmpty)
+    return null;
+  return observe;
+}
+
+bool flareRedPacketSendPending(FlarePluginViewModel view) {
+  final props = _map(view.presentation?['props']);
+  final journal = _map(props['journal']);
+  return const {
+        'redPacket.compose',
+        'redPacket.review',
+      }.contains(view.presentation?['renderer']) &&
+      journal['known'] == false &&
+      journal['commandId'] is String &&
+      flareRedPacketObserve(view) != null;
+}
+
 /// Whether `FlarePluginPage` draws [view] as the red packet page.
 bool flareRedPacketPageDraws(FlarePluginViewModel view) =>
+    flareRedPacketSendPending(view) ||
     flareRedPacketComposePlan(view) != null ||
     flareRedPacketReviewPlan(view) != null ||
     flareRedPacketDetailPlan(view) != null;

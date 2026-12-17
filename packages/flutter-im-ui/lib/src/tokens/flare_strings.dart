@@ -26,6 +26,70 @@ class FlareStrings {
   static const groupDetailDiscoverableDefault = '允许搜索到本群';
 
   const FlareStrings({
+    this.packetRecordsShow = '显示金额',
+    this.packetRecordsHide = '隐藏金额',
+    this.packetRecordsRecent = '最近记录',
+    this.packetRecordsCount = '{count} 个',
+    this.packetRecordsOriginal = '按发出原额统计，含已退回的金额。',
+    this.packetTo = '发给 {name}',
+    this.packetRecipient = '专属接收人',
+    this.packetPick = '选择接收人',
+    this.packetMember = '选择群成员',
+    this.packetHintDirect = '仅对方可领取',
+    this.packetHintNormal = '每份等额，按份数计算合计',
+    this.packetHintLucky = '每份金额随机，按总金额支付',
+    this.packetHintExclusive = '仅指定成员可领取',
+    this.packetMinimum = '每份至少 {money}，请提高总金额或减少份数。',
+    this.packetTooLong = '祝福语请控制在 64 个字以内。',
+    this.packetSum = '合计',
+    this.packetNext = '下一步核对付款',
+    this.packetPreview = '对方看到的红包',
+    this.packetHidden = '金额仅在领取后可见。',
+    this.packetReady = '待领取',
+    this.packetPayment = '付款方式',
+    this.packetGroup = '所在群聊',
+    this.packetFunds = '当前应用资金账户',
+    this.packetCheckout = '前往收银台 {amount}',
+    this.packetEdit = '返回修改',
+    this.packetAuthorize = '请在收银台核对余额并授权，验证通过后直接发送。',
+    this.packetShares = '{count} 份',
+    this.packetProgress = '已领取 {claimed}/{shares} 份',
+    this.packetIssuer = '我发出的{kind}',
+    this.packetIssued = '{name}的{kind}',
+    this.packetSent = '发出总额',
+    this.packetPaid = '已领金额',
+    this.packetPool = '红包总额',
+    this.packetDeadline = '未领部分退回时间',
+    this.packetClaimDetails = '领取明细',
+    this.packetWaiting = '正在确认，请勿重复领取',
+    this.packetCheckClaim = '查看领取结果',
+    this.packetTap = '点击「开」领取',
+    this.packetPrivate = '此红包仅限指定成员领取',
+    this.packetEmpty = '手慢了，红包已领完',
+    this.packetLate = '红包已过期，无法领取',
+    this.packetUnknown = '发送结果待确认',
+    this.packetCheckSend = '请先查询上一次付款结果，避免重复发送。',
+    this.packetDestination = '接收方',
+    this.packetPaymentAmount = '本次付款',
+    this.packetRefund = '退回未领取部分',
+    this.packetReturnTitle = '确认退回 {amount}？',
+    this.packetReturnEstimate = '已领取的金额不受影响。确认后，其他成员不能再领取。实际退回金额以结算结果为准。',
+    this.packetReturnTo = '退回到',
+    this.packetOrigin = '原付款账户',
+    this.packetStay = '暂不退回',
+    this.packetConfirmReturn = '确认退回',
+    this.packetClosing = '退款处理中',
+    this.packetRefreshReturn = '刷新退款状态',
+    this.packetReturned = '已退回原付款账户',
+    this.packetReturnNote = '未领取部分已退回，已领取金额不变。',
+    this.packetViewFunds = '查看资金账户',
+    this.packetSeal = '开',
+    this.packetAmountEach = '每份金额',
+    this.packetAmountTitle = '红包金额',
+    this.packetUnit = '份',
+    this.packetQty = '红包份数',
+    this.packetPlain = '普通',
+    this.packetPaidIn = '已领取 · 已存入资金账户',
     // 通话
     this.microphone = '麦克风',
     this.camera = '摄像头',
@@ -1736,6 +1800,70 @@ class FlareStrings {
     this.notificationDiagnosticsReadFailed = '检测失败',
   });
 
+  final String packetRecordsShow;
+  final String packetRecordsHide;
+  final String packetRecordsRecent;
+  final String packetRecordsCount;
+  final String packetRecordsOriginal;
+  final String packetTo;
+  final String packetRecipient;
+  final String packetPick;
+  final String packetMember;
+  final String packetHintDirect;
+  final String packetHintNormal;
+  final String packetHintLucky;
+  final String packetHintExclusive;
+  final String packetMinimum;
+  final String packetTooLong;
+  final String packetSum;
+  final String packetNext;
+  final String packetPreview;
+  final String packetHidden;
+  final String packetReady;
+  final String packetPayment;
+  final String packetGroup;
+  final String packetFunds;
+  final String packetCheckout;
+  final String packetEdit;
+  final String packetAuthorize;
+  final String packetShares;
+  final String packetProgress;
+  final String packetIssuer;
+  final String packetIssued;
+  final String packetSent;
+  final String packetPaid;
+  final String packetPool;
+  final String packetDeadline;
+  final String packetClaimDetails;
+  final String packetWaiting;
+  final String packetCheckClaim;
+  final String packetTap;
+  final String packetPrivate;
+  final String packetEmpty;
+  final String packetLate;
+  final String packetUnknown;
+  final String packetCheckSend;
+  final String packetDestination;
+  final String packetPaymentAmount;
+  final String packetRefund;
+  final String packetReturnTitle;
+  final String packetReturnEstimate;
+  final String packetReturnTo;
+  final String packetOrigin;
+  final String packetStay;
+  final String packetConfirmReturn;
+  final String packetClosing;
+  final String packetRefreshReturn;
+  final String packetReturned;
+  final String packetReturnNote;
+  final String packetViewFunds;
+  final String packetSeal;
+  final String packetAmountEach;
+  final String packetAmountTitle;
+  final String packetUnit;
+  final String packetQty;
+  final String packetPlain;
+  final String packetPaidIn;
   // 通话
   final String microphone;
   final String camera;
@@ -3595,6 +3723,70 @@ class FlareStrings {
   final String notificationDiagnosticsReadFailed;
 
   FlareStrings copyWith({
+    String? packetRecordsShow,
+    String? packetRecordsHide,
+    String? packetRecordsRecent,
+    String? packetRecordsCount,
+    String? packetRecordsOriginal,
+    String? packetTo,
+    String? packetRecipient,
+    String? packetPick,
+    String? packetMember,
+    String? packetHintDirect,
+    String? packetHintNormal,
+    String? packetHintLucky,
+    String? packetHintExclusive,
+    String? packetMinimum,
+    String? packetTooLong,
+    String? packetSum,
+    String? packetNext,
+    String? packetPreview,
+    String? packetHidden,
+    String? packetReady,
+    String? packetPayment,
+    String? packetGroup,
+    String? packetFunds,
+    String? packetCheckout,
+    String? packetEdit,
+    String? packetAuthorize,
+    String? packetShares,
+    String? packetProgress,
+    String? packetIssuer,
+    String? packetIssued,
+    String? packetSent,
+    String? packetPaid,
+    String? packetPool,
+    String? packetDeadline,
+    String? packetClaimDetails,
+    String? packetWaiting,
+    String? packetCheckClaim,
+    String? packetTap,
+    String? packetPrivate,
+    String? packetEmpty,
+    String? packetLate,
+    String? packetUnknown,
+    String? packetCheckSend,
+    String? packetDestination,
+    String? packetPaymentAmount,
+    String? packetRefund,
+    String? packetReturnTitle,
+    String? packetReturnEstimate,
+    String? packetReturnTo,
+    String? packetOrigin,
+    String? packetStay,
+    String? packetConfirmReturn,
+    String? packetClosing,
+    String? packetRefreshReturn,
+    String? packetReturned,
+    String? packetReturnNote,
+    String? packetViewFunds,
+    String? packetSeal,
+    String? packetAmountEach,
+    String? packetAmountTitle,
+    String? packetUnit,
+    String? packetQty,
+    String? packetPlain,
+    String? packetPaidIn,
     String? microphone,
     String? camera,
     String? flipCamera,
@@ -4953,6 +5145,70 @@ class FlareStrings {
     String? notificationDiagnosticsReadFailed,
   }) {
     return FlareStrings(
+      packetRecordsShow: packetRecordsShow ?? this.packetRecordsShow,
+      packetRecordsHide: packetRecordsHide ?? this.packetRecordsHide,
+      packetRecordsRecent: packetRecordsRecent ?? this.packetRecordsRecent,
+      packetRecordsCount: packetRecordsCount ?? this.packetRecordsCount,
+      packetRecordsOriginal: packetRecordsOriginal ?? this.packetRecordsOriginal,
+      packetTo: packetTo ?? this.packetTo,
+      packetRecipient: packetRecipient ?? this.packetRecipient,
+      packetPick: packetPick ?? this.packetPick,
+      packetMember: packetMember ?? this.packetMember,
+      packetHintDirect: packetHintDirect ?? this.packetHintDirect,
+      packetHintNormal: packetHintNormal ?? this.packetHintNormal,
+      packetHintLucky: packetHintLucky ?? this.packetHintLucky,
+      packetHintExclusive: packetHintExclusive ?? this.packetHintExclusive,
+      packetMinimum: packetMinimum ?? this.packetMinimum,
+      packetTooLong: packetTooLong ?? this.packetTooLong,
+      packetSum: packetSum ?? this.packetSum,
+      packetNext: packetNext ?? this.packetNext,
+      packetPreview: packetPreview ?? this.packetPreview,
+      packetHidden: packetHidden ?? this.packetHidden,
+      packetReady: packetReady ?? this.packetReady,
+      packetPayment: packetPayment ?? this.packetPayment,
+      packetGroup: packetGroup ?? this.packetGroup,
+      packetFunds: packetFunds ?? this.packetFunds,
+      packetCheckout: packetCheckout ?? this.packetCheckout,
+      packetEdit: packetEdit ?? this.packetEdit,
+      packetAuthorize: packetAuthorize ?? this.packetAuthorize,
+      packetShares: packetShares ?? this.packetShares,
+      packetProgress: packetProgress ?? this.packetProgress,
+      packetIssuer: packetIssuer ?? this.packetIssuer,
+      packetIssued: packetIssued ?? this.packetIssued,
+      packetSent: packetSent ?? this.packetSent,
+      packetPaid: packetPaid ?? this.packetPaid,
+      packetPool: packetPool ?? this.packetPool,
+      packetDeadline: packetDeadline ?? this.packetDeadline,
+      packetClaimDetails: packetClaimDetails ?? this.packetClaimDetails,
+      packetWaiting: packetWaiting ?? this.packetWaiting,
+      packetCheckClaim: packetCheckClaim ?? this.packetCheckClaim,
+      packetTap: packetTap ?? this.packetTap,
+      packetPrivate: packetPrivate ?? this.packetPrivate,
+      packetEmpty: packetEmpty ?? this.packetEmpty,
+      packetLate: packetLate ?? this.packetLate,
+      packetUnknown: packetUnknown ?? this.packetUnknown,
+      packetCheckSend: packetCheckSend ?? this.packetCheckSend,
+      packetDestination: packetDestination ?? this.packetDestination,
+      packetPaymentAmount: packetPaymentAmount ?? this.packetPaymentAmount,
+      packetRefund: packetRefund ?? this.packetRefund,
+      packetReturnTitle: packetReturnTitle ?? this.packetReturnTitle,
+      packetReturnEstimate: packetReturnEstimate ?? this.packetReturnEstimate,
+      packetReturnTo: packetReturnTo ?? this.packetReturnTo,
+      packetOrigin: packetOrigin ?? this.packetOrigin,
+      packetStay: packetStay ?? this.packetStay,
+      packetConfirmReturn: packetConfirmReturn ?? this.packetConfirmReturn,
+      packetClosing: packetClosing ?? this.packetClosing,
+      packetRefreshReturn: packetRefreshReturn ?? this.packetRefreshReturn,
+      packetReturned: packetReturned ?? this.packetReturned,
+      packetReturnNote: packetReturnNote ?? this.packetReturnNote,
+      packetViewFunds: packetViewFunds ?? this.packetViewFunds,
+      packetSeal: packetSeal ?? this.packetSeal,
+      packetAmountEach: packetAmountEach ?? this.packetAmountEach,
+      packetAmountTitle: packetAmountTitle ?? this.packetAmountTitle,
+      packetUnit: packetUnit ?? this.packetUnit,
+      packetQty: packetQty ?? this.packetQty,
+      packetPlain: packetPlain ?? this.packetPlain,
+      packetPaidIn: packetPaidIn ?? this.packetPaidIn,
       microphone: microphone ?? this.microphone,
       camera: camera ?? this.camera,
       flipCamera: flipCamera ?? this.flipCamera,

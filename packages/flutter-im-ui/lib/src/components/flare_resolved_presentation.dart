@@ -3,6 +3,7 @@ import '../models/plugin_view.dart';
 import '../models/red_packet.dart';
 import '../models/red_packet_page.dart';
 import '../tokens/flare_tokens.dart';
+import '../tokens/flare_strings.dart';
 import 'flare_plugin_view.dart';
 import 'flare_red_packet_card.dart';
 import 'flare_red_packet_review.dart';
@@ -109,7 +110,28 @@ class FlareResolvedPresentation extends StatelessWidget {
         ],
       );
     }
+    final strings = FlareStrings.of(context);
+    final claimed = p['claimedCount'];
+    final shares = p['shareCount'];
+    final owner =
+        p['owner'] == true &&
+        _bound('open') != null &&
+        p['claimedByMe'] != true;
     final card = FlareRedPacketCard(
+      statusLabel:
+          owner &&
+              p['status'] == 'open' &&
+              claimed is int &&
+              shares is int &&
+              claimed >= 0 &&
+              shares > 0 &&
+              claimed <= shares
+          ? strings.packetProgress
+                .replaceAll('{claimed}', '$claimed')
+                .replaceAll('{shares}', '$shares')
+          : owner && p['status'] == 'closing'
+          ? strings.packetClosing
+          : null,
       blessing: _text(p['blessing']),
       brandName: _text(p['brandName']),
       kind:

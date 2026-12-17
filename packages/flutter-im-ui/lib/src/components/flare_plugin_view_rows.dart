@@ -14,7 +14,8 @@ class _RowsBlock extends StatelessWidget {
     this.rowInFlight,
     required this.onAction,
     this.emptyAction,
-    this.nameOf,
+    required this.userOf,
+    required this.personAvatars,
     this.onClearFilters,
   });
   final FlarePluginRowsBlock block;
@@ -23,10 +24,11 @@ class _RowsBlock extends StatelessWidget {
   final VoidCallback? onClearFilters;
 
   /// A person cell's user as the host's directory names them.
-  final String Function(String userId)? nameOf;
+  final FlarePluginUser Function(String userId) userOf;
 
   /// The page's create action under an empty list (R8).
   final Widget? emptyAction;
+  final bool personAvatars;
   final bool labelRows;
   final bool readOnly;
 
@@ -137,7 +139,7 @@ class _RowsBlock extends StatelessWidget {
             for (final cell in row.cells)
               if (cell.userId case final id?)
                 FlarePluginRowCell(
-                  text: (nameOf ?? flarePluginFallbackName)(id),
+                  text: userOf(id).name,
                   timeMs: cell.timeMs,
                   tone: cell.tone,
                   unmapped: cell.unmapped,
@@ -235,6 +237,59 @@ class _RowsBlock extends StatelessWidget {
     ],
   );
 
+  Widget _recordTitle(
+    FlareColors colors,
+    FlarePluginRow row,
+    String title,
+    String? line,
+  ) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                title,
+                key: ValueKey('flare-plugin-row-title:${row.key}'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: FlareSizes.fontSizeXl,
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
+            if (row.badge case final badge?) ...[
+              const SizedBox(width: FlareSizes.spacingXs),
+              _ToneTag(
+                key: ValueKey('flare-plugin-row-badge:${row.key}'),
+                text: badge.text,
+                tone: badge.tone,
+                unmapped: badge.unmapped,
+                maxWidth: FlareSizes.componentRichCardCompactWidth / 2,
+              ),
+            ],
+          ],
+        ),
+        if (line != null) ...[
+          const SizedBox(height: FlareSizes.spacing2xs),
+          Text(
+            line,
+            key: ValueKey('flare-plugin-row-line:${row.key}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: FlareSizes.fontSizeSm,
+              color: colors.textTertiary,
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+
   /// A record (5.8, rules.rowsIcon): the icon circle, the title with its
   /// badge and the line under it, the value with its Tags at the end.
   Widget _record(
@@ -250,8 +305,9 @@ class _RowsBlock extends StatelessWidget {
       row,
       nowMs,
       strings,
-      nameOf: nameOf,
+      nameOf: (id) => userOf(id).name,
     );
+    final person = row.cells.elementAtOrNull(1)?.userId;
     final income = record.value.trimLeft().startsWith('+');
     final keys = _keysOf(row);
     final tap = _tapOf(row, keys);
@@ -271,78 +327,39 @@ class _RowsBlock extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: FlareSizes.spacingSm),
             child: Row(
               children: [
-                Container(
-                  key: ValueKey('flare-plugin-row-icon:${row.key}'),
-                  width: FlareSizes.componentRecordIconSize,
-                  height: FlareSizes.componentRecordIconSize,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: income
-                        ? colors.success.withValues(
-                            alpha: FlareOpacity.tintWeak,
-                          )
-                        : colors.bgTertiary,
+                if (personAvatars &&
+                    block.icon == 'red-packet' &&
+                    person != null)
+                  ExcludeSemantics(
+                    child: FlareAvatar(
+                      userId: person,
+                      displayName: userOf(person).name,
+                      avatarUrl: userOf(person).avatarUrl,
+                      size: FlareSizes.componentRecordIconSize,
+                    ),
+                  )
+                else
+                  Container(
+                    key: ValueKey('flare-plugin-row-icon:${row.key}'),
+                    width: FlareSizes.componentRecordIconSize,
+                    height: FlareSizes.componentRecordIconSize,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: income
+                          ? colors.success.withValues(
+                              alpha: FlareOpacity.tintWeak,
+                            )
+                          : colors.bgTertiary,
+                    ),
+                    child: FlareIcon(
+                      block.icon!,
+                      size: FlareSizes.iconSizeMd,
+                      color: income ? colors.successText : colors.textSecondary,
+                    ),
                   ),
-                  child: FlareIcon(
-                    block.icon!,
-                    size: FlareSizes.iconSizeMd,
-                    color: income ? colors.successText : colors.textSecondary,
-                  ),
-                ),
                 const SizedBox(width: FlareSizes.spacingMd),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              record.title,
-                              key: ValueKey(
-                                'flare-plugin-row-title:${row.key}',
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: FlareSizes.fontSizeXl,
-                                color: colors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          if (row.badge case final badge?) ...[
-                            const SizedBox(width: FlareSizes.spacingXs),
-                            _ToneTag(
-                              key: ValueKey(
-                                'flare-plugin-row-badge:${row.key}',
-                              ),
-                              text: badge.text,
-                              tone: badge.tone,
-                              unmapped: badge.unmapped,
-                              maxWidth:
-                                  FlareSizes.componentRichCardCompactWidth / 2,
-                            ),
-                          ],
-                        ],
-                      ),
-                      if (record.line case final line?) ...[
-                        const SizedBox(height: FlareSizes.spacing2xs),
-                        Text(
-                          line,
-                          key: ValueKey('flare-plugin-row-line:${row.key}'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: FlareSizes.fontSizeSm,
-                            color: colors.textTertiary,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+                _recordTitle(colors, row, record.title, record.line),
                 const SizedBox(width: FlareSizes.spacingSm),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,

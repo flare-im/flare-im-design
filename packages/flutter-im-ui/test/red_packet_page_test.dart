@@ -508,6 +508,10 @@ void main() {
         composerOf(tester).onAmountChange!('0.01');
         await tester.pump();
         composerOf(tester).onSubmit!();
+        expect(calls, isEmpty);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(FlareRedPacketReview.submitKey));
+        await tester.pumpAndSettle();
         expect(calls.single.$1, 'prepare');
         expect(calls.single.$2.formValues, {
           'kind': 'normal',
@@ -679,6 +683,10 @@ void main() {
       composerOf(tester).onAmountChange!('0.01');
       await tester.pump();
       composerOf(tester).onSubmit!();
+      expect(calls, isEmpty);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(FlareRedPacketReview.submitKey));
+      await tester.pumpAndSettle();
       expect(calls.single.formValues, {
         'amount': {'amount': '0.01', 'currency': 'CNY'},
         'greeting': '恭喜发财，大吉大利',
@@ -702,7 +710,7 @@ void main() {
           ),
         );
         await tester.pump();
-        expect(find.byType(FlareRedPacketDetail), findsOneWidget);
+        expect(find.byType(FlareRedPacketDetail), findsNothing);
         expect(find.byType(FlareRedPacketOpenSheet), findsOneWidget);
         await tester.tap(find.byKey(FlareRedPacketOpenSheet.coinKey));
         expect(calls, ['claim']);
@@ -761,8 +769,8 @@ void main() {
         await tester.pump();
         expect(refreshes, 1);
         expect(calls, isEmpty);
-        expect(find.byType(FlareRedPacketOpenSheet), findsNothing);
-        expect(find.byKey(FlareRedPacketPage.claimKey), findsOneWidget);
+        expect(find.byType(FlareRedPacketOpenSheet), findsOneWidget);
+        expect(find.byKey(FlareRedPacketOpenSheet.coinKey), findsNothing);
       },
     );
 

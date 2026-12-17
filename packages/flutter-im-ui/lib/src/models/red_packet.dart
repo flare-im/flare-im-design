@@ -25,7 +25,7 @@ enum FlareRedPacketCardState {
 }
 
 /// The plugin's packet status (public layer).
-enum FlareRedPacketStatus { open, completed, expired, refunded }
+enum FlareRedPacketStatus { open, closing, completed, expired, refunded }
 
 /// Where a card tap goes, from the viewer's personal layer: the open sheet,
 /// the details, or the not-eligible notice.
@@ -78,6 +78,7 @@ FlareRedPacketCardState flareRedPacketCardState({
   if (claimedByMe) return FlareRedPacketCardState.claimed;
   return switch (status) {
     FlareRedPacketStatus.completed => FlareRedPacketCardState.finished,
+    FlareRedPacketStatus.closing => FlareRedPacketCardState.viewable,
     FlareRedPacketStatus.expired => FlareRedPacketCardState.expired,
     FlareRedPacketStatus.refunded => FlareRedPacketCardState.refunded,
     FlareRedPacketStatus.open =>
@@ -206,6 +207,7 @@ class FlareRedPacketDetailsView {
     this.totalMinor,
     this.claimedMinor,
     this.refundedMinor,
+    this.remainingMinor,
     this.myAmountMinor,
     this.claimedCount = 0,
     required this.shareCount,
@@ -236,6 +238,7 @@ class FlareRedPacketDetailsView {
       totalMinor: minor(json['totalMinor']),
       claimedMinor: minor(json['claimedMinor']),
       refundedMinor: minor(json['refundedMinor']),
+      remainingMinor: minor(json['remainingMinor']),
       myAmountMinor: minor(json['myAmountMinor']),
       claimedCount: ms(json['claimedCount']) ?? 0,
       shareCount: ms(json['shareCount']) ?? 0,
@@ -258,8 +261,11 @@ class FlareRedPacketDetailsView {
   /// Fraction digits of [currency].
   final int currencyExponent;
 
-  /// Sender only.
+  /// Sender and members who received a share.
   final String? totalMinor;
+
+  /// The sender's estimate, excluding unsettled claims.
+  final String? remainingMinor;
   final String? claimedMinor;
   final String? refundedMinor;
 
@@ -377,8 +383,7 @@ String _fill(String template, Map<String, String> values) {
 /// What the details page draws for [details] (vectors → detail rules): the
 /// viewer's own amount when the server returned it; a headline for the
 /// eligible who came too late and for a viewer the packet is not meant for;
-/// the summary line (totals only when the server returned them, i.e. to the
-/// sender); the claim list exactly when [FlareRedPacketDetailsView.claimsListed];
+/// the summary line (totals only when the server returned them); the claim list exactly when [FlareRedPacketDetailsView.claimsListed];
 /// the sender's refund note.
 FlareRedPacketDetailPresentation flareRedPacketDetailPresentation(
   FlareRedPacketDetailsView details, {

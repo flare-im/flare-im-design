@@ -1552,6 +1552,70 @@
       "scanProvidedBy"
     ],
     "flutter": [
+      "packetRecordsShow",
+      "packetRecordsHide",
+      "packetRecordsRecent",
+      "packetRecordsCount",
+      "packetRecordsOriginal",
+      "packetTo",
+      "packetRecipient",
+      "packetPick",
+      "packetMember",
+      "packetHintDirect",
+      "packetHintNormal",
+      "packetHintLucky",
+      "packetHintExclusive",
+      "packetMinimum",
+      "packetTooLong",
+      "packetSum",
+      "packetNext",
+      "packetPreview",
+      "packetHidden",
+      "packetReady",
+      "packetPayment",
+      "packetGroup",
+      "packetFunds",
+      "packetCheckout",
+      "packetEdit",
+      "packetAuthorize",
+      "packetShares",
+      "packetProgress",
+      "packetIssuer",
+      "packetIssued",
+      "packetSent",
+      "packetPaid",
+      "packetPool",
+      "packetDeadline",
+      "packetClaimDetails",
+      "packetWaiting",
+      "packetCheckClaim",
+      "packetTap",
+      "packetPrivate",
+      "packetEmpty",
+      "packetLate",
+      "packetUnknown",
+      "packetCheckSend",
+      "packetDestination",
+      "packetPaymentAmount",
+      "packetRefund",
+      "packetReturnTitle",
+      "packetReturnEstimate",
+      "packetReturnTo",
+      "packetOrigin",
+      "packetStay",
+      "packetConfirmReturn",
+      "packetClosing",
+      "packetRefreshReturn",
+      "packetReturned",
+      "packetReturnNote",
+      "packetViewFunds",
+      "packetSeal",
+      "packetAmountEach",
+      "packetAmountTitle",
+      "packetUnit",
+      "packetQty",
+      "packetPlain",
+      "packetPaidIn",
       "// 通话",
       "microphone",
       "camera",
@@ -5046,6 +5110,454 @@
     ]
   },
   "fields": {
+    "packetRecordsShow": {
+      "zh": "显示金额",
+      "en": "Show amounts",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetRecordsHide": {
+      "zh": "隐藏金额",
+      "en": "Hide amounts",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetRecordsRecent": {
+      "zh": "最近记录",
+      "en": "Recent records",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetRecordsCount": {
+      "zh": "{count} 个",
+      "en": "{count} packets",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetRecordsOriginal": {
+      "zh": "按发出原额统计，含已退回的金额。",
+      "en": "Totals include refunded amounts.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetTo": {
+      "zh": "发给 {name}",
+      "en": "To {name}",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetRecipient": {
+      "zh": "专属接收人",
+      "en": "Recipient",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetPick": {
+      "zh": "选择接收人",
+      "en": "Choose recipient",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetMember": {
+      "zh": "选择群成员",
+      "en": "Choose member",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetHintDirect": {
+      "zh": "仅对方可领取",
+      "en": "Only the recipient can claim this packet",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetHintNormal": {
+      "zh": "每份等额，按份数计算合计",
+      "en": "Each share is equal. You pay for all shares.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetHintLucky": {
+      "zh": "每份金额随机，按总金额支付",
+      "en": "Shares are random. You pay the total.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetHintExclusive": {
+      "zh": "仅指定成员可领取",
+      "en": "Only the chosen member can claim this packet",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetMinimum": {
+      "zh": "每份至少 {money}，请提高总金额或减少份数。",
+      "en": "Allow at least {money} per share. Increase the total or reduce the number of shares.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetTooLong": {
+      "zh": "祝福语请控制在 64 个字以内。",
+      "en": "Use at most 64 characters for your greeting.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetSum": {
+      "zh": "合计",
+      "en": "Total",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetNext": {
+      "zh": "下一步核对付款",
+      "en": "Review payment next",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetPreview": {
+      "zh": "对方看到的红包",
+      "en": "Recipient preview",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetHidden": {
+      "zh": "金额仅在领取后可见。",
+      "en": "The amount appears after claiming.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetReady": {
+      "zh": "待领取",
+      "en": "Ready to open",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetPayment": {
+      "zh": "付款方式",
+      "en": "Payment method",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetGroup": {
+      "zh": "所在群聊",
+      "en": "Group",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetFunds": {
+      "zh": "当前应用资金账户",
+      "en": "Current app funds account",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetCheckout": {
+      "zh": "前往收银台 {amount}",
+      "en": "Continue to checkout · {amount}",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetEdit": {
+      "zh": "返回修改",
+      "en": "Edit packet",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetAuthorize": {
+      "zh": "请在收银台核对余额并授权，验证通过后直接发送。",
+      "en": "Check your balance at checkout. Authorization sends the packet.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetShares": {
+      "zh": "{count} 份",
+      "en": "{count} shares",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetProgress": {
+      "zh": "已领取 {claimed}/{shares} 份",
+      "en": "{claimed} of {shares} claimed",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetIssuer": {
+      "zh": "我发出的{kind}",
+      "en": "My {kind}",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetIssued": {
+      "zh": "{name}的{kind}",
+      "en": "{kind} from {name}",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetSent": {
+      "zh": "发出总额",
+      "en": "Total sent",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetPaid": {
+      "zh": "已领金额",
+      "en": "Claimed amount",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetPool": {
+      "zh": "红包总额",
+      "en": "Packet total",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetDeadline": {
+      "zh": "未领部分退回时间",
+      "en": "Unclaimed funds return",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetClaimDetails": {
+      "zh": "领取明细",
+      "en": "Claim details",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetWaiting": {
+      "zh": "正在确认，请勿重复领取",
+      "en": "Checking the result. Do not claim again.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetCheckClaim": {
+      "zh": "查看领取结果",
+      "en": "Check claim",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetTap": {
+      "zh": "点击「开」领取",
+      "en": "Tap Open to claim",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetPrivate": {
+      "zh": "此红包仅限指定成员领取",
+      "en": "Only the chosen member can claim this packet",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetEmpty": {
+      "zh": "手慢了，红包已领完",
+      "en": "Too late, all claimed",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetLate": {
+      "zh": "红包已过期，无法领取",
+      "en": "This packet has expired and cannot be claimed",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetUnknown": {
+      "zh": "发送结果待确认",
+      "en": "Send pending",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetCheckSend": {
+      "zh": "请先查询上一次付款结果，避免重复发送。",
+      "en": "Check the previous payment before sending another packet.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetDestination": {
+      "zh": "接收方",
+      "en": "Recipient",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetPaymentAmount": {
+      "zh": "本次付款",
+      "en": "Payment",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetRefund": {
+      "zh": "退回未领取部分",
+      "en": "Return unclaimed funds",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetReturnTitle": {
+      "zh": "确认退回 {amount}？",
+      "en": "Return {amount}?",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetReturnEstimate": {
+      "zh": "已领取的金额不受影响。确认后，其他成员不能再领取。实际退回金额以结算结果为准。",
+      "en": "Paid shares are unaffected. No new claims are allowed after confirmation. The final refund depends on settlement.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetReturnTo": {
+      "zh": "退回到",
+      "en": "Return to",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetOrigin": {
+      "zh": "原付款账户",
+      "en": "Original payment account",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetStay": {
+      "zh": "暂不退回",
+      "en": "Keep open",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetConfirmReturn": {
+      "zh": "确认退回",
+      "en": "Confirm refund",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetClosing": {
+      "zh": "退款处理中",
+      "en": "Refund pending",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetRefreshReturn": {
+      "zh": "刷新退款状态",
+      "en": "Check refund",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetReturned": {
+      "zh": "已退回原付款账户",
+      "en": "Returned to original payment account",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetReturnNote": {
+      "zh": "未领取部分已退回，已领取金额不变。",
+      "en": "Unclaimed funds have been returned. Paid shares are unchanged.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetViewFunds": {
+      "zh": "查看资金账户",
+      "en": "View account",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetSeal": {
+      "zh": "开",
+      "en": "Open",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetAmountEach": {
+      "zh": "每份金额",
+      "en": "Amount each",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetAmountTitle": {
+      "zh": "红包金额",
+      "en": "Amount",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetUnit": {
+      "zh": "份",
+      "en": "",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetQty": {
+      "zh": "红包份数",
+      "en": "Quantity",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetPlain": {
+      "zh": "普通",
+      "en": "Equal",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "packetPaidIn": {
+      "zh": "已领取 · 已存入资金账户",
+      "en": "Claimed · In your funds account",
+      "kits": [
+        "flutter"
+      ]
+    },
     "accept": {
       "zh": "接听",
       "en": "Answer",

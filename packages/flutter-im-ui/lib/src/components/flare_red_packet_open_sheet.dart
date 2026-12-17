@@ -138,6 +138,7 @@ class _FlareRedPacketOpenSheetState extends State<FlareRedPacketOpenSheet> {
         custom ?? strings.packetRefundedNotice,
       FlareRedPacketOpenState.notEligible =>
         custom ?? strings.packetNotEligible,
+      FlareRedPacketOpenState.error => custom ?? strings.packetOpenFailed,
       _ => widget.blessing,
     };
   }
@@ -146,7 +147,11 @@ class _FlareRedPacketOpenSheetState extends State<FlareRedPacketOpenSheet> {
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
-    final title = strings.packetFromSender(widget.senderName);
+    final title = widget.kindLabel == null
+        ? strings.packetFromSender(widget.senderName)
+        : strings.packetIssued
+              .replaceAll('{kind}', widget.kindLabel!)
+              .replaceAll('{name}', widget.senderName);
     return PopScope(
       canPop: widget.onClose == null && !_opening,
       onPopInvokedWithResult: (didPop, _) {
@@ -206,23 +211,18 @@ class _FlareRedPacketOpenSheetState extends State<FlareRedPacketOpenSheet> {
   }
 
   Widget _envelope(FlareColors colors, FlareStrings strings, String title) {
-    const height = FlareSizes.componentRedPacketEnvelopeMinHeight;
     const coin = FlareSizes.componentRedPacketOpenButtonSize;
-    // The pocket under the flap keeps 28% of the envelope (Vue's foot); the
-    // flap takes the rest, less the half of the coin that hangs below its seam.
-    const footHeight = height * 0.28;
-    final coverHeight = height - footHeight - (_showsCoin ? coin / 2 : 0);
+    final notice = widget.state != FlareRedPacketOpenState.ready && !_opening;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final cover = Container(
           width: width,
-          constraints: BoxConstraints(minHeight: coverHeight),
           padding: EdgeInsets.fromLTRB(
             FlareSizes.spacing2xl,
             FlareSizes.spacing2xl,
             FlareSizes.spacing2xl,
-            (_showsCoin ? coin / 2 : 0) + FlareSizes.spacingLg,
+            coin / 2 + FlareSizes.spacingLg,
           ),
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -247,55 +247,70 @@ class _FlareRedPacketOpenSheetState extends State<FlareRedPacketOpenSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (_showsCoin)
-                Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: coin / 2),
-                      child: cover,
-                    ),
-                    _coin(colors, strings),
-                  ],
-                )
-              else
-                cover,
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: footHeight),
-                child: Padding(
-                  padding: const EdgeInsets.all(FlareSizes.spacingLg),
-                  child: Center(
-                    child: _showsDetails
-                        ? _detailsLink(
-                            colors,
-                            _review
-                                ? strings.packetViewResult
-                                : strings.packetViewDetails,
-                          )
-                        : const SizedBox.shrink(),
+              Stack(
+                alignment: Alignment.bottomCenter,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: coin / 2),
+                    child: cover,
                   ),
+                  if (_showsCoin)
+                    _coin(colors, strings)
+                  else
+                    _stamp(colors, coin),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  FlareSizes.spacingLg,
+                  FlareSizes.spacingLg,
+                  FlareSizes.spacingLg,
+                  FlareSizes.spacing2xl,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!_opening)
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          notice ? _headline(strings) : strings.packetTap,
+                          textAlign: TextAlign.center,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: colors.redPacketOnSurface,
+                            fontSize: FlareSizes.fontSizeLg,
+                            height: FlareSizes.lineHeightNormal,
+                          ),
+                        ),
+                      ),
+                    if (_showsDetails)
+                      _detailsLink(
+                        colors,
+                        _review
+                            ? strings.packetCheckClaim
+                            : strings.packetViewDetails,
+                      ),
+                  ],
                 ),
               ),
             ],
           ),
         );
-        // §4.5: the close key sits in the envelope's top trailing corner, a
-        // 36 disc with the kit's 48 touch target around it.
-        return Stack(
+        return Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             envelope,
-            PositionedDirectional(
-              top: FlareSizes.spacingXs,
-              end: FlareSizes.spacingXs,
-              child: FlareIconButton(
-                icon: 'close',
-                semanticLabel: strings.close,
-                customSize: _closeSide,
-                tintColor: colors.redPacketOnSurface,
-                backgroundColor: colors.scrim.withValues(alpha: 0.16),
-                disabled: _opening,
-                onPressed: _close,
-              ),
+            const SizedBox(height: FlareSizes.spacingLg),
+            FlareIconButton(
+              icon: 'close',
+              semanticLabel: strings.close,
+              customSize: _closeSide,
+              tintColor: colors.redPacketOnSurface,
+              backgroundColor: colors.scrim,
+              disabled: _opening,
+              onPressed: _close,
             ),
           ],
         );
@@ -303,101 +318,72 @@ class _FlareRedPacketOpenSheetState extends State<FlareRedPacketOpenSheet> {
     );
   }
 
+  Widget _stamp(FlareColors colors, double coin) => Container(
+    width: coin,
+    height: coin,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: colors.redPacketGold,
+    ),
+    child: FlareIcon(
+      widget.state == FlareRedPacketOpenState.notEligible ? 'lock' : 'clock',
+      size: FlareSizes.componentRedPacketCloseSize,
+      color: colors.redPacketEnd,
+    ),
+  );
+
   static const double _closeSide = FlareSizes.componentRedPacketCloseSize;
 
   Widget _coverContent(FlareColors colors, FlareStrings strings, String title) {
-    final message = widget.message;
-    final notice = widget.state == FlareRedPacketOpenState.notEligible;
     return Column(
       mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        ExcludeSemantics(
-          child: FlareAvatar(
-            userId: widget.senderName,
-            displayName: widget.senderName,
-            avatarUrl: widget.senderAvatar,
-            // The sender is the same 56 here as on the details page.
-            size: FlareSizes.componentRedPacketDetailAvatarSize,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ExcludeSemantics(
+              child: FlareAvatar(
+                userId: widget.senderName,
+                displayName: widget.senderName,
+                avatarUrl: widget.senderAvatar,
+                size: FlareSizes.controlHeightSm,
+              ),
+            ),
+            const SizedBox(width: FlareSizes.spacingSm),
+            Flexible(
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: colors.redPacketOnSurface,
+                  fontSize: FlareSizes.fontSizeXl,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: FlareSizes.spacingSm),
+        const SizedBox(height: FlareSizes.spacing2xl),
         Text(
-          title,
-          maxLines: 1,
+          widget.blessing,
+          textAlign: TextAlign.center,
+          maxLines: 3,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: colors.redPacketOnSurface,
-            fontSize: FlareSizes.fontSizeXl,
+            fontSize: FlareSizes.fontSize5xl,
+            height: FlareSizes.lineHeightSnug,
             fontWeight: FontWeight.w600,
           ),
         ),
-        if (widget.kindLabel != null) ...[
-          const SizedBox(height: FlareSizes.spacingMd),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: FlareSizes.spacingSm,
-              vertical: FlareSizes.spacing3xs,
-            ),
-            decoration: BoxDecoration(
-              color: colors.scrim.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
-            ),
-            child: Text(
-              widget.kindLabel!,
-              style: TextStyle(
-                color: colors.redPacketGold,
-                fontSize: FlareSizes.fontSizeSm,
-              ),
-            ),
-          ),
-        ],
-        const SizedBox(height: FlareSizes.spacingXl),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            _headline(strings),
-            textAlign: TextAlign.center,
-            // A host notice can run long: body line spacing, three lines;
-            // the blessing keeps two.
-            maxLines: notice ? 3 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: colors.redPacketGold,
-              fontSize: FlareSizes.fontSize4xl,
-              height: notice
-                  ? FlareSizes.lineHeightNormal
-                  : FlareSizes.lineHeightSnug,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        if (widget.state == FlareRedPacketOpenState.error) ...[
-          const SizedBox(height: FlareSizes.spacingMd),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              message != null && message.isNotEmpty
-                  ? message
-                  : strings.packetOpenFailed,
-              textAlign: TextAlign.center,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: colors.redPacketOnSurface,
-                fontSize: FlareSizes.fontSizeLg,
-                height: FlareSizes.lineHeightNormal,
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }
 
   Widget _coin(FlareColors colors, FlareStrings strings) {
     const size = FlareSizes.componentRedPacketOpenButtonSize;
-    final label = strings.packetOpenAction;
+    final label = strings.packetSeal;
     // One ideograph fills the coin; a word ("Open") is set smaller.
     final word = label.characters.length > 2;
     final Widget face = _opening

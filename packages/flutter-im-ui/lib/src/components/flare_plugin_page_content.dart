@@ -108,6 +108,8 @@ extension _FlarePluginPageContent on _FlarePluginPageState {
             settleToken: widget.settleToken,
             members: widget.members,
             memberCount: widget.memberCount,
+            conversationName: widget.conversationName,
+            conversationAvatar: widget.conversationAvatar,
             membersLoading: widget.membersLoading,
             membersError: widget.membersError,
             membersRevision: widget.membersRevision,
@@ -122,6 +124,17 @@ extension _FlarePluginPageContent on _FlarePluginPageState {
                 ? null
                 : () => widget.onRefresh!(FlarePluginRefreshReason.key),
             onBack: widget.onBack,
+          )
+        else if (FlareRedPacketRecords.draws(view))
+          FlareRedPacketRecords(
+            key: ValueKey((widget.page, widget.viewerId)),
+            view: view,
+            visible: widget.visible && !widget.offline,
+            resolveUser: widget.resolveUser,
+            busyActionId: widget.busyActionId,
+            onAction: widget.onAction == null || widget.offline
+                ? null
+                : _runAction,
           )
         else if (account)
           FlareAccountView(
@@ -312,6 +325,12 @@ extension _FlarePluginPageContent on _FlarePluginPageState {
       inline: inline,
       pinBar: pinBar || pinDone || pinInline,
     );
+    if (redPacket &&
+        !hideContent &&
+        flareRedPacketDetailPlan(loaded)?.envelope != null) {
+      // The envelope paints the only scrim, over the host conversation.
+      return body;
+    }
     final scroll = _scroll(title, phone, loaded != null, body);
     return _frame(
       title,
@@ -405,6 +424,12 @@ extension _FlarePluginPageContent on _FlarePluginPageState {
 
   Widget _scroll(String title, bool phone, bool ready, Widget body) {
     final view = widget.view;
+    // The packet composer owns its inset and measures its preview at the pane width.
+    final inset = view?.presentation?['renderer'] == 'redPacket.compose'
+        ? 0.0
+        : phone
+        ? FlareSizes.spacingLg
+        : FlareSizes.spacing2xl;
     return SingleChildScrollView(
       key: _scrollKey,
       controller: _scrollController,
@@ -412,9 +437,9 @@ extension _FlarePluginPageContent on _FlarePluginPageState {
       physics: const AlwaysScrollableScrollPhysics(),
       // R1: 24 at the sides on PC, 16 on a phone.
       padding: EdgeInsets.fromLTRB(
-        phone ? FlareSizes.spacingLg : FlareSizes.spacing2xl,
+        inset,
         FlareSizes.spacingMd,
-        phone ? FlareSizes.spacingLg : FlareSizes.spacing2xl,
+        inset,
         FlareSizes.spacingXl,
       ),
       child: FlareContentTransition(

@@ -26,6 +26,18 @@ action callbacks. Keep `offline` true until the connection is online. Tabs
 and detail navigation remain available while writes are disabled. Set
 `FlarePluginView.localDetail` only for a card backed by a local projection.
 
+### Red packets
+
+Pass the current conversation’s display name and avatar to `FlarePluginPage`
+using `conversationName` and `conversationAvatar`. Supply `viewerId` and the
+host’s visible member directory for the exclusive picker. The host owns
+membership, payment authorization, and journal recovery. A draft confirmation
+dispatches only the bound prepare action. The packet route can use a transparent
+background because the kit paints the envelope scrim or the details page.
+
+The native records fallback masks totals and individual amounts together.
+Set `visible` to false when hiding a retained page so it conceals amounts again.
+
 ### Voice messages
 
 With `enableVoice` and `onVoiceSend`, tap the mic for a hint or hold it for

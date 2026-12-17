@@ -93,105 +93,6 @@ class FlareRedPacketCard extends StatelessWidget {
     final palette = _Palette(colors, faded: dimmed);
     final quote = FlareCardQuote.maybeOf(context);
     final kindLine = [?badge.badge, ?badge.recipient].join(' · ');
-    final contents = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            _glyph(palette),
-            const SizedBox(width: FlareSizes.spacingMd),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    blessing,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: palette.text,
-                      fontSize: FlareSizes.fontSizeLg,
-                      fontWeight: FontWeight.w600,
-                      height: FlareSizes.lineHeightSnug,
-                    ),
-                  ),
-                  const SizedBox(height: FlareSizes.spacing3xs),
-                  Text(
-                    status,
-                    softWrap: true,
-                    style: TextStyle(
-                      color: palette.status,
-                      fontSize: FlareSizes.fontSizeSm,
-                      height: FlareSizes.lineHeightSnug,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: FlareSizes.spacingMd),
-        Container(height: 1, color: palette.rule),
-        const SizedBox(height: FlareSizes.spacingSm),
-        if (kindLine.isEmpty)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Text(
-              brandLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _brandStyle(palette),
-            ),
-          )
-        else
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (badge.badge case final label?)
-                      Flexible(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _brandStyle(palette),
-                        ),
-                      ),
-                    if (badge.recipient case final recipient?) ...[
-                      const SizedBox(width: FlareSizes.spacingSm),
-                      Flexible(
-                        child: Text(
-                          recipient,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _brandStyle(palette),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: FlareSizes.spacingSm),
-              Flexible(
-                child: Text(
-                  brandLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: _brandStyle(palette),
-                ),
-              ),
-            ],
-          ),
-      ],
-    );
-
     final interactiveCard = Semantics(
       button: true,
       enabled: canOpen,
@@ -208,12 +109,12 @@ class FlareRedPacketCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(FlareSizes.radiusXl),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
-                FlareSizes.spacing2md,
-                quote == null ? FlareSizes.spacing2md : FlareSizes.spacingSm,
-                FlareSizes.spacing2md,
-                FlareSizes.spacing2md,
+                FlareSizes.spacingLg,
+                quote == null ? FlareSizes.spacingLg : FlareSizes.spacingSm,
+                FlareSizes.spacingLg,
+                FlareSizes.spacingSm,
               ),
-              child: contents,
+              child: _contents(palette, status, brandLabel, badge),
             ),
           ),
         ),
@@ -260,9 +161,113 @@ class FlareRedPacketCard extends StatelessWidget {
     );
   }
 
+  Widget _contents(
+    _Palette palette,
+    String status,
+    String brandLabel,
+    ({String? badge, String? recipient}) badge,
+  ) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          _glyph(palette),
+          const SizedBox(width: FlareSizes.spacingMd),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  blessing,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: palette.text,
+                    fontSize: FlareSizes.fontSizeLg,
+                    fontWeight: FontWeight.w600,
+                    height: FlareSizes.lineHeightSnug,
+                  ),
+                ),
+                const SizedBox(height: FlareSizes.spacingXs),
+                Text(
+                  status,
+                  softWrap: true,
+                  style: TextStyle(
+                    color: palette.status,
+                    fontSize: FlareSizes.fontSizeSm,
+                    height: FlareSizes.lineHeightSnug,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: FlareSizes.spacingMd),
+      Container(height: 1, color: palette.rule),
+      const SizedBox(height: FlareSizes.spacingSm),
+      if (badge.badge == null && badge.recipient == null)
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Text(
+            brandLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _brandStyle(palette),
+          ),
+        )
+      else
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (badge.badge case final label?)
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _brandStyle(palette),
+                      ),
+                    ),
+                  if (badge.recipient case final recipient?) ...[
+                    const SizedBox(width: FlareSizes.spacingSm),
+                    Flexible(
+                      child: Text(
+                        recipient,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _brandStyle(palette),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: FlareSizes.spacingSm),
+            Flexible(
+              child: Text(
+                brandLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: _brandStyle(palette),
+              ),
+            ),
+          ],
+        ),
+    ],
+  );
+
   TextStyle _brandStyle(_Palette palette) => TextStyle(
     color: palette.soft,
-    fontSize: FlareSizes.fontSize2xs,
+    fontSize: FlareSizes.fontSizeSm,
     fontWeight: FontWeight.w500,
     height: FlareSizes.lineHeightSnug,
   );
@@ -325,7 +330,7 @@ class _Palette {
 
 /// The small gold envelope on a card — body, flap and a red seal — drawn to
 /// the same geometry as iOS `RedPacketGlyph` and Compose `RedPacketGlyph`:
-/// 30 wide, 1.3 times as tall, corners 0.18 of the width, a flap 0.42 of the
+/// 40 wide, 1.15 times as tall, corners 0.18 of the width, a flap 0.42 of the
 /// height whose curved edge dips 0.3 of the flap below its straight sides, and
 /// a seal 0.36 of the width centred on the lowest point of that edge. The body
 /// runs gold to goldDeep top to bottom; the flap is goldDeep over a one-pixel
@@ -339,8 +344,8 @@ class _GlyphPainter extends CustomPainter {
     required this.shadow,
   });
 
-  static const double width = 30;
-  static const double aspect = 1.3;
+  static const double width = 40;
+  static const double aspect = 1.15;
   static const double cornerShare = 0.18;
   static const double flapShare = 0.42;
   static const double flapDepthShare = 0.3;

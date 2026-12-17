@@ -1052,7 +1052,9 @@ class FlarePluginViewState extends State<FlarePluginView> {
                 locked: _keysOff,
                 busyActionId: widget.busyActionId,
                 rowInFlight: _rowInFlight,
-                nameOf: (id) => _userOf(id).name,
+                personAvatars:
+                    widget.archetype == FlarePluginPageArchetype.records,
+                userOf: _userOf,
                 onAction: (action, row, input) => _runRow(action, row, input),
                 onClearFilters: widget.onClearFilters,
                 // R8: an empty list offers the page's create action.
