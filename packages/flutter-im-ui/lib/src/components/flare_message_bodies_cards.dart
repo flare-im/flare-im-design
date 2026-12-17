@@ -357,7 +357,7 @@ class FlareLinkCardMessage extends StatelessWidget {
                       ),
                     ),
                     if (sourceTrailingLabel case final label?)
-                      Flexible(
+                      Expanded(
                         child: Text(
                           label,
                           textAlign: TextAlign.end,
