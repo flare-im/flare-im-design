@@ -46,3 +46,24 @@ it("keeps status and detail navigation usable while the viewer's completion acti
   expect(command).toHaveBeenCalledWith("t", "complete");
   wrapper.unmount();
 });
+
+it("shows assignment and deadline updates alongside an edit of the same task version", () => {
+  registerFlareMessages("zh-CN", flareAppMessagesZhCN);
+  const updates = [
+    { taskId: "one", version: 1, actorId: "Lin", kind: "add", atMs: 1 },
+    { taskId: "one", version: 2, actorId: "Lin", kind: "keep", atMs: 2 },
+    { taskId: "one", version: 2, actorId: "", kind: "dueSoon", atMs: 3 },
+  ];
+  const wrapper = mount(defineComponent({ setup() {
+    useFlareI18nProvider("zh-CN");
+    return () => h(FlareTaskPage, {
+      viewerId: "Tim", status: "all", title: "Design",
+      list: { items: [], updates, total: 0, outstanding: 0, overdue: 0, available: true },
+    });
+  } }));
+  expect(wrapper.get("h3").text()).toBe("近期更新");
+  for (const text of ["你有一项新任务", "更新了你负责的任务", "你负责的任务将在 1 小时内到期"]) {
+    expect(wrapper.text()).toContain(text);
+  }
+  wrapper.unmount();
+});

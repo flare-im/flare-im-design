@@ -3109,6 +3109,9 @@ class FlareAppStrings {
   /// 读取中 · Loading
   String get taskReading => _text('task.reading');
 
+  /// 近期更新 · Recent updates
+  String get taskRecentUpdates => _text('task.recentUpdates');
+
   /// 通知范围 · Recipients
   String get taskRecipients => _text('task.recipients');
 
@@ -3165,6 +3168,9 @@ class FlareAppStrings {
 
   /// 你有一项新任务 · You have a new assignment
   String get taskUpdateAdd => _text('task.updateAdd');
+
+  /// 你负责的任务将在 1 小时内到期 · A task assigned to you is due within an hour
+  String get taskUpdateDueSoon => _text('task.updateDueSoon');
 
   /// 更新了你负责的任务 · A task assigned to you changed
   String get taskUpdateKeep => _text('task.updateKeep');
@@ -4297,6 +4303,7 @@ const Map<String, String> _zhCN = {
   'task.progress': '{done} / {total} 已完成',
   'task.readUpdate': '查看修改',
   'task.reading': '读取中',
+  'task.recentUpdates': '近期更新',
   'task.recipients': '通知范围',
   'task.remove': '不再负责',
   'task.removeDone': '移除已完成的负责人',
@@ -4316,6 +4323,7 @@ const Map<String, String> _zhCN = {
   'task.todo': '{count} 项待办',
   'task.unspecified': '未填写',
   'task.updateAdd': '你有一项新任务',
+  'task.updateDueSoon': '你负责的任务将在 1 小时内到期',
   'task.updateKeep': '更新了你负责的任务',
   'task.updateRemove': '你无需继续处理这项任务',
   'task.updated': '任务已更新',
@@ -5372,6 +5380,7 @@ const Map<String, String> _enUS = {
   'task.progress': '{done} / {total} complete',
   'task.readUpdate': 'View changes',
   'task.reading': 'Loading',
+  'task.recentUpdates': 'Recent updates',
   'task.recipients': 'Recipients',
   'task.remove': 'Unassigned',
   'task.removeDone': 'Remove a person who completed their part',
@@ -5391,6 +5400,7 @@ const Map<String, String> _enUS = {
   'task.todo': '{count} to do',
   'task.unspecified': 'Not provided',
   'task.updateAdd': 'You have a new assignment',
+  'task.updateDueSoon': 'A task assigned to you is due within an hour',
   'task.updateKeep': 'A task assigned to you changed',
   'task.updateRemove': 'You are no longer assigned to this task',
   'task.updated': 'Task updated',

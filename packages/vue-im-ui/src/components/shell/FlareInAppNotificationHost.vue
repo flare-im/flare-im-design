@@ -20,7 +20,7 @@ const props = defineProps<{
   /** The presenter the app feeds. */
   notifications: FlareInAppNotifications;
 }>();
-const emit = defineEmits<{ open: [conversationId: string, messageId: string | undefined] }>();
+const emit = defineEmits<{ open: [conversationId: string, messageId: string | undefined, route?: string] }>();
 const { t } = useFlareI18n();
 
 const current = computed(() => props.notifications.current.value);
@@ -74,8 +74,10 @@ function focusOut(event: FocusEvent): void {
   if (!slot?.contains(event.relatedTarget as Node | null)) focused.value = false;
 }
 function open(conversationId: string, messageId: string | undefined): void {
+  const route = current.value?.route;
   props.notifications.dismiss();
-  emit("open", conversationId, messageId);
+  if (route) emit("open", conversationId, messageId, route);
+  else emit("open", conversationId, messageId);
 }
 </script>
 

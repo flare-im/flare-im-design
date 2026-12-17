@@ -3092,6 +3092,9 @@ class FlareAppStrings private constructor(
     /** 读取中 · Loading */
     val taskReading: String get() = text("task.reading")
 
+    /** 近期更新 · Recent updates */
+    val taskRecentUpdates: String get() = text("task.recentUpdates")
+
     /** 通知范围 · Recipients */
     val taskRecipients: String get() = text("task.recipients")
 
@@ -3148,6 +3151,9 @@ class FlareAppStrings private constructor(
 
     /** 你有一项新任务 · You have a new assignment */
     val taskUpdateAdd: String get() = text("task.updateAdd")
+
+    /** 你负责的任务将在 1 小时内到期 · A task assigned to you is due within an hour */
+    val taskUpdateDueSoon: String get() = text("task.updateDueSoon")
 
     /** 更新了你负责的任务 · A task assigned to you changed */
     val taskUpdateKeep: String get() = text("task.updateKeep")
@@ -4299,6 +4305,7 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["task.progress"] = "{done} / {total} 已完成"
     table["task.readUpdate"] = "查看修改"
     table["task.reading"] = "读取中"
+    table["task.recentUpdates"] = "近期更新"
     table["task.recipients"] = "通知范围"
     table["task.remove"] = "不再负责"
     table["task.removeDone"] = "移除已完成的负责人"
@@ -4318,6 +4325,7 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["task.todo"] = "{count} 项待办"
     table["task.unspecified"] = "未填写"
     table["task.updateAdd"] = "你有一项新任务"
+    table["task.updateDueSoon"] = "你负责的任务将在 1 小时内到期"
     table["task.updateKeep"] = "更新了你负责的任务"
     table["task.updateRemove"] = "你无需继续处理这项任务"
     table["task.updated"] = "任务已更新"
@@ -4327,11 +4335,11 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["time.daysAgo"] = "{count}天前"
     table["time.hoursAgo"] = "{count}小时前"
     table["time.justNow"] = "刚刚"
-    table["time.minutesAgo"] = "{count}分钟前"
-    table["transport.protocolLabel"] = "传输协议"
 }
 
 private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
+    table["time.minutesAgo"] = "{count}分钟前"
+    table["transport.protocolLabel"] = "传输协议"
     table["upload.avatarHint"] = "选择图片预览，确认上传后更新头像。"
     table["upload.coverHint"] = "选择图片预览，确认后用作封面。"
     table["upload.imageAddress"] = "图片地址（可选）"
@@ -4357,7 +4365,7 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(2144)
+    val table = HashMap<String, String>(2148)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -5408,6 +5416,7 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["task.progress"] = "{done} / {total} complete"
     table["task.readUpdate"] = "View changes"
     table["task.reading"] = "Loading"
+    table["task.recentUpdates"] = "Recent updates"
     table["task.recipients"] = "Recipients"
     table["task.remove"] = "Unassigned"
     table["task.removeDone"] = "Remove a person who completed their part"
@@ -5427,6 +5436,7 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["task.todo"] = "{count} to do"
     table["task.unspecified"] = "Not provided"
     table["task.updateAdd"] = "You have a new assignment"
+    table["task.updateDueSoon"] = "A task assigned to you is due within an hour"
     table["task.updateKeep"] = "A task assigned to you changed"
     table["task.updateRemove"] = "You are no longer assigned to this task"
     table["task.updated"] = "Task updated"
@@ -5436,11 +5446,11 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["time.daysAgo"] = "{count}d ago"
     table["time.hoursAgo"] = "{count}h ago"
     table["time.justNow"] = "Just now"
-    table["time.minutesAgo"] = "{count}m ago"
-    table["transport.protocolLabel"] = "Transport"
 }
 
 private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
+    table["time.minutesAgo"] = "{count}m ago"
+    table["transport.protocolLabel"] = "Transport"
     table["upload.avatarHint"] = "Preview the image, then upload to update your avatar."
     table["upload.coverHint"] = "Choose an image to preview and apply as the cover."
     table["upload.imageAddress"] = "Image address (optional)"
@@ -5466,7 +5476,7 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(2144)
+    val table = HashMap<String, String>(2148)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

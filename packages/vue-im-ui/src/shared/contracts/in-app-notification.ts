@@ -19,6 +19,8 @@ export interface FlareInAppNotification {
   conversationId: string;
   /** The newest message the banner stands for, handed back on open. */
   messageId?: string;
+  /** A host-resolved route for an inbox notice. */
+  route?: string;
   /** Conversation or sender name; its initials stand in for a missing avatar. */
   title: string;
   /** The preview, drawn on one line and ellipsised. */

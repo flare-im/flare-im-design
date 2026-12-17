@@ -3108,6 +3108,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 读取中 · Loading
     public var taskReading: String { text("task.reading") }
 
+    /// 近期更新 · Recent updates
+    public var taskRecentUpdates: String { text("task.recentUpdates") }
+
     /// 通知范围 · Recipients
     public var taskRecipients: String { text("task.recipients") }
 
@@ -3164,6 +3167,9 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 你有一项新任务 · You have a new assignment
     public var taskUpdateAdd: String { text("task.updateAdd") }
+
+    /// 你负责的任务将在 1 小时内到期 · A task assigned to you is due within an hour
+    public var taskUpdateDueSoon: String { text("task.updateDueSoon") }
 
     /// 更新了你负责的任务 · A task assigned to you changed
     public var taskUpdateKeep: String { text("task.updateKeep") }
@@ -4298,6 +4304,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "task.progress": "{done} / {total} 已完成",
     "task.readUpdate": "查看修改",
     "task.reading": "读取中",
+    "task.recentUpdates": "近期更新",
     "task.recipients": "通知范围",
     "task.remove": "不再负责",
     "task.removeDone": "移除已完成的负责人",
@@ -4317,6 +4324,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "task.todo": "{count} 项待办",
     "task.unspecified": "未填写",
     "task.updateAdd": "你有一项新任务",
+    "task.updateDueSoon": "你负责的任务将在 1 小时内到期",
     "task.updateKeep": "更新了你负责的任务",
     "task.updateRemove": "你无需继续处理这项任务",
     "task.updated": "任务已更新",
@@ -5373,6 +5381,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "task.progress": "{done} / {total} complete",
     "task.readUpdate": "View changes",
     "task.reading": "Loading",
+    "task.recentUpdates": "Recent updates",
     "task.recipients": "Recipients",
     "task.remove": "Unassigned",
     "task.removeDone": "Remove a person who completed their part",
@@ -5392,6 +5401,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "task.todo": "{count} to do",
     "task.unspecified": "Not provided",
     "task.updateAdd": "You have a new assignment",
+    "task.updateDueSoon": "A task assigned to you is due within an hour",
     "task.updateKeep": "A task assigned to you changed",
     "task.updateRemove": "You are no longer assigned to this task",
     "task.updated": "Task updated",

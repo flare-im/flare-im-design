@@ -57,6 +57,17 @@ function select(id: string | undefined, changes = false) {
 }
 const locked = computed(() => props.offline || props.writing || props.loading);
 const name = (id: string) => props.people?.get(id)?.name || id;
+function updateText(kind: string) {
+  switch (kind) {
+    case "remove": return t("app.task.updateRemove");
+    case "add": return t("app.task.updateAdd");
+    case "dueSoon": return t("app.task.updateDueSoon");
+    default: return t("app.task.updateKeep");
+  }
+}
+function opensRevision(notice: FlareTaskUpdate) {
+  return notice.kind === "keep" || (notice.kind === "add" && notice.version > 1);
+}
 const progress = (row: Row) => t("app.task.progress", { done: row.doneCount, total: row.assigneeCount });
 function deadline(row: Row) {
   const ms = row.deadlineMs;
@@ -105,9 +116,11 @@ function back() {
           </p>
         </div>
       </div>
-      <FlareStatusBanner v-for="notice in list.updates" :key="notice.taskId + '/' + notice.version"
-        :text="t(notice.kind === 'remove' ? 'app.task.updateRemove' : notice.kind === 'add' ? 'app.task.updateAdd' : 'app.task.updateKeep')"
-        :action-text="notice.kind === 'remove' ? undefined : t('app.task.readUpdate')" @action="select(notice.taskId, true)" />
+      <h3 v-if="list.updates.length">{{ t("app.task.recentUpdates") }}</h3>
+      <FlareStatusBanner v-for="notice in list.updates" :key="notice.taskId + '/' + notice.version + '/' + notice.kind"
+        :text="updateText(notice.kind)"
+        :action-text="notice.kind === 'remove' ? undefined : t(opensRevision(notice) ? 'app.task.readUpdate' : 'app.task.detail')"
+        @action="select(notice.taskId, opensRevision(notice))" />
       <div class="tabs">
         <FlareSegmentedControl :options="labels" :model-value="states.indexOf(status)" :aria-label="t('app.task.status')"
           @change="index => emit('filter', states[index])" />
