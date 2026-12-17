@@ -21,6 +21,16 @@ describe("canonical poll body", () => {
     await wrapper.find("button").trigger("click");
     expect(wrapper.emitted("select")?.[0]).toEqual([option, 0]);
   });
+  it("reads voting rules and participant count without inventing results", () => {
+    const wrapper = mount(FlareUiProvider, { props: { locale: "zh-CN" }, slots: { default: () => h(VoteView, {
+      isSelf: false, content: { contentType: "vote", vote: {
+        title: "Lunch", options: ["A", "B"],
+        rules: { multiple: true, anonymous: true, participantCount: 3 },
+      } },
+    }) } });
+    expect(wrapper.text()).toContain("多选 · 匿名 · 3 人参与");
+    expect(wrapper.text()).not.toContain("%");
+  });
   it("uses the public body for runtime votes without result data", () => {
     const wrapper = mount(FlareUiProvider, { slots: { default: () => h(VoteView, {
       isSelf: true, content: { contentType: "vote", vote: { title: "Lunch", options: ["A", "B"] } },

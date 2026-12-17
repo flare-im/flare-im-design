@@ -31,6 +31,16 @@ const { t } = useFlareI18n();
 const payload = computed(() => businessPayload(props.content, "vote"));
 const title = computed(() => businessTitle(payload.value, t("business.vote")));
 const subtitle = computed(() => readString(payload.value, "subtitle") || businessSubtitle(payload.value));
+const rulesLabel = computed(() => {
+  const { multiple, anonymous, participantCount } = asRecord(payload.value.rules);
+  if (typeof multiple !== "boolean" || typeof anonymous !== "boolean" ||
+      typeof participantCount !== "number" || !Number.isSafeInteger(participantCount) || participantCount < 0) return "";
+  return [
+    t(multiple ? "pollRuleMultiple" : "pollRuleSingle"),
+    t(anonymous ? "pollRuleAnonymous" : "pollRuleIdentified"),
+    t("pollRuleParticipants", { count: participantCount }),
+  ].join(" · ");
+});
 const status = computed(() => businessStatus(payload.value));
 
 type VoteOptionView = {
@@ -123,7 +133,7 @@ function normalizePercent(value: number): number {
 <template>
   <div class="business-message-view business-message-view--vote">
     <FlareVoteMessage :title="title" :options="options.map(option => ({ text: option.label, pct: option.percent }))"
-      :total="[subtitle, status].filter(Boolean).join(' · ')" :read-only="!canVote" v-on="detailListeners"
+      :total="[rulesLabel || subtitle, status].filter(Boolean).join(' · ')" :read-only="!canVote" v-on="detailListeners"
       @select="(_option: unknown, index: number) => emit('vote', index)" />
   </div>
 </template>

@@ -239,9 +239,9 @@ class FlareRedPacketCard extends StatelessWidget {
             ),
           ),
           if (details != null)
-            Flexible(
+            Expanded(
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Flexible(child: Text(details, style: _brandStyle(palette))),
                   FlareIcon(

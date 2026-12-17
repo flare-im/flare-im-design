@@ -533,11 +533,15 @@ class FlarePollContent extends FlareMessageContent {
     required this.title,
     this.options = const [],
     this.subtitle,
+    this.rules,
   });
   final String id;
   final String title;
   final List<String> options;
   final String? subtitle;
+
+  /// The projected number of people is distinct from the number of votes.
+  final ({bool multiple, bool anonymous, int participantCount})? rules;
   @override
   String get type => 'vote';
 }

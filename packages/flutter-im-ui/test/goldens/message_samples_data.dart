@@ -156,6 +156,19 @@ FlareMessageContent sampleContent(SampleJson content) {
           title: title,
           options: List<String>.from(data['options'] as List),
           subtitle: data['subtitle'] as String?,
+          rules: switch (data['rules']) {
+            {
+              'multiple': final bool multiple,
+              'anonymous': final bool anonymous,
+              'participantCount': final int participantCount,
+            } =>
+              (
+                multiple: multiple,
+                anonymous: anonymous,
+                participantCount: participantCount,
+              ),
+            _ => null,
+          },
         ),
         'task' => FlareTaskContent(
           id: id,

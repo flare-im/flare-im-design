@@ -255,7 +255,24 @@ class FlareProjectedMessageCard extends StatelessWidget {
                     ),
                   ],
                   Expanded(child: Text(detail.label, style: muted)),
-                  Flexible(child: Text(detail.value, textAlign: TextAlign.end)),
+                  if (detail.value == card.recipientName)
+                    FlareAvatar(
+                      userId: detail.value,
+                      displayName: detail.value,
+                      size: 24,
+                    ),
+                  Flexible(
+                    child: Text(
+                      detail.value,
+                      textAlign: TextAlign.end,
+                      style: detail.label == card.amountLabel
+                          ? const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: FlareSizes.fontSizeXl,
+                            )
+                          : null,
+                    ),
+                  ),
                 ],
               ),
             if (payment && card.body.isNotEmpty) ...[
@@ -289,15 +306,22 @@ class FlareProjectedMessageCard extends StatelessWidget {
             if (footer.isNotEmpty)
               SizedBox(
                 width: double.infinity,
-                child: Wrap(
-                  alignment: inline
-                      ? WrapAlignment.spaceBetween
-                      : WrapAlignment.start,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: FlareSizes.spacingXs,
-                  runSpacing: FlareSizes.spacingXs,
-                  children: footer,
-                ),
+                child: schedule
+                    ? Row(
+                        spacing: FlareSizes.spacingXs,
+                        children: [
+                          for (final item in footer) Expanded(child: item),
+                        ],
+                      )
+                    : Wrap(
+                        alignment: inline
+                            ? WrapAlignment.spaceBetween
+                            : WrapAlignment.start,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: FlareSizes.spacingXs,
+                        runSpacing: FlareSizes.spacingXs,
+                        children: footer,
+                      ),
               ),
           ],
         ),

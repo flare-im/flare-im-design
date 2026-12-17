@@ -605,6 +605,11 @@ class FlareStrings {
     this.conversationRowMention = '[有人@我] ',
     this.createPoll = '发起投票',
     this.pollQuestionHint = '请输入问题',
+    this.pollRuleSingle = '单选',
+    this.pollRuleMultiple = '多选',
+    this.pollRuleAnonymous = '匿名',
+    this.pollRuleIdentified = '记名',
+    this.pollRuleParticipants = '{count} 人参与',
     this.pollMessageTitle = '投票',
     this.pollMessageDetails = '查看详情',
     this.pollMessageReadOnly = '仅供查看',
@@ -2455,6 +2460,11 @@ class FlareStrings {
   final String conversationRowMention;
   final String createPoll;
   final String pollQuestionHint;
+  final String pollRuleSingle;
+  final String pollRuleMultiple;
+  final String pollRuleAnonymous;
+  final String pollRuleIdentified;
+  final String pollRuleParticipants;
   final String pollMessageTitle;
   final String pollMessageDetails;
   final String pollMessageReadOnly;
@@ -4294,6 +4304,11 @@ class FlareStrings {
     String? conversationRowMention,
     String? createPoll,
     String? pollQuestionHint,
+    String? pollRuleSingle,
+    String? pollRuleMultiple,
+    String? pollRuleAnonymous,
+    String? pollRuleIdentified,
+    String? pollRuleParticipants,
     String? pollMessageTitle,
     String? pollMessageDetails,
     String? pollMessageReadOnly,
@@ -5739,6 +5754,11 @@ class FlareStrings {
       conversationRowMention: conversationRowMention ?? this.conversationRowMention,
       createPoll: createPoll ?? this.createPoll,
       pollQuestionHint: pollQuestionHint ?? this.pollQuestionHint,
+      pollRuleSingle: pollRuleSingle ?? this.pollRuleSingle,
+      pollRuleMultiple: pollRuleMultiple ?? this.pollRuleMultiple,
+      pollRuleAnonymous: pollRuleAnonymous ?? this.pollRuleAnonymous,
+      pollRuleIdentified: pollRuleIdentified ?? this.pollRuleIdentified,
+      pollRuleParticipants: pollRuleParticipants ?? this.pollRuleParticipants,
       pollMessageTitle: pollMessageTitle ?? this.pollMessageTitle,
       pollMessageDetails: pollMessageDetails ?? this.pollMessageDetails,
       pollMessageReadOnly: pollMessageReadOnly ?? this.pollMessageReadOnly,

@@ -299,6 +299,19 @@ class FlareMessageContentView extends StatelessWidget {
     return IgnorePointer(ignoring: selectionMode, child: body);
   }
 
+  String? _pollRules(FlarePollContent content, FlareStrings strings) {
+    final rules = content.rules;
+    if (rules == null || rules.participantCount < 0) return content.subtitle;
+    return [
+      rules.multiple ? strings.pollRuleMultiple : strings.pollRuleSingle,
+      rules.anonymous ? strings.pollRuleAnonymous : strings.pollRuleIdentified,
+      strings.pollRuleParticipants.replaceFirst(
+        '{count}',
+        '${rules.participantCount}',
+      ),
+    ].join(' · ');
+  }
+
   Widget _referenceCard(
     BuildContext context,
     String title,
@@ -752,7 +765,7 @@ class FlareMessageContentView extends StatelessWidget {
       FlarePollContent c => FlareVoteMessage(
         title: c.title,
         options: c.options.map((text) => FlareVoteOption(text)).toList(),
-        total: c.subtitle,
+        total: _pollRules(c, FlareStrings.of(context)),
         onOpenDetails: onPollDetails,
         onSelect: onVote == null ? null : (_, index) => onVote!(index),
       ),
