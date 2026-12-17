@@ -27,15 +27,14 @@ const thumbnailUrl = computed(() => readString(payload.value, "thumbnailUrl", "t
 
 const safeHref = computed(() => safeExternalUrl(rawUrl.value));
 const parsedUrl = computed(() => safeHref.value ? new URL(safeHref.value) : null);
-const rawTitle = computed(() => readString(payload.value, "title"));
+const rawTitle = computed(() => readString(payload.value, "title").trim());
 const mismatch = computed(() => linkMismatch(safeHref.value, siteName.value)
   ?? (/^https?:\/\//i.test(rawTitle.value) || !/\s/.test(rawTitle.value)
     ? linkMismatch(safeHref.value, rawTitle.value)
     : null));
 const host = computed(() => parsedUrl.value?.hostname.replace(/^www\./i, "") ?? "");
 const siteLabel = computed(() => mismatch.value?.source ?? siteName.value);
-const title = computed(() => rawTitle.value || siteLabel.value || host.value || rawUrl.value || t("composer.link"));
-const subtitle = description;
+const title = computed(() => rawTitle.value || (mismatch.value ? siteLabel.value : safeHref.value) || siteLabel.value || t("composer.link"));
 const domain = computed(() => {
   if (mismatch.value) return t("linkCardViewAddress");
   if (parsedUrl.value && siteLabel.value) return [siteLabel.value, readingTime.value].filter(Boolean).join(" · ");
@@ -47,7 +46,7 @@ const domain = computed(() => {
 const linkAttrs = computed(() => {
   if (mismatch.value) return { mismatch: mismatch.value };
   if (safeHref.value) return { target: "_blank", rel: "noopener noreferrer", title: title.value };
-  return { role: "group", "aria-label": [title.value, subtitle.value, rawUrl.value].filter(Boolean).join("，") };
+  return { role: "group", "aria-label": [title.value, description.value, siteLabel.value].filter(Boolean).join("，") };
 });
 </script>
 
@@ -58,7 +57,7 @@ const linkAttrs = computed(() => {
     :href="mismatch ? undefined : safeHref ?? undefined"
     v-bind="linkAttrs"
   >
-    <FlareLinkCardMessage :title="title" :domain="domain" :thumb="mismatch ? undefined : thumbnailUrl" :description="subtitle"
+    <FlareLinkCardMessage :title="title" :domain="domain" :thumb="mismatch ? undefined : thumbnailUrl" :description="description"
       :source="mismatch ? flareMeAppCopy(locale, 'chat.linkSourceWarning') : thumbnailUrl ? undefined : siteLabel"
       :warning="!!mismatch" />
   </component>

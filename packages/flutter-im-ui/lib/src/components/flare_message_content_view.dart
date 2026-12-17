@@ -534,9 +534,11 @@ class FlareMessageContentView extends StatelessWidget {
             ? () => onOpenLink!(url)
             : null);
     return FlareLinkCardMessage(
-      title: title.isEmpty
-          ? (site.isEmpty ? (host.isEmpty ? strings.previewLink : host) : site)
-          : title,
+      title: title.isNotEmpty
+          ? title
+          : mismatch == null
+          ? (url ?? (site.isEmpty ? strings.previewLink : site))
+          : mismatch.source,
       description: card.description,
       thumb: mismatch == null ? card.imageUrl : null,
       source: mismatch == null
