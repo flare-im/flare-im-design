@@ -57,10 +57,6 @@ const options = computed<VoteOptionView[]>(() =>
     .filter((item): item is VoteOptionView => Boolean(item)),
 );
 const hasResults = computed(() => countLookup.value.size > 0 || readNumber(payload.value, -1, "totalVotes", "total_votes", "voteCount", "vote_count") >= 0 || participantCount.value > 0);
-const voteMeta = computed(() => {
-  const optionCount = t("business.optionCount", { count: options.value.length });
-  return hasResults.value ? `${optionCount} · ${t("business.voteCount", { count: totalVotes.value })}` : optionCount;
-});
 
 function optionView(
   item: unknown,
@@ -127,7 +123,7 @@ function normalizePercent(value: number): number {
 <template>
   <div class="business-message-view business-message-view--vote">
     <FlareVoteMessage :title="title" :options="options.map(option => ({ text: option.label, pct: option.percent }))"
-      :total="[subtitle, status, canVote && !subtitle ? voteMeta : ''].filter(Boolean).join(' · ')" :read-only="!canVote" v-on="detailListeners"
+      :total="[subtitle, status].filter(Boolean).join(' · ')" :read-only="!canVote" v-on="detailListeners"
       @select="(_option: unknown, index: number) => emit('vote', index)" />
   </div>
 </template>

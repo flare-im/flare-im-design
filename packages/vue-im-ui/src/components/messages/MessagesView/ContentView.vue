@@ -272,7 +272,7 @@ const displayedCustomSummary = computed(() => {
     <PlaceholderView v-else-if="viewType === 'placeholder' && viewProps" v-bind="viewProps" />
     <FlareUnknownMessage
       v-else-if="viewType === 'custom' && viewProps"
-      class="im-rich-message-card im-content-fallback"
+      class="im-rich-message-card im-content-fallback im-content-fallback--card"
       :label="displayedCustomTitle"
       :summary="displayedCustomSummary"
       :self="isSelf"
@@ -294,6 +294,11 @@ const displayedCustomSummary = computed(() => {
 
 .im-content-view--preview {
   max-width: 100%;
+}
+
+.im-content-fallback--card {
+  width: fit-content;
+  padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-md);
 }
 
 .im-content-fallback {

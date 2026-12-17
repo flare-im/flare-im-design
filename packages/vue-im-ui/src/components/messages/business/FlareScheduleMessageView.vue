@@ -37,22 +37,16 @@ const rows = computed(() =>
 
 <template>
   <div class="business-message-view business-message-view--schedule">
-    <header class="business-message-view__header">
-      <span class="business-message-view__icon" aria-hidden="true">
-        <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="CalendarOutline" />
-      </span>
-      <div class="business-message-view__main">
-        <span class="business-message-view__kicker">{{ t("business.schedule") }}</span>
-        <strong class="business-message-view__title">{{ title }}</strong>
-        <p v-if="subtitle" class="business-message-view__body">{{ subtitle }}</p>
+    <header class="business-message-view__reference">
+      <div class="business-message-view__reference-heading">
+        <n-icon size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="CalendarOutline" />
+        <span>{{ t("business.schedule") }}</span>
+        <small :class="status ? `business-message-view__status--${statusTone(status)}` : undefined">
+          {{ status || t("business.voteReadOnly") }}
+        </small>
       </div>
-      <span
-        v-if="status"
-        class="business-message-view__status"
-        :class="`business-message-view__status--${statusTone(status)}`"
-      >
-        {{ status }}
-      </span>
+      <strong class="business-message-view__title">{{ title }}</strong>
+      <p v-if="subtitle" class="business-message-view__reference-body">{{ subtitle }}</p>
     </header>
     <FlareBusinessDetailBlock
       :rows="rows"

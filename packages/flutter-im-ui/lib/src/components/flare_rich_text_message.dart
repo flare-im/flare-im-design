@@ -161,9 +161,30 @@ class _FlareRichTextMessageState extends State<FlareRichTextMessage> {
             !block.runs.every((run) => run.has(FlareRichMark.spoiler)))
           _block(block, base, paint),
       if (blocks.any(_hasSpoiler))
-        _richAction(
-          _revealed ? strings.messageSpoilerHide : strings.messageSpoilerShow,
-          () => setState(() => _revealed = !_revealed),
+        Semantics(
+          container: true,
+          expanded: _revealed,
+          child: FlareTheme(
+            colors: widget.self
+                ? colors.copyWith(
+                    bgSecondary: Color.alphaBlend(
+                      foreground.withValues(alpha: .18),
+                      colors.messageOutgoingBackground,
+                    ),
+                    textPrimary: foreground,
+                    borderPrimary: Colors.transparent,
+                  )
+                : colors,
+            child: FlareButton(
+              label: _revealed
+                  ? strings.messageSpoilerHide
+                  : strings.messageSpoilerShow,
+              icon: _revealed ? 'eye' : 'eye-off',
+              variant: FlareButtonVariant.secondary,
+              size: FlareControlSize.sm,
+              onPressed: () => setState(() => _revealed = !_revealed),
+            ),
+          ),
         ),
     ]);
   }

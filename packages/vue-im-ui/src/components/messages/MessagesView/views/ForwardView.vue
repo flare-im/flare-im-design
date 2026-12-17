@@ -278,9 +278,10 @@ function itemKey(it: FlareForwardItemRecord, index: number): string {
   line-height: 1.35;
 }
 
-.im-fwd-card__sub,
-
-
+.im-fwd-card__sub {
+  color: var(--flare-color-text-secondary);
+  font-size: var(--flare-size-font-size-sm);
+}
 
 .im-fwd-card__previews {
   margin: 4px 0 0;

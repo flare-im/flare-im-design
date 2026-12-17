@@ -238,7 +238,7 @@ const showUploadProgress = computed(() =>
 // Over the picture for images and video; under the body for a file or a voice note, whose name and size are what
 // the sender checks while it uploads — a pill over them hid the size line.
 const uploadProgressOnMedia = computed(() =>
-  showUploadProgress.value &&
+  showUploadProgress.value && !uploadLabel.value &&
   ["image", "image_group", "video"].includes(contentType.value),
 );
 
@@ -531,20 +531,23 @@ function emitMediaHoverAction(): void {
             <div
               v-if="showUploadProgress"
               class="message-upload-progress"
-              :class="{ 'message-upload-progress--media': uploadProgressOnMedia }"
+              :class="{
+                'message-upload-progress--media': uploadProgressOnMedia,
+                'message-upload-progress--paused': uploadLabel,
+              }"
               :aria-label="`${uploadLabel || t('mediaMessage.uploadProgress')} ${uploadProgress}%`"
             >
-              <span class="message-upload-progress__bar">
-                <span
-                  class="message-upload-progress__value"
-                  :style="{ width: `${Math.max(4, uploadProgress)}%` }"
-                />
-              </span>
-              <span class="message-upload-progress__text">{{ uploadLabel ? `${uploadLabel} · ` : '' }}{{ uploadProgress }}%</span>
+              <div class="message-upload-progress__meter">
+                <span v-if="uploadLabel">{{ uploadLabel }}</span>
+                <span class="message-upload-progress__text">{{ uploadProgress }}%</span>
+                <span class="message-upload-progress__bar">
+                  <span class="message-upload-progress__value" :style="{ width: `${Math.max(4, uploadProgress)}%` }" />
+                </span>
+              </div>
               <div v-if="uploadLabel && (bubbleInstance?.vnode.props?.onResumeUpload || bubbleInstance?.vnode.props?.onCancelUpload)"
                 class="message-upload-progress__controls">
                 <button v-if="bubbleInstance?.vnode.props?.onResumeUpload" type="button" @click.stop="emit('resumeUpload', messageId())">
-                  {{ t("mediaMessage.resumeUpload") }}
+                  <FlareIcon name="play" size="sm" />{{ t("mediaMessage.resumeUpload") }}
                 </button>
                 <button v-if="bubbleInstance?.vnode.props?.onCancelUpload" type="button"
                   :aria-label="t('mediaMessage.cancelUpload')" @click.stop="emit('cancelUpload', messageId())">×</button>

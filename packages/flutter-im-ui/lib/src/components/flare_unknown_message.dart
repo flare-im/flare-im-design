@@ -117,7 +117,7 @@ class FlareUnknownMessage extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            FlareIcon('info', size: 16, color: secondary),
+            FlareIcon('eye-off', size: 16, color: secondary),
             const SizedBox(width: 6),
             Flexible(
               child: Text(

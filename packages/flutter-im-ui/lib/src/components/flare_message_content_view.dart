@@ -283,13 +283,86 @@ class FlareMessageContentView extends StatelessWidget {
           _ => FlareSizes.componentRichCardWidth,
         },
         // The prototype's file card sits snug around its badge and save key.
-        padding: content is FlareFileContent
-            ? const EdgeInsetsDirectional.fromSTEB(5, 6, 8, 6)
-            : const EdgeInsets.all(FlareSizes.spacingMd),
+        padding: switch (content) {
+          FlareFileContent() => const EdgeInsetsDirectional.fromSTEB(
+            5,
+            6,
+            8,
+            6,
+          ),
+          FlarePollContent() => EdgeInsets.zero,
+          _ => const EdgeInsets.all(FlareSizes.spacingMd),
+        },
         child: body,
       );
     }
     return IgnorePointer(ignoring: selectionMode, child: body);
+  }
+
+  Widget _referenceCard(
+    BuildContext context,
+    String title,
+    String body,
+    String icon,
+    String label,
+    VoidCallback? open,
+  ) {
+    final colors = FlareColors.of(context);
+    final content = SizedBox(
+      width: FlareSizes.componentRichCardWidth,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: FlareSizes.spacingXs,
+        children: [
+          Row(
+            spacing: FlareSizes.spacingXs,
+            children: [
+              FlareIcon(
+                icon,
+                size: FlareSizes.iconSizeSm,
+                color: colors.primaryText,
+              ),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: colors.primaryText,
+                    fontWeight: FontWeight.w600,
+                    fontSize: FlareSizes.fontSizeSm,
+                  ),
+                ),
+              ),
+              if (open == null)
+                Text(
+                  FlareStrings.of(context).pollMessageReadOnly,
+                  style: TextStyle(
+                    color: colors.textSecondary,
+                    fontSize: FlareSizes.fontSizeXs,
+                  ),
+                ),
+            ],
+          ),
+          Text(
+            title,
+            style: TextStyle(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w700,
+              fontSize: FlareSizes.fontSizeLg,
+            ),
+          ),
+          if (body.isNotEmpty)
+            Text(
+              body,
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontSize: FlareSizes.fontSizeSm,
+              ),
+            ),
+        ],
+      ),
+    );
+    return open == null ? content : InkWell(onTap: open, child: content);
   }
 
   Widget _withMediaCaption(Widget media) {
@@ -354,8 +427,8 @@ class FlareMessageContentView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: FlareSizes.spacingSm,
       children: [
-        Icon(
-          content.expired ? Icons.schedule : Icons.info_outline,
+        FlareIcon(
+          content.expired ? 'clock' : 'eye-off',
           size: FlareSizes.iconSizeMd,
           color: foreground,
         ),
@@ -663,21 +736,22 @@ class FlareMessageContentView extends StatelessWidget {
         done: c.done,
         onToggle: onTaskToggle == null ? null : () => onTaskToggle!(!c.done),
       ),
-      FlareCalendarContent c => FlareLinkCardMessage(
-        title: c.title,
-        description: c.timeRange,
-        domain: FlareStrings.of(context).actionSchedule,
-        onOpen: action(c),
-        icon: const Icon(Icons.calendar_month_outlined),
+      FlareCalendarContent c => _referenceCard(
+        context,
+        c.title,
+        c.timeRange,
+        'calendar',
+        FlareStrings.of(context).actionSchedule,
+        action(c),
       ),
       FlareMiniAppContent c => FlareLinkCardMessage.miniProgram(c),
-      FlareAnnouncementContent c => FlareLinkCardMessage(
-        title: c.title,
-        description: c.body,
-        domain: FlareStrings.of(context).actionAnnouncement,
-        descriptionMaxLines: null,
-        icon: const Icon(Icons.campaign_outlined),
-        onOpen: action(c),
+      FlareAnnouncementContent c => _referenceCard(
+        context,
+        c.title,
+        c.body,
+        'announcement',
+        FlareStrings.of(context).actionAnnouncement,
+        action(c),
       ),
       FlareNotificationContent c => FlareSystemMessage(
         text: flareNotificationText(c, FlareStrings.of(context)),

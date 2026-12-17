@@ -79,6 +79,7 @@ const label = computed(() => {
 .ph { display: grid; place-items: center; gap: var(--flare-size-spacing-2xs); color: var(--flare-color-text-secondary); }
 .ph svg { opacity: 0.5; color: var(--flare-color-text-tertiary); }
 .ph small { font-size: var(--flare-size-font-size-xs); color: var(--flare-color-text-tertiary); text-align: center; }
-.fm-video__play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,.28); }
+.fm-video__play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
+.fm-video__play :deep(svg) { box-sizing: content-box; padding: var(--flare-size-spacing-sm); border-radius: 50%; background: rgb(0 0 0 / 65%); }
 .dur { position: absolute; right: 6px; bottom: 5px; font-size: var(--flare-size-font-size-2xs); color: #fff; background: rgba(0,0,0,.45); padding: 1px 5px; border-radius: 5px; font-variant-numeric: tabular-nums; }
 </style>

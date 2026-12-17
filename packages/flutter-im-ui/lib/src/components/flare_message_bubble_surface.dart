@@ -269,6 +269,20 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
           BorderRadius.circular(FlareSizes.radiusCard),
           message.uploadProgress == null
               ? body
+              : message.uploadPaused
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    body,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: FlareSizes.spacingSm,
+                      ),
+                      child: _uploadProgress(),
+                    ),
+                  ],
+                )
               : Stack(
                   children: [
                     body,

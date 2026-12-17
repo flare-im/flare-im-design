@@ -9,22 +9,32 @@ import MessageBubble from "./MessageBubble.vue";
 const hosts: ReturnType<typeof mount>[] = [];
 afterEach(() => hosts.splice(0).forEach(host => host.unmount()));
 
-function uploading(content: MessageLike["content"]) {
+function uploading(content: MessageLike["content"], paused = false, onResumeUpload?: () => void) {
   const message: MessageLike = {
     serverId: "", clientMsgId: "client-1", senderId: "me", senderDisplayName: "Me", conversationSeq: 0,
     createdAt: 1_736_922_600_000, clientCreatedAt: 1_736_922_600_000, messageType: 1, content, status: "sending",
     isRecalled: false, isRead: false, timelineKey: "message-1", timelineSortTs: 1, attributes: {},
-    localState: { sending: true, uploading: true, uploadProgress: 37 },
+    localState: { sending: true, uploading: true, uploadProgress: 37, uploadPaused: paused },
   };
   const host = mount(FlareUiProvider, {
     props: { layoutMode: "pc", themeMode: "light", locale: "zh-CN" },
-    slots: { default: () => h(MessageBubble, { message, self: true, currentUserId: "me" }) },
+    slots: { default: () => h(MessageBubble, { message, self: true, currentUserId: "me", onResumeUpload }) },
   });
   hosts.push(host);
   return host;
 }
 
 describe("upload progress on a bubble", () => {
+  it("offers resume below a paused picture only when the host can resume", async () => {
+    let resumptions = 0;
+    const host = uploading({ contentType: "image", image: { url: "data:image/png;base64,AA==" } }, true, () => resumptions++);
+    const progress = host.get(".message-upload-progress");
+    expect(progress.classes()).not.toContain("message-upload-progress--media");
+    expect(progress.findAll("button").map(button => button.text())).toEqual(["继续"]);
+    await progress.get("button").trigger("click");
+    expect(resumptions).toBe(1);
+  });
+
   it.each([
     [{ contentType: "image", image: { url: "data:image/png;base64,AA==" } }],
     [{ contentType: "video", video: { url: "" } }],

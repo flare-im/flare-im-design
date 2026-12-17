@@ -126,13 +126,11 @@ class FlareMessageStatus extends StatelessWidget {
       self: true,
       status: effectiveStatus,
     ).mark!;
-    final compact = variant == FlareMessageStatusVariant.compact;
-    final dim = compact ? compactSize : 16.0;
     // A failed badge that cannot retry says only that the send failed.
     final label = mark == FlareMessageReceiptMark.failed && onResend == null
         ? strings.messageFailed
         : flareMessageMarkLabel(mark, strings);
-    final glyph = _glyph(colors, mark, compact ? dim : FlareSizes.iconSizeMd);
+    final glyph = _glyph(colors, mark);
 
     if (mark == FlareMessageReceiptMark.failed) {
       final reason = resendDisabledReason;
@@ -191,11 +189,7 @@ class FlareMessageStatus extends StatelessWidget {
     );
   }
 
-  Widget _glyph(
-    FlareColors colors,
-    FlareMessageReceiptMark mark,
-    double badge,
-  ) {
+  Widget _glyph(FlareColors colors, FlareMessageReceiptMark mark) {
     final dim = variant == FlareMessageStatusVariant.compact
         ? compactSize
         : 16.0;
@@ -223,10 +217,20 @@ class FlareMessageStatus extends StatelessWidget {
       case FlareMessageReceiptMark.failed:
         // A filled circle whose exclamation mark is cut out: red on any
         // surface, whatever the bubble's tint.
-        return Icon(
-          Icons.error_rounded,
-          size: badge,
-          color: colors.messageStatusFailed,
+        const side = FlareSizes.componentReadReceiptRingSize;
+        return SizedBox.square(
+          dimension: side,
+          child: Center(
+            child: Transform.scale(
+              // Material's filled circle occupies 20 of its 24 logical units.
+              scale: 24 / 20,
+              child: Icon(
+                Icons.error_rounded,
+                size: side,
+                color: colors.messageStatusFailed,
+              ),
+            ),
+          ),
         );
     }
   }

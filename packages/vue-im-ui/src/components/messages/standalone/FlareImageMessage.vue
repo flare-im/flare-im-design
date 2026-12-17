@@ -97,7 +97,9 @@ function onClick(): void {
       <span class="ph">
         <MsgIcon name="image" size="lg" />
         <small v-if="placeholderText">{{ placeholderText }}</small>
-        <strong v-if="failed">{{ t("mediaMessage.reloadImage") }}</strong>
+        <span v-if="failed" class="fm-img__reload">
+          <MsgIcon name="refresh" size="sm" />{{ t("mediaMessage.reloadImage") }}
+        </span>
       </span>
     </MessagePicture>
     <ImageBadge v-if="badge && showImage">{{ badge }}</ImageBadge>
@@ -112,5 +114,6 @@ function onClick(): void {
 .fm-img--framed { min-height: 48px; max-height: var(--fm-img-max-h); }
 .fm-img--framed :deep(img) { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; }
 .ph { display: grid; place-items: center; gap: var(--flare-size-spacing-2xs); padding: var(--flare-size-spacing-md); color: var(--flare-color-text-secondary); }
+.fm-img__reload { display: inline-flex; align-items: center; gap: var(--flare-size-spacing-xs); color: var(--flare-color-primary-text); font-size: var(--flare-size-font-size-sm); }
 .ph small { font-size: var(--flare-size-font-size-xs); color: var(--flare-color-text-tertiary); text-align: center; }
 </style>

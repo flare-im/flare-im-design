@@ -5,11 +5,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import '../models/directory_data.dart' show FlareControlSize;
 import '../models/message_content.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import '../emoji_sticker/emoji_sticker.dart';
 import 'flare_animated_image_badge.dart';
+import 'flare_button.dart';
 import 'flare_image_placeholder.dart';
 import 'flare_content_transition.dart';
 import 'flare_overlay.dart' show flareReduceMotion;

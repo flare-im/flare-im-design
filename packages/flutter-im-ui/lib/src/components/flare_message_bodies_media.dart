@@ -101,7 +101,7 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.refresh_rounded, color: c.textTertiary, size: 22),
+              Icon(Icons.image_outlined, color: c.textTertiary, size: 22),
               const SizedBox(height: FlareSizes.spacingXs),
               Text(
                 strings.imageLoadFailed,
@@ -110,12 +110,24 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
                   fontSize: FlareSizes.fontSizeXs,
                 ),
               ),
-              Text(
-                strings.imageReload,
-                style: TextStyle(
-                  color: c.textTertiary,
-                  fontSize: FlareSizes.fontSizeXs,
-                ),
+              const SizedBox(height: FlareSizes.spacingXs),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: FlareSizes.spacingXs,
+                children: [
+                  Icon(
+                    Icons.refresh_rounded,
+                    color: c.primaryText,
+                    size: FlareSizes.iconSizeSm,
+                  ),
+                  Text(
+                    strings.imageReload,
+                    style: TextStyle(
+                      color: c.primaryText,
+                      fontSize: FlareSizes.fontSizeSm,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

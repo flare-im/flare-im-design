@@ -416,6 +416,19 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('42')), findsNothing);
     });
 
+    testWidgets('draws a leading eye on the outgoing reveal action', (
+      tester,
+    ) async {
+      await pump(tester, FlareRichTextMessage(docJson: docJson, self: true));
+      final reveal = find.widgetWithText(
+        FlareButton,
+        const FlareStrings().messageSpoilerShow,
+      );
+      final control = tester.widget<FlareButton>(reveal);
+      expect(control.icon, 'eye-off');
+      expect(control.appearance, FlareButtonAppearance.standard);
+    });
+
     testWidgets('covers a spoiler, names it, and reveals it on tap', (
       tester,
     ) async {

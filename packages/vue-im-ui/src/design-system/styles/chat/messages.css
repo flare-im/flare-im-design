@@ -122,6 +122,31 @@ a.im-rich-message-card:focus-visible {
   padding: 11px 12px 9px;
 }
 
+.business-message-view__reference {
+  display: grid;
+  gap: var(--flare-size-spacing-xs);
+  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-md);
+}
+.business-message-view__reference-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--flare-size-spacing-xs);
+  color: var(--flare-color-primary-text);
+  font-size: var(--flare-size-font-size-sm);
+  font-weight: 600;
+}
+.business-message-view__reference-heading small {
+  margin-inline-start: auto;
+  color: var(--flare-color-text-secondary);
+  font-weight: 400;
+}
+.business-message-view__reference-body {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--flare-color-text-secondary);
+  font-size: var(--flare-size-font-size-sm);
+}
+
 .im-rich-message-card__body {
   min-width: 0;
   padding: 0 12px 11px;

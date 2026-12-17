@@ -34,6 +34,21 @@ const docJson = JSON.stringify({
 });
 
 describe("rich-text body", () => {
+  it("shows a labelled eye control beneath a hidden paragraph in an outgoing message", async () => {
+    const hidden = JSON.stringify({
+      type: "doc", version: 2,
+      children: [{ type: "paragraph", children: [text("surprise", "spoiler")] }],
+    });
+    const view = mount(FlareRichTextMessage, { props: { docJson: hidden, self: true } });
+    const control = view.get("button");
+    expect(control.text()).toBe("显示隐藏内容");
+    expect(control.find("svg").exists()).toBe(true);
+    expect(view.text()).not.toContain("surprise");
+    await control.trigger("click");
+    expect(control.text()).toBe("收起隐藏内容");
+    expect(view.text()).toContain("surprise");
+  });
+
   it("offers independent code selection only with permission and re-covers revealed runs", async () => {
     const view = mount(FlareRichTextMessage, { props: { docJson } });
     expect(view.find("code.selectable").exists()).toBe(false);

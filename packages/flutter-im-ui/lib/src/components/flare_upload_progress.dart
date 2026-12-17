@@ -41,11 +41,62 @@ class FlareUploadProgress extends StatelessWidget {
     final label = paused
         ? strings.mediaUploadPaused
         : strings.mediaUploadProgress;
-    final base = overlay
-        ? Colors.white
-        : color ?? FlareColors.of(context).textSecondary;
-    final foreground = base.withValues(alpha: overlay ? 1 : 0.72);
+    final colors = FlareColors.of(context);
+    final foreground = overlay ? Colors.white : (color ?? colors.textSecondary);
     const overlayBackground = Color(0x9E0F172A);
+    if (paused) {
+      final style = TextStyle(
+        color: foreground,
+        fontSize: FlareSizes.fontSizeXs,
+        fontWeight: FontWeight.w700,
+      );
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Semantics(
+              label: '$label $value%',
+              excludeSemantics: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: FlareSizes.spacingXs,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: FlareSizes.spacingSm,
+                    children: [
+                      Flexible(child: Text(label, style: style)),
+                      Text('$value%', style: style),
+                    ],
+                  ),
+                  SizedBox(
+                    width: _barWidth,
+                    child: _bar(colors.primaryText, value, expand: false),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (onResume != null)
+            TextButton.icon(
+              onPressed: onResume,
+              style: TextButton.styleFrom(foregroundColor: colors.primaryText),
+              icon: const Icon(
+                Icons.play_arrow_outlined,
+                size: FlareSizes.iconSizeSm,
+              ),
+              label: Text(strings.mediaResumeUpload),
+            ),
+          if (onCancel != null)
+            IconButton(
+              tooltip: strings.mediaCancelUpload,
+              onPressed: onCancel,
+              color: foreground,
+              icon: const Icon(Icons.close, size: FlareSizes.iconSizeSm),
+            ),
+        ],
+      );
+    }
     final row = Row(
       mainAxisSize: overlay ? MainAxisSize.max : MainAxisSize.min,
       children: [
@@ -53,7 +104,7 @@ class FlareUploadProgress extends StatelessWidget {
         const SizedBox(width: 7),
         Flexible(
           child: Text(
-            paused ? '$label · $value%' : '$value%',
+            '$value%',
             textAlign: TextAlign.right,
             maxLines: 1,
             style: TextStyle(
@@ -83,40 +134,7 @@ class FlareUploadProgress extends StatelessWidget {
             )
           : row,
     );
-    if (!paused || (onResume == null && onCancel == null)) {
-      return IgnorePointer(child: progress);
-    }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        progress,
-        Wrap(
-          alignment: WrapAlignment.end,
-          children: [
-            if (onResume != null)
-              TextButton(
-                onPressed: onResume,
-                style: TextButton.styleFrom(
-                  foregroundColor: foreground,
-                  backgroundColor: overlay ? overlayBackground : null,
-                ),
-                child: Text(strings.mediaResumeUpload),
-              ),
-            if (onCancel != null)
-              IconButton(
-                tooltip: strings.mediaCancelUpload,
-                onPressed: onCancel,
-                style: IconButton.styleFrom(
-                  foregroundColor: foreground,
-                  backgroundColor: overlay ? overlayBackground : null,
-                ),
-                icon: const Icon(Icons.close),
-              ),
-          ],
-        ),
-      ],
-    );
+    return IgnorePointer(child: progress);
   }
 
   Widget _bar(Color foreground, int value, {required bool expand}) {

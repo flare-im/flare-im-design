@@ -2,6 +2,7 @@
 import { computed, getCurrentInstance, provide, ref, watch } from "vue";
 import { parseRichDoc, type FlareRichBlock } from "../../../utils/richDoc";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
+import { EyeOffOutline, EyeOutline } from "../../../shared/icon-glyphs";
 import FlareButton from "../../general/FlareButton.vue";
 import FlareRichDocBlocks from "./FlareRichDocBlocks.vue";
 import { FLARE_RICH_DOC_SPOILERS } from "./richDocContext";
@@ -80,7 +81,8 @@ function onKeydown(event: KeyboardEvent) {
       <FlareRichDocBlocks v-if="visibleBlocks?.length" :blocks="visibleBlocks" :self="self" :can-select-code="canSelectCode" />
     </template>
     <p v-else class="fm-rich__plain">{{ fallback }}</p>
-    <FlareButton v-if="hasSpoiler" appearance="text"
+    <FlareButton v-if="hasSpoiler" class="fm-rich__spoiler" variant="secondary" size="sm"
+      :icon="revealed ? EyeOutline : EyeOffOutline" :aria-expanded="revealed"
       :label="revealed ? t('messageSpoilerHide') : t('message.spoilerShow')"
       @click.stop="revealed = !revealed" />
   </div>
@@ -96,6 +98,12 @@ function onKeydown(event: KeyboardEvent) {
   user-select: none;
 }
 .fm-rich.selectable { user-select: text; }
+.fm-rich__spoiler { margin-block-start: var(--flare-size-spacing-xs); }
+.fm-rich.is-self .fm-rich__spoiler {
+  background: color-mix(in srgb, var(--flare-color-message-outgoing-foreground) 18%, transparent);
+  color: var(--flare-color-message-outgoing-foreground);
+  border-color: transparent;
+}
 .fm-rich__plain { margin: 0; white-space: pre-wrap; }
 .fm-rich__title { margin: 0 0 0.42em; font-size: 1.12em; font-weight: 700; line-height: 1.28; }
 </style>

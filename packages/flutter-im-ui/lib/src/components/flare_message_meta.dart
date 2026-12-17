@@ -195,7 +195,12 @@ class FlareMessageMeta extends StatelessWidget {
             onResend: onResend,
             resendDisabledReason: resendDisabledReason,
           );
-    if (!group) return mark;
+    if (!group) {
+      return SizedBox(
+        width: FlareSizes.componentReadReceiptRingSize,
+        child: Center(heightFactor: 1, child: mark),
+      );
+    }
     // A passive check has the ring's geometry, never its hit target.
     // A shared footer owns its square even while selection disables it.
     // Standalone metadata has no row to lend touch room either.

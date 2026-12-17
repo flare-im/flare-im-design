@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { AlertCircleOutline, TimeOutline } from "../../../../shared/icon-glyphs";
+import { EyeOffOutline, TimeOutline } from "../../../../shared/icon-glyphs";
 import { NIcon } from "naive-ui";
 import type { ContentElem } from "../../../../utils/contentElem";
 import { pickNestedPayload } from "../../../../utils/contentElem";
@@ -32,7 +32,7 @@ const preview = computed(() => {
 
 <template>
   <div class="im-placeholder">
-    <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="expired ? TimeOutline : AlertCircleOutline" />
+    <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="expired ? TimeOutline : EyeOffOutline" />
     <span class="im-placeholder__copy">
       <strong>{{ preview }}</strong>
       <small v-if="detail">{{ detail }}</small>

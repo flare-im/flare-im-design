@@ -427,10 +427,10 @@ class FlareVoteMessage extends StatelessWidget {
     final c = FlareColors.of(context);
     final strings = FlareStrings.of(context);
     return Container(
-      constraints: const BoxConstraints(minWidth: 220),
+      width: FlareSizes.componentRichCardWidth,
       padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: FlareSizes.spacing2sm,
+        horizontal: FlareSizes.spacingMd,
+        vertical: FlareSizes.spacingSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,9 +447,11 @@ class FlareVoteMessage extends StatelessWidget {
                 ),
               ),
               if (onOpenDetails != null)
-                TextButton(
+                FlareButton(
+                  size: FlareControlSize.sm,
+                  appearance: FlareButtonAppearance.text,
+                  label: "${strings.pollMessageDetails} ›",
                   onPressed: onOpenDetails,
-                  child: Text("${strings.pollMessageDetails} ›"),
                 )
               else if (onSelect == null)
                 Text(
@@ -504,6 +506,7 @@ class _VoteRow extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(7),
       child: Stack(
+        alignment: Alignment.center,
         children: [
           Positioned.fill(
             child: ColoredBox(
@@ -511,13 +514,12 @@ class _VoteRow extends StatelessWidget {
             ),
           ),
           if (option.pct != null)
-            Align(
-              alignment: Alignment.centerLeft,
+            Positioned.fill(
               child: FractionallySizedBox(
-                widthFactor: (option.pct!.clamp(0, 100)) / 100,
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: option.pct!.clamp(0, 100) / 100,
                 child: ColoredBox(
                   color: colors.primary.withValues(alpha: 0.16),
-                  child: const SizedBox(height: 30),
                 ),
               ),
             ),

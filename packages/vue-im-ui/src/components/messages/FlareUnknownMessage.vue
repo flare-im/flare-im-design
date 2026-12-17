@@ -50,7 +50,7 @@ const view = computed(() => unknownMessagePresentation({
 <template>
   <div class="flare-unknown-message" :class="{ 'flare-unknown-message--self': self }">
     <div class="flare-unknown-message__head">
-      <span class="flare-unknown-message__icon" aria-hidden="true"><FlareIcon name="info" :size="16" /></span>
+      <span class="flare-unknown-message__icon" aria-hidden="true"><FlareIcon name="eye-off" :size="16" /></span>
       <span class="flare-unknown-message__title">{{ view.title }}</span>
     </div>
     <p class="flare-unknown-message__body">{{ view.body }}</p>
