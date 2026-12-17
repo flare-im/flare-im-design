@@ -6,7 +6,8 @@ import { DownloadOutline } from "../../../../shared/icon-glyphs";
 import { flareIcons } from "../../../../shared/icons";
 import type { ContentElem } from "../../../../utils/contentElem";
 import { pickNestedPayload } from "../../../../utils/contentElem";
-import { asRecord, readArray, readString } from "../../../../utils/contentData";
+import { readString } from "../../../../utils/contentData";
+import { imageGroupPictures } from "../../../../utils/imageRequests";
 import { downloadUrlWithFileName } from "../../../../utils/browserDownload";
 import { useFlareI18n } from "../../../../shared/i18n/useFlareI18n";
 import ImagePreviewModal from "../../../message-preview/ImagePreviewModal.vue";
@@ -31,7 +32,7 @@ const payload = computed(() => {
   const nested = pickNestedPayload(props.content, "image_group");
   return Object.keys(nested).length ? nested : (props.content as Record<string, unknown>);
 });
-const rawImages = computed(() => readArray(payload.value, "images").map(asRecord));
+const rawImages = computed(() => imageGroupPictures(payload.value));
 const images = computed(() => rawImages.value.map((image) => ({
   ...imagePictureHints(image),
   animated: imageInfoIsMotion(image),
@@ -95,7 +96,7 @@ async function download(): Promise<void> {
   <div class="im-image-group">
     <FlareImageGroupMessage :images="images" :description="description" :self="isSelf" @open="openTile">
       <template #image="{ image, index }">
-        <ImageGroupCell :image="rawImages[index]" :index="index" :tile="image" :message-id="messageId" @resolved="onResolved" />
+        <ImageGroupCell :image="rawImages[index]" :index="index" :tile="image" :message-id="messageId" :load-full="openIndex === index" @resolved="onResolved" />
       </template>
     </FlareImageGroupMessage>
     <ImagePreviewModal

@@ -8,7 +8,7 @@ import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import { downloadUrlWithFileName } from "../../utils/browserDownload";
 import { imageInfoIsMotion } from "../../utils/motionImage";
 import { flareImageGalleryAlt, flareImageGalleryRequest, type FlareImageGalleryItem } from "../../utils/imageGallery";
-import { imageGroupItemFileName, imageGroupItemThumbnailRequest, imageThumbnailRequest } from "../../utils/imageRequests";
+import { imageGroupItemFileName, imageGroupItemRequest, imageGroupItemThumbnailRequest, imageThumbnailRequest } from "../../utils/imageRequests";
 import { imagePictureHints } from "../../utils/imageFrame";
 import { formatMessageTime, timelineDateLabel } from "../../shared/timeline-label";
 import ImagePreviewModal from "../message-preview/ImagePreviewModal.vue";
@@ -49,7 +49,7 @@ const canSave = computed(() => message.value && props.menuConfig?.availability?.
 const busy = computed(() => transfer.value?.downloading ?? Boolean(entry.value?.downloading));
 const download = computed<(() => void) | null>(() => {
   if (props.menuConfig?.mediaSave) return canSave.value && !transfer.value?.saved ? transfer.value?.run ?? null : null;
-  if (entry.value) return entry.value.download;
+  if (entry.value?.download) return entry.value.download;
   const item = current.value;
   const url = src.value;
   if (item?.kind !== "imageGroupItem" || !url) return null;
@@ -82,7 +82,8 @@ function thumbnailOf(item: FlareImageGalleryItem): string {
   if (drawn) return drawn;
   const request = item.kind === "image"
     ? imageThumbnailRequest(item.image, item.messageId)
-    : imageGroupItemThumbnailRequest(item.image, item.index, item.messageId);
+    : imageGroupItemThumbnailRequest(item.image, item.index, item.messageId)
+      ?? imageGroupItemRequest(item.image, item.index, item.messageId);
   return request?.url || imagePictureHints(item.image).placeholder;
 }
 const thumbnails = computed(() => props.gallery.pictures.value.map(thumbnailOf));

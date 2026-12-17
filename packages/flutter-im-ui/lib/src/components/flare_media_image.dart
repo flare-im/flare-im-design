@@ -97,7 +97,8 @@ ImageFrameBuilder flareKeepFrame(Widget placeholder) =>
         : Stack(fit: StackFit.expand, children: [placeholder, child]);
 
 /// [flareMediaImageProvider] drawn, or [placeholder] when there is no picture,
-/// while the first picture is still loading, or when it fails to load.
+/// while the first picture is still loading. A missing or failed source draws
+/// [fallback] if supplied, else [placeholder].
 /// [allowLocalFile]: see [flareMediaImageProvider]. [cacheWidth] and
 /// [cacheHeight] bound the decode in physical pixels, preserving the aspect
 /// ratio. Set both to cap the long edge even for a picture of unknown size.
@@ -110,6 +111,7 @@ ImageFrameBuilder flareKeepFrame(Widget placeholder) =>
 Widget flareMediaImage(
   String? url, {
   required Widget placeholder,
+  Widget? fallback,
   BoxFit fit = BoxFit.cover,
   bool gaplessPlayback = false,
   bool allowLocalFile = false,
@@ -117,7 +119,7 @@ Widget flareMediaImage(
   int? cacheHeight,
 }) {
   final provider = flareMediaImageProvider(url, allowLocalFile: allowLocalFile);
-  if (provider == null) return placeholder;
+  if (provider == null) return fallback ?? placeholder;
   return Image(
     image: cacheHeight == null
         ? ResizeImage.resizeIfNeeded(cacheWidth, null, provider)
@@ -133,7 +135,7 @@ Widget flareMediaImage(
         ? flareKeepFrame(placeholder)
         : (_, child, frame, wasSynchronouslyLoaded) =>
               wasSynchronouslyLoaded || frame != null ? child : placeholder,
-    errorBuilder: (_, __, ___) => placeholder,
+    errorBuilder: (_, __, ___) => fallback ?? placeholder,
   );
 }
 

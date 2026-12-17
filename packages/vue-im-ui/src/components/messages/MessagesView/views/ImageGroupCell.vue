@@ -24,28 +24,37 @@ const props = defineProps<{
   index: number;
   tile: FlareImageGroupItem;
   messageId?: string;
+  loadFull?: boolean;
 }>();
 const emit = defineEmits<{ (event: "resolved", value: ImageGroupCellResolution): void }>();
 const { t } = useFlareI18n();
 
-const failed = ref(false);
+const failedThumbnail = ref("");
+const failedFull = ref("");
 const fileName = computed(() => imageGroupItemFileName(props.image, props.index));
-const fullRequest = computed(() => imageGroupItemRequest(props.image, props.index, props.messageId));
 const thumbnailRequest = computed(() => imageGroupItemThumbnailRequest(props.image, props.index, props.messageId));
 const resolvedThumbnail = useResolvedMediaUrl(thumbnailRequest);
+const thumbnailUrl = computed(() => resolvedThumbnail.loading.value || resolvedThumbnail.error.value
+  || failedThumbnail.value === resolvedThumbnail.url.value ? "" : resolvedThumbnail.url.value);
+const fullRequest = computed(() => props.loadFull || (!resolvedThumbnail.loading.value && !thumbnailUrl.value)
+  ? imageGroupItemRequest(props.image, props.index, props.messageId)
+  : null);
 const resolvedFull = useResolvedMediaUrl(fullRequest);
 // The resolver retains an old URL across refreshes. A reused album slot can now refer to another picture.
-const fullUrl = computed(() => resolvedFull.loading.value ? "" : resolvedFull.url.value);
-const thumbnailUrl = computed(() => resolvedThumbnail.loading.value ? "" : resolvedThumbnail.url.value);
+const fullUrl = computed(() => resolvedFull.loading.value || failedFull.value === resolvedFull.url.value
+  ? "" : resolvedFull.url.value);
 const url = computed(() => thumbnailUrl.value || fullUrl.value);
 
 function imageFailed(): void {
-  failed.value = true;
-  resolvedThumbnail.fallbackFromLocal(url.value);
-  resolvedFull.fallbackFromLocal(url.value);
+  if (thumbnailUrl.value) {
+    resolvedThumbnail.fallbackFromLocal(url.value);
+    failedThumbnail.value = url.value;
+  } else {
+    resolvedFull.fallbackFromLocal(url.value);
+    failedFull.value = url.value;
+  }
 }
 
-watch(url, () => { failed.value = false; });
 watch(
   [fullUrl, thumbnailUrl],
   ([fullUrl, thumbnail]) => emit("resolved", { index: props.index, fullUrl, thumbnail, fileName: fileName.value, alt: props.tile.alt ?? "" }),
@@ -54,8 +63,8 @@ watch(
 </script>
 
 <template>
-  <MessagePicture :key="url" :tile="tile" :src="failed ? '' : url" :alt="tile.alt"
-    :placeholder="failed ? '' : tile.placeholder" @error="imageFailed">
+  <MessagePicture :key="url" :tile="tile" :src="url" :alt="tile.alt"
+    :placeholder="tile.placeholder" @error="imageFailed">
     <span class="im-image-group-cell__placeholder">
       <MsgIcon name="image" :size="22" />
       <small v-if="resolvedThumbnail.loading.value || resolvedFull.loading.value">{{ t('media.loading') }}</small>

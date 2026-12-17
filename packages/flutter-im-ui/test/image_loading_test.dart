@@ -210,6 +210,60 @@ void main() {
     },
   );
 
+  testWidgets('an album tries its thumbnail before the picture and blur', (
+    tester,
+  ) async {
+    const blur = 'data:image/png;base64,$_red';
+    Future<void> show(String? thumbnail, String picture) => tester.pumpWidget(
+      MaterialApp(
+        home: FlareImageGroupMessage(
+          images: [
+            FlareImageContent(
+              url: picture,
+              thumbnailUrl: thumbnail,
+              placeholderDataUrl: blur,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    MemoryImage provider() {
+      final image = tester.widget<Image>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              widget.image is ResizeImage &&
+              (widget.image as ResizeImage).imageProvider is MemoryImage,
+        ),
+      );
+      return (image.image as ResizeImage).imageProvider as MemoryImage;
+    }
+
+    await show('data:image/png;base64,$_transparent', blur);
+    expect(provider().bytes, base64Decode(_transparent));
+
+    // An unsupported source cannot even create a provider.
+    await show('invalid-thumbnail', blur);
+    expect(provider().bytes, base64Decode(_red));
+
+    // A private URL that fails to load still falls back to the full picture.
+    await show('https://media.example/denied.jpg', blur);
+    await tester.pumpAndSettle();
+    expect(provider().bytes, base64Decode(_red));
+
+    await show(null, 'https://media.example/missing.jpg');
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            identical(widget.image, flarePlaceholderImage(blur)),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a tall album picture decodes at most one tile high', (
     tester,
   ) async {

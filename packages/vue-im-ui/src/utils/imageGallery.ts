@@ -1,9 +1,10 @@
 import type { FlareMediaResolveRequest } from "../shared/contracts/media";
 import { resolveMessageId, type MessageLike } from "../shared/contracts/messageRow";
-import { asRecord, readArray, readString } from "./contentData";
+import { readString } from "./contentData";
 import { normalizeToContentElem, pickNestedPayload } from "./contentElem";
 import {
   imageGroupItemRequest,
+  imageGroupPictures,
   imageGroupItemThumbnailRequest,
   imageMessagePayload,
   imageSourceRequest,
@@ -43,8 +44,8 @@ export function flareImageGalleryItems(messages: readonly MessageLike[]): FlareI
     } else if (content?.contentType === "image_group") {
       const nested = pickNestedPayload(content, "image_group");
       const album = Object.keys(nested).length ? nested : (content as Record<string, unknown>);
-      readArray(album, "images").forEach((raw, index) => {
-        const item: FlareImageGalleryItem = { messageId: resolveMessageId(message), index, kind: "imageGroupItem", image: asRecord(raw) };
+      imageGroupPictures(album).forEach((image, index) => {
+        const item: FlareImageGalleryItem = { messageId: resolveMessageId(message), index, kind: "imageGroupItem", image };
         if (flareImageGalleryRequest(item)) items.push(item);
       });
     }

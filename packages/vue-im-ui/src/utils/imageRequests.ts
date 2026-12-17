@@ -1,7 +1,7 @@
 import type { FlareMediaResolveRequest } from "../shared/contracts/media";
 import type { ContentElem } from "./contentElem";
 import { pickNestedPayload } from "./contentElem";
-import { asRecord, readString } from "./contentData";
+import { asRecord, readArray, readString } from "./contentData";
 import { buildMediaResolveRequest, readMediaLocalPath } from "./mediaResolveRequest";
 
 // How the timeline asks the host's media resolver for a picture: an image message's picture, or one picture of an
@@ -51,6 +51,22 @@ export function imageThumbnailRequest(payload: Record<string, unknown>, messageI
   });
 }
 
+/** Pair an album's sparse thumbnails with their original positions before a view filters pictures. */
+export function imageGroupPictures(album: Record<string, unknown>): Record<string, unknown>[] {
+  const images = readArray(album, "images").map(asRecord);
+  const thumbnails = new Map<number, Record<string, unknown>>();
+  for (const raw of readArray(album, "thumbnails")) {
+    const { imageIndex, thumbnail } = asRecord(raw);
+    if (typeof imageIndex !== "number" || !Number.isInteger(imageIndex) || imageIndex < 0
+      || imageIndex >= images.length || thumbnails.has(imageIndex)) return images;
+    thumbnails.set(imageIndex, asRecord(thumbnail));
+  }
+  return images.map((image, index) => {
+    const thumbnail = thumbnails.get(index);
+    return thumbnail ? { ...image, thumbnail } : image;
+  });
+}
+
 /** The name a picture of an album is saved under. */
 export function imageGroupItemFileName(image: Record<string, unknown>, index: number): string {
   return (
@@ -75,20 +91,17 @@ export function imageGroupItemRequest(image: Record<string, unknown>, index: num
   });
 }
 
-/** The thumbnail of the picture at `index` of an album, else its full-size picture. */
+/** The thumbnail of the picture at `index` of an album. */
 export function imageGroupItemThumbnailRequest(image: Record<string, unknown>, index: number, messageId?: string): FlareMediaResolveRequest | null {
-  const source = asRecord(image.source);
   const thumbnail = asRecord(image.thumbnail);
-  const fullUrl = readString(source, "url", "localPreviewUrl", "downloadUrl") || readString(image, "url", "localPreviewUrl", "downloadUrl");
-  const fullId = readString(source, "imageId", "fileId", "id", "uuid") || readString(image, "imageId", "fileId", "id", "uuid");
   return buildMediaResolveRequest({
     kind: "imageThumbnail",
     messageId,
     mediaIndex: index,
-    url: readString(thumbnail, "url", "localPreviewUrl", "downloadUrl") || readString(image, "thumbnailUrl", "snapshotUrl") || fullUrl,
-    id: readString(thumbnail, "imageId", "fileId", "id", "uuid") || fullId,
-    localPath: readMediaLocalPath(thumbnail, image),
-    mimeType: readString(thumbnail, "mimeType") || readString(source, "mimeType") || readString(image, "mimeType"),
+    url: readString(thumbnail, "url", "localPreviewUrl", "downloadUrl") || readString(image, "thumbnailUrl", "snapshotUrl"),
+    id: readString(thumbnail, "imageId", "fileId", "id", "uuid"),
+    localPath: readMediaLocalPath(thumbnail, thumbnail),
+    mimeType: readString(thumbnail, "mimeType"),
     fileName: imageGroupItemFileName(image, index),
   });
 }

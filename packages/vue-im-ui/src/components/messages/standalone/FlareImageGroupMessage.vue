@@ -57,7 +57,7 @@ const label = (index: number) =>
         :style="{ aspectRatio: String(aspectRatio(image)) }">
         <slot name="image" :image="image" :index="index">
           <MessagePicture :key="image.thumbnailSrc || image.src" :tile="image"
-            :src="image.thumbnailSrc || image.src" :alt="image.alt" :placeholder="image.placeholder">
+            :src="image.thumbnailSrc || image.src" :fallback-src="image.src" :alt="image.alt" :placeholder="image.placeholder">
             <span class="fm-album__placeholder"><MsgIcon name="image" size="lg" /></span>
           </MessagePicture>
         </slot>

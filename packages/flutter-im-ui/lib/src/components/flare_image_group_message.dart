@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'dart:async';
@@ -160,7 +161,7 @@ class FlareImageGroupMessage extends StatelessWidget {
     int more,
   ) {
     final pixels = flareDecodeWidth(context, tileWidth);
-    final picture = flarePictureSource(image);
+
     final placeholder = flareImagePlaceholder(
       image.placeholderDataUrl,
       ColoredBox(
@@ -168,16 +169,36 @@ class FlareImageGroupMessage extends StatelessWidget {
         child: Center(child: FlareIcon('image', color: colors.textTertiary)),
       ),
     );
+    Widget picture(String? url, String? localPath, [Widget? fallback]) {
+      final path = kIsWeb ? '' : localPath?.trim() ?? '';
+      final remote = flareMediaImage(
+        url,
+        placeholder: placeholder,
+        fallback: fallback,
+        gaplessPlayback: true,
+        allowLocalFile: allowLocalFile,
+        cacheWidth: pixels,
+        cacheHeight: pixels,
+      );
+      if (path.isEmpty) return remote;
+      return flareMediaImage(
+        path,
+        placeholder: placeholder,
+        fallback: remote,
+        gaplessPlayback: true,
+        allowLocalFile: true,
+        cacheWidth: pixels,
+        cacheHeight: pixels,
+      );
+    }
+
     return Stack(
       fit: StackFit.expand,
       children: [
-        flareMediaImage(
-          picture.src,
-          placeholder: placeholder,
-          gaplessPlayback: true,
-          allowLocalFile: allowLocalFile || picture.local,
-          cacheWidth: pixels,
-          cacheHeight: pixels,
+        picture(
+          image.thumbnailUrl,
+          image.thumbnailLocalPath,
+          picture(image.url, image.localPath),
         ),
         if (image.animated) const FlareAnimatedImageBadge(),
         if (more > 0)

@@ -185,6 +185,45 @@ describe("image-group body", () => {
     }
   });
 
+  it("tries the indexed thumbnail, falls back to the picture and keeps its blur placeholder", async () => {
+    vi.stubGlobal("createImageBitmap", undefined);
+    const placeholder = "data:image/bmp;base64,Qk0=";
+    const deny = ref(false);
+    const host = defineComponent({ setup() {
+      useFlareI18nProvider("en-US");
+      useFlareMediaProvider(request => {
+        if (request.fileId === "thumb") {
+          if (deny.value) throw new Error("denied");
+          return "https://cdn.example/thumb.jpg";
+        }
+        return request.url ?? "";
+      });
+      return () => h(ImageGroupView as Component, {
+        isSelf: false,
+        content: { contentType: "image_group", image_group: {
+          images: [{ url: "https://cdn.example/first.jpg" },
+            { url: "https://cdn.example/full.jpg", placeholderDataUrl: placeholder }],
+          thumbnails: [{ imageIndex: 1, thumbnail: { imageId: "thumb" } }],
+        } },
+      });
+    } });
+    const view = mount(host);
+    const [first, second] = view.findAll(".fm-album__tile");
+    expect(first.get("img").attributes("src")).toBe("https://cdn.example/first.jpg");
+    expect(second.get("img").attributes("src")).toBe("https://cdn.example/thumb.jpg");
+    await second.get("img").trigger("error");
+    expect(second.get("img").attributes("src")).toBe("https://cdn.example/full.jpg");
+    await second.get("img").trigger("error");
+    expect(second.find("img").exists()).toBe(false);
+    expect(second.html()).toContain(placeholder);
+    view.unmount();
+
+    deny.value = true;
+    const denied = mount(host);
+    expect(denied.findAll(".fm-album__tile")[1].get("img").attributes("src")).toBe("https://cdn.example/full.jpg");
+    denied.unmount();
+  });
+
   it("draws nothing for an album without images", () => {
     expect(mount(FlareImageGroupMessage, { props: { images: [] } }).find(".fm-album").exists()).toBe(false);
   });

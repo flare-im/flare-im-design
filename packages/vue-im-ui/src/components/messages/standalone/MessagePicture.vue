@@ -4,19 +4,23 @@ import { placeholderBackground } from "../../../utils/imageFrame";
 
 const props = defineProps<{
   src?: string;
+  fallbackSrc?: string;
   alt?: string;
   placeholder?: string;
   tile?: { width?: number; height?: number };
 }>();
-defineEmits<{ error: [] }>();
+const emit = defineEmits<{ error: [] }>();
+const failed = ref(false);
+const useFallback = ref(false);
+const src = computed(() => failed.value ? "" : useFallback.value ? props.fallbackSrc : props.src);
 const loaded = ref(false);
 const background = computed(() => loaded.value ? undefined : placeholderBackground(props.placeholder ?? ""));
 
-// Albums have no separate thumbnail. Decode only a visible tile, keeping the host's URL for the gallery.
+// Decode only a visible tile, keeping the host's URL for the gallery.
 const canvas = ref<HTMLCanvasElement>();
 const width = ref(0);
 const fallback = ref("");
-const resize = computed(() => props.tile && props.src && fallback.value !== props.src
+const resize = computed(() => props.tile && src.value && fallback.value !== src.value
   && typeof createImageBitmap === "function" && typeof ResizeObserver === "function");
 watch(canvas, (element, _, cleanUp) => {
   width.value = 0;
@@ -36,7 +40,7 @@ watch(canvas, (element, _, cleanUp) => {
 
 // Bound the long edge so a tall picture cannot produce a canvas many screens high.
 const portrait = computed(() => (props.tile?.height ?? 0) > (props.tile?.width ?? 0));
-watch([canvas, width, () => props.src, portrait], async ([element, edge, src, tall], _, cleanUp) => {
+watch([canvas, width, src, portrait], async ([element, edge, src, tall], _, cleanUp) => {
   if (!element || !edge || !src || !resize.value) return;
   const controller = new AbortController();
   cleanUp(() => controller.abort());
@@ -63,12 +67,26 @@ watch([canvas, width, () => props.src, portrait], async ([element, edge, src, ta
     bitmap?.close();
   }
 });
+watch([() => props.src, () => props.fallbackSrc], () => {
+  failed.value = false;
+  useFallback.value = false;
+});
+
+function imageFailed(): void {
+  loaded.value = false;
+  if (!useFallback.value && props.fallbackSrc && props.fallbackSrc !== props.src) {
+    useFallback.value = true;
+    return;
+  }
+  failed.value = true;
+  emit("error");
+}
 </script>
 
 <template>
   <canvas v-if="resize" ref="canvas" :style="background" :role="alt ? 'img' : 'presentation'" :aria-label="alt || undefined" />
   <img v-else-if="src" :src="src" :alt="alt ?? ''" :style="background" loading="lazy" decoding="async"
-    @load="loaded = true" @error="$emit('error')" />
+    @load="loaded = true" @error="imageFailed" />
   <span v-else-if="background" class="ph--picture" :style="background" />
   <slot v-else />
 </template>
