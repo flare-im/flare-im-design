@@ -1,0 +1,538 @@
+{
+  "note": "client-navigation.html 快照的 79 条全类型会话消息与 34 个专题的初始时间线。content 使用 kit 的 tagged content。收到但未显示时间的系统行仍按段内顺序保留时间。kitSupport 标记对应样例仍缺的呈现或交互。",
+  "cases": [
+    {
+      "id": "all-chat",
+      "label": "聊天 · 09:00",
+      "scene": "all",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "all-0", "source": "events", "sourceIndex": 0, "variant": "sys", "senderId": "system", "senderName": "", "time": "09:00", "status": "sent", "content": {"contentType": "system", "system": {"text": "唐果邀请周屿加入了群聊"}}},
+        {"id": "all-1", "source": "words", "sourceIndex": 1, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "09:02", "status": "sent", "content": {"contentType": "text", "text": {"text": "周末出发前，我们再确认一下路线吧。"}}},
+        {"id": "all-2", "source": "media", "sourceIndex": 1, "variant": "image", "senderId": "周屿", "senderName": "周屿", "time": "09:04", "status": "sent", "content": {"contentType": "image", "image": {"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": "晨光下的山峰和湖泊"}}},
+        {"id": "all-3", "source": "words", "sourceIndex": 4, "variant": "mention", "senderId": "me", "senderName": "我", "time": "09:06", "status": "sent", "readSummary": {"total": 4, "readCount": 2, "unreadCount": 2}, "content": {"contentType": "text", "text": {"text": "@周屿 收到，明早见！", "mentions": [{"start": 0, "length": 3, "userId": "周屿", "type": 1}]}}},
+        {"id": "all-4", "source": "words", "sourceIndex": 3, "variant": "quote", "senderId": "唐果", "senderName": "唐果", "time": "09:08", "status": "sent", "replyTo": "all-1", "quoteSenderName": "唐果", "quotePreview": "周末出发前，我们再确认一下路线吧。", "content": {"contentType": "text", "text": {"text": "我会带上保温壶和咖啡。"}}},
+        {"id": "all-5", "source": "words", "sourceIndex": 2, "variant": "rich", "senderId": "me", "senderName": "我", "time": "09:10", "status": "sent", "readSummary": {"total": 4, "readCount": 2, "unreadCount": 2}, "content": {"contentType": "rich_text", "rich_text": {"title": "周六出行安排", "plainText": "周六出行安排", "docJson": "{\"type\":\"doc\",\"version\":2,\"children\":[{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"07:00　车站集合\"}]},{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"07:30　到达登山口\"}]},{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"建议穿防滑鞋。\"}]}]}"}}},
+        {"id": "all-6", "source": "faces", "sourceIndex": 0, "variant": "inline", "senderId": "苏晚晴", "senderName": "苏晚晴", "time": "09:12", "status": "sent", "content": {"contentType": "text", "text": {"text": "就这么定啦 🙂"}}},
+        {"id": "all-7", "source": "faces", "sourceIndex": 1, "variant": "emoji", "senderId": "me", "senderName": "我", "time": "09:14", "status": "sent", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "content": {"contentType": "emoji", "emoji": {"emoji": "🙂", "label": "微笑", "key": "smile"}}},
+        {"id": "all-8", "source": "faces", "sourceIndex": 2, "variant": "sticker", "senderId": "顾南", "senderName": "顾南", "time": "09:16", "status": "sent", "content": {"contentType": "sticker", "sticker": {"url": "./message-samples-media/sticker.webp", "label": "贴纸 0/0"}}},
+        {"id": "all-9", "source": "album", "sourceIndex": 2, "variant": "spoiler", "senderId": "me", "senderName": "我", "time": "09:18", "status": "sent", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "content": {"contentType": "rich_text", "rich_text": {"title": "", "plainText": "本周摄影作业 · 已隐藏内容", "docJson": "{\"type\":\"doc\",\"version\":2,\"children\":[{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"本周摄影作业\"}]},{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"请提前准备三张照片。\",\"marks\":[{\"type\":\"spoiler\"}]}]}]}"}}},
+        {"id": "all-10", "source": "format", "sourceIndex": 0, "variant": "markdown", "senderId": "周屿", "senderName": "周屿", "time": "09:20", "status": "sent", "content": {"contentType": "rich_text", "rich_text": {"title": "", "plainText": "轻装清单\n1. 保温杯和雨衣\n2. 头灯和充电宝\n出发前检查电量。", "docJson": "{\"type\":\"doc\",\"version\":2,\"children\":[{\"type\":\"heading\",\"level\":3,\"children\":[{\"type\":\"text\",\"text\":\"轻装清单\"}]},{\"type\":\"ordered_list\",\"children\":[{\"type\":\"list_item\",\"children\":[{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"保温杯和雨衣\"}]}]},{\"type\":\"list_item\",\"children\":[{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"头灯和充电宝\"}]}]}]},{\"type\":\"quote\",\"children\":[{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"出发前检查电量。\"}]}]}]}"}}},
+        {"id": "all-11", "source": "format", "sourceIndex": 2, "variant": "code", "senderId": "周屿", "senderName": "周屿", "time": "09:22", "status": "sent", "content": {"contentType": "rich_text", "rich_text": {"title": "", "plainText": "const trail = {\n  name: \"西湖环线\",\n  distance: \"8.2 km\",\n  meeting: \"地铁站 B 口\"\n};", "docJson": "{\"type\":\"doc\",\"version\":2,\"children\":[{\"type\":\"code_block\",\"language\":\"JavaScript\",\"children\":[{\"type\":\"text\",\"text\":\"const trail = {\\n  name: \\\"西湖环线\\\",\\n  distance: \\\"8.2 km\\\",\\n  meeting: \\\"地铁站 B 口\\\"\\n};\"}]}]}"}}}
+      ]
+    },
+    {
+      "id": "all-media",
+      "label": "媒体 · 10:00",
+      "scene": "all",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "all-12", "source": "media", "sourceIndex": 2, "variant": "video", "senderId": "me", "senderName": "我", "time": "10:00", "status": "sent", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "content": {"contentType": "video", "video": {"url": "https://media.example.invalid/preview.mp4", "posterUrl": "./message-samples-media/photo-0.jpg", "durationSeconds": 18, "description": ""}}},
+        {"id": "all-13", "source": "voice", "sourceIndex": 3, "variant": "voice", "senderId": "唐果", "senderName": "唐果", "time": "10:02", "status": "sent", "content": {"contentType": "audio", "audio": {"url": "https://media.example.invalid/preview.m4a", "durationSeconds": 12, "name": ""}}},
+        {"id": "all-14", "source": "voice", "sourceIndex": 2, "variant": "voice", "senderId": "me", "senderName": "我", "time": "10:04", "status": "read", "content": {"contentType": "audio", "audio": {"url": "https://media.example.invalid/preview.m4a", "durationSeconds": 8, "name": ""}}},
+        {"id": "all-15", "source": "file", "sourceIndex": 3, "variant": "audio", "senderId": "me", "senderName": "我", "time": "10:06", "status": "sent", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "kitSupport": "missing", "kitGap": "独立音频文件名与语音样式的区分", "content": {"contentType": "audio", "audio": {"url": "https://media.example.invalid/preview.m4a", "durationSeconds": 16, "name": "山谷里的风.m4a"}}},
+        {"id": "all-16", "source": "gallery", "sourceIndex": 1, "variant": "album", "senderId": "苏晚晴", "senderName": "苏晚晴", "time": "10:08", "status": "sent", "content": {"contentType": "image_group", "image_group": {"images": [{"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": ""}, {"url": "./message-samples-media/photo-3.jpg", "width": 418, "height": 405, "description": ""}, {"url": "./message-samples-media/photo-4.jpg", "width": 418, "height": 405, "description": ""}, {"url": "./message-samples-media/photo-5.jpg", "width": 418, "height": 405, "description": ""}], "description": "周末徒步 · 4 张照片"}}},
+        {"id": "all-17", "source": "loading", "sourceIndex": 0, "variant": "animated", "senderId": "顾南", "senderName": "顾南", "time": "10:10", "status": "sent", "kitSupport": "missing", "kitGap": "原型动图播放。夹具使用同源静帧", "content": {"contentType": "image", "image": {"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": "", "animated": true}}},
+        {"id": "all-18", "source": "downloads", "sourceIndex": 1, "variant": "file", "senderId": "周屿", "senderName": "周屿", "time": "10:12", "status": "sent", "downloadStatus": "done", "content": {"contentType": "file", "file": {"fileName": "徒步行程.pdf", "name": "徒步行程.pdf", "sizeBytes": 860160, "url": "https://media.example.invalid/徒步行程.pdf"}}},
+        {"id": "all-19", "source": "downloads", "sourceIndex": 2, "variant": "file", "senderId": "周屿", "senderName": "周屿", "time": "10:14", "status": "sent", "downloadStatus": "idle", "content": {"contentType": "file", "file": {"fileName": "小队物资分工.xlsx", "name": "小队物资分工.xlsx", "sizeBytes": 88064, "url": "https://media.example.invalid/小队物资分工.xlsx"}}},
+        {"id": "all-20", "source": "downloads", "sourceIndex": 3, "variant": "file", "senderId": "周屿", "senderName": "周屿", "time": "10:16", "status": "sent", "downloadStatus": "moved", "content": {"contentType": "file", "file": {"fileName": "冬季徒步安全须知.pdf", "name": "冬季徒步安全须知.pdf", "sizeBytes": 2516582, "url": "https://media.example.invalid/冬季徒步安全须知.pdf"}}},
+        {"id": "all-21", "source": "loading", "sourceIndex": 1, "variant": "uploading", "senderId": "me", "senderName": "我", "time": "10:18", "status": "sending", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "uploadProgress": 65, "transfer": "paused", "content": {"contentType": "image", "image": {"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": ""}}},
+        {"id": "all-22", "source": "loading", "sourceIndex": 2, "variant": "unavailable", "senderId": "苏晚晴", "senderName": "苏晚晴", "time": "10:20", "status": "sent", "downloadStatus": "unavailable", "content": {"contentType": "image", "image": {"url": "", "width": 418, "height": 405, "description": ""}}}
+      ]
+    },
+    {
+      "id": "all-share",
+      "label": "分享 · 11:15",
+      "scene": "all",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "all-23", "source": "meet", "sourceIndex": 0, "variant": "contact", "senderId": "周屿", "senderName": "周屿", "time": "11:15", "status": "sent", "content": {"contentType": "card", "card": {"title": "唐果", "id": "唐果", "cardType": "user", "sourceLabel": "来自周屿的推荐"}}},
+        {"id": "all-24", "source": "card", "sourceIndex": 2, "variant": "contact", "senderId": "顾南", "senderName": "顾南", "time": "11:17", "status": "sent", "content": {"contentType": "card", "card": {"title": "苏晚晴", "id": "苏晚晴", "cardType": "user", "sourceLabel": "已是好友"}}},
+        {"id": "all-25", "source": "meet", "sourceIndex": 1, "variant": "groupCard", "senderId": "周屿", "senderName": "周屿", "time": "11:19", "status": "sent", "content": {"contentType": "card", "card": {"title": "周末徒步小队", "id": "周末徒步小队", "cardType": "group", "sourceLabel": "5 位成员"}}},
+        {"id": "all-26", "source": "meet", "sourceIndex": 3, "variant": "invitation", "senderId": "周屿", "senderName": "周屿", "time": "11:21", "status": "sent", "kitSupport": "missing", "kitGap": "独立入群邀请", "content": {"contentType": "custom", "custom": {"title": "周末徒步小队 · 入群邀请", "summary": "周末徒步小队\n需管理员同意\n群邀请", "customType": "im.group.invitation"}}},
+        {"id": "all-27", "source": "meet", "sourceIndex": 2, "variant": "place", "senderId": "周屿", "senderName": "周屿", "time": "11:23", "status": "sent", "content": {"contentType": "location", "location": {"name": "西湖文化广场 · 东门", "address": "杭州市拱墅区 · 集合点示意", "latitude": 30.284, "longitude": 120.165}}},
+        {"id": "all-28", "source": "reader", "sourceIndex": 1, "variant": "link", "senderId": "唐果", "senderName": "唐果", "time": "11:25", "status": "sent", "content": {"contentType": "link_card", "link_card": {"title": "第一次去看日出，要带些什么？", "siteName": "山野手记", "url": "https://outdoors.example/guide", "description": "出发前把集合时间和地点发给同行者。提前确认回程安排，随身物品放在能单手拿到的位置。"}}},
+        {"id": "all-29", "source": "reader", "sourceIndex": 2, "variant": "link", "senderId": "顾南", "senderName": "顾南", "time": "11:27", "status": "sent", "kitSupport": "missing", "kitGap": "Flutter 来源核验卡及专用确认页面", "content": {"contentType": "link_card", "link_card": {"title": "徒步补给领取页", "siteName": "outdoors.example", "url": "https://supplies.example.invalid/claim", "description": "显示的来源与目标地址不一致。"}}},
+        {"id": "all-30", "source": "archive", "sourceIndex": 2, "variant": "singleForward", "senderId": "周屿", "senderName": "周屿", "time": "11:29", "status": "sent", "content": {"contentType": "forward", "forward": {"title": "", "mode": 1, "items": [{"senderName": "周屿", "plainText": "七点在广场东门见，别去北门。", "content": {"contentType": "text", "text": {"text": "七点在广场东门见，别去北门。"}}}]}}},
+        {"id": "all-31", "source": "archive", "sourceIndex": 1, "variant": "bundle", "senderId": "周屿", "senderName": "周屿", "time": "11:31", "status": "sent", "content": {"contentType": "forward", "forward": {"title": "周末徒步小队的聊天记录", "mode": 2, "items": [{"senderName": "唐果", "plainText": "周六从哪儿上山？"}, {"senderName": "周屿", "plainText": "我看了两条路线，第二条坡度缓。"}, {"senderName": "顾南", "plainText": "我也投第二条。"}, {"senderName": "唐果", "plainText": "好，那就第二条。"}, {"senderName": "周屿", "plainText": "七点集合。"}, {"senderName": "顾南", "plainText": "我带地图。"}, {"senderName": "苏晚晴", "plainText": "收到。"}]}}},
+        {"id": "all-32", "source": "discussion", "sourceIndex": 1, "variant": "thread", "senderId": "唐果", "senderName": "唐果", "time": "11:33", "status": "sent", "kitSupport": "missing", "kitGap": "讨论串详情和回复", "content": {"contentType": "thread", "thread": {"title": "从城北走，谁还有空位？", "summary": "我在城北地铁站附近，想搭车一起过去。", "replyCount": 2}}}
+      ]
+    },
+    {
+      "id": "all-collaboration",
+      "label": "协作 · 13:00",
+      "scene": "all",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "all-33", "source": "notice", "sourceIndex": 1, "variant": "notice", "senderId": "唐果", "senderName": "唐果", "time": "13:00", "status": "sent", "kitSupport": "missing", "kitGap": "公告业务确认", "content": {"contentType": "app_card", "app_card": {"cardType": "announcement", "title": "周末集合地点有变化", "id": "all-33", "body": "周六早上 7 点，改在地铁站 B 口集合。请提前十分钟到达。"}}},
+        {"id": "all-34", "source": "notice", "sourceIndex": 2, "variant": "check", "senderId": "me", "senderName": "我", "time": "13:02", "status": "sent", "readSummary": {"total": 4, "readCount": 4, "unreadCount": 0}, "kitSupport": "missing", "kitGap": "签到", "content": {"contentType": "custom", "custom": {"title": "十二月阅读签到", "summary": "签到\n查看详情\n十二月阅读签到\n今日签到截至 22:00\n立即签到", "customType": "plugin.checkin.card"}}},
+        {"id": "all-35", "source": "event", "sourceIndex": 1, "variant": "event", "senderId": "顾南", "senderName": "顾南", "time": "13:04", "status": "sent", "kitSupport": "missing", "kitGap": "日程 RSVP、参与明细与状态", "content": {"contentType": "app_card", "app_card": {"cardType": "schedule", "title": "跨区上线值守", "id": "all-35", "timeRange": "12 月 14 日　03:00 – 04:00"}}},
+        {"id": "all-36", "source": "poll", "sourceIndex": 1, "variant": "poll", "senderId": "周屿", "senderName": "周屿", "time": "13:06", "status": "sent", "content": {"contentType": "app_card", "app_card": {"cardType": "vote", "title": "下周的设计走查安排在什么时候？", "id": "all-36", "options": ["周三 15:00", "周四 10:00", "周五 14:00"]}}},
+        {"id": "all-37", "source": "poll", "sourceIndex": 2, "variant": "task", "senderId": "me", "senderName": "我", "time": "13:08", "status": "sent", "readSummary": {"total": 4, "readCount": 3, "unreadCount": 1}, "content": {"contentType": "app_card", "app_card": {"cardType": "task", "title": "整理走查前的问题清单", "id": "all-37", "detail": "12 月 16 日 18:00 截止", "done": false}}},
+        {"id": "all-38", "source": "chain", "sourceIndex": 1, "variant": "chain", "senderId": "苏晚晴", "senderName": "苏晚晴", "time": "13:10", "status": "sent", "kitSupport": "missing", "kitGap": "接龙", "content": {"contentType": "custom", "custom": {"title": "周末徒步 · 集合地点登记", "summary": "接龙\n查看详情\n周末徒步 · 集合地点登记\n12 月 15 日 20:00 截止\n唐果\n2 人 · 东门\n周屿\n1 人 · 北门\n1 人 · 东门\n3 人参与\n参与接龙", "customType": "plugin.solitaire.card"}}},
+        {"id": "all-39", "source": "gift", "sourceIndex": 1, "variant": "gift", "senderId": "周屿", "senderName": "周屿", "time": "13:12", "status": "sent", "content": {"contentType": "custom", "custom": {"title": "谢谢大家的努力", "summary": "谢谢大家的努力\n待领取\nFlare 红包\n查看详情", "customType": "plugin.redpacket.card"}}},
+        {"id": "all-40", "source": "finance", "sourceIndex": 1, "variant": "transfer", "senderId": "周屿", "senderName": "周屿", "time": "13:14", "status": "sent", "kitSupport": "missing", "kitGap": "付款记录专用卡片", "content": {"contentType": "custom", "custom": {"title": "付款记录", "summary": "付款记录\n收款人\n林夏（我）\n金额\n¥ 48.00\n费用\n¥ 0.00\n备注\n周六往返车费\n请以自己的收款记录为准，切勿只看付款截图。", "customType": "im.payment.record"}}}
+      ]
+    },
+    {
+      "id": "all-calls",
+      "label": "通话 · 15:00",
+      "scene": "all",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "all-41", "source": "calls", "sourceIndex": 0, "variant": "call", "senderId": "me", "senderName": "我", "time": "15:00", "status": "read", "content": {"contentType": "custom", "custom": {"title": "语音通话 · 已取消", "summary": "已取消\n语音通话 · 呼出", "customType": "plugin.call.record", "result": "cancelled"}}},
+        {"id": "all-42", "source": "calls", "sourceIndex": 1, "variant": "call", "senderId": "周屿", "senderName": "周屿", "time": "15:02", "status": "sent", "content": {"contentType": "custom", "custom": {"title": "语音通话 · 02:13", "summary": "通话时长 02:13\n语音通话 · 呼入", "customType": "plugin.call.record", "duration": "02:13"}}},
+        {"id": "all-43", "source": "calls", "sourceIndex": 3, "variant": "call", "senderId": "me", "senderName": "我", "time": "15:04", "status": "read", "content": {"contentType": "custom", "custom": {"title": "视频通话 · 对方未接听", "summary": "对方未接听\n视频通话 · 呼出", "customType": "plugin.call.record", "video": true, "result": "missed"}}},
+        {"id": "all-44", "source": "calls", "sourceIndex": 4, "variant": "missed", "senderId": "周屿", "senderName": "周屿", "time": "15:06", "status": "sent", "content": {"contentType": "custom", "custom": {"title": "视频通话 · 未接听", "summary": "未接听\n视频通话 · 呼入", "customType": "plugin.call.record", "video": true, "result": "missed"}}},
+        {"id": "all-45", "source": "calls", "sourceIndex": 6, "variant": "call", "senderId": "周屿", "senderName": "周屿", "time": "15:08", "status": "sent", "content": {"contentType": "custom", "custom": {"title": "视频通话 · 01:42", "summary": "通话时长 01:42\n视频通话 · 呼入", "customType": "plugin.call.record", "video": true, "duration": "01:42"}}},
+        {"id": "all-46", "source": "groupcalls", "sourceIndex": 0, "variant": "call", "senderId": "me", "senderName": "我", "time": "15:10", "status": "sent", "readSummary": {"total": 4, "readCount": 4, "unreadCount": 0}, "content": {"contentType": "custom", "custom": {"title": "群语音通话 · 已结束", "summary": "已结束 · 12:26\n语音通话 · 我发起", "customType": "plugin.call.record", "group": true, "duration": "12:26"}}},
+        {"id": "all-47", "source": "groupcalls", "sourceIndex": 2, "variant": "call", "senderId": "唐果", "senderName": "唐果", "time": "15:12", "status": "sent", "content": {"contentType": "custom", "custom": {"title": "群视频通话 · 3 人正在通话", "summary": "3 人正在通话\n视频通话 · 唐果发起\n加入", "customType": "plugin.call.record", "group": true, "video": true, "live": true, "count": 3, "canJoin": true}}}
+      ]
+    },
+    {
+      "id": "all-apps",
+      "label": "应用 · 16:00",
+      "scene": "all",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "all-48", "source": "apps", "sourceIndex": 0, "variant": "appCard", "senderId": "唐果", "senderName": "唐果", "time": "16:00", "status": "sent", "content": {"contentType": "app_card", "app_card": {"cardType": "generic", "title": "西湖环线 · 徒步攻略", "id": "all-48", "summary": "湖畔笔记 · 全程 8.2 公里，沿途有三处补给点。"}}},
+        {"id": "all-49", "source": "apps", "sourceIndex": 1, "variant": "miniApp", "senderId": "me", "senderName": "我", "time": "16:02", "status": "sent", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "kitSupport": "missing", "kitGap": "小程序宿主路由", "content": {"contentType": "app_card", "app_card": {"cardType": "mini_program", "title": "周六，适合去山里吗？", "id": "all-49", "appId": "weather", "pagePath": "/forecast", "thumbnailUrl": "./message-samples-media/photo-0.jpg", "description": "山间天气"}}},
+        {"id": "all-50", "source": "apps", "sourceIndex": 2, "variant": "topic", "senderId": "顾南", "senderName": "顾南", "time": "16:04", "status": "sent", "kitSupport": "missing", "kitGap": "话题浏览", "content": {"contentType": "custom", "custom": {"title": "冬日徒步", "summary": "话题\n# 冬日徒步\n带上你拍到的第一场雪。\n2 条分享\n浏览话题", "customType": "im.topic.card"}}},
+        {"id": "all-51", "source": "projection", "sourceIndex": 1, "variant": "projection", "senderId": "周屿", "senderName": "周屿", "time": "16:06", "status": "sent", "content": {"contentType": "app_card", "app_card": {"cardType": "vote", "title": "周六从哪个门出发？", "id": "all-51", "options": ["东门 · 近地铁站", "北门 · 近停车场"]}}},
+        {"id": "all-52", "source": "projection", "sourceIndex": 1, "variant": "projection", "senderId": "周屿", "senderName": "周屿", "time": "16:08", "status": "sent", "content": {"contentType": "app_card", "app_card": {"cardType": "task", "title": "确认集合人数", "id": "all-52", "detail": "负责人已提交名单。", "done": true}}},
+        {"id": "all-53", "source": "projection", "sourceIndex": 1, "variant": "projection", "senderId": "周屿", "senderName": "周屿", "time": "16:10", "status": "sent", "content": {"contentType": "app_card", "app_card": {"cardType": "schedule", "title": "周末徒步", "id": "all-53", "timeRange": "12 月 14 日　07:00 – 12:00"}}},
+        {"id": "all-54", "source": "projection", "sourceIndex": 1, "variant": "projection", "senderId": "周屿", "senderName": "周屿", "time": "16:12", "status": "sent", "content": {"contentType": "app_card", "app_card": {"cardType": "announcement", "title": "集合地点已调整", "id": "all-54", "body": "周六请在东门集合，距地铁 B 口约 100 米。"}}},
+        {"id": "all-55", "source": "draft", "sourceIndex": 1, "variant": "aiDraft", "senderId": "苏晚晴", "senderName": "苏晚晴", "time": "16:14", "status": "sent", "kitSupport": "missing", "kitGap": "AI 草稿模板", "content": {"contentType": "custom", "custom": {"title": "AI 草稿 · 集合提醒", "summary": "AI 草稿\n模板示例\n周六早上七点，东门见！带上头灯和热水，山上风大，记得多穿一层。\n查看草稿\n起草新版本", "customType": "im.ai.draft"}}}
+      ]
+    },
+    {
+      "id": "all-state",
+      "label": "状态 · 18:00",
+      "scene": "all",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "all-56", "source": "direct", "sourceIndex": 1, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "18:00", "status": "sent", "content": {"contentType": "text", "text": {"text": "可以呀，我带相机。"}}},
+        {"id": "all-57", "source": "direct", "sourceIndex": 0, "variant": "text", "senderId": "me", "senderName": "我", "time": "18:02", "status": "read", "content": {"contentType": "text", "text": {"text": "周六一起去山里看日出吗？"}}},
+        {"id": "all-58", "source": "direct", "sourceIndex": 2, "variant": "text", "senderId": "me", "senderName": "我", "time": "18:04", "status": "sent", "content": {"contentType": "text", "text": {"text": "我来查一下路线。"}}},
+        {"id": "all-59", "source": "receipts", "sourceIndex": 1, "variant": "text", "senderId": "me", "senderName": "我", "time": "18:06", "status": "sent", "readSummary": {"total": 4, "readCount": 4, "unreadCount": 0}, "content": {"contentType": "text", "text": {"text": "我把定位发在群里了。"}}},
+        {"id": "all-60", "source": "receipts", "sourceIndex": 3, "variant": "text", "senderId": "me", "senderName": "我", "time": "18:08", "status": "sent", "readSummary": {"total": 4, "readCount": 2, "unreadCount": 2}, "content": {"contentType": "text", "text": {"text": "周六早上七点，东门见。"}}},
+        {"id": "all-61", "source": "receipts", "sourceIndex": 4, "variant": "text", "senderId": "me", "senderName": "我", "time": "18:10", "status": "sent", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "content": {"contentType": "text", "text": {"text": "到时别忘了带手套。"}}},
+        {"id": "all-62", "source": "moderation", "sourceIndex": 2, "variant": "image", "senderId": "唐果", "senderName": "唐果", "time": "18:12", "status": "sent", "content": {"contentType": "image", "image": {"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": ""}}},
+        {"id": "all-63", "source": "events", "sourceIndex": 2, "variant": "notification", "senderId": "system", "senderName": "", "time": "18:14", "status": "sent", "content": {"contentType": "notification", "notification": {"text": "群通知 · 入群申请已通过"}}},
+        {"id": "all-64", "source": "state", "sourceIndex": 0, "variant": "sys", "senderId": "system", "senderName": "", "time": "18:16", "status": "sent", "isRecalled": true, "content": {"contentType": "system", "system": {"text": "对方撤回了一条消息"}}},
+        {"id": "all-65", "source": "state", "sourceIndex": 3, "variant": "sending", "senderId": "me", "senderName": "我", "time": "18:18", "status": "sending", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "content": {"contentType": "text", "text": {"text": "照片我也一起发你。"}}},
+        {"id": "all-66", "source": "state", "sourceIndex": 4, "variant": "pending", "senderId": "me", "senderName": "我", "time": "18:20", "status": "pending", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "content": {"contentType": "text", "text": {"text": "还有这份路线图。"}}},
+        {"id": "all-67", "source": "state", "sourceIndex": 5, "variant": "failed", "senderId": "me", "senderName": "我", "time": "18:22", "status": "failed", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "content": {"contentType": "text", "text": {"text": "明早发你完整清单。"}}},
+        {"id": "all-68", "source": "security", "sourceIndex": 0, "variant": "once", "senderId": "唐果", "senderName": "唐果", "time": "18:24", "status": "sent", "ephemeral": "readOnce", "kitSupport": "missing", "kitGap": "联网查看、核销、倒计时与销毁", "content": {"contentType": "placeholder", "placeholder": {"label": "仅看一次", "reason": "once", "description": "照片"}}},
+        {"id": "all-69", "source": "security", "sourceIndex": 1, "variant": "ephemeral", "senderId": "苏晚晴", "senderName": "苏晚晴", "time": "18:26", "status": "sent", "ephemeral": "burnAfterRead", "kitSupport": "missing", "kitGap": "联网查看、核销、倒计时与销毁", "content": {"contentType": "placeholder", "placeholder": {"label": "阅后销毁", "reason": "ephemeral", "description": "文字"}}},
+        {"id": "all-70", "source": "security", "sourceIndex": 3, "variant": "expired", "senderId": "苏晚晴", "senderName": "苏晚晴", "time": "18:28", "status": "sent", "ephemeral": "expired", "kitSupport": "missing", "kitGap": "联网查看、核销、倒计时与销毁", "content": {"contentType": "placeholder", "placeholder": {"label": "消息已过期", "reason": "expired", "description": "已超过可查看时间。"}}},
+        {"id": "all-71", "source": "security", "sourceIndex": 2, "variant": "placeholder", "senderId": "周屿", "senderName": "周屿", "time": "18:30", "status": "sent", "content": {"contentType": "placeholder", "placeholder": {"label": "暂时无法解密这条消息", "reason": "decrypt_failed", "description": "请在已授权的设备上查看。"}}},
+        {"id": "all-72", "source": "security", "sourceIndex": 2, "variant": "placeholder", "senderId": "周屿", "senderName": "周屿", "time": "18:32", "status": "sent", "content": {"contentType": "placeholder", "placeholder": {"label": "加密消息", "reason": "e2e_placeholder", "description": "此设备暂时无法显示内容。"}}},
+        {"id": "all-73", "source": "security", "sourceIndex": 2, "variant": "placeholder", "senderId": "周屿", "senderName": "周屿", "time": "18:34", "status": "sent", "content": {"contentType": "placeholder", "placeholder": {"label": "来自外部的消息", "reason": "external", "description": "请在原应用中查看。"}}},
+        {"id": "all-74", "source": "security", "sourceIndex": 2, "variant": "placeholder", "senderId": "周屿", "senderName": "周屿", "time": "18:36", "status": "sent", "content": {"contentType": "placeholder", "placeholder": {"label": "导入的聊天记录", "reason": "imported", "description": "这条记录没有可展示的正文。"}}},
+        {"id": "all-75", "source": "security", "sourceIndex": 2, "variant": "placeholder", "senderId": "周屿", "senderName": "周屿", "time": "18:38", "status": "sent", "content": {"contentType": "placeholder", "placeholder": {"label": "迁移的聊天记录", "reason": "migration", "description": "这条记录的原内容不可用。"}}},
+        {"id": "all-76", "source": "events", "sourceIndex": 3, "variant": "custom", "senderId": "唐果", "senderName": "唐果", "time": "18:40", "status": "sent", "kitSupport": "missing", "kitGap": "未知插件只读回退", "content": {"contentType": "custom", "custom": {"title": "这条互动消息暂时无法展示", "summary": "这条互动消息暂时无法展示\n服务可用后再查看。", "customType": "unknown"}}},
+        {"id": "all-77", "source": "events", "sourceIndex": 4, "variant": "unknown", "senderId": "苏晚晴", "senderName": "苏晚晴", "time": "18:42", "status": "sent", "content": {"contentType": "placeholder", "placeholder": {"label": "此版本无法识别这条消息", "reason": "unknown", "description": "请在支持的客户端查看。"}}},
+        {"id": "all-78", "source": "state", "sourceIndex": 6, "variant": "fallback", "senderId": "唐果", "senderName": "唐果", "time": "18:44", "status": "sent", "content": {"contentType": "placeholder", "placeholder": {"label": "当前版本暂不支持这条消息", "reason": "fallback", "description": ""}}}
+      ]
+    },
+    {
+      "id": "draft",
+      "label": "AI 草稿",
+      "scene": "draft",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "draft-0", "source": "draft", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "18:21", "status": "sent", "content": {"contentType": "text", "text": {"text": "明天集合的提醒，我想写得亲切一点。"}}},
+        {"id": "draft-1", "source": "draft", "sourceIndex": 1, "variant": "aiDraft", "senderId": "周屿", "senderName": "周屿", "time": "18:22", "status": "sent", "kitSupport": "missing", "kitGap": "AI 草稿模板", "content": {"contentType": "custom", "custom": {"title": "AI 草稿 · 集合提醒", "summary": "AI 草稿\n模板示例\n周六早上七点，东门见！带上头灯和热水，山上风大，记得多穿一层。\n查看草稿\n起草新版本", "customType": "im.ai.draft"}}}
+      ]
+    },
+    {
+      "id": "voice",
+      "label": "语音与录制",
+      "scene": "voice",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "voice-0", "source": "voice", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "18:00", "status": "sent", "content": {"contentType": "text", "text": {"text": "明早见！我再说一遍集合地点。"}}},
+        {"id": "voice-1", "source": "voice", "sourceIndex": 1, "variant": "voice", "senderId": "周屿", "senderName": "周屿", "time": "18:01", "status": "sent", "content": {"contentType": "audio", "audio": {"url": "https://media.example.invalid/preview.m4a", "durationSeconds": 2, "name": ""}}},
+        {"id": "voice-2", "source": "voice", "sourceIndex": 2, "variant": "voice", "senderId": "me", "senderName": "我", "time": "18:02", "status": "read", "content": {"contentType": "audio", "audio": {"url": "https://media.example.invalid/preview.m4a", "durationSeconds": 8, "name": ""}}},
+        {"id": "voice-3", "source": "voice", "sourceIndex": 3, "variant": "voice", "senderId": "周屿", "senderName": "周屿", "time": "18:03", "status": "sent", "content": {"contentType": "audio", "audio": {"url": "https://media.example.invalid/preview.m4a", "durationSeconds": 12, "name": ""}}},
+        {"id": "voice-4", "source": "voice", "sourceIndex": 4, "variant": "voice", "senderId": "me", "senderName": "我", "time": "18:04", "status": "read", "content": {"contentType": "audio", "audio": {"url": "https://media.example.invalid/preview.m4a", "durationSeconds": 42, "name": ""}}},
+        {"id": "voice-5", "source": "voice", "sourceIndex": 5, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "18:05", "status": "sent", "content": {"contentType": "text", "text": {"text": "好，等你一起拍日出。"}}}
+      ]
+    },
+    {
+      "id": "calls",
+      "label": "语音与视频通话",
+      "scene": "calls",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "calls-0", "source": "calls", "sourceIndex": 0, "variant": "call", "senderId": "me", "senderName": "我", "time": "17:53", "status": "read", "content": {"contentType": "custom", "custom": {"title": "语音通话 · 已取消", "summary": "已取消\n语音通话 · 呼出", "customType": "plugin.call.record", "result": "cancelled"}}},
+        {"id": "calls-1", "source": "calls", "sourceIndex": 1, "variant": "call", "senderId": "周屿", "senderName": "周屿", "time": "17:56", "status": "sent", "content": {"contentType": "custom", "custom": {"title": "语音通话 · 02:13", "summary": "通话时长 02:13\n语音通话 · 呼入", "customType": "plugin.call.record", "duration": "02:13"}}},
+        {"id": "calls-2", "source": "calls", "sourceIndex": 2, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "17:59", "status": "sent", "content": {"contentType": "text", "text": {"text": "刚才信号不太好，等我到家再打给你。"}}},
+        {"id": "calls-3", "source": "calls", "sourceIndex": 3, "variant": "call", "senderId": "me", "senderName": "我", "time": "18:02", "status": "read", "content": {"contentType": "custom", "custom": {"title": "视频通话 · 对方未接听", "summary": "对方未接听\n视频通话 · 呼出", "customType": "plugin.call.record", "video": true, "result": "missed"}}},
+        {"id": "calls-4", "source": "calls", "sourceIndex": 4, "variant": "missed", "senderId": "周屿", "senderName": "周屿", "time": "18:07", "status": "sent", "content": {"contentType": "custom", "custom": {"title": "视频通话 · 未接听", "summary": "未接听\n视频通话 · 呼入", "customType": "plugin.call.record", "video": true, "result": "missed"}}},
+        {"id": "calls-5", "source": "calls", "sourceIndex": 5, "variant": "call", "senderId": "me", "senderName": "我", "time": "18:11", "status": "read", "content": {"contentType": "custom", "custom": {"title": "语音通话 · 08:21", "summary": "通话时长 08:21\n语音通话 · 呼出", "customType": "plugin.call.record", "duration": "08:21"}}},
+        {"id": "calls-6", "source": "calls", "sourceIndex": 6, "variant": "call", "senderId": "周屿", "senderName": "周屿", "time": "18:21", "status": "sent", "content": {"contentType": "custom", "custom": {"title": "视频通话 · 01:42", "summary": "通话时长 01:42\n视频通话 · 呼入", "customType": "plugin.call.record", "video": true, "duration": "01:42"}}}
+      ]
+    },
+    {
+      "id": "groupcalls",
+      "label": "群通话",
+      "scene": "groupcalls",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "groupcalls-0", "source": "groupcalls", "sourceIndex": 0, "variant": "call", "senderId": "me", "senderName": "我", "time": "17:05", "status": "sent", "readSummary": {"total": 4, "readCount": 4, "unreadCount": 0}, "content": {"contentType": "custom", "custom": {"title": "群语音通话 · 已结束", "summary": "已结束 · 12:26\n语音通话 · 我发起", "customType": "plugin.call.record", "group": true, "duration": "12:26"}}},
+        {"id": "groupcalls-1", "source": "groupcalls", "sourceIndex": 1, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "18:30", "status": "sent", "content": {"contentType": "text", "text": {"text": "路线已经定了，大家进来一起看看地图吧。"}}},
+        {"id": "groupcalls-2", "source": "groupcalls", "sourceIndex": 2, "variant": "call", "senderId": "唐果", "senderName": "唐果", "time": "18:32", "status": "sent", "content": {"contentType": "custom", "custom": {"title": "群视频通话 · 3 人正在通话", "summary": "3 人正在通话\n视频通话 · 唐果发起\n加入", "customType": "plugin.call.record", "group": true, "video": true, "live": true, "count": 3, "canJoin": true}}}
+      ]
+    },
+    {
+      "id": "event",
+      "label": "日程与接龙",
+      "scene": "event",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "event-0", "source": "event", "sourceIndex": 0, "variant": "text", "senderId": "me", "senderName": "我", "time": "10:48", "status": "sent", "content": {"contentType": "text", "text": {"text": "明天几点开始？"}}},
+        {"id": "event-1", "source": "event", "sourceIndex": 1, "variant": "event", "senderId": "周屿", "senderName": "周屿", "time": "10:52", "status": "sent", "kitSupport": "missing", "kitGap": "日程 RSVP、参与明细与状态", "content": {"contentType": "app_card", "app_card": {"cardType": "schedule", "title": "跨区上线值守", "id": "event-1", "timeRange": "12 月 14 日　03:00 – 04:00"}}},
+        {"id": "event-2", "source": "event", "sourceIndex": 2, "variant": "chain", "senderId": "me", "senderName": "我", "time": "11:01", "status": "sent", "kitSupport": "missing", "kitGap": "接龙", "content": {"contentType": "custom", "custom": {"title": "午餐预订登记", "summary": "接龙\n查看详情\n午餐预订登记\n这次接龙没有人参与\n0 人参与\n已结束", "customType": "plugin.solitaire.card"}}}
+      ]
+    },
+    {
+      "id": "poll",
+      "label": "投票与任务",
+      "scene": "poll",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "poll-0", "source": "poll", "sourceIndex": 0, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "09:21", "status": "sent", "content": {"contentType": "text", "text": {"text": "下周哪天方便做产品走查？"}}},
+        {"id": "poll-1", "source": "poll", "sourceIndex": 1, "variant": "poll", "senderId": "唐果", "senderName": "唐果", "time": "09:22", "status": "sent", "content": {"contentType": "app_card", "app_card": {"cardType": "vote", "title": "下周的设计走查安排在什么时候？", "id": "poll-1", "options": ["周三 15:00", "周四 10:00", "周五 14:00"]}}},
+        {"id": "poll-2", "source": "poll", "sourceIndex": 2, "variant": "task", "senderId": "me", "senderName": "我", "time": "09:28", "status": "sent", "readSummary": {"total": 4, "readCount": 3, "unreadCount": 1}, "content": {"contentType": "app_card", "app_card": {"cardType": "task", "title": "整理走查前的问题清单", "id": "poll-2", "detail": "12 月 16 日 18:00 截止", "done": false}}}
+      ]
+    },
+    {
+      "id": "notice",
+      "label": "签到与公告",
+      "scene": "notice",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "notice-0", "source": "notice", "sourceIndex": 0, "variant": "sys", "senderId": "system", "senderName": "", "time": "", "status": "sent", "content": {"contentType": "system", "system": {"text": "群公告已更新"}}},
+        {"id": "notice-1", "source": "notice", "sourceIndex": 1, "variant": "notice", "senderId": "唐果", "senderName": "唐果", "time": "08:30", "status": "sent", "kitSupport": "missing", "kitGap": "公告业务确认", "content": {"contentType": "app_card", "app_card": {"cardType": "announcement", "title": "周末集合地点有变化", "id": "notice-1", "body": "周六早上 7 点，改在地铁站 B 口集合。请提前十分钟到达。"}}},
+        {"id": "notice-2", "source": "notice", "sourceIndex": 2, "variant": "check", "senderId": "me", "senderName": "我", "time": "08:40", "status": "sent", "readSummary": {"total": 4, "readCount": 4, "unreadCount": 0}, "kitSupport": "missing", "kitGap": "签到", "content": {"contentType": "custom", "custom": {"title": "十二月阅读签到", "summary": "签到\n查看详情\n十二月阅读签到\n今日签到截至 22:00\n立即签到", "customType": "plugin.checkin.card"}}}
+      ]
+    },
+    {
+      "id": "gift",
+      "label": "红包与通话",
+      "scene": "gift",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "gift-0", "source": "gift", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "18:15", "status": "sent", "content": {"contentType": "text", "text": {"text": "辛苦了，项目顺利上线！"}}},
+        {"id": "gift-1", "source": "gift", "sourceIndex": 1, "variant": "gift", "senderId": "周屿", "senderName": "周屿", "time": "18:16", "status": "sent", "content": {"contentType": "custom", "custom": {"title": "谢谢大家的努力", "summary": "谢谢大家的努力\n待领取\nFlare 红包\n查看详情", "customType": "plugin.redpacket.card"}}},
+        {"id": "gift-2", "source": "gift", "sourceIndex": 2, "variant": "call", "senderId": "me", "senderName": "我", "time": "18:26", "status": "read", "content": {"contentType": "custom", "custom": {"title": "语音通话 · 08:21", "summary": "通话时长 08:21\n语音通话 · 呼出", "customType": "plugin.call.record", "duration": "08:21"}}},
+        {"id": "gift-3", "source": "gift", "sourceIndex": 3, "variant": "missed", "senderId": "周屿", "senderName": "周屿", "time": "18:40", "status": "sent", "content": {"contentType": "custom", "custom": {"title": "未接视频通话", "summary": "未接听\n视频通话 · 呼入", "customType": "plugin.call.record", "video": true, "result": "missed"}}}
+      ]
+    },
+    {
+      "id": "words",
+      "label": "文字与引用",
+      "scene": "words",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "words-0", "source": "words", "sourceIndex": 0, "variant": "sys", "senderId": "system", "senderName": "", "time": "", "status": "sent", "unreadDivider": true, "content": {"contentType": "system", "system": {"text": "以下是新消息"}}},
+        {"id": "words-1", "source": "words", "sourceIndex": 1, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "09:22", "status": "sent", "content": {"contentType": "text", "text": {"text": "周末出发前，我们再确认一下路线吧。"}}},
+        {"id": "words-2", "source": "words", "sourceIndex": 2, "variant": "rich", "senderId": "me", "senderName": "我", "time": "09:24", "status": "sent", "readSummary": {"total": 4, "readCount": 2, "unreadCount": 2}, "content": {"contentType": "rich_text", "rich_text": {"title": "周六出行安排", "plainText": "周六出行安排", "docJson": "{\"type\":\"doc\",\"version\":2,\"children\":[{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"07:00　车站集合\"}]},{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"07:30　到达登山口\"}]},{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"建议穿防滑鞋。\"}]}]}"}}},
+        {"id": "words-3", "source": "words", "sourceIndex": 3, "variant": "quote", "senderId": "唐果", "senderName": "唐果", "time": "09:28", "status": "sent", "replyTo": "words-1", "quoteSenderName": "唐果", "quotePreview": "周末出发前，我们再确认一下路线吧。", "content": {"contentType": "text", "text": {"text": "我会带上保温壶和咖啡。"}}},
+        {"id": "words-4", "source": "words", "sourceIndex": 4, "variant": "mention", "senderId": "me", "senderName": "我", "time": "09:29", "status": "sent", "readSummary": {"total": 4, "readCount": 1, "unreadCount": 3}, "content": {"contentType": "text", "text": {"text": "@周屿 收到，明早见！", "mentions": [{"start": 0, "length": 3, "userId": "周屿", "type": 1}]}}}
+      ]
+    },
+    {
+      "id": "media",
+      "label": "图片与视频",
+      "scene": "media",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "media-0", "source": "media", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "15:02", "status": "sent", "content": {"contentType": "text", "text": {"text": "上次去山里的时候拍的。"}}},
+        {"id": "media-1", "source": "media", "sourceIndex": 1, "variant": "image", "senderId": "周屿", "senderName": "周屿", "time": "15:03", "status": "sent", "content": {"contentType": "image", "image": {"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": "晨光下的山峰和湖泊"}}},
+        {"id": "media-2", "source": "media", "sourceIndex": 2, "variant": "video", "senderId": "me", "senderName": "我", "time": "15:05", "status": "sent", "content": {"contentType": "video", "video": {"url": "https://media.example.invalid/preview.mp4", "posterUrl": "./message-samples-media/photo-0.jpg", "durationSeconds": 18, "description": ""}}}
+      ]
+    },
+    {
+      "id": "album",
+      "label": "相册与富文本",
+      "scene": "album",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "album-0", "source": "album", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "11:20", "status": "sent", "content": {"contentType": "text", "text": {"text": "这几张，是同一片湖在不同焦段下的样子。"}}},
+        {"id": "album-1", "source": "album", "sourceIndex": 1, "variant": "album", "senderId": "周屿", "senderName": "周屿", "time": "11:20", "status": "sent", "content": {"contentType": "image_group", "image_group": {"images": [{"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": ""}, {"url": "./message-samples-media/photo-1.jpg", "width": 418, "height": 405, "description": ""}, {"url": "./message-samples-media/photo-2.jpg", "width": 418, "height": 405, "description": ""}], "description": "从湖畔到山顶，光线变化只用了半小时。"}}},
+        {"id": "album-2", "source": "album", "sourceIndex": 2, "variant": "spoiler", "senderId": "me", "senderName": "我", "time": "11:24", "status": "sent", "content": {"contentType": "rich_text", "rich_text": {"title": "", "plainText": "本周摄影作业 · 已隐藏内容", "docJson": "{\"type\":\"doc\",\"version\":2,\"children\":[{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"本周摄影作业\"}]},{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"请提前准备三张照片。\",\"marks\":[{\"type\":\"spoiler\"}]}]}]}"}}}
+      ]
+    },
+    {
+      "id": "file",
+      "label": "语音与文件",
+      "scene": "file",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "file-0", "source": "file", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "17:10", "status": "sent", "content": {"contentType": "text", "text": {"text": "最新的行程和路线图都在这里。"}}},
+        {"id": "file-1", "source": "file", "sourceIndex": 1, "variant": "voice", "senderId": "周屿", "senderName": "周屿", "time": "17:11", "status": "sent", "content": {"contentType": "audio", "audio": {"url": "https://media.example.invalid/preview.m4a", "durationSeconds": 12, "name": ""}}},
+        {"id": "file-2", "source": "file", "sourceIndex": 2, "variant": "file", "senderId": "周屿", "senderName": "周屿", "time": "17:12", "status": "sent", "content": {"contentType": "file", "file": {"fileName": "冬季徒步 · 行程与装备清单.pdf", "name": "冬季徒步 · 行程与装备清单.pdf", "sizeBytes": 2516582, "url": "https://media.example.invalid/冬季徒步 · 行程与装备清单.pdf"}}},
+        {"id": "file-3", "source": "file", "sourceIndex": 3, "variant": "audio", "senderId": "me", "senderName": "我", "time": "17:15", "status": "sent", "kitSupport": "missing", "kitGap": "独立音频文件名与语音样式的区分", "content": {"contentType": "audio", "audio": {"url": "https://media.example.invalid/preview.m4a", "durationSeconds": 16, "name": "山谷里的风.m4a"}}}
+      ]
+    },
+    {
+      "id": "card",
+      "label": "名片与位置",
+      "scene": "card",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "card-0", "source": "card", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "09:06", "status": "sent", "content": {"contentType": "text", "text": {"text": "在这儿集合，有问题可以问唐果。"}}},
+        {"id": "card-1", "source": "card", "sourceIndex": 1, "variant": "place", "senderId": "周屿", "senderName": "周屿", "time": "09:07", "status": "sent", "content": {"contentType": "location", "location": {"name": "西湖文化广场", "address": "杭州市拱墅区", "latitude": 30.284, "longitude": 120.165}}},
+        {"id": "card-2", "source": "card", "sourceIndex": 2, "variant": "contact", "senderId": "周屿", "senderName": "周屿", "time": "09:08", "status": "sent", "content": {"contentType": "card", "card": {"title": "唐果", "id": "唐果", "cardType": "user", "sourceLabel": "已是好友"}}}
+      ]
+    },
+    {
+      "id": "bundle",
+      "label": "链接与转发",
+      "scene": "bundle",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "bundle-0", "source": "bundle", "sourceIndex": 0, "variant": "link", "senderId": "周屿", "senderName": "周屿", "time": "13:20", "status": "sent", "content": {"contentType": "link_card", "link_card": {"title": "一日徒步，怎样轻装出发？", "siteName": "户外笔记", "url": "https://outdoors.example/guide", "description": ""}}},
+        {"id": "bundle-1", "source": "bundle", "sourceIndex": 1, "variant": "bundle", "senderId": "me", "senderName": "我", "time": "13:23", "status": "sent", "content": {"contentType": "forward", "forward": {"title": "周末徒步小队的聊天记录", "mode": 2, "items": [{"senderName": "唐果", "plainText": "周六从哪儿上山？"}, {"senderName": "周屿", "plainText": "我看了两条路线，第二条坡度缓。"}, {"senderName": "顾南", "plainText": "我也投第二条。"}, {"senderName": "唐果", "plainText": "好，那就第二条。"}, {"senderName": "周屿", "plainText": "七点集合。"}, {"senderName": "顾南", "plainText": "我带地图。"}, {"senderName": "苏晚晴", "plainText": "收到。"}]}}},
+        {"id": "bundle-2", "source": "bundle", "sourceIndex": 2, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "13:35", "status": "sent", "content": {"contentType": "text", "text": {"text": "了解，按第二条路线走。"}}}
+      ]
+    },
+    {
+      "id": "faces",
+      "label": "表情与贴纸",
+      "scene": "faces",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "faces-0", "source": "faces", "sourceIndex": 0, "variant": "inline", "senderId": "周屿", "senderName": "周屿", "time": "12:12", "status": "sent", "content": {"contentType": "text", "text": {"text": "就这么定啦 🙂"}}},
+        {"id": "faces-1", "source": "faces", "sourceIndex": 1, "variant": "emoji", "senderId": "me", "senderName": "我", "time": "12:13", "status": "sent", "content": {"contentType": "emoji", "emoji": {"emoji": "🙂", "label": "微笑", "key": "smile"}}},
+        {"id": "faces-2", "source": "faces", "sourceIndex": 2, "variant": "sticker", "senderId": "周屿", "senderName": "周屿", "time": "12:16", "status": "sent", "content": {"contentType": "sticker", "sticker": {"url": "./message-samples-media/sticker.webp", "label": "贴纸 0/0"}}},
+        {"id": "faces-3", "source": "faces", "sourceIndex": 3, "variant": "text", "senderId": "me", "senderName": "我", "time": "12:17", "status": "sent", "content": {"contentType": "text", "text": {"text": "记得拍几张发给我！"}}}
+      ]
+    },
+    {
+      "id": "state",
+      "label": "发送与异常",
+      "scene": "state",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "state-0", "source": "state", "sourceIndex": 0, "variant": "sys", "senderId": "system", "senderName": "", "time": "", "status": "sent", "isRecalled": true, "content": {"contentType": "system", "system": {"text": "对方撤回了一条消息"}}},
+        {"id": "state-1", "source": "state", "sourceIndex": 1, "variant": "text", "senderId": "me", "senderName": "我", "time": "20:44", "status": "read", "content": {"contentType": "text", "text": {"text": "我把两份文件都检查过了。"}}},
+        {"id": "state-2", "source": "state", "sourceIndex": 2, "variant": "text", "senderId": "me", "senderName": "我", "time": "20:45", "status": "sent", "content": {"contentType": "text", "text": {"text": "这是最后一个版本。"}}},
+        {"id": "state-3", "source": "state", "sourceIndex": 3, "variant": "sending", "senderId": "me", "senderName": "我", "time": "20:46", "status": "sending", "content": {"contentType": "text", "text": {"text": "照片我也一起发你。"}}},
+        {"id": "state-4", "source": "state", "sourceIndex": 4, "variant": "pending", "senderId": "me", "senderName": "我", "time": "20:46", "status": "pending", "content": {"contentType": "text", "text": {"text": "还有这份路线图。"}}},
+        {"id": "state-5", "source": "state", "sourceIndex": 5, "variant": "failed", "senderId": "me", "senderName": "我", "time": "20:47", "status": "failed", "content": {"contentType": "text", "text": {"text": "明早发你完整清单。"}}},
+        {"id": "state-6", "source": "state", "sourceIndex": 6, "variant": "fallback", "senderId": "周屿", "senderName": "周屿", "time": "20:49", "status": "sent", "content": {"contentType": "placeholder", "placeholder": {"label": "当前版本暂不支持这条消息", "reason": "fallback", "description": ""}}}
+      ]
+    },
+    {
+      "id": "receipts",
+      "label": "群消息回执",
+      "scene": "receipts",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "receipts-0", "source": "receipts", "sourceIndex": 0, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "08:12", "status": "sent", "content": {"contentType": "text", "text": {"text": "东门集合，大家都知道地点吗？"}}},
+        {"id": "receipts-1", "source": "receipts", "sourceIndex": 1, "variant": "text", "senderId": "me", "senderName": "我", "time": "08:14", "status": "sent", "readSummary": {"total": 4, "readCount": 4, "unreadCount": 0}, "content": {"contentType": "text", "text": {"text": "我把定位发在群里了。"}}},
+        {"id": "receipts-2", "source": "receipts", "sourceIndex": 2, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "08:15", "status": "sent", "content": {"contentType": "text", "text": {"text": "收到，我带上热水。"}}},
+        {"id": "receipts-3", "source": "receipts", "sourceIndex": 3, "variant": "text", "senderId": "me", "senderName": "我", "time": "08:16", "status": "sent", "readSummary": {"total": 4, "readCount": 2, "unreadCount": 2}, "content": {"contentType": "text", "text": {"text": "周六早上七点，东门见。"}}},
+        {"id": "receipts-4", "source": "receipts", "sourceIndex": 4, "variant": "text", "senderId": "me", "senderName": "我", "time": "08:18", "status": "sent", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "content": {"contentType": "text", "text": {"text": "到时别忘了带手套。"}}}
+      ]
+    },
+    {
+      "id": "direct",
+      "label": "单聊已读与未读",
+      "scene": "direct",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "direct-0", "source": "direct", "sourceIndex": 0, "variant": "text", "senderId": "me", "senderName": "我", "time": "19:03", "status": "read", "content": {"contentType": "text", "text": {"text": "周六一起去山里看日出吗？"}}},
+        {"id": "direct-1", "source": "direct", "sourceIndex": 1, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "19:04", "status": "sent", "content": {"contentType": "text", "text": {"text": "可以呀，我带相机。"}}},
+        {"id": "direct-2", "source": "direct", "sourceIndex": 2, "variant": "text", "senderId": "me", "senderName": "我", "time": "19:05", "status": "sent", "content": {"contentType": "text", "text": {"text": "我来查一下路线。"}}},
+        {"id": "direct-3", "source": "direct", "sourceIndex": 3, "variant": "sys", "senderId": "system", "senderName": "", "time": "", "status": "sent", "unreadDivider": true, "content": {"contentType": "system", "system": {"text": "以下是新消息"}}},
+        {"id": "direct-4", "source": "direct", "sourceIndex": 4, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "19:08", "status": "sent", "content": {"contentType": "text", "text": {"text": "沿着湖边那条小路走吧。"}}}
+      ]
+    },
+    {
+      "id": "moderation",
+      "label": "群管理与多选",
+      "scene": "moderation",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "moderation-0", "source": "moderation", "sourceIndex": 0, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "07:36", "status": "sent", "content": {"contentType": "text", "text": {"text": "周六的集合地点还是东门吗？"}}},
+        {"id": "moderation-1", "source": "moderation", "sourceIndex": 1, "variant": "text", "senderId": "me", "senderName": "我", "time": "07:38", "status": "sent", "readSummary": {"total": 4, "readCount": 3, "unreadCount": 1}, "content": {"contentType": "text", "text": {"text": "对，七点在东门见。"}}},
+        {"id": "moderation-2", "source": "moderation", "sourceIndex": 2, "variant": "image", "senderId": "唐果", "senderName": "唐果", "time": "07:39", "status": "sent", "content": {"contentType": "image", "image": {"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": ""}}},
+        {"id": "moderation-3", "source": "moderation", "sourceIndex": 3, "variant": "poll", "senderId": "唐果", "senderName": "唐果", "time": "07:40", "status": "sent", "content": {"contentType": "app_card", "app_card": {"cardType": "vote", "title": "下周的设计走查安排在什么时候？", "id": "moderation-3", "options": ["周三 15:00", "周四 10:00", "周五 14:00"]}}}
+      ]
+    },
+    {
+      "id": "share",
+      "label": "群名片与转发",
+      "scene": "share",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "share-0", "source": "share", "sourceIndex": 0, "variant": "groupCard", "senderId": "唐果", "senderName": "唐果", "time": "08:40", "status": "sent", "content": {"contentType": "card", "card": {"title": "周末徒步小队", "id": "周末徒步小队", "cardType": "group", "sourceLabel": "5 位成员"}}},
+        {"id": "share-1", "source": "share", "sourceIndex": 1, "variant": "singleForward", "senderId": "me", "senderName": "我", "time": "08:41", "status": "sent", "readSummary": {"total": 4, "readCount": 0, "unreadCount": 4}, "content": {"contentType": "forward", "forward": {"title": "", "mode": 1, "items": [{"senderName": "周屿", "plainText": "周六早上七点，在 B 口集合，记得带水。", "content": {"contentType": "text", "text": {"text": "周六早上七点，在 B 口集合，记得带水。"}}}]}}},
+        {"id": "share-2", "source": "share", "sourceIndex": 2, "variant": "thread", "senderId": "唐果", "senderName": "唐果", "time": "08:43", "status": "sent", "kitSupport": "missing", "kitGap": "讨论串详情和回复", "content": {"contentType": "thread", "thread": {"title": "谁还有空位可以拼车？", "summary": "我在城北地铁站附近，想搭车一起过去。", "replyCount": 2}}}
+      ]
+    },
+    {
+      "id": "apps",
+      "label": "应用卡与话题",
+      "scene": "apps",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "apps-0", "source": "apps", "sourceIndex": 0, "variant": "appCard", "senderId": "周屿", "senderName": "周屿", "time": "09:41", "status": "sent", "content": {"contentType": "app_card", "app_card": {"cardType": "generic", "title": "西湖环线 · 徒步攻略", "id": "apps-0", "summary": "湖畔笔记 · 全程 8.2 公里，沿途有三处补给点。"}}},
+        {"id": "apps-1", "source": "apps", "sourceIndex": 1, "variant": "miniApp", "senderId": "me", "senderName": "我", "time": "09:43", "status": "sent", "kitSupport": "missing", "kitGap": "小程序宿主路由", "content": {"contentType": "app_card", "app_card": {"cardType": "mini_program", "title": "周六，适合去山里吗？", "id": "apps-1", "appId": "weather", "pagePath": "/forecast", "thumbnailUrl": "./message-samples-media/photo-0.jpg", "description": "山间天气"}}},
+        {"id": "apps-2", "source": "apps", "sourceIndex": 2, "variant": "topic", "senderId": "周屿", "senderName": "周屿", "time": "09:45", "status": "sent", "kitSupport": "missing", "kitGap": "话题浏览", "content": {"contentType": "custom", "custom": {"title": "冬日徒步", "summary": "话题\n# 冬日徒步\n带上你拍到的第一场雪。\n2 条分享\n浏览话题", "customType": "im.topic.card"}}}
+      ]
+    },
+    {
+      "id": "projection",
+      "label": "只读应用卡",
+      "scene": "projection",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "projection-0", "source": "projection", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "11:20", "status": "sent", "content": {"contentType": "text", "text": {"text": "这是群里转来的安排，具体操作请到原应用。"}}},
+        {"id": "projection-1", "source": "projection", "sourceIndex": 1, "variant": "projection", "senderId": "周屿", "senderName": "周屿", "time": "11:21", "status": "sent", "content": {"contentType": "app_card", "app_card": {"cardType": "vote", "title": "周六从哪个门出发？", "id": "projection-1", "options": ["东门 · 近地铁站", "北门 · 近停车场"]}}}
+      ]
+    },
+    {
+      "id": "finance",
+      "label": "付款记录",
+      "scene": "finance",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "finance-0", "source": "finance", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "15:20", "status": "sent", "content": {"contentType": "text", "text": {"text": "车费已经转给你了，麻烦核对一下。"}}},
+        {"id": "finance-1", "source": "finance", "sourceIndex": 1, "variant": "transfer", "senderId": "周屿", "senderName": "周屿", "time": "15:21", "status": "sent", "kitSupport": "missing", "kitGap": "付款记录专用卡片", "content": {"contentType": "custom", "custom": {"title": "付款记录", "summary": "付款记录\n收款人\n林夏（我）\n金额\n¥ 48.00\n费用\n¥ 0.00\n备注\n周六往返车费\n请以自己的收款记录为准，切勿只看付款截图。", "customType": "im.payment.record"}}},
+        {"id": "finance-2", "source": "finance", "sourceIndex": 2, "variant": "text", "senderId": "me", "senderName": "我", "time": "15:22", "status": "sent", "content": {"contentType": "text", "text": {"text": "好，我去收款记录里查一下。"}}}
+      ]
+    },
+    {
+      "id": "format",
+      "label": "文档与代码",
+      "scene": "format",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "format-0", "source": "format", "sourceIndex": 0, "variant": "markdown", "senderId": "周屿", "senderName": "周屿", "time": "20:09", "status": "sent", "content": {"contentType": "rich_text", "rich_text": {"title": "", "plainText": "轻装清单\n1. 保温杯和雨衣\n2. 头灯和充电宝\n出发前检查电量。", "docJson": "{\"type\":\"doc\",\"version\":2,\"children\":[{\"type\":\"heading\",\"level\":3,\"children\":[{\"type\":\"text\",\"text\":\"轻装清单\"}]},{\"type\":\"ordered_list\",\"children\":[{\"type\":\"list_item\",\"children\":[{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"保温杯和雨衣\"}]}]},{\"type\":\"list_item\",\"children\":[{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"头灯和充电宝\"}]}]}]},{\"type\":\"quote\",\"children\":[{\"type\":\"paragraph\",\"children\":[{\"type\":\"text\",\"text\":\"出发前检查电量。\"}]}]}]}"}}},
+        {"id": "format-1", "source": "format", "sourceIndex": 1, "variant": "text", "senderId": "me", "senderName": "我", "time": "20:10", "status": "sent", "content": {"contentType": "text", "text": {"text": "想把路线加进周末的行程。"}}},
+        {"id": "format-2", "source": "format", "sourceIndex": 2, "variant": "code", "senderId": "周屿", "senderName": "周屿", "time": "20:12", "status": "sent", "content": {"contentType": "rich_text", "rich_text": {"title": "", "plainText": "const trail = {\n  name: \"西湖环线\",\n  distance: \"8.2 km\",\n  meeting: \"地铁站 B 口\"\n};", "docJson": "{\"type\":\"doc\",\"version\":2,\"children\":[{\"type\":\"code_block\",\"language\":\"JavaScript\",\"children\":[{\"type\":\"text\",\"text\":\"const trail = {\\n  name: \\\"西湖环线\\\",\\n  distance: \\\"8.2 km\\\",\\n  meeting: \\\"地铁站 B 口\\\"\\n};\"}]}]}"}}}
+      ]
+    },
+    {
+      "id": "events",
+      "label": "系统与通知",
+      "scene": "events",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "events-0", "source": "events", "sourceIndex": 0, "variant": "sys", "senderId": "system", "senderName": "", "time": "", "status": "sent", "content": {"contentType": "system", "system": {"text": "唐果邀请周屿加入了群聊"}}},
+        {"id": "events-1", "source": "events", "sourceIndex": 1, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "17:31", "status": "sent", "content": {"contentType": "text", "text": {"text": "大家好，周六见。"}}},
+        {"id": "events-2", "source": "events", "sourceIndex": 2, "variant": "notification", "senderId": "system", "senderName": "", "time": "", "status": "sent", "content": {"contentType": "notification", "notification": {"text": "群通知 · 入群申请已通过"}}},
+        {"id": "events-3", "source": "events", "sourceIndex": 3, "variant": "custom", "senderId": "唐果", "senderName": "唐果", "time": "17:38", "status": "sent", "kitSupport": "missing", "kitGap": "未知插件只读回退", "content": {"contentType": "custom", "custom": {"title": "这条互动消息暂时无法展示", "summary": "这条互动消息暂时无法展示\n服务可用后再查看。", "customType": "unknown"}}},
+        {"id": "events-4", "source": "events", "sourceIndex": 4, "variant": "unknown", "senderId": "唐果", "senderName": "唐果", "time": "17:40", "status": "sent", "content": {"contentType": "placeholder", "placeholder": {"label": "此版本无法识别这条消息", "reason": "unknown", "description": "请在支持的客户端查看。"}}}
+      ]
+    },
+    {
+      "id": "security",
+      "label": "限时与占位",
+      "scene": "security",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "security-0", "source": "security", "sourceIndex": 0, "variant": "once", "senderId": "周屿", "senderName": "周屿", "time": "10:10", "status": "sent", "ephemeral": "readOnce", "kitSupport": "missing", "kitGap": "联网查看、核销、倒计时与销毁", "content": {"contentType": "placeholder", "placeholder": {"label": "仅看一次", "reason": "once", "description": "照片"}}},
+        {"id": "security-1", "source": "security", "sourceIndex": 1, "variant": "ephemeral", "senderId": "周屿", "senderName": "周屿", "time": "10:12", "status": "sent", "ephemeral": "burnAfterRead", "kitSupport": "missing", "kitGap": "联网查看、核销、倒计时与销毁", "content": {"contentType": "placeholder", "placeholder": {"label": "阅后销毁", "reason": "ephemeral", "description": "文字"}}},
+        {"id": "security-2", "source": "security", "sourceIndex": 2, "variant": "placeholder", "senderId": "周屿", "senderName": "周屿", "time": "10:13", "status": "sent", "content": {"contentType": "placeholder", "placeholder": {"label": "暂时无法解密这条消息", "reason": "decrypt_failed", "description": "请在已授权的设备上查看。"}}},
+        {"id": "security-3", "source": "security", "sourceIndex": 3, "variant": "expired", "senderId": "周屿", "senderName": "周屿", "time": "10:14", "status": "sent", "ephemeral": "expired", "kitSupport": "missing", "kitGap": "联网查看、核销、倒计时与销毁", "content": {"contentType": "placeholder", "placeholder": {"label": "消息已过期", "reason": "expired", "description": "已超过可查看时间。"}}}
+      ]
+    },
+    {
+      "id": "loading",
+      "label": "动图与上传",
+      "scene": "loading",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "loading-0", "source": "loading", "sourceIndex": 0, "variant": "animated", "senderId": "周屿", "senderName": "周屿", "time": "16:01", "status": "sent", "kitSupport": "missing", "kitGap": "原型动图播放。夹具使用同源静帧", "content": {"contentType": "image", "image": {"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": "", "animated": true}}},
+        {"id": "loading-1", "source": "loading", "sourceIndex": 1, "variant": "uploading", "senderId": "me", "senderName": "我", "time": "16:03", "status": "sending", "uploadProgress": 65, "transfer": "paused", "content": {"contentType": "image", "image": {"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": ""}}},
+        {"id": "loading-2", "source": "loading", "sourceIndex": 2, "variant": "unavailable", "senderId": "周屿", "senderName": "周屿", "time": "16:05", "status": "sent", "downloadStatus": "unavailable", "content": {"contentType": "image", "image": {"url": "", "width": 418, "height": 405, "description": ""}}}
+      ]
+    },
+    {
+      "id": "discussion",
+      "label": "话题回复",
+      "scene": "discussion",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "discussion-0", "source": "discussion", "sourceIndex": 0, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "16:00", "status": "sent", "content": {"contentType": "text", "text": {"text": "大家把周六的拼车安排都留在这里吧。"}}},
+        {"id": "discussion-1", "source": "discussion", "sourceIndex": 1, "variant": "thread", "senderId": "唐果", "senderName": "唐果", "time": "16:01", "status": "sent", "kitSupport": "missing", "kitGap": "讨论串详情和回复", "content": {"contentType": "thread", "thread": {"title": "从城北走，谁还有空位？", "summary": "我在城北地铁站附近，想搭车一起过去。", "replyCount": 2}}},
+        {"id": "discussion-2", "source": "discussion", "sourceIndex": 2, "variant": "text", "senderId": "me", "senderName": "我", "time": "16:07", "status": "sent", "readSummary": {"total": 4, "readCount": 2, "unreadCount": 2}, "content": {"contentType": "text", "text": {"text": "我去讨论里确认一下。"}}}
+      ]
+    },
+    {
+      "id": "archive",
+      "label": "查找转发记录",
+      "scene": "archive",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "archive-0", "source": "archive", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "18:11", "status": "sent", "content": {"contentType": "text", "text": {"text": "这是昨天定的路线，我把集合时间单独转给你。"}}},
+        {"id": "archive-1", "source": "archive", "sourceIndex": 1, "variant": "bundle", "senderId": "周屿", "senderName": "周屿", "time": "18:12", "status": "sent", "content": {"contentType": "forward", "forward": {"title": "周末徒步小队的聊天记录", "mode": 2, "items": [{"senderName": "唐果", "plainText": "周六从哪儿上山？"}, {"senderName": "周屿", "plainText": "我看了两条路线，第二条坡度缓。"}, {"senderName": "顾南", "plainText": "我也投第二条。"}, {"senderName": "唐果", "plainText": "好，那就第二条。"}, {"senderName": "周屿", "plainText": "七点集合。"}, {"senderName": "顾南", "plainText": "我带地图。"}, {"senderName": "苏晚晴", "plainText": "收到。"}]}}},
+        {"id": "archive-2", "source": "archive", "sourceIndex": 2, "variant": "singleForward", "senderId": "周屿", "senderName": "周屿", "time": "18:13", "status": "sent", "content": {"contentType": "forward", "forward": {"title": "", "mode": 1, "items": [{"senderName": "周屿", "plainText": "七点在广场东门见，别去北门。", "content": {"contentType": "text", "text": {"text": "七点在广场东门见，别去北门。"}}}]}}}
+      ]
+    },
+    {
+      "id": "meet",
+      "label": "个人与群名片",
+      "scene": "meet",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "meet-0", "source": "meet", "sourceIndex": 0, "variant": "contact", "senderId": "周屿", "senderName": "周屿", "time": "17:02", "status": "sent", "content": {"contentType": "card", "card": {"title": "唐果", "id": "唐果", "cardType": "user", "sourceLabel": "来自周屿的推荐"}}},
+        {"id": "meet-1", "source": "meet", "sourceIndex": 1, "variant": "groupCard", "senderId": "周屿", "senderName": "周屿", "time": "17:04", "status": "sent", "content": {"contentType": "card", "card": {"title": "周末徒步小队", "id": "周末徒步小队", "cardType": "group", "sourceLabel": "5 位成员"}}},
+        {"id": "meet-2", "source": "meet", "sourceIndex": 2, "variant": "place", "senderId": "周屿", "senderName": "周屿", "time": "17:06", "status": "sent", "content": {"contentType": "location", "location": {"name": "西湖文化广场 · 东门", "address": "杭州市拱墅区 · 集合点示意", "latitude": 30.284, "longitude": 120.165}}},
+        {"id": "meet-3", "source": "meet", "sourceIndex": 3, "variant": "invitation", "senderId": "周屿", "senderName": "周屿", "time": "17:07", "status": "sent", "kitSupport": "missing", "kitGap": "独立入群邀请", "content": {"contentType": "custom", "custom": {"title": "周末徒步小队 · 入群邀请", "summary": "周末徒步小队\n需管理员同意\n群邀请", "customType": "im.group.invitation"}}}
+      ]
+    },
+    {
+      "id": "reader",
+      "label": "链接与文章",
+      "scene": "reader",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "reader-0", "source": "reader", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "20:35", "status": "sent", "content": {"contentType": "text", "text": {"text": "这篇文章讲得很细，可以先看装备那一段。"}}},
+        {"id": "reader-1", "source": "reader", "sourceIndex": 1, "variant": "link", "senderId": "周屿", "senderName": "周屿", "time": "20:36", "status": "sent", "content": {"contentType": "link_card", "link_card": {"title": "第一次去看日出，要带些什么？", "siteName": "山野手记", "url": "https://outdoors.example/guide", "description": "出发前把集合时间和地点发给同行者。提前确认回程安排，随身物品放在能单手拿到的位置。"}}},
+        {"id": "reader-2", "source": "reader", "sourceIndex": 2, "variant": "link", "senderId": "周屿", "senderName": "周屿", "time": "20:38", "status": "sent", "kitSupport": "missing", "kitGap": "Flutter 来源核验卡及专用确认页面", "content": {"contentType": "link_card", "link_card": {"title": "徒步补给领取页", "siteName": "outdoors.example", "url": "https://supplies.example.invalid/claim", "description": "显示的来源与目标地址不一致。"}}}
+      ]
+    },
+    {
+      "id": "gallery",
+      "label": "群聊相册",
+      "scene": "gallery",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "gallery-0", "source": "gallery", "sourceIndex": 0, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "08:10", "status": "sent", "content": {"contentType": "text", "text": {"text": "那天的照片整理好了，挑一张做群封面吧。"}}},
+        {"id": "gallery-1", "source": "gallery", "sourceIndex": 1, "variant": "album", "senderId": "唐果", "senderName": "唐果", "time": "08:12", "status": "sent", "content": {"contentType": "image_group", "image_group": {"images": [{"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": ""}, {"url": "./message-samples-media/photo-3.jpg", "width": 418, "height": 405, "description": ""}, {"url": "./message-samples-media/photo-4.jpg", "width": 418, "height": 405, "description": ""}, {"url": "./message-samples-media/photo-5.jpg", "width": 418, "height": 405, "description": ""}], "description": "周末徒步 · 4 张照片"}}},
+        {"id": "gallery-2", "source": "gallery", "sourceIndex": 2, "variant": "text", "senderId": "me", "senderName": "我", "time": "08:13", "status": "sent", "readSummary": {"total": 4, "readCount": 2, "unreadCount": 2}, "content": {"contentType": "text", "text": {"text": "第一张的日出真好看。"}}},
+        {"id": "gallery-3", "source": "gallery", "sourceIndex": 3, "variant": "image", "senderId": "me", "senderName": "我", "time": "08:15", "status": "sent", "readSummary": {"total": 4, "readCount": 1, "unreadCount": 3}, "content": {"contentType": "image", "image": {"url": "./message-samples-media/photo-0.jpg", "width": 640, "height": 388, "description": "我还拍到了雪山。"}}}
+      ]
+    },
+    {
+      "id": "downloads",
+      "label": "文件与保存位置",
+      "scene": "downloads",
+      "conversationKind": "single",
+      "rows": [
+        {"id": "downloads-0", "source": "downloads", "sourceIndex": 0, "variant": "text", "senderId": "周屿", "senderName": "周屿", "time": "10:10", "status": "sent", "content": {"contentType": "text", "text": {"text": "周六的行程和物资分工，记得提前保存。"}}},
+        {"id": "downloads-1", "source": "downloads", "sourceIndex": 1, "variant": "file", "senderId": "周屿", "senderName": "周屿", "time": "10:11", "status": "sent", "downloadStatus": "done", "content": {"contentType": "file", "file": {"fileName": "徒步行程.pdf", "name": "徒步行程.pdf", "sizeBytes": 860160, "url": "https://media.example.invalid/徒步行程.pdf"}}},
+        {"id": "downloads-2", "source": "downloads", "sourceIndex": 2, "variant": "file", "senderId": "周屿", "senderName": "周屿", "time": "10:13", "status": "sent", "downloadStatus": "idle", "content": {"contentType": "file", "file": {"fileName": "小队物资分工.xlsx", "name": "小队物资分工.xlsx", "sizeBytes": 88064, "url": "https://media.example.invalid/小队物资分工.xlsx"}}},
+        {"id": "downloads-3", "source": "downloads", "sourceIndex": 3, "variant": "file", "senderId": "周屿", "senderName": "周屿", "time": "10:14", "status": "sent", "downloadStatus": "moved", "content": {"contentType": "file", "file": {"fileName": "冬季徒步安全须知.pdf", "name": "冬季徒步安全须知.pdf", "sizeBytes": 2516582, "url": "https://media.example.invalid/冬季徒步安全须知.pdf"}}}
+      ]
+    },
+    {
+      "id": "chain",
+      "label": "参与接龙",
+      "scene": "chain",
+      "conversationKind": "group",
+      "rows": [
+        {"id": "chain-0", "source": "chain", "sourceIndex": 0, "variant": "text", "senderId": "唐果", "senderName": "唐果", "time": "08:10", "status": "sent", "content": {"contentType": "text", "text": {"text": "周六有两个集合点，大家留一下人数和地点吧。"}}},
+        {"id": "chain-1", "source": "chain", "sourceIndex": 1, "variant": "chain", "senderId": "唐果", "senderName": "唐果", "time": "08:12", "status": "sent", "kitSupport": "missing", "kitGap": "接龙", "content": {"contentType": "custom", "custom": {"title": "周末徒步 · 集合地点登记", "summary": "接龙\n查看详情\n周末徒步 · 集合地点登记\n12 月 15 日 20:00 截止\n2 人 · 东门\n周屿\n1 人 · 北门\n苏晚晴\n1 人 · 东门\n3 人参与\n参与接龙", "customType": "plugin.solitaire.card"}}}
+      ]
+    }
+  ]
+}
