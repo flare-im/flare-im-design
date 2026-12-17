@@ -1,12 +1,12 @@
 {
-  "$comment": "Message row presentation, date labels and the unread divider (docs/message-surface-and-meta.md C4). Read by the four kit tests through each kit's messageRowPresentation (and Vue's flareTimelineRows) pure functions. There are no runs: every message row stands alone, with its own avatar, its sender name in groups, and a tail on its bubble. Messages carry their surface (spec/message-surface-vectors.json): recall, delete and system notices are centered. Times are UTC instants; tests pin utcOffsetMinutes and nowMs. Change the rules and the cases together.",
+  "$comment": "Message row presentation, date labels and the unread divider (docs/message-surface-and-meta.md C4). Read by the four kit tests through each kit's messageRowPresentation (and Vue's flareTimelineRows) pure functions. There are no runs: every message row stands alone, with its own avatar, its sender name in groups, and a tail on its bubble. Messages carry their surface (spec/message-surface-vectors.json): recall, delete and system notices are centered. Times are UTC instants; tests pin utcOffsetMinutes and nowMs. Vue and Flutter also render alignmentCases through their message lists. Change the rules and the cases together.",
   "version": 1,
   "nowMs": 1792634400000,
   "utcOffsetMinutes": 480,
   "rules": {
-    "rows": "Every message is its own row. Neighbouring messages from the same sender are not merged: each repeats its avatar and, in a group, its sender name.",
-    "presentation": "Incoming: showAvatar = showIncomingAvatar (default true); reserveAvatarSpace = showIncomingAvatar; showSenderName = group conversation and showGroupSenderName (default true); avatarPlacement leading. Own messages: showAvatar = showSelfAvatar (default true); reserveAvatarSpace = showSelfAvatar; showSenderName false; avatarPlacement trailing. Single chats show the peer's avatar but never a name. Centered rows: no avatar, no name, no gutter, no tail.",
-    "tail": "Every bubble draws a tail: the corner next to the avatar (top-leading for incoming, top-trailing for own) uses radius.bubbleTail, the others radius.bubble. bareMedia and card never draw one; a card uses radius.card corners.",
+    "rows": "Every message is its own row. Neighbouring messages from the same sender are not merged: each repeats its avatar in either alignment.",
+    "presentation": "Own messages are trailing in split (default); all other messages are leading. showAvatar and reserveAvatarSpace use showSelfAvatar for own messages and showIncomingAvatar for incoming messages (both default true). showSenderName requires a leading row, a group conversation and showGroupSenderName (default true). Centered rows: no avatar, no name, no gutter, no tail.",
+    "tail": "Every bubble draws a tail: the corner next to the avatar (top-leading for leading rows, top-trailing for trailing rows) uses radius.bubbleTail, the others radius.bubble. bareMedia and card never draw one; a card uses radius.card corners.",
     "datePill": "Before the first message and wherever the local calendar day changes. Labels: today and yesterday (the kit's own today / yesterday strings), monthDay (month and day in the locale's form, same year as now), yearMonthDay (with the year). Drawn as plain centered caption text in text.secondary with no fill. No time-of-day separators: every message carries its own clock.",
     "unread": "The unread divider sits right before unreadFromId (after that day's date label when both fall there). It reads the kit's unreadDivider string (以下是新消息) and carries no count.",
     "clock": "The time on a message is the clock only (no date prefix), in the kit / app locale (never the device's): HH:mm in 24-hour locales, h:mm a in 12-hour ones."
@@ -745,6 +745,86 @@
           "avatarPlacement": "leading",
           "tail": true
         }
+      ]
+    }
+  ],
+  "alignmentCases": [
+    {
+      "name": "split single ltr",
+      "alignment": "split",
+      "conversationKind": "single",
+      "direction": "ltr",
+      "rows": [
+        {"id": "own-first", "senderId": "me", "surface": "bubble", "side": "trailing", "avatar": true, "name": false, "tail": true, "outgoing": true},
+        {"id": "own-next", "senderId": "me", "surface": "bubble", "side": "trailing", "avatar": true, "name": false, "tail": true, "outgoing": true},
+        {"id": "peer-first", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": false, "tail": true, "outgoing": false},
+        {"id": "peer-next", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": false, "tail": true, "outgoing": false},
+        {"id": "own-card", "senderId": "me", "surface": "card", "side": "trailing", "avatar": true, "name": false, "tail": false, "outgoing": false}
+      ]
+    },
+    {
+      "name": "split group ltr",
+      "alignment": "split",
+      "conversationKind": "group",
+      "direction": "ltr",
+      "rows": [
+        {"id": "own-first", "senderId": "me", "surface": "bubble", "side": "trailing", "avatar": true, "name": false, "tail": true, "outgoing": true},
+        {"id": "own-next", "senderId": "me", "surface": "bubble", "side": "trailing", "avatar": true, "name": false, "tail": true, "outgoing": true},
+        {"id": "peer-first", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": false},
+        {"id": "peer-next", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": false},
+        {"id": "own-card", "senderId": "me", "surface": "card", "side": "trailing", "avatar": true, "name": false, "tail": false, "outgoing": false}
+      ]
+    },
+    {
+      "name": "leading single ltr",
+      "alignment": "leading",
+      "conversationKind": "single",
+      "direction": "ltr",
+      "rows": [
+        {"id": "own-first", "senderId": "me", "surface": "bubble", "side": "leading", "avatar": true, "name": false, "tail": true, "outgoing": true},
+        {"id": "own-next", "senderId": "me", "surface": "bubble", "side": "leading", "avatar": true, "name": false, "tail": true, "outgoing": true},
+        {"id": "peer-first", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": false, "tail": true, "outgoing": false},
+        {"id": "peer-next", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": false, "tail": true, "outgoing": false},
+        {"id": "own-card", "senderId": "me", "surface": "card", "side": "leading", "avatar": true, "name": false, "tail": false, "outgoing": false}
+      ]
+    },
+    {
+      "name": "leading single rtl",
+      "alignment": "leading",
+      "conversationKind": "single",
+      "direction": "rtl",
+      "rows": [
+        {"id": "own-first", "senderId": "me", "surface": "bubble", "side": "leading", "avatar": true, "name": false, "tail": true, "outgoing": true},
+        {"id": "own-next", "senderId": "me", "surface": "bubble", "side": "leading", "avatar": true, "name": false, "tail": true, "outgoing": true},
+        {"id": "peer-first", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": false, "tail": true, "outgoing": false},
+        {"id": "peer-next", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": false, "tail": true, "outgoing": false},
+        {"id": "own-card", "senderId": "me", "surface": "card", "side": "leading", "avatar": true, "name": false, "tail": false, "outgoing": false}
+      ]
+    },
+    {
+      "name": "leading group ltr",
+      "alignment": "leading",
+      "conversationKind": "group",
+      "direction": "ltr",
+      "rows": [
+        {"id": "own-first", "senderId": "me", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": true},
+        {"id": "own-next", "senderId": "me", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": true},
+        {"id": "peer-first", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": false},
+        {"id": "peer-next", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": false},
+        {"id": "own-card", "senderId": "me", "surface": "card", "side": "leading", "avatar": true, "name": true, "tail": false, "outgoing": false}
+      ]
+    },
+    {
+      "name": "leading group rtl",
+      "alignment": "leading",
+      "conversationKind": "group",
+      "direction": "rtl",
+      "rows": [
+        {"id": "own-first", "senderId": "me", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": true},
+        {"id": "own-next", "senderId": "me", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": true},
+        {"id": "peer-first", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": false},
+        {"id": "peer-next", "senderId": "ivy", "surface": "bubble", "side": "leading", "avatar": true, "name": true, "tail": true, "outgoing": false},
+        {"id": "own-card", "senderId": "me", "surface": "card", "side": "leading", "avatar": true, "name": true, "tail": false, "outgoing": false}
       ]
     }
   ]

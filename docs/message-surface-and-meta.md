@@ -49,13 +49,12 @@ readSummary?: { readCount, unreadCount, total }   // 仅群聊、己方消息
 
 ## C4 分组与日期
 
-- 默认 `split`。每条消息带头像，自己的消息在行末，对方在行首。群聊在行首侧显示发送者名字。
-- Vue 和 Flutter 消息列表接收 `alignment`。设为 `leading` 时，包括卡片在内的消息都在行首。连续消息同一发送者只在首条显示头像和群聊名字，后续保留头像的空位。日期、未读分隔和居中通知结束当前分组。
+- Vue 和 Flutter 消息列表接收 `alignment`。默认 `split`，自己的消息在行末，对方在行首。设为 `leading` 时，包括卡片在内的消息都在行首。
+- 两种对齐都不分组。每条消息单独一行并显示自己的头像。群聊里每条行首侧消息都显示发送者名字，包括 `leading` 模式下自己发的消息。单聊不显示发送者名字。
 - Flutter 和 Vue 在群主或管理员的名字旁显示对应的身份标签。
 - 位置、尾角和行的交互随逻辑侧变化，RTL 下镜像。气泡颜色、发送状态、回执和权限按发送者判断。读屏用「我」读出自己的消息。
 - 只在跨本地自然日时插日期（今天 / 昨天 / 日期），画成居中的次要色说明文字，不加底色，也不加日内时间分隔。未读分隔线写「以下是新消息」，两侧短线，不带条数。
 - 气泡时间只显示时钟，语言跟 Kit 与 app 的 locale，不跟设备，不带日期前缀。
-- 单聊也显示对方头像。
 - 气泡最大宽按窗格宽算，不按屏宽。
 - 四端实现 `messageRowPresentation` 纯函数，读 `spec/message-grouping-vectors.json`。
 
@@ -79,8 +78,7 @@ readSummary?: { readCount, unreadCount, total }   // 仅群聊、己方消息
 | `spec/message-surface-vectors.json` | 内容类型、子类型、引用、说明、撤回 / 删除、宿主登记的表面 → 表面（C1） |
 | `spec/message-meta-placement-vectors.json` | 表面与内容 → 元信息位置、失败叹号（C2、C3） |
 | `spec/message-receipt-vectors.json` | `statuses`、`marks`、`labels`、`markRules`：状态图形、阅读环与行的读屏名称（C3、C6） |
-| `spec/message-alignment-vectors.json` | Vue 和 Flutter 的默认和全部靠左布局、连续消息、卡片与 RTL |
-| `spec/message-grouping-vectors.json` | 头像、昵称、尾角、日期、未读分隔（C4） |
+| `spec/message-grouping-vectors.json` | 头像、昵称、尾角、日期、未读分隔（C4）。`alignmentCases` 验证 Vue 和 Flutter 的两种对齐、连续消息、卡片与 RTL |
 | `spec/components.json` | `MessageBubble` 的 `surface`、`readReceiptOpen` 事件；卡片组件的 `quote` 插槽；内容上下文的 `selectionMode` |
 
 四端单测读同一份向量。失败叹号命中区和阅读环尺寸分别取 `layout.touchTarget` 与 `sizes.component.readReceiptRingSize`，不写裸数字。

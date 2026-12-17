@@ -8,13 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final vectors =
       jsonDecode(
-            File(
-              '../../spec/message-alignment-vectors.json',
-            ).readAsStringSync(),
+            File('../../spec/message-grouping-vectors.json').readAsStringSync(),
           )
           as Map<String, dynamic>;
   for (final vector
-      in (vectors['cases'] as List).cast<Map<String, dynamic>>()) {
+      in (vectors['alignmentCases'] as List).cast<Map<String, dynamic>>()) {
     testWidgets(vector['name'] as String, (tester) async {
       final rows = (vector['rows'] as List).cast<Map<String, dynamic>>();
       final rtl = vector['direction'] == 'rtl';
@@ -72,7 +70,14 @@ void main() {
         expect(rendered.surface!.name, row['surface'], reason: id.toString());
         expect(
           find
-              .descendant(of: bubble, matching: find.byType(FlareAvatar))
+              .descendant(
+                of: bubble,
+                matching: find.byWidgetPredicate(
+                  (widget) =>
+                      widget is FlareAvatar &&
+                      widget.userId == rendered.message.senderId,
+                ),
+              )
               .evaluate()
               .isNotEmpty,
           row['avatar'],

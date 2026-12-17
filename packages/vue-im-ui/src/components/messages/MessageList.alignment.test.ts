@@ -2,13 +2,14 @@
 import { mount } from "@vue/test-utils";
 import { h, ref, type Component } from "vue";
 import { describe, expect, it } from "vitest";
-import vectors from "../../../../../spec/message-alignment-vectors.json";
+import vectors from "../../../../../spec/message-grouping-vectors.json";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
+import { defaultMessageLifecycle } from "../../shared/contracts/message-lifecycle";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import MessageBubble from "./MessageBubble.vue";
 import MessageList from "./MessageList.vue";
 
-function messagesFor(rows: typeof vectors.cases[number]["rows"]): MessageLike[] {
+function messagesFor(rows: typeof vectors.alignmentCases[number]["rows"]): MessageLike[] {
   return rows.map((row, index) => {
     const at = 1_792_632_600_000 + index * 30_000;
     const content = row.surface === "card"
@@ -24,7 +25,7 @@ function messagesFor(rows: typeof vectors.cases[number]["rows"]): MessageLike[] 
 }
 
 describe("message alignment vectors", () => {
-  it.each(vectors.cases)("$name", (vector) => {
+  it.each(vectors.alignmentCases)("$name", (vector) => {
     const host = mount(FlareUiProvider, {
       props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
       slots: { default: () => h("div", { dir: vector.direction }, [
@@ -58,11 +59,30 @@ describe("message alignment vectors", () => {
     }
   });
 
+  it.each([
+    ["split", true],
+    ["leading", false],
+  ])("places an outgoing ephemeral card on the row's side in %s mode", (alignment, trailing) => {
+    const [message] = messagesFor(vectors.alignmentCases[0].rows);
+    const host = mount(FlareUiProvider, {
+      slots: { default: () => h(MessageList as Component, {
+        messages: [{ ...message, lifecycle: { ...defaultMessageLifecycle, ephemeral: "burnAfterRead" } }],
+        currentUserId: "me", hasOlder: false, alignment,
+      }) },
+    });
+    try {
+      const card = host.get(".ephemeral-card");
+      expect(card.element.closest(".message-row")?.classList.contains("message-row--trailing")).toBe(trailing);
+    } finally {
+      host.unmount();
+    }
+  });
+
   it("realigns a mounted row without replacing it", async () => {
     const alignment = ref("split");
     const host = mount(FlareUiProvider, {
       slots: { default: () => h(MessageList as Component, {
-        messages: messagesFor(vectors.cases[0].rows), currentUserId: "me", hasOlder: false, alignment: alignment.value,
+        messages: messagesFor(vectors.alignmentCases[0].rows), currentUserId: "me", hasOlder: false, alignment: alignment.value,
       }) },
     });
     try {

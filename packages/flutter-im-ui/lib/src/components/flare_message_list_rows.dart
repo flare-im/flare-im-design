@@ -355,9 +355,6 @@ extension _FlareMessageListRows on _FlareMessageListState {
     final presentation = flareMessageRowPresentation(
       item: _items[i],
       alignment: widget.alignment,
-      previous: i == 0 || _dayStarts.contains(i) || i == _unreadIndex
-          ? null
-          : _items[i - 1],
       currentUserId: widget.currentUserId,
       groupConversation: widget.conversationKind == FlareConversationKind.group,
       showIncomingAvatar: widget.showIncomingAvatar,

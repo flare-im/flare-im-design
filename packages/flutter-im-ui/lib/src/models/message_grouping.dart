@@ -5,8 +5,7 @@ import 'message_surface.dart';
 
 /// Row presentation, date labels and the unread divider of a timeline
 /// (`spec/message-grouping-vectors.json`, docs/message-surface-and-meta.md
-/// C4). Split draws each row with its own avatar. Leading alignment groups
-/// consecutive messages from the same sender.
+/// C4). Each message has its own row in both alignments.
 
 enum FlareMessageAlignment { split, leading }
 
@@ -65,13 +64,12 @@ class FlareTimelineItem {
 }
 
 /// The row’s avatar, sender name and logical side. Centered rows draw none
-/// of that chrome. A continuation keeps the avatar gutter.
+/// of that chrome.
 FlareMessageRowPresentation flareMessageRowPresentation({
   required FlareTimelineItem item,
   required String currentUserId,
   required bool groupConversation,
   FlareMessageAlignment alignment = FlareMessageAlignment.split,
-  FlareTimelineItem? previous,
   bool showIncomingAvatar = true,
   bool showSelfAvatar = true,
   bool showGroupSenderName = true,
@@ -84,16 +82,11 @@ FlareMessageRowPresentation flareMessageRowPresentation({
     return FlareMessageRowPresentation(avatarPlacement: placement);
   }
   final avatar = self ? showSelfAvatar : showIncomingAvatar;
-  final grouped =
-      alignment == FlareMessageAlignment.leading &&
-      previous?.surface != FlareMessageSurface.centered &&
-      previous?.senderId == item.senderId;
   return FlareMessageRowPresentation(
-    showAvatar: avatar && !grouped,
+    showAvatar: avatar,
     reserveAvatarSpace: avatar,
     showSenderName:
         placement == FlareAvatarPlacement.leading &&
-        !grouped &&
         groupConversation &&
         showGroupSenderName,
     avatarPlacement: placement,

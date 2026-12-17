@@ -1,7 +1,6 @@
 /**
  * Row presentation and date labels (docs/message-surface-and-meta.md C4). Pure rules, tested against
- * spec/message-grouping-vectors.json by all four kits. Split draws each row with its own avatar. Leading alignment groups consecutive
- * messages from the same sender. Centered rows break a group.
+ * spec/message-grouping-vectors.json by all four kits. Each message has its own row in both alignments.
  */
 import type { FlareConversationKind } from "./conversation";
 import type { FlareMessageSurface } from "./message-surface";
@@ -37,7 +36,6 @@ export function messageRowPresentation(
   currentUserId: string,
   conversationKind: FlareConversationKind | undefined,
   options: FlareMessageGroupingOptions = {},
-  grouped = false,
 ): FlareMessageRowPresentation {
   const self = item.senderId === currentUserId;
   const avatarPlacement = self && options.alignment !== "leading" ? "trailing" : "leading";
@@ -47,9 +45,9 @@ export function messageRowPresentation(
   }
   const avatarOn = self ? (options.showSelfAvatar ?? true) : (options.showIncomingAvatar ?? true);
   return {
-    showAvatar: avatarOn && !grouped,
+    showAvatar: avatarOn,
     reserveAvatarSpace: avatarOn,
-    showSenderName: avatarPlacement === "leading" && !grouped && conversationKind === "group" && (options.showGroupSenderName ?? true),
+    showSenderName: avatarPlacement === "leading" && conversationKind === "group" && (options.showGroupSenderName ?? true),
     avatarPlacement,
     tail: surface === "bubble",
   };
@@ -115,10 +113,7 @@ export function flareTimelineRows(
       previous = day;
     }
     if (context.unreadFromId && item.id === context.unreadFromId) rows.push({ kind: "unread" });
-    const previousRow = rows.at(-1);
-    const prior = previousRow?.kind === "message" ? items[previousRow.index] : undefined;
-    const grouped = options.alignment === "leading" && prior?.surface !== "centered" && prior?.senderId === item.senderId;
-    rows.push({ kind: "message", index, presentation: messageRowPresentation(item, currentUserId, conversationKind, options, grouped) });
+    rows.push({ kind: "message", index, presentation: messageRowPresentation(item, currentUserId, conversationKind, options) });
   });
   return rows;
 }
