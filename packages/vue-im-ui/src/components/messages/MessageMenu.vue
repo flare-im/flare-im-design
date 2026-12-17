@@ -33,7 +33,7 @@ const props = withDefaults(
     suppressMenu?: boolean;
     hasReactions?: boolean;
     menuConfig?: MessageMenuConfig;
-    dropdownPlacement?: "bottom-start" | "right-start";
+    dropdownPlacement?: "bottom-start" | "bottom-end" | "right-start" | "left-start";
     /** Actions the surrounding surface already shows as its own controls. */
     omitActions?: readonly string[];
     /** Host actions (report, translate, ...) listed with the built-in ones; selecting one emits `action`. */
@@ -81,6 +81,7 @@ let pickerReturn: HTMLElement | null = null;
 const menuMounted = ref(false);
 const sheetMounted = ref(false);
 const anchorRef = ref<HTMLElement | null>(null);
+const placement = ref<NonNullable<typeof props.dropdownPlacement>>("bottom-start");
 const menuPoint = ref<{ x: number; y: number } | null>(null);
 /** The album picture this opening of the menu was pressed on, if any (P6-8). */
 const pressedPicture = ref<number | undefined>(undefined);
@@ -251,7 +252,12 @@ function onPickerKeydown(event: KeyboardEvent): void {
 function anchorPoint(): { x: number; y: number } | null {
   const rect = anchorRef.value?.getBoundingClientRect();
   if (!rect) return null;
-  return props.dropdownPlacement === "right-start" ? { x: rect.right, y: rect.top } : { x: rect.left, y: rect.bottom };
+  switch (placement.value) {
+    case "right-start": return { x: rect.right, y: rect.top };
+    case "left-start": return { x: rect.left, y: rect.top };
+    case "bottom-end": return { x: rect.right, y: rect.bottom };
+    case "bottom-start": return { x: rect.left, y: rect.bottom };
+  }
 }
 
 /** Opens the menu; `pressed` is what the press landed on, so an album's menu knows which picture it is about. */
@@ -264,6 +270,9 @@ function openMenu(point?: { x: number; y: number }, pressed?: EventTarget | null
     sheetOpen.value = true;
     return;
   }
+  const rtl = anchorRef.value && getComputedStyle(anchorRef.value).direction === "rtl";
+  const mirrored = { "bottom-start": "bottom-end", "bottom-end": "bottom-start", "right-start": "left-start", "left-start": "right-start" } as const;
+  placement.value = rtl ? mirrored[props.dropdownPlacement] : props.dropdownPlacement;
   menuPoint.value = point ?? anchorPoint();
   pickerReturn = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
   closePicker();
@@ -312,7 +321,7 @@ defineExpose({ openMenu });
         presentation="anchored"
         :x="menuPoint?.x"
         :y="menuPoint?.y"
-        :placement="dropdownPlacement"
+        :placement="placement"
         :items="dropdownItems"
         :label="t('message.menuAria')"
         width="var(--flare-size-component-message-context-menu-width)"
@@ -328,7 +337,7 @@ defineExpose({ openMenu });
         :show-arrow="false"
         :x="menuPoint?.x"
         :y="menuPoint?.y"
-        :placement="dropdownPlacement"
+        :placement="placement"
         @clickoutside="closePicker()"
       >
         <div class="message-menu-reactions" data-message-reaction-picker @keydown="onPickerKeydown">

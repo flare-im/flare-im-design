@@ -15,7 +15,7 @@
 
 为什么卡片不套气泡：己方气泡是饱和紫，插件卡片的按钮、进度条、危险操作、状态徽标都按中性面配色，放到紫色面上每种块都要再做一套配色。插件卡片是会话全员共享状态的文档，不是「我说的话」，用发送者颜色区分它意义很小。所以卡片是独立表面，和飞书、企业微信、iMessage 一样单层。
 
-- 己方 / 对方靠对齐区分；群聊对方加头像和昵称；不加品牌色描边。
+- 气泡色区分己方与对方。消息列表按行的起始侧或末尾侧排列，不加品牌色描边。
 - 引用加卡片：引用条画在卡片外壳内部顶部（卡片组件的 `quote` 插槽），不退回气泡。
 - 卡片宽度统一由 `richCardWidth` 决定，不受气泡内边距挤压。
 - 宿主登记用 `surface: "card" | "bareMedia"`，默认值由 Kit 按上表给出；宿主只在增加新内容类型时登记。
@@ -49,7 +49,10 @@ readSummary?: { readCount, unreadCount, total }   // 仅群聊、己方消息
 
 ## C4 分组与日期
 
-- 每条消息单独一行，带自己的头像。群聊每条收到的消息都显示发送者名字。Flutter 和 Vue 在群主或管理员的名字旁显示对应的身份标签。自己的消息在右侧显示自己的头像。
+- 默认 `split`。每条消息带头像，自己的消息在行末，对方在行首。群聊在行首侧显示发送者名字。
+- Vue 和 Flutter 消息列表接收 `alignment`。设为 `leading` 时，包括卡片在内的消息都在行首。连续消息同一发送者只在首条显示头像和群聊名字，后续保留头像的空位。日期、未读分隔和居中通知结束当前分组。
+- Flutter 和 Vue 在群主或管理员的名字旁显示对应的身份标签。
+- 位置、尾角和行的交互随逻辑侧变化，RTL 下镜像。气泡颜色、发送状态、回执和权限按发送者判断。读屏用「我」读出自己的消息。
 - 只在跨本地自然日时插日期（今天 / 昨天 / 日期），画成居中的次要色说明文字，不加底色，也不加日内时间分隔。未读分隔线写「以下是新消息」，两侧短线，不带条数。
 - 气泡时间只显示时钟，语言跟 Kit 与 app 的 locale，不跟设备，不带日期前缀。
 - 单聊也显示对方头像。
@@ -76,6 +79,7 @@ readSummary?: { readCount, unreadCount, total }   // 仅群聊、己方消息
 | `spec/message-surface-vectors.json` | 内容类型、子类型、引用、说明、撤回 / 删除、宿主登记的表面 → 表面（C1） |
 | `spec/message-meta-placement-vectors.json` | 表面与内容 → 元信息位置、失败叹号（C2、C3） |
 | `spec/message-receipt-vectors.json` | `statuses`、`marks`、`labels`、`markRules`：状态图形、阅读环与行的读屏名称（C3、C6） |
+| `spec/message-alignment-vectors.json` | Vue 和 Flutter 的默认和全部靠左布局、连续消息、卡片与 RTL |
 | `spec/message-grouping-vectors.json` | 头像、昵称、尾角、日期、未读分隔（C4） |
 | `spec/components.json` | `MessageBubble` 的 `surface`、`readReceiptOpen` 事件；卡片组件的 `quote` 插槽；内容上下文的 `selectionMode` |
 

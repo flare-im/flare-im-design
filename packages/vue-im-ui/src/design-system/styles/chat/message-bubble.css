@@ -52,11 +52,11 @@
   }
 }
 
-.message-row--self {
+.message-row--trailing {
   align-items: flex-end;
 }
 
-.message-row:not(.message-row--self) {
+.message-row:not(.message-row--trailing) {
   align-items: flex-start;
 }
 
@@ -68,18 +68,27 @@
 }
 
 .message-row--avatar-gutter:not(.message-row--avatar-trailing):not(.message-row--system) {
-  padding-left: calc(var(--flare-message-selection-gutter, 0px) + var(--flare-message-avatar-box) + var(--flare-message-avatar-gap));
+  padding-inline-start: calc(var(--flare-message-selection-gutter, 0px) + var(--flare-message-avatar-box) + var(--flare-message-avatar-gap));
 }
 
 .message-row--avatar-gutter.message-row--avatar-trailing:not(.message-row--system) {
-  padding-right: calc(var(--flare-message-avatar-box) + var(--flare-message-avatar-gap));
+  padding-inline-end: calc(var(--flare-message-selection-gutter, 0px) + var(--flare-message-avatar-box) + var(--flare-message-avatar-gap));
 }
 
 .message-row--selectable {
   --flare-message-selection-gutter: 44px;
   isolation: isolate;
   min-height: 44px;
-  padding-left: var(--flare-message-selection-gutter);
+  padding-inline-start: var(--flare-message-selection-gutter);
+}
+
+.message-row--selectable.message-row--trailing {
+  padding-inline-start: 0;
+  padding-inline-end: var(--flare-message-selection-gutter);
+}
+
+.message-row--selectable.message-row--avatar-trailing {
+  padding-inline-end: calc(var(--flare-message-selection-gutter) + var(--flare-message-avatar-box) + var(--flare-message-avatar-gap));
 }
 
 .message-row--selectable::before {
@@ -112,6 +121,15 @@
   color: var(--flare-batch-off);
   cursor: pointer;
   touch-action: pan-y pinch-zoom;
+}
+
+.message-row--trailing .message-select {
+  justify-content: flex-end;
+}
+
+.message-row--trailing .message-select__mark {
+  margin-inline-start: 0;
+  margin-inline-end: 8px;
 }
 
 .message-select__mark {
@@ -172,7 +190,7 @@ button.message-avatar {
 .message-avatar {
   position: absolute;
   top: calc((var(--flare-message-avatar-box) - var(--flare-size-component-message-avatar-size)) / 2);
-  left: calc(var(--flare-message-selection-gutter, 0px) + (var(--flare-message-avatar-box) - var(--flare-size-component-message-avatar-size)) / 2);
+  inset-inline-start: calc(var(--flare-message-selection-gutter, 0px) + (var(--flare-message-avatar-box) - var(--flare-size-component-message-avatar-size)) / 2);
   display: grid;
   place-items: center;
   width: var(--flare-size-component-message-avatar-size);
@@ -191,8 +209,8 @@ button.message-avatar {
 }
 
 .message-avatar--trailing {
-  right: calc((var(--flare-message-avatar-box) - var(--flare-size-component-message-avatar-size)) / 2);
-  left: auto;
+  inset-inline-end: calc(var(--flare-message-selection-gutter, 0px) + (var(--flare-message-avatar-box) - var(--flare-size-component-message-avatar-size)) / 2);
+  inset-inline-start: auto;
 }
 
 /* The key reaches the row's 44 avatar box on a phone. */
@@ -231,7 +249,7 @@ button.message-avatar::after {
   font-weight: 400;
 }
 
-.message-row--self .message-meta {
+.message-row--trailing .message-meta {
   justify-content: flex-end;
 }
 
@@ -252,11 +270,16 @@ button.message-avatar::after {
 .message-bubble:not(.message-bubble--chromeless-media) {
   padding: var(--flare-size-component-bubble-padding-y) var(--flare-size-component-bubble-padding-x);
   border: 0;
-  border-radius: var(--flare-size-radius-bubble-tail) var(--flare-size-radius-bubble)
-    var(--flare-size-radius-bubble) var(--flare-size-radius-bubble);
+  border-radius: var(--flare-size-radius-bubble);
+  border-start-start-radius: var(--flare-size-radius-bubble-tail);
   background: var(--flare-color-message-incoming-background);
   box-shadow: none;
   outline: none;
+}
+
+.message-row--trailing .message-bubble:not(.message-bubble--chromeless-media) {
+  border-start-start-radius: var(--flare-size-radius-bubble);
+  border-start-end-radius: var(--flare-size-radius-bubble-tail);
 }
 
 /* Keyboard focus draws an outline, not a shadow: the desktop hover and focus-within shadows would
@@ -267,8 +290,6 @@ button.message-avatar::after {
 }
 
 .message-bubble.message-bubble-self:not(.message-bubble--chromeless-media) {
-  border-radius: var(--flare-size-radius-bubble) var(--flare-size-radius-bubble-tail)
-    var(--flare-size-radius-bubble) var(--flare-size-radius-bubble);
   color: var(--flare-color-message-outgoing-foreground);
   background: var(--flare-color-message-outgoing-background);
   box-shadow: none;
@@ -671,7 +692,7 @@ button.message-avatar::after {
 
 .message-bubble-self .message-status-bubble-overlay {
   position: absolute;
-  right: 1px;
+  inset-inline-end: 1px;
   bottom: 1px;
   z-index: 2;
   pointer-events: none;
@@ -679,8 +700,8 @@ button.message-avatar::after {
   transition: opacity var(--flare-component-motion-fast);
 }
 
-.message-row--self .message-bubble:hover .message-status-bubble-overlay,
-.message-row--self .message-bubble .message-status-bubble-overlay--persistent {
+.message-bubble-self:hover .message-status-bubble-overlay,
+.message-bubble-self .message-status-bubble-overlay--persistent {
   opacity: 1;
 }
 

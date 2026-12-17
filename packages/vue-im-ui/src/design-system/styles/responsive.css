@@ -165,11 +165,11 @@
 
   /* These used to carry a `[data-viewport="desktop"]` prefix as well, which is the window asking the
      same question twice. The timeline's own width is the one that matters here. */
-  .message-row--self {
+  .message-row--trailing {
     padding-inline-end: 4px;
   }
 
-  .message-row:not(.message-row--self) {
+  .message-row:not(.message-row--trailing) {
     padding-inline-start: 4px;
   }
 }

@@ -1,0 +1,79 @@
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
+import { h, ref, type Component } from "vue";
+import { describe, expect, it } from "vitest";
+import vectors from "../../../../../spec/message-alignment-vectors.json";
+import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
+import type { MessageLike } from "../../shared/contracts/messageRow";
+import MessageBubble from "./MessageBubble.vue";
+import MessageList from "./MessageList.vue";
+
+function messagesFor(rows: typeof vectors.cases[number]["rows"]): MessageLike[] {
+  return rows.map((row, index) => {
+    const at = 1_792_632_600_000 + index * 30_000;
+    const content = row.surface === "card"
+      ? { contentType: "card", cardType: "user", id: "card-user", title: "Card" }
+      : { contentType: "text", text: row.id };
+    return {
+      serverId: row.id, clientMsgId: row.id, senderId: row.senderId, senderDisplayName: row.senderId,
+      conversationSeq: index + 1, createdAt: at, clientCreatedAt: at, messageType: 1,
+      content, status: "read", isRecalled: false, isRead: true,
+      timelineKey: row.id, timelineSortTs: at, attributes: {},
+    };
+  });
+}
+
+describe("message alignment vectors", () => {
+  it.each(vectors.cases)("$name", (vector) => {
+    const host = mount(FlareUiProvider, {
+      props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
+      slots: { default: () => h("div", { dir: vector.direction }, [
+        h(MessageList as Component, {
+          messages: messagesFor(vector.rows), conversationKind: vector.conversationKind,
+          alignment: vector.alignment, currentUserId: "me", hasOlder: false,
+        }),
+      ]) },
+    });
+    try {
+      const bubbles = host.findAllComponents(MessageBubble);
+      expect(bubbles).toHaveLength(vector.rows.length);
+      for (const [index, expected] of vector.rows.entries()) {
+        const bubble = bubbles[index];
+        const row = bubble.props("rowPresentation")!;
+        expect(row.avatarPlacement, expected.id).toBe(expected.side);
+        expect(row.tail, expected.id).toBe(expected.tail);
+        expect(bubble.find(".message-avatar").exists(), expected.id).toBe(expected.avatar);
+        expect(bubble.find(".message-meta__name").exists(), expected.id).toBe(expected.name);
+        expect(bubble.attributes("data-surface"), expected.id).toBe(expected.surface);
+        expect(bubble.classes().includes("message-row--trailing"), expected.id).toBe(expected.side === "trailing");
+        if (expected.surface === "card") expect(bubble.get(".im-contact-card").text()).toContain("Card");
+        if (expected.surface === "bubble") {
+          const painted = bubble.get(".message-bubble");
+          expect(painted.classes().includes("message-bubble-self"), expected.id).toBe(expected.outgoing);
+          if (expected.outgoing) expect(painted.attributes("aria-label")).toMatch(/^You/);
+        }
+      }
+    } finally {
+      host.unmount();
+    }
+  });
+
+  it("realigns a mounted row without replacing it", async () => {
+    const alignment = ref("split");
+    const host = mount(FlareUiProvider, {
+      slots: { default: () => h(MessageList as Component, {
+        messages: messagesFor(vectors.cases[0].rows), currentUserId: "me", hasOlder: false, alignment: alignment.value,
+      }) },
+    });
+    try {
+      const row = host.get("[data-message-id=own-first]").element;
+      expect(host.findComponent(MessageBubble).props("rowPresentation")?.avatarPlacement).toBe("trailing");
+      alignment.value = "leading";
+      await host.vm.$nextTick();
+      expect(host.get("[data-message-id=own-first]").element).toBe(row);
+      expect(host.findComponent(MessageBubble).props("rowPresentation")?.avatarPlacement).toBe("leading");
+    } finally {
+      host.unmount();
+    }
+  });
+});

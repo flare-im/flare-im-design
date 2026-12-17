@@ -2198,6 +2198,13 @@
       "docExamples": {
         "variants": [
           {
+            "name": "alignment",
+            "values": [
+              "split",
+              "leading"
+            ]
+          },
+          {
             "name": "entry",
             "values": [
               "{ rowId: string, occurrence: object }",

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { watch } from "vue";
+import type { FlareMessageAlignment } from "../../shared/contracts/message-grouping";
 import type { FlareConversationKind } from "../../shared/contracts/conversation";
 import MessageBubble from "./MessageBubble.vue";
 import FlareDatePill from "./FlareDatePill.vue";
@@ -18,6 +19,8 @@ import { useOverlayMotion } from "../general/overlay-motion";
 export interface MessageListProps {
   /** Keep the timeline rows in a shared readable column on wide panes. */
   readable?: boolean;
+  /** Whether all messages share the leading edge. */
+  alignment?: FlareMessageAlignment;
   conversationId?: string;
   conversationKind?: FlareConversationKind;
   messages: readonly MessageLike[];
@@ -72,6 +75,7 @@ export interface MessageListProps {
 }
 
 const props = withDefaults(defineProps<MessageListProps>(), {
+  alignment: "split",
   showIncomingAvatar: true,
   showSelfAvatar: true,
   showGroupSenderName: true,
@@ -321,6 +325,7 @@ defineExpose({
     <span
       v-if="swipeAffordance"
       class="message-list__swipe-reply"
+      :class="{ 'message-list__swipe-reply--trailing': swipeAffordance.trailing }"
       aria-hidden="true"
       data-swipe-reply-affordance="true"
       :style="{ top: `${swipeAffordance.top}px`, height: `${swipeAffordance.height}px`, opacity: swipeAffordance.progress }"
@@ -368,7 +373,7 @@ defineExpose({
 @media (prefers-reduced-motion: no-preference) {
   .message-list :deep(.message-row--swipe-settling) { transition: transform var(--flare-component-motion-fast); }
 }
-/* The reply glyph behind the dragged row, at the leading edge; it is drawn in full exactly at the arming distance. */
+/* The reply glyph behind the dragged row, at its resting edge; it is drawn in full exactly at the arming distance. */
 .message-list__swipe-reply {
   position: absolute;
   inset-inline-start: var(--flare-size-spacing-md);
@@ -376,6 +381,10 @@ defineExpose({
   align-items: center;
   color: var(--flare-color-text-tertiary);
   pointer-events: none;
+}
+.message-list__swipe-reply--trailing {
+  inset-inline-start: auto;
+  inset-inline-end: var(--flare-size-spacing-md);
 }
 /* Keep a locate's temporary translation out of scrollHeight and paging geometry. */
 .message-list-clip { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100%; overflow: clip; }

@@ -251,11 +251,12 @@ const { mediaHoverAction, mediaActionClassNames, fileInlineMediaAction, mediaIss
 });
 
 // The hover toolbar shares a row with the bubble; without it the bubble sits in the host directly (a fragment).
-const ToolbarRow: FunctionalComponent<{ on: boolean; self?: boolean }> = (row, { slots }) =>
+const trailing = computed(() => rowPresentation.value.avatarPlacement === "trailing");
+const ToolbarRow: FunctionalComponent<{ on: boolean; trailing: boolean }> = (row, { slots }) =>
   row.on
-    ? h("div", { class: ["message-bubble-toolbar-row", { "message-bubble-toolbar-row--self": row.self }] }, slots.default?.())
+    ? h("div", { class: ["message-bubble-toolbar-row", { "message-bubble-toolbar-row--trailing": row.trailing }] }, slots.default?.())
     : slots.default?.();
-ToolbarRow.props = ["on", "self"];
+ToolbarRow.props = ["on", "trailing"];
 
 /**
  * 时间戳与状态跟在最后一行右侧，而不是自己另起一行。
@@ -288,7 +289,7 @@ const bubbleClassNames = computed(() => [
 ]);
 
 const bubbleHostClassNames = computed(() => ({
-  "message-bubble-host--self": props.self,
+  "message-bubble-host--trailing": trailing.value,
   "message-bubble-host--toolbar-beside":
     showMenuChrome.value && profile.value.showHoverToolbar,
   "message-bubble-host--chromeless-card": isChromelessCard.value,
@@ -296,7 +297,9 @@ const bubbleHostClassNames = computed(() => ({
 }));
 
 const dropdownPlacement = computed(() =>
-  profile.value.mode === "tablet" ? "right-start" : "bottom-start",
+  profile.value.mode === "tablet"
+    ? (trailing.value ? "left-start" : "right-start")
+    : (trailing.value ? "bottom-end" : "bottom-start"),
 );
 
 useLongPress(bubbleAnchorRef, {
@@ -325,7 +328,8 @@ function emitMediaHoverAction(): void {
     v-message-change="message"
     class="message-row"
     :class="{
-      'message-row--self': self,
+      'message-row--trailing': trailing,
+      'message-row--own': self,
       'message-row--selected': showSelectControl && selected,
       'message-row--system': isSystemLike,
       'message-row--recalled': isRecalled,
@@ -334,7 +338,7 @@ function emitMediaHoverAction(): void {
       'message-row--with-meta': showSenderMeta,
       'message-row--with-avatar': showSenderAvatar,
       'message-row--avatar-gutter': reserveAvatarSpace,
-      'message-row--avatar-trailing': reserveAvatarSpace && rowPresentation.avatarPlacement === 'trailing',
+      'message-row--avatar-trailing': reserveAvatarSpace && trailing,
     }"
     :data-menu-surface="profile.mode"
     :data-message-id="messageId()"
@@ -362,7 +366,7 @@ function emitMediaHoverAction(): void {
       v-if="showSenderAvatar"
       :type="canOpenSender ? 'button' : undefined"
       class="message-avatar"
-      :class="{ 'message-avatar--trailing': rowPresentation.avatarPlacement === 'trailing' }"
+      :class="{ 'message-avatar--trailing': trailing }"
       :style="senderAvatarUrl ? undefined : { background: senderTint.bg, color: senderTint.fg }"
       :aria-hidden="canOpenSender ? undefined : true"
       :aria-label="canOpenSender ? senderLabel : undefined"
@@ -404,7 +408,7 @@ function emitMediaHoverAction(): void {
       :inert="multiSelectMode || undefined"
     >
       <!-- With the hover toolbar the menu and the toolbar share a row; otherwise the menu sits in the host itself. -->
-      <ToolbarRow :on="showMenuChrome && profile.showHoverToolbar" :self="self">
+      <ToolbarRow :on="showMenuChrome && profile.showHoverToolbar" :trailing="trailing">
         <MessageMenu
           ref="menuRef"
           :message="message"

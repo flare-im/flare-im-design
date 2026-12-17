@@ -2616,6 +2616,15 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 登录账号 · Sign-in accounts
     public var settingsLoginKeys: String { text("settings.loginKeys") }
 
+    /// 全部靠左 · All on the left
+    public var settingsMessageAlignmentLeading: String { text("settings.messageAlignment.leading") }
+
+    /// 左右分开 · Split
+    public var settingsMessageAlignmentSplit: String { text("settings.messageAlignment.split") }
+
+    /// 消息对齐 · Message alignment
+    public var settingsMessageAlignmentTitle: String { text("settings.messageAlignment.title") }
+
     /// 圈子权限 · Moments privacy
     public var settingsMomentsPrivacy: String { text("settings.momentsPrivacy") }
 
@@ -4140,6 +4149,9 @@ private let flareAppStringsZhCN: [String: String] = [
     "settings.languageSaveFailed": "语言设置保存失败，请重试。",
     "settings.loadingContacts": "正在加载好友",
     "settings.loginKeys": "登录账号",
+    "settings.messageAlignment.leading": "全部靠左",
+    "settings.messageAlignment.split": "左右分开",
+    "settings.messageAlignment.title": "消息对齐",
     "settings.momentsPrivacy": "圈子权限",
     "settings.momentsRangeSaveFailed": "圈子范围没有更新，请重试",
     "settings.newPassword": "新密码",
@@ -5217,6 +5229,9 @@ private let flareAppStringsEnUS: [String: String] = [
     "settings.languageSaveFailed": "Couldn't save the language setting. Try again.",
     "settings.loadingContacts": "Loading friends",
     "settings.loginKeys": "Sign-in accounts",
+    "settings.messageAlignment.leading": "All on the left",
+    "settings.messageAlignment.split": "Split",
+    "settings.messageAlignment.title": "Message alignment",
     "settings.momentsPrivacy": "Moments privacy",
     "settings.momentsRangeSaveFailed": "The moments range was not updated. Try again.",
     "settings.newPassword": "New password",

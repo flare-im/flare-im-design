@@ -5,8 +5,10 @@ import 'message_surface.dart';
 
 /// Row presentation, date labels and the unread divider of a timeline
 /// (`spec/message-grouping-vectors.json`, docs/message-surface-and-meta.md
-/// C4). There are no runs: every message row stands alone. Pure: the list and
-/// the shared vectors run the same functions.
+/// C4). Split draws each row with its own avatar. Leading alignment groups
+/// consecutive messages from the same sender.
+
+enum FlareMessageAlignment { split, leading }
 
 enum FlareAvatarPlacement { leading, trailing }
 
@@ -15,14 +17,21 @@ class FlareMessageRowPresentation {
     this.showAvatar = false,
     this.reserveAvatarSpace = false,
     this.showSenderName = false,
-    this.avatarPlacement = FlareAvatarPlacement.leading,
+    FlareAvatarPlacement? avatarPlacement,
     this.tail = false,
-  });
+  }) : _avatarPlacement = avatarPlacement;
 
   final bool showAvatar;
   final bool reserveAvatarSpace;
   final bool showSenderName;
-  final FlareAvatarPlacement avatarPlacement;
+  final FlareAvatarPlacement? _avatarPlacement;
+  FlareAvatarPlacement get avatarPlacement =>
+      _avatarPlacement ?? FlareAvatarPlacement.leading;
+
+  /// A stand-alone bubble can omit placement and use the sender's side.
+  bool isTrailing({required bool self}) => _avatarPlacement == null
+      ? self
+      : _avatarPlacement == FlareAvatarPlacement.trailing;
 
   /// Draw the bubble tail: every bubble surface has one.
   final bool tail;
@@ -55,30 +64,38 @@ class FlareTimelineItem {
   final FlareMessageSurface surface;
 }
 
-/// What a row draws (rules.presentation and rules.tail): incoming rows show
-/// the avatar and, in groups, the sender name; the viewer's own rows show
-/// their avatar on the trailing side unless [showSelfAvatar] is off; centered
-/// rows draw no avatar, name, gutter or tail; every bubble draws a tail.
+/// The row’s avatar, sender name and logical side. Centered rows draw none
+/// of that chrome. A continuation keeps the avatar gutter.
 FlareMessageRowPresentation flareMessageRowPresentation({
   required FlareTimelineItem item,
   required String currentUserId,
   required bool groupConversation,
+  FlareMessageAlignment alignment = FlareMessageAlignment.split,
+  FlareTimelineItem? previous,
   bool showIncomingAvatar = true,
   bool showSelfAvatar = true,
   bool showGroupSenderName = true,
 }) {
   final self = item.senderId == currentUserId;
-  final placement = self
+  final placement = self && alignment == FlareMessageAlignment.split
       ? FlareAvatarPlacement.trailing
       : FlareAvatarPlacement.leading;
   if (item.surface == FlareMessageSurface.centered) {
     return FlareMessageRowPresentation(avatarPlacement: placement);
   }
   final avatar = self ? showSelfAvatar : showIncomingAvatar;
+  final grouped =
+      alignment == FlareMessageAlignment.leading &&
+      previous?.surface != FlareMessageSurface.centered &&
+      previous?.senderId == item.senderId;
   return FlareMessageRowPresentation(
-    showAvatar: avatar,
+    showAvatar: avatar && !grouped,
     reserveAvatarSpace: avatar,
-    showSenderName: !self && groupConversation && showGroupSenderName,
+    showSenderName:
+        placement == FlareAvatarPlacement.leading &&
+        !grouped &&
+        groupConversation &&
+        showGroupSenderName,
     avatarPlacement: placement,
     tail: item.surface == FlareMessageSurface.bubble,
   );

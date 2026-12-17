@@ -102,6 +102,7 @@ class FlareMessageList extends StatefulWidget {
     required this.messages,
     this.entry,
     required this.currentUserId,
+    this.alignment = FlareMessageAlignment.split,
     this.conversationKind = FlareConversationKind.single,
     this.multiSelectMode = false,
     this.selectedIds = const {},
@@ -162,6 +163,9 @@ class FlareMessageList extends StatefulWidget {
   /// to the send, never to a row key or an acknowledgement.
   final ({String rowId, Object occurrence})? entry;
   final String currentUserId;
+
+  /// Whether all messages share the leading edge.
+  final FlareMessageAlignment alignment;
   final FlareConversationKind conversationKind;
   final bool multiSelectMode;
   final Set<String> selectedIds;

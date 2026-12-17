@@ -9,7 +9,7 @@ const { t } = useFlareI18n();
 </script>
 
 <template>
-  <div class="message-bubble-host" :class="{ 'message-bubble-host--self': self }">
+  <div class="message-bubble-host">
     <div class="message-bubble ephemeral-card" @contextmenu.prevent>
       <strong>
         <FlareIcon :name="photo ? 'eye-off' : 'clock'" aria-hidden="true" />

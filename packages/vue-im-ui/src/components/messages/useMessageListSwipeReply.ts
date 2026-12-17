@@ -16,7 +16,7 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
     onReaderMoves,
   } = prior;
   // ── swipe to reply (spec/swipe-reply-vectors.json) ─────────────────────────────
-  // Touch only, and only while the host takes `swipeReply`: the row follows the finger towards the trailing edge, the
+  // Touch only, and only while the host takes `swipeReply`: the row follows the finger away from the row’s resting edge, the
   // reply glyph fades in up to the arming distance, and letting go past it raises the intent. The list's own vertical
   // scrolling keeps every drag that is not mostly sideways (`touch-action: pan-y` on the rows, and the shared rule).
   // Notices (system lines, recalled messages) are not messages to reply to.
@@ -31,14 +31,15 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
   interface SwipeTrack {
     row: HTMLElement;
     messageId: string;
-    rtl: boolean;
+    towardsLeft: boolean;
+    trailing: boolean;
     gesture: FlareSwipeReplyGesture;
   }
   const viewport = useOptionalViewport();
   let startTouch: Touch | null = null;
   let swipeTrack: SwipeTrack | null = null;
   /** The reply glyph beside the dragged row: where it sits in the list root, and how strongly it is drawn (0 to 1). */
-  const swipeAffordance = ref<{ top: number; height: number; progress: number } | null>(null);
+  const swipeAffordance = ref<{ top: number; height: number; progress: number; trailing: boolean } | null>(null);
 
   function swipeRowFor(target: EventTarget | null): HTMLElement | null {
     if (!(target instanceof Element)) return null;
@@ -61,7 +62,8 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
     const messageId = row?.dataset.messageId;
     if (!row || !messageId) return;
     const rtl = typeof getComputedStyle === "function" && getComputedStyle(row).direction === "rtl";
-    swipeTrack = { row, messageId, rtl, gesture: FLARE_SWIPE_REPLY_NONE };
+    const trailing = row.classList.contains("message-row--trailing");
+    swipeTrack = { row, messageId, towardsLeft: rtl !== trailing, trailing, gesture: FLARE_SWIPE_REPLY_NONE };
   }
 
   function dismissPhoneKeyboard(): void {
@@ -80,7 +82,7 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
     const dx = touch.clientX - startTouch.clientX;
     const dy = touch.clientY - startTouch.clientY;
     const track = swipeTrack;
-    const gesture = track ? flareSwipeReplyGesture(dx, dy, { rtl: track.rtl }) : FLARE_SWIPE_REPLY_NONE;
+    const gesture = track ? flareSwipeReplyGesture(dx, dy, { rtl: track.towardsLeft }) : FLARE_SWIPE_REPLY_NONE;
     // The scroll took this touch: it never went sideways and has moved up or down.
     if (gesture.travel === 0 && !track?.gesture.travel && Math.abs(dy) > SWIPE_SCROLL_SLOP_PX) {
       if (Math.abs(dy) > Math.abs(dx)) dismissPhoneKeyboard();
@@ -103,7 +105,7 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
     const travel = track.gesture.travel;
     track.row.classList.add("message-row--swiping");
     track.row.classList.remove("message-row--swipe-settling");
-    track.row.style.transform = travel > 0 ? `translateX(${track.rtl ? -travel : travel}px)` : "";
+    track.row.style.transform = travel > 0 ? `translateX(${track.towardsLeft ? -travel : travel}px)` : "";
     const root = scrollContainerRef.value?.parentElement;
     if (!root || travel <= 0) {
       swipeAffordance.value = null;
@@ -116,6 +118,7 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
       height: rowRect.height,
       // Full strength exactly at the arming distance: the reader sees that letting go replies before doing it.
       progress: Math.min(1, travel / FLARE_SWIPE_REPLY_ARM_DISTANCE),
+      trailing: track.trailing,
     };
   }
 
@@ -137,7 +140,7 @@ export function useMessageListSwipeReply(props: MessageListProps, emit: MessageL
   }
 
   // Entering multi-select mid-drag puts the row back without replying.
-  watch(() => props.multiSelectMode, (selecting) => { if (selecting) releaseSwipe(false); });
+  watch([() => props.multiSelectMode, () => props.alignment], () => releaseSwipe(false));
   return {
     SWIPE_SCROLL_SLOP_PX,
     SWIPE_SETTLE_MS,

@@ -8,7 +8,7 @@
   width: fit-content;
 }
 
-.message-row--self .message-menu-anchor.has-reactions {
+.message-row--trailing .message-menu-anchor.has-reactions {
   align-items: flex-end;
 }
 
@@ -29,9 +29,12 @@
   contain-intrinsic-inline-size: calc(2 * var(--reaction-footer-chip-width) + var(--reaction-footer-meta-width));
 }
 
-.message-row--self .message-reactions {
+.message-row--own .message-reactions {
   /* Reserve the extra space a delivery indicator uses next to the time. */
   --reaction-footer-meta-width: calc(var(--flare-size-layout-touch-target-min) + var(--flare-size-icon-size-md));
+}
+
+.message-row--trailing .message-reactions {
   justify-content: flex-end;
 }
 
@@ -45,7 +48,7 @@
   color: var(--flare-color-message-meta-foreground);
 }
 
-.message-row--self .message-reactions > .message-meta-row {
+.message-row--trailing .message-reactions > .message-meta-row {
   margin-inline-start: 0;
 }
 

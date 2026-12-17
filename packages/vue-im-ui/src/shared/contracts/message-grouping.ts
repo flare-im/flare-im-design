@@ -1,10 +1,12 @@
 /**
  * Row presentation and date labels (docs/message-surface-and-meta.md C4). Pure rules, tested against
- * spec/message-grouping-vectors.json by all four kits. There are no runs: every message stands alone with its own
- * avatar, its sender name in groups and a tail on its bubble; centered rows (system, recall, delete) carry none.
+ * spec/message-grouping-vectors.json by all four kits. Split draws each row with its own avatar. Leading alignment groups consecutive
+ * messages from the same sender. Centered rows break a group.
  */
 import type { FlareConversationKind } from "./conversation";
 import type { FlareMessageSurface } from "./message-surface";
+
+export type FlareMessageAlignment = "split" | "leading";
 
 export interface FlareMessageRowPresentation {
   showAvatar: boolean;
@@ -16,6 +18,7 @@ export interface FlareMessageRowPresentation {
 }
 
 export interface FlareMessageGroupingOptions {
+  alignment?: FlareMessageAlignment;
   showIncomingAvatar?: boolean;
   showSelfAvatar?: boolean;
   showGroupSenderName?: boolean;
@@ -34,18 +37,19 @@ export function messageRowPresentation(
   currentUserId: string,
   conversationKind: FlareConversationKind | undefined,
   options: FlareMessageGroupingOptions = {},
+  grouped = false,
 ): FlareMessageRowPresentation {
   const self = item.senderId === currentUserId;
-  const avatarPlacement = self ? "trailing" : "leading";
+  const avatarPlacement = self && options.alignment !== "leading" ? "trailing" : "leading";
   const surface = item.surface ?? "bubble";
   if (surface === "centered") {
     return { showAvatar: false, reserveAvatarSpace: false, showSenderName: false, avatarPlacement, tail: false };
   }
   const avatarOn = self ? (options.showSelfAvatar ?? true) : (options.showIncomingAvatar ?? true);
   return {
-    showAvatar: avatarOn,
+    showAvatar: avatarOn && !grouped,
     reserveAvatarSpace: avatarOn,
-    showSenderName: !self && conversationKind === "group" && (options.showGroupSenderName ?? true),
+    showSenderName: avatarPlacement === "leading" && !grouped && conversationKind === "group" && (options.showGroupSenderName ?? true),
     avatarPlacement,
     tail: surface === "bubble",
   };
@@ -111,7 +115,10 @@ export function flareTimelineRows(
       previous = day;
     }
     if (context.unreadFromId && item.id === context.unreadFromId) rows.push({ kind: "unread" });
-    rows.push({ kind: "message", index, presentation: messageRowPresentation(item, currentUserId, conversationKind, options) });
+    const previousRow = rows.at(-1);
+    const prior = previousRow?.kind === "message" ? items[previousRow.index] : undefined;
+    const grouped = options.alignment === "leading" && prior?.surface !== "centered" && prior?.senderId === item.senderId;
+    rows.push({ kind: "message", index, presentation: messageRowPresentation(item, currentUserId, conversationKind, options, grouped) });
   });
   return rows;
 }

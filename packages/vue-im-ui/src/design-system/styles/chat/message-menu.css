@@ -8,9 +8,9 @@
   max-width: min(var(--flare-component-bubble-max-width), 100%);
 }
 
-.message-bubble-host--self {
+.message-bubble-host--trailing {
   align-items: flex-end;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .message-bubble-host--toolbar-beside {
@@ -36,7 +36,7 @@
   pointer-events: auto;
 }
 
-.message-bubble-toolbar-row--self {
+.message-bubble-toolbar-row--trailing {
   flex-direction: row-reverse;
 }
 
@@ -50,7 +50,7 @@
   position: absolute;
   z-index: 3;
   top: 50%;
-  left: calc(100% + 8px);
+  inset-inline-start: calc(100% + 8px);
   flex-shrink: 0;
   opacity: 0;
   transform: translateY(-50%);
@@ -72,9 +72,9 @@
   background: color-mix(in srgb, var(--flare-color-scrim) 25%, transparent);
 }
 
-.message-bubble-toolbar-row--self .im-floating-bar--beside-bubble {
-  right: calc(100% + 8px);
-  left: auto;
+.message-bubble-toolbar-row--trailing .im-floating-bar--beside-bubble {
+  inset-inline-end: calc(100% + 8px);
+  inset-inline-start: auto;
 }
 
 .message-bubble-host--toolbar-beside:hover .im-floating-bar--beside-bubble,
@@ -133,11 +133,11 @@
   }
 }
 
-.message-bubble-host--self .message-bubble-more {
+.message-bubble-host--trailing .message-bubble-more {
   align-self: flex-end;
 }
 
-.message-row:not(.message-row--self) .message-bubble-more {
+.message-row:not(.message-row--trailing) .message-bubble-more {
   align-self: flex-start;
 }
 
@@ -164,12 +164,12 @@
 }
 
 /* PC：己方消息更贴右缘 */
-[data-viewport="desktop"] .message-row--self .message-bubble-host,
-[data-viewport="desktop"] .message-row--self .message-meta {
+[data-viewport="desktop"] .message-row--trailing .message-bubble-host,
+[data-viewport="desktop"] .message-row--trailing .message-meta {
   max-width: min(82%, 640px);
 }
 
-[data-viewport="desktop"] .message-row--self .message-bubble {
+[data-viewport="desktop"] .message-row--trailing .message-bubble {
   max-width: 100%;
 }
 
@@ -187,7 +187,7 @@
   max-width: 100%;
 }
 
-[data-viewport="desktop"] .message-row--self .message-bubble-host--chromeless-card {
+[data-viewport="desktop"] .message-row--trailing .message-bubble-host--chromeless-card {
   max-width: var(--flare-component-chromeless-card-host-max-width);
 }
 
@@ -196,14 +196,23 @@
   /* 桌面悬停工具条在侧面，不额外改气泡样式 */
 }
 
-/* P5-5: a failed own message's red badge sits outside the surface, on its leading side, and never moves the bubble. */
+/* P5-5: the red badge sits outside the surface, between it and the toolbar. */
 .message-failed-badge {
   position: absolute;
   top: 50%;
-  inset-inline-end: calc(100% + var(--flare-size-spacing-xs));
+  inset-inline-start: calc(100% + var(--flare-size-spacing-xs));
   transform: translateY(-50%);
 }
 
-.message-bubble-host--failed .message-bubble-toolbar-row--self .im-floating-bar--beside-bubble {
-  right: calc(100% + var(--flare-size-spacing-sm) * 2 + var(--flare-size-icon-size-md));
+.message-row--trailing .message-failed-badge {
+  inset-inline-start: auto;
+  inset-inline-end: calc(100% + var(--flare-size-spacing-xs));
+}
+
+.message-bubble-host--failed .message-bubble-toolbar-row:not(.message-bubble-toolbar-row--trailing) .im-floating-bar--beside-bubble {
+  inset-inline-start: calc(100% + var(--flare-size-spacing-sm) * 2 + var(--flare-size-icon-size-md));
+}
+
+.message-bubble-host--failed .message-bubble-toolbar-row--trailing .im-floating-bar--beside-bubble {
+  inset-inline-end: calc(100% + var(--flare-size-spacing-sm) * 2 + var(--flare-size-icon-size-md));
 }

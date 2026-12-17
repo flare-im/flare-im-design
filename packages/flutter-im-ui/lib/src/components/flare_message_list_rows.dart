@@ -96,7 +96,14 @@ class _Empty extends StatelessWidget {
 /// the only way to reply — the message menu carries the same intent — so it
 /// adds no semantics of its own.
 class _SwipeReplyRow extends StatefulWidget {
-  const _SwipeReplyRow({super.key, required this.onReply, required this.child});
+  const _SwipeReplyRow({
+    super.key,
+    required this.side,
+    required this.onReply,
+    required this.child,
+  });
+
+  final FlareAvatarPlacement side;
 
   final VoidCallback onReply;
   final Widget child;
@@ -119,9 +126,17 @@ class _SwipeReplyRowState extends State<_SwipeReplyRow> {
   }
 
   @override
+  void didUpdateWidget(covariant _SwipeReplyRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.side != widget.side) _reset();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final trailing = widget.side == FlareAvatarPlacement.trailing;
+    final towardsLeft = rtl != trailing;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final progress = (_gesture.travel / flareSwipeReplyArmDistance).clamp(
       0.0,
@@ -134,7 +149,7 @@ class _SwipeReplyRowState extends State<_SwipeReplyRow> {
         _dx += details.delta.dx;
         _dy += details.delta.dy;
         _dragging = true;
-        final next = flareSwipeReplyGesture(_dx, _dy, rtl: rtl);
+        final next = flareSwipeReplyGesture(_dx, _dy, rtl: towardsLeft);
         // Crossing the arming distance changes what letting go means, so it is felt as well as seen.
         if (flareHapticCrossed(was: _gesture.armed, now: next.armed)) {
           flareHapticTick();
@@ -152,10 +167,12 @@ class _SwipeReplyRowState extends State<_SwipeReplyRow> {
           Positioned.fill(
             child: IgnorePointer(
               child: Align(
-                alignment: AlignmentDirectional.centerStart,
+                alignment: trailing
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: FlareSizes.spacingMd,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: FlareSizes.spacingMd,
                   ),
                   child: Opacity(
                     key: const ValueKey('swipe-reply-affordance'),
@@ -181,7 +198,7 @@ class _SwipeReplyRowState extends State<_SwipeReplyRow> {
                 : FlareMotion.fast,
             curve: FlareMotion.fastCurve,
             builder: (context, travel, child) => Transform.translate(
-              offset: Offset(rtl ? -travel : travel, 0),
+              offset: Offset(towardsLeft ? -travel : travel, 0),
               child: child,
             ),
             child: widget.child,
@@ -337,6 +354,10 @@ extension _FlareMessageListRows on _FlareMessageListState {
     final surface = _surfaces[i];
     final presentation = flareMessageRowPresentation(
       item: _items[i],
+      alignment: widget.alignment,
+      previous: i == 0 || _dayStarts.contains(i) || i == _unreadIndex
+          ? null
+          : _items[i - 1],
       currentUserId: widget.currentUserId,
       groupConversation: widget.conversationKind == FlareConversationKind.group,
       showIncomingAvatar: widget.showIncomingAvatar,
@@ -359,7 +380,13 @@ extension _FlareMessageListRows on _FlareMessageListState {
       onLongPress: widget.menu == null
           ? widget.onMessageLongPress
           : _openMenuSheet,
-      onContextMenu: widget.menu == null ? null : _openPointerMenu,
+      onContextMenu: widget.menu == null
+          ? null
+          : (message, position) => _openPointerMenu(
+              message,
+              position,
+              presentation.avatarPlacement,
+            ),
       onAvatarTap: widget.onAvatarTap,
       onMediaAction: widget.onMediaAction,
       onOpenFile: widget.onOpenFile,
@@ -398,6 +425,7 @@ extension _FlareMessageListRows on _FlareMessageListState {
         surface != FlareMessageSurface.centered) {
       bubble = _SwipeReplyRow(
         key: ValueKey('swipe-reply-${msg.id}'),
+        side: presentation.avatarPlacement,
         onReply: () => widget.onSwipeReply!(msg),
         child: bubble,
       );

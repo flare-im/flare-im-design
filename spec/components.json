@@ -7399,6 +7399,15 @@
           }
         },
         {
+          "name": "alignment",
+          "type": "'split' | 'leading'",
+          "platforms": ["vue", "flutter"],
+          "description": {
+            "en": "Split by sender by default. Leading places every message on the logical start side.",
+            "zh": "默认左右分开。设为 leading 时所有消息靠行首，RTL 时镜像。"
+          }
+        },
+        {
           "name": "messages",
           "type": "Message[]",
           "required": true,

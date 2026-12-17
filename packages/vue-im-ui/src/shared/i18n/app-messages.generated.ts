@@ -777,6 +777,11 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "helpAbout": "帮助与关于",
       "loadingContacts": "正在加载好友",
       "loginKeys": "登录账号",
+      "messageAlignment": {
+        "leading": "全部靠左",
+        "split": "左右分开",
+        "title": "消息对齐"
+      },
       "momentsPrivacy": "圈子权限",
       "momentsRangeSaveFailed": "圈子范围没有更新，请重试",
       "newPassword": "新密码",
@@ -1743,6 +1748,11 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "helpAbout": "Help and about",
       "loadingContacts": "Loading friends",
       "loginKeys": "Sign-in accounts",
+      "messageAlignment": {
+        "leading": "All on the left",
+        "split": "Split",
+        "title": "Message alignment"
+      },
       "momentsPrivacy": "Moments privacy",
       "momentsRangeSaveFailed": "The moments range was not updated. Try again.",
       "newPassword": "New password",

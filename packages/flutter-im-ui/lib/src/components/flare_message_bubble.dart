@@ -332,6 +332,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
   FlareMessageBubble get b => widget.bubble;
   FlareMessageData get message => b.message;
   bool get _self => b._self;
+  bool get _trailing => b.rowPresentation.isTrailing(self: _self);
   bool get _group => b.conversationKind == FlareConversationKind.group;
 
   /// What the receipt shows: the lifecycle's projection outranks the status.
@@ -367,7 +368,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
     final capabilities = flareCapabilitiesOf(context);
-    final self = _self;
+    final trailing = _trailing;
     final presentation = b.rowPresentation;
     final selecting = b.multiSelectMode && !message.isEphemeral;
     final toolbarAvailable =
@@ -404,14 +405,14 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
             ? _avatar(presentation.showAvatar, _avatarGap(pane))
             : null;
         return Row(
-          mainAxisAlignment: self
+          mainAxisAlignment: trailing
               ? MainAxisAlignment.end
               : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (!self && avatar != null) avatar,
+            if (!trailing && avatar != null) avatar,
             Flexible(child: _column(context, colors, pane, toolbar: toolbar)),
-            if (self && avatar != null) avatar,
+            if (trailing && avatar != null) avatar,
           ],
         );
       },
@@ -494,6 +495,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
 
   Widget _selection(Widget row, double gutter) {
     final colors = MessageBatchColors.of(context);
+    final direction = Directionality.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: gutter - 7, vertical: 1),
       child: MessageBatchTint(
@@ -510,9 +512,16 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
             vertical: rowPadding - 1,
           ),
           child: Row(
+            textDirection: !_trailing
+                ? direction
+                : direction == TextDirection.ltr
+                ? TextDirection.rtl
+                : TextDirection.ltr,
             children: [
               Padding(
-                padding: const EdgeInsetsDirectional.only(start: 8, end: 14),
+                padding: _trailing
+                    ? const EdgeInsetsDirectional.only(start: 14, end: 8)
+                    : const EdgeInsetsDirectional.only(start: 8, end: 14),
                 child: FlareMessageChange(
                   value: b.selected,
                   child: Container(
@@ -631,8 +640,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
       ? FlareSizes.spacing2xs
       : FlareSizes.spacing2sm + 1;
 
-  /// The sender's avatar beside the surface: leading for others (a tap opens
-  /// the profile), trailing for the viewer's own.
+  /// The avatar sits on the row’s side. A tap can open another sender’s profile.
   Widget _avatar(bool show, double gap) {
     const size = FlareSizes.componentMessageAvatarSize;
     if (!show) return SizedBox(width: size + gap);
@@ -643,7 +651,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
       size: size,
     );
     return Padding(
-      padding: _self
+      padding: _trailing
           ? EdgeInsetsDirectional.only(start: gap)
           : EdgeInsetsDirectional.only(end: gap),
       child: _self
@@ -680,7 +688,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
               maxWidth: _surfaceWidth(pane) + _toolbarSpace(toolbar),
             ),
             child: _BubbleColumn(
-              end: self,
+              end: _trailing,
               textDirection: Directionality.of(context),
               fitLast: _hasReactions,
               metaGap: FlareSizes.spacingXs,
@@ -688,7 +696,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
             ),
           );
     return Column(
-      crossAxisAlignment: self
+      crossAxisAlignment: _trailing
           ? CrossAxisAlignment.end
           : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -714,13 +722,13 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     );
     final actionRoom = _belowKeyRoom(layout);
     return Padding(
-      padding: _self
+      padding: _trailing
           ? EdgeInsetsDirectional.only(start: _toolbarSpace(toolbar))
           : EdgeInsetsDirectional.only(end: _toolbarSpace(toolbar)),
       child: FlareReactionSummary(
         reactions: message.reactions,
         hideAdd: true,
-        alignEnd: _self,
+        alignEnd: _trailing,
         onToggle: b.onReact == null || b.multiSelectMode
             ? null
             : (emoji) => b.onReact!(message, emoji),
@@ -741,11 +749,15 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (_self) SizedBox(width: _failedBadge ? 0 : _retrySpace),
-        if (_self && toolbar != null) ...[toolbar, gap],
-        if (_failedBadge) ...[_failedStatus(), gap],
+        if (_trailing && _self && !_failedBadge)
+          const SizedBox(width: _retrySpace),
+        if (_trailing && toolbar != null) ...[toolbar, gap],
+        if (_trailing && _failedBadge) ...[_failedStatus(), gap],
         Flexible(child: surface),
-        if (!_self && toolbar != null) ...[gap, toolbar],
+        if (!_trailing && _failedBadge) ...[gap, _failedStatus()],
+        if (!_trailing && toolbar != null) ...[gap, toolbar],
+        if (!_trailing && _self && !_failedBadge)
+          const SizedBox(width: _retrySpace),
       ],
     );
   }
@@ -776,7 +788,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
   /// Incoming controls sit after the frame, but its footer still ends at the
   /// frame's edge. Outgoing footers already share their frame's trailing edge.
   Widget _footerWithActions(Widget footer, Widget? toolbar) {
-    if (_self || toolbar == null) return footer;
+    if (_trailing || _toolbarSpace(toolbar) == 0) return footer;
     return Padding(
       padding: EdgeInsetsDirectional.only(end: _toolbarSpace(toolbar)),
       child: footer,

@@ -307,16 +307,26 @@ extension _FlareMessageListMenu on _FlareMessageListState {
 
   /// Escape from reactions goes back to the original anchor with a fresh
   /// snapshot, keeping one revocation scope across both routes.
-  void _openPointerMenu(FlareMessageData message, Offset position) {
+  void _openPointerMenu(
+    FlareMessageData message,
+    Offset position,
+    FlareAvatarPlacement side,
+  ) {
     _cancelMenu();
     final target = _menuTarget = _MessageMenuTarget(
       message,
       _pressedPictureOf(message),
       _MessageMenuKind.pointer,
     );
-    unawaited(
-      _showPointerMenu(target, Rect.fromLTWH(position.dx, position.dy, 0, 0)),
-    );
+    final row = _rowKeys[message.id]?.currentContext?.findRenderObject();
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // A point aligns the menu's start edge. A trailing row anchors its end
+    // edge at the pointer, using the row's logical start as the other edge.
+    final start = side == FlareAvatarPlacement.trailing && row is RenderBox
+        ? row.localToGlobal(Offset(rtl ? row.size.width : 0, 0)).dx
+        : position.dx;
+    final anchor = Rect.fromPoints(Offset(start, position.dy), position);
+    unawaited(_showPointerMenu(target, anchor));
   }
 
   Future<void> _showPointerMenu(_MessageMenuTarget target, Rect anchor) async {
@@ -377,6 +387,7 @@ extension _FlareMessageListMenu on _FlareMessageListState {
     if (previous.conversationId != widget.conversationId ||
         previous.currentUserId != widget.currentUserId ||
         previous.windowId != widget.windowId ||
+        previous.alignment != widget.alignment ||
         message == null) {
       _cancelMenu();
       return;

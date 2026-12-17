@@ -2600,6 +2600,15 @@ class FlareAppStrings private constructor(
     /** 登录账号 · Sign-in accounts */
     val settingsLoginKeys: String get() = text("settings.loginKeys")
 
+    /** 全部靠左 · All on the left */
+    val settingsMessageAlignmentLeading: String get() = text("settings.messageAlignment.leading")
+
+    /** 左右分开 · Split */
+    val settingsMessageAlignmentSplit: String get() = text("settings.messageAlignment.split")
+
+    /** 消息对齐 · Message alignment */
+    val settingsMessageAlignmentTitle: String get() = text("settings.messageAlignment.title")
+
     /** 圈子权限 · Moments privacy */
     val settingsMomentsPrivacy: String get() = text("settings.momentsPrivacy")
 
@@ -4138,6 +4147,9 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["settings.languageSaveFailed"] = "语言设置保存失败，请重试。"
     table["settings.loadingContacts"] = "正在加载好友"
     table["settings.loginKeys"] = "登录账号"
+    table["settings.messageAlignment.leading"] = "全部靠左"
+    table["settings.messageAlignment.split"] = "左右分开"
+    table["settings.messageAlignment.title"] = "消息对齐"
     table["settings.momentsPrivacy"] = "圈子权限"
     table["settings.momentsRangeSaveFailed"] = "圈子范围没有更新，请重试"
     table["settings.newPassword"] = "新密码"
@@ -4179,12 +4191,12 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["settings.selectedPreference"] = "当前使用"
     table["settings.servicePermissions"] = "服务权限"
     table["settings.servicePermissionsScope"] = "本机"
-    table["settings.sessionLastActive"] = "最近活跃：{time}"
-    table["settings.sessionPlatforms.android"] = "Android"
-    table["settings.sessionPlatforms.flutter"] = "客户端"
 }
 
 private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
+    table["settings.sessionLastActive"] = "最近活跃：{time}"
+    table["settings.sessionPlatforms.android"] = "Android"
+    table["settings.sessionPlatforms.flutter"] = "客户端"
     table["settings.sessionPlatforms.ios"] = "iOS"
     table["settings.sessionPlatforms.linux"] = "Linux"
     table["settings.sessionPlatforms.macos"] = "macOS"
@@ -4332,12 +4344,12 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["task.uploadFailed"] = "请重试或移除失败的附件"
     table["task.uploading"] = "上传中"
     table["task.waiting"] = "你的部分已完成，任务仍在等待其他人。"
-    table["time.daysAgo"] = "{count}天前"
-    table["time.hoursAgo"] = "{count}小时前"
-    table["time.justNow"] = "刚刚"
 }
 
 private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
+    table["time.daysAgo"] = "{count}天前"
+    table["time.hoursAgo"] = "{count}小时前"
+    table["time.justNow"] = "刚刚"
     table["time.minutesAgo"] = "{count}分钟前"
     table["transport.protocolLabel"] = "传输协议"
     table["upload.avatarHint"] = "选择图片预览，确认上传后更新头像。"
@@ -4365,7 +4377,7 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(2148)
+    val table = HashMap<String, String>(2154)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -5249,6 +5261,9 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["settings.languageSaveFailed"] = "Couldn't save the language setting. Try again."
     table["settings.loadingContacts"] = "Loading friends"
     table["settings.loginKeys"] = "Sign-in accounts"
+    table["settings.messageAlignment.leading"] = "All on the left"
+    table["settings.messageAlignment.split"] = "Split"
+    table["settings.messageAlignment.title"] = "Message alignment"
     table["settings.momentsPrivacy"] = "Moments privacy"
     table["settings.momentsRangeSaveFailed"] = "The moments range was not updated. Try again."
     table["settings.newPassword"] = "New password"
@@ -5290,12 +5305,12 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["settings.selectedPreference"] = "Current"
     table["settings.servicePermissions"] = "Service permissions"
     table["settings.servicePermissionsScope"] = "This device"
-    table["settings.sessionLastActive"] = "Last active: {time}"
-    table["settings.sessionPlatforms.android"] = "Android"
-    table["settings.sessionPlatforms.flutter"] = "App"
 }
 
 private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
+    table["settings.sessionLastActive"] = "Last active: {time}"
+    table["settings.sessionPlatforms.android"] = "Android"
+    table["settings.sessionPlatforms.flutter"] = "App"
     table["settings.sessionPlatforms.ios"] = "iOS"
     table["settings.sessionPlatforms.linux"] = "Linux"
     table["settings.sessionPlatforms.macos"] = "macOS"
@@ -5443,12 +5458,12 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["task.uploadFailed"] = "Retry or remove the failed attachment"
     table["task.uploading"] = "Uploading"
     table["task.waiting"] = "You finished your part. Waiting for others."
-    table["time.daysAgo"] = "{count}d ago"
-    table["time.hoursAgo"] = "{count}h ago"
-    table["time.justNow"] = "Just now"
 }
 
 private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
+    table["time.daysAgo"] = "{count}d ago"
+    table["time.hoursAgo"] = "{count}h ago"
+    table["time.justNow"] = "Just now"
     table["time.minutesAgo"] = "{count}m ago"
     table["transport.protocolLabel"] = "Transport"
     table["upload.avatarHint"] = "Preview the image, then upload to update your avatar."
@@ -5476,7 +5491,7 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(2148)
+    val table = HashMap<String, String>(2154)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

@@ -3,7 +3,7 @@ part of 'flare_message_bubble.dart';
 extension _FlareMessageRowSurface on _FlareMessageRowState {
   String _senderLabel(FlareStrings strings) => groupMemberLabel(
     strings,
-    message.senderName,
+    _self ? strings.callYou : message.senderName,
     _group && b.rowPresentation.showSenderName ? message.senderRole : null,
   );
 
@@ -191,7 +191,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
       // Flex still constrains both to the actual pane width.
       constraints: BoxConstraints(maxWidth: maxWidth + _toolbarSpace(toolbar)),
       child: _BubbleColumn(
-        end: self,
+        end: _trailing,
         trailingLast: hasMeta,
         textDirection: Directionality.of(context),
         children: [
@@ -219,7 +219,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
           ? body
           : Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: self
+              crossAxisAlignment: _trailing
                   ? CrossAxisAlignment.end
                   : CrossAxisAlignment.start,
               children: [
@@ -282,8 +282,8 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
     const radius = Radius.circular(FlareSizes.radiusBubble);
     const tail = Radius.circular(FlareSizes.radiusBubbleTail);
     final shape = BorderRadiusDirectional.only(
-      topStart: self ? radius : tail,
-      topEnd: self ? tail : radius,
+      topStart: _trailing ? radius : tail,
+      topEnd: _trailing ? tail : radius,
       bottomStart: radius,
       bottomEnd: radius,
     ).resolve(Directionality.of(context));
@@ -316,7 +316,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
         metaInside &&
         message.uploadProgress == null;
     final content = _BubbleColumn(
-      end: self,
+      end: _trailing,
       quote: quote != null,
       trailingLast: metaInside,
       inlineMeta: inline,

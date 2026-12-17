@@ -110,6 +110,7 @@ export function useMessageListRows(props: MessageListProps, prior: ReturnType<ty
         conversationKind: props.conversationKind,
         unreadFromId: props.unreadFromId,
         options: {
+          alignment: props.alignment,
           showIncomingAvatar: props.showIncomingAvatar,
           showSelfAvatar: props.showSelfAvatar,
           showGroupSenderName: props.showGroupSenderName,
