@@ -131,8 +131,7 @@ final class IconRegistryTests: XCTestCase {
         }
     }
 
-    /// Every symbol exists in the SF Symbols catalogue of the host and was introduced no later than
-    /// iOS 16 / macOS 13 (the 2022 release), the package's deployment floor.
+    /// Every name has a symbol at the deployment floor, including names with newer preferred symbols.
     func testEverySymbolIsInTheCatalogueAtTheDeploymentFloor() throws {
         let path = "/System/Library/CoreServices/CoreGlyphs.bundle/Contents/Resources/name_availability.plist"
         try XCTSkipUnless(FileManager.default.fileExists(atPath: path), "no SF Symbols catalogue on this host")
@@ -141,20 +140,40 @@ final class IconRegistryTests: XCTestCase {
         let symbols = try XCTUnwrap(plist["symbols"] as? [String: String])
         let releases = try XCTUnwrap(plist["year_to_release"] as? [String: [String: String]])
         func iOSVersion(_ year: String) -> [Int] { (releases[year]?["iOS"] ?? "99").split(separator: ".").compactMap { Int($0) } }
+        let firstUse = ["calendar-check": [17, 0], "wallet": [18, 0], "receipt": [18, 2]]
+        XCTAssertEqual(Set(flareIconFloorSymbols.keys), Set(firstUse.keys))
         for (name, symbol) in flareIconMap {
             let year = try XCTUnwrap(symbols[symbol], "\(name): \(symbol) is not an SF Symbol")
             if let floor = flareIconFloorSymbols[name] {
                 // A newer symbol has a floor symbol that every supported system has.
                 let floorYear = try XCTUnwrap(symbols[floor], "\(name): \(floor) is not an SF Symbol")
                 XCTAssertTrue(iOSVersion(floorYear).lexicographicallyPrecedes([16, 1]), "\(name): \(floor) needs iOS \(iOSVersion(floorYear))")
-                XCTAssertTrue(iOSVersion(year).lexicographicallyPrecedes([18, 1]), "\(name): \(symbol) is drawn from iOS 18")
+                let version = try XCTUnwrap(firstUse[name])
+                XCTAssertFalse(version.lexicographicallyPrecedes(iOSVersion(year)), "\(name): \(symbol) needs iOS \(iOSVersion(year))")
                 continue
             }
             XCTAssertTrue(iOSVersion(year).lexicographicallyPrecedes([16, 1]), "\(name): \(symbol) needs iOS \(iOSVersion(year))")
         }
         XCTAssertEqual(Set(flareIconFloorSymbols.keys).subtracting(flareIconMap.keys), [], "a floor symbol for a registry name")
         XCTAssertEqual(flareIconMap["wallet"], "wallet.bifold")
-        if #available(macOS 15.0, *) { XCTAssertEqual(flareIconSymbol("wallet"), "wallet.bifold") }
+    }
+
+    func testNativeSymbolsUseTheFallbackUntilTheirFirstRelease() {
+        if #available(iOS 17.0, macOS 14.0, *) {
+            XCTAssertEqual(flareIconSymbol("calendar-check"), "calendar.badge.checkmark")
+        } else {
+            XCTAssertEqual(flareIconSymbol("calendar-check"), "calendar")
+        }
+        if #available(iOS 18.0, macOS 15.0, *) {
+            XCTAssertEqual(flareIconSymbol("wallet"), "wallet.bifold")
+        } else {
+            XCTAssertEqual(flareIconSymbol("wallet"), "creditcard")
+        }
+        if #available(iOS 18.2, macOS 15.2, *) {
+            XCTAssertEqual(flareIconSymbol("receipt"), "receipt")
+        } else {
+            XCTAssertEqual(flareIconSymbol("receipt"), "doc.text")
+        }
     }
 
     func testIconViewDrawsTheRegistrySymbolAndHidesDecorativeIcons() throws {

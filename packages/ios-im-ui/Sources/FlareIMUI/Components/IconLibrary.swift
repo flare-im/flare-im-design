@@ -41,9 +41,7 @@ public let flareIconNames: [String] = [
     "layers", "list-tree", "calendar-check", "circle", "sun", "receipt", "waveform",
 ]
 
-/// Maps each semantic icon name to the closest SF Symbol name. Every symbol is in the SF Symbols
-/// catalogue at the package's iOS 16 / macOS 13 floor; where the natural symbol is newer or does not
-/// exist, the entry names the closest symbol with the same concept.
+/// Preferred SF Symbols for semantic icons. ``IconView`` handles system availability and shared paths.
 public let flareIconMap: [String: String] = [
     "search": "magnifyingglass",
     "send": "paperplane",
@@ -202,6 +200,8 @@ public let flareIconMap: [String: String] = [
 /// Symbols for the names whose ``flareIconMap`` symbol is newer than the package's iOS 16 / macOS 13 floor: what
 /// ``flareIconSymbol(_:)`` draws on an older system.
 let flareIconFloorSymbols: [String: String] = [
+    "calendar-check": "calendar",
+    "receipt": "doc.text",
     "wallet": "creditcard",
 ]
 
@@ -346,8 +346,14 @@ public func flareIconNameOrFallback(_ name: String?) -> String? {
 func flareIconSymbol(_ name: String) -> String {
     let resolved = flareIconNameOrFallback(name) ?? "plugin"
     if let floor = flareIconFloorSymbols[resolved] {
-        if #available(iOS 18.0, macOS 15.0, *) { return flareIconMap[resolved] ?? floor }
-        return floor
+        switch resolved {
+        case "calendar-check":
+            if #unavailable(iOS 17.0, macOS 14.0) { return floor }
+        case "receipt":
+            if #unavailable(iOS 18.2, macOS 15.2) { return floor }
+        default:
+            if #unavailable(iOS 18.0, macOS 15.0) { return floor }
+        }
     }
     return flareIconMap[resolved] ?? "puzzlepiece.extension"
 }

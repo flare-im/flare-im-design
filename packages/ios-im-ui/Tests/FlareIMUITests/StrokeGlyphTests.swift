@@ -7,6 +7,7 @@ final class StrokeGlyphTests: XCTestCase {
     private let names = [
         "back", "search", "more", "phone", "video", "expand", "collapse", "emoji",
         "mention", "mic", "image", "rich-text", "add", "send", "close",
+        "layers", "list-tree", "calendar-check", "circle", "sun", "receipt", "waveform",
     ]
 
     @MainActor
