@@ -107,6 +107,8 @@ void main() {
           fontPath != null,
         );
         semantics.dispose();
+        // The binding checks debug variables before tear-down callbacks run.
+        debugDefaultTargetPlatformOverride = null;
       });
     }
   }
