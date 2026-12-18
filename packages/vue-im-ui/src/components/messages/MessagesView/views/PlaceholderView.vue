@@ -9,14 +9,16 @@ import { useFlareI18n } from "../../../../shared/i18n/useFlareI18n";
 
 const props = defineProps<{ content?: ContentElem; isSelf: boolean; expired?: boolean }>();
 
-const { t } = useFlareI18n();
+const { locale, t } = useFlareI18n();
 
 // Burn-after-read / hard-delete tombstones are universal IM placeholders; the
 // reason string carries the intent (locale-agnostic tokens + zh 阅后/焚).
 const BURN_REASON_TOKENS = ["burn", "hard_delete", "hard_deleted", "阅后", "焚"];
 
 const nested = computed(() => props.content ? pickNestedPayload(props.content, "placeholder") : {});
-const reason = computed(() => readString(nested.value, "reason").trim().toLowerCase());
+const reason = computed(() => (
+  readString(nested.value, "reason") || readString(props.content ?? {}, "reason")
+).toLowerCase());
 const unsupported = computed(() => reason.value === "fallback");
 const icon = computed(() => {
   if (props.expired || reason.value === "expired") return "clock";
@@ -32,7 +34,7 @@ const preview = computed(() => {
     return t("placeholder.burned");
   }
   // Sender-provided text is not safe to show for an unavailable message.
-  return readString(nested.value, "label") || getContentDecodedPreview(props.content) || t("placeholder.fallback");
+  return readString(nested.value, "label") || getContentDecodedPreview(props.content, locale.value) || t("placeholder.fallback");
 });
 </script>
 

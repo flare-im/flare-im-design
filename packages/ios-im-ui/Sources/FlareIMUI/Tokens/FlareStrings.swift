@@ -1346,6 +1346,8 @@ public struct FlareStringsTable: Sendable {
     public var placeholderExternal: String = "来自外部的消息，无法查看"
     public var placeholderImported: String = "导入的消息，无法查看"
     public var placeholderMigration: String = "迁移的消息，无法查看"
+    public var placeholderUnrecognizedMessage: String = "此版本无法识别这条消息"
+    public var placeholderUnsupportedMessage: String = "当前版本暂不支持这条消息"
     /// en: "[Unknown]"
     public var previewUnknown: String = "[未知]"
     /// en: "Message recalled"

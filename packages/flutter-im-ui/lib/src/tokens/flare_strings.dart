@@ -995,6 +995,8 @@ class FlareStrings {
     this.placeholderExternal = '来自外部的消息，无法查看',
     this.placeholderImported = '导入的消息，无法查看',
     this.placeholderMigration = '迁移的消息，无法查看',
+    this.placeholderUnrecognizedMessage = '此版本无法识别这条消息',
+    this.placeholderUnsupportedMessage = '当前版本暂不支持这条消息',
     // en: [Unknown]
     this.previewUnknown = '[未知]',
     // en: Message recalled
@@ -2889,6 +2891,8 @@ class FlareStrings {
   final String placeholderExternal;
   final String placeholderImported;
   final String placeholderMigration;
+  final String placeholderUnrecognizedMessage;
+  final String placeholderUnsupportedMessage;
   // en: [Unknown]
   final String previewUnknown;
   // en: Message recalled
@@ -4625,6 +4629,8 @@ class FlareStrings {
     String? placeholderExternal,
     String? placeholderImported,
     String? placeholderMigration,
+    String? placeholderUnrecognizedMessage,
+    String? placeholderUnsupportedMessage,
     String? previewUnknown,
     String? systemEventMessageRecalled,
     String? systemEventGroupCreated,
@@ -6075,6 +6081,8 @@ class FlareStrings {
       placeholderExternal: placeholderExternal ?? this.placeholderExternal,
       placeholderImported: placeholderImported ?? this.placeholderImported,
       placeholderMigration: placeholderMigration ?? this.placeholderMigration,
+      placeholderUnrecognizedMessage: placeholderUnrecognizedMessage ?? this.placeholderUnrecognizedMessage,
+      placeholderUnsupportedMessage: placeholderUnsupportedMessage ?? this.placeholderUnsupportedMessage,
       previewUnknown: previewUnknown ?? this.previewUnknown,
       systemEventMessageRecalled: systemEventMessageRecalled ?? this.systemEventMessageRecalled,
       systemEventGroupCreated: systemEventGroupCreated ?? this.systemEventGroupCreated,

@@ -139,6 +139,8 @@ export function getContentDecodedPreview(
         case "external": return resolveFlareMessage(locale, "placeholderExternal");
         case "imported": return resolveFlareMessage(locale, "placeholderImported");
         case "migration": return resolveFlareMessage(locale, "placeholderMigration");
+        case "unknown": return resolveFlareMessage(locale, "placeholderUnrecognizedMessage");
+        case "fallback": return resolveFlareMessage(locale, "placeholderUnsupportedMessage");
         default: return resolveFlareMessage(locale, "preview.placeholder");
       }
     default:

@@ -924,6 +924,8 @@ extension FlareStrings {
         case "placeholderExternal": return self.placeholderExternal
         case "placeholderImported": return self.placeholderImported
         case "placeholderMigration": return self.placeholderMigration
+        case "placeholderUnrecognizedMessage": return self.placeholderUnrecognizedMessage
+        case "placeholderUnsupportedMessage": return self.placeholderUnsupportedMessage
         case "previewUnknown": return self.previewUnknown
         case "systemEventMessageRecalled": return self.systemEventMessageRecalled
         case "systemEventGroupCreated": return self.systemEventGroupCreated
@@ -2178,6 +2180,8 @@ extension FlareStrings {
         case "placeholderExternal": self.placeholderExternal = value
         case "placeholderImported": self.placeholderImported = value
         case "placeholderMigration": self.placeholderMigration = value
+        case "placeholderUnrecognizedMessage": self.placeholderUnrecognizedMessage = value
+        case "placeholderUnsupportedMessage": self.placeholderUnsupportedMessage = value
         case "previewUnknown": self.previewUnknown = value
         case "systemEventMessageRecalled": self.systemEventMessageRecalled = value
         case "systemEventGroupCreated": self.systemEventGroupCreated = value

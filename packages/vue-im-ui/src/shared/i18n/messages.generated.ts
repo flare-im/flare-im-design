@@ -2315,6 +2315,8 @@ export const flareMessagesZhCN: FlareMessageTree = {
   placeholderExternal: "来自外部的消息，无法查看",
   placeholderImported: "导入的消息，无法查看",
   placeholderMigration: "迁移的消息，无法查看",
+  placeholderUnrecognizedMessage: "此版本无法识别这条消息",
+  placeholderUnsupportedMessage: "当前版本暂不支持这条消息",
   voicePreviewTime: "已播放 {elapsed}，剩余 {remaining}",
 };
 
@@ -4677,5 +4679,7 @@ export const flareMessagesEnUS: FlareMessageTree = {
   placeholderExternal: "This external message is unavailable.",
   placeholderImported: "This imported message is unavailable.",
   placeholderMigration: "This migrated message is unavailable.",
+  placeholderUnrecognizedMessage: "This version does not recognize this message.",
+  placeholderUnsupportedMessage: "This version does not support this message.",
   voicePreviewTime: "{elapsed} played, {remaining} remaining",
 };

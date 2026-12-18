@@ -825,6 +825,8 @@ public extension FlareStrings {
             copy.placeholderExternal = "This external message is unavailable."
             copy.placeholderImported = "This imported message is unavailable."
             copy.placeholderMigration = "This migrated message is unavailable."
+            copy.placeholderUnrecognizedMessage = "This version does not recognize this message."
+            copy.placeholderUnsupportedMessage = "This version does not support this message."
             copy.play = "Play"
             copy.pluginBridgeErrorCancelled = "Cancelled"
             copy.pluginBridgeErrorGestureRequired = "Tap the page, then try again"

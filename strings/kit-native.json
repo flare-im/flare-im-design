@@ -798,6 +798,8 @@
       "placeholderExternal",
       "placeholderImported",
       "placeholderMigration",
+      "placeholderUnrecognizedMessage",
+      "placeholderUnsupportedMessage",
       "previewUnknown",
       "systemEventMessageRecalled",
       "systemEventGroupCreated",
@@ -2622,6 +2624,8 @@
       "placeholderExternal",
       "placeholderImported",
       "placeholderMigration",
+      "placeholderUnrecognizedMessage",
+      "placeholderUnsupportedMessage",
       "// en: [Unknown]",
       "previewUnknown",
       "// en: Message recalled",
@@ -4771,6 +4775,8 @@
       "placeholderExternal",
       "placeholderImported",
       "placeholderMigration",
+      "placeholderUnrecognizedMessage",
+      "placeholderUnsupportedMessage",
       "/// en: \"[Unknown]\"",
       "previewUnknown",
       "/// en: \"Message recalled\"",
@@ -15908,6 +15914,16 @@
     "placeholderMigration": {
       "zh": "迁移的消息，无法查看",
       "en": "This migrated message is unavailable.",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "placeholderUnrecognizedMessage": {
+      "zh": "此版本无法识别这条消息",
+      "en": "This version does not recognize this message.",
+      "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "placeholderUnsupportedMessage": {
+      "zh": "当前版本暂不支持这条消息",
+      "en": "This version does not support this message.",
       "kits": ["android", "flutter", "ios", "vue"]
     },
     "previewPlaceholder": {

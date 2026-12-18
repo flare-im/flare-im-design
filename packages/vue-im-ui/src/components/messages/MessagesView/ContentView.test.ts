@@ -2,13 +2,14 @@
 import { mount, enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { afterEach, describe, expect, it } from "vitest";
-import { useFlareI18nProvider } from "../../../shared/i18n/useFlareI18n";
+import { useFlareI18nProvider, type FlareLocale } from "../../../shared/i18n/useFlareI18n";
+import FlareIcon from "../../general/FlareIcon.vue";
 import ContentView from "./ContentView.vue";
 
 enableAutoUnmount(afterEach);
-function mountContent(content: Record<string, unknown>, extra: Record<string, unknown> = {}) {
+function mountContent(content: Record<string, unknown>, extra: Record<string, unknown> = {}, locale: FlareLocale = "zh-CN") {
   const host = mount(defineComponent({ setup() {
-    useFlareI18nProvider("zh-CN");
+    useFlareI18nProvider(locale);
     return () => h(ContentView, { content, isSelf: false, ...extra });
   } }), { attachTo: document.body });
   return host;
@@ -24,6 +25,21 @@ async function mountMedia(content: Record<string, unknown>, extra: Record<string
 // One body per content type: the timeline views are adapters over the contract bodies
 // (Flare*Message), so the rendered root must be the body's own class.
 describe("timeline content bodies are the contract bodies", () => {
+  it.each([
+    ["unknown", "This version does not recognize this message."],
+    ["fallback", "This version does not support this message."],
+  ])("placeholder %s uses the active language", (reason, label) => {
+    const w = mountContent({ contentType: "placeholder", data: { reason } }, {}, "en-US");
+    expect(w.get(".im-placeholder strong").text()).toBe(label);
+  });
+
+  it.each(["hidden", "invisible"])("placeholder %s uses the hidden icon for both input shapes", (reason) => {
+    const flat = mountContent({ contentType: "placeholder", reason });
+    const nested = mountContent({ contentType: "placeholder", data: { reason } });
+    expect(flat.getComponent(FlareIcon).props("name")).toBe("eye-off");
+    expect(nested.getComponent(FlareIcon).props("name")).toBe("eye-off");
+  });
+
   it("system → FlareSystemMessage pill", () => {
     const w = mountContent({ contentType: "system", data: { body: "张三 加入了群聊" } });
     expect(w.find(".fm-sys").text()).toBe("张三 加入了群聊");

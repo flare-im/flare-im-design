@@ -977,6 +977,8 @@ const FlareStrings flareStringsEnglish = FlareStrings(
   placeholderExternal: 'This external message is unavailable.',
   placeholderImported: 'This imported message is unavailable.',
   placeholderMigration: 'This migrated message is unavailable.',
+  placeholderUnrecognizedMessage: 'This version does not recognize this message.',
+  placeholderUnsupportedMessage: 'This version does not support this message.',
   play: 'Play',
   pluginBridgeErrorCancelled: 'Cancelled',
   pluginBridgeErrorGestureRequired: 'Tap the page, then try again',

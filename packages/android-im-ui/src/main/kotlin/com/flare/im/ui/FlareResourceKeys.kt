@@ -630,6 +630,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "placeholderExternal",
     "placeholderImported",
     "placeholderMigration",
+    "placeholderUnrecognizedMessage",
+    "placeholderUnsupportedMessage",
     "previewUnknown",
     "systemEventMessageRecalled",
     "systemEventGroupCreated",
@@ -1900,6 +1902,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "placeholderExternal" -> this.placeholderExternal
     "placeholderImported" -> this.placeholderImported
     "placeholderMigration" -> this.placeholderMigration
+    "placeholderUnrecognizedMessage" -> this.placeholderUnrecognizedMessage
+    "placeholderUnsupportedMessage" -> this.placeholderUnsupportedMessage
     "previewUnknown" -> this.previewUnknown
     "systemEventMessageRecalled" -> this.systemEventMessageRecalled
     "systemEventGroupCreated" -> this.systemEventGroupCreated

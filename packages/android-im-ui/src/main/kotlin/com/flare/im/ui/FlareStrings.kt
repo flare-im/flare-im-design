@@ -1529,6 +1529,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["placeholderImported"] as? String) ?: "导入的消息，无法查看"
     val placeholderMigration: String
         get() = (overrides["placeholderMigration"] as? String) ?: "迁移的消息，无法查看"
+    val placeholderUnrecognizedMessage: String
+        get() = (overrides["placeholderUnrecognizedMessage"] as? String) ?: "此版本无法识别这条消息"
+    val placeholderUnsupportedMessage: String
+        get() = (overrides["placeholderUnsupportedMessage"] as? String) ?: "当前版本暂不支持这条消息"
     val previewUnknown: String
         get() = (overrides["previewUnknown"] as? String) ?: "[未知]"
     val systemEventMessageRecalled: String
@@ -5097,6 +5101,12 @@ class FlareStringsBuilder internal constructor() {
     var placeholderMigration: String
         get() = (values["placeholderMigration"] as? String) ?: "迁移的消息，无法查看"
         set(value) { values["placeholderMigration"] = value }
+    var placeholderUnrecognizedMessage: String
+        get() = (values["placeholderUnrecognizedMessage"] as? String) ?: "此版本无法识别这条消息"
+        set(value) { values["placeholderUnrecognizedMessage"] = value }
+    var placeholderUnsupportedMessage: String
+        get() = (values["placeholderUnsupportedMessage"] as? String) ?: "当前版本暂不支持这条消息"
+        set(value) { values["placeholderUnsupportedMessage"] = value }
     var previewUnknown: String
         get() = (values["previewUnknown"] as? String) ?: "[未知]"
         set(value) { values["previewUnknown"] = value }
