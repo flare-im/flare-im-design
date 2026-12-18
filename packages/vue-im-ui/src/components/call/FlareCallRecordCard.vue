@@ -56,10 +56,10 @@ const STATUS_KEYS: Record<FlareCallRecordStatus, string> = {
   incoming: "callRecord.incoming",
   groupRinging: "callRecord.groupRinging",
   inCall: "callRecord.inCall",
-  groupOngoing: "callRecord.groupOngoing",
+  groupOngoing: "callRecordGroupOngoing",
   groupInProgress: "callRecord.groupInProgress",
   duration: "callRecord.duration",
-  groupEndedDuration: "callRecord.groupEndedDuration",
+  groupEndedDuration: "callRecordGroupEndedDuration",
   groupEnded: "callRecord.groupEnded",
   cancelledByYou: "callRecord.cancelledByYou",
   cancelledByCaller: "callRecord.cancelledByCaller",
@@ -78,7 +78,7 @@ const tone = computed(() => flareCallRecordTone(status.value));
 const action = computed(() => flareCallRecordAction(props));
 const statusText = computed(() =>
   t(STATUS_KEYS[status.value], {
-    count: props.joinedCount ?? 0,
+    n: props.joinedCount ?? 0,
     duration: flareCallDurationLabel(props.durationSeconds ?? 0),
   }),
 );
@@ -119,7 +119,7 @@ function onAction() {
 <template>
   <div
     class="flare-call-record"
-    :class="[`is-${tone}`, { 'has-action': action || inspectOnly, 'has-action-control': action || inspectOnly }]"
+    :class="[`is-${tone}`, { 'is-live-group': scope === 'group' && state === 'ongoing', 'has-action': action || inspectOnly, 'has-action-control': action || inspectOnly }]"
     :role="action === 'callBack' || inspectOnly ? 'button' : 'group'"
     :tabindex="(action === 'callBack' || inspectOnly) && !busy ? 0 : undefined"
     :aria-busy="busy || undefined"
@@ -198,6 +198,10 @@ function onAction() {
   border-radius: var(--flare-size-radius-full);
   color: var(--flare-color-primary-text);
   background: color-mix(in srgb, var(--flare-color-primary) calc(var(--flare-opacity-tint-weak) * 100%), transparent);
+}
+.flare-call-record.is-live-group .flare-call-record__icon {
+  color: var(--flare-color-success-text);
+  background: color-mix(in srgb, var(--flare-color-success) calc(var(--flare-opacity-tint-weak) * 100%), transparent);
 }
 .flare-call-record.is-danger .flare-call-record__icon {
   color: var(--flare-color-error-text);

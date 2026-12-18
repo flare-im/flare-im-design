@@ -88,7 +88,7 @@ describe("FlareCallRecordCard", () => {
     await join.get("[data-call-record-action]").trigger("click");
     const joinCard = join.findComponent(FlareCallRecordCard);
     expect(joinCard.emitted("join")).toBeUndefined();
-    expect(join.text()).toContain("群通话进行中 · 4 人");
+    expect(join.text()).toContain("4 人正在通话");
     await join.findAll("button").find(b => b.text() === "加入通话")!.trigger("click");
     expect(joinCard.emitted("join")).toHaveLength(1);
     expect(joinCard.emitted("callBack")).toBeUndefined();
@@ -121,7 +121,7 @@ describe("FlareCallRecordCard", () => {
 
   it("keeps the record but drops the action when the plugin is unavailable", () => {
     const wrapper = render({ media: "audio", scope: "group", state: "ongoing", joinedCount: 2, viewerIsInitiator: false, canJoin: true, canCallBack: true, disabled: true });
-    expect(wrapper.get("[data-call-record-status]").text()).toBe("群通话进行中 · 2 人");
+    expect(wrapper.get("[data-call-record-status]").text()).toBe("2 人正在通话");
     expect(wrapper.find("[data-call-record-action]").exists()).toBe(false);
     expect(wrapper.get(".flare-call-record").classes()).not.toContain("has-action");
   });

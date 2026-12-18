@@ -6912,12 +6912,13 @@
       ]
     },
     "callRecordGroupEndedDuration": {
-      "zh": "群通话已结束 · 时长 {duration}",
-      "en": "Group call ended · {duration}",
+      "zh": "已结束 · {duration}",
+      "en": "Ended · {duration}",
       "kits": [
         "android",
         "flutter",
-        "ios"
+        "ios",
+        "vue"
       ]
     },
     "callRecordGroupInProgress": {
@@ -6930,12 +6931,13 @@
       ]
     },
     "callRecordGroupOngoing": {
-      "zh": "群通话进行中 · {n} 人",
-      "en": "Group call · {n} joined",
+      "zh": "{n} 人正在通话",
+      "en": "{n} in call",
       "kits": [
         "android",
         "flutter",
-        "ios"
+        "ios",
+        "vue"
       ]
     },
     "callRecordGroupRinging": {
@@ -11696,12 +11698,13 @@
       ]
     },
     "messageBurnAfterRead": {
-      "zh": "阅后即焚",
+      "zh": "阅后销毁",
       "en": "Disappears after reading",
       "kits": [
         "android",
         "flutter",
-        "ios"
+        "ios",
+        "vue"
       ]
     },
     "messageDeleted": {
@@ -11970,12 +11973,13 @@
       }
     },
     "messageReadOnce": {
-      "zh": "仅可查看一次",
-      "en": "Can be opened once",
+      "zh": "仅看一次",
+      "en": "View once",
       "kits": [
         "android",
         "flutter",
-        "ios"
+        "ios",
+        "vue"
       ]
     },
     "messageReadSummaryAllRead": {

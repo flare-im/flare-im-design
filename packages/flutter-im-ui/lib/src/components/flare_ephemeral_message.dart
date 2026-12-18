@@ -49,6 +49,7 @@ class FlareEphemeralMessageCard extends StatelessWidget {
       spacing: FlareSizes.spacingXs,
       children: [
         FlareMessageCardShell(
+          maxWidth: FlareSizes.componentEphemeralCardWidth,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,7 +87,10 @@ class FlareEphemeralMessageCard extends StatelessWidget {
               ),
               Text(
                 photo ? words.messageReadOnceHint : words.messageBurnHint,
-                style: TextStyle(color: colors.textSecondary),
+                style: TextStyle(
+                  color: colors.textSecondary,
+                  fontSize: FlareSizes.fontSizeMd,
+                ),
               ),
               if (!self)
                 Row(

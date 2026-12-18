@@ -542,6 +542,7 @@ export const flareDesignTokens = {
       "mediaImageMaxWidth": "320px",
       "mediaVideoWidth": "320px",
       "richCardWidth": "320px",
+      "ephemeralCardWidth": "264px",
       "richCardCompactWidth": "240px",
       "richCardMediaHeight": "148px",
       "sheetWidth": "420px",

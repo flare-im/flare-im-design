@@ -2520,6 +2520,7 @@ public enum FlareSizes {
     public static let componentMediaImageMaxWidth: CGFloat = 320.0
     public static let componentMediaVideoWidth: CGFloat = 320.0
     public static let componentRichCardWidth: CGFloat = 320.0
+    public static let componentEphemeralCardWidth: CGFloat = 264.0
     public static let componentRichCardCompactWidth: CGFloat = 240.0
     public static let componentRichCardMediaHeight: CGFloat = 148.0
     public static let componentSheetWidth: CGFloat = 420.0

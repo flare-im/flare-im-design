@@ -2007,6 +2007,7 @@ object FlareSizes {
     val componentMediaImageMaxWidth: Dp = 320.dp
     val componentMediaVideoWidth: Dp = 320.dp
     val componentRichCardWidth: Dp = 320.dp
+    val componentEphemeralCardWidth: Dp = 264.dp
     val componentRichCardCompactWidth: Dp = 240.dp
     val componentRichCardMediaHeight: Dp = 148.dp
     val componentSheetWidth: Dp = 420.dp

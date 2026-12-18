@@ -709,10 +709,6 @@
       "zh-CN": "通话中",
       "en-US": "In call"
     },
-    "callRecord.groupOngoing": {
-      "zh-CN": "群通话进行中 · {count} 人",
-      "en-US": "Group call · {count} joined"
-    },
     "callRecord.groupInProgress": {
       "zh-CN": "群通话进行中",
       "en-US": "Group call in progress"
@@ -720,10 +716,6 @@
     "callRecord.duration": {
       "zh-CN": "通话时长 {duration}",
       "en-US": "Duration {duration}"
-    },
-    "callRecord.groupEndedDuration": {
-      "zh-CN": "群通话已结束 · 时长 {duration}",
-      "en-US": "Group call ended · {duration}"
     },
     "callRecord.groupEnded": {
       "zh-CN": "群通话已结束",
@@ -5108,10 +5100,6 @@
       "zh-CN": "未读",
       "en-US": "Unread"
     },
-    "message.burned": {
-      "zh-CN": "阅后即焚",
-      "en-US": "Burn after read"
-    },
     "message.menuAria": {
       "zh-CN": "消息操作",
       "en-US": "Message actions"
@@ -5166,10 +5154,6 @@
     "message.sent": {
       "zh-CN": "已发送",
       "en-US": "Sent"
-    },
-    "message.readOnce": {
-      "zh-CN": "仅可查看一次",
-      "en-US": "View once"
     },
     "message.expired": {
       "zh-CN": "已过期",

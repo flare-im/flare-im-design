@@ -561,9 +561,9 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val messageEdited: String
         get() = (overrides["messageEdited"] as? String) ?: "已编辑"
     val messageReadOnce: String
-        get() = (overrides["messageReadOnce"] as? String) ?: "仅可查看一次"
+        get() = (overrides["messageReadOnce"] as? String) ?: "仅看一次"
     val messageBurnAfterRead: String
-        get() = (overrides["messageBurnAfterRead"] as? String) ?: "阅后即焚"
+        get() = (overrides["messageBurnAfterRead"] as? String) ?: "阅后销毁"
     val messageOpenOnce: String
         get() = (overrides["messageOpenOnce"] as? String) ?: "打开查看"
     val messageOpenOnline: String
@@ -2723,13 +2723,13 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val callRecordInCall: String
         get() = (overrides["callRecordInCall"] as? String) ?: "通话中"
     val callRecordGroupOngoing: String
-        get() = (overrides["callRecordGroupOngoing"] as? String) ?: "群通话进行中 · {n} 人"
+        get() = (overrides["callRecordGroupOngoing"] as? String) ?: "{n} 人正在通话"
     val callRecordGroupInProgress: String
         get() = (overrides["callRecordGroupInProgress"] as? String) ?: "群通话进行中"
     val callRecordDuration: String
         get() = (overrides["callRecordDuration"] as? String) ?: "通话时长 {duration}"
     val callRecordGroupEndedDuration: String
-        get() = (overrides["callRecordGroupEndedDuration"] as? String) ?: "群通话已结束 · 时长 {duration}"
+        get() = (overrides["callRecordGroupEndedDuration"] as? String) ?: "已结束 · {duration}"
     val callRecordGroupEnded: String
         get() = (overrides["callRecordGroupEnded"] as? String) ?: "群通话已结束"
     val callRecordCancelledByYou: String
@@ -3690,10 +3690,10 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["messageEdited"] as? String) ?: "已编辑"
         set(value) { values["messageEdited"] = value }
     var messageReadOnce: String
-        get() = (values["messageReadOnce"] as? String) ?: "仅可查看一次"
+        get() = (values["messageReadOnce"] as? String) ?: "仅看一次"
         set(value) { values["messageReadOnce"] = value }
     var messageBurnAfterRead: String
-        get() = (values["messageBurnAfterRead"] as? String) ?: "阅后即焚"
+        get() = (values["messageBurnAfterRead"] as? String) ?: "阅后销毁"
         set(value) { values["messageBurnAfterRead"] = value }
     var messageOpenOnce: String
         get() = (values["messageOpenOnce"] as? String) ?: "打开查看"
@@ -6854,7 +6854,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["callRecordInCall"] as? String) ?: "通话中"
         set(value) { values["callRecordInCall"] = value }
     var callRecordGroupOngoing: String
-        get() = (values["callRecordGroupOngoing"] as? String) ?: "群通话进行中 · {n} 人"
+        get() = (values["callRecordGroupOngoing"] as? String) ?: "{n} 人正在通话"
         set(value) { values["callRecordGroupOngoing"] = value }
     var callRecordGroupInProgress: String
         get() = (values["callRecordGroupInProgress"] as? String) ?: "群通话进行中"
@@ -6863,7 +6863,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["callRecordDuration"] as? String) ?: "通话时长 {duration}"
         set(value) { values["callRecordDuration"] = value }
     var callRecordGroupEndedDuration: String
-        get() = (values["callRecordGroupEndedDuration"] as? String) ?: "群通话已结束 · 时长 {duration}"
+        get() = (values["callRecordGroupEndedDuration"] as? String) ?: "已结束 · {duration}"
         set(value) { values["callRecordGroupEndedDuration"] = value }
     var callRecordGroupEnded: String
         get() = (values["callRecordGroupEnded"] as? String) ?: "群通话已结束"

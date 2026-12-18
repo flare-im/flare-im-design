@@ -204,8 +204,8 @@
       "action": "join",
       "actionEnabled": true,
       "text": {
-        "zh": "群通话进行中 · 3 人",
-        "en": "Group call · 3 joined"
+        "zh": "3 人正在通话",
+        "en": "3 in call"
       }
     },
     {
@@ -224,8 +224,8 @@
       "action": null,
       "actionEnabled": false,
       "text": {
-        "zh": "群通话进行中 · 12 人",
-        "en": "Group call · 12 joined"
+        "zh": "12 人正在通话",
+        "en": "12 in call"
       }
     },
     {
@@ -284,8 +284,8 @@
       "action": null,
       "actionEnabled": false,
       "text": {
-        "zh": "群通话进行中 · 2 人",
-        "en": "Group call · 2 joined"
+        "zh": "2 人正在通话",
+        "en": "2 in call"
       }
     },
     {
@@ -305,8 +305,8 @@
       "action": "join",
       "actionEnabled": false,
       "text": {
-        "zh": "群通话进行中 · 2 人",
-        "en": "Group call · 2 joined"
+        "zh": "2 人正在通话",
+        "en": "2 in call"
       }
     },
     {
@@ -672,8 +672,8 @@
       "action": null,
       "actionEnabled": false,
       "text": {
-        "zh": "群通话已结束 · 时长 12:34",
-        "en": "Group call ended · 12:34"
+        "zh": "已结束 · 12:34",
+        "en": "Ended · 12:34"
       }
     },
     {

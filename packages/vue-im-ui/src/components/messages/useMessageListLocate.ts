@@ -82,8 +82,8 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
   function spoken(message: MessageLike): { sender: string; summary: string } {
     const sender = String(message.senderDisplayName ?? "").trim() || t("quote.originalMessage");
     const ephemeral = message.lifecycle?.ephemeral ?? "none";
-    const summary = ephemeral === "readOnce" ? t("message.readOnce")
-      : ephemeral === "burnAfterRead" ? t("message.burned")
+    const summary = ephemeral === "readOnce" ? t("messageReadOnce")
+      : ephemeral === "burnAfterRead" ? t("messageBurnAfterRead")
       : ephemeral !== "none" ? t("message.expired")
       : previewTextFromMessageContent(message.content, locale.value).trim()
       || t("preview.message");

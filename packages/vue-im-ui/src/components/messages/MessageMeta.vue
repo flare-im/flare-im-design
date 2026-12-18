@@ -51,8 +51,8 @@ const instance = getCurrentInstance();
 const toneClass = computed(() => props.tone === "onOutgoing" ? "on-outgoing" : "default");
 const resolvedEphemeral = computed(() => props.lifecycle?.ephemeral ?? props.ephemeral);
 const ephemeralLabel = computed(() => {
-  if (resolvedEphemeral.value === "readOnce") return t("message.readOnce");
-  if (resolvedEphemeral.value === "burnAfterRead") return t("message.burned");
+  if (resolvedEphemeral.value === "readOnce") return t("messageReadOnce");
+  if (resolvedEphemeral.value === "burnAfterRead") return t("messageBurnAfterRead");
   if (resolvedEphemeral.value === "expired") return t("message.expired");
   return "";
 });

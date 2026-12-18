@@ -143,9 +143,6 @@ class FlareRedPacketCard extends StatelessWidget {
             stops: const [0, 0.52, 1],
           ),
           borderRadius: BorderRadius.circular(FlareSizes.radiusXl),
-          boxShadow: dimmed
-              ? null
-              : FlareShadows.of(Theme.of(context).brightness).md,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -348,6 +345,7 @@ class _GlyphPainter extends CustomPainter {
     final crease = Path()
       ..moveTo(3, 13)
       ..quadraticBezierTo(22, 32, 41, 13);
+    canvas.save();
     canvas.clipRRect(envelope);
     final lid = Path()
       ..moveTo(2, 2)
@@ -361,6 +359,14 @@ class _GlyphPainter extends CustomPainter {
       Paint()
         ..color = edge
         ..strokeWidth = 1.6
+        ..style = PaintingStyle.stroke,
+    );
+    canvas.restore();
+    canvas.drawRRect(
+      envelope.deflate(.5),
+      Paint()
+        ..color = edge.withValues(alpha: .62)
+        ..strokeWidth = 1
         ..style = PaintingStyle.stroke,
     );
     canvas.drawCircle(const Offset(22, 22), 6.7, Paint()..color = seal);

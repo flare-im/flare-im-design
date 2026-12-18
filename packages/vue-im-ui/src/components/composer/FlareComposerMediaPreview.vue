@@ -193,7 +193,7 @@ function formatBytes(value: number): string {
         </div>
 
         <FlareSettingsRow v-if="canChooseReadOnce"
-          :item="{ key: 'readOnce', kind: 'toggle', label: t('message.readOnce'), sub: t('messageReadOnceHint'),
+          :item="{ key: 'readOnce', kind: 'toggle', label: t('messageReadOnce'), sub: t('messageReadOnceHint'),
             value: readOnce, disabled: readOnceDisabled }"
           @toggle="(_, value) => { if (!readOnceDisabled) readOnce = value; }" />
         <FlareSettingsRow v-if="canChooseOriginal"

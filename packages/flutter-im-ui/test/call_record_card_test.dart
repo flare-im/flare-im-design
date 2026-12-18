@@ -132,7 +132,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(FlareModal),
-        matching: find.text('群通话进行中 · 4 人'),
+        matching: find.text('4 人正在通话'),
       ),
       findsOneWidget,
     );
@@ -252,7 +252,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('群通话进行中 · 2 人'), findsOneWidget);
+    expect(find.text('2 人正在通话'), findsOneWidget);
     expect(find.byKey(FlareCallRecordCard.actionKey), findsNothing);
   });
 

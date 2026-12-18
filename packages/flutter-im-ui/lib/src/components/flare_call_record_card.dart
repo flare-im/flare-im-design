@@ -153,8 +153,19 @@ class FlareCallRecordCard extends StatefulWidget {
     final danger = flareCallRecordTone(status) == FlareCallRecordTone.danger;
     final action = this.action;
     final mediaText = _mediaLabel(strings);
-    final accent = danger ? colors.error : colors.primary;
-    final ink = danger ? colors.errorText : colors.primaryText;
+    final live =
+        scope == FlareCallRecordScope.group &&
+        state == FlareCallRecordState.ongoing;
+    final accent = danger
+        ? colors.error
+        : live
+        ? colors.success
+        : colors.primary;
+    final ink = danger
+        ? colors.errorText
+        : live
+        ? colors.successText
+        : colors.primaryText;
 
     final card = Semantics(
       container: true,
@@ -232,23 +243,13 @@ class FlareCallRecordCard extends StatefulWidget {
                 ),
                 if (action == FlareCallRecordAction.join && onJoin != null) ...[
                   const SizedBox(width: FlareSizes.spacingSm),
-                  FlareTheme(
-                    colors: colors.copyWith(
-                      bgSecondary: Color.alphaBlend(
-                        colors.primary.withValues(alpha: .12),
-                        colors.bgPrimary,
-                      ),
-                      borderPrimary: Colors.transparent,
-                      textPrimary: colors.primaryText,
-                    ),
-                    child: FlareButton(
-                      key: actionKey,
-                      label: strings.callRecordJoin,
-                      variant: FlareButtonVariant.secondary,
-                      size: FlareControlSize.sm,
-                      loading: busy,
-                      onPressed: activate,
-                    ),
+                  FlareButton(
+                    key: actionKey,
+                    label: strings.callRecordJoin,
+                    variant: FlareButtonVariant.tonal,
+                    size: FlareControlSize.sm,
+                    loading: busy,
+                    onPressed: activate,
                   ),
                 ] else if (action == FlareCallRecordAction.callBack ||
                     _inspectOnly) ...[

@@ -2367,6 +2367,7 @@ abstract final class FlareSizes {
   static const double componentMediaImageMaxWidth = 320.0;
   static const double componentMediaVideoWidth = 320.0;
   static const double componentRichCardWidth = 320.0;
+  static const double componentEphemeralCardWidth = 264.0;
   static const double componentRichCardCompactWidth = 240.0;
   static const double componentRichCardMediaHeight = 148.0;
   static const double componentSheetWidth = 420.0;

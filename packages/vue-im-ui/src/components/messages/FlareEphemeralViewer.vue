@@ -11,19 +11,19 @@ const { state, image, text, seconds, progress, close, failed } = useEphemeralVie
 </script>
 
 <template>
-  <FlareModal :open="state !== 'closed'" :title="t(photo ? 'message.readOnce' : 'message.burned')" @close="close">
+  <FlareModal :open="state !== 'closed'" :title="t(photo ? 'messageReadOnce' : 'messageBurnAfterRead')" @close="close">
     <div class="ephemeral-viewer" @contextmenu.prevent @copy.prevent @dragstart.prevent>
       <FlareProgressBar v-if="state === 'opening'" :label="t('common.loading')" />
       <span v-else-if="state === 'failed'" role="alert">{{ t("messageOpenFailed") }}</span>
       <span v-else-if="state === 'expired'" role="status">{{ t("message.expired") }}</span>
       <template v-else-if="image">
-        <img :src="image" :alt="t('message.readOnce')" draggable="false" @error="failed" />
+        <img :src="image" :alt="t('messageReadOnce')" draggable="false" @error="failed" />
         <span>{{ t("messageReadOnceHint") }}</span>
       </template>
       <template v-else-if="text">
         <span class="ephemeral-viewer__text">{{ text }}</span>
         <span role="timer">{{ t("messageBurnCountdown", { seconds }) }}</span>
-        <FlareProgressBar :value="progress" :label="t('message.burned')" />
+        <FlareProgressBar :value="progress" :label="t('messageBurnAfterRead')" />
       </template>
     </div>
   </FlareModal>
