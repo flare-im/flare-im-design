@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'flare_avatar.dart';
 import 'package:flutter/gestures.dart';

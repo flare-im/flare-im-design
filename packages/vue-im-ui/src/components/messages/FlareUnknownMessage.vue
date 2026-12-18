@@ -38,6 +38,7 @@ const instance = getCurrentInstance();
 /** No bound listener means the host cannot act, so no button is offered. */
 const hasAction = computed(() => Boolean(instance?.vnode.props?.onAction) && props.actionText.trim().length > 0);
 
+const interactionFallback = computed(() => Boolean(props.label?.trim() && props.summary?.trim()));
 const view = computed(() => unknownMessagePresentation({
   contentType: props.contentType,
   label: props.label,
@@ -48,9 +49,9 @@ const view = computed(() => unknownMessagePresentation({
 </script>
 
 <template>
-  <div class="flare-unknown-message" :class="{ 'flare-unknown-message--self': self }">
+  <div class="flare-unknown-message" :class="{ 'flare-unknown-message--self': self, 'flare-unknown-message--interaction': interactionFallback }">
     <div class="flare-unknown-message__head">
-      <span class="flare-unknown-message__icon" aria-hidden="true"><FlareIcon :name="view.hasSummary && label ? 'layers' : 'error'" :size="16" /></span>
+      <span class="flare-unknown-message__icon" aria-hidden="true"><FlareIcon :name="interactionFallback ? 'layers' : 'error'" :size="16" /></span>
       <span class="flare-unknown-message__title">{{ view.title }}</span>
     </div>
     <p class="flare-unknown-message__body">{{ view.body }}</p>
@@ -92,6 +93,7 @@ const view = computed(() => unknownMessagePresentation({
   color: var(--flare-color-text-secondary);
 }
 .flare-unknown-message--self .flare-unknown-message__body { color: inherit; }
+.flare-unknown-message--interaction .flare-unknown-message__body { padding-inline-start: 22px; }
 .flare-unknown-message__diagnostic {
   display: flex;
   flex-wrap: wrap;

@@ -108,6 +108,8 @@ class FlareUnknownMessage extends StatelessWidget {
     // No handler (or no label) means the host cannot act, so no button is offered.
     final showsAction = onAction != null && actionText.trim().isNotEmpty;
     final secondary = isSelf ? null : colors.textSecondary;
+    final interactionFallback =
+        p.hasSummary && label?.trim().isNotEmpty == true;
     final tertiary = isSelf ? null : colors.textTertiary;
 
     return Column(
@@ -118,9 +120,7 @@ class FlareUnknownMessage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             FlareIcon(
-              p.hasSummary && label?.trim().isNotEmpty == true
-                  ? 'layers'
-                  : 'error',
+              interactionFallback ? 'layers' : 'error',
               size: 16,
               color: secondary,
             ),
@@ -138,9 +138,14 @@ class FlareUnknownMessage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        Text(
-          p.body,
-          style: TextStyle(fontSize: FlareSizes.fontSizeSm, color: secondary),
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: interactionFallback ? 22 : 0,
+          ),
+          child: Text(
+            p.body,
+            style: TextStyle(fontSize: FlareSizes.fontSizeSm, color: secondary),
+          ),
         ),
         if (p.diagnostic.isNotEmpty) ...[
           const SizedBox(height: 4),

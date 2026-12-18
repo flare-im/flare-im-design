@@ -551,7 +551,7 @@ function emitMediaHoverAction(): void {
                   <FlareIcon name="play" size="sm" />{{ t("mediaMessage.resumeUpload") }}
                 </button>
                 <button v-if="bubbleInstance?.vnode.props?.onCancelUpload" type="button"
-                  :aria-label="t('mediaMessage.cancelUpload')" @click.stop="emit('cancelUpload', messageId())">×</button>
+                  :aria-label="t('mediaMessage.cancelUpload')" @click.stop="emit('cancelUpload', messageId())"><FlareIcon name="close" size="sm" /></button>
               </div>
             </div>
           </div>

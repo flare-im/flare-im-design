@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import ImageBadge from "./ImageBadge.vue";
 import MsgIcon from "./MsgIcon.vue";
+import FlareIcon from "../../general/FlareIcon.vue";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
 import MessagePicture from "./MessagePicture.vue";
 
@@ -98,7 +99,7 @@ function onClick(): void {
         <MsgIcon name="image" size="lg" />
         <small v-if="placeholderText">{{ placeholderText }}</small>
         <span v-if="failed" class="fm-img__reload">
-          <MsgIcon name="rotate" size="sm" />{{ t("mediaMessage.reloadImage") }}
+          <FlareIcon name="rotate" size="sm" />{{ t("mediaMessage.reloadImage") }}
         </span>
       </span>
     </MessagePicture>
@@ -113,6 +114,14 @@ function onClick(): void {
 .fm-img--flex :deep(img) { width: auto; height: auto; min-height: 132px; max-width: 100%; max-height: var(--fm-img-max-h); object-fit: contain; }
 .fm-img--framed { min-height: 48px; max-height: var(--fm-img-max-h); }
 .fm-img--framed :deep(img) { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; }
+.fm-img--failed { max-width: min(100%, var(--flare-size-component-failed-image-width)); max-height: var(--flare-size-component-failed-image-height); }
+.fm-img--failed.fm-img--flex {
+  width: min(var(--fm-img-max-w), var(--flare-size-component-failed-image-width), 100%);
+  height: var(--flare-size-component-failed-image-height);
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto !important;
+}
 .ph { display: grid; place-items: center; gap: var(--flare-size-spacing-2xs); padding: var(--flare-size-spacing-md); color: var(--flare-color-text-secondary); }
 .fm-img__reload { display: inline-flex; align-items: center; gap: var(--flare-size-spacing-xs); color: var(--flare-color-primary-text); font-size: var(--flare-size-font-size-sm); }
 .ph small { font-size: var(--flare-size-font-size-xs); color: var(--flare-color-text-tertiary); text-align: center; }

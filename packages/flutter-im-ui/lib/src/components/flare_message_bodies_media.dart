@@ -170,8 +170,12 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(FlareSizes.radiusCard),
           child: SizedBox(
-            width: widget.width,
-            height: widget.height,
+            width: _failed
+                ? math.min(widget.width, FlareSizes.componentFailedImageWidth)
+                : widget.width,
+            height: _failed
+                ? math.min(widget.height, FlareSizes.componentFailedImageHeight)
+                : widget.height,
             child: widget.animated && !_failed
                 ? Stack(
                     fit: StackFit.expand,

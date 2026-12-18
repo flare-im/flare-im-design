@@ -152,7 +152,6 @@ class FlareProjectedMessageCard extends StatelessWidget {
         fontWeight: FontWeight.w700,
       ),
     );
-    final icon = _icon;
     return FlareMessageCardShell(
       child: SizedBox(
         width: FlareSizes.componentRichCardWidth,
@@ -353,25 +352,30 @@ class FlareProjectedMessageCard extends StatelessWidget {
           ),
         ],
         Expanded(child: Text(detail.label, style: muted)),
-        if (detail.value == card.recipientName)
-          FlareAvatar(
-            userId: detail.value,
-            displayName: detail.value,
-            size: 24,
-          ),
         Flexible(
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Text(
-              detail.value,
-              textAlign: TextAlign.end,
-              style: detail.label == card.amountLabel
-                  ? const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: FlareSizes.fontSizeXl,
-                    )
-                  : null,
-            ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            spacing: FlareSizes.spacingXs,
+            children: [
+              if (detail.value == card.recipientName)
+                FlareAvatar(
+                  userId: detail.value,
+                  displayName: detail.value,
+                  size: 24,
+                ),
+              Flexible(
+                child: Text(
+                  detail.value,
+                  textAlign: TextAlign.end,
+                  style: detail.label == card.amountLabel
+                      ? const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: FlareSizes.fontSizeXl,
+                        )
+                      : null,
+                ),
+              ),
+            ],
           ),
         ),
       ],

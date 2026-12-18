@@ -295,6 +295,23 @@ class FlareMessageContentView extends StatelessWidget {
         },
         child: body,
       );
+      if (content
+          case FlareGenericContent(
+            :final contentType,
+            :final label,
+            :final summary,
+          )
+          when contentType.startsWith('custom:') &&
+              label.trim().isNotEmpty &&
+              summary?.trim().isNotEmpty == true) {
+        body = FlareTheme(
+          colors: colors.copyWith(
+            bgPrimary: colors.bgTertiary,
+            borderPrimary: Colors.transparent,
+          ),
+          child: body,
+        );
+      }
     }
     return IgnorePointer(ignoring: selectionMode, child: body);
   }
