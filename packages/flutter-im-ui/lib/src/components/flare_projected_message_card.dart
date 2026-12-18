@@ -528,7 +528,11 @@ class FlareProjectedMessageCard extends StatelessWidget {
         ? FlareButtonAppearance.text
         : FlareButtonAppearance.standard,
     child: iconOnly
-        ? const FlareIcon('chevron-right', size: FlareSizes.iconSizeSm)
+        ? FlareIcon(
+            'chevron-right',
+            size: FlareSizes.iconSizeSm,
+            semanticLabel: item.label,
+          )
         : outlined
         ? Text(item.label, style: const TextStyle(fontWeight: FontWeight.w400))
         : null,

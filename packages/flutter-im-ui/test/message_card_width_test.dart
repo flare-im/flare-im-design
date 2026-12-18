@@ -29,6 +29,57 @@ void main() {
         File('../../spec/red-packet-vectors.json').readAsStringSync(),
       )['cardWidth'] as num;
 
+  testWidgets('the invitation arrow has an accessible action name', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    const action = FlareMessageIntentAction.acceptGroupInvite;
+    final invoked = <FlareMessageIntentAction>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlareMessageList(
+            currentUserId: 'me',
+            messages: const [
+              FlareMessageData(
+                id: 'invite',
+                senderId: 'sender',
+                senderName: 'Sender',
+                content: FlareGenericContent(
+                  contentType: 'custom:im.group.invitation',
+                  label: 'Group invitation',
+                ),
+                cardPresentation: FlareMessageCardPresentation(
+                  kind: FlareMessageCardKind.groupInvitation,
+                  label: 'Group invitation',
+                  title: 'Trail group',
+                  actions: [
+                    FlareMessageCardAction(
+                      action: action,
+                      label: 'Request to join',
+                      appearance: FlareMessageCardActionAppearance.link,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            availableIntents: const {action},
+            onIntent: (intent) {
+              invoked.add(intent.action);
+              return null;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final arrow = find.bySemanticsLabel('Request to join');
+    expect(arrow, findsOneWidget);
+    await tester.tap(arrow);
+    expect(invoked, [action]);
+    semantics.dispose();
+  });
+
   testWidgets(
     'a quoted envelope exposes and activates its quote independently',
     (tester) async {
