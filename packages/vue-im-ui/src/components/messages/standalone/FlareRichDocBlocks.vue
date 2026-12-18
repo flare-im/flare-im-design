@@ -29,7 +29,7 @@ function selectCode(event: MouseEvent) {
     <div v-else-if="block.kind === 'code'" class="fm-rich__code-shell">
       <div v-if="block.language || (canSelectCode && block.text)" class="fm-rich__code-header">
         <span>{{ block.language }}</span>
-        <FlareButton v-if="canSelectCode && block.text" appearance="text" size="sm" variant="secondary"
+        <FlareButton v-if="canSelectCode && block.text" class="fm-rich__select" appearance="text" size="sm" variant="secondary"
           :icon="CopyOutline" :label="t('messageSelectCode')" @click.stop="selectCode" />
       </div>
       <pre class="fm-rich__code-block" :data-language="block.language"><code :class="{ selectable: canSelectCode }">{{ block.text }}</code></pre>
@@ -80,13 +80,14 @@ function selectCode(event: MouseEvent) {
   min-width: 0;
   padding: var(--flare-size-spacing-xs);
   border-radius: var(--flare-size-radius-md);
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  background: var(--flare-color-bg-tertiary);
 }
 .fm-rich__code-header {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--flare-size-spacing-sm); color: var(--flare-color-text-secondary);
   font-size: var(--flare-size-font-size-sm);
 }
+.fm-rich__select { font-weight: 400; }
 .fm-rich__code-block {
   max-width: 100%;
   margin: 0;

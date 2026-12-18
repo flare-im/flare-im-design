@@ -1217,7 +1217,7 @@ class FlareStrings {
     this.messageSpoilerReveal = '剧透内容，点按显示',
     this.messageSpoilerShow = '显示隐藏内容',
     this.messageSpoilerHide = '收起隐藏内容',
-    this.messageSelectCode = '选择整段代码',
+    this.messageSelectCode = '选择代码',
     // en: {count} images
     this.messageImageGroupLabel = _messageImageGroupLabel,
     // en: Image {index} of {count}

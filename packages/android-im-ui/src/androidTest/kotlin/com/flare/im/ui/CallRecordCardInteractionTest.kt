@@ -51,7 +51,7 @@ class CallRecordCardInteractionTest {
             CallRecordCard(media = FlareCallMode.Video, scope = FlareCallRecordScope.Group, state = FlareCallRecordState.Ongoing,
                 viewerIsInitiator = false, canJoin = true, canCallBack = false, joinedCount = 4, onJoin = { joins++ })
         }
-        rule.onNodeWithText("群通话进行中 · 4 人", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("4 人正在通话", useUnmergedTree = true).assertExists()
         rule.onNodeWithText(zh.callRecordJoin).performClick()
         assertEquals(0, joins)
         rule.onNodeWithText(zh.callRecordJoinCall).performClick()

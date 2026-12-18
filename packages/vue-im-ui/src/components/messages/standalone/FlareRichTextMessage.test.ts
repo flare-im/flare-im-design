@@ -55,6 +55,7 @@ describe("rich-text body", () => {
     expect(view.get("button").text()).toBe("显示隐藏内容");
     await view.setProps({ canSelectCode: true });
     expect(view.get("code.selectable").text()).toBe("const a = 1;");
+    expect(view.get(".fm-rich__code-header button").text()).toBe("选择代码");
     await view.get("[data-flare-spoiler]").trigger("click");
     expect(view.text()).toContain("42");
     await view.findAll("button").at(-1)!.trigger("click");

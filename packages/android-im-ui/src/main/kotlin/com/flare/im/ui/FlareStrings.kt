@@ -1299,7 +1299,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val messageSpoilerHide: String
         get() = (overrides["messageSpoilerHide"] as? String) ?: "收起隐藏内容"
     val messageSelectCode: String
-        get() = (overrides["messageSelectCode"] as? String) ?: "选择整段代码"
+        get() = (overrides["messageSelectCode"] as? String) ?: "选择代码"
     /** An album body and its tiles, as TalkBack names them (en: "{count} images", "Image {index} of {count}", "…, {more} more not shown"). */
     val messageImageGroupLabel: (Int) -> String
         get() = (overrides["messageImageGroupLabel"] as? ((Int) -> String)) ?: { count -> "$count 张图片" }
@@ -4763,7 +4763,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["messageSpoilerHide"] as? String) ?: "收起隐藏内容"
         set(value) { values["messageSpoilerHide"] = value }
     var messageSelectCode: String
-        get() = (values["messageSelectCode"] as? String) ?: "选择整段代码"
+        get() = (values["messageSelectCode"] as? String) ?: "选择代码"
         set(value) { values["messageSelectCode"] = value }
     /** An album body and its tiles, as TalkBack names them (en: "{count} images", "Image {index} of {count}", "…, {more} more not shown"). */
     var messageImageGroupLabel: (Int) -> String

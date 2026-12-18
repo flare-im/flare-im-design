@@ -109,6 +109,10 @@ for (const { id, downloadStatus } of rows) {
   if (downloadStatus === 'done') downloadStates[id] = 'downloaded';
   if (downloadStatus === 'moved') downloadStates[id] = 'moved';
 }
+const menu = {
+  availability: (message: MessageLike) => ({ canCopy: message.content?.contentType === "rich_text" }),
+  resolveMediaAction: ({ message }: { message: MessageLike }) => downloadStates[message.clientMsgId] === "downloaded" ? "locate" as const : "save" as const,
+};
 const unread = rows.findIndex(row => row.unreadDivider);
 const unreadFromId = unread >= 0 ? rows[unread + 1]?.id : undefined;
 const active = sample.scene !== 'projection' && sample.id !== 'all-apps';
@@ -129,7 +133,7 @@ const projectedActions = rows.flatMap(({ cardPresentation: card }) => [
         :has-older="false"
         :unread-from-id="unreadFromId"
         :media-download-states="downloadStates"
-        :menu-config="{ resolveMediaAction: ({ message }) => downloadStates[message.clientMsgId] === 'downloaded' ? 'locate' : 'save' }"
+        :menu-config="menu"
         :show-self-avatar="false"
         current-user-id="me"
         :available-intents="['openFile', 'cardOpen', 'readReceiptOpen', 'mediaAction', 'resend', 'resumeUpload', 'cancelUpload', 'openEphemeral', ...projectedActions, ...(active ? ['vote', 'openPollDetails', 'taskToggle'] as const : [])]"

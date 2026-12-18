@@ -12086,8 +12086,8 @@
       ]
     },
     "messageSelectCode": {
-      "zh": "选择整段代码",
-      "en": "Select code block",
+      "zh": "选择代码",
+      "en": "Select code",
       "kits": ["android", "flutter", "ios", "vue"]
     },
     "messageSpoilerHide": {

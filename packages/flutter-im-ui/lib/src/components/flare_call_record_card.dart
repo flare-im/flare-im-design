@@ -224,7 +224,7 @@ class FlareCallRecordCard extends StatefulWidget {
                                 ? colors.errorText
                                 : colors.textPrimary,
                             fontSize: FlareSizes.fontSizeXl,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             height: FlareSizes.lineHeightSnug,
                           ),
                         ),

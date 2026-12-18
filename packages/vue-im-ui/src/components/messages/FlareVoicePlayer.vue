@@ -253,6 +253,7 @@ function onWaveKey(event: KeyboardEvent): void {
   margin-inline-start: 3px;
   font-size: var(--flare-size-font-size-md);
   font-variant-numeric: tabular-nums;
+  font-weight: 400;
   color: inherit;
   min-width: 30px;
   text-align: right;

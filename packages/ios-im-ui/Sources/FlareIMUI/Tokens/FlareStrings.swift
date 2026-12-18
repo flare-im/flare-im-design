@@ -634,7 +634,7 @@ public struct FlareStringsTable: Sendable {
     public var messageSpoilerReveal: String = "剧透内容，点按显示"
     public var messageSpoilerShow: String = "显示隐藏内容"
     public var messageSpoilerHide: String = "收起隐藏内容"
-    public var messageSelectCode: String = "选择整段代码"
+    public var messageSelectCode: String = "选择代码"
     /// An album body and its tiles, as VoiceOver names them (en: "{count} images", "Image {index} of {count}",
     /// "Image {index} of {count}, {more} more not shown").
     public var messageImageGroupLabel: @Sendable (Int) -> String = { count in "\(count) 张图片" }

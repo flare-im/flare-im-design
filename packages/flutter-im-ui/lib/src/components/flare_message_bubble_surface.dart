@@ -418,7 +418,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
   }
 
   /// The quoted message on top of the bubble (or inside a card's shell): an
-  /// accent bar, who said it and one line of what was said. A button that
+  /// accent bar and a single line with its sender and preview. A button that
   /// locates the original when the host can; otherwise plain grouped text.
   Widget _quote(
     BuildContext context,
@@ -427,11 +427,19 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
     bool onCard = false,
   }) {
     final sender = flareQuoteSenderText(quote, FlareStrings.of(context));
+    final textColor = onCard
+        ? colors.textSecondary
+        : _self
+        ? colors.messageOutgoingForeground
+        : colors.textPrimary;
     final decoration = BoxDecoration(
-      color: colors.messageReplyBackground,
+      color: onCard ? colors.messageReplyBackground : null,
       borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
       border: BorderDirectional(
-        start: BorderSide(color: colors.messageReplyBorder, width: 3),
+        start: BorderSide(
+          color: onCard ? colors.messageReplyBorder : textColor,
+          width: 3,
+        ),
       ),
     );
     final lines = Padding(
@@ -444,33 +452,18 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
         constraints: const BoxConstraints(
           minHeight: FlareSizes.touchTarget - 2 * FlareSizes.spacingXs,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Never blank and never an id: the projected sender, the host's
-            // name, else the kit's unnamed person.
-            Text(
-              sender,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: colors.textSecondary,
-                fontSize: FlareSizes.fontSizeSm,
-                fontWeight: FontWeight.w500,
-              ),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          child: Text(
+            onCard ? quote.summary : '$sender · ${quote.summary}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: textColor,
+              fontSize: onCard ? FlareSizes.fontSizeSm : FlareSizes.fontSizeMd,
             ),
-            Text(
-              quote.summary,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: colors.textPrimary,
-                fontSize: FlareSizes.fontSizeSm,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

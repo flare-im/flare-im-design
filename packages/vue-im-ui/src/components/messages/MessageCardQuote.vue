@@ -46,6 +46,10 @@ const text = computed(() => {
 .message-card-quote.is-clickable { cursor: pointer; }
 .message-card-quote.is-plain {
   min-block-size: var(--flare-size-layout-touch-target-min);
+  background: transparent;
+  border-inline-start-color: currentColor;
+  color: inherit;
+  font-size: var(--flare-size-font-size-md);
   margin-block-end: var(--flare-size-spacing-xs);
 }
 .message-card-quote:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }

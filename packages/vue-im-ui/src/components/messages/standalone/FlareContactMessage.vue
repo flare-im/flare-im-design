@@ -50,7 +50,7 @@ const kindLabel = computed(() => (props.kind === "personal" ? t("card.personal")
 /* Large text wraps the name and the line under it instead of cutting them off. */
 .meta b { font-size: var(--flare-size-font-size-xl); font-weight: var(--flare-size-font-weight-semibold); line-height: var(--flare-size-line-height-snug); color: var(--flare-color-text-primary); overflow-wrap: anywhere; }
 .meta small { font-size: var(--flare-size-font-size-sm); line-height: var(--flare-size-line-height-snug); color: var(--flare-color-text-tertiary); overflow-wrap: anywhere; }
-.fm-contact__kind { display: flex; align-items: center; justify-content: space-between; gap: var(--flare-size-spacing-sm); padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-md); border-top: 1px solid var(--flare-color-border-secondary); font-size: var(--flare-size-font-size-sm); line-height: var(--flare-size-line-height-snug); color: var(--flare-color-text-tertiary); }
+.fm-contact__kind { display: flex; align-items: center; justify-content: space-between; gap: var(--flare-size-spacing-sm); margin-inline: var(--flare-size-spacing-md); padding: var(--flare-size-spacing-xs) 0; border-top: 1px solid var(--flare-color-border-secondary); font-size: var(--flare-size-font-size-sm); line-height: var(--flare-size-line-height-snug); color: var(--flare-color-text-tertiary); }
 .fm-contact__kind-label { display: inline-flex; align-items: center; gap: var(--flare-size-spacing-xs); }
 .chev { flex: none; color: var(--flare-color-text-tertiary); }
 </style>

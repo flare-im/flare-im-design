@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useVoicePlayback } from "../../voice-playback";
+import FlareIcon from "../../../general/FlareIcon.vue";
 import FlareVoicePlayer from "../../FlareVoicePlayer.vue";
 import { formatVoiceDuration } from "../../../../composables/composer/useVoiceRecorder";
 import MediaUnavailableView from "./MediaUnavailableView.vue";
@@ -158,7 +159,7 @@ onBeforeUnmount(stop);
 
 <template>
   <div class="im-audio" :class="{ 'im-audio--self': isSelf }">
-    <p v-if="fileName" class="im-audio__name">{{ fileName }}</p>
+    <p v-if="fileName" class="im-audio__name"><FlareIcon name="waveform" size="sm" aria-hidden="true" />{{ fileName }}</p>
     <MediaUnavailableView v-if="unavailable" kind="audio" />
     <FlareVoicePlayer
       v-else
@@ -217,5 +218,5 @@ onBeforeUnmount(stop);
 .im-audio__player {
   display: none;
 }
-.im-audio__name { margin: 0; padding-inline: var(--flare-size-spacing-sm); font-weight: 600; overflow-wrap: anywhere; }
+.im-audio__name { display: flex; align-items: center; gap: var(--flare-size-spacing-xs); margin: 0; padding-inline: var(--flare-size-spacing-sm); font-weight: 600; overflow-wrap: anywhere; }
 </style>

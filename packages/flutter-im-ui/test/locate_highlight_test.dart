@@ -198,12 +198,12 @@ void main() {
     await tester.pumpAndSettle();
     allowed = false;
     expect(controller.scrollToMessage('original'), isFalse);
-    await tester.tap(find.text('quoted text'));
+    await tester.tap(find.text('Ann · quoted text'));
     await tester.pump();
     expect(unavailable, ['original']);
     expect(_marks(tester), isEmpty);
     allowed = true;
-    await tester.tap(find.text('quoted text'));
+    await tester.tap(find.text('Ann · quoted text'));
     await _untilMarked(tester);
     expect(_marksRow(tester, 'message original'), isTrue);
   });

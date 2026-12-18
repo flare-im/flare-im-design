@@ -131,7 +131,7 @@ final class CallRecordComponentsTests: XCTestCase {
     func testUnavailablePluginKeepsTheRecordAndDropsTheAction() throws {
         let view = CallRecordCardView(media: .audio, scope: .group, state: .ongoing, joinedCount: 2,
                                       viewerIsInitiator: false, canJoin: true, canCallBack: true, disabled: true)
-        XCTAssertNoThrow(try view.inspect().find(text: "群通话进行中 · 2 人"))
+        XCTAssertNoThrow(try view.inspect().find(text: "2 人正在通话"))
         XCTAssertTrue(try view.inspect().findAll(ViewType.Button.self).isEmpty)
     }
 

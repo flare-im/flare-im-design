@@ -59,12 +59,13 @@ void main() {
             ),
           ),
         );
-        expect(find.text('Bob'), findsOneWidget);
-        expect(find.text('see you at nine'), findsOneWidget);
-        expect(find.text('no name here'), findsOneWidget);
-        // Never a blank line: no name and no id read 「未知用户」.
+        final quote = find.text('Bob · see you at nine');
+        expect(quote, findsOneWidget);
+        expect(tester.widget<Text>(quote).maxLines, 1);
         expect(
-          find.text(const FlareStrings().displayNameUnknownUser),
+          find.text(
+            '${const FlareStrings().displayNameUnknownUser} · no name here',
+          ),
           findsOneWidget,
         );
         expect(find.text('message m1'), findsOneWidget);
@@ -98,7 +99,7 @@ void main() {
         tester.getSize(find.bySemanticsLabel(label)).height,
         greaterThanOrEqualTo(FlareSizes.touchTarget),
       );
-      await tester.tap(find.text('see you at nine'));
+      await tester.tap(find.text('Bob · see you at nine'));
       expect(located, ['m0']);
       semantics.dispose();
     });
@@ -136,9 +137,9 @@ void main() {
       ]) {
         await tester.pumpWidget(_host(bubble));
         expect(find.bySemanticsLabel(label), findsNothing);
-        expect(find.text('see you at nine'), findsOneWidget);
+        expect(find.text('Bob · see you at nine'), findsOneWidget);
       }
-      await tester.tap(find.text('see you at nine'));
+      await tester.tap(find.text('Bob · see you at nine'));
       semantics.dispose();
     });
 
@@ -174,7 +175,7 @@ void main() {
         ),
       );
       expect(frame(), findsOneWidget);
-      expect(find.text('see you at nine'), findsOneWidget);
+      expect(find.text('Bob · see you at nine'), findsOneWidget);
     });
 
     testWidgets('never shows on recalled messages or notices', (tester) async {
@@ -207,7 +208,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('see you at nine'), findsNothing);
+      expect(find.text('Bob · see you at nine'), findsNothing);
     });
   });
 
@@ -292,7 +293,7 @@ void main() {
         messages: thread(quoted: 'm0'),
         onLocateMessage: host.add,
       );
-      await tester.tap(find.text('the quote'));
+      await tester.tap(find.text('ann · the quote'));
       await tester.pumpAndSettle();
       expect(onScreen(tester, find.text('message m0')), isTrue);
       expect(host, isEmpty);
@@ -307,7 +308,7 @@ void main() {
         messages: thread(quoted: 'older'),
         onLocateMessage: host.add,
       );
-      await tester.tap(find.text('the quote'));
+      await tester.tap(find.text('ann · the quote'));
       await tester.pumpAndSettle();
       expect(host, ['older']);
     });
@@ -324,7 +325,7 @@ void main() {
         onLocateMessage: host.add,
       );
       expect(onScreen(tester, find.text('message c40')), isFalse);
-      await tester.tap(find.text('the quote'));
+      await tester.tap(find.text('ann · the quote'));
       await tester.pumpAndSettle();
       expect(onScreen(tester, find.text('message c40')), isTrue);
       expect(host, isEmpty, reason: 'the row is loaded, under its other id');
@@ -414,7 +415,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('the quote'));
+      await tester.tap(find.text('ann · the quote'));
       await tester.pumpAndSettle();
       expect(host, ['older'], reason: 'the quoted row is not loaded');
       expect(
@@ -582,7 +583,7 @@ void main() {
       final messages = thread(quoted: 'm68');
       final animated = await pumpAtBottom(tester, messages: messages);
       expect(onScreen(tester, find.text('message m68')), isFalse);
-      await tester.tap(find.text('the quote'));
+      await tester.tap(find.text('ann · the quote'));
       await tester.pump();
       expect(animated.scroll.position.isScrollingNotifier.value, isTrue);
       await tester.pumpAndSettle();
@@ -593,7 +594,7 @@ void main() {
         messages: [...messages],
         reduceMotion: true,
       );
-      await tester.tap(find.text('the quote'));
+      await tester.tap(find.text('ann · the quote'));
       await tester.pump();
       expect(still.scroll.position.isScrollingNotifier.value, isFalse);
       expect(onScreen(tester, find.text('message m68')), isTrue);

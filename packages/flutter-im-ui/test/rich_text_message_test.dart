@@ -242,7 +242,7 @@ void main() {
           ),
         ),
       );
-      final select = find.text('选择整段代码');
+      final select = find.text('选择代码');
       await render(null);
       expect(select, findsNothing);
       await render(true, hidden: true);

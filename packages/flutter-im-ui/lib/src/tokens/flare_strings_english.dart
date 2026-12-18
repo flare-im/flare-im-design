@@ -626,7 +626,7 @@ const FlareStrings flareStringsEnglish = FlareStrings(
   messageReadSummaryAllRead: 'Read by all',
   messageRecalledPeer: 'unsent a message',
   messageRecalledSelf: 'You unsent a message',
-  messageSelectCode: 'Select code block',
+  messageSelectCode: 'Select code',
   messageSendFailedRetry: 'Failed to send. Retry',
   messageSending: 'Sending',
   messageSent: 'Sent',

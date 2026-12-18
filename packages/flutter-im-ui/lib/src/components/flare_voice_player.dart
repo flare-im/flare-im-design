@@ -149,12 +149,29 @@ class FlareVoicePlayer extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                 horizontal: FlareSizes.spacingSm,
               ),
-              child: Text(
-                name,
-                style: TextStyle(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: FlareSizes.spacingXs,
+                children: [
+                  FlareIcon(
+                    'waveform',
+                    size: FlareSizes.iconSizeSm,
+                    color: !framed && outbound
+                        ? colors.messageOutgoingForeground
+                        : colors.textPrimary,
+                  ),
+                  Flexible(
+                    child: Text(
+                      name,
+                      style: TextStyle(
+                        color: !framed && outbound
+                            ? colors.messageOutgoingForeground
+                            : colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           Row(
@@ -170,8 +187,11 @@ class FlareVoicePlayer extends StatelessWidget {
                 child: Text(
                   timeLabel,
                   style: TextStyle(
-                    color: colors.textTertiary,
+                    color: !framed && outbound
+                        ? colors.messageOutgoingForeground
+                        : colors.textPrimary,
                     fontSize: FlareSizes.fontSizeMd,
+                    fontWeight: FontWeight.w400,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -394,8 +414,8 @@ class FlareVoicePlayer extends StatelessWidget {
                 color: !framed && outbound
                     ? colors.messageOutgoingForeground
                     : colors.primaryText,
-                fontSize: FlareSizes.fontSizeSm,
-                fontWeight: FontWeight.w600,
+                fontSize: FlareSizes.fontSizeMd,
+                fontWeight: FontWeight.w500,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

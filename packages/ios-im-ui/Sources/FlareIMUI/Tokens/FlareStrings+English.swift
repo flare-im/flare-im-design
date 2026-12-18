@@ -614,7 +614,7 @@ public extension FlareStrings {
             copy.messageReadSummaryAllRead = "Read by all"
             copy.messageRecalledPeer = "unsent a message"
             copy.messageRecalledSelf = "You unsent a message"
-            copy.messageSelectCode = "Select code block"
+            copy.messageSelectCode = "Select code"
             copy.messageSendFailedRetry = "Failed to send. Retry"
             copy.messageSending = "Sending"
             copy.messageSent = "Sent"

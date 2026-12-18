@@ -449,6 +449,7 @@ Widget _richAction(String label, VoidCallback onPressed, {String? icon}) =>
       container: true,
       child: FlareButton(
         label: label,
+        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w400)),
         icon: icon,
         appearance: FlareButtonAppearance.text,
         variant: FlareButtonVariant.secondary,
@@ -499,12 +500,12 @@ class _CodeBlockState extends State<_CodeBlock> {
     return Container(
       padding: const EdgeInsets.all(FlareSizes.spacingXs),
       decoration: BoxDecoration(
-        color: widget.style.color!.withValues(alpha: 0.08),
+        color: colors.bgTertiary,
         borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (language != null || widget.canCopy)
             Row(
