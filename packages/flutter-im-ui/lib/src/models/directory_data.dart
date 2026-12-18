@@ -235,7 +235,15 @@ class FlareGroupJoinRequestView {
 
 /// Visual weight of a [FlareButton].
 /// 中性的低强度动作:配在主按钮旁边的那个「出口」。和 text 的唯一区别是不用品牌色 —— 两个都用紫色就分不出主次;和 ghost 的区别是没有那圈 40% 品牌色描边。内距走尺寸类而不是像 text 那样压成固定值,这样它和配对的主按钮同字数时同宽。
-enum FlareButtonVariant { primary, secondary, ghost, danger, text, quiet }
+enum FlareButtonVariant {
+  primary,
+  secondary,
+  tonal,
+  ghost,
+  danger,
+  text,
+  quiet,
+}
 
 /// Height/size step shared by form + button controls (sm 32 / md 40 / lg 48).
 enum FlareControlSize { sm, md, lg }

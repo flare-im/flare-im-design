@@ -12,7 +12,7 @@ const emit = defineEmits<{ (e: "open"): void }>();
   <component :is="actionable() ? 'button' : 'div'" :type="actionable() ? 'button' : undefined"
     class="fm-link" :disabled="actionable() && disabled" @click="actionable() && emit('open')">
     <div v-if="source" class="source">
-      <FlareIcon :name="warning ? 'warning' : 'file'" size="sm" />{{ source }}
+      <FlareIcon :name="warning ? 'error' : 'file'" size="sm" />{{ source }}
     </div>
     <img v-if="thumb" class="thumb" :src="thumb" alt="" />
     <div class="meta">

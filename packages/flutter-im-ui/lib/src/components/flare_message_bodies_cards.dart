@@ -343,7 +343,7 @@ class FlareLinkCardMessage extends StatelessWidget {
                   spacing: FlareSizes.spacingXs,
                   children: [
                     FlareIcon(
-                      sourceIcon ?? (warning ? 'warning' : 'file'),
+                      sourceIcon ?? (warning ? 'error' : 'file'),
                       size: FlareSizes.iconSizeSm,
                       color: c.primaryText,
                     ),

@@ -2,6 +2,7 @@
 export type FlareMessageCardAction =
   | "confirmAnnouncement"
   | "checkIn"
+  | "openCheckInDetails"
   | "acceptSchedule"
   | "declineSchedule"
   | "joinChain"
@@ -19,10 +20,10 @@ export type FlareMessageCardAction =
   | "completeTask"
   | "openTopic";
 
-type CardAction = { action: FlareMessageCardAction; label: string; appearance?: "link" | "secondary" };
+type CardAction = { action: FlareMessageCardAction; label: string; appearance?: "link" | "secondary" | "tonal" };
 
 export type FlareMessageCardPresentation = {
-  kind?: "chain" | "schedule" | "announcement" | "draft" | "task" | "miniProgram" | "topic" | "application" | "payment" | "groupInvitation";
+  kind?: "chain" | "schedule" | "announcement" | "checkIn" | "draft" | "task" | "miniProgram" | "topic" | "application" | "payment" | "groupInvitation";
   date?: { month: string; day: string };
   note?: string;
   recipientName?: string;

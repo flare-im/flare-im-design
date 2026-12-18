@@ -50,12 +50,13 @@ class FlareProjectedMessageCard extends StatelessWidget {
     FlareMessageCardKind.chain || FlareMessageCardKind.task => 'multi-select',
     FlareMessageCardKind.schedule => 'calendar',
     FlareMessageCardKind.announcement => 'announcement',
-    FlareMessageCardKind.draft => 'rich-text',
-    FlareMessageCardKind.miniProgram => 'mini-app',
-    FlareMessageCardKind.topic => 'chats',
+    FlareMessageCardKind.checkIn => 'calendar-check',
+    FlareMessageCardKind.draft => 'list-tree',
+    FlareMessageCardKind.miniProgram => 'sun',
+    FlareMessageCardKind.topic => 'layers',
     FlareMessageCardKind.application => 'folder',
-    FlareMessageCardKind.payment => 'file',
-    FlareMessageCardKind.groupInvitation => 'people',
+    FlareMessageCardKind.payment => 'receipt',
+    FlareMessageCardKind.groupInvitation => null,
     null => _discussion ? 'chats' : null,
   };
 
@@ -77,20 +78,36 @@ class FlareProjectedMessageCard extends StatelessWidget {
     final payment = card.kind == FlareMessageCardKind.payment;
     final invite = card.kind == FlareMessageCardKind.groupInvitation;
     final miniProgram = card.kind == FlareMessageCardKind.miniProgram;
+    final chain = card.kind == FlareMessageCardKind.chain;
+    final inlineNote = chain && actions.isEmpty && card.status.isNotEmpty;
+    final checkIn = card.kind == FlareMessageCardKind.checkIn;
+    final announcement = card.kind == FlareMessageCardKind.announcement;
     final inline =
         _discussion ||
-        card.kind != null &&
-            card.kind != FlareMessageCardKind.announcement &&
-            !schedule;
+        card.kind != null && !announcement && !checkIn && !schedule;
     final muted = TextStyle(
       color: colors.textSecondary,
       fontSize: FlareSizes.fontSizeSm,
     );
     final footer = <Widget>[
+      if (inlineNote && card.note.isNotEmpty) Text(card.note, style: muted),
       if (_discussion && card.participants.isNotEmpty)
         _avatars(card.participants),
       if (miniProgram)
         Text(card.label, style: muted)
+      else if (invite)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: FlareSizes.spacingXs,
+          children: [
+            FlareIcon(
+              'layers',
+              size: FlareSizes.iconSizeSm,
+              color: colors.textSecondary,
+            ),
+            Text(card.label, style: muted),
+          ],
+        )
       else if (card.status.isNotEmpty &&
           !schedule &&
           !draft &&
@@ -101,7 +118,7 @@ class FlareProjectedMessageCard extends StatelessWidget {
           children: [
             if (card.kind == FlareMessageCardKind.task)
               FlareIcon(
-                card.done == true ? 'check' : 'clock',
+                card.done == true ? 'check' : 'circle',
                 size: FlareSizes.iconSizeSm,
                 color: card.done == true
                     ? colors.successText
@@ -122,7 +139,8 @@ class FlareProjectedMessageCard extends StatelessWidget {
           item,
           controls!,
           link: _discussion,
-          secondary: schedule,
+          outlined: schedule,
+          iconOnly: invite,
           block: !inline && !schedule && actions.length == 1,
         ),
     ];
@@ -143,35 +161,7 @@ class FlareProjectedMessageCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: FlareSizes.spacingSm,
           children: [
-            Row(
-              spacing: FlareSizes.spacingXs,
-              children: [
-                if (icon != null)
-                  FlareIcon(
-                    icon,
-                    size: FlareSizes.iconSizeSm,
-                    color: payment ? colors.successText : colors.primaryText,
-                  ),
-                Expanded(
-                  child: Text(
-                    miniProgram ? card.body : card.label,
-                    style: muted.copyWith(
-                      color: icon == null
-                          ? null
-                          : payment
-                          ? colors.successText
-                          : colors.primaryText,
-                      fontSize: payment ? FlareSizes.fontSizeLg : null,
-                      fontWeight: icon == null ? null : FontWeight.w600,
-                    ),
-                  ),
-                ),
-                if (headingAction != null)
-                  headingAction
-                else if (draft && card.status.isNotEmpty)
-                  Text(card.status, style: muted),
-              ],
-            ),
+            if (!invite) _heading(colors, muted, headingAction),
             if (preview != null)
               ClipRRect(
                 borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
@@ -243,75 +233,31 @@ class FlareProjectedMessageCard extends StatelessWidget {
                 ],
               ),
             for (final (index, detail) in card.details.indexed)
-              Row(
-                spacing: FlareSizes.spacingXs,
-                children: [
-                  if (card.kind == FlareMessageCardKind.chain) ...[
-                    Text('${index + 1}', style: muted),
-                    FlareAvatar(
-                      userId: detail.label,
-                      displayName: detail.label,
-                      size: 24,
-                    ),
-                  ],
-                  Expanded(child: Text(detail.label, style: muted)),
-                  if (detail.value == card.recipientName)
-                    FlareAvatar(
-                      userId: detail.value,
-                      displayName: detail.value,
-                      size: 24,
-                    ),
-                  Flexible(
-                    child: Text(
-                      detail.value,
-                      textAlign: TextAlign.end,
-                      style: detail.label == card.amountLabel
-                          ? const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: FlareSizes.fontSizeXl,
-                            )
-                          : null,
-                    ),
-                  ),
-                ],
-              ),
+              _detail(index, detail, muted),
             if (payment && card.body.isNotEmpty) ...[
               Divider(height: 1, thickness: 1, color: colors.borderSecondary),
               Text(card.body, style: muted),
             ],
             if (card.progress case final progress? when progress.total > 0)
-              LinearProgressIndicator(
-                borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
-                value: (progress.completed / progress.total).clamp(0.0, 1.0),
-                color: colors.primary,
-                backgroundColor: colors.bgTertiary,
-                semanticsLabel: progress.label,
-              ),
-            if (card.note.isNotEmpty ||
+              _progress(progress, colors),
+            if ((!inlineNote && card.note.isNotEmpty) ||
                 card.progress != null ||
                 (schedule && card.status.isNotEmpty))
-              Wrap(
-                spacing: FlareSizes.spacingSm,
-                runSpacing: FlareSizes.spacing2xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (card.note.isNotEmpty) Text(card.note, style: muted),
-                  if (card.participants.isNotEmpty) _avatars(card.participants),
-                  if (card.progress case final progress?)
-                    Text(progress.label, style: muted)
-                  else if (schedule)
-                    Text(card.status, style: muted),
-                ],
-              ),
+              _info(colors, muted, inlineNote, schedule),
+            if (invite && footer.isNotEmpty)
+              Divider(height: 1, thickness: 1, color: colors.borderSecondary),
             if (footer.isNotEmpty)
               SizedBox(
                 width: double.infinity,
                 child: schedule
-                    ? Row(
-                        spacing: FlareSizes.spacingXs,
-                        children: [
-                          for (final item in footer) Expanded(child: item),
-                        ],
+                    ? FlareTheme(
+                        colors: colors.copyWith(bgSecondary: colors.bgPrimary),
+                        child: Row(
+                          spacing: FlareSizes.spacingXs,
+                          children: [
+                            for (final item in footer) Expanded(child: item),
+                          ],
+                        ),
                       )
                     : Wrap(
                         alignment: inline
@@ -325,6 +271,193 @@ class FlareProjectedMessageCard extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _heading(FlareColors colors, TextStyle muted, Widget? action) {
+    final card = _card;
+    final payment = card.kind == FlareMessageCardKind.payment;
+    final miniProgram = card.kind == FlareMessageCardKind.miniProgram;
+    final ink = switch (card.kind) {
+      FlareMessageCardKind.announcement => colors.warningText,
+      FlareMessageCardKind.checkIn ||
+      FlareMessageCardKind.payment => colors.successText,
+      FlareMessageCardKind.miniProgram => colors.infoText,
+      _ => colors.primaryText,
+    };
+    final icon = _icon;
+    return Row(
+      spacing: FlareSizes.spacingXs,
+      children: [
+        if (icon != null)
+          if (miniProgram || payment)
+            Container(
+              width: FlareSizes.controlHeightSm,
+              height: FlareSizes.controlHeightSm,
+              decoration: BoxDecoration(
+                color: ink.withValues(alpha: .12),
+                borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+              ),
+              alignment: Alignment.center,
+              child: FlareIcon(icon, size: FlareSizes.iconSizeMd, color: ink),
+            )
+          else
+            FlareIcon(icon, size: FlareSizes.iconSizeSm, color: ink),
+        Expanded(
+          child: Text(
+            miniProgram
+                ? card.body
+                : payment
+                ? card.title
+                : card.label,
+            style: muted.copyWith(
+              color: payment || miniProgram
+                  ? colors.textPrimary
+                  : icon == null
+                  ? null
+                  : ink,
+              fontSize: payment ? FlareSizes.fontSize2xl : null,
+              fontWeight: payment
+                  ? FontWeight.w700
+                  : icon == null
+                  ? null
+                  : FontWeight.w600,
+            ),
+          ),
+        ),
+        if (action != null)
+          action
+        else if (card.kind == FlareMessageCardKind.draft &&
+            card.status.isNotEmpty)
+          Text(card.status, style: muted),
+      ],
+    );
+  }
+
+  Widget _detail(
+    int index,
+    ({String label, String value}) detail,
+    TextStyle muted,
+  ) {
+    final card = _card;
+    return Row(
+      spacing: FlareSizes.spacingXs,
+      children: [
+        if (card.kind == FlareMessageCardKind.chain) ...[
+          Text('${index + 1}', style: muted),
+          FlareAvatar(
+            userId: detail.label,
+            displayName: detail.label,
+            size: 24,
+          ),
+        ],
+        Expanded(child: Text(detail.label, style: muted)),
+        if (detail.value == card.recipientName)
+          FlareAvatar(
+            userId: detail.value,
+            displayName: detail.value,
+            size: 24,
+          ),
+        Flexible(
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Text(
+              detail.value,
+              textAlign: TextAlign.end,
+              style: detail.label == card.amountLabel
+                  ? const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: FlareSizes.fontSizeXl,
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _progress(
+    ({int completed, int total, String label}) progress,
+    FlareColors colors,
+  ) {
+    final segments = progress.total.clamp(1, 24);
+    final filled =
+        progress.completed.clamp(0, progress.total) *
+        segments ~/
+        progress.total;
+    return Semantics(
+      label: progress.label,
+      child: Row(
+        spacing: FlareSizes.spacing2xs,
+        children: [
+          for (var segment = 0; segment < segments; segment++)
+            Expanded(
+              child: Container(
+                height: FlareSizes.spacingXs,
+                decoration: BoxDecoration(
+                  color: segment < filled
+                      ? colors.primary
+                      : colors.borderPrimary,
+                  borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _info(
+    FlareColors colors,
+    TextStyle muted,
+    bool inlineNote,
+    bool schedule,
+  ) {
+    final card = _card;
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: FlareSizes.spacingSm,
+        runSpacing: FlareSizes.spacing2xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (!inlineNote && card.note.isNotEmpty)
+            if (schedule)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: FlareSizes.spacingXs,
+                children: [
+                  FlareIcon(
+                    'clock',
+                    size: FlareSizes.iconSizeSm,
+                    color: colors.warningText,
+                  ),
+                  Flexible(
+                    child: Text(
+                      card.note,
+                      style: muted.copyWith(color: colors.warningText),
+                    ),
+                  ),
+                ],
+              )
+            else
+              Text(card.note, style: muted),
+          if (card.progress case final progress?) ...[
+            if (card.participants.isNotEmpty) _avatars(card.participants),
+            Text(progress.label, style: muted),
+          ] else if (schedule)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: FlareSizes.spacingXs,
+              children: [
+                if (card.participants.isNotEmpty) _avatars(card.participants),
+                Flexible(child: Text(card.status, style: muted)),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -373,20 +506,28 @@ class FlareProjectedMessageCard extends StatelessWidget {
     FlareMessageCardAction item,
     FlareMessageCardActions controls, {
     bool link = false,
-    bool secondary = false,
+    bool outlined = false,
+    bool iconOnly = false,
     bool block = false,
   }) => FlareButton(
     label: item.label,
     size: FlareControlSize.sm,
     block: block,
-    variant:
-        secondary ||
-            item.appearance == FlareMessageCardActionAppearance.secondary
-        ? FlareButtonVariant.secondary
-        : FlareButtonVariant.primary,
+    variant: switch (item.appearance) {
+      _ when outlined => FlareButtonVariant.secondary,
+      FlareMessageCardActionAppearance.tonal => FlareButtonVariant.tonal,
+      FlareMessageCardActionAppearance.secondary =>
+        FlareButtonVariant.secondary,
+      _ => FlareButtonVariant.primary,
+    },
     appearance: link || item.appearance == FlareMessageCardActionAppearance.link
         ? FlareButtonAppearance.text
         : FlareButtonAppearance.standard,
+    child: iconOnly
+        ? const FlareIcon('chevron-right', size: FlareSizes.iconSizeSm)
+        : outlined
+        ? Text(item.label, style: const TextStyle(fontWeight: FontWeight.w400))
+        : null,
     maintainTouchTarget: true,
     onPressed: () => controls.invoke(FlareRowIntent(item.action, message)),
   );

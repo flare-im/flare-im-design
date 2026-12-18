@@ -4,6 +4,7 @@ enum FlareMessageCardKind {
   chain,
   schedule,
   announcement,
+  checkIn,
   draft,
   task,
   miniProgram,
@@ -13,7 +14,7 @@ enum FlareMessageCardKind {
   groupInvitation,
 }
 
-enum FlareMessageCardActionAppearance { primary, link, secondary }
+enum FlareMessageCardActionAppearance { primary, link, secondary, tonal }
 
 /// Card copy and action state from a host projection.
 class FlareMessageCardPresentation {

@@ -28,6 +28,7 @@ enum FlareMessageIntentAction {
   locate,
   confirmAnnouncement,
   checkIn,
+  openCheckInDetails,
   acceptSchedule,
   declineSchedule,
   joinChain,

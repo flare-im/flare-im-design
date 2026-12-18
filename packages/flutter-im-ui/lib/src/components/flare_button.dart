@@ -206,6 +206,12 @@ class _FlareButtonState extends State<FlareButton> {
             : colors.bgSecondary;
         foreground = colors.textPrimary;
         borderColor = hover ? colors.primary : colors.borderPrimary;
+      case FlareButtonVariant.tonal:
+        background = Color.alphaBlend(
+          colors.primary.withValues(alpha: pressed || hover ? .20 : .12),
+          colors.bgPrimary,
+        );
+        foreground = colors.primaryText;
       case FlareButtonVariant.ghost:
         background = pressed
             ? colors.bgHover
