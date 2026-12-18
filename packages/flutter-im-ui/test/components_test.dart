@@ -279,7 +279,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('14:32 · 已编辑 · 阅后即焚'), findsOneWidget);
+      expect(find.text('14:32 · 已编辑 · 阅后销毁'), findsOneWidget);
       expect(find.byKey(FlareMessageStatus.doubleCheckKey), findsOneWidget);
     },
   );

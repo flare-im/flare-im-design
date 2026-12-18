@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { flareIconNames, flareIcons, flareTileTone, type FlareIconName } from "./icons";
 
 describe("semantic icon registry", () => {
-  it("holds the 128-name contract shared by the four kits", () => {
-    expect(flareIconNames).toHaveLength(128);
+  it("holds the 135-name contract shared by the four kits", () => {
+    expect(flareIconNames).toHaveLength(135);
     for (const name of ["recall", "unpin", "merge-forward", "multi-select", "read", "mark-unread", "clear-history", "end-call", "remove-member", "transfer-owner", "silence", "report", "mini-app"] as FlareIconName[]) {
       expect(flareIconNames).toContain(name);
     }
@@ -36,7 +36,7 @@ describe("semantic icon registry", () => {
   });
 
   it("ends with the prototype-fidelity names", () => {
-    expect(flareIconNames.slice(114)).toEqual(["images", "key", "sliders", "help", "tags", "compose", "cloud-off", "message-circle-plus", "globe", "flag", "user-round", "smile", "list-filter", "pencil-line"]);
+    expect(flareIconNames.slice(114)).toEqual(["images", "key", "sliders", "help", "tags", "compose", "cloud-off", "message-circle-plus", "globe", "flag", "user-round", "smile", "list-filter", "pencil-line", "layers", "list-tree", "calendar-check", "circle", "sun", "receipt", "waveform"]);
     const glyph = (name: FlareIconName) => (flareIcons[name] as { displayName?: string }).displayName;
     expect(glyph("help")).toBe("CircleQuestionMark");
     expect(glyph("lock")).toBe("LockKeyhole");

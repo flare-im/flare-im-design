@@ -75,7 +75,7 @@ describe("MessageMeta", () => {
     });
     expect(wrapper.text()).toContain("14:32");
     expect(wrapper.text()).toContain("已编辑");
-    expect(wrapper.text()).toContain("阅后即焚");
+    expect(wrapper.text()).toContain("阅后销毁");
     expect(wrapper.findComponent(MessageStatus).exists()).toBe(true);
   });
 
