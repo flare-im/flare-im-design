@@ -187,9 +187,7 @@ class FlareVoicePlayer extends StatelessWidget {
                 child: Text(
                   timeLabel,
                   style: TextStyle(
-                    color: !framed && outbound
-                        ? colors.messageOutgoingForeground
-                        : colors.textPrimary,
+                    color: colors.textTertiary,
                     fontSize: FlareSizes.fontSizeMd,
                     fontWeight: FontWeight.w400,
                     fontFeatures: const [FontFeature.tabularFigures()],

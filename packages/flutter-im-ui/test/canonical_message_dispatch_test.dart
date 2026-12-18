@@ -163,6 +163,7 @@ void main() {
     expect(find.byType(FlareMessageMeta), findsOneWidget);
     expect(find.text('12:34'), findsOneWidget);
     final text = tester.widget<Text>(find.text('0:07'));
+    expect(text.style!.fontWeight, FontWeight.w400);
     expect(
       text.style!.color,
       FlareColors.light.messageOutgoingForeground.withValues(alpha: 0.8),
