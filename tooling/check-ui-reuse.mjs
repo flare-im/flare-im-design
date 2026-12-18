@@ -92,8 +92,10 @@ for (const [app, file, wired] of [
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
-// The split chat surfaces must forward taps to the same kit operation used for restoration.
-check(`${imApps}/flare-im-web-app/src/components/ChatArea.vue`, [/@locate-message="locate"/], /$^/);
+// The split chat surfaces forward typed intents to the operation used for restoration.
+check(`${imApps}/flare-im-web-app/src/components/ChatArea.vue`, [
+  /@intent="onTimelineIntent"/, /case "locate": locate\(intent\.targetMessageId\)/,
+], /$^/);
 check(`${imApps}/flare-im-web-app/src/features/chat/useChatPositionViewModel.ts`, [
   /from "@flareim\/design-vue\/utils"/, /await flareLocateMessageAround\(/, /openAround: anchor => openTimelineAround\(/,
 ], /\bflareLocateMessage\(/);
@@ -106,8 +108,10 @@ check(`${androidChat}/ChatMessageLocator.kt`, [
 // B5: the swipe that starts a reply. The kits raise it; an app that does not take it has a gesture
 // that does nothing, which looks exactly like a gesture that was never built. Only the Flutter app
 // has a test that drags a row (`chat_screen_test`), so the other two need the gate.
+check(`${imApps}/flare-im-flutter-app/lib/screens/chat_screen/chat_message_list.dart`, [
+  /onIntent: _onMessageIntent/, /case FlareMessageIntentAction\.swipeReply:\s*case FlareMessageIntentAction\.reply:\s*_replyToMessage\(message\)/,
+], /$^/);
 for (const [app, file, wired] of [
-  ['flare-im-flutter-app', 'lib/screens/chat_screen.dart', /onSwipeReply:/],
   ['flare-im-ios-app', 'Sources/FlareIMApp/ChatView.swift', /onSwipeReply:/],
   ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ChatScreen.kt', /onSwipeReply =/],
 ]) {

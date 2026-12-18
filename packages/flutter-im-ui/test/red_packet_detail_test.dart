@@ -192,10 +192,21 @@ void main() {
       '已领金额',
       '¥3.88',
       '未领部分退回时间',
-      '10月23日 09:30',
     ]) {
       expect(find.text(label), findsOneWidget);
     }
+    final localDeadline = flareRedPacketTime(
+      detailsOf('sender-open').expiresAtMs,
+      nowMs,
+      const FlareStrings(),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(FlareRedPacketDetail.summaryKey),
+        matching: find.text(localDeadline),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets(

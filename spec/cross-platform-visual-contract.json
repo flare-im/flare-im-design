@@ -470,8 +470,8 @@
           "require": [
             "Radius\\.circular\\(FlareSizes\\.radiusBubble\\)",
             "Radius\\.circular\\(FlareSizes\\.radiusBubbleTail\\)",
-            "topStart: self \\? radius : tail",
-            "topEnd: self \\? tail : radius"
+            "topStart: _trailing \\? radius : tail",
+            "topEnd: _trailing \\? tail : radius"
           ]
         },
         "vue": {
@@ -1094,7 +1094,8 @@
           "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble_surface.dart",
           "require": [
             "final palette = flareMessageBubblePalette\\(",
-            "final decoration = BoxDecoration\\(\\s*color: palette\\.background,\\s*borderRadius: shape,\\s*border: edge == null \\? null : Border\\.all\\(color: edge\\),\\s*\\);"
+            "final edge = unsupported \\? null : palette\\.edge;",
+            "final decoration = BoxDecoration\\(\\s*color: unsupported \\? Colors\\.transparent : palette\\.background,\\s*borderRadius: shape,\\s*border: edge == null \\? null : Border\\.all\\(color: edge\\),\\s*\\);"
           ],
           "forbid": [
             "boxShadow: self \\? null : FlareShadows"
