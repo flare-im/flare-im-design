@@ -189,6 +189,11 @@ function onAction() {
 .flare-call-record:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 .flare-call-record.has-action-control { grid-template-columns: auto minmax(0, 1fr) auto; }
 .flare-call-record.has-action-control[role="button"] { column-gap: var(--flare-size-spacing-xs); }
+@container flare-timeline (max-width: 240px) {
+  .flare-call-record.has-action-control[role="button"] {
+    padding-inline: var(--flare-size-spacing-xs);
+  }
+}
 /* The media icon on the voice player's disc: a weak tint of the accent, the accent's text colour. */
 .flare-call-record__icon {
   display: grid;
