@@ -117,14 +117,20 @@ class FlareUnknownMessage extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            FlareIcon('eye-off', size: 16, color: secondary),
+            FlareIcon(
+              p.hasSummary && label?.trim().isNotEmpty == true
+                  ? 'layers'
+                  : 'error',
+              size: 16,
+              color: secondary,
+            ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 p.title,
                 style: TextStyle(
-                  color: secondary,
-                  fontSize: FlareSizes.fontSizeMd,
+                  color: isSelf ? null : colors.textPrimary,
+                  fontSize: FlareSizes.fontSizeLg,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -134,10 +140,7 @@ class FlareUnknownMessage extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           p.body,
-          style: TextStyle(
-            fontSize: FlareSizes.fontSizeLg,
-            color: isSelf ? null : colors.textPrimary,
-          ),
+          style: TextStyle(fontSize: FlareSizes.fontSizeSm, color: secondary),
         ),
         if (p.diagnostic.isNotEmpty) ...[
           const SizedBox(height: 4),

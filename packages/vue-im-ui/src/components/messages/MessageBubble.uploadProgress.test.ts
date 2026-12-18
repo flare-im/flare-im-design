@@ -29,6 +29,7 @@ describe("upload progress on a bubble", () => {
     let resumptions = 0;
     const host = uploading({ contentType: "image", image: { url: "data:image/png;base64,AA==" } }, true, () => resumptions++);
     const progress = host.get(".message-upload-progress");
+    expect(progress.element.closest(".message-bubble--paused-media")).not.toBeNull();
     expect(progress.classes()).not.toContain("message-upload-progress--media");
     expect(progress.findAll("button").map(button => button.text())).toEqual(["继续"]);
     await progress.get("button").trigger("click");

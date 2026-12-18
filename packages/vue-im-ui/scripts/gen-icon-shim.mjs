@@ -51,6 +51,7 @@ const MAP = {
   NotificationsOffOutline: ["BellOff"], NotificationsOutline: ["Bell"], PauseOutline: ["Pause"],
   PeopleOutline: ["Users"], PersonAddOutline: ["UserPlus"], PersonOutline: ["UserRound"], PinOutline: ["Pin"],
   PlanetOutline: ["Compass"], PlayCircleOutline: ["CirclePlay"], PlayOutline: ["Play"], QrCodeOutline: ["QrCode"],
+  LayersOutline: ["Layers"], ListTreeOutline: ["ListTree"], CalendarCheckOutline: ["CalendarCheck"], CircleOutline: ["Circle"], SunOutline: ["Sun"], ReceiptTextOutline: ["ReceiptText"], AudioLinesOutline: ["AudioLines"],
   ReaderOutline: ["Quote"], RefreshOutline: ["RefreshCw"], RemoveOutline: ["Minus"],
   ReorderThreeOutline: ["ListOrdered"], ReturnUpBackOutline: ["Reply"], SearchOutline: ["Search"],
   SendOutline: ["SendHorizontal"], SettingsOutline: ["Settings"], ShareOutline: ["Share2"], Star: ["Star", true],

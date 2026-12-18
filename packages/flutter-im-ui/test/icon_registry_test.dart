@@ -9,9 +9,9 @@ import 'glyph_finder.dart';
 // The semantic icon registry: one fixed vocabulary, the same names in the same
 // order on Vue / Flutter / SwiftUI / Compose, each name drawn by one glyph.
 void main() {
-  test('the registry holds 128 unique names, each with a glyph, in order', () {
-    expect(flareIconNames, hasLength(128));
-    expect(flareIconNames.toSet(), hasLength(128));
+  test('the registry holds 135 unique names, each with a glyph, in order', () {
+    expect(flareIconNames, hasLength(135));
+    expect(flareIconNames.toSet(), hasLength(135));
     // Stable positions precede the scanner controls added to all four kits.
     expect(flareIconNames.sublist(108, 114), [
       'locate',
@@ -58,6 +58,13 @@ void main() {
       'smile',
       'list-filter',
       'pencil-line',
+      'layers',
+      'list-tree',
+      'calendar-check',
+      'circle',
+      'sun',
+      'receipt',
+      'waveform',
     ];
     expect(flareIconNames.sublist(114), added);
   });

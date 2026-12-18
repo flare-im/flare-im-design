@@ -117,8 +117,8 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
                 mainAxisSize: MainAxisSize.min,
                 spacing: FlareSizes.spacingXs,
                 children: [
-                  Icon(
-                    Icons.refresh_rounded,
+                  FlareIcon(
+                    'rotate',
                     color: c.primaryText,
                     size: FlareSizes.iconSizeSm,
                   ),

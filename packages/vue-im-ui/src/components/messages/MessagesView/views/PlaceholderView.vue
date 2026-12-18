@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { EyeOffOutline, TimeOutline } from "../../../../shared/icon-glyphs";
-import { NIcon } from "naive-ui";
+import FlareIcon from "../../../general/FlareIcon.vue";
 import type { ContentElem } from "../../../../utils/contentElem";
 import { pickNestedPayload } from "../../../../utils/contentElem";
 import { readString } from "../../../../utils/contentData";
@@ -17,12 +16,19 @@ const { t } = useFlareI18n();
 const BURN_REASON_TOKENS = ["burn", "hard_delete", "hard_deleted", "阅后", "焚"];
 
 const nested = computed(() => props.content ? pickNestedPayload(props.content, "placeholder") : {});
+const reason = computed(() => readString(nested.value, "reason").trim().toLowerCase());
+const unsupported = computed(() => reason.value === "fallback");
+const icon = computed(() => {
+  if (props.expired || reason.value === "expired") return "clock";
+  if (unsupported.value) return "info";
+  if (["hidden", "invisible", "decrypt_failed", "e2e_placeholder", "e2e_ciphertext"].includes(reason.value)) return "eye-off";
+  return "error";
+});
 const detail = computed(() => props.expired ? t("message.expiredDetail") : readString(nested.value, "description"));
 
 const preview = computed(() => {
   if (props.expired) return t("message.expiredTitle");
-  const reason = readString(nested.value, "reason").trim().toLowerCase();
-  if (reason && BURN_REASON_TOKENS.some((token) => reason.includes(token))) {
+  if (BURN_REASON_TOKENS.some((token) => reason.value.includes(token))) {
     return t("placeholder.burned");
   }
   // Sender-provided text is not safe to show for an unavailable message.
@@ -31,8 +37,8 @@ const preview = computed(() => {
 </script>
 
 <template>
-  <div class="im-placeholder">
-    <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="expired ? TimeOutline : EyeOffOutline" />
+  <div class="im-placeholder" :class="{ 'im-placeholder--unsupported': unsupported }">
+    <FlareIcon :name="icon" size="md" aria-hidden="true" />
     <span class="im-placeholder__copy">
       <strong>{{ preview }}</strong>
       <small v-if="detail">{{ detail }}</small>
@@ -50,4 +56,6 @@ const preview = computed(() => {
 }
 .im-placeholder__copy { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .im-placeholder__copy small { opacity: .8; }
+.im-placeholder--unsupported { color: var(--flare-color-text-secondary); }
+.im-placeholder--unsupported strong { font-weight: 400; }
 </style>

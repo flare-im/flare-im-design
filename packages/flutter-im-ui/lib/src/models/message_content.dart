@@ -513,15 +513,17 @@ class FlareNotificationContent extends FlareMessageContent {
   String get type => 'notification';
 }
 
+enum FlarePlaceholderKind { hidden, unknown, unsupported, expired }
+
 class FlarePlaceholderContent extends FlareMessageContent {
   const FlarePlaceholderContent(
     this.label, {
     this.description,
-    this.expired = false,
+    this.kind = FlarePlaceholderKind.unknown,
   });
   final String label;
   final String? description;
-  final bool expired;
+  final FlarePlaceholderKind kind;
   @override
   String get type => 'placeholder';
 }

@@ -50,7 +50,7 @@ const view = computed(() => unknownMessagePresentation({
 <template>
   <div class="flare-unknown-message" :class="{ 'flare-unknown-message--self': self }">
     <div class="flare-unknown-message__head">
-      <span class="flare-unknown-message__icon" aria-hidden="true"><FlareIcon name="eye-off" :size="16" /></span>
+      <span class="flare-unknown-message__icon" aria-hidden="true"><FlareIcon :name="view.hasSummary && label ? 'layers' : 'error'" :size="16" /></span>
       <span class="flare-unknown-message__title">{{ view.title }}</span>
     </div>
     <p class="flare-unknown-message__body">{{ view.body }}</p>
@@ -75,7 +75,7 @@ const view = computed(() => unknownMessagePresentation({
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--flare-color-text-secondary);
+  color: var(--flare-color-text-primary);
 }
 .flare-unknown-message--self .flare-unknown-message__head,
 .flare-unknown-message--self .flare-unknown-message__body,
@@ -84,12 +84,12 @@ const view = computed(() => unknownMessagePresentation({
   opacity: 0.92;
 }
 .flare-unknown-message__icon { display: inline-flex; flex: 0 0 auto; }
-.flare-unknown-message__title { font-size: 13px; font-weight: 600; }
+.flare-unknown-message__title { font-size: var(--flare-size-font-size-lg); font-weight: 600; }
 .flare-unknown-message__body {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--flare-size-font-size-sm);
   overflow-wrap: anywhere;
-  color: var(--flare-color-text-primary);
+  color: var(--flare-color-text-secondary);
 }
 .flare-unknown-message--self .flare-unknown-message__body { color: inherit; }
 .flare-unknown-message__diagnostic {

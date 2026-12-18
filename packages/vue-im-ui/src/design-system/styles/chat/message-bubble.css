@@ -425,8 +425,29 @@ button.message-avatar::after {
   grid-area: 2 / 1 / 3 / -1;
   color: var(--flare-color-primary-text);
 }
-.message-bubble--chromeless-media > .message-upload-progress--paused {
+.message-bubble--paused-media > .message-bubble-body {
+  background: var(--flare-color-bg-primary);
+  border-radius: var(--flare-size-radius-card) var(--flare-size-radius-card) 0 0;
+  box-shadow: inset 0 0 0 1px var(--flare-color-border-secondary);
+}
+.message-bubble--paused-media > .message-upload-progress--paused {
   grid-area: 2 / 1 / 3 / 2;
+  padding: var(--flare-size-spacing-2xs) var(--flare-size-spacing-sm);
+  border: 1px solid var(--flare-color-border-secondary);
+  border-top: 0;
+  border-radius: 0 0 var(--flare-size-radius-card) var(--flare-size-radius-card);
+  background: var(--flare-color-bg-primary);
+}
+.message-bubble--paused-media > .message-meta-row {
+  margin-block-start: var(--flare-size-spacing-xs);
+}
+.message-bubble:has(.im-placeholder--unsupported) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.message-bubble:has(.im-placeholder--unsupported) .message-meta-row {
+  color: var(--flare-color-message-meta-foreground);
 }
 .message-bubble--chromeless-media > .message-upload-progress--paused ~ .message-meta-row {
   grid-row: 3;

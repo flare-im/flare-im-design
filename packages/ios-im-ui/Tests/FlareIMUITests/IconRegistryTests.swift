@@ -14,18 +14,20 @@ final class IconRegistryTests: XCTestCase {
         "mini-app",
     ]
 
-    func testTheRegistryHas128NamesAndEveryNameResolves() {
-        XCTAssertEqual(flareIconNames.count, 128)
-        XCTAssertEqual(flareIconNames.dropLast(14).suffix(6), ["locate", "wallet", "scan", "flashlight", "chart", "gift"])
+    func testTheRegistryHas135NamesAndEveryNameResolves() {
+        XCTAssertEqual(flareIconNames.count, 135)
+        XCTAssertEqual(flareIconNames.dropLast(21).suffix(6), ["locate", "wallet", "scan", "flashlight", "chart", "gift"])
         let additions = [
             "images", "key", "sliders", "help", "tags", "compose", "cloud-off",
             "message-circle-plus", "globe", "flag", "user-round", "smile", "list-filter", "pencil-line",
+            "layers", "list-tree", "calendar-check", "circle", "sun", "receipt", "waveform",
         ]
         XCTAssertEqual(Array(flareIconNames.suffix(additions.count)), additions)
         XCTAssertEqual(additions.compactMap { flareIconMap[$0] }, [
             "photo.on.rectangle", "key", "slider.horizontal.3", "questionmark.circle", "tag",
             "square.and.pencil", "icloud.slash", "plus.bubble", "globe", "flag", "person",
             "face.smiling", "line.3.horizontal.decrease", "pencil.line",
+            "square.3.layers.3d", "list.bullet.indent", "calendar.badge.checkmark", "circle", "sun.max", "receipt", "waveform",
         ])
         XCTAssertEqual(flareIconMap["flag"], flareIconMap["report"])
         XCTAssertNotEqual(flareIconMap["mark"], flareIconMap["report"])

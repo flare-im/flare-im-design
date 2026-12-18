@@ -361,9 +361,16 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "smile" to Icons.Outlined.SentimentSatisfiedAlt,
     "list-filter" to Icons.Outlined.FilterList,
     "pencil-line" to Icons.Outlined.BorderColor,
+    "layers" to FlareGlyphs.layers,
+    "list-tree" to FlareGlyphs.listTree,
+    "calendar-check" to FlareGlyphs.calendarCheck,
+    "circle" to FlareGlyphs.circle,
+    "sun" to FlareGlyphs.sun,
+    "receipt" to FlareGlyphs.receipt,
+    "waveform" to FlareGlyphs.waveform,
 )
 
-/** The 128 semantic icon names, in canonical order (the order of the Vue registry). */
+/** The semantic icon names, in canonical order (the order of the Vue registry). */
 val flareIconNames: List<String> = listOf(
     "search", "send", "more", "back", "close", "check", "add", "remove",
     "edit", "delete", "heart", "comment", "chats", "moments", "share", "camera",
@@ -387,6 +394,7 @@ val flareIconNames: List<String> = listOf(
     "red-packet", "plugin", "locate", "wallet", "scan", "flashlight", "chart", "gift",
     "images", "key", "sliders", "help", "tags", "compose", "cloud-off", "message-circle-plus",
     "globe", "flag", "user-round", "smile", "list-filter", "pencil-line",
+    "layers", "list-tree", "calendar-check", "circle", "sun", "receipt", "waveform",
 )
 
 /** The glyph a name outside the registry draws: the neutral extension glyph, never a question mark or a blank. */

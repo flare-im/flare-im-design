@@ -15,6 +15,8 @@ const nativeGlyphs = {
   back: "ArrowLeft", search: "Search", more: "Ellipsis", phone: "Phone", video: "Video",
   expand: "Expand", collapse: "Shrink", emoji: "FaceSlightlySmiling", mention: "AtSign",
   mic: "Mic", image: "Image", "rich-text": "Type", add: "Plus", send: "SendHorizontal", close: "X",
+  layers: "Layers", "list-tree": "ListTree", "calendar-check": "CalendarCheck",
+  circle: "Circle", sun: "Sun", receipt: "ReceiptText", waveform: "AudioLines",
 };
 const names = {
   ...nativeGlyphs,

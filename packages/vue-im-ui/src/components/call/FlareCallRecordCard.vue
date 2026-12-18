@@ -210,7 +210,7 @@ function onAction() {
   min-width: 0;
 }
 .flare-call-record__status {
-  font-size: var(--flare-size-font-size-lg);
+  font-size: 15px;
   font-weight: 700;
   line-height: var(--flare-size-line-height-snug);
   overflow-wrap: anywhere;

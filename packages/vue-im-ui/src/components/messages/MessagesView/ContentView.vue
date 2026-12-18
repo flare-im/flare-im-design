@@ -298,6 +298,8 @@ const displayedCustomSummary = computed(() => {
 
 .im-content-fallback--card {
   width: fit-content;
+  background: var(--flare-color-bg-tertiary);
+  border-color: transparent;
   padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-md);
 }
 

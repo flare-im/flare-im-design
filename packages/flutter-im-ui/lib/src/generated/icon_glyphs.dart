@@ -21,6 +21,13 @@ const flareGlyphPaths = <String, Path Function(double)>{
   'add': _plus,
   'send': _sendHorizontal,
   'close': _x,
+  'layers': _layers,
+  'list-tree': _listTree,
+  'calendar-check': _calendarCheck,
+  'circle': _circle,
+  'sun': _sun,
+  'receipt': _receiptText,
+  'waveform': _audioLines,
   'check': _check,
   'remove': _minus,
   'edit': _pencil,
@@ -528,6 +535,336 @@ Path _x(double s) => Path()
   ..lineTo(6 * s, 18 * s)
   ..moveTo(6 * s, 6 * s)
   ..lineTo(18 * s, 18 * s);
+
+Path _layers(double s) => Path()
+  ..moveTo(12.83 * s, 2.18 * s)
+  ..cubicTo(
+    12.302794 * s,
+    1.939524 * s,
+    11.697206 * s,
+    1.939524 * s,
+    11.17 * s,
+    2.18 * s,
+  )
+  ..lineTo(2.6 * s, 6.08 * s)
+  ..cubicTo(
+    2.237428 * s,
+    6.23987 * s,
+    2.003454 * s,
+    6.598746 * s,
+    2.003454 * s,
+    6.995 * s,
+  )
+  ..cubicTo(
+    2.003454 * s,
+    7.391254 * s,
+    2.237428 * s,
+    7.75013 * s,
+    2.6 * s,
+    7.91 * s,
+  )
+  ..lineTo(11.18 * s, 11.82 * s)
+  ..cubicTo(
+    11.707206 * s,
+    12.060476 * s,
+    12.312794 * s,
+    12.060476 * s,
+    12.84 * s,
+    11.82 * s,
+  )
+  ..lineTo(21.42 * s, 7.92 * s)
+  ..cubicTo(
+    21.782572 * s,
+    7.76013 * s,
+    22.016546 * s,
+    7.401254 * s,
+    22.016546 * s,
+    7.005 * s,
+  )
+  ..cubicTo(
+    22.016546 * s,
+    6.608746 * s,
+    21.782572 * s,
+    6.24987 * s,
+    21.42 * s,
+    6.09 * s,
+  )
+  ..close()
+  ..moveTo(2 * s, 12 * s)
+  ..cubicTo(
+    1.999034 * s,
+    12.390571 * s,
+    2.225546 * s,
+    12.745961 * s,
+    2.58 * s,
+    12.91 * s,
+  )
+  ..lineTo(11.18 * s, 16.82 * s)
+  ..cubicTo(
+    11.704372 * s,
+    17.057446 * s,
+    12.305628 * s,
+    17.057446 * s,
+    12.83 * s,
+    16.82 * s,
+  )
+  ..lineTo(21.41 * s, 12.92 * s)
+  ..cubicTo(
+    21.771677 * s,
+    12.757434 * s,
+    22.003133 * s,
+    12.39652 * s,
+    22 * s,
+    12 * s,
+  )
+  ..moveTo(2 * s, 17 * s)
+  ..cubicTo(
+    1.999034 * s,
+    17.390571 * s,
+    2.225546 * s,
+    17.745961 * s,
+    2.58 * s,
+    17.91 * s,
+  )
+  ..lineTo(11.18 * s, 21.82 * s)
+  ..cubicTo(
+    11.704372 * s,
+    22.057446 * s,
+    12.305628 * s,
+    22.057446 * s,
+    12.83 * s,
+    21.82 * s,
+  )
+  ..lineTo(21.41 * s, 17.92 * s)
+  ..cubicTo(
+    21.771677 * s,
+    17.757434 * s,
+    22.003133 * s,
+    17.39652 * s,
+    22 * s,
+    17 * s,
+  );
+
+Path _listTree(double s) => Path()
+  ..moveTo(8 * s, 5 * s)
+  ..lineTo(21 * s, 5 * s)
+  ..moveTo(13 * s, 12 * s)
+  ..lineTo(21 * s, 12 * s)
+  ..moveTo(13 * s, 19 * s)
+  ..lineTo(21 * s, 19 * s)
+  ..moveTo(3 * s, 10 * s)
+  ..cubicTo(3 * s, 11.104569 * s, 3.895431 * s, 12 * s, 5 * s, 12 * s)
+  ..lineTo(8 * s, 12 * s)
+  ..moveTo(3 * s, 5 * s)
+  ..lineTo(3 * s, 17 * s)
+  ..cubicTo(3 * s, 18.104569 * s, 3.895431 * s, 19 * s, 5 * s, 19 * s)
+  ..lineTo(8 * s, 19 * s);
+
+Path _calendarCheck(double s) => Path()
+  ..moveTo(8 * s, 2 * s)
+  ..lineTo(8 * s, 5 * s)
+  ..moveTo(16 * s, 2 * s)
+  ..lineTo(16 * s, 5 * s)
+  ..moveTo(5 * s, 3 * s)
+  ..lineTo(19 * s, 3 * s)
+  ..cubicTo(20.104569 * s, 3 * s, 21 * s, 3.895431 * s, 21 * s, 5 * s)
+  ..lineTo(21 * s, 19 * s)
+  ..cubicTo(21 * s, 20.104569 * s, 20.104569 * s, 21 * s, 19 * s, 21 * s)
+  ..lineTo(5 * s, 21 * s)
+  ..cubicTo(3.895431 * s, 21 * s, 3 * s, 20.104569 * s, 3 * s, 19 * s)
+  ..lineTo(3 * s, 5 * s)
+  ..cubicTo(3 * s, 3.895431 * s, 3.895431 * s, 3 * s, 5 * s, 3 * s)
+  ..close()
+  ..moveTo(3 * s, 9 * s)
+  ..lineTo(21 * s, 9 * s)
+  ..moveTo(9 * s, 15 * s)
+  ..lineTo(11 * s, 17 * s)
+  ..lineTo(15 * s, 13 * s);
+
+Path _circle(double s) => Path()
+  ..moveTo(22 * s, 12 * s)
+  ..cubicTo(22 * s, 17.522847 * s, 17.522847 * s, 22 * s, 12 * s, 22 * s)
+  ..cubicTo(6.477153 * s, 22 * s, 2 * s, 17.522847 * s, 2 * s, 12 * s)
+  ..cubicTo(2 * s, 6.477153 * s, 6.477153 * s, 2 * s, 12 * s, 2 * s)
+  ..cubicTo(17.522847 * s, 2 * s, 22 * s, 6.477153 * s, 22 * s, 12 * s)
+  ..close();
+
+Path _sun(double s) => Path()
+  ..moveTo(16 * s, 12 * s)
+  ..cubicTo(16 * s, 14.209139 * s, 14.209139 * s, 16 * s, 12 * s, 16 * s)
+  ..cubicTo(9.790861 * s, 16 * s, 8 * s, 14.209139 * s, 8 * s, 12 * s)
+  ..cubicTo(8 * s, 9.790861 * s, 9.790861 * s, 8 * s, 12 * s, 8 * s)
+  ..cubicTo(14.209139 * s, 8 * s, 16 * s, 9.790861 * s, 16 * s, 12 * s)
+  ..close()
+  ..moveTo(12 * s, 2 * s)
+  ..lineTo(12 * s, 4 * s)
+  ..moveTo(12 * s, 20 * s)
+  ..lineTo(12 * s, 22 * s)
+  ..moveTo(4.93 * s, 4.93 * s)
+  ..lineTo(6.34 * s, 6.34 * s)
+  ..moveTo(17.66 * s, 17.66 * s)
+  ..lineTo(19.07 * s, 19.07 * s)
+  ..moveTo(2 * s, 12 * s)
+  ..lineTo(4 * s, 12 * s)
+  ..moveTo(20 * s, 12 * s)
+  ..lineTo(22 * s, 12 * s)
+  ..moveTo(6.34 * s, 17.66 * s)
+  ..lineTo(4.93 * s, 19.07 * s)
+  ..moveTo(19.07 * s, 4.93 * s)
+  ..lineTo(17.66 * s, 6.34 * s);
+
+Path _receiptText(double s) => Path()
+  ..moveTo(13 * s, 16 * s)
+  ..lineTo(8 * s, 16 * s)
+  ..moveTo(14 * s, 8 * s)
+  ..lineTo(8 * s, 8 * s)
+  ..moveTo(16 * s, 12 * s)
+  ..lineTo(8 * s, 12 * s)
+  ..moveTo(4 * s, 3 * s)
+  ..cubicTo(4 * s, 2.447715 * s, 4.447715 * s, 2 * s, 5 * s, 2 * s)
+  ..cubicTo(
+    5.247619 * s,
+    1.998638 * s,
+    5.490477 * s,
+    2.068026 * s,
+    5.7 * s,
+    2.2 * s,
+  )
+  ..lineTo(6.633 * s, 2.8 * s)
+  ..cubicTo(
+    7.059816 * s,
+    3.07274 * s,
+    7.606184 * s,
+    3.07274 * s,
+    8.033 * s,
+    2.8 * s,
+  )
+  ..lineTo(8.967 * s, 2.2 * s)
+  ..cubicTo(
+    9.393816 * s,
+    1.92726 * s,
+    9.940184 * s,
+    1.92726 * s,
+    10.367 * s,
+    2.2 * s,
+  )
+  ..lineTo(11.3 * s, 2.8 * s)
+  ..cubicTo(
+    11.726816 * s,
+    3.07274 * s,
+    12.273184 * s,
+    3.07274 * s,
+    12.7 * s,
+    2.8 * s,
+  )
+  ..lineTo(13.633 * s, 2.2 * s)
+  ..cubicTo(
+    14.059816 * s,
+    1.92726 * s,
+    14.606184 * s,
+    1.92726 * s,
+    15.033 * s,
+    2.2 * s,
+  )
+  ..lineTo(15.967 * s, 2.8 * s)
+  ..cubicTo(
+    16.393816 * s,
+    3.07274 * s,
+    16.940184 * s,
+    3.07274 * s,
+    17.367 * s,
+    2.8 * s,
+  )
+  ..lineTo(18.3 * s, 2.2 * s)
+  ..cubicTo(
+    18.509523 * s,
+    2.068026 * s,
+    18.752381 * s,
+    1.998638 * s,
+    19 * s,
+    2 * s,
+  )
+  ..cubicTo(19.552285 * s, 2 * s, 20 * s, 2.447715 * s, 20 * s, 3 * s)
+  ..lineTo(20 * s, 21 * s)
+  ..cubicTo(20 * s, 21.552285 * s, 19.552285 * s, 22 * s, 19 * s, 22 * s)
+  ..cubicTo(
+    18.752381 * s,
+    22.001362 * s,
+    18.509523 * s,
+    21.931974 * s,
+    18.3 * s,
+    21.8 * s,
+  )
+  ..lineTo(17.367 * s, 21.2 * s)
+  ..cubicTo(
+    16.940184 * s,
+    20.92726 * s,
+    16.393816 * s,
+    20.92726 * s,
+    15.967 * s,
+    21.2 * s,
+  )
+  ..lineTo(15.033 * s, 21.8 * s)
+  ..cubicTo(
+    14.606184 * s,
+    22.07274 * s,
+    14.059816 * s,
+    22.07274 * s,
+    13.633 * s,
+    21.8 * s,
+  )
+  ..lineTo(12.7 * s, 21.2 * s)
+  ..cubicTo(
+    12.273184 * s,
+    20.92726 * s,
+    11.726816 * s,
+    20.92726 * s,
+    11.3 * s,
+    21.2 * s,
+  )
+  ..lineTo(10.367 * s, 21.8 * s)
+  ..cubicTo(
+    9.940184 * s,
+    22.07274 * s,
+    9.393816 * s,
+    22.07274 * s,
+    8.967 * s,
+    21.8 * s,
+  )
+  ..lineTo(8.033 * s, 21.2 * s)
+  ..cubicTo(
+    7.606184 * s,
+    20.92726 * s,
+    7.059816 * s,
+    20.92726 * s,
+    6.633 * s,
+    21.2 * s,
+  )
+  ..lineTo(5.7 * s, 21.8 * s)
+  ..cubicTo(
+    5.490477 * s,
+    21.931974 * s,
+    5.247619 * s,
+    22.001362 * s,
+    5 * s,
+    22 * s,
+  )
+  ..cubicTo(4.447715 * s, 22 * s, 4 * s, 21.552285 * s, 4 * s, 21 * s)
+  ..close();
+
+Path _audioLines(double s) => Path()
+  ..moveTo(2 * s, 10 * s)
+  ..lineTo(2 * s, 13 * s)
+  ..moveTo(6 * s, 6 * s)
+  ..lineTo(6 * s, 17 * s)
+  ..moveTo(10 * s, 3 * s)
+  ..lineTo(10 * s, 21 * s)
+  ..moveTo(14 * s, 8 * s)
+  ..lineTo(14 * s, 15 * s)
+  ..moveTo(18 * s, 5 * s)
+  ..lineTo(18 * s, 18 * s)
+  ..moveTo(22 * s, 10 * s)
+  ..lineTo(22 * s, 13 * s);
 
 Path _check(double s) => Path()
   ..moveTo(20 * s, 6 * s)

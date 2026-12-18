@@ -481,7 +481,13 @@ class FlareVoteMessage extends StatelessWidget {
                 FlareButton(
                   size: FlareControlSize.sm,
                   appearance: FlareButtonAppearance.text,
-                  label: "${strings.pollMessageDetails} ›",
+                  child: Text(
+                    "${strings.pollMessageDetails} ›",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w400,
+                      color: c.textSecondary,
+                    ),
+                  ),
                   onPressed: onOpenDetails,
                 )
               else if (onSelect == null)

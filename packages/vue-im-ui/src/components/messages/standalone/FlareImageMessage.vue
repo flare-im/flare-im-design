@@ -98,7 +98,7 @@ function onClick(): void {
         <MsgIcon name="image" size="lg" />
         <small v-if="placeholderText">{{ placeholderText }}</small>
         <span v-if="failed" class="fm-img__reload">
-          <MsgIcon name="refresh" size="sm" />{{ t("mediaMessage.reloadImage") }}
+          <MsgIcon name="rotate" size="sm" />{{ t("mediaMessage.reloadImage") }}
         </span>
       </span>
     </MessagePicture>

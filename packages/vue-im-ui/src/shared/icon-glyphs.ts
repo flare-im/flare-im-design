@@ -18,6 +18,7 @@ import {
   ArrowDown as LuArrowDown,
   ArrowLeft as LuArrowLeft,
   AtSign as LuAtSign,
+  AudioLines as LuAudioLines,
   Ban as LuBan,
   Bell as LuBell,
   BellOff as LuBellOff,
@@ -25,6 +26,7 @@ import {
   BookmarkPlus as LuBookmarkPlus,
   Bug as LuBug,
   Calendar as LuCalendar,
+  CalendarCheck as LuCalendarCheck,
   Camera as LuCamera,
   ChartColumn as LuChartColumn,
   Check as LuCheck,
@@ -33,6 +35,7 @@ import {
   ChevronLeft as LuChevronLeft,
   ChevronRight as LuChevronRight,
   ChevronUp as LuChevronUp,
+  Circle as LuCircle,
   CircleAlert as LuCircleAlert,
   CircleCheck as LuCircleCheck,
   CirclePlay as LuCirclePlay,
@@ -81,6 +84,7 @@ import {
   KeyRound as LuKeyRound,
   Keyboard as LuKeyboard,
   Languages as LuLanguages,
+  Layers as LuLayers,
   LayoutGrid as LuLayoutGrid,
   Library as LuLibrary,
   Link as LuLink,
@@ -88,6 +92,7 @@ import {
   ListChecks as LuListChecks,
   ListFilter as LuListFilter,
   ListOrdered as LuListOrdered,
+  ListTree as LuListTree,
   LocateFixed as LuLocateFixed,
   LockKeyhole as LuLockKeyhole,
   LogIn as LuLogIn,
@@ -123,6 +128,7 @@ import {
   Puzzle as LuPuzzle,
   QrCode as LuQrCode,
   Quote as LuQuote,
+  ReceiptText as LuReceiptText,
   RefreshCw as LuRefreshCw,
   Reply as LuReply,
   RotateCw as LuRotateCw,
@@ -141,6 +147,7 @@ import {
   SquareCheck as LuSquareCheck,
   SquarePen as LuSquarePen,
   Star as LuStar,
+  Sun as LuSun,
   SwitchCamera as LuSwitchCamera,
   Tag as LuTag,
   Tags as LuTags,
@@ -176,6 +183,7 @@ const REGISTRY: Record<string, Component> = {
   ArrowDown: LuArrowDown,
   ArrowLeft: LuArrowLeft,
   AtSign: LuAtSign,
+  AudioLines: LuAudioLines,
   Ban: LuBan,
   Bell: LuBell,
   BellOff: LuBellOff,
@@ -183,6 +191,7 @@ const REGISTRY: Record<string, Component> = {
   BookmarkPlus: LuBookmarkPlus,
   Bug: LuBug,
   Calendar: LuCalendar,
+  CalendarCheck: LuCalendarCheck,
   Camera: LuCamera,
   ChartColumn: LuChartColumn,
   Check: LuCheck,
@@ -191,6 +200,7 @@ const REGISTRY: Record<string, Component> = {
   ChevronLeft: LuChevronLeft,
   ChevronRight: LuChevronRight,
   ChevronUp: LuChevronUp,
+  Circle: LuCircle,
   CircleAlert: LuCircleAlert,
   CircleCheck: LuCircleCheck,
   CirclePlay: LuCirclePlay,
@@ -239,6 +249,7 @@ const REGISTRY: Record<string, Component> = {
   KeyRound: LuKeyRound,
   Keyboard: LuKeyboard,
   Languages: LuLanguages,
+  Layers: LuLayers,
   LayoutGrid: LuLayoutGrid,
   Library: LuLibrary,
   Link: LuLink,
@@ -246,6 +257,7 @@ const REGISTRY: Record<string, Component> = {
   ListChecks: LuListChecks,
   ListFilter: LuListFilter,
   ListOrdered: LuListOrdered,
+  ListTree: LuListTree,
   LocateFixed: LuLocateFixed,
   LockKeyhole: LuLockKeyhole,
   LogIn: LuLogIn,
@@ -281,6 +293,7 @@ const REGISTRY: Record<string, Component> = {
   Puzzle: LuPuzzle,
   QrCode: LuQrCode,
   Quote: LuQuote,
+  ReceiptText: LuReceiptText,
   RefreshCw: LuRefreshCw,
   Reply: LuReply,
   RotateCw: LuRotateCw,
@@ -299,6 +312,7 @@ const REGISTRY: Record<string, Component> = {
   SquareCheck: LuSquareCheck,
   SquarePen: LuSquarePen,
   Star: LuStar,
+  Sun: LuSun,
   SwitchCamera: LuSwitchCamera,
   Tag: LuTag,
   Tags: LuTags,
@@ -423,6 +437,13 @@ export const PlanetOutline = /*#__PURE__*/ glyph("Compass");
 export const PlayCircleOutline = /*#__PURE__*/ glyph("CirclePlay");
 export const PlayOutline = /*#__PURE__*/ glyph("Play");
 export const QrCodeOutline = /*#__PURE__*/ glyph("QrCode");
+export const LayersOutline = /*#__PURE__*/ glyph("Layers");
+export const ListTreeOutline = /*#__PURE__*/ glyph("ListTree");
+export const CalendarCheckOutline = /*#__PURE__*/ glyph("CalendarCheck");
+export const CircleOutline = /*#__PURE__*/ glyph("Circle");
+export const SunOutline = /*#__PURE__*/ glyph("Sun");
+export const ReceiptTextOutline = /*#__PURE__*/ glyph("ReceiptText");
+export const AudioLinesOutline = /*#__PURE__*/ glyph("AudioLines");
 export const ReaderOutline = /*#__PURE__*/ glyph("Quote");
 export const RefreshOutline = /*#__PURE__*/ glyph("RefreshCw");
 export const RemoveOutline = /*#__PURE__*/ glyph("Minus");

@@ -270,18 +270,23 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
           message.uploadProgress == null
               ? body
               : message.uploadPaused
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    body,
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: FlareSizes.spacingSm,
+              ? FlareMessageCardShell(
+                  maxWidth: maxWidth,
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      body,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: FlareSizes.spacingSm,
+                          vertical: FlareSizes.spacing2xs,
+                        ),
+                        child: _uploadProgress(),
                       ),
-                      child: _uploadProgress(),
-                    ),
-                  ],
+                    ],
+                  ),
                 )
               : Stack(
                   children: [
@@ -349,9 +354,13 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
       flareMessageBubbleTone(self: self, status: _status),
       colors,
     );
-    final edge = palette.edge;
+    final unsupported = switch (message.content) {
+      FlarePlaceholderContent(kind: FlarePlaceholderKind.unsupported) => true,
+      _ => false,
+    };
+    final edge = unsupported ? null : palette.edge;
     final decoration = BoxDecoration(
-      color: palette.background,
+      color: unsupported ? Colors.transparent : palette.background,
       borderRadius: shape,
       border: edge == null ? null : Border.all(color: edge),
     );

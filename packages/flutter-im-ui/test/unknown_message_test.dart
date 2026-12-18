@@ -1,4 +1,5 @@
 import 'package:flare_im_design/src/components/flare_unknown_message.dart';
+import 'package:flare_im_design/src/components/flare_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -98,6 +99,25 @@ void main() {
     expect(find.text(unsupported), findsOneWidget);
     expect(find.text(hint), findsOneWidget);
     expect(find.text('plugin.poll.v2'), findsOneWidget);
+  });
+
+  testWidgets('gives an interaction fallback a prominent title', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const FlareUnknownMessage(label: 'Interaction', summary: 'Try later'),
+      ),
+    );
+    final title = tester.widget<Text>(find.text('Interaction'));
+    final body = tester.widget<Text>(find.text('Try later'));
+    expect(title.style!.fontSize, greaterThan(body.style!.fontSize!));
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is FlareIcon && widget.name == 'layers',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('offers no action without a handler', (tester) async {

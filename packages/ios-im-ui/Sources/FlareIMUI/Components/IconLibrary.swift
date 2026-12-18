@@ -38,6 +38,7 @@ public let flareIconNames: [String] = [
     "wallet", "scan", "flashlight", "chart", "gift",
     "images", "key", "sliders", "help", "tags", "compose", "cloud-off",
     "message-circle-plus", "globe", "flag", "user-round", "smile", "list-filter", "pencil-line",
+    "layers", "list-tree", "calendar-check", "circle", "sun", "receipt", "waveform",
 ]
 
 /// Maps each semantic icon name to the closest SF Symbol name. Every symbol is in the SF Symbols
@@ -111,6 +112,13 @@ public let flareIconMap: [String: String] = [
     "user-round": "person",
     "smile": "face.smiling",
     "list-filter": "line.3.horizontal.decrease",
+    "layers": "square.3.layers.3d",
+    "list-tree": "list.bullet.indent",
+    "calendar-check": "calendar.badge.checkmark",
+    "circle": "circle",
+    "sun": "sun.max",
+    "receipt": "receipt",
+    "waveform": "waveform",
     "pencil-line": "pencil.line",
     "chats": "bubble.left.and.bubble.right",
     "moments": "safari",

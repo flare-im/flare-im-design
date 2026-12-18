@@ -67,7 +67,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The icon registry contract: the same 128 kebab-case names, in the same order, as the other three kits. */
+/** The icon registry contract: the same 135 kebab-case names, in the same order, as the other three kits. */
 class IconLibraryTest {
     private val canonical = listOf(
         "search", "send", "more", "back", "close", "check", "add", "remove", "edit", "delete",
@@ -84,11 +84,11 @@ class IconLibraryTest {
         "red-packet", "plugin", "locate", "wallet", "scan", "flashlight", "chart", "gift",
         "images", "key", "sliders", "help", "tags", "compose", "cloud-off", "message-circle-plus",
         "globe", "flag", "user-round", "smile", "list-filter", "pencil-line",
+        "layers", "list-tree", "calendar-check", "circle", "sun", "receipt", "waveform",
     )
 
     @Test fun kebabCaseNamesInCanonicalOrder() {
-        assertEquals(128, flareIconNames.size)
-        assertEquals(listOf("list-filter", "pencil-line"), flareIconNames.takeLast(2))
+        assertEquals(135, flareIconNames.size)
         assertEquals(canonical, flareIconNames)
         assertEquals(flareIconNames.size, flareIconNames.toSet().size, "names are unique")
         for (name in flareIconNames) assertTrue(Regex("^[a-z]+(-[a-z]+)*$").matches(name), "$name is kebab-case")
@@ -132,6 +132,13 @@ class IconLibraryTest {
             "smile" to Icons.Outlined.SentimentSatisfiedAlt,
             "list-filter" to Icons.Outlined.FilterList,
             "pencil-line" to Icons.Outlined.BorderColor,
+            "layers" to FlareGlyphs.layers,
+            "list-tree" to FlareGlyphs.listTree,
+            "calendar-check" to FlareGlyphs.calendarCheck,
+            "circle" to FlareGlyphs.circle,
+            "sun" to FlareGlyphs.sun,
+            "receipt" to FlareGlyphs.receipt,
+            "waveform" to FlareGlyphs.waveform,
         )
         assertEquals(canonical.takeLast(expected.size), expected.keys.toList())
         for ((name, glyph) in expected) assertEquals(glyph, flareIconVector(name), name)

@@ -385,7 +385,10 @@ class FlareMessageContentView extends StatelessWidget {
   /// is their surface. A location card and a red packet bring their own.
   Widget _placeholder(BuildContext context, FlarePlaceholderContent content) {
     final colors = FlareColors.of(context);
-    final foreground = self
+    final unsupported = content.kind == FlarePlaceholderKind.unsupported;
+    final foreground = unsupported
+        ? colors.textSecondary
+        : self
         ? colors.messageOutgoingForeground
         : colors.textPrimary;
     return Row(
@@ -394,7 +397,12 @@ class FlareMessageContentView extends StatelessWidget {
       spacing: FlareSizes.spacingSm,
       children: [
         FlareIcon(
-          content.expired ? 'clock' : 'eye-off',
+          switch (content.kind) {
+            FlarePlaceholderKind.hidden => 'eye-off',
+            FlarePlaceholderKind.unknown => 'error',
+            FlarePlaceholderKind.unsupported => 'info',
+            FlarePlaceholderKind.expired => 'clock',
+          },
           size: FlareSizes.iconSizeMd,
           color: foreground,
         ),
@@ -407,7 +415,7 @@ class FlareMessageContentView extends StatelessWidget {
                 content.label,
                 style: TextStyle(
                   color: foreground,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: unsupported ? FontWeight.w400 : FontWeight.w600,
                 ),
               ),
               if (content.description case final detail? when detail.isNotEmpty)

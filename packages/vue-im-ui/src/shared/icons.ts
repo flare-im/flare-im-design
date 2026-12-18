@@ -123,6 +123,13 @@ import {
   ChatbubblePlusOutline,
   FilterOutline,
   PencilLineOutline,
+  LayersOutline,
+  ListTreeOutline,
+  CalendarCheckOutline,
+  CircleOutline,
+  SunOutline,
+  ReceiptTextOutline,
+  AudioLinesOutline,
 } from "./icon-glyphs";
 import { PinSlantedOutline, RedPacketOutline } from "./icon-custom";
 
@@ -263,6 +270,13 @@ export const flareIcons = {
   smile: HappyOutline,
   "list-filter": FilterOutline,
   "pencil-line": PencilLineOutline,
+  "layers": LayersOutline,
+  "list-tree": ListTreeOutline,
+  "calendar-check": CalendarCheckOutline,
+  "circle": CircleOutline,
+  "sun": SunOutline,
+  "receipt": ReceiptTextOutline,
+  "waveform": AudioLinesOutline,
 } satisfies Record<string, Component>;
 
 export type FlareIconName = keyof typeof flareIcons;

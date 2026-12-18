@@ -133,6 +133,12 @@ FlareMessageContent sampleContent(SampleJson content) {
       return FlarePlaceholderContent(
         data['label'] as String,
         description: data['description'] as String?,
+        kind: switch (data['reason']) {
+          'decrypt_failed' || 'hidden' => FlarePlaceholderKind.hidden,
+          'fallback' => FlarePlaceholderKind.unsupported,
+          'expired' => FlarePlaceholderKind.expired,
+          _ => FlarePlaceholderKind.unknown,
+        },
       );
     case 'forward':
       return FlareForwardContent(

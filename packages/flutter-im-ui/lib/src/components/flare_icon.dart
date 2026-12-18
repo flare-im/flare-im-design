@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_stroke_glyph.dart';
 
-/// The 128 semantic icon names exposed by [FlareIcon], in canonical order.
+/// The semantic icon names exposed by [FlareIcon], in canonical order.
 ///
 /// Kept in lock-step with the cross-platform icon-library contract so every
 /// platform ships the same fixed vocabulary of glyphs.
@@ -144,6 +144,13 @@ const List<String> flareIconNames = <String>[
   'smile',
   'list-filter',
   'pencil-line',
+  'layers',
+  'list-tree',
+  'calendar-check',
+  'circle',
+  'sun',
+  'receipt',
+  'waveform',
 ];
 
 /// The registry name an icon [name] from data (a plugin, the SDK, host

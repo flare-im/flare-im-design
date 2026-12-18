@@ -297,6 +297,7 @@ const bubbleClassNames = computed(() => [
     "message-bubble-self": props.self,
     "message-bubble--pinned": isPinned(props.message),
     "message-bubble--chromeless-media": isChromelessMedia.value,
+    "message-bubble--paused-media": isChromelessMedia.value && showUploadProgress.value && Boolean(uploadLabel.value),
     "message-bubble--chromeless-card": isChromelessCard.value,
   },
 ]);
