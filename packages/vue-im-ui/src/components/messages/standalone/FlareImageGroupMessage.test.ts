@@ -185,6 +185,29 @@ describe("image-group body", () => {
     }
   });
 
+  it.each([404, 410])("loads the original without requesting the thumbnail again after HTTP %i", async status => {
+    const resize = simulateTileResize();
+    const thumbnailSrc = "https://cdn.example/thumbnail.jpg";
+    const src = "https://cdn.example/original.jpg";
+    const fetchImage = vi.fn((url: string) => url === thumbnailSrc
+      ? Promise.resolve(new Response(null, { status }))
+      : new Promise<Response>(() => {}));
+    vi.stubGlobal("fetch", fetchImage);
+    vi.stubGlobal("createImageBitmap", vi.fn());
+    const view = mount(FlareImageGroupMessage, { props: { images: [{ src, thumbnailSrc }] } });
+    try {
+      await nextTick();
+      resize(100);
+      await flushPromises();
+      expect(view.find("img").exists()).toBe(false);
+      resize(100);
+      await flushPromises();
+      expect(fetchImage.mock.calls.map(([url]) => url)).toEqual([thumbnailSrc, src]);
+    } finally {
+      view.unmount();
+    }
+  });
+
   it("tries the indexed thumbnail, falls back to the picture and keeps its blur placeholder", async () => {
     vi.stubGlobal("createImageBitmap", undefined);
     const placeholder = "data:image/bmp;base64,Qk0=";

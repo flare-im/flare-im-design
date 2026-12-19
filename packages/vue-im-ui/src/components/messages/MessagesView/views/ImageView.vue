@@ -47,14 +47,18 @@ function primaryAction(): void {
 }
 
 const previewOpen = ref(false);
+const failedThumbnail = ref("");
 
 const payload = computed(() => imageMessagePayload(props.content));
-const sourceRequest = computed(() => imageSourceRequest(payload.value, props.messageId));
 const thumbnailRequest = computed(() => imageThumbnailRequest(payload.value, props.messageId));
 const resolvedThumb = useResolvedMediaUrl(thumbnailRequest);
+const thumbnailUrl = computed(() => failedThumbnail.value === resolvedThumb.url.value ? "" : resolvedThumb.url.value);
+const sourceRequest = computed(() => previewOpen.value || (!thumbnailUrl.value && !resolvedThumb.loading.value)
+  ? imageSourceRequest(payload.value, props.messageId)
+  : null);
 const resolvedFull = useResolvedMediaUrl(sourceRequest);
-const thumbUrl = computed(() => resolvedThumb.url.value || resolvedFull.url.value);
-const fullUrl = computed(() => resolvedFull.url.value || resolvedThumb.url.value);
+const thumbUrl = computed(() => thumbnailUrl.value || resolvedFull.url.value);
+const fullUrl = computed(() => resolvedFull.url.value || thumbnailUrl.value);
 const resolving = computed(() => !thumbUrl.value && (resolvedThumb.loading.value || resolvedFull.loading.value));
 // Nothing to load and nothing still loading: the picture says it is not available rather than waiting forever.
 const unavailable = computed(() => !thumbUrl.value && !resolving.value);
@@ -74,7 +78,7 @@ watchEffect((onCleanup) => {
   if (!gallery || !messageId) return;
   gallery.report(messageId, 0, {
     fullUrl: resolvedFull.url.value,
-    thumbnail: resolvedThumb.url.value,
+    thumbnail: thumbnailUrl.value,
     alt: alt.value,
     download: canDownload.value ? () => emit("media-action", "download") : null,
     reveal: canReveal.value ? () => emit("media-action", "openFolder") : null,
@@ -89,9 +93,13 @@ function openPreview(): void {
   previewOpen.value = true;
 }
 
-function fallbackFromLocal(url: string): void {
-  resolvedThumb.fallbackFromLocal(url);
-  resolvedFull.fallbackFromLocal(url);
+function imageFailed(url: string): void {
+  if (url === thumbnailUrl.value) {
+    resolvedThumb.fallbackFromLocal(url);
+    failedThumbnail.value = url;
+  } else {
+    resolvedFull.fallbackFromLocal(url);
+  }
 }
 </script>
 
@@ -109,7 +117,7 @@ function fallbackFromLocal(url: string): void {
       max-width="min(290px, 75cqw)"
       max-height="min(300px, 42vh)"
       @click="openPreview"
-      @load-error="fallbackFromLocal"
+      @load-error="imageFailed"
     />
     <p v-if="description" class="im-media-caption">{{ description }}</p>
     <ImagePreviewModal

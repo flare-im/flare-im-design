@@ -28,25 +28,20 @@ export function imageSourceRequest(payload: Record<string, unknown>, messageId?:
   });
 }
 
-/** The thumbnail of an image message, else its full-size picture. */
+/** The thumbnail of an image message. Its address belongs to that rendition. */
 export function imageThumbnailRequest(payload: Record<string, unknown>, messageId?: string): FlareMediaResolveRequest | null {
-  const source = asRecord(payload.source);
   const thumbnail = asRecord(payload.thumbnail);
   return buildMediaResolveRequest({
     kind: "imageThumbnail",
     messageId,
     url:
       readString(thumbnail, "url", "localPreviewUrl", "downloadUrl") ||
-      readString(payload, "thumbnailUrl", "localPreviewUrl", "snapshotUrl") ||
-      readString(source, "url", "localPreviewUrl", "downloadUrl") ||
-      readString(payload, "url", "localPreviewUrl", "downloadUrl"),
+      readString(payload, "thumbnailUrl", "snapshotUrl"),
     id:
       readString(thumbnail, "imageId", "fileId", "id", "uuid") ||
-      readString(payload, "thumbnailId", "thumbnailFileId", "thumbnailUuid") ||
-      readString(source, "imageId", "fileId", "id", "uuid") ||
-      readString(payload, "imageId", "fileId", "id", "uuid"),
-    localPath: readMediaLocalPath(thumbnail, payload) || readMediaLocalPath(source, payload),
-    mimeType: readString(thumbnail, "mimeType") || readString(source, "mimeType"),
+      readString(payload, "thumbnailId", "thumbnailFileId", "thumbnailUuid"),
+    localPath: readMediaLocalPath(thumbnail, thumbnail),
+    mimeType: readString(thumbnail, "mimeType"),
     fileName: readString(payload, "fileName", "title"),
   });
 }

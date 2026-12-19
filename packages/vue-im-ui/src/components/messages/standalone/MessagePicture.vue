@@ -47,6 +47,11 @@ watch([canvas, width, src, portrait], async ([element, edge, src, tall], _, clea
   let bitmap: ImageBitmap | undefined;
   try {
     const response = await fetch(src, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+    if (controller.signal.aborted) return;
+    if (response.status === 404 || response.status === 410) {
+      imageFailed();
+      return;
+    }
     if (!response.ok) throw new Error("Image unavailable");
     const blob = await response.blob();
     if (controller.signal.aborted) return;

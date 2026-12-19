@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { flushPromises, mount } from "@vue/test-utils";
 import { h, type Component } from "vue";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
+import type { FlareMediaResolver } from "../../shared/contracts/media";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import { imageFrameHeight, imagePictureHints, placeholderBackground } from "../../utils/imageFrame";
 import FlareImageMessage from "./standalone/FlareImageMessage.vue";
@@ -20,9 +21,9 @@ const PLACEHOLDER = "data:image/bmp;base64,Qk0=";
 let host: ReturnType<typeof mount> | undefined;
 afterEach(() => { host?.unmount(); host = undefined; document.body.innerHTML = ""; });
 
-function provided(render: () => ReturnType<typeof h>) {
+function provided(render: () => ReturnType<typeof h>, mediaResolver?: FlareMediaResolver) {
   host = mount(FlareUiProvider, {
-    props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
+    props: { themeMode: "light", locale: "en-US", layoutMode: "pc", mediaResolver },
     slots: { default: render },
     attachTo: document.body,
   });
@@ -63,6 +64,42 @@ describe("picture frame", () => {
 });
 
 describe("picture loading", () => {
+  it("uses the thumbnail's own source in the timeline and asks for the original only on preview", async () => {
+    const original = "https://cdn.example/original.png";
+    const thumbnail = "https://cdn.example/thumbnail.png";
+    const resolver = vi.fn<FlareMediaResolver>((request) => request.url || request.localPath || thumbnail);
+    const content = { contentType: "image", image: {
+      source: { url: original, width: 1200, height: 800 },
+      thumbnail: { imageId: "preview-file", width: 120, height: 80 },
+      localPath: "/local/original.png",
+    } };
+    const view = provided(() => h(ImageView as Component, { content, isSelf: false, messageId: "m1" }), resolver);
+    await flushPromises();
+
+    expect(resolver.mock.calls).toEqual([[{ kind: "imageThumbnail", messageId: "m1", fileId: "preview-file" }]]);
+    expect(view.get("img").attributes("src")).toBe(thumbnail);
+
+    await view.get(".fm-img").trigger("click");
+    await flushPromises();
+    expect(resolver).toHaveBeenCalledTimes(2);
+    expect(resolver).toHaveBeenLastCalledWith(expect.objectContaining({ kind: "image", messageId: "m1", url: original }));
+    expect(document.body.querySelector(".image-preview-modal__img")?.getAttribute("src")).toBe(original);
+  });
+
+  it("uses the original once when the message has no addressable thumbnail", async () => {
+    const original = "https://cdn.example/original.png";
+    const resolver = vi.fn<FlareMediaResolver>((request) => request.url || "");
+    const content = { contentType: "image", image: {
+      source: { url: original },
+      thumbnail: { width: 120, height: 80 },
+    } };
+    const view = provided(() => h(ImageView as Component, { content, isSelf: false, messageId: "m1" }), resolver);
+    await flushPromises();
+
+    expect(resolver.mock.calls).toEqual([[{ kind: "image", messageId: "m1", url: original }]]);
+    expect(view.get("img").attributes("src")).toBe(original);
+  });
+
   it("draws the placeholder until the first picture loads, then keeps the old picture while a new source loads", async () => {
     const view = mount(FlareImageMessage, { props: { src: "", loading: true, placeholder: PLACEHOLDER, maxWidth: 290, aspectRatio: 4 / 3 } });
     host = view;
