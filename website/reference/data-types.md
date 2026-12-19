@@ -322,42 +322,6 @@ title: 数据类型
 | `label` | `string` |  | 行标题；默认用 Kit 的「自启动管理」/「Auto-start settings」（文案 `backgroundDeliveryAutoStart`，Vue 为 `notificationDeliverySettings.autoStart`）。 |
 | `onSelect` | `() => void` | ✓ | 打开该页面。 |
 
-### InAppNotification {#in-app-notification}
-
-`FlareInAppNotification`
-
-> 应用开着、停在别的页面时到达的消息，由宿主从引擎的 `notification.present`（surface 为 `inApp`）映射而来。
-
-**被使用于：**[InAppNotificationBanner](/components/in-app-notification-banner)
-
-| 名称 | 类型 | 必填 | 说明 |
-|---|---|:---:|---|
-| `collapseId` | `string` | ✓ | 同一合并键只有一条横幅：合并键相同的新条目原位替换正在显示或排队的那条。 |
-| `conversationId` | `string` | ✓ | 横幅打开的会话；也用来决定头像底色。 |
-| `messageId` | `string` |  | 横幅代表的最新一条消息，打开时原样交回。 |
-| `title` | `string` | ✓ | 会话或发送者名称；没有头像时取其首字。 |
-| `body` | `string` | ✓ | 预览文本，单行显示，超出省略。 |
-| `count` | `number` |  | 横幅代表的未读条数（默认 1）；大于 1 时正文前加 Kit 的「[3条]」/「[3 messages]」。 |
-| `channel` | [`InAppNotificationChannel`](/reference/data-types#in-app-notification-channel) |  | messages（默认）与 quiet 外观相同；mentions 与 urgent 在正文前加标签并带强调色。 |
-| `avatarUrl` | `string` |  | 宿主解析出的会话头像；不传时用 `title` 的首字。 |
-
-### InAppNotifications {#in-app-notifications}
-
-`FlareInAppNotifications`
-
-> 应用往里送、InAppNotificationHost 负责绘制的呈现器：正在显示的横幅与排队的横幅（spec/in-app-notification-vectors.json）。
-
-**被使用于：**[InAppNotificationHost](/components/in-app-notification-host)
-
-| 名称 | 类型 | 必填 | 说明 |
-|---|---|:---:|---|
-| `current` | `InAppNotification \| null` | ✓ | 正在显示的横幅。 |
-| `pending` | [`InAppNotification[]`](/reference/data-types#in-app-notification) | ✓ | 排队的横幅，最早的在前，最多三条。 |
-| `present` | `(notification: InAppNotification) => void` | ✓ | 显示、替换或排队一条。 |
-| `dismiss` | `() => void` | ✓ | 移走正在显示的横幅，显示下一条。 |
-| `clear` | `(collapseIds: string[]) => void` | ✓ | 移走这些合并键的横幅（引擎的 notification.clear）。 |
-| `clearAll` | `() => void` | ✓ | 移走全部横幅（notification.clear 的 all）。 |
-
 ### QuietHours {#quiet-hours}
 
 `FlareQuietHours`
@@ -1226,14 +1190,6 @@ title: 数据类型
 > 系统允许应用在后台做什么，用平台电池设置里的说法。
 
 `unrestricted` · `optimized` · `restricted`
-
-### InAppNotificationChannel {#in-app-notification-channel}
-
-`FlareInAppNotificationChannel`
-
-> 新消息要求关注的程度：引擎的通知频道。
-
-`messages` · `quiet` · `mentions` · `urgent`
 
 ### NotificationPreview {#notification-preview}
 

@@ -9,8 +9,6 @@
       "components": [
         "StatusBanner",
         "ConnectionNotice",
-        "InAppNotificationHost",
-        "InAppNotificationBanner",
         "AccessDiagnostics",
         "UpdatePrompt",
         "ProgressBar",

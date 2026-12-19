@@ -472,32 +472,6 @@
       ]
     },
     {
-      "field": "inAppNotificationCount",
-      "args": [
-        3
-      ],
-      "en": "[3 messages]",
-      "zh": "[3条]",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    {
-      "field": "inAppNotificationCount",
-      "args": [
-        1
-      ],
-      "en": "[1 message]",
-      "zh": "[1条]",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    {
       "field": "quietHoursNextDay",
       "args": [
         "08:00"

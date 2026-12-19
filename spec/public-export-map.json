@@ -4340,58 +4340,6 @@
       }
     },
     {
-      "name": "InAppNotificationBanner",
-      "status": "stable",
-      "platforms": {
-        "vue": {
-          "package": "@flareim/design-vue",
-          "symbol": "FlareInAppNotificationBanner",
-          "sourcePath": "packages/vue-im-ui/src/components/shell/FlareInAppNotificationBanner.vue"
-        },
-        "flutter": {
-          "package": "flare_im_design",
-          "symbol": "FlareInAppNotificationBanner",
-          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_in_app_notification_banner.dart"
-        },
-        "compose": {
-          "package": "com.flare.im:im-ui-compose",
-          "symbol": "InAppNotificationBanner",
-          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/InAppNotification.kt"
-        },
-        "ios": {
-          "package": "FlareIMUI",
-          "symbol": "InAppNotificationBannerView",
-          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/InAppNotificationBannerView.swift"
-        }
-      }
-    },
-    {
-      "name": "InAppNotificationHost",
-      "status": "stable",
-      "platforms": {
-        "vue": {
-          "package": "@flareim/design-vue",
-          "symbol": "FlareInAppNotificationHost",
-          "sourcePath": "packages/vue-im-ui/src/components/shell/FlareInAppNotificationHost.vue"
-        },
-        "flutter": {
-          "package": "flare_im_design",
-          "symbol": "FlareInAppNotificationHost",
-          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_in_app_notification_host.dart"
-        },
-        "compose": {
-          "package": "com.flare.im:im-ui-compose",
-          "symbol": "InAppNotificationHost",
-          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/InAppNotification.kt"
-        },
-        "ios": {
-          "package": "FlareIMUI",
-          "symbol": "InAppNotificationHost",
-          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/InAppNotificationBannerView.swift"
-        }
-      }
-    },
-    {
       "name": "SearchDateRangeFilter",
       "status": "stable",
       "platforms": {

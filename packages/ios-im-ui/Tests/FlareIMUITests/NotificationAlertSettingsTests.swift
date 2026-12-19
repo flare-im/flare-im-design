@@ -48,10 +48,10 @@ final class NotificationAlertSettingsTests: XCTestCase {
                                                  onChange: { changes.append($0) })
         let rows = view.sections[0].items
         for row in rows { XCTAssertTrue(view.toggle(row, false)) }
-        XCTAssertEqual(changes, [.init(foregroundAlerts: false), .init(sound: false), .init(vibration: false)])
+        XCTAssertEqual(changes, [.init(sound: false), .init(vibration: false)])
         let hidden = NotificationAlertSettingsView(value: .init(vibration: false), onChange: { changes.append($0) })
-        XCTAssertFalse(hidden.toggle(rows[2], true))
-        XCTAssertTrue(hidden.toggle(rows[1], false))
+        XCTAssertFalse(hidden.toggle(rows[1], true))
+        XCTAssertTrue(hidden.toggle(rows[0], false))
         XCTAssertEqual(changes.last, .init(sound: false, vibration: false))
     }
 

@@ -394,7 +394,7 @@ public struct FlareStringsTable: Sendable {
     // The soft-ask of a permission prompt (`PermissionPromptView(softAsk:)`)
     public var permissionNotNow: String = "以后再说"
     public var permissionSoftAskNotificationsTitle: String = "及时收到新消息"
-    public var permissionSoftAskNotificationsBody: String = "开启通知后，应用不在前台时也能收到新消息提醒。"
+    public var permissionSoftAskNotificationsBody: String = "开启系统通知后，无论应用在前台还是后台，都能及时收到新消息提醒。"
     public var permissionSoftAskNotificationsDeniedBody: String = "通知已关闭。前往系统设置，在本应用的通知里打开「允许通知」，就能收到新消息提醒。"
     public var permissionSoftAskNotificationsAction: String = "开启通知"
     // Scene panels / pickers
@@ -412,10 +412,9 @@ public struct FlareStringsTable: Sendable {
     public var notificationDeliveryTitle: String = "通知"
     public var notificationDeliveryNewMessages: String = "新消息通知"
     public var notificationAlertsTitle: String = "提醒方式"
-    public var notificationForegroundAlerts: String = "前台提醒"
     public var notificationSound: String = "声音"
     public var notificationVibration: String = "振动"
-    public var notificationAlertsFooter: String = "正在查看的会话保持静默。声音使用系统默认提示音。"
+    public var notificationAlertsFooter: String = "正在查看的会话保持静默。新消息统一通过系统通知提醒，并使用 Flare 提示音。"
     public var notificationSettingsOpenFailed: String = "无法打开通知设置，请在系统设置中查看"
     public var notificationStatusOn: String = "已开启"
     public var notificationStatusOff: String = "已关闭"
@@ -428,11 +427,7 @@ public struct FlareStringsTable: Sendable {
     public var backgroundDeliveryAutoStartHint: String = "这台手机还会管理哪些应用能在后台启动，请允许本应用自启动。"
     public var backgroundDeliveryBattery: String = "电池使用"
     public var backgroundDeliveryAutoStart: String = "自启动管理"
-    // In-app new-message banner and personal notification preferences (`InAppNotificationBannerView`, `NotificationAlertSettingsView`)
-    public var inAppNotificationLabel: String = "新消息"
-    public var inAppNotificationOpenHint: String = "打开会话"
-    public var inAppNotificationMention: String = "[有人@我]"
-    public var inAppNotificationUrgent: String = "[加急]"
+    // Personal notification preferences (`NotificationAlertSettingsView`)
     public var quietHoursTitle: String = "勿扰"
     public var quietHoursLabel: String = "勿扰时段"
     public var quietHoursStart: String = "开始时间"
@@ -462,7 +457,6 @@ public struct FlareStringsTable: Sendable {
     public var multiDeviceImmediate: String = "立即提醒"
     public var multiDeviceBadgeOnly: String = "只更新角标"
     public var multiDeviceFooter: String = "你在电脑等其他设备上使用时，手机怎样提醒。稍后提醒会等待片刻，这期间在其他设备上看过就不再提醒。"
-    public var inAppNotificationCount: @Sendable (Int) -> String = { count in "[\(count)条]" }
     public var quietHoursNextDay: @Sendable (String) -> String = { time in "次日 \(time)" }
     public var confirmAction: String = "确认"
     public var selectDevice: String = "选择设备"

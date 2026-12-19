@@ -322,42 +322,6 @@ title: Data Types
 | `label` | `string` |  | Row label; defaults to the kit's "自启动管理" / "Auto-start settings" (strings `backgroundDeliveryAutoStart`, Vue `notificationDeliverySettings.autoStart`). |
 | `onSelect` | `() => void` | ✓ | Opens the page. |
 
-### InAppNotification {#in-app-notification}
-
-`FlareInAppNotification`
-
-> A message that arrived while the app is open on another screen, as the host maps it from the engine's `notification.present` (surface `inApp`).
-
-**Used by: **[InAppNotificationBanner](/en/components/in-app-notification-banner)
-
-| Name | Type | Req. | Description |
-|---|---|:---:|---|
-| `collapseId` | `string` | ✓ | One banner per collapse id: a newer item with the same id replaces the shown or waiting one in place. |
-| `conversationId` | `string` | ✓ | The conversation the banner opens; also seeds the avatar colour. |
-| `messageId` | `string` |  | The newest message the banner stands for, handed back on open. |
-| `title` | `string` | ✓ | Conversation or sender name; its initials stand in for a missing avatar. |
-| `body` | `string` | ✓ | The preview, drawn on one line and ellipsised. |
-| `count` | `number` |  | Unread messages the banner stands for (default 1); above 1 the kit's "[3条]" / "[3 messages]" goes before the body. |
-| `channel` | [`InAppNotificationChannel`](/en/reference/data-types#in-app-notification-channel) |  | messages (default) and quiet look the same; mentions and urgent carry a tag before the body and an accent. |
-| `avatarUrl` | `string` |  | Conversation avatar the host resolved; the initials of `title` without it. |
-
-### InAppNotifications {#in-app-notifications}
-
-`FlareInAppNotifications`
-
-> The presenter the app feeds and InAppNotificationHost draws: the visible banner and the ones waiting (spec/in-app-notification-vectors.json).
-
-**Used by: **[InAppNotificationHost](/en/components/in-app-notification-host)
-
-| Name | Type | Req. | Description |
-|---|---|:---:|---|
-| `current` | `InAppNotification \| null` | ✓ | The visible banner. |
-| `pending` | [`InAppNotification[]`](/en/reference/data-types#in-app-notification) | ✓ | Banners waiting, oldest first, at most three. |
-| `present` | `(notification: InAppNotification) => void` | ✓ | Shows, replaces or queues an item. |
-| `dismiss` | `() => void` | ✓ | The visible banner goes; the next waiting one shows. |
-| `clear` | `(collapseIds: string[]) => void` | ✓ | Takes away the banners of these collapse ids (the engine's notification.clear). |
-| `clearAll` | `() => void` | ✓ | Takes every banner away (notification.clear with all). |
-
 ### QuietHours {#quiet-hours}
 
 `FlareQuietHours`
@@ -1226,14 +1190,6 @@ title: Data Types
 > What the system lets the app do in the background, in the words of the platform's battery settings.
 
 `unrestricted` · `optimized` · `restricted`
-
-### InAppNotificationChannel {#in-app-notification-channel}
-
-`FlareInAppNotificationChannel`
-
-> How strongly a new message asks for attention: the engine's notification channel.
-
-`messages` · `quiet` · `mentions` · `urgent`
 
 ### NotificationPreview {#notification-preview}
 

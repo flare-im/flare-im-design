@@ -39,7 +39,7 @@ describe("FlarePermissionPrompt", () => {
     const onDismiss = vi.fn();
     setup({ kind: "notifications", state: "undetermined", softAsk: true, onRequest, onOpenSettings: vi.fn(), onDismiss }, "en-US");
     const prompt = document.body.querySelector(".flare-permission-prompt");
-    expect(prompt?.textContent).toContain("Turn on notifications to hear about new messages when the app isn't open.");
+    expect(prompt?.textContent).toContain("Turn on system notifications to get new message alerts whether the app is open or in the background.");
     expect(prompt?.querySelector(".flare-permission-prompt__state")).toBeNull();
     expect(buttons()).toEqual(["Turn on notifications", "Not now"]);
     (document.body.querySelectorAll("button")[0] as HTMLButtonElement).click();

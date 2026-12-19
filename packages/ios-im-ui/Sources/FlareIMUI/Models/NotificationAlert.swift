@@ -29,17 +29,15 @@ public struct FlareQuietHours: Equatable, Sendable {
 /// A person's notification preferences as ``NotificationAlertSettingsView`` edits them. The default is what a person
 /// who never chose has: quiet hours off (22:00 to 08:00 every day, mentions allowed), full preview, delay.
 public struct FlareNotificationAlertPreferences: Equatable, Sendable {
-    public var foregroundAlerts: Bool
     public var sound: Bool
     public var vibration: Bool
     public var quietHours: FlareQuietHours
     public var preview: FlareNotificationPreview
     public var multiDevice: FlareMultiDeviceAlert
 
-    public init(foregroundAlerts: Bool = true, sound: Bool = true, vibration: Bool = true,
+    public init(sound: Bool = true, vibration: Bool = true,
                 quietHours: FlareQuietHours = FlareQuietHours(), preview: FlareNotificationPreview = .full,
                 multiDevice: FlareMultiDeviceAlert = .delay) {
-        self.foregroundAlerts = foregroundAlerts
         self.sound = sound
         self.vibration = vibration
         self.quietHours = quietHours; self.preview = preview; self.multiDevice = multiDevice

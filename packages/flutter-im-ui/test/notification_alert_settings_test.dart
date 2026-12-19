@@ -126,15 +126,13 @@ void main() {
     await tester.pumpWidget(
       host(initial, vibrationSupported: true, onChange: changes.add),
     );
-    await tester.tap(find.text('前台提醒'));
     await tester.tap(find.text('声音'));
     await tester.tap(find.text('振动'));
     expect(changes, [
-      initial.copyWith(foregroundAlerts: false),
       initial.copyWith(sound: true),
       initial.copyWith(vibration: false),
     ]);
-    expect(changes.toSet(), hasLength(3));
+    expect(changes.toSet(), hasLength(2));
     expect(find.byType(FlareRadioGroup), findsNothing);
   });
 
@@ -152,7 +150,6 @@ void main() {
     await tester.tap(find.text('声音'));
     expect(changes.single.vibration, isFalse);
     expect(changes.single.sound, isFalse);
-    expect(changes.single.foregroundAlerts, isTrue);
   });
 
   testWidgets('reads each row and writes the whole value on a switch', (
@@ -216,7 +213,6 @@ void main() {
         vibrationSupported: true,
       ),
     );
-    await tester.tap(find.text('前台提醒'));
     await tester.tap(find.text('声音'));
     await tester.tap(find.text('振动'));
     await tester.tap(find.text('勿扰时段'));

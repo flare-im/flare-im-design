@@ -53,7 +53,7 @@ class PermissionPromptTest {
     @Test fun notificationSoftAskHasItsOwnCopy() {
         val ask = defaultPermissionSoftAskCopy(FlarePermissionKind.Notifications, FlarePermissionState.Undetermined)
         assertEquals("及时收到新消息", ask.title)
-        assertEquals("开启通知后，应用不在前台时也能收到新消息提醒。", ask.description)
+        assertEquals("开启系统通知后，无论应用在前台还是后台，都能及时收到新消息提醒。", ask.description)
         assertEquals("开启通知", ask.primaryLabel)
         val denied = defaultPermissionSoftAskCopy(FlarePermissionKind.Notifications, FlarePermissionState.Denied, strings = flareStringsEnglish())
         assertEquals("Open Settings", denied.primaryLabel)

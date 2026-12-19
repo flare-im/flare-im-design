@@ -11,7 +11,6 @@ import 'flare_radio_group.dart';
 import 'flare_settings_list.dart';
 import 'flare_time_picker.dart';
 
-const _foregroundRow = 'foregroundAlerts';
 const _soundRow = 'sound';
 const _vibrationRow = 'vibration';
 const _quietHoursRow = 'quietHours';
@@ -26,7 +25,7 @@ const _weekdayPrefix = 'weekday:';
 /// A person's notification preferences as settings sections. Spec:
 /// Profile/NotificationAlertSettings (`FlareNotificationAlertSettings`).
 ///
-/// Alerts controls foreground alerts, system sound and optional vibration.
+/// Alerts controls sound and optional vibration.
 /// Do not disturb: the Quiet hours switch and, while it is on, Starts, Ends
 /// (read as the next day when it is not after the start), Repeat and Alert me
 /// when mentioned. Notification content: Preview. Multiple devices: While
@@ -82,7 +81,7 @@ class FlareNotificationAlertSettings extends StatefulWidget {
 
   /// The section form: the host draws the list and gets the four sections
   /// with `select` and `toggle`, which run a row of the group and return
-  /// whether it was one. Rows are keyed foregroundAlerts, sound, vibration,
+  /// whether it was one. Rows are keyed sound, vibration,
   /// quietHours, quietHoursStart,
   /// quietHoursEnd, quietHoursRepeat, quietHoursAllowMentions,
   /// notificationPreview and multiDevice.
@@ -146,12 +145,6 @@ class _FlareNotificationAlertSettingsState
       title: strings.notificationAlertsTitle,
       footer: strings.notificationAlertsFooter,
       items: [
-        row(
-          _foregroundRow,
-          strings.notificationForegroundAlerts,
-          'notification',
-          _value.foregroundAlerts,
-        ),
         row(_soundRow, strings.notificationSound, 'speaker', _value.sound),
         if (widget.vibrationSupported)
           row(
@@ -270,9 +263,6 @@ class _FlareNotificationAlertSettingsState
   /// Runs a switch row of the group and says whether [item] was one.
   bool _toggle(FlareSettingsItem item, bool on) {
     switch (item.key) {
-      case _foregroundRow:
-        if (!widget.disabled) _emit(_value.copyWith(foregroundAlerts: on));
-        return true;
       case _soundRow:
         if (!widget.disabled) _emit(_value.copyWith(sound: on));
         return true;

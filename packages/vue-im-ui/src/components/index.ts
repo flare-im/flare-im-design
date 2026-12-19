@@ -349,9 +349,6 @@ export { default as FlareCallDevicePicker } from "./call/FlareCallDevicePicker.v
 
 export { default as FlarePermissionPrompt } from "./general/FlarePermissionPrompt.vue";
 export type { PermissionKind, PermissionState, PermissionPresentation } from "../shared/contracts/permission-prompt";
-export { default as FlareInAppNotificationBanner } from "./shell/FlareInAppNotificationBanner.vue";
-export { default as FlareInAppNotificationHost } from "./shell/FlareInAppNotificationHost.vue";
-export type { FlareInAppNotification, FlareInAppNotificationChannel } from "../shared/contracts/in-app-notification";
 export { default as FlareConversationActionSheet } from "./conversation/FlareConversationActionSheet.vue";
 export { default as FlareConversationBatchToolbar } from "./conversation/FlareConversationBatchToolbar.vue";
 

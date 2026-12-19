@@ -6685,8 +6685,8 @@
       "en-US": "Stay on top of new messages"
     },
     "permissionPrompt.softAsk.notificationsBody": {
-      "zh-CN": "开启通知后，应用不在前台时也能收到新消息提醒。",
-      "en-US": "Turn on notifications to hear about new messages when the app isn't open."
+      "zh-CN": "开启系统通知后，无论应用在前台还是后台，都能及时收到新消息提醒。",
+      "en-US": "Turn on system notifications to get new message alerts whether the app is open or in the background."
     },
     "permissionPrompt.softAsk.notificationsDeniedBody": {
       "zh-CN": "通知已关闭。前往系统设置，在本应用的通知里打开「允许通知」，就能收到新消息提醒。",
@@ -6752,28 +6752,9 @@
       "zh-CN": "自启动管理",
       "en-US": "Auto-start settings"
     },
-    "inAppNotification.label": {
-      "zh-CN": "新消息",
-      "en-US": "New message"
-    },
-    "inAppNotification.mention": {
-      "zh-CN": "[有人@我]",
-      "en-US": "[Mention]"
-    },
-    "inAppNotification.urgent": {
-      "zh-CN": "[加急]",
-      "en-US": "[Urgent]"
-    },
-    "inAppNotification.count": {
-      "zh-CN": "[{count}条]"
-    },
     "notificationAlertSettings.alertsTitle": {
       "zh-CN": "提醒方式",
       "en-US": "Alerts"
-    },
-    "notificationAlertSettings.foregroundAlerts": {
-      "zh-CN": "前台提醒",
-      "en-US": "Foreground alerts"
     },
     "notificationAlertSettings.sound": {
       "zh-CN": "声音",
@@ -6784,8 +6765,8 @@
       "en-US": "Vibration"
     },
     "notificationAlertSettings.alertsFooter": {
-      "zh-CN": "正在查看的会话保持静默。声音使用系统默认提示音。",
-      "en-US": "The conversation you’re viewing stays silent. Alerts use the default system sound."
+      "zh-CN": "正在查看的会话保持静默。新消息统一通过系统通知提醒，并使用 Flare 提示音。",
+      "en-US": "The conversation you’re viewing stays silent. New messages use system notifications with the Flare alert tone."
     },
     "notificationAlertSettings.quietTitle": {
       "zh-CN": "勿扰",
@@ -7502,12 +7483,6 @@
     },
     "business.voteCount.other": {
       "en-US": "{count} votes"
-    },
-    "inAppNotification.count.one": {
-      "en-US": "[{count} message]"
-    },
-    "inAppNotification.count.other": {
-      "en-US": "[{count} messages]"
     },
     "myInvite.countOnly.one": {
       "en-US": "{count} person"

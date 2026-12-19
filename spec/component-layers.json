@@ -218,8 +218,6 @@
     "CapabilityBoundary": "general-ui",
     "DangerConfirm": "general-ui",
     "PermissionPrompt": "general-ui",
-    "InAppNotificationBanner": "general-ui",
-    "InAppNotificationHost": "general-ui",
     "SearchDateRangeFilter": "general-ui",
     "MemberPanel": "im-ui",
     "UnknownUserPlaceholder": "im-ui",

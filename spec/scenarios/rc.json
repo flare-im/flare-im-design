@@ -212,16 +212,6 @@
       "accessibilityExpectation": "each row reads its label and value; the guide is a named sheet"
     },
     {
-      "id": "in-app-banner-mention-queued",
-      "component": "InAppNotificationHost",
-      "variant": "mentions",
-      "state": "queued",
-      "theme": "light",
-      "content": "a mention banner with [3条] showing, two other conversations waiting",
-      "interaction": "open",
-      "accessibilityExpectation": "the banner is announced once as a new message with its tag and count; focus keeps it on screen"
-    },
-    {
       "id": "notification-alert-quiet-hours-overnight",
       "component": "NotificationAlertSettings",
       "variant": "sections",

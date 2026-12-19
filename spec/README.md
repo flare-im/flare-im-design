@@ -48,7 +48,7 @@ Top-level tables shared by every component:
 <!-- CATALOG:START -->
 ## Component catalog
 
-**233 components / 23 categories** (source in [`components.json`](./components.json);
+**231 components / 23 categories** (source in [`components.json`](./components.json);
 props/events extracted and calibrated from the `@flareim/design-vue` source).
 
 > This section is generated from the contract by `gen-readme-catalog.mjs`; do not edit by hand — a hand-written catalog rots as the contract grows.
@@ -63,8 +63,8 @@ props/events extracted and calibrated from the `@flareim/design-vue` source).
   `Composer` · `ComposerActionPanel` · `ComposerMediaPreview` · `ComposerReplyStrip` · `ComposerSendButton` · `ContactPicker` · `EmojiPicker` · `EmojiStickerPicker` · `EphemeralComposer` · `LocationPicker` · `MentionPicker` · `PollComposer` · `QuickPhrases` · `RichMarkdownInput` · `SlashCommandMenu` · `StickerPanel` · `VoiceHoldButton` · `VoiceRecordingBar`
 - **Profile** — 17
   `DeviceSessions` · `MyInvitePanel` · `NotificationAlertSettings` · `NotificationDeliverySettings` · `NotificationPreferences` · `ProfileCard` · `ProfileEditor` · `ProfileOverview` · `ProfilePanel` · `QRCard` · `QuickTiles` · `ServiceCenter` · `SettingsList` · `SettingsNotice` · `SettingsRow` · `StorageUsage` · `VersionPanel`
-- **Feedback** — 16
-  `AccessDiagnostics` · `AnnouncementReadBar` · `CapabilityBoundary` · `ConnectionLabel` · `ConnectionNotice` · `EmptyState` · `InAppNotificationBanner` · `InAppNotificationHost` · `NotificationDiagnostics` · `PermissionPrompt` · `ProgressBar` · `SearchResults` · `Skeleton` · `StatusBanner` · `Toast` · `UpdatePrompt`
+- **Feedback** — 14
+  `AccessDiagnostics` · `AnnouncementReadBar` · `CapabilityBoundary` · `ConnectionLabel` · `ConnectionNotice` · `EmptyState` · `NotificationDiagnostics` · `PermissionPrompt` · `ProgressBar` · `SearchResults` · `Skeleton` · `StatusBanner` · `Toast` · `UpdatePrompt`
 - **Conversation** — 12
   `ChatWallpaperPicker` · `ConversationActionSheet` · `ConversationBatchToolbar` · `ConversationDetails` · `ConversationList` · `ConversationLoadingHeader` · `ConversationRestingPane` · `ConversationRow` · `ConversationScopeMenu` · `ForwardPicker` · `StartConversationDialog` · `SyncIndicator`
 - **Data Display** — 12

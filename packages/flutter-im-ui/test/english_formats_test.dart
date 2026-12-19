@@ -88,7 +88,6 @@ final Map<String, _Call> _calls = {
   'groupDetailMembersTitle': (s, a) => s.groupDetailMembersTitle(_i(a[0])),
   'profilePanelEditProfile': (s, a) => s.profilePanelEditProfile(_s(a[0])),
   'momentReplyToComment': (s, a) => s.momentReplyToComment(_s(a[0]), _s(a[1])),
-  'inAppNotificationCount': (s, a) => s.inAppNotificationCount(_i(a[0])),
   'quietHoursNextDay': (s, a) => s.quietHoursNextDay(_s(a[0])),
 };
 

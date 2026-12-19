@@ -90,7 +90,6 @@ internal fun FlareStringsBuilder.englishFormats() {
     conversationHeaderMemberCount = { count -> english(count, "{count} member", "{count} members") }
     profilePanelEditProfile = { name -> "$name, edit profile" }
     momentReplyToComment = { name, text -> "Reply to $name: $text" }
-    inAppNotificationCount = { count -> english(count, "[{count} message]", "[{count} messages]") }
     quietHoursNextDay = { time -> "$time next day" }
 }
 

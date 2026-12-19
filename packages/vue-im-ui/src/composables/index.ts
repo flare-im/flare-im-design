@@ -77,10 +77,6 @@ export {
   type FlareShowToast,
   type FlareToastOptions,
 } from "./useFlareFeedback";
-export {
-  createFlareInAppNotifications,
-  type FlareInAppNotifications,
-} from "./useFlareInAppNotifications";
 export { useFlareSheetOwnHeader } from "../shared/sheetHeader";
 export { flareHostChromeKey, useFlareHostChrome, type FlareHostChrome } from "../shared/hostChrome";
 export {

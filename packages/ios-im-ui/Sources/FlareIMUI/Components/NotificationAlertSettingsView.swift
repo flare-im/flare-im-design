@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Foreground alerts and sound are independent. Pass vibrationSupported only on devices
+/// Sound and vibration are independent. Pass vibrationSupported only on devices
 /// with haptics. Hiding the row preserves the person's vibration preference on other devices.
 /// Spec: Profile/NotificationAlertSettings (`NotificationAlertSettingsView`).
 ///
@@ -73,7 +73,6 @@ public struct NotificationAlertSettingsView<SectionContent: View>: View {
             .init(key: key, label: label, icon: icon, kind: .toggle, value: isOn, disabled: disabled)
         }
         var items = [
-            row("foregroundAlerts", strings.notificationForegroundAlerts, "notification", value.foregroundAlerts),
             row("sound", strings.notificationSound, "speaker", value.sound)
         ]
         if vibrationSupported {
@@ -166,7 +165,6 @@ public struct NotificationAlertSettingsView<SectionContent: View>: View {
     func toggle(_ item: FlareSettingsItem, _ on: Bool) -> Bool {
         var next = value
         switch item.key {
-        case "foregroundAlerts": next.foregroundAlerts = on
         case "sound": next.sound = on
         case "vibration" where vibrationSupported: next.vibration = on
         case Self.quietHoursRow: next.quietHours.enabled = on

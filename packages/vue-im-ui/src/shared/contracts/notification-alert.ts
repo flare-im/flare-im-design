@@ -27,9 +27,7 @@ export interface FlareQuietHours {
 }
 
 export interface FlareNotificationAlertPreferences {
-  /** Alerts for messages outside the conversation in view while the app is in front. */
-  foregroundAlerts: boolean;
-  /** The system default notification sound. */
+  /** The unified Flare notification alert tone. */
   sound: boolean;
   /** Vibration where the device has it; kept as it is where it does not. */
   vibration: boolean;
@@ -42,11 +40,10 @@ export const notificationPreviews: readonly FlareNotificationPreview[] = ["full"
 export const multiDeviceAlerts: readonly FlareMultiDeviceAlert[] = ["delay", "immediate", "badgeOnly"];
 
 /**
- * What a person who never chose has: foreground alerts, sound and vibration on, quiet hours off (22:00 to 08:00 every
+ * What a person who never chose has: sound and vibration on, quiet hours off (22:00 to 08:00 every
  * day, mentions allowed), full preview, delay.
  */
 export const defaultNotificationAlertPreferences: FlareNotificationAlertPreferences = Object.freeze({
-  foregroundAlerts: true,
   sound: true,
   vibration: true,
   quietHours: Object.freeze({ enabled: false, startMinute: 22 * 60, endMinute: 8 * 60, weekdays: 0, allowMentions: true }),
@@ -55,7 +52,6 @@ export const defaultNotificationAlertPreferences: FlareNotificationAlertPreferen
 }) as FlareNotificationAlertPreferences;
 
 /** Row keys, stable for tests and for a settings page that lists the sections among its own (other keys). */
-export const FOREGROUND_ALERTS_ROW = "foregroundAlerts";
 export const SOUND_ROW = "sound";
 export const VIBRATION_ROW = "vibration";
 export const QUIET_HOURS_ROW = "quietHours";

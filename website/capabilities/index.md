@@ -48,7 +48,7 @@ Conversation · Message · Reply · Reaction · Thread · Forward · Search · C
 | Mobile gesture intents | Patterns | Supported | Supported | Supported | Supported |
 | Presence and typing | IM UI | Supported | Supported | Supported | Supported |
 | Read receipts | IM UI | Supported | Supported | Supported | Supported |
-| In-app notifications | Patterns | Supported | Supported | Supported | Supported |
+| Action feedback and badges | Patterns | Supported | Supported | Supported | Supported |
 | Notification access | IM UI | Supported | Supported | Supported | Supported |
 | Custom navigation | AppKit | Supported | Supported | Supported | Supported |
 | Custom message actions | AppKit | Supported | Supported | Supported | Supported |

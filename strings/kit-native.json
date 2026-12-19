@@ -390,13 +390,8 @@
       "residentConnectionDescription",
       "residentConnectionBattery",
       "residentConnectionBatteryDescription",
-      "// 应用内新消息横幅与个人通知偏好（InAppNotificationBanner / NotificationAlertSettings）",
-      "inAppNotificationLabel",
-      "inAppNotificationOpenHint",
-      "inAppNotificationMention",
-      "inAppNotificationUrgent",
+      "// 个人通知偏好（NotificationAlertSettings）",
       "notificationAlertsTitle",
-      "notificationForegroundAlerts",
       "notificationSound",
       "notificationVibration",
       "notificationAlertsFooter",
@@ -430,7 +425,6 @@
       "multiDeviceImmediate",
       "multiDeviceBadgeOnly",
       "multiDeviceFooter",
-      "inAppNotificationCount",
       "quietHoursNextDay",
       "transferQueue",
       "noTransfers",
@@ -2409,13 +2403,8 @@
       "residentConnectionDescription",
       "residentConnectionBattery",
       "residentConnectionBatteryDescription",
-      "// 应用内新消息横幅与个人通知偏好（FlareInAppNotificationBanner / FlareNotificationAlertSettings）",
-      "inAppNotificationLabel",
-      "inAppNotificationOpenHint",
-      "inAppNotificationMention",
-      "inAppNotificationUrgent",
+      "// 个人通知偏好（FlareNotificationAlertSettings）",
       "notificationAlertsTitle",
-      "notificationForegroundAlerts",
       "notificationSound",
       "notificationVibration",
       "notificationAlertsFooter",
@@ -2449,7 +2438,6 @@
       "multiDeviceImmediate",
       "multiDeviceBadgeOnly",
       "multiDeviceFooter",
-      "inAppNotificationCount",
       "quietHoursNextDay",
       "confirmAction",
       "transferQueue",
@@ -3845,7 +3833,6 @@
       "notificationDeliveryTitle",
       "notificationDeliveryNewMessages",
       "notificationAlertsTitle",
-      "notificationForegroundAlerts",
       "notificationSound",
       "notificationVibration",
       "notificationAlertsFooter",
@@ -3861,11 +3848,7 @@
       "backgroundDeliveryAutoStartHint",
       "backgroundDeliveryBattery",
       "backgroundDeliveryAutoStart",
-      "// In-app new-message banner and personal notification preferences (`InAppNotificationBannerView`, `NotificationAlertSettingsView`)",
-      "inAppNotificationLabel",
-      "inAppNotificationOpenHint",
-      "inAppNotificationMention",
-      "inAppNotificationUrgent",
+      "// Personal notification preferences (`NotificationAlertSettingsView`)",
       "quietHoursTitle",
       "quietHoursLabel",
       "quietHoursStart",
@@ -3895,7 +3878,6 @@
       "multiDeviceImmediate",
       "multiDeviceBadgeOnly",
       "multiDeviceFooter",
-      "inAppNotificationCount",
       "quietHoursNextDay",
       "confirmAction",
       "selectDevice",
@@ -10617,64 +10599,6 @@
         "ios"
       ]
     },
-    "inAppNotificationCount": {
-      "zh": "[{count}条]",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ],
-      "params": [
-        "count"
-      ],
-      "kit": {
-        "android": {
-          "type": "(Int) -> String"
-        },
-        "flutter": {
-          "type": "String Function(int count)"
-        },
-        "ios": {
-          "type": "@Sendable (Int) -> String"
-        }
-      }
-    },
-    "inAppNotificationLabel": {
-      "zh": "新消息",
-      "en": "New message",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "inAppNotificationMention": {
-      "zh": "[有人@我]",
-      "en": "[Mention]",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "inAppNotificationOpenHint": {
-      "zh": "打开会话",
-      "en": "Open the conversation",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "inAppNotificationUrgent": {
-      "zh": "[加急]",
-      "en": "[Urgent]",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
     "incomingVideoCall": {
       "zh": "邀请你视频通话",
       "en": "Invites you to a video call",
@@ -13201,13 +13125,6 @@
         "android",
         "ios","flutter"]
     },
-    "notificationForegroundAlerts": {
-      "zh": "前台提醒",
-      "en": "Foreground alerts",
-      "kits": [
-        "android",
-        "ios","flutter"]
-    },
     "notificationSound": {
       "zh": "声音",
       "en": "Sound",
@@ -13223,8 +13140,8 @@
         "ios","flutter"]
     },
     "notificationAlertsFooter": {
-      "zh": "正在查看的会话保持静默。声音使用系统默认提示音。",
-      "en": "The conversation you’re viewing stays silent. Alerts use the default system sound.",
+      "zh": "正在查看的会话保持静默。新消息统一通过系统通知提醒，并使用 Flare 提示音。",
+      "en": "The conversation you’re viewing stays silent. New messages use system notifications with the Flare alert tone.",
       "kits": [
         "android",
         "ios","flutter"]
@@ -14118,8 +14035,8 @@
       ]
     },
     "permissionSoftAskNotificationsBody": {
-      "zh": "开启通知后，应用不在前台时也能收到新消息提醒。",
-      "en": "Turn on notifications to hear about new messages when the app isn't open.",
+      "zh": "开启系统通知后，无论应用在前台还是后台，都能及时收到新消息提醒。",
+      "en": "Turn on system notifications to get new message alerts whether the app is open or in the background.",
       "kits": [
         "android",
         "flutter",

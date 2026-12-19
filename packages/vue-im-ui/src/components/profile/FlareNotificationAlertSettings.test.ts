@@ -54,7 +54,7 @@ describe("FlareNotificationAlertSettings", () => {
         return h("div");
       },
     });
-    expect(seen).toEqual([["foregroundAlerts", "sound"], ...sections]);
+    expect(seen).toEqual([["sound"], ...sections]);
   });
 
   it.each(table.alertRows)("leads with the alert switches, vibration only where supported ($vibrationSupported)", ({ vibrationSupported, keys }) => {
@@ -75,8 +75,6 @@ describe("FlareNotificationAlertSettings", () => {
     expect(row("Vibration")).toBeUndefined();
     row("Sound")?.click();
     expect(onChange).toHaveBeenLastCalledWith(value({}, { vibration: false, sound: false }));
-    row("Foreground alerts")?.click();
-    expect(onChange).toHaveBeenLastCalledWith(value({}, { vibration: false, foregroundAlerts: false }));
     wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
     setup({ value: value(), vibrationSupported: true, onChange }, "zh-CN");
     expect(row("振动")).toBeDefined();

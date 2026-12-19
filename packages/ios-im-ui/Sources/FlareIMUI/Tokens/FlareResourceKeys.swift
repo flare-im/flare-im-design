@@ -262,7 +262,6 @@ extension FlareStrings {
         case "notificationDeliveryTitle": return self.notificationDeliveryTitle
         case "notificationDeliveryNewMessages": return self.notificationDeliveryNewMessages
         case "notificationAlertsTitle": return self.notificationAlertsTitle
-        case "notificationForegroundAlerts": return self.notificationForegroundAlerts
         case "notificationSound": return self.notificationSound
         case "notificationVibration": return self.notificationVibration
         case "notificationAlertsFooter": return self.notificationAlertsFooter
@@ -278,10 +277,6 @@ extension FlareStrings {
         case "backgroundDeliveryAutoStartHint": return self.backgroundDeliveryAutoStartHint
         case "backgroundDeliveryBattery": return self.backgroundDeliveryBattery
         case "backgroundDeliveryAutoStart": return self.backgroundDeliveryAutoStart
-        case "inAppNotificationLabel": return self.inAppNotificationLabel
-        case "inAppNotificationOpenHint": return self.inAppNotificationOpenHint
-        case "inAppNotificationMention": return self.inAppNotificationMention
-        case "inAppNotificationUrgent": return self.inAppNotificationUrgent
         case "quietHoursTitle": return self.quietHoursTitle
         case "quietHoursLabel": return self.quietHoursLabel
         case "quietHoursStart": return self.quietHoursStart
@@ -1518,7 +1513,6 @@ extension FlareStrings {
         case "notificationDeliveryTitle": self.notificationDeliveryTitle = value
         case "notificationDeliveryNewMessages": self.notificationDeliveryNewMessages = value
         case "notificationAlertsTitle": self.notificationAlertsTitle = value
-        case "notificationForegroundAlerts": self.notificationForegroundAlerts = value
         case "notificationSound": self.notificationSound = value
         case "notificationVibration": self.notificationVibration = value
         case "notificationAlertsFooter": self.notificationAlertsFooter = value
@@ -1534,10 +1528,6 @@ extension FlareStrings {
         case "backgroundDeliveryAutoStartHint": self.backgroundDeliveryAutoStartHint = value
         case "backgroundDeliveryBattery": self.backgroundDeliveryBattery = value
         case "backgroundDeliveryAutoStart": self.backgroundDeliveryAutoStart = value
-        case "inAppNotificationLabel": self.inAppNotificationLabel = value
-        case "inAppNotificationOpenHint": self.inAppNotificationOpenHint = value
-        case "inAppNotificationMention": self.inAppNotificationMention = value
-        case "inAppNotificationUrgent": self.inAppNotificationUrgent = value
         case "quietHoursTitle": self.quietHoursTitle = value
         case "quietHoursLabel": self.quietHoursLabel = value
         case "quietHoursStart": self.quietHoursStart = value

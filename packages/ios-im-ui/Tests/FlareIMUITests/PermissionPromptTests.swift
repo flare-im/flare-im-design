@@ -51,7 +51,7 @@ final class PermissionPromptTests: XCTestCase {
     func testNotificationSoftAskHasItsOwnCopy() {
         let ask = defaultPermissionSoftAskCopy(.notifications, .undetermined)
         XCTAssertEqual(ask.title, "及时收到新消息")
-        XCTAssertEqual(ask.description, "开启通知后，应用不在前台时也能收到新消息提醒。")
+        XCTAssertEqual(ask.description, "开启系统通知后，无论应用在前台还是后台，都能及时收到新消息提醒。")
         XCTAssertEqual(ask.primaryLabel, "开启通知")
         let denied = defaultPermissionSoftAskCopy(.notifications, .denied, strings: .english)
         XCTAssertEqual(denied.primaryLabel, "Open Settings")

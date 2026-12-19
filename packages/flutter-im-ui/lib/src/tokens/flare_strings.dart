@@ -799,16 +799,11 @@ class FlareStrings {
     this.residentConnectionDescription = '没有推送服务时，用一条常驻通知让应用在后台保持连接，新消息及时送达。会多耗一些电。',
     this.residentConnectionBattery = '关闭电池优化',
     this.residentConnectionBatteryDescription = '电池优化开着时，系统可能断开后台连接。',
-    // 应用内新消息横幅与个人通知偏好（FlareInAppNotificationBanner / FlareNotificationAlertSettings）
-    this.inAppNotificationLabel = '新消息',
-    this.inAppNotificationOpenHint = '打开会话',
-    this.inAppNotificationMention = '[有人@我]',
-    this.inAppNotificationUrgent = '[加急]',
+    // 个人通知偏好（FlareNotificationAlertSettings）
     this.notificationAlertsTitle = '提醒方式',
-    this.notificationForegroundAlerts = '前台提醒',
     this.notificationSound = '声音',
     this.notificationVibration = '振动',
-    this.notificationAlertsFooter = '正在查看的会话保持静默。声音使用系统默认提示音。',
+    this.notificationAlertsFooter = '正在查看的会话保持静默。新消息统一通过系统通知提醒，并使用 Flare 提示音。',
     this.notificationSettingsOpenFailed = '无法打开通知设置，请在系统设置中查看',
     this.quietHoursTitle = '勿扰',
     this.quietHoursLabel = '勿扰时段',
@@ -839,7 +834,6 @@ class FlareStrings {
     this.multiDeviceImmediate = '立即提醒',
     this.multiDeviceBadgeOnly = '只更新角标',
     this.multiDeviceFooter = '你在电脑等其他设备上使用时，手机怎样提醒。稍后提醒会等待片刻，这期间在其他设备上看过就不再提醒。',
-    this.inAppNotificationCount = _inAppNotificationCount,
     this.quietHoursNextDay = _quietHoursNextDay,
     this.confirmAction = '确认',
     this.transferQueue = '传输队列',
@@ -857,7 +851,7 @@ class FlareStrings {
     // 权限提示的轻询问（FlarePermissionPrompt(softAsk: true)）
     this.permissionNotNow = '以后再说',
     this.permissionSoftAskNotificationsTitle = '及时收到新消息',
-    this.permissionSoftAskNotificationsBody = '开启通知后，应用不在前台时也能收到新消息提醒。',
+    this.permissionSoftAskNotificationsBody = '开启系统通知后，无论应用在前台还是后台，都能及时收到新消息提醒。',
     this.permissionSoftAskNotificationsDeniedBody = '通知已关闭。前往系统设置，在本应用的通知里打开「允许通知」，就能收到新消息提醒。',
     this.permissionSoftAskNotificationsAction = '开启通知',
     // Composer（输入区工具 / 富文本工具条 / 按住说话）
@@ -2680,13 +2674,8 @@ class FlareStrings {
   final String residentConnectionDescription;
   final String residentConnectionBattery;
   final String residentConnectionBatteryDescription;
-  // 应用内新消息横幅与个人通知偏好（FlareInAppNotificationBanner / FlareNotificationAlertSettings）
-  final String inAppNotificationLabel;
-  final String inAppNotificationOpenHint;
-  final String inAppNotificationMention;
-  final String inAppNotificationUrgent;
+  // 个人通知偏好（FlareNotificationAlertSettings）
   final String notificationAlertsTitle;
-  final String notificationForegroundAlerts;
   final String notificationSound;
   final String notificationVibration;
   final String notificationAlertsFooter;
@@ -2720,7 +2709,6 @@ class FlareStrings {
   final String multiDeviceImmediate;
   final String multiDeviceBadgeOnly;
   final String multiDeviceFooter;
-  final String Function(int count) inAppNotificationCount;
   final String Function(String time) quietHoursNextDay;
   final String confirmAction;
   final String transferQueue;
@@ -4484,12 +4472,7 @@ class FlareStrings {
     String? residentConnectionDescription,
     String? residentConnectionBattery,
     String? residentConnectionBatteryDescription,
-    String? inAppNotificationLabel,
-    String? inAppNotificationOpenHint,
-    String? inAppNotificationMention,
-    String? inAppNotificationUrgent,
     String? notificationAlertsTitle,
-    String? notificationForegroundAlerts,
     String? notificationSound,
     String? notificationVibration,
     String? notificationAlertsFooter,
@@ -4523,7 +4506,6 @@ class FlareStrings {
     String? multiDeviceImmediate,
     String? multiDeviceBadgeOnly,
     String? multiDeviceFooter,
-    String Function(int count)? inAppNotificationCount,
     String Function(String time)? quietHoursNextDay,
     String? confirmAction,
     String? transferQueue,
@@ -5940,12 +5922,7 @@ class FlareStrings {
       residentConnectionDescription: residentConnectionDescription ?? this.residentConnectionDescription,
       residentConnectionBattery: residentConnectionBattery ?? this.residentConnectionBattery,
       residentConnectionBatteryDescription: residentConnectionBatteryDescription ?? this.residentConnectionBatteryDescription,
-      inAppNotificationLabel: inAppNotificationLabel ?? this.inAppNotificationLabel,
-      inAppNotificationOpenHint: inAppNotificationOpenHint ?? this.inAppNotificationOpenHint,
-      inAppNotificationMention: inAppNotificationMention ?? this.inAppNotificationMention,
-      inAppNotificationUrgent: inAppNotificationUrgent ?? this.inAppNotificationUrgent,
       notificationAlertsTitle: notificationAlertsTitle ?? this.notificationAlertsTitle,
-      notificationForegroundAlerts: notificationForegroundAlerts ?? this.notificationForegroundAlerts,
       notificationSound: notificationSound ?? this.notificationSound,
       notificationVibration: notificationVibration ?? this.notificationVibration,
       notificationAlertsFooter: notificationAlertsFooter ?? this.notificationAlertsFooter,
@@ -5979,7 +5956,6 @@ class FlareStrings {
       multiDeviceImmediate: multiDeviceImmediate ?? this.multiDeviceImmediate,
       multiDeviceBadgeOnly: multiDeviceBadgeOnly ?? this.multiDeviceBadgeOnly,
       multiDeviceFooter: multiDeviceFooter ?? this.multiDeviceFooter,
-      inAppNotificationCount: inAppNotificationCount ?? this.inAppNotificationCount,
       quietHoursNextDay: quietHoursNextDay ?? this.quietHoursNextDay,
       confirmAction: confirmAction ?? this.confirmAction,
       transferQueue: transferQueue ?? this.transferQueue,
@@ -6731,7 +6707,6 @@ class FlareStrings {
   static String _permissionRestrictedDescription(String feature, String verb) => '$verb的权限受设备或组织策略限制，$feature暂不可用。';
   static String _permissionUnavailableDescription(String feature, String verb) => '当前设备或运行环境不支持$verb，$feature暂不可用。';
   static String _groupMemberNameRole(String name, String role) => '$name，$role';
-  static String _inAppNotificationCount(int count) => '[$count条]';
   static String _quietHoursNextDay(String time) => '次日 $time';
   static String _messageRecalledGroupOther(String name) => '$name 撤回了一条消息';
   static String _quotedMessage(String name, String summary) =>

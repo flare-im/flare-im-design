@@ -2,7 +2,7 @@
 /**
  * A person's notification preferences as settings sections. Spec: Profile/NotificationAlertSettings.
  *
- * Alerts: Foreground alerts, Sound (the system default sound) and, where the host can vibrate, Vibration. Do not
+ * Alerts: Sound (the unified Flare alert tone) and, where the host can vibrate, Vibration. Do not
  * disturb: the Quiet hours switch and, while it is on, Starts, Ends (read as the next day when it is not after the
  * start), Repeat and Alert me when mentioned. Notification content: Preview. Multiple devices: While active
  * elsewhere. Each section has its footer. Starts and Ends open the TimePicker's columns in the kit sheet, Repeat a sheet
@@ -12,7 +12,7 @@
  *
  * On its own it draws a list of the four sections. A settings page that is already one FlareSettingsList fills the
  * `sections` slot instead: it gets the sections, `select` and `toggle`, which run a row of the group and return whether
- * it was one (`select(item) || open(item)`). Row keys: foregroundAlerts, sound, vibration, quietHours, quietHoursStart,
+ * it was one (`select(item) || open(item)`). Row keys: sound, vibration, quietHours, quietHoursStart,
  * quietHoursEnd, quietHoursRepeat, quietHoursAllowMentions, notificationPreview, multiDevice.
  */
 import { computed, ref, watch } from "vue";
@@ -22,7 +22,6 @@ import FlareRadioGroup from "../form/FlareRadioGroup.vue";
 import FlareTimeChoice from "../form/FlareTimeChoice.vue";
 import type { FlareSelectOption, FlareSettingsItem, FlareSettingsSection } from "../../shared/contracts";
 import {
-  FOREGROUND_ALERTS_ROW,
   SOUND_ROW,
   VIBRATION_ROW,
   MULTI_DEVICE_ROW,
@@ -131,7 +130,6 @@ function sections(): FlareSettingsSection[] {
     );
   }
   const alerts: FlareSettingsItem[] = [
-    { key: FOREGROUND_ALERTS_ROW, label: t("notificationAlertSettings.foregroundAlerts"), icon: "notification", kind: "toggle", value: props.value.foregroundAlerts, disabled },
     { key: SOUND_ROW, label: t("notificationAlertSettings.sound"), icon: "speaker", kind: "toggle", value: props.value.sound, disabled },
   ];
   if (props.vibrationSupported) {
@@ -170,7 +168,7 @@ function select(item: FlareSettingsItem): boolean {
 }
 /** Runs a switch row of the group and says whether `item` was one. */
 function toggle(item: FlareSettingsItem, on: boolean): boolean {
-  const alert = item.key === FOREGROUND_ALERTS_ROW ? "foregroundAlerts" : item.key === SOUND_ROW ? "sound"
+  const alert = item.key === SOUND_ROW ? "sound"
     : item.key === VIBRATION_ROW && props.vibrationSupported ? "vibration" : null;
   if (alert) {
     if (!props.disabled) emit("change", { ...props.value, [alert]: on });

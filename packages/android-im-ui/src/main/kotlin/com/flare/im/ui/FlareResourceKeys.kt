@@ -295,12 +295,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "residentConnectionDescription",
     "residentConnectionBattery",
     "residentConnectionBatteryDescription",
-    "inAppNotificationLabel",
-    "inAppNotificationOpenHint",
-    "inAppNotificationMention",
-    "inAppNotificationUrgent",
     "notificationAlertsTitle",
-    "notificationForegroundAlerts",
     "notificationSound",
     "notificationVibration",
     "notificationAlertsFooter",
@@ -1567,12 +1562,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "residentConnectionDescription" -> this.residentConnectionDescription
     "residentConnectionBattery" -> this.residentConnectionBattery
     "residentConnectionBatteryDescription" -> this.residentConnectionBatteryDescription
-    "inAppNotificationLabel" -> this.inAppNotificationLabel
-    "inAppNotificationOpenHint" -> this.inAppNotificationOpenHint
-    "inAppNotificationMention" -> this.inAppNotificationMention
-    "inAppNotificationUrgent" -> this.inAppNotificationUrgent
     "notificationAlertsTitle" -> this.notificationAlertsTitle
-    "notificationForegroundAlerts" -> this.notificationForegroundAlerts
     "notificationSound" -> this.notificationSound
     "notificationVibration" -> this.notificationVibration
     "notificationAlertsFooter" -> this.notificationAlertsFooter

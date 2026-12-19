@@ -40,7 +40,6 @@ data class FlareNotificationAlertPreferences(
     val quietHours: FlareQuietHours = FlareQuietHours(),
     val preview: FlareNotificationPreview = FlareNotificationPreview.Full,
     val multiDevice: FlareMultiDeviceAlert = FlareMultiDeviceAlert.Delay,
-    val foregroundAlerts: Boolean = true,
     val sound: Boolean = true,
     val vibration: Boolean = true,
 )
@@ -151,13 +150,11 @@ internal const val NOTIFICATION_PREVIEW_ROW = "notificationPreview"
 internal const val MULTI_DEVICE_ROW = "multiDevice"
 private const val WEEKDAY_ROW_PREFIX = "weekday:"
 
-private const val FOREGROUND = "foregroundAlerts"
 private const val SOUND = "sound"
 private const val VIBRATION = "vibration"
 
 /** Hidden controls keep their stored value on every subsequent edit. */
 internal fun FlareNotificationAlertPreferences.toggleAlert(key: String, on: Boolean) = when (key) {
-    FOREGROUND -> copy(foregroundAlerts = on)
     SOUND -> copy(sound = on)
     VIBRATION -> copy(vibration = on)
     else -> null
@@ -184,7 +181,6 @@ internal fun notificationAlertSections(
         SettingsSection(
             title = strings.notificationAlertsTitle,
             items = buildList {
-                add(toggle(FOREGROUND, strings.notificationForegroundAlerts, "notification", value.foregroundAlerts))
                 add(toggle(SOUND, strings.notificationSound, "speaker", value.sound))
                 if (vibrationSupported) add(toggle(VIBRATION, strings.notificationVibration, "devices", value.vibration))
             },
@@ -211,7 +207,7 @@ private enum class AlertPicker { Start, End, Repeat, Preview, MultiDevice }
  * A person's notification preferences as settings sections. Spec: Profile/NotificationAlertSettings
  * (`NotificationAlertSettings`).
  *
- * Foreground alerts and sound are independent. Vibration appears only on supported devices.
+ * Sound and vibration are independent. Vibration appears only on supported devices.
  * Do not disturb: the Quiet hours switch and, while it is on, Starts, Ends (read as the next day when it is not after
  * the start), Repeat and Alert me when mentioned. Notification content: Preview. Multiple devices: While active
  * elsewhere. Each section has its footer. Starts and Ends open the [TimePicker] sheet, Repeat a kit [BottomSheet] of
@@ -302,7 +298,7 @@ fun NotificationAlertSettings(
         },
         { item, on ->
             when (item.key) {
-                FOREGROUND, SOUND, VIBRATION -> {
+                SOUND, VIBRATION -> {
                     if (enabled && (item.key != VIBRATION || vibrationSupported)) {
                         current.toggleAlert(item.key, on)?.let(::change)
                     }

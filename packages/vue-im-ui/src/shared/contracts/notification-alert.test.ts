@@ -48,7 +48,6 @@ describe("notification alert rules", () => {
 
   it("starts with the alert switches on, quiet hours off from 22:00 to 08:00 every day, full preview and a delay", () => {
     expect(defaultNotificationAlertPreferences).toEqual({
-      foregroundAlerts: true,
       sound: true,
       vibration: true,
       quietHours: { enabled: false, startMinute: 1320, endMinute: 480, weekdays: 0, allowMentions: true },

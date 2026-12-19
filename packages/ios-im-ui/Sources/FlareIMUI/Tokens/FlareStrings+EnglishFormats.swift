@@ -96,7 +96,6 @@ extension FlareStrings {
         s.previewImageGroupCount = { "[Album] \($0)" }
         s.systemEventGroupProfileUpdatedNamed = { "Group renamed to \($0)" }
         s.displayNameMembersMore = { names, _, others in names + englishCount(others, " and {count} other", " and {count} others") }
-        s.inAppNotificationCount = { englishCount($0, "[{count} message]", "[{count} messages]") }
         s.quietHoursNextDay = { "\($0) next day" }
         return s
     }

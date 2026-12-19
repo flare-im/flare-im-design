@@ -73,7 +73,8 @@ const rules = [
   [/^tooling(?:\/|$)/, "BUILD_TOOLING / RELEASE", "Generation, validation, visual, docs, and release gates"],
   [/^docs(?:\/|$)/, "DOCS", "Architecture, design-system, migration, testing, and release records"],
   [/^assets\/design-source(?:\/|$)/, "SOURCE_OF_TRUTH / DESIGN", "Editable design reference artifact"],
-  [/^assets(?:\/|$)/, "PUBLIC_LIBRARY / ASSETS", "Shared runtime emoji and sticker assets"],
+  [/^assets\/sounds(?:\/|$)/, "SOURCE_OF_TRUTH / ASSETS", "Unified notification sound tone assets and deterministic generator"],
+  [/^assets(?:\/|$)/, "PUBLIC_LIBRARY / ASSETS", "Shared runtime emoji, sticker, and notification sound assets"],
   [/^(README|CHANGELOG|COMPATIBILITY|CONTRIBUTING|PUBLIC_API|LICENSE)/, "DOCS / RELEASE", "Repository entry point or public maintenance contract"],
   [/^(package\.json|jitpack\.yml|\.github|\.gitignore)/, "BUILD_TOOLING / RELEASE", "Repository-wide orchestration and release configuration"],
 ];

@@ -734,25 +734,15 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["residentConnectionBattery"] as? String) ?: "关闭电池优化"
     val residentConnectionBatteryDescription: String
         get() = (overrides["residentConnectionBatteryDescription"] as? String) ?: "电池优化开着时，系统可能断开后台连接。"
-    // 应用内新消息横幅与个人通知偏好（InAppNotificationBanner / NotificationAlertSettings）
-    val inAppNotificationLabel: String
-        get() = (overrides["inAppNotificationLabel"] as? String) ?: "新消息"
-    val inAppNotificationOpenHint: String
-        get() = (overrides["inAppNotificationOpenHint"] as? String) ?: "打开会话"
-    val inAppNotificationMention: String
-        get() = (overrides["inAppNotificationMention"] as? String) ?: "[有人@我]"
-    val inAppNotificationUrgent: String
-        get() = (overrides["inAppNotificationUrgent"] as? String) ?: "[加急]"
+    // 个人通知偏好（NotificationAlertSettings）
     val notificationAlertsTitle: String
         get() = (overrides["notificationAlertsTitle"] as? String) ?: "提醒方式"
-    val notificationForegroundAlerts: String
-        get() = (overrides["notificationForegroundAlerts"] as? String) ?: "前台提醒"
     val notificationSound: String
         get() = (overrides["notificationSound"] as? String) ?: "声音"
     val notificationVibration: String
         get() = (overrides["notificationVibration"] as? String) ?: "振动"
     val notificationAlertsFooter: String
-        get() = (overrides["notificationAlertsFooter"] as? String) ?: "正在查看的会话保持静默。声音使用系统默认提示音。"
+        get() = (overrides["notificationAlertsFooter"] as? String) ?: "正在查看的会话保持静默。新消息统一通过系统通知提醒，并使用 Flare 提示音。"
     val notificationSettingsOpenFailed: String
         get() = (overrides["notificationSettingsOpenFailed"] as? String) ?: "无法打开通知设置，请在系统设置中查看"
     val quietHoursTitle: String
@@ -813,8 +803,6 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["multiDeviceBadgeOnly"] as? String) ?: "只更新角标"
     val multiDeviceFooter: String
         get() = (overrides["multiDeviceFooter"] as? String) ?: "你在电脑等其他设备上使用时，手机怎样提醒。稍后提醒会等待片刻，这期间在其他设备上看过就不再提醒。"
-    val inAppNotificationCount: (Int) -> String
-        get() = (overrides["inAppNotificationCount"] as? ((Int) -> String)) ?: { count -> "[${count}条]" }
     val quietHoursNextDay: (String) -> String
         get() = (overrides["quietHoursNextDay"] as? ((String) -> String)) ?: { time -> "次日 $time" }
     val transferQueue: String
@@ -885,7 +873,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val permissionSoftAskNotificationsTitle: String
         get() = (overrides["permissionSoftAskNotificationsTitle"] as? String) ?: "及时收到新消息"
     val permissionSoftAskNotificationsBody: String
-        get() = (overrides["permissionSoftAskNotificationsBody"] as? String) ?: "开启通知后，应用不在前台时也能收到新消息提醒。"
+        get() = (overrides["permissionSoftAskNotificationsBody"] as? String) ?: "开启系统通知后，无论应用在前台还是后台，都能及时收到新消息提醒。"
     val permissionSoftAskNotificationsDeniedBody: String
         get() = (overrides["permissionSoftAskNotificationsDeniedBody"] as? String) ?: "通知已关闭。前往系统设置，在本应用的通知里打开「允许通知」，就能收到新消息提醒。"
     val permissionSoftAskNotificationsAction: String
@@ -3949,25 +3937,10 @@ class FlareStringsBuilder internal constructor() {
     var residentConnectionBatteryDescription: String
         get() = (values["residentConnectionBatteryDescription"] as? String) ?: "电池优化开着时，系统可能断开后台连接。"
         set(value) { values["residentConnectionBatteryDescription"] = value }
-    // 应用内新消息横幅与个人通知偏好（InAppNotificationBanner / NotificationAlertSettings）
-    var inAppNotificationLabel: String
-        get() = (values["inAppNotificationLabel"] as? String) ?: "新消息"
-        set(value) { values["inAppNotificationLabel"] = value }
-    var inAppNotificationOpenHint: String
-        get() = (values["inAppNotificationOpenHint"] as? String) ?: "打开会话"
-        set(value) { values["inAppNotificationOpenHint"] = value }
-    var inAppNotificationMention: String
-        get() = (values["inAppNotificationMention"] as? String) ?: "[有人@我]"
-        set(value) { values["inAppNotificationMention"] = value }
-    var inAppNotificationUrgent: String
-        get() = (values["inAppNotificationUrgent"] as? String) ?: "[加急]"
-        set(value) { values["inAppNotificationUrgent"] = value }
+    // 个人通知偏好（NotificationAlertSettings）
     var notificationAlertsTitle: String
         get() = (values["notificationAlertsTitle"] as? String) ?: "提醒方式"
         set(value) { values["notificationAlertsTitle"] = value }
-    var notificationForegroundAlerts: String
-        get() = (values["notificationForegroundAlerts"] as? String) ?: "前台提醒"
-        set(value) { values["notificationForegroundAlerts"] = value }
     var notificationSound: String
         get() = (values["notificationSound"] as? String) ?: "声音"
         set(value) { values["notificationSound"] = value }
@@ -3975,7 +3948,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["notificationVibration"] as? String) ?: "振动"
         set(value) { values["notificationVibration"] = value }
     var notificationAlertsFooter: String
-        get() = (values["notificationAlertsFooter"] as? String) ?: "正在查看的会话保持静默。声音使用系统默认提示音。"
+        get() = (values["notificationAlertsFooter"] as? String) ?: "正在查看的会话保持静默。新消息统一通过系统通知提醒，并使用 Flare 提示音。"
         set(value) { values["notificationAlertsFooter"] = value }
     var notificationSettingsOpenFailed: String
         get() = (values["notificationSettingsOpenFailed"] as? String) ?: "无法打开通知设置，请在系统设置中查看"
@@ -4067,9 +4040,6 @@ class FlareStringsBuilder internal constructor() {
     var multiDeviceFooter: String
         get() = (values["multiDeviceFooter"] as? String) ?: "你在电脑等其他设备上使用时，手机怎样提醒。稍后提醒会等待片刻，这期间在其他设备上看过就不再提醒。"
         set(value) { values["multiDeviceFooter"] = value }
-    var inAppNotificationCount: (Int) -> String
-        get() = (values["inAppNotificationCount"] as? ((Int) -> String)) ?: { count -> "[${count}条]" }
-        set(value) { values["inAppNotificationCount"] = value }
     var quietHoursNextDay: (String) -> String
         get() = (values["quietHoursNextDay"] as? ((String) -> String)) ?: { time -> "次日 $time" }
         set(value) { values["quietHoursNextDay"] = value }
@@ -4158,7 +4128,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["permissionSoftAskNotificationsTitle"] as? String) ?: "及时收到新消息"
         set(value) { values["permissionSoftAskNotificationsTitle"] = value }
     var permissionSoftAskNotificationsBody: String
-        get() = (values["permissionSoftAskNotificationsBody"] as? String) ?: "开启通知后，应用不在前台时也能收到新消息提醒。"
+        get() = (values["permissionSoftAskNotificationsBody"] as? String) ?: "开启系统通知后，无论应用在前台还是后台，都能及时收到新消息提醒。"
         set(value) { values["permissionSoftAskNotificationsBody"] = value }
     var permissionSoftAskNotificationsDeniedBody: String
         get() = (values["permissionSoftAskNotificationsDeniedBody"] as? String) ?: "通知已关闭。前往系统设置，在本应用的通知里打开「允许通知」，就能收到新消息提醒。"

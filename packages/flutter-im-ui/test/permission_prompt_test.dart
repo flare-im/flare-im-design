@@ -187,7 +187,7 @@ void main() {
       FlarePermissionState.undetermined,
     );
     expect(ask.title, '及时收到新消息');
-    expect(ask.description, '开启通知后，应用不在前台时也能收到新消息提醒。');
+    expect(ask.description, '开启系统通知后，无论应用在前台还是后台，都能及时收到新消息提醒。');
     expect(ask.primaryLabel, '开启通知');
   });
 
