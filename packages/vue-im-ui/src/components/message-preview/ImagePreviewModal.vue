@@ -100,6 +100,7 @@
           <button
             type="button"
             class="image-preview-modal__icon-btn"
+            ref="closeButton"
             :title="t('imagePreviewModal.close')"
             :aria-label="t('imagePreviewModal.close')"
             @click="requestClose"
@@ -296,6 +297,7 @@ const emit = defineEmits<{
 }>();
 
 const viewportRef = ref<HTMLElement | null>(null);
+const closeButton = ref<HTMLButtonElement | null>(null);
 const surfaceEl = ref<HTMLElement | null>(null);
 const imageRef = ref<HTMLImageElement | null>(null);
 const imageState = ref<'loading' | 'ready' | 'error'>('loading');
@@ -325,13 +327,19 @@ function blockExport(event: Event): void {
 
 // autoFocus 关掉:焦点要落在可滚的图片视口上,放大之后方向键才推得动它。
 // 共用实现默认送到第一个可聚焦元素(工具栏第一颗按钮),那样方向键就不滚图了。
-const { overlayContainer } = useFlareModalSurface({
+const { overlayContainer, isTopmost } = useFlareModalSurface({
   open: () => props.show,
   surface: surfaceEl,
   autoFocus: false,
   onRequestClose: requestClose,
   onKeydown: (event) => onPreviewKeydown(event),
 });
+
+watch([surfaceEl, viewportRef, () => props.show], () => {
+  const surface = surfaceEl.value;
+  if (!props.show || !surface || !isTopmost() || surface.contains(document.activeElement)) return;
+  (viewportRef.value ?? closeButton.value)?.focus({ preventScroll: true });
+}, { flush: "post" });
 
 function onImageLoad(event: Event) {
   if (event.target !== imageRef.value || !props.show) return;
@@ -414,7 +422,6 @@ watch(
       resetView();
       imageState.value = 'loading';
       listenVisualViewport();
-      void nextTick(() => viewportRef.value?.focus());
     } else {
       unlistenVisualViewport();
     }

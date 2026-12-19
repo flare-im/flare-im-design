@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, ref, useId } from "vue";
 import {
   resolveNavigationPresentation,
   type FlareApplicationResponsiveMode,
@@ -51,6 +51,7 @@ function forwardNavigation(...args: [id: string, source?: MouseEvent]): void {
   emit("navigate", ...args);
 }
 const { t } = useFlareI18nOptional();
+const badgeDescriptionId = useId();
 
 /**
  * The kit's own default entries carry English labels in the data contract
@@ -92,7 +93,7 @@ function badgeText(item: FlareNavigationItem): string {
 
 function badgeLabel(item: FlareNavigationItem): string | undefined {
   if (!item.badge) return undefined;
-  return item.badge.label || item.accessibilityLabel || itemLabel(item);
+  return item.badge.label || (item.badge.kind === "dot" ? t("settingsRow.badge") : badgeText(item));
 }
 
 /**
@@ -168,6 +169,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
         :disabled="itemHref(item) ? undefined : item.disabled"
         :aria-current="item.id === activeId ? 'page' : undefined"
         :aria-label="item.accessibilityLabel || itemLabel(item)"
+        :aria-describedby="item.badge ? `${badgeDescriptionId}-${items.indexOf(item)}` : undefined"
         :title="resolvedPresentation === 'rail' ? itemLabel(item) : undefined"
         @click="onItemClick($event, item)"
         @keydown="onKeydown($event, items.indexOf(item))"
@@ -178,10 +180,11 @@ function onKeydown(event: KeyboardEvent, index: number): void {
             v-if="item.badge"
             class="flare-adaptive-navigation__badge"
             :data-kind="item.badge.kind"
-            :aria-label="badgeLabel(item)"
+            aria-hidden="true"
           >{{ badgeText(item) }}</span>
         </span>
         <span class="flare-adaptive-navigation__label">{{ itemLabel(item) }}</span>
+        <span v-if="item.badge" :id="`${badgeDescriptionId}-${items.indexOf(item)}`" hidden>{{ badgeLabel(item) }}</span>
       </component>
     </div>
   </nav>
