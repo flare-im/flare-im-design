@@ -2,7 +2,12 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, reactive, type Component } from "vue";
-import { COMPOSER_CLASSIC_STICKER_ITEMS } from "../ComposerEmojiStickerPopover/composerStickers";
+import {
+  COMPOSER_CLASSIC_STICKER_ITEMS,
+  COMPOSER_DEFAULT_STICKER_ITEMS,
+  registerComposerStickerPacks,
+  unregisterComposerStickerPack,
+} from "../ComposerEmojiStickerPopover/composerStickers";
 import { useFlareI18nProvider } from "../../../shared/i18n/useFlareI18n";
 import { COMPOSER_EMOJI_ITEMS } from "../ComposerEmojiStickerPopover/composerEmojiAssets";
 import FrozenStickerThumb from "../FrozenStickerThumb/index.vue";
@@ -155,5 +160,63 @@ describe("EmojiStickerPicker", () => {
     expect(host.get(".panel-hint").text()).toBe("点按即发送");
     expect(host.find(".panel-search").exists()).toBe(false);
     host.unmount();
+  });
+
+  it("omits relative url for bundled classic and gifs packs and keeps http(s) url only for runtime packs", async () => {
+    const onSendSticker = vi.fn();
+    registerComposerStickerPacks([
+      {
+        packageId: "runtime_remote",
+        title: "Remote Pack",
+        stickers: [
+          { stickerId: "party", url: "https://cdn.example/stickers/party.webp" },
+          { stickerId: "local_only", url: "/local/stickers/local_only.webp" },
+        ],
+      },
+    ]);
+    const host = mountPicker("zh-CN", { activeTab: "sticker", onSendSticker });
+    try {
+      const pickVisibleSticker = async (index = 0) => {
+        const cell = host.findAll(".panel-section:last-child .asset-cell--sticker")[index]!;
+        cell.getComponent(FrozenStickerThumb).vm.$emit("ready", true);
+        await nextTick();
+        await cell.trigger("click");
+        await flushPromises();
+      };
+
+      // 1. Bundled classic pack ("头像贴纸"): no relative url emitted.
+      await pickVisibleSticker(0);
+      expect(onSendSticker).toHaveBeenLastCalledWith({
+        picks: [{ stickerId: COMPOSER_CLASSIC_STICKER_ITEMS[0]!.stickerId, packageId: "classic" }],
+      });
+      expect("url" in onSendSticker.mock.calls.at(-1)![0].picks[0]).toBe(false);
+
+      // 2. Bundled default pack ("默认贴纸" / gifs): no relative url emitted.
+      const packTabs = () => host.findAll(".panel-packs button");
+      await packTabs()[1]!.trigger("click");
+      await nextTick();
+      await pickVisibleSticker(0);
+      expect(onSendSticker).toHaveBeenLastCalledWith({
+        picks: [{ stickerId: COMPOSER_DEFAULT_STICKER_ITEMS[0]!.stickerId, packageId: "gifs" }],
+      });
+      expect("url" in onSendSticker.mock.calls.at(-1)![0].picks[0]).toBe(false);
+
+      // 3. Runtime pack: keeps http(s) url, omits non-http(s) relative url.
+      await packTabs()[2]!.trigger("click");
+      await nextTick();
+      await pickVisibleSticker(0);
+      expect(onSendSticker).toHaveBeenLastCalledWith({
+        picks: [{ stickerId: "party", packageId: "runtime_remote", url: "https://cdn.example/stickers/party.webp" }],
+      });
+
+      await pickVisibleSticker(1);
+      expect(onSendSticker).toHaveBeenLastCalledWith({
+        picks: [{ stickerId: "local_only", packageId: "runtime_remote" }],
+      });
+      expect("url" in onSendSticker.mock.calls.at(-1)![0].picks[0]).toBe(false);
+    } finally {
+      unregisterComposerStickerPack("runtime_remote");
+      host.unmount();
+    }
   });
 });

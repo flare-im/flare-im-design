@@ -16,7 +16,8 @@ import { flareVisibleRecentEmoji } from "../../../shared/contracts/emoji-recent"
 export type ComposerStickerPick = {
   stickerId: string;
   packageId: string;
-  url: string;
+  /** Only populated for runtime sticker packs whose resolved source is an http(s) remote URL. */
+  url?: string;
 };
 
 const RECENT_STICKER_KEY = "flare-im-ui-composer-recent-sticker-ids";

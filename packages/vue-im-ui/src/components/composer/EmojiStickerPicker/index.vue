@@ -76,13 +76,20 @@ function setReady(key: string, loaded: boolean) {
   if (loaded) ready.add(key);
   else ready.delete(key);
 }
+const REMOTE_STICKER_URL = /^https?:\/\//i;
+
 async function onPickSticker(item: ComposerStickerItem, key: string): Promise<void> {
   if (props.disabled || props.sending || !ready.has(key)) return;
   const mine = generation;
   const url = await item.loadUrl().catch(() => undefined);
   if (mine !== generation || props.disabled || props.sending || !url || !ready.has(key)) return;
   rememberSticker(item);
-  emit("sendSticker", { picks: [{ stickerId: item.stickerId, packageId: item.packageId, url }] });
+  const pack = COMPOSER_STICKER_PACKS.find((candidate) => candidate.packageId === item.packageId);
+  const trimmedUrl = url.trim();
+  const pick: ComposerStickerPick = pack?.runtime && REMOTE_STICKER_URL.test(trimmedUrl)
+    ? { stickerId: item.stickerId, packageId: item.packageId, url: trimmedUrl }
+    : { stickerId: item.stickerId, packageId: item.packageId };
+  emit("sendSticker", { picks: [pick] });
 }
 
 function setTab(tab: "emoji" | "sticker"): void {
