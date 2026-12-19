@@ -313,7 +313,7 @@ const canTransform = computed(
   () => props.show && !props.loading && imageState.value === 'ready' && Boolean(props.imageSrc.trim()),
 );
 
-const { transformEl, toggleZoom, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel } =
+const { transformEl, toggleZoom, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel, panBy } =
   useImagePreviewZoom(props, viewportRef, canTransform);
 
 const { requestClose, enter, leave } = useDismissibleOverlayMotion("media", () => emit('update:show', false));
@@ -406,9 +406,18 @@ function onPreviewKeydown(e: KeyboardEvent) {
   } else if (e.key === '-' || e.key === '_') {
     e.preventDefault();
     zoomOut();
-  } else   if (e.key === '0' && (e.metaKey || e.ctrlKey)) {
+  } else if (e.key === '0' && (e.metaKey || e.ctrlKey)) {
     e.preventDefault();
-    actualSize();
+    resetView();
+  } else if (scale.value > 1) {
+    const step = 80;
+    const pageStep = Math.max(160, Math.round((viewportRef.value?.clientHeight ?? 400) * 0.75));
+    if (e.key === 'ArrowDown') { e.preventDefault(); panBy(0, -step); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); panBy(0, step); }
+    else if (e.key === 'PageDown') { e.preventDefault(); panBy(0, -pageStep); }
+    else if (e.key === 'PageUp') { e.preventDefault(); panBy(0, pageStep); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); panBy(-step, 0); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); panBy(step, 0); }
   }
 }
 

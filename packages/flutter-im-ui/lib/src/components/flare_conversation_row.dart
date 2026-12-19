@@ -33,6 +33,8 @@ class FlareConversationRow extends StatefulWidget {
     required this.item,
     this.active = false,
     this.avatarSize = FlareSizes.componentConversationAvatarMobileSize,
+    this.avatarBuilder,
+    this.avatarRetryGeneration = 0,
     this.draftLabel,
     this.mentionLabel,
     this.onSelect,
@@ -46,6 +48,8 @@ class FlareConversationRow extends StatefulWidget {
   final ConversationRowData item;
   final bool active;
   final double avatarSize;
+  final Widget Function(FlareAvatar avatar)? avatarBuilder;
+  final int avatarRetryGeneration;
 
   /// Host override for the draft / mentioned prefix; defaults to `FlareStrings`
   /// (`conversationRowDraft` / `conversationRowMention`), the same fallback the
@@ -86,6 +90,20 @@ class FlareConversationRow extends StatefulWidget {
 class _FlareConversationRowState extends State<FlareConversationRow> {
   bool _focused = false;
   bool _hovering = false;
+
+  Widget _avatar(bool dense) {
+    final avatar = FlareAvatar(
+      userId: widget.item.id,
+      displayName: widget.item.title,
+      avatarUrl: widget.item.avatarUrl,
+      localPath: widget.item.avatarLocalPath,
+      size: dense ? FlareSizes.avatarSize : widget.avatarSize,
+      presence: widget.item.presence,
+      group: widget.item.kind == FlareConversationKind.group,
+      retryGeneration: widget.avatarRetryGeneration,
+    );
+    return widget.avatarBuilder?.call(avatar) ?? avatar;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -262,18 +280,7 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
                     ),
                     child: Row(
                       children: [
-                        FlareAvatar(
-                          userId: widget.item.id,
-                          displayName: widget.item.title,
-                          avatarUrl: widget.item.avatarUrl,
-                          localPath: widget.item.avatarLocalPath,
-                          size: dense
-                              ? FlareSizes.avatarSize
-                              : widget.avatarSize,
-                          presence: widget.item.presence,
-                          group:
-                              widget.item.kind == FlareConversationKind.group,
-                        ),
+                        _avatar(dense),
                         SizedBox(width: dense ? 11 : 13),
                         Expanded(
                           child: Column(

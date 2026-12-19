@@ -119,4 +119,68 @@ void main() {
     expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
     expect(find.text('B'), findsNothing);
   });
+
+  testWidgets('advancing retryGeneration retries a failed avatar instead of staying locked on initials', (
+    tester,
+  ) async {
+    await dpr2(tester);
+    await tester.pumpWidget(
+      _host([
+        const FlareAvatar(
+          userId: 'u1',
+          displayName: 'Bob',
+          avatarUrl: 'https://cdn.test/retry.png',
+          size: 40,
+          retryGeneration: 0,
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('B'), findsOneWidget);
+    final beforeKey = tester.widget<Image>(find.byType(Image)).key;
+
+    await tester.pumpWidget(
+      _host([
+        const FlareAvatar(
+          userId: 'u1',
+          displayName: 'Bob',
+          avatarUrl: 'https://cdn.test/retry.png',
+          size: 40,
+          retryGeneration: 1,
+        ),
+      ]),
+    );
+    final afterKey = tester.widget<Image>(find.byType(Image)).key;
+    expect(afterKey, isNot(beforeKey));
+  });
+
+  testWidgets('conversation list passes avatarBuilder and avatarRetryGeneration through to row avatars', (
+    tester,
+  ) async {
+    final built = <FlareAvatar>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlareConversationList(
+            items: const [
+              ConversationRowData(
+                id: 'c1',
+                title: 'Alice',
+                avatarUrl: 'https://cdn.test/alice.png',
+                avatarLocalPath: '/cache/alice.png',
+              ),
+            ],
+            avatarRetryGeneration: 3,
+            avatarBuilder: (avatar) {
+              built.add(avatar);
+              return avatar;
+            },
+          ),
+        ),
+      ),
+    );
+    expect(built, hasLength(1));
+    expect(built.single.localPath, '/cache/alice.png');
+    expect(built.single.retryGeneration, 3);
+  });
 }

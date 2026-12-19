@@ -3,6 +3,7 @@ package com.flare.im.ui
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.ImageBitmap
@@ -22,10 +23,50 @@ import kotlin.math.roundToInt
  * with the other three kits; what to fetch and when stays in the core.
  */
 
-/** The height a picture [frameWidth] wide reserves: its own aspect kept between 48 and square, else 4:3. */
+internal const val FLARE_IMAGE_FRAME_MAX_WIDTH = 290.0
+internal const val FLARE_IMAGE_FRAME_MAX_HEIGHT = 340.0
+internal const val FLARE_IMAGE_FRAME_MIN_WIDTH = 96.0
+internal const val FLARE_IMAGE_FRAME_MIN_HEIGHT = 48.0
+
+internal data class FlareImageFrame(
+    val width: Double,
+    val height: Double,
+    val tallCropped: Boolean,
+)
+
+/**
+ * The proportional frame a timeline picture reserves before it loads (`spec/image-frame-vectors.json`).
+ * Portrait screenshots scale up to [maxHeight] (340) without cropping; only ultra-tall stitched images narrower
+ * than [minWidth] (96) clamp to [minWidth] × [maxHeight] and align to the top edge (`tallCropped = true`).
+ */
+internal fun flareImageFrameSize(
+    maxWidth: Double,
+    width: Double?,
+    height: Double?,
+    maxHeight: Double = FLARE_IMAGE_FRAME_MAX_HEIGHT,
+    minWidth: Double = FLARE_IMAGE_FRAME_MIN_WIDTH,
+    minHeight: Double = FLARE_IMAGE_FRAME_MIN_HEIGHT,
+): FlareImageFrame {
+    if (maxWidth <= 0.0) return FlareImageFrame(0.0, 0.0, false)
+    if (maxWidth < minHeight) return FlareImageFrame(maxWidth, maxWidth, false)
+    if (width == null || height == null || width <= 0.0 || height <= 0.0) {
+        return FlareImageFrame(maxWidth, minOf(maxHeight, maxWidth * 3.0 / 4.0), false)
+    }
+    val idealHeight = maxWidth * height / width
+    if (idealHeight <= maxHeight) {
+        return FlareImageFrame(maxWidth, maxOf(minHeight, idealHeight), false)
+    }
+    val floorWidth = minOf(minWidth, maxWidth)
+    val scaledWidth = maxHeight * width / height
+    if (scaledWidth >= floorWidth) {
+        return FlareImageFrame(scaledWidth, maxHeight, false)
+    }
+    return FlareImageFrame(floorWidth, maxHeight, true)
+}
+
+/** The height a picture [frameWidth] wide reserves (`spec/image-frame-vectors.json`). */
 internal fun flareImageFrameHeight(frameWidth: Double, width: Double?, height: Double?): Double =
-    if (width != null && height != null && width > 0 && height > 0) minOf(frameWidth, maxOf(48.0, frameWidth * height / width))
-    else frameWidth * 3 / 4
+    flareImageFrameSize(frameWidth, width, height).height
 
 /** The image bytes of a `data:image/…;base64,…` placeholder; null for anything else or malformed base64. */
 internal fun flarePlaceholderBytes(dataUrl: String): ByteArray? {
@@ -87,6 +128,7 @@ internal fun FlarePicture(
     modifier: Modifier,
     contentDescription: String? = null,
     contentScale: ContentScale = ContentScale.Crop,
+    alignment: Alignment = Alignment.Center,
     onError: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -99,6 +141,7 @@ internal fun FlarePicture(
         contentDescription = contentDescription,
         modifier = modifier.placeholderBehind(flarePlaceholderImage(placeholder)),
         contentScale = contentScale,
+        alignment = alignment,
         onSuccess = { retained.shown(it.result.memoryCacheKey) },
         onError = { onError?.invoke() },
     )

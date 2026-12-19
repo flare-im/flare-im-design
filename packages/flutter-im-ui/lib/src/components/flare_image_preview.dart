@@ -50,7 +50,7 @@ class FlareImagePreview extends StatefulWidget {
     this.progressPct = 0,
     this.saved = false,
     this.zoomMin = 1.0,
-    this.zoomMax = 4.0,
+    this.zoomMax = 8.0,
     this.showZoomButton = true,
     this.onClose,
     this.onDownload,

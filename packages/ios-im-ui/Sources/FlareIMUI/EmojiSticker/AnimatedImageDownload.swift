@@ -13,16 +13,24 @@ func flareCollectLimitedBytes<S: AsyncSequence>(
     return data
 }
 
+private let flarePersistentMediaSession: URLSession = {
+    let configuration = URLSessionConfiguration.default
+    configuration.urlCache = URLCache(
+        memoryCapacity: 16 * 1024 * 1024,
+        diskCapacity: 64 * 1024 * 1024,
+        diskPath: "flare-im-media-cache"
+    )
+    configuration.requestCachePolicy = .useProtocolCachePolicy
+    configuration.timeoutIntervalForRequest = 15
+    configuration.timeoutIntervalForResource = 30
+    return URLSession(configuration: configuration)
+}()
+
 func flareLoadAnimatedData(from url: URL) async throws -> Data {
     guard ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
         throw URLError(.unsupportedURL)
     }
-    let configuration = URLSessionConfiguration.ephemeral
-    configuration.timeoutIntervalForRequest = 15
-    configuration.timeoutIntervalForResource = 30
-    let session = URLSession(configuration: configuration)
-    defer { session.invalidateAndCancel() }
-    let (bytes, response) = try await session.bytes(from: url)
+    let (bytes, response) = try await flarePersistentMediaSession.bytes(from: url)
     guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
         throw URLError(.badServerResponse)
     }

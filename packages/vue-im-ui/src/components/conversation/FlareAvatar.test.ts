@@ -92,4 +92,23 @@ describe("FlareAvatar", () => {
     wrapper = mount(FlareAvatar, { props: { id: "u9", name: "Zed", userId: "u1", displayName: "Ann" } });
     expect(wrapper.find(".im-avatar__fallback").text()).toBe("A");
   });
+
+  it("retries a failed avatar when retryGeneration advances without remounting a loaded one", async () => {
+    wrapper = mount(FlareAvatar, {
+      props: { userId: "u1", displayName: "Ann", avatarUrl: "https://cdn.example/ann.png", retryGeneration: 0 },
+    });
+    const firstImg = wrapper.get("img").element;
+    await wrapper.get("img").trigger("error");
+    expect(wrapper.find("img").exists()).toBe(false);
+    expect(wrapper.get(".im-avatar__fallback").text()).toBe("A");
+
+    await wrapper.setProps({ retryGeneration: 1 });
+    const retriedImg = wrapper.get("img").element;
+    expect(retriedImg).not.toBe(firstImg);
+    expect(wrapper.get("img").attributes("src")).toBe("https://cdn.example/ann.png");
+
+    // Once loaded (not failed), further generation bumps keep the same element.
+    await wrapper.setProps({ retryGeneration: 2 });
+    expect(wrapper.get("img").element).toBe(retriedImg);
+  });
 });

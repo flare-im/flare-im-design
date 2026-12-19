@@ -331,6 +331,7 @@ internal fun ImageMessageBody(
     onTap: (() -> Unit)? = null,
     animated: Boolean = false,
     placeholderDataUrl: String? = null,
+    alignment: Alignment = Alignment.Center,
 ) {
     val colors = flareColors()
     // Flexible mode: given maxWidth/maxHeight, size within bounds preserving aspect
@@ -351,6 +352,7 @@ internal fun ImageMessageBody(
                     model, placeholderDataUrl, ground.onClickIf(onTap, strings.imagePreviewOpen),
                     contentDescription = imageMotionLabel(alt, animated, strings),
                     contentScale = if (flexible) ContentScale.Fit else ContentScale.Crop,
+                    alignment = alignment,
                     onError = { failed = true },
                 )
                 if (animated) AnimatedImageBadge()

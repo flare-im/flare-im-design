@@ -14,13 +14,17 @@ import kotlin.test.assertTrue
 class ImageLoadingTest {
     @Test fun framesFollowTheSharedTable() {
         for (case in SpecTables.table("image-frame-vectors.json").items("cases")) {
-            val got = flareImageFrameHeight(
-                (case["frameWidth"] as Number).toDouble(),
+            val got = flareImageFrameSize(
+                (case["maxWidth"] as Number).toDouble(),
                 (case["width"] as Number?)?.toDouble(),
                 (case["height"] as Number?)?.toDouble(),
             )
-            val want = (case["frameHeight"] as Number).toDouble()
-            assertTrue(abs(got - want) < 0.01, "${case.str("id")}: $got != $want")
+            val wantWidth = (case["frameWidth"] as Number).toDouble()
+            val wantHeight = (case["frameHeight"] as Number).toDouble()
+            val wantTallCropped = case["tallCropped"] as Boolean
+            assertTrue(abs(got.width - wantWidth) < 0.01, "${case.str("id")} width: ${got.width} != $wantWidth")
+            assertTrue(abs(got.height - wantHeight) < 0.01, "${case.str("id")} height: ${got.height} != $wantHeight")
+            assertEquals(wantTallCropped, got.tallCropped, "${case.str("id")} tallCropped")
         }
     }
 

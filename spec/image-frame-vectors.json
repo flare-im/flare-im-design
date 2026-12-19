@@ -1,14 +1,23 @@
 {
-  "note": "Shared truth for the frame a message picture reserves before it loads, so the timeline never jumps. The kit picks the frame width W (min(290, 75% of the timeline column); Flutter draws 290) and reserves frameHeight from the picture's pixel size (`FlareImageContent.width` / `height`): W x height / width, kept between 48 and W (never taller than square), or W x 3/4 when either size is missing or not positive. The picture fills the frame (cover); until one has loaded the frame shows the core's placeholder (`placeholderDataUrl`), stretched. `cases`: frameWidth, width and height (null when unknown) in; frameHeight out, compared within 0.01.",
+  "note": "Shared truth for the frame a message picture reserves before it loads, so the timeline never jumps. Given maxWidth (min(290, 75% of the timeline column); Flutter uses 290), maxHeight (340), minWidth (96), and minHeight (48): unknown or non-positive sizes use 4:3 (maxWidth x min(maxHeight, maxWidth * 3/4)); landscape and square pictures keep maxWidth and clamp height at minHeight (48); portrait pictures scale proportionally up to maxHeight (340) so a 9:19.5 phone screenshot renders around 157x340 without cropping. Only ultra-tall stitched pictures whose proportional width drops below minWidth (96) clamp to minWidth x maxHeight with tallCropped=true and align to the top edge (object-position: top / Alignment.topCenter) instead of center-cropping. `cases`: maxWidth, width, height (null when unknown) in; frameWidth, frameHeight (within 0.01), tallCropped out.",
+  "maxWidth": 290,
+  "maxHeight": 340,
+  "minWidth": 96,
+  "minHeight": 48,
   "cases": [
-    { "id": "landscape", "frameWidth": 290, "width": 4000, "height": 3000, "frameHeight": 217.5 },
-    { "id": "wide", "frameWidth": 290, "width": 4000, "height": 1000, "frameHeight": 72.5 },
-    { "id": "panorama-hits-the-floor", "frameWidth": 290, "width": 8000, "height": 500, "frameHeight": 48 },
-    { "id": "portrait-hits-the-cap", "frameWidth": 290, "width": 3000, "height": 4000, "frameHeight": 290 },
-    { "id": "square", "frameWidth": 290, "width": 1000, "height": 1000, "frameHeight": 290 },
-    { "id": "no-size-is-four-by-three", "frameWidth": 290, "width": null, "height": null, "frameHeight": 217.5 },
-    { "id": "zero-width-is-four-by-three", "frameWidth": 290, "width": 0, "height": 600, "frameHeight": 217.5 },
-    { "id": "narrow-column-landscape", "frameWidth": 200, "width": 1600, "height": 900, "frameHeight": 112.5 },
-    { "id": "narrow-column-portrait", "frameWidth": 200, "width": 900, "height": 1600, "frameHeight": 200 }
+    { "id": "landscape", "maxWidth": 290, "width": 4000, "height": 3000, "frameWidth": 290, "frameHeight": 217.5, "tallCropped": false },
+    { "id": "wide", "maxWidth": 290, "width": 4000, "height": 1000, "frameWidth": 290, "frameHeight": 72.5, "tallCropped": false },
+    { "id": "panorama-hits-the-floor", "maxWidth": 290, "width": 8000, "height": 500, "frameWidth": 290, "frameHeight": 48, "tallCropped": false },
+    { "id": "square", "maxWidth": 290, "width": 1000, "height": 1000, "frameWidth": 290, "frameHeight": 290, "tallCropped": false },
+    { "id": "portrait-3x4", "maxWidth": 290, "width": 3000, "height": 4000, "frameWidth": 255, "frameHeight": 340, "tallCropped": false },
+    { "id": "portrait-9x16", "maxWidth": 290, "width": 900, "height": 1600, "frameWidth": 191.25, "frameHeight": 340, "tallCropped": false },
+    { "id": "phone-screenshot-9x19.5", "maxWidth": 290, "width": 1170, "height": 2532, "frameWidth": 157.11, "frameHeight": 340, "tallCropped": false },
+    { "id": "phone-screenshot-exact-9x19.5", "maxWidth": 290, "width": 900, "height": 1950, "frameWidth": 156.92, "frameHeight": 340, "tallCropped": false },
+    { "id": "ultra-tall-stitched-crops-top", "maxWidth": 290, "width": 800, "height": 4000, "frameWidth": 96, "frameHeight": 340, "tallCropped": true },
+    { "id": "no-size-is-four-by-three", "maxWidth": 290, "width": null, "height": null, "frameWidth": 290, "frameHeight": 217.5, "tallCropped": false },
+    { "id": "zero-width-is-four-by-three", "maxWidth": 290, "width": 0, "height": 600, "frameWidth": 290, "frameHeight": 217.5, "tallCropped": false },
+    { "id": "narrow-column-landscape", "maxWidth": 200, "width": 1600, "height": 900, "frameWidth": 200, "frameHeight": 112.5, "tallCropped": false },
+    { "id": "narrow-column-portrait", "maxWidth": 200, "width": 900, "height": 1600, "frameWidth": 191.25, "frameHeight": 340, "tallCropped": false },
+    { "id": "narrow-column-phone-screenshot", "maxWidth": 200, "width": 1170, "height": 2532, "frameWidth": 157.11, "frameHeight": 340, "tallCropped": false }
   ]
 }

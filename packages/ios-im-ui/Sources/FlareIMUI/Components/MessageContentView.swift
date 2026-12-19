@@ -448,13 +448,14 @@ public struct MessageContentView: View {
                 .flareMessageTap(action)
         case let c as FlareImageContent:
             let picture = flarePictureSource(c)
-            let frame = imageFrame(c)
+            let frame = imageFrameSpec(c)
             ImageMessageView(src: picture.src, width: frame.width, height: frame.height, alt: c.mediaCaption,
                              onTap: action ?? session.map { session in
                                  { session.open(c, messageId: messageId, index: 0, gallery: gallery, onDownload: download,
                                                 onReveal: reveal, downloadId: downloadId) }
                              },
-                             allowLocalFile: picture.local, animated: c.animated, placeholderDataUrl: c.placeholderDataUrl)
+                             allowLocalFile: picture.local, animated: c.animated, placeholderDataUrl: c.placeholderDataUrl,
+                             cropTop: frame.tallCropped)
         case let c as FlareImageGroupContent:
             ImageGroupMessageView(images: c.images, description: c.description, isSelf: ctx.isSelf,
                                   onOpen: albumOpener(c, session: session))
@@ -528,19 +529,49 @@ public struct MessageContentView: View {
         return { onMediaAction(card) }
     }
 
-    private func imageFrame(_ image: FlareImageContent) -> CGSize {
-        let inset: CGFloat = compact ? 11 : FlareSizes.componentMessageGutterInline
-        return Self.imageSize(image, columnWidth: max(0, timelineWidth - inset * 2))
+    struct ImageFrameSpec: Equatable {
+        let width: CGFloat
+        let height: CGFloat
+        let tallCropped: Bool
     }
 
-    /// The timeline's picture frame, reserved before the picture loads: the image width, and the height its aspect
-    /// gives when the host knows its size — kept between 48 and a square — else 4:3 (`spec/image-frame-vectors.json`).
-    static func imageSize(_ image: FlareImageContent, columnWidth: CGFloat = FlareSizes.messageTimelineContentMaxWidth) -> CGSize {
-        let width = min(290, columnWidth * 0.75)
-        guard let w = image.width, let h = image.height, w > 0, h > 0 else {
-            return CGSize(width: width, height: width * 0.75)
+    private func imageFrameSpec(_ image: FlareImageContent) -> ImageFrameSpec {
+        let inset: CGFloat = compact ? 11 : FlareSizes.componentMessageGutterInline
+        return Self.imageFrameSize(image, columnWidth: max(0, timelineWidth - inset * 2))
+    }
+
+    /// The timeline's proportional picture frame (`spec/image-frame-vectors.json`):
+    /// maxWidth = min(290, columnWidth * 0.75), maxHeight = 340, minWidth = 96, minHeight = 48.
+    /// Portrait screenshots scale proportionally up to 340 without cropping; only ultra-tall stitched images
+    /// narrower than minWidth clamp to minWidth × maxHeight with `tallCropped = true` (top-aligned).
+    static func imageFrameSize(_ image: FlareImageContent, columnWidth: CGFloat = FlareSizes.messageTimelineContentMaxWidth) -> ImageFrameSpec {
+        let maxWidth = min(290, columnWidth * 0.75)
+        let maxHeight: CGFloat = 340
+        let minWidth: CGFloat = 96
+        let minHeight = FlareSizes.touchTarget
+        guard maxWidth > 0 else { return ImageFrameSpec(width: 0, height: 0, tallCropped: false) }
+        if maxWidth < minHeight {
+            return ImageFrameSpec(width: maxWidth, height: maxWidth, tallCropped: false)
         }
-        return CGSize(width: width, height: min(max(width * CGFloat(h / w), FlareSizes.touchTarget), width))
+        guard let w = image.width, let h = image.height, w > 0, h > 0 else {
+            return ImageFrameSpec(width: maxWidth, height: min(maxHeight, maxWidth * 0.75), tallCropped: false)
+        }
+        let idealHeight = maxWidth * CGFloat(h / w)
+        if idealHeight <= maxHeight {
+            return ImageFrameSpec(width: maxWidth, height: max(minHeight, idealHeight), tallCropped: false)
+        }
+        let floorWidth = min(minWidth, maxWidth)
+        let scaledWidth = maxHeight * CGFloat(w / h)
+        if scaledWidth >= floorWidth {
+            return ImageFrameSpec(width: scaledWidth, height: maxHeight, tallCropped: false)
+        }
+        return ImageFrameSpec(width: floorWidth, height: maxHeight, tallCropped: true)
+    }
+
+    /// The timeline's picture frame size (`spec/image-frame-vectors.json`).
+    static func imageSize(_ image: FlareImageContent, columnWidth: CGFloat = FlareSizes.messageTimelineContentMaxWidth) -> CGSize {
+        let spec = imageFrameSize(image, columnWidth: columnWidth)
+        return CGSize(width: spec.width, height: spec.height)
     }
 
     /// A file's type as its card names it: the name's extension, upper-cased; nil without one.

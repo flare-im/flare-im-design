@@ -171,4 +171,40 @@ describe("image preview opened from a thumbnail", () => {
       expect(wrapper.emitted("update:show")).toEqual([[false]]);
     } finally { wrapper.unmount(); }
   });
+
+  it("scales to natural 1:1 from the top edge and scrolls tall images vertically on wheel", async () => {
+    const wrapper = mount(ImagePreviewModal, { attachTo: document.body, props: {
+      show: true, imageSrc: "blob:tall-screenshot",
+    } });
+    try {
+      await flushPromises();
+      const viewport = document.querySelector<HTMLElement>(".image-preview-modal__viewport")!;
+      const transform = viewport.querySelector<HTMLElement>(".image-preview-modal__transform")!;
+      const image = viewport.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      Object.defineProperty(viewport, "clientWidth", { value: 900, configurable: true });
+      Object.defineProperty(viewport, "clientHeight", { value: 700, configurable: true });
+      Object.defineProperty(image, "offsetWidth", { value: 324, configurable: true });
+      Object.defineProperty(image, "offsetHeight", { value: 700, configurable: true });
+      Object.defineProperty(image, "naturalWidth", { value: 1170, configurable: true });
+      Object.defineProperty(image, "naturalHeight", { value: 2532, configurable: true });
+      image.dispatchEvent(new Event("load"));
+      await flushPromises();
+
+      const actualBtn = document.querySelector<HTMLButtonElement>(".image-preview-modal__icon-btn--text")!;
+      actualBtn.click();
+      await flushPromises();
+      const scaleMatch = /scale\(([\d.]+)\)/.exec(transform.style.transform);
+      expect(Number(scaleMatch?.[1])).toBeCloseTo(2532 / 700, 2);
+      // Tall image starts top-aligned: translateY > 0 pushes the top edge to the top of the viewport.
+      const initialY = parseFloat(transform.style.translate.split(" ")[1] ?? "0");
+      expect(initialY).toBeGreaterThan(800);
+
+      // Plain wheel scrolls vertically down through the tall image without shrinking scale.
+      viewport.dispatchEvent(new WheelEvent("wheel", { deltaY: 200, bubbles: true, cancelable: true }));
+      await flushPromises();
+      const scrolledY = parseFloat(transform.style.translate.split(" ")[1] ?? "0");
+      expect(scrolledY).toBeCloseTo(initialY - 200, 1);
+      expect(Number(/scale\(([\d.]+)\)/.exec(transform.style.transform)?.[1])).toBeCloseTo(2532 / 700, 2);
+    } finally { wrapper.unmount(); }
+  });
 });

@@ -40,21 +40,24 @@ final class PictureLoadingTests: XCTestCase {
         let cases: [Case]
         struct Case: Decodable {
             let id: String
-            let frameWidth: Double
+            let maxWidth: Double
             let width: Double?
             let height: Double?
+            let frameWidth: Double
             let frameHeight: Double
+            let tallCropped: Bool
         }
     }
 
     func testThePictureFrameFollowsTheSharedTable() throws {
         let table = try JSONDecoder().decode(FrameTable.self, from: Data(contentsOf: Self.spec.appendingPathComponent("image-frame-vectors.json")))
-        XCTAssertGreaterThanOrEqual(table.cases.count, 8)
+        XCTAssertGreaterThanOrEqual(table.cases.count, 10)
         for c in table.cases {
             let image = FlareImageContent(url: "https://cdn.example/p.jpg", width: c.width, height: c.height)
-            let size = MessageContentView.imageSize(image, columnWidth: CGFloat(c.frameWidth / 0.75))
-            XCTAssertEqual(size.width, CGFloat(c.frameWidth), accuracy: 0.01, c.id)
-            XCTAssertEqual(size.height, CGFloat(c.frameHeight), accuracy: 0.01, c.id)
+            let spec = MessageContentView.imageFrameSize(image, columnWidth: CGFloat(c.maxWidth / 0.75))
+            XCTAssertEqual(spec.width, CGFloat(c.frameWidth), accuracy: 0.01, c.id)
+            XCTAssertEqual(spec.height, CGFloat(c.frameHeight), accuracy: 0.01, c.id)
+            XCTAssertEqual(spec.tallCropped, c.tallCropped, c.id)
         }
     }
 

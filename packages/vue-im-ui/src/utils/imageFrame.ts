@@ -1,9 +1,49 @@
 import { asRecord, readNumber, readString } from "./contentData";
 
+export const IMAGE_FRAME_MAX_WIDTH = 290;
+export const IMAGE_FRAME_MAX_HEIGHT = 340;
+export const IMAGE_FRAME_MIN_WIDTH = 96;
+export const IMAGE_FRAME_MIN_HEIGHT = 48;
+
+export interface FlareImageFrame {
+  width: number;
+  height: number;
+  tallCropped: boolean;
+}
+
+/**
+ * The proportional frame a timeline picture reserves before it loads (`spec/image-frame-vectors.json`).
+ * Portrait screenshots scale to `maxHeight` without cropping; only ultra-tall images narrower than `minWidth`
+ * clamp at `minWidth x maxHeight` and align to the top edge (`tallCropped: true`).
+ */
+export function imageFrameSize(
+  maxWidth: number,
+  width?: number | null,
+  height?: number | null,
+  maxHeight = IMAGE_FRAME_MAX_HEIGHT,
+  minWidth = IMAGE_FRAME_MIN_WIDTH,
+  minHeight = IMAGE_FRAME_MIN_HEIGHT,
+): FlareImageFrame {
+  if (maxWidth <= 0) return { width: 0, height: 0, tallCropped: false };
+  if (maxWidth < minHeight) return { width: maxWidth, height: maxWidth, tallCropped: false };
+  if (!width || !height || width <= 0 || height <= 0) {
+    return { width: maxWidth, height: Math.min(maxHeight, maxWidth * 0.75), tallCropped: false };
+  }
+  const idealHeight = (maxWidth * height) / width;
+  if (idealHeight <= maxHeight) {
+    return { width: maxWidth, height: Math.max(minHeight, idealHeight), tallCropped: false };
+  }
+  const floorWidth = Math.min(minWidth, maxWidth);
+  const scaledWidth = (maxHeight * width) / height;
+  if (scaledWidth >= floorWidth) {
+    return { width: scaledWidth, height: maxHeight, tallCropped: false };
+  }
+  return { width: floorWidth, height: maxHeight, tallCropped: true };
+}
+
 /** The height a timeline picture `frameWidth` wide reserves before it loads (`spec/image-frame-vectors.json`). */
 export function imageFrameHeight(frameWidth: number, width?: number | null, height?: number | null): number {
-  if (!width || !height || width <= 0 || height <= 0) return frameWidth * 0.75;
-  return Math.min(Math.max((frameWidth * height) / width, 48), frameWidth);
+  return imageFrameSize(frameWidth, width, height).height;
 }
 
 /**

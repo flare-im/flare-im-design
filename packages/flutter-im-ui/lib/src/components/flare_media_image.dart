@@ -75,16 +75,58 @@ bool flareHasFullSize(FlareImageContent image) =>
     (!kIsWeb && image.localPath?.trim().isNotEmpty == true) ||
     image.url.trim().isNotEmpty;
 
-/// The height a timeline picture [frameWidth] wide reserves before it loads
-/// (`spec/image-frame-vectors.json`): its own aspect from [width] × [height],
-/// kept between 48 and square, or 4:3 when either size is unknown.
-double flareImageFrameHeight(double frameWidth, double? width, double? height) {
-  if (width == null || height == null || width <= 0 || height <= 0) {
-    return frameWidth * 3 / 4;
+const double flareImageFrameMaxWidth = 290.0;
+const double flareImageFrameMaxHeight = 340.0;
+const double flareImageFrameMinWidth = 96.0;
+const double flareImageFrameMinHeight = 48.0;
+
+typedef FlareImageFrame = ({double width, double height, bool tallCropped});
+
+/// The proportional frame a timeline picture reserves before it loads
+/// (`spec/image-frame-vectors.json`). Portrait screenshots scale up to
+/// [maxHeight] (340) without cropping; only ultra-tall stitched pictures
+/// narrower than [minWidth] (96) clamp to [minWidth] × [maxHeight] and align
+/// to the top edge (`tallCropped: true`).
+FlareImageFrame flareImageFrameSize(
+  double maxWidth,
+  double? width,
+  double? height, {
+  double maxHeight = flareImageFrameMaxHeight,
+  double minWidth = flareImageFrameMinWidth,
+  double minHeight = flareImageFrameMinHeight,
+}) {
+  if (maxWidth <= 0) return (width: 0.0, height: 0.0, tallCropped: false);
+  if (maxWidth < minHeight) {
+    return (width: maxWidth, height: maxWidth, tallCropped: false);
   }
-  if (frameWidth < 48) return frameWidth;
-  return (frameWidth * height / width).clamp(48.0, frameWidth);
+  if (width == null || height == null || width <= 0 || height <= 0) {
+    final h = maxWidth * 3 / 4;
+    return (
+      width: maxWidth,
+      height: h > maxHeight ? maxHeight : h,
+      tallCropped: false,
+    );
+  }
+  final idealHeight = maxWidth * height / width;
+  if (idealHeight <= maxHeight) {
+    return (
+      width: maxWidth,
+      height: idealHeight < minHeight ? minHeight : idealHeight,
+      tallCropped: false,
+    );
+  }
+  final floorWidth = minWidth < maxWidth ? minWidth : maxWidth;
+  final scaledWidth = maxHeight * width / height;
+  if (scaledWidth >= floorWidth) {
+    return (width: scaledWidth, height: maxHeight, tallCropped: false);
+  }
+  return (width: floorWidth, height: maxHeight, tallCropped: true);
 }
+
+/// The height a timeline picture [frameWidth] wide reserves before it loads
+/// (`spec/image-frame-vectors.json`).
+double flareImageFrameHeight(double frameWidth, double? width, double? height) =>
+    flareImageFrameSize(frameWidth, width, height).height;
 
 /// The frame builder for a picture that keeps its last frame: until the
 /// first frame of a new source arrives the old one stays drawn (the image's

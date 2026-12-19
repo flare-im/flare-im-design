@@ -33,6 +33,7 @@ class FlareAvatar extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.group = false,
+    this.retryGeneration = 0,
   });
 
   /// Stable identity — seeds the fallback background colour.
@@ -58,6 +59,10 @@ class FlareAvatar extends StatelessWidget {
   /// A group's avatar: a rounded square (`radius.xl`) instead of a circle, and no
   /// presence dot (Vue `FlareAvatar` `group`).
   final bool group;
+
+  /// Bumped by the host (for example when connectivity returns online) to
+  /// retry avatars that failed to load instead of staying locked on initials.
+  final int retryGeneration;
 
   /// Opens whatever this avatar stands for (usually the person's profile).
   final VoidCallback? onTap;
@@ -103,6 +108,7 @@ class FlareAvatar extends StatelessWidget {
               localPath: localPath?.trim() ?? '',
               size: size,
               initials: initials,
+              retryGeneration: retryGeneration,
             )
           : initials,
     );
@@ -194,27 +200,77 @@ class FlareAvatar extends StatelessWidget {
 
 /// The avatar's picture over its tint: [localPath], else [url]; [initials]
 /// only when neither loads. The same [Image] stays mounted across sources, so
-/// with [Image.gaplessPlayback] a new source keeps the last frame.
-class _AvatarPicture extends StatelessWidget {
+/// with [Image.gaplessPlayback] a new source keeps the last frame. When
+/// [retryGeneration] advances and the picture has not loaded yet, cached
+/// failures are evicted and the [Image] remounts to fetch again.
+class _AvatarPicture extends StatefulWidget {
   const _AvatarPicture({
     required this.url,
     required this.localPath,
     required this.size,
     required this.initials,
+    required this.retryGeneration,
   });
 
   final String url;
   final String localPath;
   final double size;
   final Widget initials;
+  final int retryGeneration;
+
+  @override
+  State<_AvatarPicture> createState() => _AvatarPictureState();
+}
+
+class _AvatarPictureState extends State<_AvatarPicture> {
+  int _attempt = 0;
+  bool _loaded = false;
+  bool _failed = false;
+
+  @override
+  void didUpdateWidget(_AvatarPicture oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url || oldWidget.localPath != widget.localPath) {
+      _loaded = false;
+      _failed = false;
+    } else if (oldWidget.retryGeneration != widget.retryGeneration &&
+        (_failed || !_loaded)) {
+      _evictFailedProviders();
+      _failed = false;
+      _attempt += 1;
+    }
+  }
+
+  void _evictFailedProviders() {
+    final px = (widget.size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1))
+        .round();
+    for (final provider in <ImageProvider?>[
+      flareMediaImageProvider(widget.localPath, allowLocalFile: true),
+      flareMediaImageProvider(widget.url),
+    ]) {
+      if (provider == null) continue;
+      provider.evict().ignore();
+      ResizeImage(
+        provider,
+        width: px,
+        height: px,
+        policy: ResizeImagePolicy.fit,
+      ).evict().ignore();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final px = (size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1))
+    final px = (widget.size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1))
         .round();
-    Widget picture(ImageProvider? provider, Widget fallback) => provider == null
+    Widget picture(
+      ImageProvider? provider,
+      Widget fallback, {
+      required bool terminal,
+    }) => provider == null
         ? fallback
         : Image(
+            key: ValueKey(_attempt),
             // shortcut: `fit` keeps a non-square picture's shape but decodes its
             // short side under px (slightly soft); add a cover policy if that shows.
             image: ResizeImage(
@@ -224,14 +280,33 @@ class _AvatarPicture extends StatelessWidget {
               policy: ResizeImagePolicy.fit,
             ),
             fit: BoxFit.cover,
-            // No frameBuilder: while loading the tint shows through, and a new
-            // source keeps the last frame instead of dropping to a placeholder.
+            // No placeholder on frameBuilder: while loading the tint shows through,
+            // and a new source keeps the last frame instead of dropping to a placeholder.
             gaplessPlayback: true,
-            errorBuilder: (_, __, ___) => fallback,
+            frameBuilder: (_, child, frame, wasSynchronouslyLoaded) {
+              if (wasSynchronouslyLoaded || frame != null) {
+                _loaded = true;
+                _failed = false;
+              }
+              return child;
+            },
+            errorBuilder: (_, __, ___) {
+              if (terminal) {
+                _loaded = false;
+                _failed = true;
+              }
+              return fallback;
+            },
           );
+    final remote = flareMediaImageProvider(widget.url);
+    final local = flareMediaImageProvider(
+      widget.localPath,
+      allowLocalFile: true,
+    );
     return picture(
-      flareMediaImageProvider(localPath, allowLocalFile: true),
-      picture(flareMediaImageProvider(url), initials),
+      local,
+      picture(remote, widget.initials, terminal: true),
+      terminal: remote == null,
     );
   }
 }

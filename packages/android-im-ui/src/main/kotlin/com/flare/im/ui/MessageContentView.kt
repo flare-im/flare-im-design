@@ -383,13 +383,15 @@ private fun SingleMediaMessage(content: FlareMessageContent, action: (() -> Unit
     val image = (content as? FlareImageContent)?.let { flarePictureModel(flarePictureSource(it)) }
     when (content) {
         is FlareImageContent -> {
-            // The frame is reserved from the picture's size before it loads, so the row never jumps.
-            val frame = timelineImageWidth(LocalFlareTimelinePaneWidth.current).value.toDouble()
+            // The frame is reserved proportionally from the picture's size before it loads, so the row never jumps.
+            val maxWidth = timelineImageWidth(LocalFlareTimelinePaneWidth.current).value.toDouble()
+            val frame = flareImageFrameSize(maxWidth, content.width, content.height)
             ImageMessageBody(
                 model = image,
-                width = frame.roundToInt(),
-                height = flareImageFrameHeight(frame, content.width, content.height).roundToInt(),
+                width = frame.width.roundToInt(),
+                height = frame.height.roundToInt(),
                 animated = content.animated, alt = content.alt, onTap = action, placeholderDataUrl = content.placeholderDataUrl,
+                alignment = if (frame.tallCropped) Alignment.TopCenter else Alignment.Center,
             )
         }
         is FlareVideoContent -> VideoMessage(

@@ -64,19 +64,44 @@ export function useImagePreviewZoom(
     pointers.delete(event.pointerId);
   }
 
-  function pan(x: number, y: number) {
+  function imageBox(): { width: number; height: number; viewportWidth: number; viewportHeight: number; image: HTMLImageElement | null } {
     const viewport = viewportRef.value;
-    if (!viewport) return;
-    const image = viewport.querySelector("img");
+    const image = viewport?.querySelector<HTMLImageElement>(".image-preview-modal__img") ?? viewport?.querySelector("img") ?? null;
     const turned = rotateDeg.value % 180 !== 0;
+    const rawW = image?.offsetWidth || image?.clientWidth || 0;
+    const rawH = image?.offsetHeight || image?.clientHeight || 0;
+    return {
+      width: turned ? rawH : rawW,
+      height: turned ? rawW : rawH,
+      viewportWidth: viewport?.clientWidth ?? 0,
+      viewportHeight: viewport?.clientHeight ?? 0,
+      image,
+    };
+  }
+
+  function verticalOverflow(nextScale = scale.value): number {
+    const { height, viewportHeight } = imageBox();
+    if (!height || !viewportHeight) return 0;
+    return Math.max(0, (height * nextScale - viewportHeight) / 2);
+  }
+
+  function pan(x: number, y: number) {
+    const { width, height, viewportWidth, viewportHeight } = imageBox();
+    if (!viewportRef.value) return;
     const clamp = (value: number, size: number, available: number) => {
-      const limit = Math.max(0, (size * scale.value - Math.min(available, size)) / 2);
+      const base = available > 0 ? available : size;
+      const limit = Math.max(0, (size * scale.value - base) / 2);
       return Math.min(limit, Math.max(-limit, value));
     };
     offset.value = {
-      x: clamp(x, (turned ? image?.offsetHeight : image?.offsetWidth) ?? 0, viewport.clientWidth),
-      y: clamp(y, (turned ? image?.offsetWidth : image?.offsetHeight) ?? 0, viewport.clientHeight),
+      x: clamp(x, width, viewportWidth),
+      y: clamp(y, height, viewportHeight),
     };
+  }
+
+  function panBy(dx: number, dy: number) {
+    takeZoom();
+    pan(offset.value.x + dx, offset.value.y + dy);
   }
 
   watch(scale, () => pan(offset.value.x, offset.value.y), { flush: "post" });
@@ -122,27 +147,48 @@ export function useImagePreviewZoom(
     scale.value = clampScale(scale.value / ZOOM_STEP);
   }
 
-  function actualSize() {
+  function fitToViewport() {
     if (transformEl.value) stopMotion(transformEl.value);
     pointers.clear();
     offset.value = { x: 0, y: 0 };
     scale.value = 1;
   }
 
+  function actualSize() {
+    if (transformEl.value) stopMotion(transformEl.value);
+    pointers.clear();
+    const { image, width, height } = imageBox();
+    const turned = rotateDeg.value % 180 !== 0;
+    const naturalW = turned ? (image?.naturalHeight ?? 0) : (image?.naturalWidth ?? 0);
+    const naturalH = turned ? (image?.naturalWidth ?? 0) : (image?.naturalHeight ?? 0);
+    const ratioW = naturalW > 0 && width > 0 ? naturalW / width : 1;
+    const ratioH = naturalH > 0 && height > 0 ? naturalH / height : 1;
+    const target = clampScale(Math.max(1, ratioW, ratioH));
+    scale.value = target;
+    // Tall images start from their top edge at 1:1 so headers are immediately readable.
+    const topY = verticalOverflow(target);
+    offset.value = { x: 0, y: topY };
+  }
+
   function resetView() {
-    actualSize();
+    fitToViewport();
     rotateDeg.value = 0;
     viewportRef.value?.scrollTo({ left: 0, top: 0 });
   }
 
   function rotateCw() {
-    actualSize();
+    fitToViewport();
     rotateDeg.value = (rotateDeg.value + 90) % 360;
   }
 
   function onWheel(e: WheelEvent) {
     if (!canTransform.value) return;
     takeZoom();
+    // When zoomed into a tall image, plain wheel scrolls vertically through it; Ctrl/Meta+wheel always zooms.
+    if (!e.ctrlKey && !e.metaKey && scale.value > 1 && verticalOverflow() > 0) {
+      pan(offset.value.x - e.deltaX, offset.value.y - e.deltaY);
+      return;
+    }
     const delta = e.deltaY;
     if (delta > 0) {
       scale.value = clampScale(scale.value / ZOOM_STEP ** 0.35);
@@ -151,5 +197,5 @@ export function useImagePreviewZoom(
     }
   }
 
-  return { transformEl, toggleZoom, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel };
+  return { transformEl, toggleZoom, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel, panBy };
 }

@@ -29,10 +29,12 @@ const props = withDefaults(
     aspectRatio?: number;
     /** The core's blurred placeholder (a `data:image/` URL), stretched over the frame until a picture has loaded. */
     placeholder?: string;
+    /** Vertical alignment when a tall stitched picture is cropped (`top` avoids cutting off the header). */
+    cropAlign?: "center" | "top";
   }>(),
-  { src: "", width: 132, height: 92, alt: "", badge: "", loading: false },
+  { src: "", width: 132, height: 92, alt: "", badge: "", loading: false, cropAlign: "center" },
 );
-const emit = defineEmits<{ click: []; "load-error": [url: string] }>();
+const emit = defineEmits<{ click: []; "load-error": [url: string]; retry: [] }>();
 const { t } = useFlareI18nOptional();
 
 const failed = ref(false);
@@ -73,6 +75,7 @@ function onClick(): void {
   if (failed.value) {
     failed.value = false;
     retryKey.value += 1;
+    emit("retry");
     return;
   }
   emit("click");
@@ -82,7 +85,7 @@ function onClick(): void {
   <button
     type="button"
     class="fm-img"
-    :class="{ 'fm-img--flex': flexible, 'fm-img--framed': framed, 'fm-img--failed': failed }"
+    :class="{ 'fm-img--flex': flexible, 'fm-img--framed': framed, 'fm-img--failed': failed, 'fm-img--crop-top': cropAlign === 'top' }"
     :style="sizeStyle"
     :aria-label="label"
     @click="onClick"
@@ -110,10 +113,11 @@ function onClick(): void {
 .fm-img { position: relative; padding: 0; border: none; border-radius: var(--flare-size-radius-card); overflow: hidden; background: var(--flare-color-bg-tertiary); display: grid; place-items: center; color: var(--flare-color-text-tertiary); cursor: pointer; }
 .fm-img :deep(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fm-img:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
-.fm-img--flex { width: auto; height: auto; min-width: min(220px, 100%); min-height: 132px; max-width: min(var(--fm-img-max-w), 100%); }
-.fm-img--flex :deep(img) { width: auto; height: auto; min-height: 132px; max-width: 100%; max-height: var(--fm-img-max-h); object-fit: contain; }
+.fm-img--flex { width: auto; height: auto; min-width: min(96px, 100%); min-height: 48px; max-width: min(var(--fm-img-max-w), 100%); }
+.fm-img--flex :deep(img) { width: auto; height: auto; min-height: 48px; max-width: 100%; max-height: var(--fm-img-max-h); object-fit: contain; }
 .fm-img--framed { min-height: 48px; max-height: var(--fm-img-max-h); }
 .fm-img--framed :deep(img) { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; }
+.fm-img--crop-top :deep(img) { object-position: top center; }
 .fm-img--failed { max-width: min(100%, var(--flare-size-component-failed-image-width)); max-height: var(--flare-size-component-failed-image-height); }
 .fm-img--failed.fm-img--flex {
   width: min(var(--fm-img-max-w), var(--flare-size-component-failed-image-width), 100%);

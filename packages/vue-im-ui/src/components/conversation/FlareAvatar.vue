@@ -36,6 +36,8 @@ const props = withDefaults(
      * person's name. Ignored while the avatar only shows the person.
      */
     ariaLabel?: string;
+    /** Bumped by the host (for example when connectivity recovers) to retry a failed avatar image. */
+    retryGeneration?: number;
   }>(),
   {
     userId: "",
@@ -47,6 +49,7 @@ const props = withDefaults(
     presence: undefined,
     group: false,
     ariaLabel: undefined,
+    retryGeneration: 0,
   },
 );
 const emit = defineEmits<{
@@ -73,6 +76,7 @@ function onClick(event: MouseEvent): void {
 }
 
 const imageFailed = ref(false);
+const reloadKey = ref(0);
 
 // `avatarUrl` may be a ready URL/path OR an opaque media fileId. If it has no scheme
 // or slash, resolve it as a fileId through the host's media resolver (a no-op default
@@ -84,7 +88,7 @@ const mediaRequest = computed(() =>
     ? { kind: "image" as const, fileId: rawAvatar.value }
     : null,
 );
-const { url: resolvedAvatar, loading: avatarLoading } = useResolvedMediaUrl(mediaRequest);
+const { url: resolvedAvatar, loading: avatarLoading, retry: retryAvatarMedia } = useResolvedMediaUrl(mediaRequest);
 const displaySrc = computed(() =>
   !rawAvatar.value ? "" : looksLikeUrl(rawAvatar.value) ? rawAvatar.value : resolvedAvatar.value,
 );
@@ -109,6 +113,19 @@ const style = computed(() => ({
 watch(displaySrc, () => {
   imageFailed.value = false;
 });
+
+watch(
+  () => props.retryGeneration,
+  () => {
+    if (imageFailed.value) {
+      imageFailed.value = false;
+      reloadKey.value += 1;
+      if (mediaRequest.value) retryAvatarMedia();
+    } else if (mediaRequest.value && !displaySrc.value && !avatarLoading.value) {
+      retryAvatarMedia();
+    }
+  },
+);
 </script>
 
 <template>
@@ -123,6 +140,7 @@ watch(displaySrc, () => {
   >
     <img
       v-if="displaySrc && !imageFailed"
+      :key="reloadKey"
       class="im-avatar__image"
       :src="displaySrc"
       :alt="tappable() ? '' : identityName || identityId"

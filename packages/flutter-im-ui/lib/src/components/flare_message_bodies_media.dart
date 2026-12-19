@@ -22,6 +22,7 @@ class FlareImageMessage extends StatefulWidget {
     this.onTap,
     this.allowLocalFile = false,
     this.placeholderDataUrl,
+    this.alignment = Alignment.center,
   });
 
   final String? src;
@@ -32,6 +33,9 @@ class FlareImageMessage extends StatefulWidget {
   /// The picture's placeholder (`FlareImageContent.placeholderDataUrl`),
   /// drawn until a picture has loaded.
   final String? placeholderDataUrl;
+
+  /// Alignment when cropping (`Alignment.topCenter` for ultra-tall stitched images).
+  final AlignmentGeometry alignment;
 
   /// Show a motion badge even when [src] is a static thumbnail.
   final bool animated;
@@ -146,6 +150,7 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
         key: ValueKey(_attempt),
         image: provider,
         fit: BoxFit.cover,
+        alignment: widget.alignment,
         gaplessPlayback: true,
         frameBuilder: flareKeepFrame(loading),
         errorBuilder: (_, _, _) {

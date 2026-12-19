@@ -556,24 +556,32 @@ class FlareMessageContentView extends StatelessWidget {
     _ => null,
   };
 
-  /// A picture message's frame: 290 wide, its height reserved from the
-  /// picture's own size before it loads ([flareImageFrameHeight]).
+  /// A picture message's frame: proportional within 290×340 ([flareImageFrameSize]),
+  /// top-aligned when an ultra-tall stitched picture clamps to minWidth.
   static Widget _imageBubble(
     FlareImageContent c, {
     required String src,
     required bool allowLocalFile,
     VoidCallback? onTap,
-  }) => FlareImageMessage(
-    src: src,
-    allowLocalFile: allowLocalFile,
-    alt: c.alt,
-    animated: c.animated,
-    mimeType: c.mimeType,
-    placeholderDataUrl: c.placeholderDataUrl,
-    width: 290,
-    height: flareImageFrameHeight(290, c.width, c.height),
-    onTap: onTap,
-  );
+  }) {
+    final frame = flareImageFrameSize(
+      flareImageFrameMaxWidth,
+      c.width,
+      c.height,
+    );
+    return FlareImageMessage(
+      src: src,
+      allowLocalFile: allowLocalFile,
+      alt: c.alt,
+      animated: c.animated,
+      mimeType: c.mimeType,
+      placeholderDataUrl: c.placeholderDataUrl,
+      width: frame.width,
+      height: frame.height,
+      alignment: frame.tallCropped ? Alignment.topCenter : Alignment.center,
+      onTap: onTap,
+    );
+  }
 
   /// The live download state of this message for a viewer opened from it:
   /// the timeline's ([FlareMediaScope.downloadStateOf]) when there is one, so

@@ -20,6 +20,7 @@ public struct ImageMessageView: View {
     private let allowLocalFile: Bool
     private let animated: Bool
     private let placeholderDataUrl: String?
+    private let cropTop: Bool
     /// The picture failed to load; the next tap loads it again instead of opening it.
     @State private var failed = false
     @State private var attempt = 0
@@ -31,9 +32,10 @@ public struct ImageMessageView: View {
     @Environment(\.displayScale) private var displayScale
     public init(src: String? = nil, width: CGFloat = 132, height: CGFloat = 92,
                 alt: String? = nil, onTap: (() -> Void)? = nil, allowLocalFile: Bool = false, animated: Bool = false,
-                placeholderDataUrl: String? = nil) {
+                placeholderDataUrl: String? = nil, cropTop: Bool = false) {
         self.animated = animated
         self.placeholderDataUrl = placeholderDataUrl
+        self.cropTop = cropTop
         self.src = src; self.width = width; self.height = height; self.alt = alt; self.onTap = onTap
         self.allowLocalFile = allowLocalFile
     }
@@ -46,7 +48,7 @@ public struct ImageMessageView: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         picture(colors)
-            .frame(width: width, height: height)
+            .frame(width: width, height: height, alignment: cropTop ? .top : .center)
             .overlay(alignment: .bottomTrailing) { if animated && !failed { AnimatedImageBadge() } }
             .clipped()
             .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusCard, style: .continuous))

@@ -79,6 +79,13 @@ public struct AvatarView: View {
     private let size: CGFloat
     private let presence: FlarePresence?
     private let group: Bool
+    private let retryGeneration: Int
+
+    private struct LoadKey: Equatable {
+        let url: URL
+        let localFile: URL?
+        let retryGeneration: Int
+    }
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareStrings) private var strings
@@ -91,7 +98,8 @@ public struct AvatarView: View {
         localPath: String? = nil,
         size: CGFloat = FlareSizes.avatarSize,
         presence: FlarePresence? = nil,
-        group: Bool = false
+        group: Bool = false,
+        retryGeneration: Int = 0
     ) {
         self.userId = userId
         self.displayName = displayName
@@ -102,6 +110,7 @@ public struct AvatarView: View {
         self.size = size
         self.presence = presence
         self.group = group
+        self.retryGeneration = retryGeneration
     }
 
     public var body: some View {
@@ -140,11 +149,12 @@ public struct AvatarView: View {
                     tint.bg
                 }
             }
-            .task(id: url) {
+            .task(id: LoadKey(url: url, localFile: localFile, retryGeneration: retryGeneration)) {
                 guard photo?.url != url else { return }
+                if failedURL == url { failedURL = nil }
                 let loaded = await imageLoader.photo(for: url, localFile: localFile)
                 guard !Task.isCancelled else { return }
-                if let loaded { photo = loaded } else { failedURL = url }
+                if let loaded { photo = loaded; failedURL = nil } else { failedURL = url }
             }
         } else {
             initials

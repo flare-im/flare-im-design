@@ -6,6 +6,7 @@ import '../models/conversation_row_data.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'conversation_list_scope.dart';
+import 'flare_avatar.dart';
 import 'flare_overlay.dart' show flareReduceMotion;
 import 'flare_content_transition.dart';
 import 'flare_conversation_row.dart';
@@ -14,8 +15,7 @@ import 'flare_conversation_row.dart';
 /// Spec: Conversation/ConversationList (`FlareConversationList`).
 ///
 /// Uses [SliverList] so rendering is O(visible), never a full re-layout
-/// on update (spec requirement). Behaviour/data come from the host, which feeds
-/// [items] from `client.views.openConversationList()`.
+/// on update (spec requirement). Behaviour and [items] come from the host.
 class FlareConversationList extends StatelessWidget {
   const FlareConversationList({
     super.key,
@@ -23,6 +23,8 @@ class FlareConversationList extends StatelessWidget {
     this.restorationId,
     this.filterKey,
     this.activeId,
+    this.avatarBuilder,
+    this.avatarRetryGeneration = 0,
     this.loading = false,
     this.onSelect,
     this.onLongPress,
@@ -41,6 +43,12 @@ class FlareConversationList extends StatelessWidget {
 
   /// Id of the open conversation (highlighted).
   final String? activeId;
+
+  /// Wraps each mounted row's canonical avatar with host-owned presentation.
+  final Widget Function(FlareAvatar avatar)? avatarBuilder;
+
+  /// Bumped by the host when connectivity recovers so failed row avatars retry.
+  final int avatarRetryGeneration;
 
   /// Initial-load spinner (shown only when [items] is empty).
   final bool loading;
@@ -287,6 +295,8 @@ class _ConversationRowsState extends State<_ConversationRows>
                       key: ValueKey(item.id),
                       item: item,
                       active: item.id == list.activeId,
+                      avatarBuilder: list.avatarBuilder,
+                      avatarRetryGeneration: list.avatarRetryGeneration,
                       onSelect: list.onSelect == null
                           ? null
                           : () => list.onSelect!(item),

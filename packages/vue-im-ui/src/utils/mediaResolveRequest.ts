@@ -50,7 +50,7 @@ export function buildMediaResolveRequest(input: {
   const localPath = inlineUrl
     ? ""
     : explicitLocalPath || (id && isLocalMediaPath(id) ? mediaPathFromId(id) : "");
-  const fileId = localPath || inlineUrl || isLocalPlaceholderMediaId(id) ? "" : id;
+  const fileId = !id || inlineUrl || isLocalMediaPath(id) || isLocalPlaceholderMediaId(id) ? "" : id;
   if (!url && !localPath && !fileId) return null;
   return {
     kind: input.kind,

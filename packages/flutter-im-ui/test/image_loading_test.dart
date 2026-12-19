@@ -27,16 +27,63 @@ void main() {
         .cast<Map<String, dynamic>>();
     for (final c in cases) {
       test(c['id'], () {
+        final maxWidth = (c['maxWidth'] as num).toDouble();
+        final w = (c['width'] as num?)?.toDouble();
+        final h = (c['height'] as num?)?.toDouble();
+        final got = flareImageFrameSize(maxWidth, w, h);
+        expect(got.width, closeTo((c['frameWidth'] as num).toDouble(), 0.01));
+        expect(got.height, closeTo((c['frameHeight'] as num).toDouble(), 0.01));
+        expect(got.tallCropped, c['tallCropped']);
         expect(
-          flareImageFrameHeight(
-            (c['frameWidth'] as num).toDouble(),
-            (c['width'] as num?)?.toDouble(),
-            (c['height'] as num?)?.toDouble(),
-          ),
+          flareImageFrameHeight(maxWidth, w, h),
           closeTo((c['frameHeight'] as num).toDouble(), 0.01),
         );
       });
     }
+  });
+
+  testWidgets('a 9:19.5 screenshot is uncropped and a 1:5 stitched image aligns top', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                FlareMessageContentView(
+                  content: FlareImageContent(
+                    url: 'https://cdn.example/phone.png',
+                    width: 1170,
+                    height: 2532,
+                  ),
+                ),
+                FlareMessageContentView(
+                  content: FlareImageContent(
+                    url: 'https://cdn.example/stitched.png',
+                    width: 800,
+                    height: 4000,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final images = tester.widgetList<FlareImageMessage>(find.byType(FlareImageMessage)).toList();
+    expect(images, hasLength(2));
+    expect(images[0].width, closeTo(157.11, 0.01));
+    expect(images[0].height, closeTo(340, 0.01));
+    expect(images[0].alignment, Alignment.center);
+    expect(images[1].width, closeTo(96, 0.01));
+    expect(images[1].height, closeTo(340, 0.01));
+    expect(images[1].alignment, Alignment.topCenter);
+  });
+
+  test('full-screen preview allows zooming up to 8x for tall images', () {
+    const preview = FlareImagePreview(show: true, imageSrc: 'https://cdn.example/tall.png');
+    expect(preview.zoomMax, 8.0);
   });
 
   test('a narrow album tile stays within its own width', () {

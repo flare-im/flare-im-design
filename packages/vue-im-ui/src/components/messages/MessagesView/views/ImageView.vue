@@ -6,7 +6,7 @@ import type { ContentElem } from "../../../../utils/contentElem";
 import { readString } from "../../../../utils/contentData";
 import { imageInfoIsMotion } from "../../../../utils/motionImage";
 import { imageMessagePayload, imageSourceRequest, imageThumbnailRequest } from "../../../../utils/imageRequests";
-import { imageFrameHeight, imagePictureHints } from "../../../../utils/imageFrame";
+import { IMAGE_FRAME_MAX_WIDTH, imageFrameSize, imagePictureHints } from "../../../../utils/imageFrame";
 import { useResolvedMediaUrl } from "../../../../composables/useMediaResolver";
 import { useFlareI18n } from "../../../../shared/i18n/useFlareI18n";
 import ImagePreviewModal from "../../../message-preview/ImagePreviewModal.vue";
@@ -63,9 +63,12 @@ const resolving = computed(() => !thumbUrl.value && (resolvedThumb.loading.value
 // Nothing to load and nothing still loading: the picture says it is not available rather than waiting forever.
 const unavailable = computed(() => !thumbUrl.value && !resolving.value);
 
-// The frame is reserved from the picture's size before it loads, 4:3 when the message has none.
+// The frame is reserved proportionally from the picture's size before it loads, 4:3 when the message has none.
 const hints = computed(() => imagePictureHints(payload.value));
-const aspectRatio = computed(() => 290 / imageFrameHeight(290, hints.value.width, hints.value.height));
+const frame = computed(() => imageFrameSize(IMAGE_FRAME_MAX_WIDTH, hints.value.width, hints.value.height));
+const aspectRatio = computed(() => frame.value.width / frame.value.height);
+const frameMaxWidth = computed(() => `min(${Number(frame.value.width.toFixed(2))}px, 75cqw)`);
+const frameMaxHeight = computed(() => `${Number(frame.value.height.toFixed(2))}px`);
 
 const description = computed(() => readString(payload.value, "description", "caption", "title"));
 const isMotion = computed(() => imageInfoIsMotion(payload.value as { animated?: boolean; format?: number; mimeType?: string }));
@@ -101,6 +104,18 @@ function imageFailed(url: string): void {
     resolvedFull.fallbackFromLocal(url);
   }
 }
+
+function retryImage(): void {
+  const failedUrl = thumbUrl.value;
+  if (sourceRequest.value) {
+    if (failedUrl) resolvedFull.fallbackFromLocal(failedUrl);
+    resolvedFull.retry();
+    return;
+  }
+  if (failedUrl) resolvedThumb.fallbackFromLocal(failedUrl);
+  failedThumbnail.value = "";
+  resolvedThumb.retry();
+}
 </script>
 
 <template>
@@ -114,10 +129,12 @@ function imageFailed(url: string): void {
       :loading="resolving"
       :aspect-ratio="aspectRatio"
       :placeholder="hints.placeholder"
-      max-width="min(290px, 75cqw)"
-      max-height="min(300px, 42vh)"
+      :crop-align="frame.tallCropped ? 'top' : 'center'"
+      :max-width="frameMaxWidth"
+      :max-height="frameMaxHeight"
       @click="openPreview"
       @load-error="imageFailed"
+      @retry="retryImage"
     />
     <p v-if="description" class="im-media-caption">{{ description }}</p>
     <ImagePreviewModal

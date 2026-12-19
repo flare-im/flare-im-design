@@ -28,6 +28,8 @@ const props = withDefaults(defineProps<{
   estimatedRowHeight?: number;
   estimatedSectionHeight?: number;
   overscan?: number;
+  /** Bumped by the host when connectivity recovers so failed row avatars retry. */
+  avatarRetryGeneration?: number;
 }>(), {
   items: () => [],
   sections: () => [],
@@ -36,6 +38,7 @@ const props = withDefaults(defineProps<{
   virtualizeAbove: 200,
   estimatedSectionHeight: 34,
   overscan: 8,
+  avatarRetryGeneration: 0,
 });
 
 const { t } = useFlareI18n();
@@ -316,6 +319,7 @@ onBeforeUnmount(() => {
             :capabilities="capabilities"
             :selectable="selectable"
             :selected="selectedSet.has(entry.item.id)"
+            :avatar-retry-generation="avatarRetryGeneration"
             @select="emit('select', $event)"
             @action="(action: FlareConversationAction) => emit('action', action, entry.item.id)"
             @toggle-select="emit('toggleSelect', $event)"
