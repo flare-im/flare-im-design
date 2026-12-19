@@ -13,6 +13,10 @@ extension FlareMessageListRestoration on FlareMessageListController {
     return list._visibleAnchor(null);
   }
 
+  /// The first row intersecting the viewport, including at the latest.
+  ({String id, double offset})? viewportAnchor([String? id]) =>
+      _list?._visibleAnchor(null, only: id, viewportOnly: true);
+
   /// The host may open a history window and retry when this returns false.
   /// Unlike a search hit this scroll does not highlight or read the row aloud.
   Future<bool> restoreReadingAnchor(String id, double offset) async {
@@ -34,6 +38,7 @@ extension _FlareMessageListScroll on _FlareMessageListState {
   ({String id, double offset})? _visibleAnchor(
     Set<String>? surviving, {
     String? only,
+    bool viewportOnly = false,
   }) {
     final viewport = _viewportKey.currentContext?.findRenderObject();
     if (viewport is! RenderBox || !viewport.hasSize) return null;
@@ -42,12 +47,20 @@ extension _FlareMessageListScroll on _FlareMessageListState {
     for (final entry in _rowKeys.entries) {
       if (surviving != null && !surviving.contains(entry.key)) continue;
       if (only != null && entry.key != only) continue;
-      final box = entry.value.currentContext?.findRenderObject();
+      final row = entry.value.currentContext?.findRenderObject();
+      // The painted message follows the optional date and unread dividers.
+      // Measuring it for diagnostics keeps a moved divider out of the offset.
+      final box = switch ((viewportOnly, row)) {
+        (true, RenderConstrainedBox(child: RenderFlex(:final lastChild))) =>
+          lastChild,
+        _ => row,
+      };
       if (box is! RenderBox || !box.attached || !box.hasSize) continue;
       final y = box.localToGlobal(Offset.zero).dy - top;
       // Search and the keyboard can leave only the paging button or no
       // height at all. Keep the first cached row below the top in that case.
-      if (y + box.size.height > 0 && (only == null || y < viewport.size.height))
+      if (y + box.size.height > 0 &&
+          ((!viewportOnly && only == null) || y < viewport.size.height))
         rows.add((id: entry.key, offset: y));
     }
     rows.sort((a, b) => a.offset.compareTo(b.offset));
@@ -387,6 +400,9 @@ extension _FlareMessageListScroll on _FlareMessageListState {
       if (_pivotId != null && !surviving.contains(_pivotId)) _pivotId = null;
       return;
     }
+    // A cached center can report the viewport edge while off screen.
+    // Reapplying its offset would jump back to that center.
+    if (_pivotId == anchor.id) return;
     _pivotId = anchor.id;
     _correctPixels(anchor.offset - viewport.size.height);
   }

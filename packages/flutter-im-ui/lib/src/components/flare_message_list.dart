@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 
 import 'dart:async';
 
-import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/rendering.dart'
+    show RenderConstrainedBox, RenderFlex, ScrollDirection;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 
