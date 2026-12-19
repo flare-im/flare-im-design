@@ -8,8 +8,8 @@ type Source = { message: MessageLike; currentUserId: string };
 export function messageMenuSource({ message, currentUserId }: Source, picture?: number): string {
   const mutation = message.lifecycle?.mutation;
   if (!messageTakesFocus(message) || mutation === "deleted" || mutation === "recalled") return "";
-  const image = picture === undefined ? undefined : listMessageMediaDownloadSources(message, { currentUserId })
-    .find(source => source.imageIndex === picture)?.fileId;
+  const image = listMessageMediaDownloadSources(message, { currentUserId })
+    .find(source => source.kind === "image" && source.imageIndex === picture)?.downloadKey;
   return JSON.stringify([currentUserId, message.conversationId, message.senderId, message.clientMsgId || message.serverId,
     message.content?.contentType, picture, image]);
 }

@@ -41,6 +41,21 @@ export function pickNestedPayload(content: ContentElem, key: string): Record<str
   return {};
 }
 
+export function quotePayload(content: ContentElem): Record<string, unknown> {
+  const nested = pickNestedPayload(content, "quote");
+  return Object.keys(nested).length ? nested : content;
+}
+
+/** Resolve images in the current message body, including a reply's currentContent. */
+export function messageImageBody(content?: MessageContentLike): ContentElem | undefined {
+  const normalized = normalizeToContentElem(content);
+  if (!normalized) return;
+  const body = normalized.contentType === "quote"
+    ? normalizeToContentElem(asRecord(quotePayload(normalized).currentContent))
+    : normalized;
+  if (body?.contentType === "image" || body?.contentType === "image_group") return body;
+}
+
 export function messageExtraAsStrings(extra?: Record<string, unknown>): Record<string, string> {
   const out: Record<string, string> = {};
   if (!extra) return out;

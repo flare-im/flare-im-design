@@ -37,6 +37,7 @@ import { messageSurfaceOf, projectedMessageCard } from "../../utils/messageSurfa
 import { previewTextFromMessageContent } from "../../utils/messagePreview";
 import { useFlareMessageRenderers } from "../../shared/message-renderers";
 import MessageCardQuote from "./MessageCardQuote.vue";
+import { quoteImagePreviewKey } from "./MessageQuoteThumbnail.vue";
 import { resolveMessageStatus } from "../../utils/messageStatus";
 import {
   flareMessageBubbleTone,
@@ -76,6 +77,10 @@ const props = defineProps<{
   openEphemeral?: (message: MessageLike) => void;
 }>();
 
+provide(quoteImagePreviewKey, computed(() => {
+  const image = props.message.quotedImage;
+  if (!props.multiSelectMode && image?.target.part === "quote") return { image, source: props.menuConfig?.imageCopy };
+}));
 provide(cancelMediaSaveKey, computed(() => props.mediaDownloadState === "downloading"
   ? props.menuConfig?.mediaSave?.(props.message)?.cancel : undefined));
 
@@ -320,7 +325,9 @@ useLongPress(bubbleAnchorRef, {
   source: event => messageMenuSource(props, flareAlbumPictureIndex(event.target)),
   delayMs: () => profile.value.longPressMs,
   onLongPress: (event) => {
-    menuRef.value?.openMenu(undefined, event.target);
+    if (!(event.target instanceof Element && event.target.closest("[data-quote-image]"))) {
+      menuRef.value?.openMenu(undefined, event.target);
+    }
   },
 });
 

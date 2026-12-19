@@ -8,8 +8,8 @@ export interface FlareMessageMenuLayout {
   danger: string[];
 }
 
-const QUICK_PRIORITY = ["resend", "reply", "forward", "save", "locate", "copy", "multiSelect", "pin", "unpin"];
-const LIST_ORDER = ["edit", "save", "locate", "copy", "multiSelect", "preview", "mark", "pin", "pinSelf", "unpin", "scan", "report"];
+const QUICK_PRIORITY = ["resend", "reply", "forward", "save", "locate", "copy", "copyImage", "multiSelect", "pin", "unpin"];
+const LIST_ORDER = ["edit", "save", "locate", "copy", "copyImage", "multiSelect", "preview", "mark", "pin", "pinSelf", "unpin", "scan", "report"];
 const DANGER_IDS = ["recall", "deleteSelf", "deleteForMembers"];
 
 /**

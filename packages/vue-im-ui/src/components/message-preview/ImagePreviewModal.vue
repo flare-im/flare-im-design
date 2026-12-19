@@ -79,6 +79,13 @@
           <span class="image-preview-modal__sr">{{ positionLabel }}</span>
         </span>
         <div class="image-preview-modal__toolbar-right">
+          <button v-if="visibleCopyAction" type="button" class="image-preview-modal__icon-btn"
+            :aria-disabled="visibleCopyAction.state === 'preparing' || undefined"
+            :aria-label="t(visibleCopyAction.state === 'preparing' ? 'media.imageCopyPreparing' : 'media.copyImage')"
+            :title="t(visibleCopyAction.state === 'preparing' ? 'media.imageCopyPreparing' : 'media.copyImage')"
+            @click="copyImage">
+            <n-icon aria-hidden="true" size="var(--flare-size-icon-size-lg)" :component="flareIcons.copy" />
+          </button>
           <button
             v-if="primaryActionIcon && !protectedContent"
             type="button"
@@ -212,6 +219,7 @@ import { NIcon } from 'naive-ui';
 import type { Component } from 'vue';
 import { flareIcons } from "../../shared/icons";
 import FlareProgressBar from "../general/FlareProgressBar.vue";
+import type { CopyImageTarget, ImageCopyAction } from "../../shared/contracts/image-copy";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { useImagePreviewPaging } from "./useImagePreviewPaging";
 import { useImagePreviewViewportHeight } from "./useImagePreviewViewportHeight";
@@ -227,6 +235,7 @@ const props = withDefaults(
     alt?: string;
     /** Host-owned private image. Hide export controls and suppress browser image actions. */
     protectedContent?: boolean;
+    copyAction?: ImageCopyAction;
     /** 下载 / 在文件夹中显示 */
     primaryActionIcon?: Component;
     primaryActionTitle?: string;
@@ -275,6 +284,7 @@ const strings = computed(() => ({
 const emit = defineEmits<{
   'update:show': [value: boolean];
   'primary-action': [];
+  'copy-image': [target: CopyImageTarget];
   retry: [];
   loaded: [];
   failed: [];
@@ -349,12 +359,26 @@ function retryImage() {
   });
 }
 
+const visibleCopyAction = computed(() => props.show && !props.protectedContent &&
+  props.copyAction?.state !== "unavailable" ? props.copyAction : undefined);
+function copyImage() {
+  if (visibleCopyAction.value?.state === "available") emit("copy-image", visibleCopyAction.value.target);
+}
+
 function emitPrimary() {
   emit('primary-action');
 }
 
 // 只在这张面处于栈顶时被调用;Escape 与 Tab 已经由共用实现收掉。
 function onPreviewKeydown(e: KeyboardEvent) {
+  if (!e.defaultPrevented && !e.isComposing && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey &&
+      e.key.toLowerCase() === "c" && visibleCopyAction.value?.state === "available" &&
+      !(e.target instanceof Element && e.target.closest('input, textarea, [contenteditable="true"]')) &&
+      document.getSelection()?.isCollapsed !== false) {
+    e.preventDefault();
+    if (!e.repeat) copyImage();
+    return;
+  }
   // The arrow keys page while the image is not zoomed in; zoomed in, they move around it.
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && pages.value && scale.value <= 1) {
     const forward = e.key === 'ArrowRight';

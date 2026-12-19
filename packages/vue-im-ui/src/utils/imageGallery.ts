@@ -1,7 +1,7 @@
 import type { FlareMediaResolveRequest } from "../shared/contracts/media";
 import { resolveMessageId, type MessageLike } from "../shared/contracts/messageRow";
 import { readString } from "./contentData";
-import { normalizeToContentElem, pickNestedPayload } from "./contentElem";
+import { messageImageBody, pickNestedPayload } from "./contentElem";
 import {
   imageGroupItemRequest,
   imageGroupPictures,
@@ -36,7 +36,7 @@ export function flareImageGalleryItems(messages: readonly MessageLike[]): FlareI
     const mutation = message.lifecycle?.mutation;
     if (message.isRecalled || mutation === "recalled" || mutation === "deleted" ||
         (message.lifecycle?.ephemeral ?? "none") !== "none") continue;
-    const content = normalizeToContentElem(message.content);
+    const content = messageImageBody(message.content);
     if (content?.contentType === "image") {
       const image = imageMessagePayload(content);
       const item: FlareImageGalleryItem = { messageId: resolveMessageId(message), index: 0, kind: "image", image };

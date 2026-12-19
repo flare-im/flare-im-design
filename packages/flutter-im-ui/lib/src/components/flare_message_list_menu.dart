@@ -5,8 +5,12 @@ enum _MessageMenuKind { sheet, pointer, reactions }
 /// One long press or secondary click, including the picker it may open.
 /// Never hold on to the original message to dispatch an action.
 class _MessageMenuTarget extends FlareRouteScope {
-  _MessageMenuTarget(FlareMessageData message, this.picture, this.kind)
-    : id = message.id,
+  _MessageMenuTarget(
+    FlareMessageData message,
+    this.picture,
+    this.kind,
+    this.copyTarget,
+  ) : id = message.id,
       sender = message.senderId,
       placeholder = message.content is FlarePlaceholderContent,
       image = _pictureOf(message, picture);
@@ -15,6 +19,7 @@ class _MessageMenuTarget extends FlareRouteScope {
   final String sender;
   final bool placeholder;
   final int? picture;
+  final FlareCopyImageTarget? copyTarget;
   final FlareImageContent? image;
   _MessageMenuKind kind;
   Timer? waiting;
@@ -115,14 +120,16 @@ extension _FlareMessageListMenu on _FlareMessageListState {
         : null;
   }
 
-  void _openMenuSheet(FlareMessageData message) {
+  void _openMenuSheet(FlareMessageData message, {int? focusedPicture}) {
     final menu = widget.menu;
     if (menu == null) return;
     _cancelMenu();
+    final picture = focusedPicture ?? _pressedPictureOf(message);
     final target = _menuTarget = _MessageMenuTarget(
       message,
-      _pressedPictureOf(message),
+      picture,
       _MessageMenuKind.sheet,
+      _bodyCopyTarget(message, picture),
     );
     _openPendingSheet(target);
   }
@@ -179,6 +186,9 @@ extension _FlareMessageListMenu on _FlareMessageListState {
             state?.isDownloading == true &&
             state?.onCancel != null)
           _cancelSaveEntry(FlareStrings.of(context)),
+        if (_copyImageEntry(menu, message, target, FlareStrings.of(context))
+            case final copy?)
+          copy,
         ...menu.extraActionsFor(message),
       ],
       selectedReactions: _ownReactions(message),
@@ -192,7 +202,7 @@ extension _FlareMessageListMenu on _FlareMessageListState {
     _menuTarget = null;
     if (current == null) return;
     if (action != null) {
-      _performMenuAction(current, action, picture);
+      _performMenuAction(current, action, picture, target.copyTarget);
     } else if (reaction != null) {
       _emitReaction(current, reaction);
     }
@@ -222,7 +232,17 @@ extension _FlareMessageListMenu on _FlareMessageListState {
     FlareMessageData message,
     String actionId,
     int? picture,
+    FlareCopyImageTarget? copyTarget,
   ) {
+    if (actionId == 'copyImage') {
+      final source = widget.menu?.imageCopy;
+      if (copyTarget != null &&
+          copyTarget == _bodyCopyTarget(message, picture) &&
+          source?.stateFor(copyTarget) == FlareImageCopyState.available) {
+        source!.onCopyImage(copyTarget);
+      }
+      return;
+    }
     if (actionId == 'cancelSave') {
       _mediaDownload(message, picture)?.onCancel?.call();
       return;
@@ -241,6 +261,47 @@ extension _FlareMessageListMenu on _FlareMessageListState {
       }
     }
     widget.menu?.perform(message, actionId);
+  }
+
+  FlareCopyImageTarget? _bodyCopyTarget(
+    FlareMessageData message,
+    int? picture,
+  ) {
+    if (message.isRecalled || message.isDeleted || message.isEphemeral) {
+      return null;
+    }
+    final index = switch (message.content) {
+      FlareImageContent() => 0,
+      FlareImageGroupContent(:final images)
+          when picture != null && picture >= 0 && picture < images.length =>
+        picture,
+      _ => null,
+    };
+    return index == null
+        ? null
+        : widget.menu?.imageCopy?.bodyTarget(message.id, index);
+  }
+
+  FlareMessageMenuEntry? _copyImageEntry(
+    FlareMessageMenuSource menu,
+    FlareMessageData message,
+    _MessageMenuTarget target,
+    FlareStrings strings,
+  ) {
+    if (menu.hiddenActions.contains('copy') ||
+        menu.hiddenActions.contains('copyImage') ||
+        target.copyTarget != _bodyCopyTarget(message, target.picture))
+      return null;
+    final state = menu.imageCopy?.stateFor(target.copyTarget);
+    if (state == null || state == FlareImageCopyState.unavailable) return null;
+    return FlareMessageMenuEntry(
+      id: 'copyImage',
+      label: state == FlareImageCopyState.preparing
+          ? strings.mediaImageCopyPreparing
+          : strings.messageActionCopy,
+      icon: 'copy',
+      enabled: state == FlareImageCopyState.available,
+    );
   }
 
   FlareMessageMenuEntry _cancelSaveEntry(FlareStrings strings) =>
@@ -286,6 +347,14 @@ extension _FlareMessageListMenu on _FlareMessageListState {
       compact: flareCapabilitiesOf(context).bottomSheet,
       hidden: _albumHidden(message, picture),
     );
+    final target = _menuTarget;
+    final copy = target == null
+        ? null
+        : _copyImageEntry(menu, message, target, strings);
+    if (entries != null && copy != null) {
+      entries.removeWhere((entry) => entry.id == 'copyImage');
+      entries.add(copy);
+    }
     if (entries != null &&
         state?.isDownloading == true &&
         entries.any((entry) => entry.id == 'save')) {
@@ -317,6 +386,7 @@ extension _FlareMessageListMenu on _FlareMessageListState {
       message,
       _pressedPictureOf(message),
       _MessageMenuKind.pointer,
+      _bodyCopyTarget(message, _pressedPictureOf(message)),
     );
     final row = _rowKeys[message.id]?.currentContext?.findRenderObject();
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -355,7 +425,12 @@ extension _FlareMessageListMenu on _FlareMessageListState {
         final current = _allowed(target, picked);
         if (current == null) return;
         if (picked != FlareMessageMenuSource.reactionsEntryId) {
-          _performMenuAction(current, picked, target.picture);
+          _performMenuAction(
+            current,
+            picked,
+            target.picture,
+            target.copyTarget,
+          );
           return;
         }
         target.kind = _MessageMenuKind.reactions;
@@ -380,6 +455,8 @@ extension _FlareMessageListMenu on _FlareMessageListState {
 
   /// Only the anchored menu can refresh its entries in place. A sheet or
   /// picker with revoked actions must close.
+  void _onImageCopyUpdate() => _refreshMenu(widget);
+
   void _refreshMenu(FlareMessageList previous) {
     final target = _menuTarget;
     if (target == null) return;
@@ -388,7 +465,8 @@ extension _FlareMessageListMenu on _FlareMessageListState {
         previous.currentUserId != widget.currentUserId ||
         previous.windowId != widget.windowId ||
         previous.alignment != widget.alignment ||
-        message == null) {
+        message == null ||
+        target.copyTarget != _bodyCopyTarget(message, target.picture)) {
       _cancelMenu();
       return;
     }
@@ -429,5 +507,6 @@ extension _FlareMessageListMenu on _FlareMessageListState {
           _pointerItems.value = items;
       }
     });
+    SchedulerBinding.instance.ensureVisualUpdate();
   }
 }

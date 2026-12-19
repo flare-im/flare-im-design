@@ -20,6 +20,8 @@ class _FlareImageGallery extends StatefulWidget {
     this.timeLabelAt,
     this.retryImageAt,
     this.onShow,
+    this.copyTargetAt,
+    this.copySource,
   });
 
   final List<FlareImageContent> images;
@@ -33,6 +35,8 @@ class _FlareImageGallery extends StatefulWidget {
   final String? Function(int index)? timeLabelAt;
   final Future<FlareImageContent?> Function(int index)? retryImageAt;
   final ValueChanged<int>? onShow;
+  final FlareCopyImageTarget? Function(int index)? copyTargetAt;
+  final FlareImageCopySource? copySource;
 
   @override
   State<_FlareImageGallery> createState() => _FlareImageGalleryState();
@@ -106,6 +110,8 @@ class _FlareImageGalleryState extends State<_FlareImageGallery> {
           ? _GalleryStrip(images: widget.images, selected: index, onSelect: _go)
           : null,
       onClose: widget.onClose,
+      copyTarget: widget.copyTargetAt?.call(index),
+      copySource: widget.copySource,
       onDownload: download == null ? null : () => download(index),
       onReveal: reveal == null ? null : () => reveal(index),
       onPrevious: index > 0 ? () => _go(_index - 1) : null,

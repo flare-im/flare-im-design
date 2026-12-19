@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { h, nextTick, type Component } from "vue";
+import { h, nextTick, ref, type Component } from "vue";
+import type { CopyImageTarget, ImageCopySource, ImageCopyState } from "../../shared/contracts/image-copy";
 import { afterEach, describe, expect, it } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import ImagePreviewModal from "../message-preview/ImagePreviewModal.vue";
 import MessageList from "./MessageList.vue";
+import FlareActionMenu from "../general/FlareActionMenu.vue";
 import { formatMessageTime } from "../../shared/timeline-label";
 
 function message(id: string, minute: number, content: Record<string, unknown>): MessageLike {
@@ -27,10 +29,10 @@ const timeline = [
   }),
 ];
 
-function mountList(messages: readonly MessageLike[]) {
+function mountList(messages: readonly MessageLike[], imageCopy?: ImageCopySource) {
   return mount(FlareUiProvider, {
     props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
-    slots: { default: () => h(MessageList as Component, { currentUserId: "me", hasOlder: false, messages }) },
+    slots: { default: () => h(MessageList as Component, { currentUserId: "me", hasOlder: false, messages, menuConfig: { imageCopy } }) },
   });
 }
 
@@ -49,6 +51,102 @@ afterEach(() => {
 });
 
 describe("MessageList image gallery", () => {
+  it.each([false, true])("copies a Core reply's current image separately from the quoted image (envelope=%s)", async envelope => {
+    const replyData = {
+      quotedMessageId: "server-1",
+      quotedSenderId: "ivy",
+      quotedTextPreview: "Sea",
+      quotedContent: { contentType: "image", source: { url: "https://cdn.example/1.jpg" } },
+      currentContent: {
+        contentType: "image_group",
+        images: [{ source: { url: "https://cdn.example/2.jpg" } }, { source: { url: "https://cdn.example/3.jpg" } }],
+      },
+    };
+    const quote = { messageId: "server-reply", part: "quote", imageIndex: 0 } as const;
+    const reply = {
+      ...message("reply", 3, { contentType: "quote", ...(envelope ? { data: replyData } : replyData) }),
+      quotedImage: { target: quote, previewUrl: "https://cdn.example/1.jpg" },
+    };
+    const copied: CopyImageTarget[] = [];
+    const host = mountList([timeline[0], reply], {
+      targetForBody: (messageId, imageIndex) => ({ messageId, part: "body", imageIndex }),
+      state: () => "available",
+      onCopyImage: target => copied.push(target),
+    });
+    await flushPromises();
+    const second = host.findAll("button.fm-album__open")[1];
+    expect(second.exists()).toBe(true);
+    await second.trigger("keydown", { key: "F10", shiftKey: true });
+    const bodyMenu = host.findAllComponents(FlareActionMenu).find(menu => menu.props("open"))!;
+    bodyMenu.vm.$emit("select", "copyImage");
+    await host.get("[data-quote-image] button").trigger("keydown", { key: "ContextMenu" });
+    const quoteMenu = host.findAllComponents(FlareActionMenu).find(menu => menu.props("open"))!;
+    quoteMenu.vm.$emit("select", "copyImage");
+    await second.trigger("click");
+    await flushPromises();
+    expect(position()).toBe("3 / 3");
+    expect(shownSrc()).toBe("https://cdn.example/3.jpg");
+    pageKey("Copy image")!.click();
+    await press("ArrowLeft");
+    pageKey("Copy image")!.click();
+    expect(copied).toEqual([
+      { messageId: "server-reply", part: "body", imageIndex: 1 },
+      quote,
+      { messageId: "server-reply", part: "body", imageIndex: 1 },
+      { messageId: "server-reply", part: "body", imageIndex: 0 },
+    ]);
+    host.unmount();
+  });
+
+  it("copies the current message-local artwork index and preserves native copy for selection", async () => {
+    const copied: CopyImageTarget[] = [];
+    const state = ref<ImageCopyState>("available");
+    const host = mountList(timeline, {
+      targetForBody: (id, imageIndex) => ({ messageId: `canonical:${id}`, part: "body", imageIndex }),
+      state: () => state.value, onCopyImage: target => copied.push(target),
+    });
+    await flushPromises();
+    await host.findAll("button.fm-album__open")[1].trigger("click");
+    await flushPromises();
+    pageKey("Copy image")!.click();
+    await press("ArrowLeft");
+    const field = document.createElement("textarea");
+    modal()!.append(field);
+    const copyKey = () => new KeyboardEvent("keydown", { key: "c", ctrlKey: true, cancelable: true, bubbles: true });
+    const editing = copyKey();
+    field.dispatchEvent(editing);
+    expect(editing.defaultPrevented).toBe(false);
+    field.remove();
+    const selection = document.getSelection()!;
+    const text = document.createTextNode("Selectable caption");
+    modal()!.append(text);
+    selection.setBaseAndExtent(text, 0, text, 10);
+    const selecting = copyKey();
+    modal()!.dispatchEvent(selecting);
+    expect(selecting.defaultPrevented).toBe(false);
+    selection.removeAllRanges();
+    text.remove();
+    const drawing = copyKey();
+    modal()!.dispatchEvent(drawing);
+    expect(drawing.defaultPrevented).toBe(true);
+    await press("ArrowLeft");
+    pageKey("Copy image")!.click();
+    expect(copied).toEqual([
+      { messageId: "canonical:server-3", part: "body", imageIndex: 1 },
+      { messageId: "canonical:server-3", part: "body", imageIndex: 0 },
+      { messageId: "canonical:server-1", part: "body", imageIndex: 0 },
+    ]);
+    state.value = "preparing";
+    await flushPromises();
+    expect(pageKey("Preparing image…")?.getAttribute("aria-disabled")).toBe("true");
+    pageKey("Preparing image…")!.click();
+    expect(copied).toHaveLength(3);
+    state.value = "unavailable";
+    await flushPromises();
+    expect(pageKey("Copy image")).toBeNull();
+    host.unmount();
+  });
+
   it("opens the conversation's gallery at the tapped picture and pages through the rest", async () => {
     const host = mountList(timeline);
     await flushPromises();

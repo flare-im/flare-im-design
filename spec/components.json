@@ -7087,8 +7087,8 @@
           "type": "Message",
           "required": true,
           "description": {
-            "en": "Vue and Flutter display optional senderRole (owner or admin) beside a visible group sender name.",
-            "zh": "Vue 和 Flutter 只在群聊中显示名字时，按可选的 senderRole（owner 或 admin）显示身份标签。"
+            "en": "Vue and Flutter display optional senderRole beside a visible group sender name. Optional quotedImage metadata on the Vue row or Flutter replyTo carries a thumbnail, quote copy target and count of hidden images.",
+            "zh": "Vue 和 Flutter 只在群聊中显示名字时按可选 senderRole 显示身份标签。Vue 消息行或 Flutter replyTo 可带 quotedImage，提供缩略图、引用复制目标及其余图片数量。"
           }
         },
         {
@@ -7163,6 +7163,18 @@
           },
           "platforms": [
             "vue"
+          ]
+        },
+        {
+          "name": "imageCopy",
+          "type": "FlareImageCopySource",
+          "required": false,
+          "description": {
+            "en": "Host projection and callbacks for the separate quoted-image thumbnail. The quote summary still locates the original message.",
+            "zh": "为独立引用缩略图提供宿主投影与回调。引用摘要继续定位原消息。"
+          },
+          "platforms": [
+            "flutter"
           ]
         },
         {
@@ -7550,8 +7562,8 @@
           "name": "menuConfig",
           "type": "MessageMenuConfig",
           "description": {
-            "en": "Enabled long-press actions across the list. `availability(message)` is the host's snapshot of the core's MessageActionAvailability (what the native MessageMenuSource.availability reads; null while it has none): a false flag switches that action off, nothing switches one on — a plugin card the core will not forward has no forward. The menu reads it reactively: an open menu narrows in place when the snapshot it reads changes or the host passes a new menuConfig. There is no loading entry and no prefetch: while the snapshot is null (none yet, or dropped because it no longer holds) the kit's own rule decides.",
-            "zh": "整表可用的长按操作集合。`availability(message)` 是宿主手里核心 MessageActionAvailability 的快照（即原生 MessageMenuSource.availability 读的那份；没有时为 null）：为 false 的标志关掉对应动作，不会打开任何动作——核心不允许转发的插件卡没有「转发」。菜单以响应式读取它：所读的快照变了，或宿主换了 menuConfig，打开着的菜单就地收窄。Vue 没有「正在读取…」也没有 prefetch：快照为 null（还没有，或因不再作数被作废）时按 Kit 自己的规则。"
+            "en": "Enabled long-press actions across the list. Optional imageCopy resolves a visible row and local image index to a canonical body target and supplies current availability and the copy callback. `availability(message)` is the host's snapshot of the core's MessageActionAvailability (what the native MessageMenuSource.availability reads; null while it has none): a false flag switches that action off, nothing switches one on — a plugin card the core will not forward has no forward. The menu reads it reactively: an open menu narrows in place when the snapshot it reads changes or the host passes a new menuConfig. There is no loading entry and no prefetch: while the snapshot is null (none yet, or dropped because it no longer holds) the kit's own rule decides.",
+            "zh": "整表可用的长按操作集合。可选 imageCopy 从可见行和消息内图序解析正文目标，并提供当前可用状态和复制回调。`availability(message)` 是宿主手里核心 MessageActionAvailability 的快照（即原生 MessageMenuSource.availability 读的那份；没有时为 null）：为 false 的标志关掉对应动作，不会打开任何动作——核心不允许转发的插件卡没有「转发」。菜单以响应式读取它：所读的快照变了，或宿主换了 menuConfig，打开着的菜单就地收窄。Vue 没有「正在读取…」也没有 prefetch：快照为 null（还没有，或因不再作数被作废）时按 Kit 自己的规则。"
           },
           "platforms": [
             "vue"
@@ -7667,8 +7679,8 @@
           "type": "FlareMessageMenuSource",
           "required": false,
           "description": {
-            "en": "One source for the long-press sheet and the pointer (right-click) menu: availability(message) reads the host's snapshot of the core's MessageActionAvailability, prefetch(ids) is called for rows coming on screen, hiddenActions as MessageActionSheet, extraActions(message) the host's entries for that message (MessageActionSheet's actions; a report action only on someone else's message), perform(message, actionId) for both. The kit builds both menus with the MessageActionSheet entry function; without a snapshot the pointer menu shows one disabled messageMenuLoading entry and prefetches. An open pointer menu follows the snapshot the host redraws the list with: the loading entry becomes the entries, an action the core no longer allows leaves, a host entry it disables is drawn disabled, all in the menu that is open (it does not close, and its anchored edge stays at the pointer). When the host drops the open menu's snapshot (the message was pinned, recalled or sent, the connection moved, or the snapshot grew old) and redraws, the menu shows the loading entry again and the kit calls prefetch for that message itself, once until a snapshot is back: asking again is the kit's job, the host only drops snapshots that no longer hold and answers prefetch. In Flutter the pending press, sheet, anchored menu and picker belong to one visible message and album picture. Changing the user, conversation, target, or leaving the viewport invalidates the request. Every selection checks the latest allowed actions. Replaces the SwiftUI contextMenu entries closure. Vue drives the same from menuConfig + actions.",
-            "zh": "长按面板与指针（右键）菜单的同一个来源：availability(message) 同步读宿主手里核心 MessageActionAvailability 的快照，prefetch(ids) 在行进入视口时调用，hiddenActions 与 MessageActionSheet 同义，extraActions(message) 按这条消息给出宿主的条目（即 MessageActionSheet 的 actions，例如「举报」只出现在别人的消息上），perform(message, actionId) 两处共用。Kit 用 MessageActionSheet 的条目函数画两处；还没有快照时右键菜单只有一条不可点的「正在读取…」并触发预读。右键菜单打开期间，宿主带着新快照重画列表时，菜单就地跟随：「正在读取…」换成条目，核心不再允许的动作移除，宿主停用的条目置灰；菜单不关闭，锚定的一边仍在指针处。宿主作废了打开着的菜单那条消息的快照（消息被置顶、撤回、发送有了结果、连接变化，或快照放久了）并重画列表时，菜单回到「正在读取…」，Kit 自己对这条消息调一次 prefetch，快照回来前不重复请求：重新预读是 Kit 的职责，宿主只负责作废不再作数的快照并回应 prefetch。Flutter 在待开、显示和选择时校验同一可见消息及相册图片，切用户、切会话、换目标或滚离视口即撤销，选中前复查当前可用动作。取代 SwiftUI 的 contextMenu entries 闭包。Vue 由 menuConfig + actions 同源驱动。"
+            "en": "Optional imageCopy resolves visible row IDs to canonical targets and supplies current availability and the copy callback. One source for the long-press sheet and the pointer (right-click) menu: availability(message) reads the host's snapshot of the core's MessageActionAvailability, prefetch(ids) is called for rows coming on screen, hiddenActions as MessageActionSheet, extraActions(message) the host's entries for that message (MessageActionSheet's actions; a report action only on someone else's message), perform(message, actionId) for both. The kit builds both menus with the MessageActionSheet entry function; without a snapshot the pointer menu shows one disabled messageMenuLoading entry and prefetches. An open pointer menu follows the snapshot the host redraws the list with: the loading entry becomes the entries, an action the core no longer allows leaves, a host entry it disables is drawn disabled, all in the menu that is open (it does not close, and its anchored edge stays at the pointer). When the host drops the open menu's snapshot (the message was pinned, recalled or sent, the connection moved, or the snapshot grew old) and redraws, the menu shows the loading entry again and the kit calls prefetch for that message itself, once until a snapshot is back: asking again is the kit's job, the host only drops snapshots that no longer hold and answers prefetch. In Flutter the pending press, sheet, anchored menu and picker belong to one visible message and album picture. Changing the user, conversation, target, or leaving the viewport invalidates the request. Every selection checks the latest allowed actions. Replaces the SwiftUI contextMenu entries closure. Vue drives the same from menuConfig + actions.",
+            "zh": "可选 imageCopy 将可见行映射到规范复制目标，并提供当前状态和复制回调。长按面板与指针（右键）菜单的同一个来源：availability(message) 同步读宿主手里核心 MessageActionAvailability 的快照，prefetch(ids) 在行进入视口时调用，hiddenActions 与 MessageActionSheet 同义，extraActions(message) 按这条消息给出宿主的条目（即 MessageActionSheet 的 actions，例如「举报」只出现在别人的消息上），perform(message, actionId) 两处共用。Kit 用 MessageActionSheet 的条目函数画两处；还没有快照时右键菜单只有一条不可点的「正在读取…」并触发预读。右键菜单打开期间，宿主带着新快照重画列表时，菜单就地跟随：「正在读取…」换成条目，核心不再允许的动作移除，宿主停用的条目置灰；菜单不关闭，锚定的一边仍在指针处。宿主作废了打开着的菜单那条消息的快照（消息被置顶、撤回、发送有了结果、连接变化，或快照放久了）并重画列表时，菜单回到「正在读取…」，Kit 自己对这条消息调一次 prefetch，快照回来前不重复请求：重新预读是 Kit 的职责，宿主只负责作废不再作数的快照并回应 prefetch。Flutter 在待开、显示和选择时校验同一可见消息及相册图片，切用户、切会话、换目标或滚离视口即撤销，选中前复查当前可用动作。取代 SwiftUI 的 contextMenu entries 闭包。Vue 由 menuConfig + actions 同源驱动。"
           },
           "platforms": [
             "flutter",
@@ -11946,8 +11958,8 @@
       "name": "ImagePreviewModal",
       "category": "Media",
       "summary": {
-        "en": "Full-screen image viewer — zoom/pan, download with progress.",
-        "zh": "全屏图片查看器 —— 缩放 / 拖动，带进度下载。"
+        "en": "Full-screen image viewer with zoom, pan, download progress and an optional copy action.",
+        "zh": "全屏图片查看器，提供缩放、拖动、下载进度和可选的复制操作。"
       },
       "dataSource": {
         "en": "media resolved via client.media (off-thread, progressive)",
@@ -12062,6 +12074,42 @@
           ]
         },
         {
+          "name": "copyAction",
+          "type": "ImageCopyAction",
+          "required": false,
+          "description": {
+            "en": "The current image's exact CopyImageTarget and availability. Omit to hide the copy control.",
+            "zh": "当前图片的精确 CopyImageTarget 和可用状态。省略时隐藏复制控件。"
+          },
+          "platforms": [
+            "vue"
+          ]
+        },
+        {
+          "name": "copyTarget",
+          "type": "FlareCopyImageTarget",
+          "required": false,
+          "description": {
+            "en": "Canonical message ID, body or quote, and zero-based image index within that part.",
+            "zh": "规范消息 ID、正文或引用及该部位中的零基图序。"
+          },
+          "platforms": [
+            "flutter"
+          ]
+        },
+        {
+          "name": "copySource",
+          "type": "FlareImageCopySource",
+          "required": false,
+          "description": {
+            "en": "Host availability and callback for the current target. An optional Listenable refreshes availability in the open viewer.",
+            "zh": "当前目标的宿主状态与回调。可通过 Listenable 刷新已打开查看器的可用状态。"
+          },
+          "platforms": [
+            "flutter"
+          ]
+        },
+        {
           "name": "imageBuilder",
           "type": "host media builder",
           "description": {
@@ -12089,9 +12137,13 @@
         "failed",
         "reveal",
         "select",
-        "cancelSave"
+        "cancelSave",
+        "copyImage"
       ],
       "eventPlatforms": {
+        "copyImage": [
+          "vue"
+        ],
         "retry": [
           "vue"
         ],
@@ -12133,8 +12185,8 @@
         }
       },
       "notes": {
-        "en": "Vue closes through v-model:show and surfaces the primary action as primary-action; Flutter/iOS/Compose take onClose / onDownload. A message list opens it as the conversation's gallery (spec/image-gallery-vectors.json): previous / next page with the side keys, the arrow keys (Vue) and a sideways swipe while the image is not zoomed in; the key with nowhere to go is disabled. Vue names the dialog with alt or the localized image label; loading/error/retry defaults follow the provider locale, with explicit host strings taking precedence. Coarse pointers and compact viewports use the shared touch target; compact toolbars wrap into full-width transform controls and trailing file/close controls without overflow.",
-        "zh": "Vue 端通过 v-model:show 关闭,主操作是 primary-action;Flutter/iOS/Compose 是 onClose / onDownload。 消息列表把它作为会话图库打开(spec/image-gallery-vectors.json):previous / next 由两侧按键、方向键(Vue)和未放大时的横向滑动触发;到头的一侧按键禁用。 Vue 对话框以 alt 或本地化图片名称命名，加载/失败/重试默认跟随语言，宿主显式文案优先。粗指针和紧凑视口使用共享触控目标；紧凑工具栏将变换控件和靠后的文件/关闭控件分行，避免越界。"
+        "en": "With copy available, the toolbar and Ctrl or Command + C send the same image target while preserving the viewer's paging and native text copying. Preparing keeps a disabled control. Unavailable hides it. The host handles authorization, conversion, and clipboard writing. Vue closes through v-model:show and surfaces the primary action as primary-action; Flutter/iOS/Compose take onClose / onDownload. A message list opens it as the conversation's gallery (spec/image-gallery-vectors.json): previous / next page with the side keys, the arrow keys (Vue) and a sideways swipe while the image is not zoomed in; the key with nowhere to go is disabled. Vue names the dialog with alt or the localized image label; loading/error/retry defaults follow the provider locale, with explicit host strings taking precedence. Coarse pointers and compact viewports use the shared touch target; compact toolbars wrap into full-width transform controls and trailing file/close controls without overflow.",
+        "zh": "可用时，工具栏和 Ctrl 或 Command + C 发出同一个图片目标，保留图库翻页和原生文字复制。准备中保留禁用控件，不可用时隐藏。宿主负责授权、格式转换和系统剪贴板写入。Vue 端通过 v-model:show 关闭,主操作是 primary-action;Flutter/iOS/Compose 是 onClose / onDownload。 消息列表把它作为会话图库打开(spec/image-gallery-vectors.json):previous / next 由两侧按键、方向键(Vue)和未放大时的横向滑动触发;到头的一侧按键禁用。 Vue 对话框以 alt 或本地化图片名称命名，加载/失败/重试默认跟随语言，宿主显式文案优先。粗指针和紧凑视口使用共享触控目标；紧凑工具栏将变换控件和靠后的文件/关闭控件分行，避免越界。"
       },
       "platformAliases": {
         "flutter": {
@@ -40363,7 +40415,8 @@
       "behavior": {
         "interaction": "controlledIntentCallbacks",
         "disabledSuppressesIntent": true,
-        "loadingPreservesGeometry": true
+        "loadingPreservesGeometry": true,
+        "imageCopy": "Vue and Flutter expose independent quote thumbnail actions and retain the single-line summary as the original-message locator."
       },
       "state": {
         "required": [
@@ -40457,7 +40510,8 @@
       "behavior": {
         "interaction": "controlledIntentCallbacks",
         "disabledSuppressesIntent": true,
-        "loadingPreservesGeometry": true
+        "loadingPreservesGeometry": true,
+        "imageCopy": "Vue and Flutter copy only a host-projected canonical message, part and local image index. A menu opened off the album tiles has no image copy action."
       },
       "state": {
         "required": [

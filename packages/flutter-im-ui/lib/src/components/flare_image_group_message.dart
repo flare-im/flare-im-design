@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'dart:async';
 
@@ -138,12 +139,13 @@ class FlareImageGroupMessage extends StatelessWidget {
     FlareImageGroupLayout layout,
     FlareColors colors,
     FlareStrings strings,
-    ValueChanged<int?>? press, {
+    FlareAlbumPressScope? press, {
     double? height,
   }) {
     final image = images[index];
     final covered = layout.covers(index);
     final open = onOpen;
+    final openMenu = open == null ? null : press?.openMenu;
     final label = covered
         ? strings.messageImageGroupItemMore(
             index + 1,
@@ -151,6 +153,40 @@ class FlareImageGroupMessage extends StatelessWidget {
             layout.more,
           )
         : strings.messageImageGroupItem(index + 1, images.length);
+    final picture = _picture(
+      context,
+      image,
+      tileWidth,
+      colors,
+      covered ? layout.more : 0,
+    );
+    final tile = openMenu == null
+        ? GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: open == null ? null : () => open(index),
+            child: picture,
+          )
+        : CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.contextMenu): () =>
+                  openMenu(index),
+              const SingleActivator(LogicalKeyboardKey.f10, shift: true): () =>
+                  openMenu(index),
+            },
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                picture,
+                Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    onTap: () => open!(index),
+                    focusColor: colors.focusRing,
+                  ),
+                ),
+              ],
+            ),
+          );
     return SizedBox(
       width: tileWidth,
       height:
@@ -164,21 +200,7 @@ class FlareImageGroupMessage extends StatelessWidget {
         label: image.animated ? '$label\n${strings.imageAnimated}' : label,
         excludeSemantics: true,
         onTap: open == null ? null : () => open(index),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: open == null ? null : () => open(index),
-          child: _pressReport(
-            press,
-            index,
-            _picture(
-              context,
-              image,
-              tileWidth,
-              colors,
-              covered ? layout.more : 0,
-            ),
-          ),
-        ),
+        child: _pressReport(press?.onPress, index, tile),
       ),
     );
   }

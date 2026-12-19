@@ -5502,8 +5502,8 @@
         ]
       },
       "summary": {
-        "en": "Full-screen image viewer — zoom/pan, download with progress.",
-        "zh": "全屏图片查看器 —— 缩放 / 拖动，带进度下载。"
+        "en": "Full-screen image viewer with zoom, pan, download progress and an optional copy action.",
+        "zh": "全屏图片查看器，提供缩放、拖动、下载进度和可选的复制操作。"
       },
       "aliases": [
         "Media",
@@ -5522,7 +5522,8 @@
         "failed",
         "reveal",
         "select",
-        "cancelSave"
+        "cancelSave",
+        "copyImage"
       ],
       "states": [
         "loading",
@@ -5540,7 +5541,8 @@
         "failed",
         "reveal",
         "select",
-        "cancelSave"
+        "cancelSave",
+        "copyImage"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -5582,7 +5584,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ImagePreviewModal",
-      "searchText": "imagepreviewmodal media im-ui stable media media & uploads 媒体与上传 loading ready zoomed downloading update:show primaryaction previous next retry loaded failed reveal select cancelsave supportsconfiguration supportsresponsive full-screen image viewer — zoom/pan, download with progress. 全屏图片查看器 —— 缩放 / 拖动，带进度下载。"
+      "searchText": "imagepreviewmodal media im-ui stable media media & uploads 媒体与上传 loading ready zoomed downloading update:show primaryaction previous next retry loaded failed reveal select cancelsave copyimage supportsconfiguration supportsresponsive full-screen image viewer with zoom, pan, download progress and an optional copy action. 全屏图片查看器，提供缩放、拖动、下载进度和可选的复制操作。"
     },
     {
       "name": "VideoPlayerModal",

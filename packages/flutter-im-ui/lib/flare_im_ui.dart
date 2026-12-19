@@ -32,6 +32,7 @@ export 'src/models/invite_data.dart';
 export 'src/models/rich_doc.dart';
 export 'src/models/image_group_layout.dart';
 export 'src/models/image_gallery.dart';
+export 'src/models/image_copy.dart';
 export 'src/models/markdown_preview.dart';
 export 'src/models/message_preview.dart';
 export 'src/models/locate_message.dart';

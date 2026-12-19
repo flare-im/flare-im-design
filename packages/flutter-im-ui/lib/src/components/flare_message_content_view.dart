@@ -857,8 +857,12 @@ class FlareMessageContentView extends StatelessWidget {
     final id = messageId;
     final press = FlareMediaScope.pressPictureOf(context);
     if (id == null || press == null) return album;
+    final open = context
+        .getInheritedWidgetOfExactType<FlareMediaScope>()
+        ?.openPictureMenu;
     return FlareAlbumPressScope(
       onPress: (index) => press(id, index),
+      openMenu: open == null ? null : (index) => open(id, index),
       child: album,
     );
   }

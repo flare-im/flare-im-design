@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart'
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 
+import '../models/image_copy.dart';
 import '../models/image_gallery.dart';
 import '../models/message_content.dart';
 import '../models/message_data.dart';
@@ -477,6 +478,7 @@ class _FlareMessageListState extends State<FlareMessageList>
   @override
   void initState() {
     super.initState();
+    widget.menu?.imageCopy?.updates?.addListener(_onImageCopyUpdate);
     _spent = widget.entry?.occurrence;
     WidgetsBinding.instance.addObserver(this);
     _detachedSinceRows = widget.hasNewer;
@@ -520,6 +522,12 @@ class _FlareMessageListState extends State<FlareMessageList>
   @override
   void didUpdateWidget(FlareMessageList oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final previousCopyUpdates = oldWidget.menu?.imageCopy?.updates;
+    final copyUpdates = widget.menu?.imageCopy?.updates;
+    if (!identical(previousCopyUpdates, copyUpdates)) {
+      previousCopyUpdates?.removeListener(_onImageCopyUpdate);
+      copyUpdates?.addListener(_onImageCopyUpdate);
+    }
     _laidOutController = (oldWidget.controller ?? _ownedHandle).scroll;
     // A handle the list no longer answers for reports no rows again.
     if (!identical(oldWidget.controller, widget.controller))
@@ -612,6 +620,7 @@ class _FlareMessageListState extends State<FlareMessageList>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.menu?.imageCopy?.updates?.removeListener(_onImageCopyUpdate);
     _finishEntry();
     _locateClock.dispose();
     _handle._detach(this);

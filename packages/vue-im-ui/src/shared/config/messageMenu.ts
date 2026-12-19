@@ -1,3 +1,4 @@
+import type { ImageCopySource } from "../contracts/image-copy";
 import type { FlareMessageIntentAction } from "../contracts/message-intent";
 import type { InjectionKey, ComputedRef } from "vue";
 import type { MessageLike } from "../contracts/messageRow";
@@ -65,6 +66,7 @@ export interface MessageMenuResolveContext {
 export type MessageMenuAvailability = (message: MessageLike) => Partial<MessageActionAvailability> | null | undefined;
 
 export interface MessageMenuConfig {
+  imageCopy?: ImageCopySource;
   actions?: MessageMenuActionsConfig;
   resolveVisible?: (ctx: MessageMenuResolveContext) => MessageMenuActionsConfig | void;
   mediaSave?: (message: MessageLike, index?: number) => {
@@ -111,6 +113,7 @@ export function mergeMessageMenuConfig(...layers: Array<MessageMenuConfig | unde
   const resolveVisibleList: NonNullable<MessageMenuConfig["resolveVisible"]>[] = [];
   const availabilityList: MessageMenuAvailability[] = [];
   let mediaSave: MessageMenuConfig["mediaSave"];
+  let imageCopy: MessageMenuConfig["imageCopy"];
   let resolveMediaAction: MessageMenuConfig["resolveMediaAction"];
   let retryUnavailableReason: string | undefined;
 
@@ -119,6 +122,7 @@ export function mergeMessageMenuConfig(...layers: Array<MessageMenuConfig | unde
     if (layer.actions) Object.assign(actions, layer.actions);
     if (layer.resolveVisible) resolveVisibleList.push(layer.resolveVisible);
     if (layer.mediaSave) mediaSave = layer.mediaSave;
+    if (layer.imageCopy) imageCopy = layer.imageCopy;
     if (layer.resolveMediaAction) resolveMediaAction = layer.resolveMediaAction;
     if (layer.availability) availabilityList.push(layer.availability);
     if (layer.retryUnavailableReason) retryUnavailableReason = layer.retryUnavailableReason;
@@ -155,7 +159,7 @@ export function mergeMessageMenuConfig(...layers: Array<MessageMenuConfig | unde
           return Object.keys(merged).length > 0 ? merged : undefined;
         };
 
-  return { actions, resolveVisible, mediaSave, resolveMediaAction, availability, retryUnavailableReason };
+  return { actions, resolveVisible, mediaSave, imageCopy, resolveMediaAction, availability, retryUnavailableReason };
 }
 
 /**

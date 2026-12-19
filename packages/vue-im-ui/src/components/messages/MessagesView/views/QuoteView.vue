@@ -1,16 +1,28 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, inject } from "vue";
+import MessageQuoteThumbnail, { quoteImagePreviewKey } from '../../MessageQuoteThumbnail.vue';
 import { ReturnUpBackOutline } from "../../../../shared/icon-glyphs";
 import { NIcon } from "naive-ui";
 import type { ContentElem } from "../../../../utils/contentElem";
-import { pickNestedPayload } from "../../../../utils/contentElem";
-import { readString } from "../../../../utils/contentData";
+import { messageImageBody, normalizeToContentElem, pickNestedPayload, quotePayload } from "../../../../utils/contentElem";
+import { asRecord, readString } from "../../../../utils/contentData";
 import PlainTextEmojiRich from "../../../shared/PlainTextEmojiRich.vue";
 import { useFlareI18nOptional } from "../../../../shared/i18n/useFlareI18n";
 import { flareQuoteSenderText } from "../../../../utils/displayName";
+import ImageView from "./ImageView.vue";
+import ImageGroupView from "./ImageGroupView.vue";
+import type { MessageMediaDownloadUiState } from "../../MessageBubble.vue";
 
 const props = withDefaults(
-  defineProps<{ content: ContentElem; isSelf: boolean; messageExtra?: Record<string, unknown> }>(),
+  defineProps<{
+    content: ContentElem;
+    isSelf: boolean;
+    messageId?: string;
+    messageExtra?: Record<string, unknown>;
+    mediaAction?: "download" | "openFolder" | null;
+    mediaState?: MessageMediaDownloadUiState | null;
+    pictureMediaAction?: (index: number) => "download" | "openFolder" | null;
+  }>(),
   {
     messageExtra: () => ({}),
   },
@@ -18,13 +30,13 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (event: "locate-message", messageId: string): void;
+  (event: "media-action", action: "download" | "openFolder", pictureIndex?: number): void;
 }>();
 const { t } = useFlareI18nOptional();
 
-const payload = computed(() => {
-  const nested = pickNestedPayload(props.content, "quote");
-  return Object.keys(nested).length ? nested : (props.content as Record<string, unknown>);
-});
+const payload = computed(() => quotePayload(props.content));
+const currentContent = computed(() => asRecord(payload.value.currentContent));
+const currentImage = computed(() => messageImageBody(props.content));
 
 const quotedMessageId = computed(() => readString(payload.value, "quotedMessageId"));
 /** The list says whether a tap would reach the quoted message; on its own, assume it would. */
@@ -46,19 +58,21 @@ const quotedPreview = computed(() =>
 const currentText = computed(() => {
   const direct = readString(payload.value, "currentText", "text", "body");
   if (direct) return direct;
-  const currentContent = pickNestedPayload(payload.value as ContentElem, "currentContent");
-  const currentData = pickNestedPayload(currentContent as ContentElem, "data");
+  const current = currentContent.value;
+  const currentData = pickNestedPayload(current as ContentElem, "data");
   return (
-    readString(currentContent, "text", "body") ||
+    readString(normalizeToContentElem(current) ?? current, "text", "body") ||
     readString(currentData, "text", "body") ||
     // The outer preview can contain the original, including when that source was recalled.
     t("preview.message")
   );
 });
+const quoteImage = inject(quoteImagePreviewKey, undefined);
 </script>
 
 <template>
   <div class="im-quote" :class="{ 'im-quote--outgoing': isSelf }">
+    <div class="im-quote__source-row" :class="{ 'has-image': quoteImage }">
     <button
       v-if="quotedMessageId && locatable"
       type="button"
@@ -74,11 +88,23 @@ const currentText = computed(() => {
       <span>{{ quotedSender }}</span>
       <strong>{{ quotedPreview || t("preview.message") }}</strong>
     </div>
-    <PlainTextEmojiRich class="im-quote__body" :text="currentText" />
+      <MessageQuoteThumbnail v-if="quoteImage"
+        :locate="quotedMessageId && locatable ? () => emit('locate-message', quotedMessageId) : undefined" />
+    </div>
+  <ImageView v-if="currentImage?.contentType === 'image'" :content="currentImage" :is-self="isSelf"
+    :message-id="messageId" :media-action="mediaAction" :media-state="mediaState"
+    @media-action="emit('media-action', $event)" />
+  <ImageGroupView v-else-if="currentImage?.contentType === 'image_group'" :content="currentImage" :is-self="isSelf"
+    :message-id="messageId" :picture-media-action="pictureMediaAction"
+    @media-action="(action, index) => emit('media-action', action, index)" />
+  <PlainTextEmojiRich v-else class="im-quote__body" :text="currentText" />
   </div>
 </template>
 
 <style scoped>
+.im-quote__source-row { display: contents; }
+.im-quote__source-row.has-image { display: flex; align-items: center; gap: var(--flare-size-spacing-xs); }
+.im-quote__source-row.has-image > .im-quote__source { flex: 1; min-width: 0; }
 .im-quote__source {
   --flare-component-quote-fill: var(--flare-color-message-reply-background);
 

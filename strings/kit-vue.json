@@ -1199,6 +1199,22 @@
       "zh-CN": "预览图片",
       "en-US": "Preview image"
     },
+    "media.copyImage": {
+      "zh-CN": "复制图片",
+      "en-US": "Copy image"
+    },
+    "media.imageCopyPreparing": {
+      "zh-CN": "正在准备图片…",
+      "en-US": "Preparing image…"
+    },
+    "media.quotedImage": {
+      "zh-CN": "查看引用图片",
+      "en-US": "View quoted image"
+    },
+    "media.locateQuotedImage": {
+      "zh-CN": "定位到原消息",
+      "en-US": "Go to original message"
+    },
     "media.downloadImage": {
       "zh-CN": "下载图片",
       "en-US": "Download image"

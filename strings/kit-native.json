@@ -2312,6 +2312,10 @@
       "",
       "// en: Show in folder",
       "/// A saved file's key: shows it in its folder (desktop), or where it was saved.",
+      "mediaCopyImage",
+      "mediaImageCopyPreparing",
+      "mediaQuotedImage",
+      "mediaLocateQuotedImage",
       "showInFolder",
       "mediaFileMoved",
       "mediaSavedToDevice",
@@ -17454,6 +17458,34 @@
         "android",
         "flutter",
         "ios"
+      ]
+    },
+    "mediaCopyImage": {
+      "zh": "复制图片",
+      "en": "Copy image",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "mediaImageCopyPreparing": {
+      "zh": "正在准备图片…",
+      "en": "Preparing image…",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "mediaQuotedImage": {
+      "zh": "查看引用图片",
+      "en": "View quoted image",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "mediaLocateQuotedImage": {
+      "zh": "定位到原消息",
+      "en": "Go to original message",
+      "kits": [
+        "flutter"
       ]
     },
     "showInFolder": {

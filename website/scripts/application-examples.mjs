@@ -1,5 +1,24 @@
 // Each example binds state and callbacks owned by the host screen.
 export const applicationExamples = {
+  ImagePreviewModal: [{
+    title: { en: "Copy the image currently shown", zh: "复制当前查看的图片" },
+    description: {
+      en: "The host supplies the exact target for this page and handles the copy intent.",
+      zh: "宿主提供当前页的精确目标并处理复制意图。",
+    },
+    vue: `<FlareImagePreview
+  :show="viewerOpen"
+  :image-src="resolvedImageUrl"
+  :copy-action="{ target: currentImageTarget, state: imageCopyState }"
+  @copy-image="copyImage"
+/>`,
+    flutter: `FlareImagePreview(
+  show: viewerOpen,
+  imageSrc: resolvedImageUrl,
+  copyTarget: currentImageTarget,
+  copySource: FlareImageCopySource(state: imageCopyStateFor, onCopyImage: copyImage),
+)`,
+  }],
   SyncIndicator: [{
     title: { en: "Inbox sync", zh: "会话同步" },
     description: {

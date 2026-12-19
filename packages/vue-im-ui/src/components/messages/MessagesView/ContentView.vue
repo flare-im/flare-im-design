@@ -246,7 +246,11 @@ const displayedCustomSummary = computed(() => {
     <QuoteView
       v-else-if="viewType === 'quote' && viewProps"
       v-bind="viewProps"
+      :media-action="mediaAction"
+      :media-state="mediaState"
+      :picture-media-action="pictureMediaAction"
       @locate-message="emit('locate-message', $event)"
+      @media-action="(action, index) => emit('media-action', action, index)"
     />
     <LinkCardView v-else-if="viewType === 'linkCard' && viewProps" v-bind="viewProps" />
     <ForwardView v-else-if="viewType === 'forward' && viewProps" v-bind="viewProps" />

@@ -27,8 +27,17 @@ extension _FlareMessageListView on _FlareMessageListState {
         downloadStates: _downloadStates,
         pressPicture: (id, index) =>
             _pressedPicture = index == null ? null : (id: id, index: index),
+        openPictureMenu: widget.menu?.imageCopy == null
+            ? null
+            : (id, index) {
+                final row = widget.messages
+                    .where((message) => message.id == id)
+                    .firstOrNull;
+                if (row != null) _openMenuSheet(row, focusedPicture: index);
+              },
         child: FlareImageGalleryScope(
           items: _gallery(),
+          imageCopy: widget.menu?.imageCopy,
           retryImage: _allows(FlareMessageIntentAction.retryImage)
               ? _retryGalleryPicture
               : null,

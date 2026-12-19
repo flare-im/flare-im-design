@@ -6,6 +6,7 @@ import { h, ref } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
+import type { ImageCopySource } from "../../shared/contracts/image-copy";
 import type { MessageMediaDownloadUiState } from "../../shared/contracts/media";
 import FlareActionMenu from "../general/FlareActionMenu.vue";
 import MessageBubble from "./MessageBubble.vue";
@@ -28,14 +29,14 @@ const picture: MessageLike = {
 const hosts: ReturnType<typeof mount>[] = [];
 afterEach(() => { hosts.splice(0).forEach((host) => host.unmount()); vi.restoreAllMocks(); });
 
-function mountAlbumMenu(onMediaAction: (...args: unknown[]) => void, source = ref(album)) {
+function mountAlbumMenu(onMediaAction: (...args: unknown[]) => void, source = ref(album), imageCopy?: ImageCopySource) {
   const host = mount(FlareUiProvider, {
     props: { themeMode: "light", locale: "zh-CN", layoutMode: "pc" },
     slots: {
       default: () => h(MessageMenu, {
         message: source.value, currentUserId: "me", presentation: "dropdown", enableContextMenu: true, onMediaAction,
-        menuConfig: { resolveMediaAction: (ctx: { pictureIndex?: number }) => (ctx.pictureIndex === 2 ? "locate" : "save") },
-      }, { default: () => h("div", [0, 1, 2].map((index) => h("div", { class: "tile", "data-album-index": index }))) }),
+        menuConfig: { imageCopy, resolveMediaAction: (ctx: { pictureIndex?: number }) => (ctx.pictureIndex === 2 ? "locate" : "save") },
+      }, { default: () => h("div", [0, 1, 2].map((index) => h("button", { class: "tile", "data-album-index": index }))) }),
     },
     attachTo: document.body,
   });
@@ -46,6 +47,63 @@ const ids = (host: ReturnType<typeof mount>) =>
   (host.findComponent(FlareActionMenu).props("items") as { id: string }[]).map((item) => item.id);
 
 describe("album menu (P6-8)", () => {
+  it("refreshes the opened target's state and retires a remapped target", async () => {
+    const onCopyImage = vi.fn();
+    const canonical = ref("original");
+    const state = ref<"available" | "preparing" | "unavailable">("unavailable");
+    const host = mountAlbumMenu(vi.fn(), ref(album), {
+      targetForBody: (_, imageIndex) => ({ messageId: canonical.value, part: "body", imageIndex }),
+      state: () => state.value, onCopyImage,
+    });
+    await host.findAll(".tile")[1].trigger("contextmenu");
+    const menu = host.findComponent(FlareActionMenu);
+    expect(ids(host)).not.toContain("copyImage");
+    state.value = "preparing";
+    await flushPromises();
+    expect(menu.props("items").find(item => item.id === "copyImage")).toMatchObject({ enabled: false });
+    state.value = "available";
+    await flushPromises();
+    menu.vm.$emit("select", "copyImage");
+    expect(onCopyImage).toHaveBeenCalledExactlyOnceWith({ messageId: "original", part: "body", imageIndex: 1 });
+
+    await host.findAll(".tile")[1].trigger("contextmenu");
+    canonical.value = "replacement";
+    await flushPromises();
+    expect(host.findComponent(FlareActionMenu).exists()).toBe(false);
+    menu.vm.$emit("select", "copyImage");
+    expect(onCopyImage).toHaveBeenCalledTimes(1);
+  });
+
+  it("dispatches only the focused or hit image and never a default album index", async () => {
+    const onCopyImage = vi.fn();
+    const state = ref<"available" | "preparing" | "unavailable">("available");
+    const host = mountAlbumMenu(vi.fn(), ref(album), {
+      targetForBody: (id, imageIndex) => ({ messageId: `canonical:${id}`, part: "body", imageIndex }),
+      state: () => state.value, onCopyImage,
+    });
+    await host.get(".message-menu-anchor").trigger("contextmenu");
+    await flushPromises();
+    expect(ids(host)).not.toContain("copyImage");
+
+    await host.findAll(".tile")[1].trigger("keydown", { key: "F10", shiftKey: true });
+    await flushPromises();
+    expect(ids(host)).toContain("copyImage");
+    host.findComponent(FlareActionMenu).vm.$emit("select", "copyImage");
+    expect(onCopyImage).toHaveBeenCalledWith({ messageId: "canonical:album-1", part: "body", imageIndex: 1 });
+
+    state.value = "preparing";
+    await host.findAll(".tile")[2].trigger("contextmenu");
+    await flushPromises();
+    const menu = host.findComponent(FlareActionMenu);
+    expect(menu.props("items").find(item => item.id === "copyImage")).toMatchObject({ enabled: false });
+    menu.vm.$emit("select", "copyImage");
+    expect(onCopyImage).toHaveBeenCalledTimes(1);
+    state.value = "unavailable";
+    await host.findAll(".tile")[2].trigger("contextmenu");
+    await flushPromises();
+    expect(ids(host)).not.toContain("copyImage");
+  });
+
   it("closes if the targeted image is replaced in the same album tile", async () => {
     const source = ref(album);
     const host = mountAlbumMenu(vi.fn(), source);

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:video_player/video_player.dart';
 
 import '../models/image_gallery.dart';
+import '../models/image_copy.dart';
 import '../models/message_content.dart';
 import 'flare_media_image.dart';
 import 'flare_image_preview.dart';
@@ -277,6 +278,8 @@ bool flarePresentImage(
   VoidCallback? onDownload,
   VoidCallback? onReveal,
   ValueListenable<FlareMediaDownloadState?>? downloadState,
+  FlareCopyImageTarget? copyTarget,
+  FlareImageCopySource? copySource,
 }) {
   final picture = flarePictureSource(image, preferThumbnail: false);
   if (picture.src.isEmpty) return false;
@@ -295,6 +298,8 @@ bool flarePresentImage(
       onDownload: onDownload,
       onReveal: onReveal,
       downloadState: downloadState,
+      copyTarget: copyTarget,
+      copySource: copySource,
     ),
   );
   return true;
@@ -320,6 +325,7 @@ bool flareOpenImage(
   if (!canShowMediaDialog(context)) return false;
   final owner = context.findAncestorStateOfType<_GalleryOwner>();
   final gallery = owner?.widget;
+  final copySource = gallery?.imageCopy;
   final items = gallery?.items;
   final start = items == null || messageId == null
       ? null
@@ -331,6 +337,10 @@ bool flareOpenImage(
       onDownload: onDownload,
       onReveal: onReveal,
       downloadState: downloadState,
+      copyTarget: messageId == null
+          ? null
+          : copySource?.bodyTarget(messageId, index),
+      copySource: copySource,
     );
   }
   final download = gallery!.download;
@@ -349,6 +359,9 @@ bool flareOpenImage(
       scope: scope,
       images: [for (final item in items) item.image],
       initialIndex: start,
+      copyTargetAt: (i) =>
+          copySource?.bodyTarget(items[i].messageId, items[i].index),
+      copySource: copySource,
       retryImageAt: retryImage == null ? null : (i) => retryImage(items[i]),
       onDownload: download == null ? null : (i) => download(items[i]),
       onReveal: reveal == null ? null : (i) => reveal(items[i]),
@@ -375,11 +388,13 @@ class FlareImageGalleryScope extends StatefulWidget {
     this.downloadStateOf,
     this.retryImage,
     this.onShow,
+    this.imageCopy,
     required this.child,
   });
 
   final Widget child;
   final List<FlareImageGalleryItem> items;
+  final FlareImageCopySource? imageCopy;
 
   /// The picture on screen in the open gallery, by message and picture
   /// index: told when the gallery opens and each time it pages to another
@@ -464,7 +479,13 @@ class _GalleryOwner extends MediaDialogOwner<FlareImageGalleryScope> {
     super.didUpdateWidget(oldWidget);
     _checkVideo();
     final scope = _scope;
-    if (scope == null || identical(widget.items, oldWidget.items)) return;
+    if (scope == null) return;
+    if (!identical(widget.imageCopy, oldWidget.imageCopy)) {
+      scope.revoke();
+      release(scope);
+      return;
+    }
+    if (identical(widget.items, oldWidget.items)) return;
     final current = {
       for (final item in widget.items) (item.messageId, item.index): item.image,
     };
@@ -578,6 +599,7 @@ class FlareMediaScope extends InheritedWidget {
     required this.controller,
     this.downloadStates,
     this.pressPicture,
+    this.openPictureMenu,
     required super.child,
   });
 
@@ -589,6 +611,7 @@ class FlareMediaScope extends InheritedWidget {
   /// Told which picture of an album a press is on (its index), then null when
   /// the press ends: the message menu that press opens acts on that picture.
   final void Function(String messageId, int? index)? pressPicture;
+  final void Function(String messageId, int index)? openPictureMenu;
 
   static FlareMediaController? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FlareMediaScope>()?.controller;
@@ -625,13 +648,15 @@ class FlareAlbumPressScope extends InheritedWidget {
   const FlareAlbumPressScope({
     super.key,
     required this.onPress,
+    this.openMenu,
     required super.child,
   });
 
   final ValueChanged<int?> onPress;
+  final ValueChanged<int>? openMenu;
 
-  static ValueChanged<int?>? maybeOf(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<FlareAlbumPressScope>()?.onPress;
+  static FlareAlbumPressScope? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<FlareAlbumPressScope>();
 
   @override
   bool updateShouldNotify(FlareAlbumPressScope oldWidget) => false;

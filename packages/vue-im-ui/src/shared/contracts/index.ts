@@ -95,6 +95,7 @@ export {
   toastVariantFromTone,
   type FlareLegacyConnectionTone,
 } from "./tone";
+export type { CopyImageTarget, ImageCopyAction, ImageCopySource, ImageCopyState, QuotedImagePreview } from "./image-copy";
 export type { MessageLike } from "./messageRow";
 export { findMessage, resolveMessageId } from "./messageRow";
 export {

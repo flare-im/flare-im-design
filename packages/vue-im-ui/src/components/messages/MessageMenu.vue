@@ -2,6 +2,7 @@
 import { computed, ref, watch, watchEffect } from "vue";
 import { NPopover } from "naive-ui";
 import type { MessageMenuPresentation } from "../../composables/chat/useMessageMenuInteraction";
+import { sameCopyImageTarget, type CopyImageTarget } from "../../shared/contracts/image-copy";
 import type { MessageMenuConfig } from "../../shared/config/messageMenu";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import { messageCopyBody } from "../../utils/messageActionAvailability";
@@ -12,6 +13,8 @@ import {
   buildMessageContextSheetModel,
   buildMessageMenuItems,
   MESSAGE_MENU_REACTIONS_KEY,
+  messageImageCopyAction,
+  messageImageCopyTarget,
   resolveMessageMenuAction,
   type MessageMenuExtension,
 } from "../../utils/buildMessageMenuOptions";
@@ -85,6 +88,9 @@ const placement = ref<NonNullable<typeof props.dropdownPlacement>>("bottom-start
 const menuPoint = ref<{ x: number; y: number } | null>(null);
 /** The album picture this opening of the menu was pressed on, if any (P6-8). */
 const pressedPicture = ref<number | undefined>(undefined);
+let openedCopyTarget: CopyImageTarget | undefined;
+const currentCopyTarget = computed(() =>
+  messageImageCopyTarget(props.message, props.menuConfig, pressedPicture.value));
 const { t } = useFlareI18n();
 
 const sheetModel = computed(() =>
@@ -113,6 +119,10 @@ function retireMenu() {
 useMessageMenuSource(props, () => menuOpen.value || sheetOpen.value || pickerOpen.value || selectingText.value,
   retireMenu, () => anchorRef.value, () => pressedPicture.value);
 watch([() => props.presentation, () => props.suppressMenu], retireMenu);
+watch(currentCopyTarget, (target) => {
+  if ((menuOpen.value || sheetOpen.value) &&
+      (target || openedCopyTarget) && !sameCopyImageTarget(target, openedCopyTarget)) retireMenu();
+});
 watch(() => selectingText.value ? selectableText.value : "", (_, previous) => {
   if (previous) selectingText.value = false;
 });
@@ -127,6 +137,13 @@ watchEffect(() => {
 });
 
 function dispatch(key: string): void {
+  if (key === "copyImage") {
+    const action = messageImageCopyAction(props.message, props.menuConfig, pressedPicture.value);
+    if (action?.state === "available" && sameCopyImageTarget(action.target, openedCopyTarget)) {
+      props.menuConfig?.imageCopy?.onCopyImage(action.target);
+    }
+    return;
+  }
   if (key === "cancelSave") {
     props.menuConfig?.mediaSave?.(props.message, pressedPicture.value)?.cancel?.();
     return;
@@ -265,6 +282,7 @@ function openMenu(point?: { x: number; y: number }, pressed?: EventTarget | null
   if (props.suppressMenu || document.hidden || !messageMenuSource(props)) return;
   picked = false;
   pressedPicture.value = flareAlbumPictureIndex(pressed);
+  openedCopyTarget = currentCopyTarget.value;
   if (useBottomSheet.value) {
     sheetMounted.value = true;
     sheetOpen.value = true;
@@ -286,6 +304,15 @@ function onContextMenu(event: MouseEvent): void {
   openMenu({ x: event.clientX, y: event.clientY }, event.target);
 }
 
+function onAlbumMenuKey(event: KeyboardEvent): void {
+  if (!props.menuConfig?.imageCopy || event.defaultPrevented || event.isComposing ||
+      flareAlbumPictureIndex(event.target) === undefined) return;
+  if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openMenu(undefined, event.target);
+}
+
 defineExpose({ openMenu });
 </script>
 
@@ -294,7 +321,7 @@ defineExpose({ openMenu });
     <slot />
   </template>
   <template v-else>
-    <div ref="anchorRef" class="message-menu-anchor" :class="{ 'has-reactions': hasReactions, 'is-menu-open': menuOpen || pickerOpen }" @contextmenu="onContextMenu">
+    <div ref="anchorRef" class="message-menu-anchor" :class="{ 'has-reactions': hasReactions, 'is-menu-open': menuOpen || pickerOpen }" @contextmenu="onContextMenu" @keydown="onAlbumMenuKey">
       <slot />
     </div>
     <FlareBottomSheet v-if="selectingText" open :title="t('message.selectText')" @close="selectingText = false">

@@ -498,10 +498,28 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
               ),
             ),
           );
-    if (onCard) return strip;
+    final image = quote.quotedImage;
+    final quoteStrip =
+        image == null ||
+            image.target.part != FlareCopyImagePart.quote ||
+            b.multiSelectMode
+        ? strip
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: strip),
+              const SizedBox(width: FlareSizes.spacingXs),
+              FlareQuotedImageThumbnail(
+                image: image,
+                source: b.imageCopy,
+                locate: id == null || locate == null ? null : () => locate(id),
+              ),
+            ],
+          );
+    if (onCard) return quoteStrip;
     return Padding(
       padding: const EdgeInsets.only(bottom: FlareSizes.spacingXs),
-      child: strip,
+      child: quoteStrip,
     );
   }
 }

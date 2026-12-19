@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/image_gallery.dart' show flareLocalFileName;
+import '../models/image_copy.dart';
 import '../models/message_content.dart';
 import 'flare_image_placeholder.dart';
 import 'flare_media_image.dart';
@@ -71,6 +72,8 @@ class FlareImagePreview extends StatefulWidget {
     this.onCancel,
     this.footer,
     this.downloadIssue,
+    this.copyTarget,
+    this.copySource,
   });
 
   final bool show;
@@ -137,6 +140,8 @@ class FlareImagePreview extends StatefulWidget {
   /// Why the last save did not stick (a failed download, a moved file),
   /// already worded: the download key is named after it and saves again.
   final String? downloadIssue;
+  final FlareCopyImageTarget? copyTarget;
+  final FlareImageCopySource? copySource;
 
   /// Present as a full-screen dialog route. With [downloadState] the key
   /// follows the picture's download while the preview is open: pressing
@@ -155,6 +160,8 @@ class FlareImagePreview extends StatefulWidget {
     ValueListenable<FlareMediaDownloadState?>? downloadState,
     Widget Function(BuildContext context, String imageSrc)? imageBuilder,
     bool allowLocalFile = false,
+    FlareCopyImageTarget? copyTarget,
+    FlareImageCopySource? copySource,
   }) {
     Widget preview(BuildContext ctx, FlareMediaDownloadState? state) =>
         FlareImagePreview(
@@ -179,6 +186,8 @@ class FlareImagePreview extends StatefulWidget {
           onDownload: state?.isUnavailable == true ? null : onDownload,
           onReveal: state?.isUnavailable == true ? null : onReveal,
           imageBuilder: imageBuilder,
+          copyTarget: copyTarget,
+          copySource: copySource,
         );
     return showMediaDialog(
       context,
@@ -214,6 +223,8 @@ class FlareImagePreview extends StatefulWidget {
     String? Function(int index)? timeLabelAt,
     Future<FlareImageContent?> Function(int index)? retryImageAt,
     ValueChanged<int>? onShow,
+    FlareCopyImageTarget? Function(int index)? copyTargetAt,
+    FlareImageCopySource? copySource,
   }) {
     if (images.isEmpty || scope?.revoked == true) return Future.value();
     return showMediaDialog(
@@ -229,6 +240,8 @@ class FlareImagePreview extends StatefulWidget {
         timeLabelAt: timeLabelAt,
         retryImageAt: retryImageAt,
         onShow: onShow,
+        copyTargetAt: copyTargetAt,
+        copySource: copySource,
       ),
       scope: scope,
     );
@@ -243,6 +256,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
   final _transform = TransformationController();
   final _viewer = GlobalKey();
   final _pointers = <int>{};
+  bool _copyFocused = false;
   late final AnimationController _motion;
 
   @override
@@ -491,6 +505,45 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
   @override
   Widget build(BuildContext context) {
     if (!widget.show) return const SizedBox.shrink();
+    final updates = widget.copySource?.updates;
+    return updates == null
+        ? _buildViewer(context)
+        : ListenableBuilder(
+            listenable: updates,
+            builder: (context, _) => _buildViewer(context),
+          );
+  }
+
+  FlareImageCopyState get _copyState =>
+      widget.copySource?.stateFor(widget.copyTarget) ??
+      FlareImageCopyState.unavailable;
+
+  void _copyImage() {
+    final target = widget.copyTarget;
+    if (target != null && _copyState == FlareImageCopyState.available) {
+      widget.copySource?.onCopyImage(target);
+    }
+  }
+
+  KeyEventResult _onCopyKey(FocusNode _, KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    final active = FocusManager.instance.primaryFocus?.context;
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.keyC ||
+        !(keyboard.isControlPressed || keyboard.isMetaPressed) ||
+        keyboard.isAltPressed ||
+        keyboard.isShiftPressed ||
+        ModalRoute.of(context)?.isCurrent == false ||
+        active?.findAncestorStateOfType<EditableTextState>() != null ||
+        active?.findAncestorStateOfType<SelectableRegionState>() != null ||
+        _copyState != FlareImageCopyState.available) {
+      return KeyEventResult.ignored;
+    }
+    _copyImage();
+    return KeyEventResult.handled;
+  }
+
+  Widget _buildViewer(BuildContext context) {
     final strings = FlareStrings.of(context);
     final height = MediaQuery.sizeOf(context).height;
     // The backdrop fades as the image is pulled down.
@@ -557,103 +610,167 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
       },
       // Focus only takes the keys: a node of its own would merge the labels
       // under it.
-      child: Focus(autofocus: true, includeSemantics: false, child: view),
+      child: Focus(
+        autofocus: true,
+        includeSemantics: false,
+        onKeyEvent: _onCopyKey,
+        child: view,
+      ),
     );
   }
 
   Widget _header(FlareStrings strings) {
     final mediaKey = _mediaKey(strings);
+    final copyState = _copyState;
     final colors = FlareColors.of(context);
     final author = widget.author ?? '';
     final time = widget.timeLabel ?? '';
     final fileName = widget.fileName ?? '';
-    return ColoredBox(
-      color: Colors.black,
-      child: Padding(
-        padding: const EdgeInsets.all(FlareSizes.spacingSm),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: FlareSizes.touchTarget),
-          child: Row(
+    final position = _pages
+        ? '${widget.galleryIndex! + 1} / ${widget.galleryCount}'
+        : null;
+    const positionStyle = TextStyle(
+      color: Colors.white,
+      fontSize: FlareSizes.fontSizeLg,
+    );
+    final controls = [
+      if (widget.showZoomButton && !widget.loading)
+        _circleButton('rotate', strings.imagePreviewRotate, _rotate),
+      if (widget.showZoomButton && _canZoom)
+        ListenableBuilder(
+          listenable: _transform,
+          builder: (_, _) => _circleButton(
+            _atNormalSize ? 'add' : 'remove',
+            _atNormalSize ? strings.imageZoomIn : strings.imageZoomReset,
+            _toggleZoom,
+          ),
+        ),
+      ?mediaKey,
+      if (copyState != FlareImageCopyState.unavailable)
+        _copyButton(strings, copyState == FlareImageCopyState.available),
+    ];
+    final heading = [
+      _circleButton('close', strings.closePreview, widget.onClose),
+      const SizedBox(width: FlareSizes.spacingSm),
+      Expanded(
+        child: Semantics(
+          container: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _circleButton('close', strings.closePreview, widget.onClose),
-              const SizedBox(width: FlareSizes.spacingSm),
-              Expanded(
-                child: Semantics(
-                  container: true,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (author.isNotEmpty)
-                        Text(
-                          author,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: colors.mediaOnStage,
-                            fontSize: FlareSizes.fontSizeLg,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      for (final text in [
-                        time,
-                        fileName,
-                      ].where((text) => text.isNotEmpty))
-                        Text(
-                          text,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: colors.mediaOnStage,
-                            fontSize: FlareSizes.fontSizeSm,
-                          ),
-                        ),
-                    ],
+              if (author.isNotEmpty)
+                Text(
+                  author,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors.mediaOnStage,
+                    fontSize: FlareSizes.fontSizeLg,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
-              if (_pages)
-                Semantics(
-                  container: true,
-                  label: strings.imagePreviewPosition(
-                    widget.galleryIndex! + 1,
-                    widget.galleryCount!,
-                  ),
-                  excludeSemantics: true,
-                  child: Text(
-                    '${widget.galleryIndex! + 1} / ${widget.galleryCount}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: FlareSizes.fontSizeLg,
-                    ),
+              for (final text in [
+                time,
+                fileName,
+              ].where((text) => text.isNotEmpty))
+                Text(
+                  text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors.mediaOnStage,
+                    fontSize: FlareSizes.fontSizeSm,
                   ),
                 ),
-              if (widget.showZoomButton && !widget.loading)
-                _circleButton('rotate', strings.imagePreviewRotate, _rotate),
-              if (widget.showZoomButton && _canZoom) ...[
-                const SizedBox(width: FlareSizes.spacingSm),
-                ListenableBuilder(
-                  listenable: _transform,
-                  builder: (_, _) => _circleButton(
-                    _atNormalSize ? 'add' : 'remove',
-                    _atNormalSize
-                        ? strings.imageZoomIn
-                        : strings.imageZoomReset,
-                    _toggleZoom,
-                  ),
-                ),
-              ],
-              if (mediaKey != null) ...[
-                const SizedBox(width: FlareSizes.spacingSm),
-                mediaKey,
-              ],
             ],
           ),
         ),
       ),
+      if (position != null)
+        Semantics(
+          container: true,
+          label: strings.imagePreviewPosition(
+            widget.galleryIndex! + 1,
+            widget.galleryCount!,
+          ),
+          excludeSemantics: true,
+          child: Text(position, style: positionStyle),
+        ),
+    ];
+    final countPainter = TextPainter(
+      text: TextSpan(text: position ?? '', style: positionStyle),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final oneRowWidth =
+        countPainter.width +
+        (controls.length + 2) * (FlareSizes.touchTarget + FlareSizes.spacingSm);
+    countPainter.dispose();
+    return ColoredBox(
+      color: Colors.black,
+      child: Padding(
+        padding: const EdgeInsets.all(FlareSizes.spacingSm),
+        child: LayoutBuilder(
+          builder: (context, constraints) =>
+              controls.isNotEmpty && constraints.maxWidth < oneRowWidth
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: FlareSizes.spacingSm,
+                  children: [
+                    Row(children: heading),
+                    Wrap(
+                      spacing: FlareSizes.spacingSm,
+                      runSpacing: FlareSizes.spacingSm,
+                      children: controls,
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    ...heading,
+                    for (final control in controls) ...[
+                      const SizedBox(width: FlareSizes.spacingSm),
+                      control,
+                    ],
+                  ],
+                ),
+        ),
+      ),
     );
   }
+
+  Widget _copyButton(FlareStrings strings, bool available) => Focus(
+    includeSemantics: false,
+    skipTraversal: !available,
+    onFocusChange: (focused) => setState(() => _copyFocused = focused),
+    onKeyEvent: (_, event) {
+      if (event is! KeyDownEvent ||
+          (event.logicalKey != LogicalKeyboardKey.enter &&
+              event.logicalKey != LogicalKeyboardKey.space)) {
+        return KeyEventResult.ignored;
+      }
+      _copyImage();
+      return KeyEventResult.handled;
+    },
+    child: DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: !_copyFocused
+            ? null
+            : Border.all(
+                color: FlareColors.of(context).mediaOnStage,
+                width: FlareSizes.componentFocusRingWidth,
+              ),
+      ),
+      child: _circleButton(
+        'copy',
+        available ? strings.mediaCopyImage : strings.mediaImageCopyPreparing,
+        available ? _copyImage : null,
+      ),
+    ),
+  );
 
   Widget _zoomableImage() => InteractiveViewer(
     key: _viewer,

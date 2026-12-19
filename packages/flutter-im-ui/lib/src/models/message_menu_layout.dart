@@ -28,6 +28,7 @@ const _quickPriority = [
   'cancelSave',
   'locate',
   'copy',
+  'copyImage',
   'multiSelect', //
   'pin', 'unpin',
 ];
@@ -37,6 +38,7 @@ const _listOrder = [
   'cancelSave',
   'locate',
   'copy',
+  'copyImage',
   'multiSelect',
   'preview',
   'mark',

@@ -2,6 +2,7 @@ import '../components/flare_message_status.dart';
 import 'directory_data.dart' show FlareReactionGroup;
 import 'display_name.dart' show FlareDisplayName;
 import 'group_management.dart';
+import 'image_copy.dart';
 import 'message_content.dart';
 import 'message_card_presentation.dart';
 import 'message_lifecycle.dart';
@@ -19,10 +20,12 @@ class FlareReplyTarget {
     this.messageId,
     this.senderId,
     this.sender,
+    this.quotedImage,
   });
   final String senderName;
   final String summary;
   final String? messageId;
+  final FlareQuotedImagePreview? quotedImage;
 
   /// The quoted message's sender id: with no name, the quote reads 「用户 9876」
   /// by its tail ([flareQuoteSenderText]).

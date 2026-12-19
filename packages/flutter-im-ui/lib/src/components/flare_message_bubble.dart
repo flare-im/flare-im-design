@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../models/directory_data.dart' show FlareControlSize;
 import '../models/display_name.dart' show flareQuoteSenderText;
+import '../models/image_copy.dart';
 import '../models/message_content.dart';
 import '../models/message_data.dart';
 import '../models/locate_highlight.dart';
@@ -28,6 +29,7 @@ import 'flare_overlay.dart';
 import 'flare_route_scope.dart';
 import 'flare_message_reaction_picker.dart';
 import 'flare_message_card_shell.dart';
+import 'flare_quoted_image_thumbnail.dart';
 import 'flare_message_content_view.dart';
 import 'flare_projected_message_card.dart';
 import 'flare_locate_highlight_scope.dart';
@@ -111,6 +113,7 @@ class FlareMessageBubble extends StatelessWidget {
     this.onReply,
     this.onReadReceiptOpen,
     this.onLocateMessage,
+    this.imageCopy,
     this.onVote,
     this.onPollDetails,
     this.onTaskToggle,
@@ -229,6 +232,7 @@ class FlareMessageBubble extends StatelessWidget {
   /// [FlareReplyTarget.messageId]). Without it, without that id, or while
   /// selecting, the quote is plain text rather than a control.
   final ValueChanged<String>? onLocateMessage;
+  final FlareImageCopySource? imageCopy;
 
   /// The hover toolbar (tests).
   static const Key hoverToolbarKey = ValueKey('flare-message-hover-toolbar');

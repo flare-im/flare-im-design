@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, inject } from "vue";
+import MessageQuoteThumbnail, { quoteImagePreviewKey } from "./MessageQuoteThumbnail.vue";
 import { NIcon } from "naive-ui";
 import { ReturnUpBackOutline } from "../../shared/icon-glyphs";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
@@ -7,6 +8,7 @@ import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 // The plain reply names its source. Cards keep the compact icon inside their own shell.
 const props = defineProps<{ preview: string; locate?: () => void; plain?: boolean; senderName?: string }>();
 const { t } = useFlareI18nOptional();
+const quoteImage = inject(quoteImagePreviewKey, undefined);
 const text = computed(() => {
   const preview = props.preview.trim() || t("preview.message");
   const sender = props.plain && props.senderName?.trim();
@@ -15,6 +17,7 @@ const text = computed(() => {
 </script>
 
 <template>
+  <div class="message-card-quote-row" :class="{ 'has-image': quoteImage }">
   <button v-if="locate" type="button" class="message-card-quote is-clickable" :class="{ 'is-plain': plain }" data-card-quote="true" @click.stop="locate()">
     <n-icon v-if="!plain" size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="ReturnUpBackOutline" />
     <span class="message-card-quote__text">{{ text }}</span>
@@ -23,9 +26,13 @@ const text = computed(() => {
     <n-icon v-if="!plain" size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="ReturnUpBackOutline" />
     <span class="message-card-quote__text">{{ text }}</span>
   </div>
+    <MessageQuoteThumbnail v-if="quoteImage" :locate="locate" />
+  </div>
 </template>
 
 <style scoped>
+.message-card-quote-row { display: contents; }
+.message-card-quote-row.has-image { display: flex; align-items: center; gap: var(--flare-size-spacing-xs); }
 .message-card-quote {
   display: flex;
   align-items: center;

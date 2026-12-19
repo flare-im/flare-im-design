@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/image_copy.dart';
 import '../models/message_data.dart';
 import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
@@ -39,6 +40,7 @@ class FlareMessageMenuSource {
     this.prefetch,
     this.hiddenActions = const {},
     this.extraActions,
+    this.imageCopy,
     required this.perform,
   });
 
@@ -46,6 +48,7 @@ class FlareMessageMenuSource {
   availability;
   final void Function(List<String> messageIds)? prefetch;
   final Set<String> hiddenActions;
+  final FlareImageCopySource? imageCopy;
   final List<FlareMessageMenuEntry> Function(FlareMessageData message)?
   extraActions;
 

@@ -1,6 +1,7 @@
 import { resolveMessageId, type MessageLike } from "../shared/contracts/messageRow";
 import { asRecord, readArray, readString } from "./contentData";
 import {
+  messageImageBody,
   normalizeToContentElem,
   pickNestedPayload,
   type ContentElem,
@@ -127,7 +128,7 @@ export function listMessageMediaDownloadSources(
   message: MessageLike,
   options: MessageMediaDownloadOptions = {},
 ): MessageMediaDownloadSource[] {
-  const content = normalizeToContentElem(message.content);
+  const content = messageImageBody(message.content) ?? normalizeToContentElem(message.content);
   if (!content || message.isRecalled) return [];
   const ownMessage = Boolean(options.currentUserId) && message.senderId === options.currentUserId;
   const type = messageContentTypeForUi(content.contentType);

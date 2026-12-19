@@ -1,3 +1,4 @@
+import { bodyImageCopyTarget, imageCopyAction } from "../shared/contracts/image-copy";
 import type { Component } from "vue";
 import {
   DEFAULT_MESSAGE_MENU_ACTIONS,
@@ -13,6 +14,8 @@ import { resolveMessageStatus } from "./messageStatus";
 import { messageMenuGlyph } from "./messageMenuIcons";
 import type { FlareActionItem } from "../shared/contracts/action-menu";
 import { listMessageMediaDownloadSources } from "./messageMedia";
+import { messageImageBody, pickNestedPayload } from "./contentElem";
+import { imageGroupPictures } from "./imageRequests";
 import { messageActionAvailability, messageRetryUnavailableReason } from "./messageActionAvailability";
 import { flareRichEditSource } from "./rich-edit-source";
 import { translateFlare } from "../shared/i18n/messages";
@@ -156,6 +159,25 @@ export function buildMessageMenuContext(
  * by their id (a kit action of the same id wins), so `deleteForMembers` joins the danger section and `report` or
  * `scan` the list. `flareLayoutMessageMenu` places every one of them; nothing fills the quick row.
  */
+export function messageImageCopyTarget(message: MessageLike, config?: MessageMenuConfig, pictureIndex?: number) {
+  const source = config?.imageCopy;
+  const lifecycle = message.lifecycle;
+  if (!source || message.isRecalled || lifecycle?.mutation === "recalled" ||
+      lifecycle?.mutation === "deleted" || (lifecycle?.ephemeral ?? "none") !== "none") return;
+  const body = messageImageBody(message.content);
+  if (body?.contentType === "image") return bodyImageCopyTarget(source, resolveMessageId(message), 0);
+  if (body?.contentType !== "image_group" || pictureIndex === undefined) return;
+  const nested = pickNestedPayload(body, "image_group");
+  const images = imageGroupPictures(Object.keys(nested).length ? nested : body);
+  if (pictureIndex >= 0 && pictureIndex < images.length) {
+    return bodyImageCopyTarget(source, resolveMessageId(message), pictureIndex);
+  }
+}
+
+export function messageImageCopyAction(message: MessageLike, config?: MessageMenuConfig, pictureIndex?: number) {
+  return imageCopyAction(config?.imageCopy, messageImageCopyTarget(message, config, pictureIndex));
+}
+
 export function buildMessageContextSheetModel(
   message: MessageLike,
   currentUserId: string,
@@ -215,6 +237,13 @@ export function buildMessageContextSheetModel(
       items.set("selectText", { key: "selectText", label: menuLabelText("message.selectText", t), icon: "copy" });
     }
     items.set(id, { key: id, label: titleCopy ? menuLabelText("messageActionCopyTitle", t) : menuLabel(id, t), icon: MENU_ICON[id], ...(blocked ? { disabled: true, disabledReason: blocked } : {}) });
+  }
+  const copyImage = isMessageMenuActionEnabled(merged, "copy", ctx)
+    ? messageImageCopyAction(message, merged, pictureIndex) : undefined;
+  if (copyImage) {
+    const preparing = copyImage.state === "preparing";
+    items.set("copyImage", { key: "copyImage", icon: "copy", disabled: preparing,
+      label: menuLabelText(preparing ? "media.imageCopyPreparing" : "common.copy", t) });
   }
   for (const action of resolveMessageActionExtensions(extensions, ctx)) {
     if (items.has(action.id)) continue;

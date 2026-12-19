@@ -708,6 +708,10 @@ class FlareStrings {
     // en: Download
     this.download = '下载',
     // en: Show in folder
+    this.mediaCopyImage = '复制图片',
+    this.mediaImageCopyPreparing = '正在准备图片…',
+    this.mediaQuotedImage = '查看引用图片',
+    this.mediaLocateQuotedImage = '定位到原消息',
     this.showInFolder = '在文件夹中显示',
     this.mediaFileMoved = '文件已移走',
     this.mediaSavedToDevice = '已保存到本机',
@@ -2579,6 +2583,10 @@ class FlareStrings {
 
   // en: Show in folder
   /// A saved file's key: shows it in its folder (desktop), or where it was saved.
+  final String mediaCopyImage;
+  final String mediaImageCopyPreparing;
+  final String mediaQuotedImage;
+  final String mediaLocateQuotedImage;
   final String showInFolder;
   final String mediaFileMoved;
   final String mediaSavedToDevice;
@@ -4396,6 +4404,10 @@ class FlareStrings {
     String? play,
     String? pause,
     String? download,
+    String? mediaCopyImage,
+    String? mediaImageCopyPreparing,
+    String? mediaQuotedImage,
+    String? mediaLocateQuotedImage,
     String? showInFolder,
     String? mediaFileMoved,
     String? mediaSavedToDevice,
@@ -5848,6 +5860,10 @@ class FlareStrings {
       play: play ?? this.play,
       pause: pause ?? this.pause,
       download: download ?? this.download,
+      mediaCopyImage: mediaCopyImage ?? this.mediaCopyImage,
+      mediaImageCopyPreparing: mediaImageCopyPreparing ?? this.mediaImageCopyPreparing,
+      mediaQuotedImage: mediaQuotedImage ?? this.mediaQuotedImage,
+      mediaLocateQuotedImage: mediaLocateQuotedImage ?? this.mediaLocateQuotedImage,
       showInFolder: showInFolder ?? this.showInFolder,
       mediaFileMoved: mediaFileMoved ?? this.mediaFileMoved,
       mediaSavedToDevice: mediaSavedToDevice ?? this.mediaSavedToDevice,

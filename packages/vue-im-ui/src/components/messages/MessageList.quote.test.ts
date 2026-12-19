@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { h, nextTick, type Component } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import MessageList from "./MessageList.vue";
+import FlareActionMenu from "../general/FlareActionMenu.vue";
 
 /**
  * A quote names the quoted message by the id the core knows it by. For a message this device sent
@@ -46,12 +47,42 @@ function mountList(props: Record<string, unknown> = {}, listeners: Record<string
   const messages = [message("1", "ivy", 0), message("2", "me", 1), quoteOf("3", "server-2", 2)];
   const host = mount(FlareUiProvider, {
     props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
-    slots: { default: () => h(MessageList as Component, { currentUserId: "me", messages, ...props, ...listeners }) },
+    slots: { default: () => h(MessageList as Component, { currentUserId: "me", messages, hasOlder: false, ...props, ...listeners }) },
   });
   return { host, messages };
 }
 
 describe("MessageList locating a quoted message", () => {
+  it.each([false, true])("keeps quote image actions separate from the one-line locate control, raw=%s", async raw => {
+    const copy = vi.fn();
+    const open = vi.fn();
+    const locate = vi.fn();
+    const target = { messageId: "server-3", part: "quote", imageIndex: 0 } as const;
+    const reply = raw ? quoteOf("3", "server-2", 2) : {
+      ...message("3", "me", 2), replyTo: "server-2", quoteSenderName: "Alex", quotePreview: "Image",
+    };
+    const { host } = mountList({
+      messages: [{ ...reply, quotedImage: { target, additionalImages: 2 } }],
+      menuConfig: { imageCopy: { state: () => "available", onCopyImage: copy, onOpenQuotedImage: open } },
+    }, { availableIntents: ["locate"], onIntent: locate });
+    await flushPromises();
+    const image = host.get("[data-quote-image] button");
+    expect(image.attributes("aria-label")).toBe("View quoted image");
+    expect(image.text()).toContain("+2");
+    await image.trigger("click");
+    expect(open).toHaveBeenCalledWith(target);
+    expect(locate).not.toHaveBeenCalled();
+    await image.trigger("keydown", { key: "F10", shiftKey: true });
+    await flushPromises();
+    const menu = host.findAllComponents(FlareActionMenu).find(candidate => candidate.props("label") === "View quoted image")!;
+    expect(menu.props("items").map(item => item.id)).toEqual(["copyImage", "locate"]);
+    menu.vm.$emit("select", "copyImage");
+    expect(copy).toHaveBeenCalledWith(target);
+    await host.get(raw ? ".im-quote__source" : ".message-card-quote").trigger("click");
+    expect(locate).toHaveBeenCalledWith(expect.objectContaining({ action: "locate", targetMessageId: "server-2" }));
+    host.unmount();
+  });
+
   it("does not reuse a quote snapshot as the body of a reply without current content", () => {
     const reply = {
       ...message("3", "me", 2, { contentType: "quote", data: { quotedMessageId: "server-2", quotedTextPreview: "old snapshot" } }),

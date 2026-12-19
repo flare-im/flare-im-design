@@ -1,3 +1,4 @@
+import type { QuotedImagePreview } from "./image-copy";
 import type { GroupMemberRole } from "./group-permissions";
 import type { FlareMessageContentLike } from "./message";
 import type { MessageLifecycle, MessageStatusState } from "./message-lifecycle";
@@ -38,6 +39,8 @@ export type MessageLike = {
   quotePreview?: string;
   /** Display name of the visible source of a plain reply. Never an account identifier. */
   quoteSenderName?: string;
+  /** Host-projected preview of a visible image in the quoted source. */
+  quotedImage?: QuotedImagePreview;
   /** Pinned in the conversation; the bubble shows the pin marker and the menu offers unpin. */
   pinned?: boolean;
   /** Host string metadata the content renderers may read (e.g. `ephemeralState`). */

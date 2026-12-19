@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { bodyImageCopyTarget, imageCopyAction, sameCopyImageTarget, type CopyImageTarget } from "../../shared/contracts/image-copy";
 import type { MessageMenuConfig } from "../../shared/config/messageMenu";
 import { CloseOutline, DownloadOutline } from "../../shared/icon-glyphs";
 import { flareIcons } from "../../shared/icons";
@@ -26,6 +27,18 @@ const current = computed(() => {
 const entry = computed(() => (current.value ? props.gallery.entry(current.value) : undefined));
 const message = computed(() => current.value ? props.gallery.messageOf(current.value) : undefined);
 const original = computed(() => current.value && flareImageGalleryRequest(current.value));
+function currentCopyAction() {
+  const item = current.value;
+  const source = props.menuConfig?.imageCopy;
+  return item && imageCopyAction(source, bodyImageCopyTarget(source, item.messageId, item.index));
+}
+const copyAction = computed(currentCopyAction);
+function copyImage(target: CopyImageTarget) {
+  const action = currentCopyAction();
+  if (action?.state === "available" && sameCopyImageTarget(target, action.target)) {
+    props.menuConfig?.imageCopy?.onCopyImage(target);
+  }
+}
 const retrying = ref(false);
 watch(current, () => { retrying.value = false; });
 watch(() => props.currentUserId, () => props.gallery.close());
@@ -115,6 +128,8 @@ const show = computed({
     :retry-original="original?.fileId && original.kind !== 'imageThumbnail' ? retryOriginal : undefined"
     :time-label="timeLabel"
     :thumbnails="thumbnails"
+    :copy-action="copyAction || undefined"
+    @copy-image="copyImage"
     :primary-action-icon="primaryIcon"
     :primary-action-title="primaryTitle"
     :primary-action-disabled="busy && !transfer?.cancel"

@@ -425,6 +425,7 @@ extension _FlareMessageListRows on _FlareMessageListState {
           _rowAction(FlareMessageIntentAction.swipeReply),
       onReadReceiptOpen: _rowAction(FlareMessageIntentAction.readReceiptOpen),
       // Loaded quotes scroll here; others go to the host when it can load them.
+      imageCopy: menu?.imageCopy,
       onLocateMessage:
           quotedId != null &&
               (_allows(FlareMessageIntentAction.locate) ||
