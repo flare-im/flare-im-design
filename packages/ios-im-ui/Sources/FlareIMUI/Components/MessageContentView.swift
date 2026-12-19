@@ -374,7 +374,7 @@ public struct MessageContentView: View {
             }
         if let caption = content.mediaCaption {
             // Keep the caption clear of the thumbnail's tap target and download progress.
-            let width = (content as? FlareImageContent).map { imageFrame($0).width } ?? VideoMessageView.defaultWidth
+            let width = (content as? FlareImageContent).map { imageFrameSpec($0).width } ?? VideoMessageView.defaultWidth
             VStack(alignment: .leading, spacing: FlareSizes.spacing2xs) {
                 body
                 Text(caption)

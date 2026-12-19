@@ -272,7 +272,10 @@ final class MediaDownloadRevealTests: XCTestCase {
         XCTAssertEqual(phone, CGSize(width: 276, height: 138))
         XCTAssertEqual(size(nil, nil), CGSize(width: 290, height: 217.5), "4:3 while the size is unknown")
         XCTAssertEqual(size(1000, 500), CGSize(width: 290, height: 145))
-        XCTAssertEqual(size(100, 1000), CGSize(width: 290, height: 290), "a tall picture stops at a square")
+        XCTAssertEqual(size(100, 1000), CGSize(width: 96, height: 340), "an ultra-tall picture clamps to minWidth x maxHeight")
+        let screenshot = size(1170, 2532)
+        XCTAssertEqual(screenshot.width, 157.11, accuracy: 0.01, "a 9:19.5 screenshot scales proportionally without cropping")
+        XCTAssertEqual(screenshot.height, 340, accuracy: 0.01)
         XCTAssertEqual(size(1000, 10), CGSize(width: 290, height: 48), "a strip keeps a tappable height")
         XCTAssertEqual(size(0, 10), CGSize(width: 290, height: 217.5))
     }
