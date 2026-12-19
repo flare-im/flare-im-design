@@ -176,8 +176,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
 .flare-red-packet__glyph {
   width: 40px;
   height: 46px;
-  outline: 1px solid color-mix(in srgb, var(--rp-gold) 36%, transparent);
-  outline-offset: -2px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rp-gold) 36%, transparent);
   border-radius: var(--flare-size-radius-md);
 }
 .flare-red-packet__details { display: flex; align-items: center; margin-inline-start: auto; white-space: nowrap; }

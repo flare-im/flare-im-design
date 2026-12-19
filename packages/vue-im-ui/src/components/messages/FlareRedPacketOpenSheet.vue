@@ -147,7 +147,7 @@ const { overlayContainer } = useFlareModalSurface({
               <span v-else class="flare-rp-open__coin-glyph" aria-hidden="true">{{ coinLabel }}</span>
             </button>
             <span v-else class="flare-rp-open__seal" data-static-seal aria-hidden="true">
-              <n-icon :size="33" :component="state === 'notEligible' ? flareIcons.lock : flareIcons.clock" />
+              <n-icon :size="33" aria-hidden="true" :component="state === 'notEligible' ? flareIcons.lock : flareIcons.clock" />
             </span>
             <div class="flare-rp-open__foot" aria-live="polite">
               <span v-if="opening" role="status">{{ t("redPacket.busy") }}</span>

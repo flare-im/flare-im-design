@@ -147,6 +147,7 @@
     "packages/vue-im-ui/src/components/messages/standalone/FlareLocationMessage.vue": "flareLocationMapLinks: built from a range-checked latitude and longitude and a percent-encoded title (spec/location-vectors.json)",
     "packages/vue-im-ui/src/components/messages/standalone/FlareRichDocRuns.vue": "safeExternalUrl",
     "packages/vue-im-ui/src/components/layout/FlareAdaptiveNavigation.vue": "safeNavigationHref — the host's own navigation: a same-origin path, a hash route or a query as written, otherwise an http/https URL through safeExternalUrl; a refused href draws a button",
+    "packages/vue-im-ui/src/components/messages/TaskFiles.vue": "A download-only link to the object URL created locally from the selected file or host-provided Blob. Files outside the image preview allowlist become application/octet-stream. The object URL is revoked when the preview closes.",
     "packages/vue-im-ui/src/components/messages/plugin/PluginProtectedMediaBlock.vue": "flarePluginProtectedMediaSource: https grant addresses, data:image, same-origin blob: and Tauri asset addresses only (spec/plugin-view-vectors.json protectedMediaSource)"
   },
   "scriptedNavigation": {

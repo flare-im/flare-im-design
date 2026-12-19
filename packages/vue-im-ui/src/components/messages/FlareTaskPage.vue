@@ -217,7 +217,7 @@ h2 { font-size: var(--flare-size-font-size-4xl); margin: var(--flare-size-spacin
 [data-status="open"] { color: var(--flare-color-primary-text); }
 [data-status="done"] { color: var(--flare-color-success-text); }
 .faces { display: flex; padding-inline-start: var(--flare-size-spacing-xs); }
-.faces > * { margin-inline-start: calc(-1 * var(--flare-size-spacing-xs)); outline: 1px solid var(--flare-color-bg-primary); }
+.faces > * { margin-inline-start: calc(-1 * var(--flare-size-spacing-xs)); box-shadow: 0 0 0 1px var(--flare-color-bg-primary); }
 .summary { padding-block: var(--flare-size-spacing-lg); }
 .summary .note { white-space: pre-wrap; line-height: 1.65; }
 .summary > .line:not(:first-child) { margin-top: var(--flare-size-spacing-lg); }

@@ -255,7 +255,7 @@ const facts = computed(() => {
   color: var(--flare-color-text-secondary);
 }
 .flare-rp-detail__amount-note.is-link {
-  color: var(--flare-color-primary);
+  color: var(--flare-color-primary-text);
   min-height: var(--flare-size-layout-touch-target);
   padding: 0 var(--flare-size-spacing-sm);
   border: 0;
