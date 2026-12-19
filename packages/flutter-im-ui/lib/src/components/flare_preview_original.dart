@@ -38,6 +38,8 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
 
   Future<void> _retry() async {
     if (_loading) return;
+    // Retry leaves the tree while loading. Keep its keyboard focus in the viewer.
+    Focus.of(context).requestFocus();
     setState(() => _loading = true);
     try {
       await _provider?.evict();
@@ -105,6 +107,7 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
         if (thumbnail != null)
           Image(
             image: thumbnail,
+            excludeFromSemantics: true,
             fit: BoxFit.contain,
             gaplessPlayback: true,
             frameBuilder: flareKeepFrame(blur),
@@ -116,26 +119,53 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
           child: RotatedBox(
             quarterTurns: -widget.turns,
             child: loading
-                ? const Icon(Icons.image_outlined, color: Colors.white54)
+                ? Semantics(
+                    container: true,
+                    liveRegion: true,
+                    label: strings.loading,
+                    excludeSemantics: true,
+                    child: const Icon(
+                      Icons.image_outlined,
+                      color: Colors.white54,
+                    ),
+                  )
                 : ColoredBox(
                     color: Colors.black87,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          strings.imageLoadFailed,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: FlareSizes.fontSizeLg,
+                        Semantics(
+                          container: true,
+                          liveRegion: true,
+                          child: Text(
+                            strings.imageLoadFailed,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: FlareSizes.fontSizeLg,
+                            ),
                           ),
                         ),
-                        FlareIconButton(
-                          icon: 'refresh',
-                          semanticLabel: strings.retry,
-                          tintColor: Colors.white,
-                          onPressed: _retry,
-                          customSize: FlareSizes.touchTarget,
+                        FlareIconControl(
+                          label: strings.retry,
+                          onTap: _retry,
+                          child: Builder(
+                            builder: (context) => Container(
+                              width: FlareSizes.touchTarget,
+                              height: FlareSizes.touchTarget,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Focus.of(context).hasPrimaryFocus
+                                    ? Border.all(color: Colors.white, width: 2)
+                                    : null,
+                              ),
+                              child: const FlareIcon(
+                                'refresh',
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),

@@ -11,6 +11,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
 import 'flare_icon_button.dart';
+import 'icon_control.dart';
 import 'flare_route_scope.dart';
 import 'flare_overlay.dart' show flareReduceMotion;
 import 'media_dialog.dart';
@@ -462,9 +463,15 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
         offset: _pull,
         child: Center(
           child: widget.loading
-              ? flareReduceMotion(context)
-                    ? const FlareIcon('image', color: Colors.white)
-                    : const CircularProgressIndicator(color: Colors.white)
+              ? Semantics(
+                  container: true,
+                  liveRegion: true,
+                  label: FlareStrings.of(context).loading,
+                  excludeSemantics: true,
+                  child: flareReduceMotion(context)
+                      ? const FlareIcon('image', color: Colors.white)
+                      : const CircularProgressIndicator(color: Colors.white),
+                )
               : _zoomableImage(),
         ),
       ),
