@@ -202,14 +202,9 @@ function openMenuAt(x: number, y: number): void {
 function openKeyboardMenu(event: KeyboardEvent): void {
   if (!menuEntries.value.length) return;
   event.preventDefault();
+  event.stopPropagation();
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
   openMenuAt(rect.left + 16, rect.top + 40);
-}
-
-/** The hover ⋯ key (fine pointers): the same menu, opened under the key. */
-function openMoreMenu(event: MouseEvent): void {
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  openMenuAt(rect.left, rect.bottom);
 }
 
 function openContextMenu(event: MouseEvent): void {
@@ -302,9 +297,6 @@ function openContextMenu(event: MouseEvent): void {
         </span>
       </span>
     </button>
-    <button v-if="menuEntries.length && !isH5" type="button" tabindex="-1" class="im-conv-item__more" :aria-label="t('conversation.moreActions')" @click="openMoreMenu">
-      <n-icon aria-hidden="true" :component="flareIcons.more" />
-    </button>
   </article>
   <FlareActionMenu
     v-if="menuMode === 'dropdown'"
@@ -366,12 +358,6 @@ function openContextMenu(event: MouseEvent): void {
 .im-conv-item__unread-pill { flex: none; min-width: 18px; max-width: 100%; box-sizing: border-box; padding: 1px 5px; border-radius: var(--flare-size-radius-full); background: var(--flare-color-error); color: var(--flare-color-message-outgoing-foreground); font-size: max(var(--flare-size-font-size-xs), 0.6875rem); font-weight: 600; line-height: max(16px, 1rem); text-align: center; font-variant-numeric: tabular-nums; }
 .im-conv-item__preview + .im-conv-item__unread-pill { margin-inline-start: 8px; }
 .im-conv-item--muted .im-conv-item__unread-pill { background: var(--flare-color-border-secondary); color: var(--flare-color-text-secondary); }
-/* Fine pointers: a ⋯ key over the time while the row is hovered (the same menu as right-click). */
-.im-conv-item__more { position: absolute; inset-inline-end: 6px; inset-block-start: 2px; display: none; place-items: center; width: 38px; height: 36px; padding: 0; border: 0; border-radius: var(--flare-size-radius-md); background: var(--flare-color-bg-primary); color: var(--flare-color-text-primary); font-size: var(--flare-size-icon-size-md); cursor: pointer; }
-@media (hover: hover) and (pointer: fine) {
-  .im-conv-item:hover .im-conv-item__more { display: grid; }
-  .im-conv-item:hover .im-conv-item__time { opacity: 0; }
-}
 @container (max-width: 300px) { .im-conv-item__select { gap: 10px; } }
 @container (max-width: 10rem) {
   .im-conv-item__top { display: contents; }
