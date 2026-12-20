@@ -314,13 +314,11 @@
 .composer-studio.composer--phone .composer-format-strip[data-pointer="coarse"] {
   --studio-action-glyph: var(--flare-size-icon-size-lg);
 }
-/* Pointer layouts group the tools at the start with a fixed gap and keep send at the end: spreading
-   seven keys across a wide row is the phone layout stretched, and it puts each tool far from the next. */
+/* Pointer layouts keep all action keys (including send) anchored together at the bottom-right. */
 .composer-studio.composer:not(.composer--phone) .composer-toolbar {
-  justify-content: flex-start;
-}
-.composer-studio.composer:not(.composer--phone) .composer-toolbar > .composer-toolbar__send {
-  margin-inline-start: auto;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  column-gap: 2px;
 }
 
 .composer-studio.composer .composer-format-strip::after,
@@ -685,11 +683,8 @@
 }
 
 .composer-studio.composer--wide .composer-field--multiline .composer-toolbar {
-  grid-column: 1;
-  justify-self: stretch;
-  justify-content: flex-end;
-  width: 100%;
-  min-height: var(--flare-size-layout-control-height-md);
+  grid-column: 1; justify-self: end; justify-content: flex-end;
+  width: 100%; min-height: var(--flare-size-layout-control-height-md);
   padding: 0 var(--flare-size-spacing-sm);
 }
 
@@ -728,10 +723,7 @@
   padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-2md) var(--flare-size-spacing-2md);
 }
 
-/* An enlarged input on one row keeps its buttons at the bottom, next to where the text ends. */
-.composer.composer-studio.composer--wide.composer--input-expanded .composer-toolbar {
-  align-self: end;
-}
+/* The expanded desktop editor always keeps a full-width editing area above bottom-right tools. */
 
 /* P6-4: on a pointer layout the emoji and "+" panels are popovers over the messages, standing 6 clear of the
    composer's top line (prototype kitPop; 100% stops inside that 1px line). The emoji panel's end edge follows its
@@ -769,7 +761,13 @@
 }
 
 .composer.composer-studio.composer--wide.composer--input-expanded .composer-editor-area {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
   min-height: min(32dvh, 240px);
+}
+.composer.composer-studio.composer--wide.composer--input-expanded .composer-toolbar {
+  grid-column: 1; justify-self: end; justify-content: flex-end; align-self: end;
+  width: 100%; padding: 0 var(--flare-size-spacing-sm);
 }
 
 .composer.composer-studio.composer--wide.composer--input-expanded .composer-input-row {

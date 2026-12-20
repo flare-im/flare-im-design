@@ -316,3 +316,128 @@ it("keeps the whole expanded phone field in flow when motion is disabled", async
     expect(getComputedStyle(composer.get(".composer-field").element).flexShrink).toBe("0");
   } finally { style.remove(); }
 });
+
+describe("desktop bottom-right toolbar alignment (B-11: C-01~C-06)", () => {
+  const desktopLayout = (element: HTMLElement): Box => {
+    if (element.classList.contains("composer")) return { width: 900, top: 820, bottom: 900, left: 0 };
+    if (element.classList.contains("composer-editor-area")) return { width: 860 };
+    if (element.classList.contains("composer-toolbar__emoji")) return { width: 34, top: 850, left: 660 };
+    if (element.parentElement?.classList.contains("composer-toolbar")) return { width: 34 };
+    return {};
+  };
+
+  it("C-01: keeps empty desktop toolbar right-aligned with no split margin on send", async () => {
+    stubLayout(desktopLayout);
+    const composer = setup({ formFactor: "desktop", toolbarPresentation: "expanded", sendVoiceHandler: vi.fn() });
+    await nextTick();
+    const style = mountComposerStyle(composer.vm.$options.__scopeId);
+    try {
+      const toolbar = composer.get(".composer-toolbar").element as HTMLElement;
+      const send = composer.get(".composer-toolbar__send").element as HTMLElement;
+      expect(composer.classes()).toContain("composer--wide");
+      expect(composer.classes()).not.toContain("composer--multiline");
+      expect(getComputedStyle(toolbar).justifyContent).toBe("flex-end");
+      expect(getComputedStyle(toolbar).flexWrap).toBe("nowrap");
+      expect(getComputedStyle(toolbar).columnGap).toBe("2px");
+      expect(getComputedStyle(send).marginInlineStart).not.toBe("auto");
+    } finally { style.remove(); }
+  });
+
+  it("C-02: ignores 1px subpixel max-content rounding so short CJK drafts stay on one row", async () => {
+    stubLayout((element) => {
+      if (element.classList.contains("composer")) return { width: 780 };
+      if (element.classList.contains("composer-editor-area")) return { width: 748 };
+      if (element.classList.contains("composer-row-measure")) return { width: 96.2 };
+      if (element.parentElement?.classList.contains("composer-toolbar")) return { width: 34 };
+      return {};
+    });
+    const composer = setup({ formFactor: "desktop", toolbarPresentation: "expanded", sendVoiceHandler: vi.fn() });
+    await nextTick();
+    const mirror = composer.get(".composer-row-measure").element as HTMLElement;
+    let clientW = 96;
+    let scrollW = 97;
+    Object.defineProperty(mirror, "clientWidth", { configurable: true, get: () => clientW });
+    Object.defineProperty(mirror, "scrollWidth", { configurable: true, get: () => scrollW });
+
+    const input = composer.get<HTMLTextAreaElement>("textarea");
+    await input.setValue("奥迪发1");
+    await nextTick();
+    expect(composer.classes()).not.toContain("composer--multiline");
+
+    // Genuine overflow (> 1px) still switches to two rows cleanly.
+    clientW = 500;
+    scrollW = 520;
+    await input.setValue("奥迪发1超长内容");
+    await nextTick();
+    expect(composer.classes()).toContain("composer--multiline");
+  });
+
+  it("C-03: keeps multiline desktop toolbar buttons grouped bottom-right without splitting send", async () => {
+    stubLayout(desktopLayout);
+    const composer = setup({ formFactor: "desktop", toolbarPresentation: "expanded", sendVoiceHandler: vi.fn() });
+    await composer.get<HTMLTextAreaElement>("textarea").setValue("第一行\n第二行");
+    await nextTick();
+    const style = mountComposerStyle(composer.vm.$options.__scopeId);
+    try {
+      const toolbar = composer.get(".composer-toolbar").element as HTMLElement;
+      const send = composer.get(".composer-toolbar__send").element as HTMLElement;
+      expect(composer.classes()).toContain("composer--multiline");
+      expect(getComputedStyle(toolbar).gridColumn).toBe("1");
+      expect(getComputedStyle(toolbar).justifyContent).toBe("flex-end");
+      expect(getComputedStyle(toolbar).width).toBe("100%");
+      expect(getComputedStyle(send).marginInlineStart).not.toBe("auto");
+    } finally { style.remove(); }
+  });
+
+  it("C-04 & C-05: fixes expanded desktop editor to full-width above bottom-right toolbar with rich strip and popover", async () => {
+    stubLayout(desktopLayout);
+    const composer = setup({ formFactor: "desktop", toolbarPresentation: "expanded", richMode: true, sendVoiceHandler: vi.fn() }, true);
+    await composer.get(".composer-expand").trigger("click");
+    await nextTick();
+    const style = mountComposerStyle(composer.vm.$options.__scopeId);
+    try {
+      const toolbar = composer.get(".composer-toolbar").element as HTMLElement;
+      const send = composer.get(".composer-toolbar__send").element as HTMLElement;
+      const area = composer.get(".composer-editor-area").element as HTMLElement;
+      expect(composer.classes()).toContain("composer--input-expanded");
+      expect(getComputedStyle(area).gridTemplateColumns).toBe("minmax(0, 1fr)");
+      expect(getComputedStyle(toolbar).gridColumn).toBe("1");
+      expect(getComputedStyle(toolbar).justifyContent).toBe("flex-end");
+      expect(getComputedStyle(toolbar).alignSelf).toBe("end");
+      expect(getComputedStyle(send).marginInlineStart).not.toBe("auto");
+
+      await composer.get(".composer-toolbar__emoji").trigger("click");
+      await flushPromises();
+      expect(composer.get(".composer-media-surface").classes()).toContain("composer-popover");
+    } finally { style.remove(); }
+  });
+
+  it("C-06: keeps narrow desktop bottom-right while preserving phone touch space-between layout", async () => {
+    stubLayout(() => ({ width: 450 }));
+    const narrowDesktop = setup({ formFactor: "desktop", sendVoiceHandler: vi.fn() });
+    await nextTick();
+    let style = mountComposerStyle(narrowDesktop.vm.$options.__scopeId);
+    try {
+      const toolbar = narrowDesktop.get(".composer-toolbar").element as HTMLElement;
+      const send = narrowDesktop.get(".composer-toolbar__send").element as HTMLElement;
+      expect(narrowDesktop.classes()).not.toContain("composer--phone");
+      expect(getComputedStyle(toolbar).justifyContent).toBe("flex-end");
+      expect(getComputedStyle(send).marginInlineStart).not.toBe("auto");
+    } finally {
+      style.remove();
+    }
+
+    stubLayout(() => ({ width: 390 }));
+    const phone = setup({ formFactor: "mobile", sendVoiceHandler: vi.fn() });
+    await nextTick();
+    style = mountComposerStyle(phone.vm.$options.__scopeId);
+    try {
+      const toolbar = phone.get(".composer-toolbar").element as HTMLElement;
+      expect(phone.classes()).toContain("composer--phone");
+      expect(getComputedStyle(toolbar).justifyContent).toBe("space-between");
+      expect(getComputedStyle(toolbar).flexWrap).toBe("wrap");
+    } finally {
+      style.remove();
+    }
+  });
+});

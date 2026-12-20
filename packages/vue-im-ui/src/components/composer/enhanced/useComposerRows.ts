@@ -53,11 +53,13 @@ export function useComposerRows(context: {
     const editor = element.querySelector<HTMLElement>(".composer-input textarea, .composer-rich-markdown-input__editable");
     // The editor keeps a stable scrollbar gutter; text wraps before it.
     const gutter = editor ? Math.max(0, editor.offsetWidth - editor.clientWidth) : 0;
-    // A draft wider than the whole input is clipped inside the measuring span.
-    twoRows.value = mirror.scrollWidth > mirror.clientWidth || composerNeedsTwoRows({
-      textWidth: mirror.getBoundingClientRect().width + gutter,
+    const mirrorRectWidth = mirror.getBoundingClientRect().width;
+    // Tolerate 1px subpixel rounding (e.g. WebKitGTK max-content widths on CJK text) so short drafts stay on one row.
+    const mirrorClipped = mirror.scrollWidth - mirror.clientWidth > 1;
+    twoRows.value = mirrorClipped || composerNeedsTwoRows({
+      textWidth: Math.ceil(mirrorRectWidth) + gutter,
       containerWidth,
-      buttonAreaWidth: buttonAreaWidth(element.querySelector(".composer-toolbar")),
+      buttonAreaWidth: Math.ceil(buttonAreaWidth(element.querySelector(".composer-toolbar"))),
       hasLineBreak,
     });
   }
