@@ -63,9 +63,20 @@ describe("timeline notices", () => {
     if (ephemeral === "expired") {
       expect(view.text()).toContain("已过期");
       expect(view.find("button").exists()).toBe(false);
+      const senderExpired = setup(contents[0], true, "pc", extra, {}, { openEphemeral });
+      expect(senderExpired.text()).toContain("对方已查看并销毁");
+      expect(senderExpired.text()).toContain("对方已查看并销毁，或已超过可查看时间。");
+      expect(senderExpired.find("button").exists()).toBe(false);
       return;
     }
-    expect(setup(contents[0], true, "pc", extra, {}, { openEphemeral }).find(".ephemeral-card button").exists()).toBe(false);
+    const senderActive = setup(contents[0], true, "pc", extra, {}, { openEphemeral });
+    expect(senderActive.find(".ephemeral-card button").exists()).toBe(false);
+    expect(senderActive.text()).toContain(
+      ephemeral === "readOnce"
+        ? "已发送仅看一次照片，仅对方可查看一次。"
+        : "已发送阅后销毁消息，仅对方可查看一次。",
+    );
+    expect(senderActive.text()).not.toContain(ephemeral === "readOnce" ? "关闭后无法再次查看。" : "打开 10 秒后或关闭时销毁。");
     expect(setup(contents[0], false, "pc", extra).get(".ephemeral-card button").attributes("disabled")).toBeDefined();
     await view.get(".ephemeral-card button").trigger("click");
     expect(openEphemeral).toHaveBeenCalledExactlyOnceWith(message);

@@ -3,6 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 import { h, nextTick } from "vue";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
+import FlareEphemeralMessageCard from "./FlareEphemeralMessageCard.vue";
 import FlareEphemeralViewer from "./FlareEphemeralViewer.vue";
 import type { FlareEphemeralContent } from "./useEphemeralViewerViewModel";
 
@@ -65,3 +66,34 @@ it("C128 renders an expired or failed result without retrying or displaying exce
   expect(document.body.textContent).not.toContain("private");
   expect(consume).toHaveBeenCalledTimes(2);
 });
+
+it.each([
+  ["zh-CN", true, "已发送仅看一次照片，仅对方可查看一次。", "关闭后无法再次查看。"],
+  ["zh-CN", false, "已发送阅后销毁消息，仅对方可查看一次。", "打开 10 秒后或关闭时销毁。"],
+  ["en-US", true, "View-once photo sent. Only the recipient can view it once.", "You can’t reopen this photo after closing it."],
+  ["en-US", false, "Disappearing message sent. Only the recipient can view it once.", "Disappears 10 seconds after opening or when closed."],
+] as const)(
+  "B-03 renders sender-specific copy for self=true (%s, photo=%s) instead of recipient hints",
+  (locale, photo, senderHint, recipientHint) => {
+    const senderHost = mount(FlareUiProvider, {
+      props: { locale },
+      slots: { default: () => h(FlareEphemeralMessageCard, { photo, self: true, available: true }) },
+    });
+    hosts.push(senderHost);
+    expect(senderHost.find(".ephemeral-card--self").exists()).toBe(true);
+    expect(senderHost.text()).toContain(senderHint);
+    expect(senderHost.text()).not.toContain(recipientHint);
+    expect(senderHost.find("button").exists()).toBe(false);
+    expect(senderHost.find(".ephemeral-card__chevron").exists()).toBe(false);
+
+    const recipientHost = mount(FlareUiProvider, {
+      props: { locale },
+      slots: { default: () => h(FlareEphemeralMessageCard, { photo, self: false, available: true }) },
+    });
+    hosts.push(recipientHost);
+    expect(recipientHost.find(".ephemeral-card--self").exists()).toBe(false);
+    expect(recipientHost.text()).toContain(recipientHint);
+    expect(recipientHost.text()).not.toContain(senderHint);
+    expect(recipientHost.find("button").exists()).toBe(true);
+  },
+);

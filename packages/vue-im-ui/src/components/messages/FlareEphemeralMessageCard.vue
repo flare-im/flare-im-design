@@ -10,13 +10,13 @@ const { t } = useFlareI18n();
 
 <template>
   <div class="message-bubble-host">
-    <div class="ephemeral-card" @contextmenu.prevent>
+    <div class="ephemeral-card" :class="{ 'ephemeral-card--self': self }" @contextmenu.prevent>
       <strong>
         <FlareIcon :name="photo ? 'eye-off' : 'clock'" aria-hidden="true" />
         {{ t(photo ? "messageReadOnce" : "messageBurnAfterRead") }}
         <small>{{ t(photo ? "messageEphemeralPhotoType" : "messageEphemeralTextType") }}</small>
       </strong>
-      <span>{{ t(photo ? "messageReadOnceHint" : "messageBurnHint") }}</span>
+      <span>{{ t(self ? (photo ? "messageReadOnceSentHint" : "messageBurnSentHint") : (photo ? "messageReadOnceHint" : "messageBurnHint")) }}</span>
       <FlareButton v-if="!self" class="ephemeral-card__open" appearance="text" size="sm" :disabled="selecting || !available" @click.stop="$emit('open')">
         {{ t(available ? "messageOpenOnce" : "messageOpenOnline") }}
       </FlareButton>

@@ -222,6 +222,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "messageOpenOnline",
     "messageReadOnceHint",
     "messageBurnHint",
+    "messageReadOnceSentHint",
+    "messageBurnSentHint",
     "messageBurnCountdown",
     "messageOpenFailed",
     "messageBurnText",
@@ -229,6 +231,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "messageExpired",
     "messageExpiredTitle",
     "messageExpiredDetail",
+    "messageEphemeralSentExpired",
+    "messageEphemeralSentExpiredDetail",
     "select",
     "changeAvatar",
     "qrCode",
@@ -1489,6 +1493,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "messageOpenOnline" -> this.messageOpenOnline
     "messageReadOnceHint" -> this.messageReadOnceHint
     "messageBurnHint" -> this.messageBurnHint
+    "messageReadOnceSentHint" -> this.messageReadOnceSentHint
+    "messageBurnSentHint" -> this.messageBurnSentHint
     "messageBurnCountdown" -> this.messageBurnCountdown
     "messageOpenFailed" -> this.messageOpenFailed
     "messageBurnText" -> this.messageBurnText
@@ -1496,6 +1502,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "messageExpired" -> this.messageExpired
     "messageExpiredTitle" -> this.messageExpiredTitle
     "messageExpiredDetail" -> this.messageExpiredDetail
+    "messageEphemeralSentExpired" -> this.messageEphemeralSentExpired
+    "messageEphemeralSentExpiredDetail" -> this.messageEphemeralSentExpiredDetail
     "select" -> this.select
     "changeAvatar" -> this.changeAvatar
     "qrCode" -> this.qrCode

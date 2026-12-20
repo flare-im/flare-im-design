@@ -41,7 +41,14 @@ internal fun EphemeralMessage(
                     color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg, fontWeight = FontWeight.SemiBold,
                 )
             }
-            Text(if (photo) strings.messageReadOnceHint else strings.messageBurnHint, color = colors.textSecondary)
+            Text(
+                if (self) {
+                    if (photo) strings.messageReadOnceSentHint else strings.messageBurnSentHint
+                } else {
+                    if (photo) strings.messageReadOnceHint else strings.messageBurnHint
+                },
+                color = colors.textSecondary,
+            )
             if (!self) Button(
                 label = if (onOpen == null) strings.messageOpenOnline else strings.messageOpenOnce,
                 disabled = selecting || onOpen == null, block = true,

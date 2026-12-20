@@ -241,7 +241,7 @@ internal fun MessageBubbleRow(
     if (message.isEphemeral && !message.isDeleted && !message.isRecalled) {
         val label = requireNotNull(flareQuoteSourceNotice(message.lifecycle, strings))
         if (message.lifecycle?.ephemeral == FlareMessageEphemeralState.Expired) {
-            SystemMessage(label)
+            SystemMessage(if (self) strings.messageEphemeralSentExpired else label)
         } else {
             MessageRowFrame(
                 message, self, rowPresentation ?: messageRowPresentation(

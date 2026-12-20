@@ -572,6 +572,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["messageReadOnceHint"] as? String) ?: "关闭后无法再次查看。"
     val messageBurnHint: String
         get() = (overrides["messageBurnHint"] as? String) ?: "打开 10 秒后或关闭时销毁。"
+    val messageReadOnceSentHint: String
+        get() = (overrides["messageReadOnceSentHint"] as? String) ?: "已发送仅看一次照片，仅对方可查看一次。"
+    val messageBurnSentHint: String
+        get() = (overrides["messageBurnSentHint"] as? String) ?: "已发送阅后销毁消息，仅对方可查看一次。"
     val messageBurnCountdown: String
         get() = (overrides["messageBurnCountdown"] as? String) ?: "{seconds} 秒后销毁"
     val messageOpenFailed: String
@@ -586,6 +590,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["messageExpiredTitle"] as? String) ?: "消息已过期"
     val messageExpiredDetail: String
         get() = (overrides["messageExpiredDetail"] as? String) ?: "已超过可查看时间。"
+    val messageEphemeralSentExpired: String
+        get() = (overrides["messageEphemeralSentExpired"] as? String) ?: "对方已查看并销毁"
+    val messageEphemeralSentExpiredDetail: String
+        get() = (overrides["messageEphemeralSentExpiredDetail"] as? String) ?: "对方已查看并销毁，或已超过可查看时间。"
     val select: String
         get() = (overrides["select"] as? String) ?: "选择"
     val wordCharCount: (Int, Int) -> String
@@ -3699,6 +3707,12 @@ class FlareStringsBuilder internal constructor() {
     var messageBurnHint: String
         get() = (values["messageBurnHint"] as? String) ?: "打开 10 秒后或关闭时销毁。"
         set(value) { values["messageBurnHint"] = value }
+    var messageReadOnceSentHint: String
+        get() = (values["messageReadOnceSentHint"] as? String) ?: "已发送仅看一次照片，仅对方可查看一次。"
+        set(value) { values["messageReadOnceSentHint"] = value }
+    var messageBurnSentHint: String
+        get() = (values["messageBurnSentHint"] as? String) ?: "已发送阅后销毁消息，仅对方可查看一次。"
+        set(value) { values["messageBurnSentHint"] = value }
     var messageBurnCountdown: String
         get() = (values["messageBurnCountdown"] as? String) ?: "{seconds} 秒后销毁"
         set(value) { values["messageBurnCountdown"] = value }
@@ -3720,6 +3734,12 @@ class FlareStringsBuilder internal constructor() {
     var messageExpiredDetail: String
         get() = (values["messageExpiredDetail"] as? String) ?: "已超过可查看时间。"
         set(value) { values["messageExpiredDetail"] = value }
+    var messageEphemeralSentExpired: String
+        get() = (values["messageEphemeralSentExpired"] as? String) ?: "对方已查看并销毁"
+        set(value) { values["messageEphemeralSentExpired"] = value }
+    var messageEphemeralSentExpiredDetail: String
+        get() = (values["messageEphemeralSentExpiredDetail"] as? String) ?: "对方已查看并销毁，或已超过可查看时间。"
+        set(value) { values["messageEphemeralSentExpiredDetail"] = value }
     var select: String
         get() = (values["select"] as? String) ?: "选择"
         set(value) { values["select"] = value }

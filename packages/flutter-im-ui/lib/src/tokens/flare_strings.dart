@@ -197,6 +197,8 @@ class FlareStrings {
     this.messageOpenOnline = '联网后可查看',
     this.messageReadOnceHint = '关闭后无法再次查看。',
     this.messageBurnHint = '打开 10 秒后或关闭时销毁。',
+    this.messageReadOnceSentHint = '已发送仅看一次照片，仅对方可查看一次。',
+    this.messageBurnSentHint = '已发送阅后销毁消息，仅对方可查看一次。',
     this.messageBurnCountdown = '{seconds} 秒后销毁',
     this.messageOpenFailed = '暂时无法查看，请检查网络后重试。',
     this.messageBurnText = '阅后销毁文字',
@@ -204,6 +206,8 @@ class FlareStrings {
     this.messageExpired = '已过期',
     this.messageExpiredTitle = '消息已过期',
     this.messageExpiredDetail = '已超过可查看时间。',
+    this.messageEphemeralSentExpired = '对方已查看并销毁',
+    this.messageEphemeralSentExpiredDetail = '对方已查看并销毁，或已超过可查看时间。',
     // 消息操作
     this.addReaction = '添加表情回复',
     this.readReceipt = '已读回执',
@@ -2019,6 +2023,8 @@ class FlareStrings {
   final String messageOpenOnline;
   final String messageReadOnceHint;
   final String messageBurnHint;
+  final String messageReadOnceSentHint;
+  final String messageBurnSentHint;
   final String messageBurnCountdown;
   final String messageOpenFailed;
   final String messageBurnText;
@@ -2026,6 +2032,8 @@ class FlareStrings {
   final String messageExpired;
   final String messageExpiredTitle;
   final String messageExpiredDetail;
+  final String messageEphemeralSentExpired;
+  final String messageEphemeralSentExpiredDetail;
   // 消息操作
   final String addReaction;
   final String readReceipt;
@@ -3924,6 +3932,8 @@ class FlareStrings {
     String? messageOpenOnline,
     String? messageReadOnceHint,
     String? messageBurnHint,
+    String? messageReadOnceSentHint,
+    String? messageBurnSentHint,
     String? messageBurnCountdown,
     String? messageOpenFailed,
     String? messageBurnText,
@@ -3931,6 +3941,8 @@ class FlareStrings {
     String? messageExpired,
     String? messageExpiredTitle,
     String? messageExpiredDetail,
+    String? messageEphemeralSentExpired,
+    String? messageEphemeralSentExpiredDetail,
     String? addReaction,
     String? readReceipt,
     String Function(int count)? readTab,
@@ -5374,6 +5386,8 @@ class FlareStrings {
       messageOpenOnline: messageOpenOnline ?? this.messageOpenOnline,
       messageReadOnceHint: messageReadOnceHint ?? this.messageReadOnceHint,
       messageBurnHint: messageBurnHint ?? this.messageBurnHint,
+      messageReadOnceSentHint: messageReadOnceSentHint ?? this.messageReadOnceSentHint,
+      messageBurnSentHint: messageBurnSentHint ?? this.messageBurnSentHint,
       messageBurnCountdown: messageBurnCountdown ?? this.messageBurnCountdown,
       messageOpenFailed: messageOpenFailed ?? this.messageOpenFailed,
       messageBurnText: messageBurnText ?? this.messageBurnText,
@@ -5381,6 +5395,8 @@ class FlareStrings {
       messageExpired: messageExpired ?? this.messageExpired,
       messageExpiredTitle: messageExpiredTitle ?? this.messageExpiredTitle,
       messageExpiredDetail: messageExpiredDetail ?? this.messageExpiredDetail,
+      messageEphemeralSentExpired: messageEphemeralSentExpired ?? this.messageEphemeralSentExpired,
+      messageEphemeralSentExpiredDetail: messageEphemeralSentExpiredDetail ?? this.messageEphemeralSentExpiredDetail,
       addReaction: addReaction ?? this.addReaction,
       readReceipt: readReceipt ?? this.readReceipt,
       readTab: readTab ?? this.readTab,

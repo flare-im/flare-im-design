@@ -86,7 +86,11 @@ class FlareEphemeralMessageCard extends StatelessWidget {
                 ],
               ),
               Text(
-                photo ? words.messageReadOnceHint : words.messageBurnHint,
+                self
+                    ? (photo
+                          ? words.messageReadOnceSentHint
+                          : words.messageBurnSentHint)
+                    : (photo ? words.messageReadOnceHint : words.messageBurnHint),
                 style: TextStyle(
                   color: colors.textSecondary,
                   fontSize: FlareSizes.fontSizeMd,

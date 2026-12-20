@@ -422,4 +422,41 @@ void main() {
       expect(calls, 0);
     },
   );
+
+  testWidgets('B-03 sender card and expired bubble use sender copy', (tester) async {
+    Widget wrap(FlareStrings strings, Widget child) => MaterialApp(
+      home: Scaffold(body: FlareStringsScope(strings: strings, child: child)),
+    );
+    for (final strings in [const FlareStrings(), flareStringsEnglish]) {
+      for (final state in [
+        FlareMessageEphemeralState.readOnce,
+        FlareMessageEphemeralState.burnAfterRead,
+      ]) {
+        final photo = state == FlareMessageEphemeralState.readOnce;
+        final sent = photo ? strings.messageReadOnceSentHint : strings.messageBurnSentHint;
+        final recv = photo ? strings.messageReadOnceHint : strings.messageBurnHint;
+        for (final self in [true, false]) {
+          await tester.pumpWidget(wrap(
+            strings,
+            FlareContentScope(
+              builders: const {},
+              onOpenEphemeral: (_) {},
+              child: FlareEphemeralMessageCard(message: _row(state), self: self, selecting: false),
+            ),
+          ));
+          expect(find.text(self ? sent : recv), findsOneWidget);
+          expect(find.text(self ? recv : sent), findsNothing);
+          expect(find.text(strings.messageOpenOnce), self ? findsNothing : findsOneWidget);
+        }
+      }
+      await tester.pumpWidget(wrap(
+        strings,
+        FlareMessageList(messages: [_row(FlareMessageEphemeralState.expired)], currentUserId: 'sender'),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text(strings.messageEphemeralSentExpired), findsOneWidget);
+      expect(find.text(strings.messageEphemeralSentExpiredDetail), findsOneWidget);
+      expect(find.text('stale body'), findsNothing);
+    }
+  });
 }

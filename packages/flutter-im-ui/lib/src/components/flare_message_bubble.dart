@@ -264,8 +264,12 @@ class FlareMessageBubble extends StatelessWidget {
                 senderRole: message.senderRole,
                 timeLabel: message.timeLabel,
                 content: FlarePlaceholderContent(
-                  strings.messageExpiredTitle,
-                  description: strings.messageExpiredDetail,
+                  _self
+                      ? strings.messageEphemeralSentExpired
+                      : strings.messageExpiredTitle,
+                  description: _self
+                      ? strings.messageEphemeralSentExpiredDetail
+                      : strings.messageExpiredDetail,
                   kind: FlarePlaceholderKind.expired,
                 ),
               ),

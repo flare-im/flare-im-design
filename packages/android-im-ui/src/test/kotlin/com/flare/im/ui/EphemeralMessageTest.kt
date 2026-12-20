@@ -28,4 +28,16 @@ class EphemeralMessageTest {
         assertFalse(message.isEphemeral)
         assertEquals("residual body", flareReplyTarget(message, strings).summary)
     }
+
+    @Test fun senderEphemeralCopyIsDistinctFromRecipientHintsInBothLocales() {
+        for (localeStrings in listOf(FlareStrings(), flareStringsEnglish())) {
+            assertTrue(localeStrings.messageReadOnceSentHint.isNotBlank())
+            assertTrue(localeStrings.messageBurnSentHint.isNotBlank())
+            assertTrue(localeStrings.messageEphemeralSentExpired.isNotBlank())
+            assertTrue(localeStrings.messageEphemeralSentExpiredDetail.isNotBlank())
+            assertFalse(localeStrings.messageReadOnceSentHint == localeStrings.messageReadOnceHint)
+            assertFalse(localeStrings.messageBurnSentHint == localeStrings.messageBurnHint)
+            assertFalse(localeStrings.messageEphemeralSentExpired == localeStrings.messageExpired)
+        }
+    }
 }

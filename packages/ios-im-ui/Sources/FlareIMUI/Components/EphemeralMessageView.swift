@@ -38,7 +38,10 @@ struct EphemeralMessageRow: View {
                         .foregroundColor(colors.primaryText)
                     Text(photo ? strings.messageReadOnce : strings.messageBurnAfterRead).fontWeight(.semibold)
                 }
-                Text(photo ? strings.messageReadOnceHint : strings.messageBurnHint).foregroundColor(colors.textSecondary)
+                Text(isSelf
+                     ? (photo ? strings.messageReadOnceSentHint : strings.messageBurnSentHint)
+                     : (photo ? strings.messageReadOnceHint : strings.messageBurnHint))
+                    .foregroundColor(colors.textSecondary)
                 if !isSelf {
                     ButtonView(label: open == nil ? strings.messageOpenOnline : strings.messageOpenOnce,
                                disabled: selecting || open == nil, block: true) { open?(message) }

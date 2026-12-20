@@ -61,4 +61,25 @@ final class EphemeralMessageTests: XCTestCase {
                            flareQuoteSourceNotice(row.lifecycle, strings: strings))
         }
     }
+
+    func testB03SenderEphemeralRowUsesSenderSpecificHints() throws {
+        let strings = FlareStrings()
+        for state in [FlareMessageEphemeralState.readOnce, .burnAfterRead] {
+            let photo = state == .readOnce
+            let expectedSender = photo ? strings.messageReadOnceSentHint : strings.messageBurnSentHint
+            let recipientHint = photo ? strings.messageReadOnceHint : strings.messageBurnHint
+            let row = FlareMessageData(id: "m", senderId: "me", senderName: "Me",
+                                       content: FlareTextContent("hidden"),
+                                       serverId: "server", lifecycle: .init(ephemeral: state))
+            let senderView = EphemeralMessageRow(message: row, isSelf: true, selecting: false)
+            XCTAssertNoThrow(try senderView.inspect().find(text: expectedSender))
+            XCTAssertThrowsError(try senderView.inspect().find(text: recipientHint))
+            XCTAssertThrowsError(try senderView.inspect().find(ButtonView.self))
+
+            let recipientView = EphemeralMessageRow(message: row, isSelf: false, selecting: false)
+            XCTAssertNoThrow(try recipientView.inspect().find(text: recipientHint))
+            XCTAssertThrowsError(try recipientView.inspect().find(text: expectedSender))
+            XCTAssertNoThrow(try recipientView.inspect().find(ButtonView.self))
+        }
+    }
 }

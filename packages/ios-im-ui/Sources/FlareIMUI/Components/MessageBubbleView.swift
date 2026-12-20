@@ -344,7 +344,7 @@ public struct MessageBubbleView: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         if message.lifecycle?.ephemeral == .expired {
-            noticeLine(strings.messageExpired, colors)
+            noticeLine(isSelf ? strings.messageEphemeralSentExpired : strings.messageExpired, colors)
         } else if message.isEphemeral, !message.isDeleted, !message.isRecalled {
             EphemeralMessageRow(message: message, isSelf: isSelf, selecting: multiSelectMode)
         } else if surface == .centered {

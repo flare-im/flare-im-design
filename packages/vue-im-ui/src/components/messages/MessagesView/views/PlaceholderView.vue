@@ -26,10 +26,14 @@ const icon = computed(() => {
   if (["hidden", "invisible", "decrypt_failed", "e2e_placeholder", "e2e_ciphertext"].includes(reason.value)) return "eye-off";
   return "error";
 });
-const detail = computed(() => props.expired ? t("message.expiredDetail") : readString(nested.value, "description"));
+const detail = computed(() => (
+  props.expired
+    ? t(props.isSelf ? "messageEphemeralSentExpiredDetail" : "message.expiredDetail")
+    : readString(nested.value, "description")
+));
 
 const preview = computed(() => {
-  if (props.expired) return t("message.expiredTitle");
+  if (props.expired) return t(props.isSelf ? "messageEphemeralSentExpired" : "message.expiredTitle");
   if (BURN_REASON_TOKENS.some((token) => reason.value.includes(token))) {
     return t("placeholder.burned");
   }

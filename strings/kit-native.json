@@ -304,6 +304,8 @@
       "messageOpenOnline",
       "messageReadOnceHint",
       "messageBurnHint",
+      "messageReadOnceSentHint",
+      "messageBurnSentHint",
       "messageBurnCountdown",
       "messageOpenFailed",
       "messageBurnText",
@@ -311,6 +313,8 @@
       "messageExpired",
       "messageExpiredTitle",
       "messageExpiredDetail",
+      "messageEphemeralSentExpired",
+      "messageEphemeralSentExpiredDetail",
       "select",
       "wordCharCount",
       "changeAvatar",
@@ -1748,6 +1752,8 @@
       "messageOpenOnline",
       "messageReadOnceHint",
       "messageBurnHint",
+      "messageReadOnceSentHint",
+      "messageBurnSentHint",
       "messageBurnCountdown",
       "messageOpenFailed",
       "messageBurnText",
@@ -1755,6 +1761,8 @@
       "messageExpired",
       "messageExpiredTitle",
       "messageExpiredDetail",
+      "messageEphemeralSentExpired",
+      "messageEphemeralSentExpiredDetail",
       "// 消息操作",
       "addReaction",
       "readReceipt",
@@ -3572,6 +3580,8 @@
       "messageOpenOnline",
       "messageReadOnceHint",
       "messageBurnHint",
+      "messageReadOnceSentHint",
+      "messageBurnSentHint",
       "messageBurnCountdown",
       "messageOpenFailed",
       "messageBurnText",
@@ -3579,6 +3589,8 @@
       "messageExpired",
       "messageExpiredTitle",
       "messageExpiredDetail",
+      "messageEphemeralSentExpired",
+      "messageEphemeralSentExpiredDetail",
       "search",
       "clearSearch",
       "// Message actions",
@@ -11703,6 +11715,26 @@
         "vue"
       ]
     },
+    "messageReadOnceSentHint": {
+      "zh": "已发送仅看一次照片，仅对方可查看一次。",
+      "en": "View-once photo sent. Only the recipient can view it once.",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
+      ]
+    },
+    "messageBurnSentHint": {
+      "zh": "已发送阅后销毁消息，仅对方可查看一次。",
+      "en": "Disappearing message sent. Only the recipient can view it once.",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
+      ]
+    },
     "messageBurnCountdown": {
       "zh": "{seconds} 秒后销毁",
       "en": "Disappears in {seconds}s",
@@ -11745,6 +11777,26 @@
     },
     "messageExpiredTitle": {"zh": "消息已过期", "en": "Message expired", "kits": ["android", "flutter", "ios"]},
     "messageExpiredDetail": {"zh": "已超过可查看时间。", "en": "The viewing period has ended.", "kits": ["android", "flutter", "ios"]},
+    "messageEphemeralSentExpired": {
+      "zh": "对方已查看并销毁",
+      "en": "Viewed and disappeared",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
+      ]
+    },
+    "messageEphemeralSentExpiredDetail": {
+      "zh": "对方已查看并销毁，或已超过可查看时间。",
+      "en": "Viewed by the recipient or past the viewing period.",
+      "kits": [
+        "android",
+        "ios",
+        "flutter",
+        "vue"
+      ]
+    },
     "messageExpired": {
       "zh": "已过期",
       "en": "Expired",

@@ -121,6 +121,8 @@ public struct FlareStringsTable: Sendable {
     public var messageOpenOnline: String = "联网后可查看"
     public var messageReadOnceHint: String = "关闭后无法再次查看。"
     public var messageBurnHint: String = "打开 10 秒后或关闭时销毁。"
+    public var messageReadOnceSentHint: String = "已发送仅看一次照片，仅对方可查看一次。"
+    public var messageBurnSentHint: String = "已发送阅后销毁消息，仅对方可查看一次。"
     public var messageBurnCountdown: String = "{seconds} 秒后销毁"
     public var messageOpenFailed: String = "暂时无法查看，请检查网络后重试。"
     public var messageBurnText: String = "阅后销毁文字"
@@ -128,6 +130,8 @@ public struct FlareStringsTable: Sendable {
     public var messageExpired: String = "已过期"
     public var messageExpiredTitle: String = "消息已过期"
     public var messageExpiredDetail: String = "已超过可查看时间。"
+    public var messageEphemeralSentExpired: String = "对方已查看并销毁"
+    public var messageEphemeralSentExpiredDetail: String = "对方已查看并销毁，或已超过可查看时间。"
     public var search: String = "搜索"
     public var clearSearch: String = "清除搜索"
     // Message actions

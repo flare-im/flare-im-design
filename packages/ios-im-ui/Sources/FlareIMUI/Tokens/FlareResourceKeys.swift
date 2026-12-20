@@ -62,6 +62,8 @@ extension FlareStrings {
         case "messageOpenOnline": return self.messageOpenOnline
         case "messageReadOnceHint": return self.messageReadOnceHint
         case "messageBurnHint": return self.messageBurnHint
+        case "messageReadOnceSentHint": return self.messageReadOnceSentHint
+        case "messageBurnSentHint": return self.messageBurnSentHint
         case "messageBurnCountdown": return self.messageBurnCountdown
         case "messageOpenFailed": return self.messageOpenFailed
         case "messageBurnText": return self.messageBurnText
@@ -69,6 +71,8 @@ extension FlareStrings {
         case "messageExpired": return self.messageExpired
         case "messageExpiredTitle": return self.messageExpiredTitle
         case "messageExpiredDetail": return self.messageExpiredDetail
+        case "messageEphemeralSentExpired": return self.messageEphemeralSentExpired
+        case "messageEphemeralSentExpiredDetail": return self.messageEphemeralSentExpiredDetail
         case "search": return self.search
         case "clearSearch": return self.clearSearch
         case "addReaction": return self.addReaction
@@ -1313,6 +1317,8 @@ extension FlareStrings {
         case "messageOpenOnline": self.messageOpenOnline = value
         case "messageReadOnceHint": self.messageReadOnceHint = value
         case "messageBurnHint": self.messageBurnHint = value
+        case "messageReadOnceSentHint": self.messageReadOnceSentHint = value
+        case "messageBurnSentHint": self.messageBurnSentHint = value
         case "messageBurnCountdown": self.messageBurnCountdown = value
         case "messageOpenFailed": self.messageOpenFailed = value
         case "messageBurnText": self.messageBurnText = value
@@ -1320,6 +1326,8 @@ extension FlareStrings {
         case "messageExpired": self.messageExpired = value
         case "messageExpiredTitle": self.messageExpiredTitle = value
         case "messageExpiredDetail": self.messageExpiredDetail = value
+        case "messageEphemeralSentExpired": self.messageEphemeralSentExpired = value
+        case "messageEphemeralSentExpiredDetail": self.messageEphemeralSentExpiredDetail = value
         case "search": self.search = value
         case "clearSearch": self.clearSearch = value
         case "addReaction": self.addReaction = value
