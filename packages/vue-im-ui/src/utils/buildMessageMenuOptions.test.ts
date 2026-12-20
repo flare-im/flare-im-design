@@ -61,6 +61,50 @@ describe("buildMessageMenuItems", () => {
     expect(rich({ sourcePayload, inputFormat: "html", inputFormatVersion: "1" })).toBe(false);
   });
 
+  it("offers copy and selectText for quoted text/rich replies and never copies missing currentContent", () => {
+    const quotedText: MessageLike = {
+      ...message,
+      messageType: 11,
+      content: {
+        contentType: "quote",
+        data: {
+          quotedTextPreview: "original quoted text",
+          currentContent: { contentType: "text", data: { text: "sdfsa" } },
+        },
+      },
+    };
+    const items = buildMessageMenuItems(quotedText, "me", {
+      actions: { copy: true, reply: true, forward: true },
+      availability: () => ({ canCopy: true }),
+    });
+    expect(items.map((item) => item.id)).toEqual(expect.arrayContaining(["copy", "selectText"]));
+
+    const quotedCard: MessageLike = {
+      ...message,
+      messageType: 11,
+      content: {
+        contentType: "quote",
+        data: {
+          quotedTextPreview: "original quoted text",
+          currentContent: { contentType: "card", data: { title: "Ada" } },
+        },
+      },
+    };
+    const cardCopy = buildMessageMenuItems(quotedCard, "me", {
+      actions: { copy: true },
+      availability: () => ({ canCopy: true }),
+    }).find((item) => item.id === "copy");
+    expect(cardCopy?.label).toMatch(/复制标题|Copy title/);
+
+    const missingCurrent: MessageLike = {
+      ...message,
+      messageType: 11,
+      content: { contentType: "quote", data: { quotedTextPreview: "must not copy" } },
+    };
+    expect(buildMessageMenuItems(missingCurrent, "me", { actions: { copy: true } }).map((item) => item.id))
+      .not.toContain("copy");
+  });
+
   it("offers reply and forward where no other control does (right-click, tablet long-press)", () => {
     expect(keys()).toEqual(expect.arrayContaining(["reply", "forward"]));
   });

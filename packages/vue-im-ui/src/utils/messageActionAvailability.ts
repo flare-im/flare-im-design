@@ -1,10 +1,15 @@
 import type { MessageLike } from "../shared/contracts/messageRow";
-import { normalizeToContentElem, textBodyFromContent, pickNestedPayload } from "./contentElem";
+import { messageCurrentContentElem, textBodyFromContent, pickNestedPayload } from "./contentElem";
 
 
 /** Only real text and original card titles can leave the message via Copy. */
 export function messageCopyBody(message: MessageLike): string {
-  const content = normalizeToContentElem(message.content);
+  const mutation = message.lifecycle?.mutation ?? "normal";
+  if (message.isRecalled === true || mutation === "recalled" || mutation === "deleted" ||
+    (message.lifecycle?.ephemeral ?? "none") !== "none") {
+    return "";
+  }
+  const content = messageCurrentContentElem(message.content);
   if (!content) return "";
   const type = content.contentType;
   if (type === "text") return textBodyFromContent(content);
@@ -85,6 +90,7 @@ export function messageActionAvailability(
   const mutation = message.lifecycle?.mutation ?? "normal";
   const recalled = mutation === "recalled" || message.isRecalled === true;
   const deleted = mutation === "deleted";
+  const ephemeral = (message.lifecycle?.ephemeral ?? "none") !== "none";
   const active = !recalled && !deleted;
 
   const isFailed = ctx.isFailed || status === "failed";
@@ -105,7 +111,7 @@ export function messageActionAvailability(
   return {
     canReply: single && active,
     canForward: active && !ctx.isPending,
-    canCopy: active && hasText,
+    canCopy: active && !ephemeral && hasText,
     canEdit: single && selfSent && active && !ctx.isPending && !isFailed && editableType,
     canDelete: active,
     canRecall: single && selfSent && active && !isFailed,

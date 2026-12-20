@@ -46,13 +46,23 @@ export function quotePayload(content: ContentElem): Record<string, unknown> {
   return Object.keys(nested).length ? nested : content;
 }
 
+/**
+ * Unwraps a single `quote` wrapper to its reply body (`currentContent`), never falling back to the
+ * quoted preview or source message. Returns null when the reply body is absent or nested as another quote.
+ */
+export function messageCurrentContentElem(content?: MessageContentLike | null): ContentElem | null {
+  const normalized = normalizeToContentElem(content);
+  if (!normalized) return null;
+  if (normalized.contentType !== "quote") return normalized;
+  const rawCurrent = quotePayload(normalized).currentContent;
+  if (!rawCurrent || typeof rawCurrent !== "object" || Array.isArray(rawCurrent)) return null;
+  const current = normalizeToContentElem(rawCurrent as MessageContentLike);
+  return current && current.contentType !== "quote" ? current : null;
+}
+
 /** Resolve images in the current message body, including a reply's currentContent. */
 export function messageImageBody(content?: MessageContentLike): ContentElem | undefined {
-  const normalized = normalizeToContentElem(content);
-  if (!normalized) return;
-  const body = normalized.contentType === "quote"
-    ? normalizeToContentElem(asRecord(quotePayload(normalized).currentContent))
-    : normalized;
+  const body = messageCurrentContentElem(content);
   if (body?.contentType === "image" || body?.contentType === "image_group") return body;
 }
 

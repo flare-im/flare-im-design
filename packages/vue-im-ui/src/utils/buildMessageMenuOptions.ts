@@ -14,7 +14,7 @@ import { resolveMessageStatus } from "./messageStatus";
 import { messageMenuGlyph } from "./messageMenuIcons";
 import type { FlareActionItem } from "../shared/contracts/action-menu";
 import { listMessageMediaDownloadSources } from "./messageMedia";
-import { messageImageBody, pickNestedPayload } from "./contentElem";
+import { messageCurrentContentElem, messageImageBody, pickNestedPayload } from "./contentElem";
 import { imageGroupPictures } from "./imageRequests";
 import { messageActionAvailability, messageRetryUnavailableReason } from "./messageActionAvailability";
 import { flareRichEditSource } from "./rich-edit-source";
@@ -231,7 +231,7 @@ export function buildMessageContextSheetModel(
   for (const [id, allowed] of offered) {
     if (!allowed || !isMessageMenuActionEnabled(merged, id, ctx)) continue;
     const blocked = id === "resend" ? messageRetryUnavailableReason(message, merged.retryUnavailableReason) : undefined;
-    const body = message.content?.contentType;
+    const body = messageCurrentContentElem(message.content)?.contentType;
     const titleCopy = id === "copy" && (body === "card" || body === "link_card" || body === "announcement");
     if (id === "copy" && grant?.canCopy && (body === "text" || body === "rich_text")) {
       items.set("selectText", { key: "selectText", label: menuLabelText("message.selectText", t), icon: "copy" });
