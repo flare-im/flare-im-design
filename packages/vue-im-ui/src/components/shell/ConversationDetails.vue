@@ -64,6 +64,7 @@ const subtitle = computed(() => {
           :user-id="conversation.channelId || conversation.conversationId"
           :display-name="title"
           :avatar-url="conversation.avatarUrl"
+          :local-path="conversation.avatarLocalPath"
           :size="56"
 
         />

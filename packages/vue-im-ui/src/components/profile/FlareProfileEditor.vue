@@ -56,7 +56,7 @@ function save() {
 <template>
   <div ref="editor" class="flare-profile-editor" :class="{ 'is-detail': detail }">
     <button type="button" class="flare-profile-editor__avatar" :disabled="busy" :aria-label="t('profileEditor.changeAvatar')" @click="emit('pickAvatar')">
-      <FlareAvatar :user-id="user.id" :display-name="name || user.name" :avatar-url="user.avatarUrl" :size="48" />
+      <FlareAvatar :user-id="user.id" :display-name="name || user.name" :avatar-url="user.avatarUrl" :local-path="user.avatarLocalPath" :size="48" />
       <span class="flare-profile-editor__avatar-label">{{ t('profileEditor.changeAvatar') }}</span>
       <FlareIcon class="flare-profile-editor__cam" name="camera" size="md" />
     </button>

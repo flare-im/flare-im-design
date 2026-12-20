@@ -6,6 +6,7 @@ export interface FlareContact {
   id: string;
   name: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   signature?: string;
   presence?: "online" | "offline" | "busy" | "away";
   /** Explicit A-Z index letter; derived from name when absent. */
@@ -40,6 +41,7 @@ export interface FlareFriendRequest {
   userId?: string;
   name: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   message?: string;
   /**
    * Where the request came from, worded by the host ("通过名片添加，由 X 推荐"): its own secondary line under
@@ -54,6 +56,7 @@ export interface FlareGroupSummary {
   id: string;
   name: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   memberCount?: number;
 }
 
@@ -64,6 +67,7 @@ export interface FlareUserProfile {
   id: string;
   name: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   signature?: string;
   flareId?: string;
 }
@@ -132,6 +136,7 @@ export interface FlareMentionCandidate {
   id: string;
   name: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   /** Secondary line — role, department, or handle. */
   detail?: string;
   /** Marks the synthetic "@everyone" row so it can be styled / pinned. */
@@ -143,6 +148,7 @@ export interface FlareGroupDetailModel {
   groupId: string;
   name: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   memberCount: number;
   announcement?: string;
   members: FlareContact[];
@@ -186,6 +192,7 @@ export interface FlareGroupJoinRequestView {
   applicantId: string;
   applicantName: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   message?: string;
 }
 
@@ -194,6 +201,7 @@ export interface FlareContactBrief {
   userId: string;
   displayName: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
 }
 
 /** 通讯录匹配命中的一条。 */

@@ -143,7 +143,7 @@ function segments(text: string): { text: string; hit: boolean }[] {
           @click="emit('open', item)"
         >
           <span v-if="leadingIcon(item)" class="flare-search-row__icon" aria-hidden="true"><FlareGlyph :icon="leadingIcon(item)" :size="20" /></span>
-          <FlareAvatar v-else aria-hidden="true" :user-id="item.id" :display-name="item.title" :avatar-url="item.avatarUrl" :group="item.group || item.kind === 'group'" :size="avatarSize" />
+          <FlareAvatar v-else aria-hidden="true" :user-id="item.id" :display-name="item.title" :avatar-url="item.avatarUrl" :local-path="item.avatarLocalPath" :group="item.group || item.kind === 'group'" :size="avatarSize" />
           <span class="flare-search-row__body">
             <span class="flare-search-row__title">
               <span v-for="(seg, i) in segments(item.title)" :key="i" :class="{ hit: seg.hit }">{{ seg.text }}</span>

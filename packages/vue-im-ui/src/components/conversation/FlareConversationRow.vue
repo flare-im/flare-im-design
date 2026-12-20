@@ -255,7 +255,7 @@ function openContextMenu(event: MouseEvent): void {
         <n-icon v-if="selected" aria-hidden="true" size="var(--flare-size-icon-size-sm)" :component="flareIcons.check" />
       </span>
       <span class="im-conv-item__avatar">
-        <FlareAvatar :user-id="item.id" :display-name="displayName" :avatar-url="item.avatarUrl" :size="avatarSize" :group="item.kind === 'group'" :retry-generation="avatarRetryGeneration" />
+        <FlareAvatar :user-id="item.id" :display-name="displayName" :avatar-url="item.avatarUrl" :local-path="item.avatarLocalPath" :size="avatarSize" :group="item.kind === 'group'" :retry-generation="avatarRetryGeneration" />
       </span>
       <span class="im-conv-item__body">
         <span class="im-conv-item__top">

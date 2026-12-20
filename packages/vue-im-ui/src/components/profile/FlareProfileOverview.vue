@@ -26,7 +26,7 @@ const sections = computed<FlareSettingsSection[]>(() => [{
 <template>
   <div class="flare-profile-overview">
     <div class="flare-profile-overview__identity">
-      <FlareAvatar class="flare-profile-overview__avatar" :user-id="user.id" :display-name="user.name" :avatar-url="user.avatarUrl" :size="112" />
+      <FlareAvatar class="flare-profile-overview__avatar" :user-id="user.id" :display-name="user.name" :avatar-url="user.avatarUrl" :local-path="user.avatarLocalPath" :size="112" />
       <h2 class="flare-profile-overview__name">{{ user.name }}</h2>
       <p v-if="flareId" class="flare-profile-overview__id">Flare ID · {{ flareId }}</p>
       <FlareButton class="flare-profile-overview__edit" :icon="flareIcons['pencil-line']" :label="flareMeAppCopy(locale, 'me.editProfile')" @click="emit('edit')" />

@@ -194,7 +194,7 @@ const messageExtraForContent = computed(() => ({
   currentUserId: props.currentUserId,
 }));
 const {
-  senderLabel, senderAvatarUrl, senderInitial, senderTint, rowPresentation,
+  senderLabel, senderAvatarUrl, onSenderAvatarError, senderInitial, senderTint, rowPresentation,
   showSenderMeta, showSenderAvatar, canOpenSender, reserveAvatarSpace, showSelectControl,
 } = useMessageBubbleRow(props, { t, surface, isSystemLike, isRecalled });
 const sender = computed(() => memberIdentity(
@@ -397,6 +397,7 @@ function emitMediaHoverAction(): void {
         :src="senderAvatarUrl"
         :alt="senderLabel"
         loading="lazy"
+        @error="onSenderAvatarError"
       />
       <span v-else>{{ senderInitial }}</span>
     </component>

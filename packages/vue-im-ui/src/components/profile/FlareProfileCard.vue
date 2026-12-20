@@ -34,6 +34,7 @@ const presenceLabel = computed(() =>
         :user-id="user.id"
         :display-name="user.name"
         :avatar-url="user.avatarUrl"
+        :local-path="user.avatarLocalPath"
         :size="56"
         show-status
         :status="avatarStatus"

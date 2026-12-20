@@ -1,5 +1,6 @@
 // The row around a message bubble: the sender's name and avatar, the avatar gutter and the select control.
 import { computed, type ComputedRef } from "vue";
+import { useAvatarSource } from "../../composables/useAvatarSource";
 import { avatarTint } from "../../shared/avatar-tint";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import type { FlareMessageSurface } from "../../shared/contracts/message-surface";
@@ -28,8 +29,9 @@ export function useMessageBubbleRow(
       props.message.senderId ||
       t("composer.replyFallback"),
   );
-  const senderAvatarUrl = computed(
-    () => props.message.senderAvatar?.trim() || "",
+  const { displaySrc: senderAvatarUrl, onImageError: onSenderAvatarError } = useAvatarSource(
+    computed(() => props.message.senderAvatar?.trim() || ""),
+    computed(() => props.message.senderAvatarLocalPath?.trim() || ""),
   );
   const senderInitial = computed(() => {
     const source = senderLabel.value.trim() || props.message.senderId || "?";
@@ -71,7 +73,7 @@ export function useMessageBubbleRow(
   );
 
   return {
-    senderLabel, senderAvatarUrl, senderInitial, senderTint, rowPresentation,
+    senderLabel, senderAvatarUrl, onSenderAvatarError, senderInitial, senderTint, rowPresentation,
     showSenderMeta, showSenderAvatar, canOpenSender, reserveAvatarSpace, showSelectControl,
   };
 }

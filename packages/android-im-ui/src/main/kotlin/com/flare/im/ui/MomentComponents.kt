@@ -184,6 +184,7 @@ fun MomentsCoverHeader(
     signature: String? = null,
     onEditCover: (() -> Unit)? = null,
     onAvatar: (() -> Unit)? = null,
+    avatarLocalPath: String? = null,
 ) {
     val colors = flareColors()
     val look = momentsCoverLook(coverUrl)
@@ -248,7 +249,7 @@ fun MomentsCoverHeader(
             if (!look.photo) {
                 // A plain 48 circle beside the name, no lift (Vue `--empty`).
                 Box(Modifier.clip(CircleShape).then(if (onAvatar != null) Modifier.clickable(onClick = onAvatar) else Modifier)) {
-                    Avatar(userId = userId, displayName = name, avatarUrl = avatarUrl, size = 48.dp)
+                    Avatar(userId = userId, displayName = name, avatarUrl = avatarUrl, localPath = avatarLocalPath, size = 48.dp)
                 }
                 Spacer(Modifier.width(FlareSizes.spacingMd))
             }
@@ -267,7 +268,7 @@ fun MomentsCoverHeader(
             }
             if (look.photo) {
                 Spacer(Modifier.width(FlareSizes.spacingMd))
-                CoverAvatar(userId, name, avatarUrl, onAvatar)
+                CoverAvatar(userId, name, avatarUrl, avatarLocalPath, onAvatar)
             } else if (onEditCover != null) {
                 // Without a photo the affordance has no photo to sit on top of: it ends the identity row
                 // instead of floating over a blank band.
@@ -286,12 +287,12 @@ fun MomentsCoverHeader(
 
 /** Borderless cover avatar — a soft shadow + rounded square lifts it off the cover (no white frame). */
 @Composable
-private fun CoverAvatar(userId: String, name: String, avatarUrl: String?, onAvatar: (() -> Unit)?) {
+private fun CoverAvatar(userId: String, name: String, avatarUrl: String?, avatarLocalPath: String?, onAvatar: (() -> Unit)?) {
     Box(
         Modifier.shadow(10.dp, RoundedCornerShape(15.dp), clip = false)
             .clip(RoundedCornerShape(15.dp))
             .then(if (onAvatar != null) Modifier.clickable(onClick = onAvatar) else Modifier),
     ) {
-        Avatar(userId = userId, displayName = name, avatarUrl = avatarUrl, size = 66.dp)
+        Avatar(userId = userId, displayName = name, avatarUrl = avatarUrl, localPath = avatarLocalPath, size = 66.dp)
     }
 }

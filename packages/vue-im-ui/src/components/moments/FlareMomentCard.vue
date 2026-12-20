@@ -97,10 +97,10 @@ function selectAction(id: string): void {
         aria-hidden="true"
         @click="emit('selectAuthor', moment.author.id)"
       >
-        <FlareAvatar :user-id="moment.author.id" :display-name="moment.author.name" :avatar-url="moment.author.avatarUrl" :size="AVATAR_SIZE" />
+        <FlareAvatar :user-id="moment.author.id" :display-name="moment.author.name" :avatar-url="moment.author.avatarUrl" :local-path="moment.author.avatarLocalPath" :size="AVATAR_SIZE" />
       </button>
       <div v-else class="flare-moment__avatar">
-        <FlareAvatar :user-id="moment.author.id" :display-name="moment.author.name" :avatar-url="moment.author.avatarUrl" :size="AVATAR_SIZE" />
+        <FlareAvatar :user-id="moment.author.id" :display-name="moment.author.name" :avatar-url="moment.author.avatarUrl" :local-path="moment.author.avatarLocalPath" :size="AVATAR_SIZE" />
       </div>
       <div class="flare-moment__who">
         <button v-if="handles('onSelectAuthor')" type="button" class="flare-moment__name is-interactive" @click="emit('selectAuthor', moment.author.id)">{{ moment.author.name }}</button>

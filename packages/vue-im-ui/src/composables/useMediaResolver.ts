@@ -5,6 +5,7 @@ import { proxiedMediaUrl } from "../utils/proxiedMediaUrl";
 
 export type FlareMediaResolverContext = {
   resolveMediaUrl: FlareMediaResolver;
+  isDefault?: boolean;
 };
 
 const defaultMediaResolver: FlareMediaResolver = (request) =>
@@ -17,6 +18,7 @@ const flareMediaResolverKey: InjectionKey<FlareMediaResolverContext> = Symbol(
 export function useFlareMediaProvider(mediaResolver?: FlareMediaResolver): FlareMediaResolverContext {
   const context: FlareMediaResolverContext = {
     resolveMediaUrl: mediaResolver ?? defaultMediaResolver,
+    isDefault: !mediaResolver,
   };
   provide(flareMediaResolverKey, context);
   return context;
@@ -25,6 +27,7 @@ export function useFlareMediaProvider(mediaResolver?: FlareMediaResolver): Flare
 export function useFlareMediaResolver(): FlareMediaResolverContext {
   return inject(flareMediaResolverKey, {
     resolveMediaUrl: defaultMediaResolver,
+    isDefault: true,
   });
 }
 

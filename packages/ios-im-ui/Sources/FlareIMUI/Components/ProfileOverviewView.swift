@@ -18,7 +18,7 @@ public struct ProfileOverviewView: View {
         let colors = FlareColors.of(scheme, brand: brand)
         VStack(spacing: .zero) {
             HStack(spacing: FlareSizes.spacingXl) {
-                AvatarView(userId: user.id, displayName: user.name, avatarURL: user.avatarURL, size: 112)
+                AvatarView(userId: user.id, displayName: user.name, avatarURL: user.avatarURL, localPath: user.avatarLocalPath, size: 112)
                 VStack(alignment: .leading, spacing: .zero) {
                     Text(user.name)
                         .font(.system(size: FlareSizes.fontSize5xl, weight: .bold))

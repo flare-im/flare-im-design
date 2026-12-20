@@ -111,4 +111,61 @@ describe("FlareAvatar", () => {
     await wrapper.setProps({ retryGeneration: 2 });
     expect(wrapper.get("img").element).toBe(retriedImg);
   });
+
+  it("prefers localPath over avatarUrl, falls back seamlessly on error, and updates when localPath changes", async () => {
+    wrapper = mount(FlareAvatar, {
+      props: {
+        userId: "u1",
+        displayName: "Ann",
+        avatarUrl: "https://cdn.example/ann.png",
+        localPath: "asset://localhost/cache/ann-v1.png",
+      },
+    });
+    const imgEl = wrapper.get("img").element;
+    expect(wrapper.get("img").attributes("src")).toBe("asset://localhost/cache/ann-v1.png");
+
+    // Local load fails -> falls back to avatarUrl without flashing initials or unmounting <img>.
+    await wrapper.get("img").trigger("error");
+    expect(wrapper.find(".im-avatar__fallback").exists()).toBe(false);
+    expect(wrapper.get("img").element).toBe(imgEl);
+    expect(wrapper.get("img").attributes("src")).toBe("https://cdn.example/ann.png");
+
+    // Updating localPath to a new cached file switches immediately back to local.
+    await wrapper.setProps({ localPath: "asset://localhost/cache/ann-v2.png" });
+    expect(wrapper.get("img").attributes("src")).toBe("asset://localhost/cache/ann-v2.png");
+  });
+
+  it("translates bare filesystem localPath via host media provider and ignores bare paths in plain browsers", async () => {
+    // Plain browser (no provider): never places raw filesystem path on <img src>.
+    wrapper = mount(FlareAvatar, {
+      props: {
+        userId: "u1",
+        displayName: "Ann",
+        avatarUrl: "https://cdn.example/ann.png",
+        localPath: "/home/u/.cache/ann.png",
+      },
+    });
+    expect(wrapper.get("img").attributes("src")).toBe("https://cdn.example/ann.png");
+    wrapper.unmount();
+
+    // Tauri-like host media provider translating localPath -> asset://localhost/...
+    const Host = defineComponent({
+      setup() {
+        useFlareMediaProvider((req) => (req.localPath ? `asset://localhost${req.localPath}` : ""));
+        return () => h(FlareAvatar, {
+          userId: "u1",
+          displayName: "Ann",
+          avatarUrl: "https://cdn.example/ann.png",
+          localPath: "/home/u/.cache/ann.png",
+        });
+      },
+    });
+    wrapper = mount(Host);
+    await flushPromises();
+    expect(wrapper.get("img").attributes("src")).toBe("asset://localhost/home/u/.cache/ann.png");
+
+    // Local asset fails -> falls back cleanly to remote avatarUrl.
+    await wrapper.get("img").trigger("error");
+    expect(wrapper.get("img").attributes("src")).toBe("https://cdn.example/ann.png");
+  });
 });

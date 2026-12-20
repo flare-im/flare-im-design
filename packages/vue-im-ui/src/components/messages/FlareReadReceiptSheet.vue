@@ -157,7 +157,7 @@ function pressTail(): void {
       <ul v-else class="flare-read-receipt__list">
         <li v-for="c in list" :key="c.id">
           <button type="button" class="flare-read-receipt__row" @click="emit('select', c.id)">
-            <FlareAvatar :user-id="c.id" :display-name="c.name" :avatar-url="c.avatarUrl" :size="36" />
+            <FlareAvatar :user-id="c.id" :display-name="c.name" :avatar-url="c.avatarUrl" :local-path="c.avatarLocalPath" :size="36" />
             <span class="flare-read-receipt__name">{{ c.name }}</span>
           </button>
         </li>

@@ -16,13 +16,14 @@ public struct FlareGroupMemberSnapshot: Sendable {
     public let id: String
     public let name: String
     public let avatarURL: String?
+    public let avatarLocalPath: String?
     public let role: FlareGroupMemberRole
     public let muted: Bool
 
     public init(id: String, name: String, role: FlareGroupMemberRole,
-                avatarURL: String? = nil, muted: Bool = false) {
+                avatarURL: String? = nil, avatarLocalPath: String? = nil, muted: Bool = false) {
         self.id = id; self.name = name; self.role = role
-        self.avatarURL = avatarURL; self.muted = muted
+        self.avatarURL = avatarURL; self.avatarLocalPath = avatarLocalPath; self.muted = muted
     }
 }
 
@@ -214,7 +215,7 @@ public struct MemberRoleSheetView: View {
     private func head(_ colors: FlareColors) -> some View {
         HStack(spacing: FlareSizes.spacingMd) {
             AvatarView(userId: member.id, displayName: member.name,
-                       avatarURL: member.avatarURL, size: 40)
+                       avatarURL: member.avatarURL, localPath: member.avatarLocalPath, size: 40)
             VStack(alignment: .leading, spacing: 3) {
                 Text(member.name)
                     .font(.system(size: FlareSizes.fontSizeXl, weight: .semibold))

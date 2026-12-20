@@ -51,6 +51,7 @@ data class FlareGroupMemberSnapshot(
     val role: FlareGroupMemberRole,
     val avatarUrl: String? = null,
     val muted: Boolean = false,
+    val avatarLocalPath: String? = null,
 )
 
 /** One host-supplied mute duration option; the kit ships no durations of its own. */
@@ -201,7 +202,7 @@ fun MemberRoleSheet(
                 .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Avatar(userId = member.id, displayName = member.name, size = 40.dp)
+            Avatar(userId = member.id, displayName = member.name, size = 40.dp, avatarUrl = member.avatarUrl, localPath = member.avatarLocalPath)
             Spacer(Modifier.width(FlareSizes.spacingMd))
             Column(Modifier.weight(1f)) {
                 Text(

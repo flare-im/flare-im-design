@@ -518,6 +518,7 @@ class _FlareReadReceiptSheetState extends State<FlareReadReceiptSheet> {
               userId: c.id,
               displayName: c.name,
               avatarUrl: c.avatarUrl,
+              localPath: c.avatarLocalPath,
               size: 36,
             ),
             const SizedBox(width: FlareSizes.spacingMd),

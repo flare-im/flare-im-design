@@ -6,11 +6,12 @@ public struct FlareContactPickerEntry: Identifiable, Sendable, Equatable {
     public let userId: String
     public let name: String
     public let avatarUrl: String?
+    public let avatarLocalPath: String?
     public let subtitle: String?
     public let isSelf: Bool
     public var id: String { userId }
-    public init(userId: String, name: String, avatarUrl: String? = nil, subtitle: String? = nil, isSelf: Bool = false) {
-        self.userId = userId; self.name = name; self.avatarUrl = avatarUrl; self.subtitle = subtitle; self.isSelf = isSelf
+    public init(userId: String, name: String, avatarUrl: String? = nil, avatarLocalPath: String? = nil, subtitle: String? = nil, isSelf: Bool = false) {
+        self.userId = userId; self.name = name; self.avatarUrl = avatarUrl; self.avatarLocalPath = avatarLocalPath; self.subtitle = subtitle; self.isSelf = isSelf
     }
 }
 
@@ -221,7 +222,7 @@ public struct ContactPickerView: View {
     private func row(_ entry: FlareContactPickerEntry) -> some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let contact = Contact(id: entry.userId, name: entry.name, avatarURL: entry.avatarUrl,
-                              signature: entry.subtitle)
+                              avatarLocalPath: entry.avatarLocalPath, signature: entry.subtitle)
         let atLimit = multiple && !picked.contains(entry.userId) && maxSelected.map { picked.count >= $0 } == true
         let spins = Self.isPending(entry.userId, pending: pending, sending: sending, multiple: multiple)
         return ContactItemView(

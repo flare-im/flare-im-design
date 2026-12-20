@@ -137,6 +137,7 @@ class _FlareProfileEditorState extends State<FlareProfileEditor> {
             userId: widget.user.id,
             displayName: _name.text.isEmpty ? widget.user.name : _name.text,
             avatarUrl: widget.user.avatarUrl,
+            localPath: widget.user.avatarLocalPath,
             size: 80,
           ),
           Positioned(

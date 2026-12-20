@@ -146,7 +146,7 @@ private fun MomentHeader(
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm)) {
         Box(if (onSelectAuthor != null) Modifier.clearAndSetSemantics {}.clickable { onSelectAuthor(moment.author.id) } else Modifier) {
-            Avatar(moment.author.id, moment.author.name, size = FlareSizes.componentListAvatarSize, avatarUrl = moment.author.avatarUrl)
+            Avatar(moment.author.id, moment.author.name, size = FlareSizes.componentListAvatarSize, avatarUrl = moment.author.avatarUrl, localPath = moment.author.avatarLocalPath)
         }
         Column(Modifier.weight(1f)) {
             Text(

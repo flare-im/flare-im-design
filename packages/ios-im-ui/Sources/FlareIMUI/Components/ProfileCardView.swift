@@ -33,7 +33,7 @@ public struct ProfileCardView: View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: FlareSizes.spacingMd) {
-                AvatarView(userId: user.id, displayName: user.name, avatarURL: user.avatarURL, size: 56, presence: user.presence)
+                AvatarView(userId: user.id, displayName: user.name, avatarURL: user.avatarURL, localPath: user.avatarLocalPath, size: 56, presence: user.presence)
                 Text(user.name).font(.system(size: FlareSizes.fontSize2xl, weight: .semibold))
                     .foregroundColor(colors.textPrimary).lineLimit(1)
                 Spacer(minLength: 0)

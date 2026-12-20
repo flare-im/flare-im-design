@@ -102,7 +102,7 @@ const groups = computed<FlareSettingsSection[]>(() =>
         @click="handles('onEdit') && emit('edit')"
       />
       <span v-if="!sidebar" class="flare-profile__avatar" aria-hidden="true">
-        <FlareAvatar :user-id="user.id" :display-name="user.name" :avatar-url="user.avatarUrl" :size="IDENTITY_AVATAR" />
+        <FlareAvatar :user-id="user.id" :display-name="user.name" :avatar-url="user.avatarUrl" :local-path="user.avatarLocalPath" :size="IDENTITY_AVATAR" />
       </span>
       <span :id="`${sectionId}-identity`" class="flare-profile__meta">
         <span class="flare-profile__name" :title="user.name">{{ user.name }}</span>

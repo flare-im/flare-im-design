@@ -231,6 +231,12 @@ class _AvatarPictureState extends State<_AvatarPicture> {
   void didUpdateWidget(_AvatarPicture oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.url != widget.url || oldWidget.localPath != widget.localPath) {
+      if (oldWidget.localPath != widget.localPath &&
+          oldWidget.localPath.isNotEmpty) {
+        _evictProvider(
+          flareMediaImageProvider(oldWidget.localPath, allowLocalFile: true),
+        );
+      }
       _loaded = false;
       _failed = false;
     } else if (oldWidget.retryGeneration != widget.retryGeneration &&
@@ -241,21 +247,25 @@ class _AvatarPictureState extends State<_AvatarPicture> {
     }
   }
 
-  void _evictFailedProviders() {
+  void _evictProvider(ImageProvider? provider) {
+    if (provider == null) return;
     final px = (widget.size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1))
         .round();
+    provider.evict().ignore();
+    ResizeImage(
+      provider,
+      width: px,
+      height: px,
+      policy: ResizeImagePolicy.fit,
+    ).evict().ignore();
+  }
+
+  void _evictFailedProviders() {
     for (final provider in <ImageProvider?>[
       flareMediaImageProvider(widget.localPath, allowLocalFile: true),
       flareMediaImageProvider(widget.url),
     ]) {
-      if (provider == null) continue;
-      provider.evict().ignore();
-      ResizeImage(
-        provider,
-        width: px,
-        height: px,
-        policy: ResizeImagePolicy.fit,
-      ).evict().ignore();
+      _evictProvider(provider);
     }
   }
 

@@ -122,7 +122,7 @@ fun ContactList(
             if (groupMatches.isNotEmpty()) {
                 item(key = "matches/groups") { SettingsHeading(LocalFlareAppStrings.current.searchGroups) }
                 items(groupMatches, key = { "matches/group/${it.id}" }) { group ->
-                    ContactItem(Contact(group.id, group.name, avatarUrl = group.avatarUrl), group = true,
+                    ContactItem(Contact(group.id, group.name, avatarUrl = group.avatarUrl, avatarLocalPath = group.avatarLocalPath), group = true,
                         onSelect = onOpenGroup?.let { { it(group) } },
                         trailing = groupTrailing?.let { slot -> { slot(group) } })
                 }
@@ -169,7 +169,7 @@ private fun ContactSelectionStrip(selected: List<Contact>, onToggleSelect: ((Con
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(FlareSizes.spacingXs),
             ) {
-                Avatar(userId = c.id, displayName = c.name, size = FlareSizes.iconSizeLg, avatarUrl = c.avatarUrl)
+                Avatar(userId = c.id, displayName = c.name, size = FlareSizes.iconSizeLg, avatarUrl = c.avatarUrl, localPath = c.avatarLocalPath)
                 Text(c.name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeSm, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 FlareIcon(name = "close", size = FlareSizes.iconSizeXs, tint = colors.textTertiary)

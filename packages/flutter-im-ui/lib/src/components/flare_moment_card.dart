@@ -131,6 +131,7 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
       userId: moment.author.id,
       displayName: moment.author.name,
       avatarUrl: moment.author.avatarUrl,
+      localPath: moment.author.avatarLocalPath,
       size: FlareSizes.componentListAvatarSize,
     );
     final name = Text(

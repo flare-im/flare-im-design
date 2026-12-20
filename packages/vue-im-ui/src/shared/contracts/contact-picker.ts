@@ -8,6 +8,7 @@ export interface FlareContactPickerEntry {
   userId: string;
   name: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   /** A secondary line (department, handle); searched with the name. */
   subtitle?: string;
   /** The signed-in user: drawn with the "(me)" suffix and still selectable. */

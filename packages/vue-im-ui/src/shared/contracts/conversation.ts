@@ -62,6 +62,7 @@ export interface FlareForwardTarget {
   id: string;
   name: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   /** Secondary line — member count, @handle, or "Group". */
   subtitle?: string;
 }
@@ -87,6 +88,7 @@ export interface FlareConversationDetailsModel {
   displayName?: string;
   conversationKind?: FlareConversationKind;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   membersCount?: number;
   unreadCount?: number;
   isPinned?: boolean;

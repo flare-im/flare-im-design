@@ -20,6 +20,7 @@ data class Contact(
      * account [id], which is internal: without a handle no Flare ID is shown.
      */
     val flareId: String? = null,
+    val avatarLocalPath: String? = null,
 )
 
 /** One participant in a group (multi-party) call. */
@@ -55,6 +56,7 @@ data class FriendRequest(
     /** The other person (the applicant of an incoming request, the target of an outgoing one); null when unknown. */
     val userId: String? = null,
     val state: FriendRequestState = FriendRequestState.Pending,
+    val avatarLocalPath: String? = null,
 )
 
 /** The action the host is carrying out for this row ([NewFriendRequests]' `pending`). */
@@ -66,6 +68,7 @@ data class GroupSummary(
     val name: String,
     val avatarUrl: String? = null,
     val memberCount: Int = 0,
+    val avatarLocalPath: String? = null,
 )
 
 /** The current user's profile. */
@@ -75,6 +78,7 @@ data class UserProfile(
     val avatarUrl: String? = null,
     val signature: String? = null,
     val flareId: String? = null,
+    val avatarLocalPath: String? = null,
 )
 
 /**
@@ -146,6 +150,7 @@ data class MentionCandidate(
     val avatarUrl: String? = null,
     val detail: String? = null,
     val isEveryone: Boolean = false,
+    val avatarLocalPath: String? = null,
 )
 
 /** A single quick phrase / canned reply. */
@@ -167,6 +172,7 @@ data class ForwardTarget(
     val name: String,
     val avatarUrl: String? = null,
     val subtitle: String? = null,
+    val avatarLocalPath: String? = null,
 )
 
 /** A slash command surfaced by the composer's "/" menu. */
@@ -220,7 +226,7 @@ data class FlareSelectOption(
 )
 
 // --- Moments (圈子) feed ---
-data class MomentAuthor(val id: String, val name: String, val avatarUrl: String? = null)
+data class MomentAuthor(val id: String, val name: String, val avatarUrl: String? = null, val avatarLocalPath: String? = null)
 data class MomentLike(val id: String, val name: String)
 data class MomentComment(
     val id: String,
@@ -254,6 +260,7 @@ data class SearchResultItem(
     /** Keep the source count for group directories without parsing localized subtitles. */
     val memberCount: Int? = null,
     val icon: String? = null,
+    val avatarLocalPath: String? = null,
 )
 
 /**

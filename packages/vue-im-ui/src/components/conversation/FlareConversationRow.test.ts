@@ -5,6 +5,7 @@ import FlareActionMenu from "../general/FlareActionMenu.vue";
 import FlareBottomSheet from "../general/FlareBottomSheet.vue";
 import { actionMenuEntries, type FlareActionItem } from "../../shared/contracts/action-menu";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
+import { useFlareMediaProvider } from "../../composables/useMediaResolver";
 import { afterEach, describe, expect, it } from "vitest";
 import fixture from "../../../../../spec/conversation-state-vectors.json";
 import { conversationPreviewKind, conversationUnreadLabel } from "../../shared/contracts/conversation-presentation";
@@ -41,6 +42,22 @@ describe("canonical conversation state combinations", () => {
       item: { id: "ann", displayName: "Ann", avatarUrl: "https://cdn.test/ann.png", avatarLocalPath: "/cache/ann.png" },
     });
     expect(row.get(".im-avatar__image").attributes("src")).toBe("https://cdn.test/ann.png");
+  });
+
+  it("draws the avatar from avatarLocalPath when a host media provider translates local paths", async () => {
+    const host = mount(defineComponent({
+      setup() {
+        useFlareI18nProvider("en-US");
+        useFlareMediaProvider((req) => (req.localPath ? `asset://localhost${req.localPath}` : ""));
+        return () => h(FlareConversationRow, {
+          item: { id: "ann", displayName: "Ann", avatarUrl: "https://cdn.test/ann.png", avatarLocalPath: "/cache/ann.png" },
+        });
+      },
+    }), { attachTo: document.body });
+    await nextTick();
+    expect(host.get(".im-avatar__image").attributes("src")).toBe("asset://localhost/cache/ann.png");
+    await host.get(".im-avatar__image").trigger("error");
+    expect(host.get(".im-avatar__image").attributes("src")).toBe("https://cdn.test/ann.png");
   });
 
   it("offers the row menu from a hover key on wide layouts", async () => {

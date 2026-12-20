@@ -15,6 +15,7 @@ export type MessageLike = {
   senderDisplayName: string;
   senderRole?: GroupMemberRole;
   senderAvatar?: string;
+  senderAvatarLocalPath?: string;
   conversationSeq: number;
   createdAt: number;
   clientCreatedAt: number;

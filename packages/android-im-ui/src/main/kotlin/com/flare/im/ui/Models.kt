@@ -66,6 +66,7 @@ data class FlareConversationSummary(
     val muted: Boolean = false,
     val pinned: Boolean = false,
     val archived: Boolean = false,
+    val avatarLocalPath: String? = null,
 )
 
 /** A selectable contact/directory entry for [StartConversationDialog]. */
@@ -74,6 +75,7 @@ data class FlareContactOption(
     val name: String,
     val avatarUrl: String? = null,
     val subtitle: String? = null,
+    val avatarLocalPath: String? = null,
 )
 
 /** One pinned message shown in [PinnedMessageBar]. */

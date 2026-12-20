@@ -16,11 +16,13 @@ class FlareGroupMemberSnapshot {
     required this.name,
     required this.role,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.muted = false,
   });
   final String id;
   final String name;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final FlareGroupMemberRole role;
   final bool muted;
 }
@@ -238,6 +240,7 @@ class _FlareMemberRoleSheetState extends State<FlareMemberRoleSheet> {
               userId: widget.member.id,
               displayName: widget.member.name,
               avatarUrl: widget.member.avatarUrl,
+              localPath: widget.member.avatarLocalPath,
               size: 40,
             ),
           ),

@@ -19,7 +19,7 @@ const { t } = useFlareI18nOptional();
     </slot>
     <div v-for="g in items" :key="g.id" class="flare-group-list__entry">
     <button type="button" class="flare-group-list__row" :class="{ 'is-current': g.id === activeId }" :aria-current="g.id === activeId ? 'true' : undefined" @click="emit('select', g)">
-      <FlareAvatar :user-id="g.id" :display-name="g.name" :avatar-url="g.avatarUrl" :size="40" />
+      <FlareAvatar :user-id="g.id" :display-name="g.name" :avatar-url="g.avatarUrl" :local-path="g.avatarLocalPath" :size="40" />
       <div class="flare-group-list__body">
         <div class="flare-group-list__name" :title="g.name">{{ g.name }}</div>
         <div class="flare-group-list__count">{{ t("group.memberCount", { count: g.memberCount ?? 0 }) }}</div>

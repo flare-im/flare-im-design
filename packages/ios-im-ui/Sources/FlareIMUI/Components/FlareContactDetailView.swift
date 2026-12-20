@@ -176,7 +176,7 @@ public struct FlareContactDetail: View {
         return VStack(spacing: FlareSizes.spacingSm) {
             VStack(spacing: FlareSizes.spacing2xs) {
                 AvatarView(userId: contact.id, displayName: contact.name, avatarURL: contact.avatarURL,
-                           size: 86, presence: contact.presence)
+                           localPath: contact.avatarLocalPath, size: 86, presence: contact.presence)
                 Text(contact.name).font(title.font(scaledBy: scale)).foregroundColor(colors.textPrimary)
                     .frame(minHeight: ceil(title.fontSize * title.lineHeight * scale))
             }

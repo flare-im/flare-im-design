@@ -316,6 +316,7 @@ class _FlareContactListState extends State<FlareContactList> {
                       id: g.id,
                       name: g.name,
                       avatarUrl: g.avatarUrl,
+                      avatarLocalPath: g.avatarLocalPath,
                     ),
                     group: true,
                     trailing: widget.groupTrailingBuilder?.call(context, g),

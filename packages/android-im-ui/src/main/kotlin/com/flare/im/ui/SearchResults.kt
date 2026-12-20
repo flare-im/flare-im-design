@@ -133,6 +133,7 @@ internal data class SearchRowContent(
     val avatarUrl: String? = null,
     val group: Boolean = false,
     val message: Boolean = false,
+    val avatarLocalPath: String? = null,
 ) {
     fun gap(wide: Boolean) = when {
         wide -> 11.dp
@@ -155,7 +156,7 @@ internal data class SearchRowContent(
                     SearchRowContent(
                         title, subtitle = subtitle.takeIf { friendHint == null },
                         meta = if (group) meta else friendHint ?: meta,
-                        id = id, avatarUrl = avatarUrl, group = group,
+                        id = id, avatarUrl = avatarUrl, group = group, avatarLocalPath = avatarLocalPath,
                     )
                 }
             }
@@ -197,6 +198,7 @@ internal fun SearchResultRow(
             Avatar(
                 userId = row.id, displayName = row.title, avatarUrl = row.avatarUrl,
                 size = if (wide) 36.dp else FlareSizes.componentListAvatarSize, group = row.group,
+                localPath = row.avatarLocalPath,
             )
         }
         Column(Modifier.weight(1f)) { SearchRowLabel(row, query, wide, active) }

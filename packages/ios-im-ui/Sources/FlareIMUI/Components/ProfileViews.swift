@@ -117,7 +117,7 @@ public struct ProfilePanelView: View {
         let bio = user.signature?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let content = HStack(spacing: FlareSizes.spacing2md) {
             if !sidebar {
-                AvatarView(userId: user.id, displayName: user.name, avatarURL: user.avatarURL, size: Self.avatarSize)
+                AvatarView(userId: user.id, displayName: user.name, avatarURL: user.avatarURL, localPath: user.avatarLocalPath, size: Self.avatarSize)
             }
             VStack(alignment: .leading, spacing: .zero) {
                 Text(user.name)
@@ -213,7 +213,7 @@ public struct ProfileEditorView: View {
         VStack(alignment: .leading, spacing: .zero) {
             Button { onPickAvatar?() } label: {
                 AvatarView(userId: user.id, displayName: name.isEmpty ? user.name : name, avatarURL: user.avatarURL,
-                           size: FlareSizes.componentCallAvatarSizeWindow)
+                           localPath: user.avatarLocalPath, size: FlareSizes.componentCallAvatarSizeWindow)
                     .overlay(alignment: .bottomTrailing) {
                         if onPickAvatar != nil {
                             IconView("camera", size: FlareSizes.iconSizeXs, color: colors.mediaOnStage)

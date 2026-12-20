@@ -13,6 +13,7 @@ public struct FlareConversationSummary: Sendable {
     public let id: String
     public let title: String
     public let avatarURL: String?
+    public let avatarLocalPath: String?
     public let kind: FlareConversationKind
     public let memberCount: Int?
     public let muted: Bool
@@ -23,6 +24,7 @@ public struct FlareConversationSummary: Sendable {
         id: String,
         title: String,
         avatarURL: String? = nil,
+        avatarLocalPath: String? = nil,
         kind: FlareConversationKind = .single,
         memberCount: Int? = nil,
         muted: Bool = false,
@@ -32,6 +34,7 @@ public struct FlareConversationSummary: Sendable {
         self.id = id
         self.title = title
         self.avatarURL = avatarURL
+        self.avatarLocalPath = avatarLocalPath
         self.kind = kind
         self.memberCount = memberCount
         self.muted = muted
@@ -45,12 +48,14 @@ public struct FlareContactOption: Identifiable, Sendable {
     public let id: String
     public let name: String
     public let avatarURL: String?
+    public let avatarLocalPath: String?
     public let subtitle: String?
 
-    public init(id: String, name: String, avatarURL: String? = nil, subtitle: String? = nil) {
+    public init(id: String, name: String, avatarURL: String? = nil, avatarLocalPath: String? = nil, subtitle: String? = nil) {
         self.id = id
         self.name = name
         self.avatarURL = avatarURL
+        self.avatarLocalPath = avatarLocalPath
         self.subtitle = subtitle
     }
 }

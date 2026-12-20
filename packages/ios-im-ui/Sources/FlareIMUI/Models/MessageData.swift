@@ -36,6 +36,7 @@ public struct FlareMessageData: Identifiable {
     public let senderName: String
     /// The host may apply a newer profile image to its copy of a timeline row.
     public var senderAvatarURL: String?
+    public var senderAvatarLocalPath: String?
     public let content: FlareMessageContent
     public let timeLabel: String
     public let sentAtMs: Int64
@@ -63,6 +64,7 @@ public struct FlareMessageData: Identifiable {
         content: FlareMessageContent,
         serverId: String? = nil,
         senderAvatarURL: String? = nil,
+        senderAvatarLocalPath: String? = nil,
         timeLabel: String = "",
         sentAtMs: Int64 = 0,
         status: FlareMessageDeliveryStatus = .sent,
@@ -80,6 +82,7 @@ public struct FlareMessageData: Identifiable {
         self.senderName = senderName
         self.content = content
         self.senderAvatarURL = senderAvatarURL
+        self.senderAvatarLocalPath = senderAvatarLocalPath
         self.timeLabel = timeLabel
         self.sentAtMs = sentAtMs
         self.status = status

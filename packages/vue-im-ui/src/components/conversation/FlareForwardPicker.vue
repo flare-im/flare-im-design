@@ -90,7 +90,7 @@ const isSelected = (id: string): boolean => selected.value.includes(id);
         <span class="flare-forward-picker__check" :class="{ 'is-on': isSelected(tgt.id) }">
           <n-icon aria-hidden="true" v-if="isSelected(tgt.id)" size="var(--flare-size-icon-size-sm)" :component="CheckmarkOutline" />
         </span>
-        <FlareAvatar :user-id="tgt.id" :display-name="tgt.name" :avatar-url="tgt.avatarUrl" :size="38" />
+        <FlareAvatar :user-id="tgt.id" :display-name="tgt.name" :avatar-url="tgt.avatarUrl" :local-path="tgt.avatarLocalPath" :size="38" />
         <span class="flare-forward-picker__body">
           <span class="flare-forward-picker__name">{{ tgt.name }}</span>
           <span v-if="tgt.subtitle" class="flare-forward-picker__sub">{{ tgt.subtitle }}</span>

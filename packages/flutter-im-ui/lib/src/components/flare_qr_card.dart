@@ -21,6 +21,7 @@ class FlareQRCard extends StatelessWidget {
     required this.name,
     this.subtitle,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.qrPayload,
     this.hint,
     this.phase = 'ready',
@@ -36,6 +37,7 @@ class FlareQRCard extends StatelessWidget {
   final String name;
   final String? subtitle;
   final String? avatarUrl;
+  final String? avatarLocalPath;
 
   /// Text encoded into the code, e.g. the host's add-friend token or link.
   final String? qrPayload;
@@ -78,6 +80,7 @@ class FlareQRCard extends StatelessWidget {
                 userId: name,
                 displayName: name,
                 avatarUrl: avatarUrl,
+                localPath: avatarLocalPath,
                 size: 44,
               ),
               const SizedBox(width: FlareSizes.spacingMd),

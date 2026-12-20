@@ -87,6 +87,7 @@ class FlareProfileCard extends StatelessWidget {
                 userId: user.id,
                 displayName: user.name,
                 avatarUrl: user.avatarUrl,
+                localPath: user.avatarLocalPath,
                 size: 56,
                 presence: user.presence,
               ),

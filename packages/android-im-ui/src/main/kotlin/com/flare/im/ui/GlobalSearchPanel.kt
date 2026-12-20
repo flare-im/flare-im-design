@@ -293,7 +293,7 @@ private fun SearchLineView(
                 is FlareSearchAction.ViewAll -> return SearchMoreRow(action.group, wide, onSelect)
                 is FlareSearchAction.Open -> SearchRowContent.from(action.item, friendHint = strings.searchMessageFriend)
                 is FlareSearchAction.OpenRecent -> with(action.conversation) {
-                    SearchRowContent(title, id = id, avatarUrl = avatarUrl, group = kind == FlareConversationKind.Group)
+                    SearchRowContent(title, id = id, avatarUrl = avatarUrl, group = kind == FlareConversationKind.Group, avatarLocalPath = avatarLocalPath)
                 }
                 FlareSearchAction.AddFriend -> SearchRowContent(strings.shellAddFriend, icon = "person-add")
                 FlareSearchAction.ServiceCenter -> SearchRowContent(strings.meServiceCenter, icon = "mini-app")

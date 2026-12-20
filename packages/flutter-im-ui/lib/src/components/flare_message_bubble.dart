@@ -677,6 +677,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
       userId: message.senderId,
       displayName: message.senderName,
       avatarUrl: message.senderAvatarUrl,
+      localPath: message.senderAvatarLocalPath,
       size: size,
     );
     return Padding(

@@ -74,7 +74,7 @@ internal fun GroupItem(
             .padding(horizontal = FlareSizes.spacing2md, vertical = FlareSizes.spacingSm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar(group.id, group.name, size = FlareSizes.avatarSize, avatarUrl = group.avatarUrl)
+        Avatar(group.id, group.name, size = FlareSizes.avatarSize, avatarUrl = group.avatarUrl, localPath = group.avatarLocalPath)
         Spacer(Modifier.width(FlareSizes.spacingMd))
         Column(Modifier.weight(1f)) {
             Text(

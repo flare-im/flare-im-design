@@ -47,6 +47,7 @@ class FlareMessageData {
     required this.content,
     this.serverId,
     this.senderAvatarUrl,
+    this.senderAvatarLocalPath,
     this.senderRole,
     this.timeLabel = '',
     this.sentAtMs = 0,
@@ -72,6 +73,7 @@ class FlareMessageData {
   final String senderId;
   final String senderName;
   final String? senderAvatarUrl;
+  final String? senderAvatarLocalPath;
   final FlareGroupMemberRole? senderRole;
   final FlareMessageContent content;
   final FlareMessageCardPresentation? cardPresentation;

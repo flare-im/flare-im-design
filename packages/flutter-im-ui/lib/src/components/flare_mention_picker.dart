@@ -404,6 +404,7 @@ class _FlareMentionPickerState extends State<FlareMentionPicker> {
                 userId: c.id,
                 displayName: c.name,
                 avatarUrl: c.avatarUrl,
+                localPath: c.avatarLocalPath,
                 size: _avatarSize,
               ),
             ),

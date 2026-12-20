@@ -17,6 +17,7 @@ public struct QRCardView: View {
     private let name: String
     private let subtitle: String?
     private let avatarURL: String?
+    private let avatarLocalPath: String?
     private let qrPayload: String?
     private let hint: String?
     private let phase: String
@@ -29,10 +30,10 @@ public struct QRCardView: View {
     @Environment(\.flareStrings) private var strings
     @State private var cache = FlareQRCodeCache()
 
-    public init(name: String, subtitle: String? = nil, avatarURL: String? = nil, qrPayload: String? = nil,
+    public init(name: String, subtitle: String? = nil, avatarURL: String? = nil, avatarLocalPath: String? = nil, qrPayload: String? = nil,
                 hint: String? = nil, phase: String = "ready", refreshInMs: Double? = nil,
                 onRefresh: (() -> Void)? = nil, onSave: (() -> Void)? = nil, onShare: (() -> Void)? = nil) {
-        self.name = name; self.subtitle = subtitle; self.avatarURL = avatarURL; self.qrPayload = qrPayload
+        self.name = name; self.subtitle = subtitle; self.avatarURL = avatarURL; self.avatarLocalPath = avatarLocalPath; self.qrPayload = qrPayload
         self.hint = hint
         self.phase = phase; self.refreshInMs = refreshInMs; self.onRefresh = onRefresh; self.onSave = onSave; self.onShare = onShare
     }
@@ -42,7 +43,7 @@ public struct QRCardView: View {
         let code = cache.image(for: ["ready", "offline"].contains(phase) && (refreshInMs == nil || refreshInMs! > 0) ? qrPayload : nil)
         VStack(spacing: FlareSizes.spacingMd) {
             HStack(spacing: FlareSizes.spacingMd) {
-                AvatarView(userId: name, displayName: name, avatarURL: avatarURL, size: 44)
+                AvatarView(userId: name, displayName: name, avatarURL: avatarURL, localPath: avatarLocalPath, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name).font(.system(size: 16, weight: .semibold)).foregroundColor(colors.textPrimary).lineLimit(1)
                     if let subtitle, !subtitle.isEmpty {

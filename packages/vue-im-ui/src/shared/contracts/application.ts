@@ -58,6 +58,7 @@ export interface FlareNavigationIdentity {
   userId: string;
   displayName: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   /** 读屏名字；留空时用 displayName。 */
   accessibilityLabel?: string;
 }

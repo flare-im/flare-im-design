@@ -5036,12 +5036,7 @@
           "description": {
             "en": "Absolute path of this device's copy of the picture (the SDK media cache), drawn in place of avatarUrl. The only value read from disk; avatarUrl never is.",
             "zh": "本机图片副本的绝对路径（SDK 媒体缓存），优先于 avatarUrl 绘制。只有它会从磁盘读取，avatarUrl 从不按文件读。"
-          },
-          "platforms": [
-            "flutter",
-            "ios",
-            "compose"
-          ]
+          }
         },
         {
           "name": "size",

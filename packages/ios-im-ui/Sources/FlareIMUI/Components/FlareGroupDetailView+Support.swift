@@ -175,7 +175,7 @@ struct InviteMemberPicker: View {
                             } label: {
                                 HStack(spacing: FlareSizes.spacingMd) {
                                     AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL,
-                                               size: FlareSizes.avatarSize)
+                                               localPath: c.avatarLocalPath, size: FlareSizes.avatarSize)
                                     Text(c.name).foregroundColor(colors.textPrimary).lineLimit(1)
                                     Spacer()
                                     CheckboxView(isOn: .constant(picked.contains(c.id)))

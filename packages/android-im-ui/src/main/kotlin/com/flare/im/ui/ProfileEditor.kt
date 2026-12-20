@@ -69,7 +69,7 @@ fun ProfileEditor(
                 .clickable(enabled = !busy && onPickAvatar != null, role = Role.Button) { onPickAvatar?.invoke() }
                 .semantics(mergeDescendants = true) { contentDescription = strings.changeAvatar },
         ) {
-            Avatar(userId = user.id, displayName = value.name.ifEmpty { user.name }, avatarUrl = user.avatarUrl, size = 80.dp)
+            Avatar(userId = user.id, displayName = value.name.ifEmpty { user.name }, avatarUrl = user.avatarUrl, localPath = user.avatarLocalPath, size = 80.dp)
             Box(
                 Modifier.align(Alignment.BottomEnd).offset(x = FlareSizes.spacing3xs, y = FlareSizes.spacing3xs)
                     .background(colors.primary, CircleShape).padding(FlareSizes.spacing2xs),

@@ -157,7 +157,7 @@ function onKeydown(event: KeyboardEvent): void {
     @keydown="onKeydown"
   >
     <header class="flare-mrs__head">
-      <FlareAvatar :user-id="member.id" :display-name="member.name" :avatar-url="member.avatarUrl" :size="40" />
+      <FlareAvatar :user-id="member.id" :display-name="member.name" :avatar-url="member.avatarUrl" :local-path="member.avatarLocalPath" :size="40" />
       <div class="flare-mrs__identity">
         <span class="flare-mrs__meta" role="group" :aria-label="t('group.memberNameRole', { name: member.name, role: roleText })">
           <span class="flare-mrs__name" aria-hidden="true" :title="member.name">{{ member.name }}</span>

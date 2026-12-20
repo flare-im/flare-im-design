@@ -94,7 +94,7 @@ const shown = computed(() => {
         @click="emit('select', m.id)"
       >
         <span class="flare-member-grid__avatar" aria-hidden="true">
-          <FlareAvatar :user-id="m.id" :display-name="m.name" :avatar-url="m.avatarUrl" :size="AVATAR_SIZE" />
+          <FlareAvatar :user-id="m.id" :display-name="m.name" :avatar-url="m.avatarUrl" :local-path="m.avatarLocalPath" :size="AVATAR_SIZE" />
           <span v-if="identity.tag" aria-hidden="true" class="flare-member-grid__badge"
             :data-tone="identity.tag.tone">{{ identity.badge }}</span>
         </span>

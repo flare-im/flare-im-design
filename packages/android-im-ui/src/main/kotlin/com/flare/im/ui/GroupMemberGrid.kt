@@ -105,7 +105,7 @@ private fun MemberCell(label: String, onClick: (() -> Unit)?, member: Contact?) 
         verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs, Alignment.CenterVertically),
     ) {
         if (member != null) {
-            Avatar(member.id, member.name, size = FlareSizes.componentListAvatarSize, avatarUrl = member.avatarUrl)
+            Avatar(member.id, member.name, size = FlareSizes.componentListAvatarSize, avatarUrl = member.avatarUrl, localPath = member.avatarLocalPath)
         } else {
             Box(
                 Modifier.size(FlareSizes.componentListAvatarSize).clip(CircleShape).drawBehind {

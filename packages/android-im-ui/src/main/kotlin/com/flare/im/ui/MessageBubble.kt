@@ -446,6 +446,7 @@ private fun MessageAvatarSlot(message: FlareMessageData, onTap: ((FlareMessageDa
         Avatar(
             userId = message.senderId, displayName = message.senderName, size = FlareSizes.componentMessageAvatarSize,
             avatarUrl = timelineAvatar(message, LocalFlareSenderAvatars.current),
+            localPath = message.senderAvatarLocalPath,
         )
     }
     if (onTap == null) {

@@ -196,7 +196,7 @@ fun MomentAudienceSheet(
                                 ),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Avatar(userId = c.userId, displayName = c.displayName, avatarUrl = c.avatarUrl, size = 32.dp)
+                            Avatar(userId = c.userId, displayName = c.displayName, avatarUrl = c.avatarUrl, localPath = c.avatarLocalPath, size = 32.dp)
                             Spacer(Modifier.width(FlareSizes.spacingSm))
                             Text(
                                 c.displayName, color = colors.textPrimary,

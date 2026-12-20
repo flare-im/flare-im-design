@@ -411,7 +411,8 @@ public struct MessageBubbleView: View {
     @ViewBuilder
     private var avatar: some View {
         let picture = AvatarView(userId: message.senderId, displayName: message.senderName,
-                                 avatarURL: message.senderAvatarURL, size: FlareSizes.componentMessageAvatarSize)
+                                 avatarURL: message.senderAvatarURL, localPath: message.senderAvatarLocalPath,
+                                 size: FlareSizes.componentMessageAvatarSize)
         if let onAvatarTap, !multiSelectMode, !isSelf {
             Button { onAvatarTap(message) } label: { picture.flareTouchTarget() }
                 .buttonStyle(.plain)

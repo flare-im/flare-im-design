@@ -3,8 +3,8 @@
 export type FlarePresence = "online" | "offline" | "busy" | "away";
 </script>
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref, watch } from "vue";
-import { useResolvedMediaUrl } from "../../composables/useMediaResolver";
+import { computed, getCurrentInstance } from "vue";
+import { useAvatarSource } from "../../composables/useAvatarSource";
 import { avatarTint } from "../../shared/avatar-tint";
 import { translateFlare } from "../../shared/i18n/messages";
 
@@ -26,6 +26,8 @@ const props = withDefaults(
     /** Alias of `displayName` (FlareIdentity.name). */
     name?: string;
     avatarUrl?: string;
+    /** This device's cached copy of the picture (drawn before avatarUrl when resolvable). */
+    localPath?: string;
     size?: number;
     /** Presence dot; omit (or `undefined`) to hide the dot. */
     presence?: FlarePresence;
@@ -45,6 +47,7 @@ const props = withDefaults(
     displayName: "",
     name: "",
     avatarUrl: "",
+    localPath: "",
     size: 40,
     presence: undefined,
     group: false,
@@ -75,22 +78,10 @@ function onClick(event: MouseEvent): void {
   if (tappable()) emit("click", event);
 }
 
-const imageFailed = ref(false);
-const reloadKey = ref(0);
-
-// `avatarUrl` may be a ready URL/path OR an opaque media fileId. If it has no scheme
-// or slash, resolve it as a fileId through the host's media resolver (a no-op default
-// when none is provided → falls back to initials).
-const rawAvatar = computed(() => (props.avatarUrl ?? "").trim());
-const looksLikeUrl = (u: string) => /^[a-z][a-z0-9+.-]*:/i.test(u) || u.includes("/");
-const mediaRequest = computed(() =>
-  rawAvatar.value && !looksLikeUrl(rawAvatar.value)
-    ? { kind: "image" as const, fileId: rawAvatar.value }
-    : null,
-);
-const { url: resolvedAvatar, loading: avatarLoading, retry: retryAvatarMedia } = useResolvedMediaUrl(mediaRequest);
-const displaySrc = computed(() =>
-  !rawAvatar.value ? "" : looksLikeUrl(rawAvatar.value) ? rawAvatar.value : resolvedAvatar.value,
+const { displaySrc, loading: avatarLoading, reloadKey, onImageError } = useAvatarSource(
+  computed(() => props.avatarUrl ?? ""),
+  computed(() => props.localPath ?? ""),
+  computed(() => props.retryGeneration),
 );
 
 const initials = computed(() => {
@@ -109,23 +100,6 @@ const style = computed(() => ({
   height: `${props.size}px`,
   "--avatar-size": `${props.size}px`,
 }));
-
-watch(displaySrc, () => {
-  imageFailed.value = false;
-});
-
-watch(
-  () => props.retryGeneration,
-  () => {
-    if (imageFailed.value) {
-      imageFailed.value = false;
-      reloadKey.value += 1;
-      if (mediaRequest.value) retryAvatarMedia();
-    } else if (mediaRequest.value && !displaySrc.value && !avatarLoading.value) {
-      retryAvatarMedia();
-    }
-  },
-);
 </script>
 
 <template>
@@ -139,12 +113,12 @@ watch(
     @click="onClick"
   >
     <img
-      v-if="displaySrc && !imageFailed"
+      v-if="displaySrc"
       :key="reloadKey"
       class="im-avatar__image"
       :src="displaySrc"
       :alt="tappable() ? '' : identityName || identityId"
-      @error="imageFailed = true"
+      @error="onImageError"
     />
     <span
       v-else

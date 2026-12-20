@@ -99,7 +99,7 @@ public struct MomentAudienceSheetView: View {
                             Button { toggle(c) } label: {
                             HStack(spacing: FlareSizes.spacingSm) {
                                 AvatarView(userId: c.userId, displayName: c.displayName,
-                                           avatarURL: c.avatarURL, size: 32)
+                                           avatarURL: c.avatarURL, localPath: c.avatarLocalPath, size: 32)
                                 Text(c.displayName)
                                     .font(.system(size: FlareSizes.fontSizeLg))
                                     .foregroundColor(colors.textPrimary)

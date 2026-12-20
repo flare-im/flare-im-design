@@ -86,7 +86,7 @@ fun ProfileCard(
             .padding(FlareSizes.spacingLg),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(userId = user.id, displayName = user.name, size = 56.dp, presence = user.presence)
+            Avatar(userId = user.id, displayName = user.name, size = 56.dp, presence = user.presence, avatarUrl = user.avatarUrl, localPath = user.avatarLocalPath)
             Spacer(Modifier.width(FlareSizes.spacingMd))
             Text(user.name, color = colors.textPrimary, fontWeight = FontWeight.SemiBold,
                 fontSize = FlareSizes.fontSize2xl.value.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

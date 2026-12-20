@@ -79,7 +79,7 @@ public struct MomentsVisibilityRuleListView: View {
                 ForEach(members) { m in
                     HStack(spacing: FlareSizes.spacingSm) {
                         AvatarView(userId: m.userId, displayName: m.displayName,
-                                   avatarURL: m.avatarURL, size: 32)
+                                   avatarURL: m.avatarURL, localPath: m.avatarLocalPath, size: 32)
                         Text(m.displayName)
                             .font(.system(size: FlareSizes.fontSizeLg))
                             .foregroundColor(colors.textPrimary)
@@ -197,7 +197,7 @@ public struct ContactMatchListView: View {
                 ForEach(matches) { c in
                     HStack(spacing: FlareSizes.spacingMd) {
                         AvatarView(userId: c.userId, displayName: c.displayName,
-                                   avatarURL: c.avatarURL, size: 40)
+                                   avatarURL: c.avatarURL, localPath: c.avatarLocalPath, size: 40)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(c.displayName)
                                 .font(.system(size: FlareSizes.fontSizeLg))

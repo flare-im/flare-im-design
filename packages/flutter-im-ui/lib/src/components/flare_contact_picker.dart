@@ -458,6 +458,7 @@ class _ContactRow extends StatelessWidget {
                   userId: entry.userId,
                   displayName: entry.name,
                   avatarUrl: entry.avatarUrl,
+                  localPath: entry.avatarLocalPath,
                   size: FlareSizes.controlHeightMd,
                 ),
                 const SizedBox(width: FlareSizes.spacingMd),

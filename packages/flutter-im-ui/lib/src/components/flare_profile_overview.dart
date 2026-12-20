@@ -50,6 +50,7 @@ class FlareProfileOverview extends StatelessWidget {
                 userId: user.id,
                 displayName: user.name,
                 avatarUrl: user.avatarUrl,
+                localPath: user.avatarLocalPath,
                 size: avatarSize,
               ),
               const SizedBox(width: FlareSizes.spacingXl),

@@ -5,21 +5,23 @@ public struct ScreenHeaderAvatarLink<Destination: View>: View {
     private let userId: String
     private let displayName: String
     private let avatarURL: String?
+    private let avatarLocalPath: String?
     private let label: String
     private let destination: () -> Destination
 
-    public init(userId: String, displayName: String, avatarURL: String? = nil,
+    public init(userId: String, displayName: String, avatarURL: String? = nil, avatarLocalPath: String? = nil,
                 label: String, @ViewBuilder destination: @escaping () -> Destination) {
         self.userId = userId
         self.displayName = displayName
         self.avatarURL = avatarURL
+        self.avatarLocalPath = avatarLocalPath
         self.label = label
         self.destination = destination
     }
 
     public var body: some View {
         NavigationLink(destination: destination) {
-            ScreenHeaderAvatar(userId: userId, displayName: displayName, avatarURL: avatarURL)
+            ScreenHeaderAvatar(userId: userId, displayName: displayName, avatarURL: avatarURL, avatarLocalPath: avatarLocalPath)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -32,9 +34,9 @@ public struct ScreenHeaderAvatarButton: View {
     private let label: String
     private let action: () -> Void
 
-    public init(userId: String, displayName: String, avatarURL: String? = nil,
+    public init(userId: String, displayName: String, avatarURL: String? = nil, avatarLocalPath: String? = nil,
                 label: String, action: @escaping () -> Void) {
-        avatar = ScreenHeaderAvatar(userId: userId, displayName: displayName, avatarURL: avatarURL)
+        avatar = ScreenHeaderAvatar(userId: userId, displayName: displayName, avatarURL: avatarURL, avatarLocalPath: avatarLocalPath)
         self.label = label
         self.action = action
     }
@@ -50,9 +52,10 @@ private struct ScreenHeaderAvatar: View {
     let userId: String
     let displayName: String
     let avatarURL: String?
+    let avatarLocalPath: String?
 
     var body: some View {
-        AvatarView(userId: userId, displayName: displayName, avatarURL: avatarURL, size: FlareSizes.iconSizeXl)
+        AvatarView(userId: userId, displayName: displayName, avatarURL: avatarURL, localPath: avatarLocalPath, size: FlareSizes.iconSizeXl)
             .flareTouchTarget()
     }
 }
@@ -140,8 +143,14 @@ public struct AvatarView: View {
 
     @ViewBuilder private var avatarBody: some View {
         if let url = photoURL {
+            let current: AvatarImageLoader.Photo? = {
+                if let photo, photo.url == url, photo.localFile == localFile { return photo }
+                if let hit = imageLoader.cached(url, localFile: localFile) { return hit }
+                if let photo, photo.url == url { return photo }
+                return nil
+            }()
             Group {
-                if let current = photo?.url == url ? photo : imageLoader.cached(url) {
+                if let current {
                     Image(flarePlatformImage: current.image).resizable().scaledToFill()
                 } else if failedURL == url {
                     initials
@@ -150,7 +159,7 @@ public struct AvatarView: View {
                 }
             }
             .task(id: LoadKey(url: url, localFile: localFile, retryGeneration: retryGeneration)) {
-                guard photo?.url != url else { return }
+                guard !(photo?.url == url && photo?.localFile == localFile) else { return }
                 if failedURL == url { failedURL = nil }
                 let loaded = await imageLoader.photo(for: url, localFile: localFile)
                 guard !Task.isCancelled else { return }

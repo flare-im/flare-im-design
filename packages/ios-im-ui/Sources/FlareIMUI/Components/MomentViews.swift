@@ -251,6 +251,7 @@ public struct MomentsCoverHeaderView: View {
     let coverURL: String?
     let coverImage: Image?
     let avatarURL: String?
+    let avatarLocalPath: String?
     let signature: String?
     let onEditCover: (() -> Void)?
     let onAvatar: (() -> Void)?
@@ -259,13 +260,14 @@ public struct MomentsCoverHeaderView: View {
     @Environment(\.flareStrings) var strings
 
     public init(userId: String, name: String, coverURL: String? = nil, coverImage: Image? = nil,
-                avatarURL: String? = nil, signature: String? = nil,
+                avatarURL: String? = nil, avatarLocalPath: String? = nil, signature: String? = nil,
                 onEditCover: (() -> Void)? = nil, onAvatar: (() -> Void)? = nil) {
         self.userId = userId
         self.name = name
         self.coverURL = coverURL
         self.coverImage = coverImage
         self.avatarURL = avatarURL
+        self.avatarLocalPath = avatarLocalPath
         self.signature = signature
         self.onEditCover = onEditCover
         self.onAvatar = onAvatar
@@ -573,7 +575,8 @@ public struct MomentCardView: View {
     @ViewBuilder
     private var authorAvatar: some View {
         let avatar = AvatarView(userId: moment.author.id, displayName: moment.author.name,
-                                avatarURL: moment.author.avatarURL, size: FlareSizes.componentListAvatarSize)
+                                avatarURL: moment.author.avatarURL, localPath: moment.author.avatarLocalPath,
+                                size: FlareSizes.componentListAvatarSize)
         if let onSelectAuthor {
             // The avatar repeats the name control: a pointer shortcut kept out of VoiceOver.
             Button { onSelectAuthor(moment.author.id) } label: { avatar }

@@ -130,12 +130,12 @@ public struct ForwardPickerView: View {
         let available = !busy && shareBlockedReason == nil && targets.contains { $0.id == target.id }
         return VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
             HStack {
-                AvatarView(userId: card.userId, displayName: card.name, avatarURL: card.avatarUrl, size: 38)
+                AvatarView(userId: card.userId, displayName: card.name, avatarURL: card.avatarUrl, localPath: card.avatarLocalPath, size: 38)
                 Text(card.name)
             }
             Text(strings.forwardTo).font(.subheadline)
             HStack {
-                AvatarView(userId: target.id, displayName: target.name, avatarURL: target.avatarURL, size: 38)
+                AvatarView(userId: target.id, displayName: target.name, avatarURL: target.avatarURL, localPath: target.avatarLocalPath, size: 38)
                 Text(target.name)
             }
             if let shareBlockedReason { StatusBannerView(text: shareBlockedReason, tone: .danger, dot: false) }
@@ -161,7 +161,7 @@ public struct ForwardPickerView: View {
                         Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundColor(.white)
                     }
                 }
-                AvatarView(userId: t.id, displayName: t.name, avatarURL: t.avatarURL, size: 38)
+                AvatarView(userId: t.id, displayName: t.name, avatarURL: t.avatarURL, localPath: t.avatarLocalPath, size: 38)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(t.name).font(.system(size: FlareSizes.fontSizeLg, weight: .medium)).foregroundColor(colors.textPrimary).lineLimit(1)
                     if let sub = t.subtitle, !sub.isEmpty {

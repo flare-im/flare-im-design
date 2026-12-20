@@ -48,7 +48,7 @@ const { t } = useFlareI18n();
       class="flare-contact-match-list__row"
       @click="emit('selectContact', c)"
     >
-      <FlareAvatar :user-id="c.userId" :display-name="c.displayName" :avatar-url="c.avatarUrl" :size="40" />
+      <FlareAvatar :user-id="c.userId" :display-name="c.displayName" :avatar-url="c.avatarUrl" :local-path="c.avatarLocalPath" :size="40" />
       <div class="flare-contact-match-list__meta">
         <div class="flare-contact-match-list__name">{{ c.displayName }}</div>
         <div class="flare-contact-match-list__matched">{{ c.matchedBy }}</div>

@@ -63,7 +63,7 @@ public struct GroupMemberGridView: View {
                                                                showAdd: showAdd))) { m in
                             key(m.name, colors, action: { onSelect?(m.id) }) {
                                 AvatarView(userId: m.id, displayName: m.name, avatarURL: m.avatarURL,
-                                           size: FlareSizes.componentListAvatarSize)
+                                           localPath: m.avatarLocalPath, size: FlareSizes.componentListAvatarSize)
                             }
                         }
                         if showAdd {

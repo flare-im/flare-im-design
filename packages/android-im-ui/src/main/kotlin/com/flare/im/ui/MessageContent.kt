@@ -276,6 +276,7 @@ data class FlareMessageData(
     val readSummary: FlareMessageReadSummary? = null,
     /** Progress of the outgoing media upload, in percent. */
     val uploadProgress: Int? = null,
+    val senderAvatarLocalPath: String? = null,
 ) {
     val isSystem: Boolean get() = content is FlareNotificationContent
 

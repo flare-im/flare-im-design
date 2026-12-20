@@ -102,7 +102,7 @@ private fun RequestRow(req: FriendRequest, onView: ((String) -> Unit)?, actions:
             .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar(userId = req.userId ?: req.id, displayName = req.name, avatarUrl = req.avatarUrl, size = FlareSizes.avatarSize)
+        Avatar(userId = req.userId ?: req.id, displayName = req.name, avatarUrl = req.avatarUrl, localPath = req.avatarLocalPath, size = FlareSizes.avatarSize)
         Spacer(Modifier.width(FlareSizes.spacingMd))
         Column(Modifier.weight(1f)) {
             Text(req.name, color = colors.textPrimary, fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeLg)

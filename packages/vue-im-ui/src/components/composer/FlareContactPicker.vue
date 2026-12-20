@@ -251,7 +251,7 @@ function confirm(): void {
           <span v-if="multiple" class="flare-contact-picker__check" :class="{ 'is-on': isChosen(entry) }" aria-hidden="true">
             <FlareIcon v-if="isChosen(entry)" name="check" size="sm" />
           </span>
-          <FlareAvatar :user-id="entry.userId" :display-name="entry.name" :avatar-url="entry.avatarUrl" :size="40" />
+          <FlareAvatar :user-id="entry.userId" :display-name="entry.name" :avatar-url="entry.avatarUrl" :local-path="entry.avatarLocalPath" :size="40" />
           <span class="flare-contact-picker__body">
             <span class="flare-contact-picker__name">
               <span class="flare-contact-picker__name-text">{{ entry.name }}</span>

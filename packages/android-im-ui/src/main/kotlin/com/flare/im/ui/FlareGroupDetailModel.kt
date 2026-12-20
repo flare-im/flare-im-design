@@ -49,6 +49,7 @@ data class FlareGroupDetailModel(
     val onlyAdminCanPin: Boolean = false,
     val shareCardPermission: Boolean = false,
     val forbidGroupFriendRequests: Boolean? = null,
+    val avatarLocalPath: String? = null,
 )
 
 /** A pending group join request, resolved for display. */
@@ -60,6 +61,7 @@ data class FlareGroupJoinRequestView(
     val message: String? = null,
     /** An answer is pending. Neither action may be sent twice. */
     val answering: Boolean = false,
+    val avatarLocalPath: String? = null,
 )
 
 internal fun FlareGroupDetailModel.announcementText(labels: FlareGroupDetailLabels) =

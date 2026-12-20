@@ -39,7 +39,7 @@ const hint = computed(() => t(isHideFrom.value ? "momentsVisibility.hideFromHint
     <ul v-else class="flare-moments-visibility__body">
       <li v-for="m in members" :key="m.userId" class="flare-moments-visibility__row">
         <component :is="selectable ? 'button' : 'div'" class="flare-moments-visibility__member" :class="{ 'is-interactive': selectable }" :type="selectable ? 'button' : undefined" @click="selectable && emit('selectMember', m)">
-          <FlareAvatar :user-id="m.userId" :display-name="m.displayName" :avatar-url="m.avatarUrl" :size="32" />
+          <FlareAvatar :user-id="m.userId" :display-name="m.displayName" :avatar-url="m.avatarUrl" :local-path="m.avatarLocalPath" :size="32" />
           <span class="flare-moments-visibility__name" :title="m.displayName">{{ m.displayName }}</span>
         </component>
         <FlareButton size="sm" variant="quiet" :label="t('momentsVisibility.remove')" :aria-label="`${t('momentsVisibility.remove')} ${m.displayName}`" @click="emit('remove', m)" />

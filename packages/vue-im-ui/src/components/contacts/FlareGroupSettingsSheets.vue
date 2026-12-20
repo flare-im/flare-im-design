@@ -179,7 +179,7 @@ defineExpose({
       <div v-else-if="!requests.length && !joinRequestsError" class="flare-group-detail__empty-row">{{ t("group.noRequests") }}</div>
       <div v-else class="flare-group-detail__list">
         <div v-for="r in requests" :key="r.requestId" class="flare-group-detail__req">
-          <FlareAvatar :user-id="r.applicantId" :display-name="r.applicantName" :avatar-url="r.avatarUrl" :size="36" />
+          <FlareAvatar :user-id="r.applicantId" :display-name="r.applicantName" :avatar-url="r.avatarUrl" :local-path="r.avatarLocalPath" :size="36" />
           <div class="flare-group-detail__req-info">
             <span class="flare-group-detail__row-name">{{ r.applicantName }}</span>
             <span v-if="r.message" class="flare-group-detail__req-msg">{{ r.message }}</span>
@@ -202,6 +202,7 @@ defineExpose({
           v-if="inviteUrl"
           :name="model?.name || groupName"
           :avatar-url="model?.avatarUrl"
+          :avatar-local-path="model?.avatarLocalPath"
           :qr-payload="inviteUrl"
           :hint="t('group.inviteLinkHint')"
         />

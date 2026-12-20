@@ -204,7 +204,7 @@ public struct MentionPickerView: View {
     private func personRow(_ colors: FlareColors, _ c: MentionCandidate, active: Bool) -> some View {
         Button { onSelect?(c) } label: {
             HStack(spacing: FlareSizes.spacingMd) {
-                AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, size: avatarSize)
+                AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, localPath: c.avatarLocalPath, size: avatarSize)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(c.name).font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.textPrimary).lineLimit(1)
                     if let d = c.detail, !d.isEmpty {

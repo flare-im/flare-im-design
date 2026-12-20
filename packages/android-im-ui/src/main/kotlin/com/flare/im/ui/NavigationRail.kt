@@ -79,6 +79,7 @@ data class FlareNavigationRailHeader(
     val onSearch: () -> Unit,
     val searchAccessibilityLabel: String = searchLabel,
     val searchOpen: Boolean = false,
+    val avatarLocalPath: String? = null,
 )
 
 /** The IM shell keeps its rail at desktop widths. */
@@ -148,7 +149,7 @@ private fun RailTools(header: FlareNavigationRailHeader) {
         ) {
             Box(Modifier.border(1.dp, flareColors().textPrimary.copy(alpha = 0.05f), CircleShape)
                 .clearAndSetSemantics { contentDescription = name }) {
-                Avatar(header.userId, name, size = FlareSizes.avatarSize, avatarUrl = header.avatarUrl)
+                Avatar(header.userId, name, size = FlareSizes.avatarSize, avatarUrl = header.avatarUrl, localPath = header.avatarLocalPath)
             }
         }
     }

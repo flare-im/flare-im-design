@@ -134,6 +134,7 @@ class FlareMomentsVisibilityRuleList extends StatelessWidget {
                       userId: m.userId,
                       displayName: m.displayName,
                       avatarUrl: m.avatarUrl,
+                      localPath: m.avatarLocalPath,
                       size: 32,
                     ),
                     const SizedBox(width: FlareSizes.spacingSm),

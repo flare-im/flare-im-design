@@ -106,6 +106,7 @@ public struct ContactItemView: View {
                     .allowsHitTesting(false).accessibilityHidden(true)
             }
             AvatarView(userId: item.id, displayName: item.name, avatarURL: item.avatarURL,
+                       localPath: item.avatarLocalPath,
                        size: picking ? FlareSizes.controlHeightMd : FlareSizes.componentListAvatarSize,
                        presence: showPresence ? item.presence : nil, group: group)
             if let pickerSuffix {
@@ -295,7 +296,7 @@ public struct ContactListView: View {
                 ForEach(selection) { c in
                     Button { onToggleSelect?(c) } label: {
                         HStack(spacing: FlareSizes.spacingXs) {
-                            AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, size: 24)
+                            AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, localPath: c.avatarLocalPath, size: 24)
                             Text(c.name).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textPrimary)
                                 .lineLimit(1)
                             Image(systemName: flareIconSymbol("close"))
@@ -361,7 +362,7 @@ public struct ContactListView: View {
                         if !matchingGroups.isEmpty {
                             FlareSectionTitle(title: app.searchGroups)
                             ForEach(matchingGroups) { group in
-                                ContactItemView(item: .init(id: group.id, name: group.name, avatarURL: group.avatarURL),
+                                ContactItemView(item: .init(id: group.id, name: group.name, avatarURL: group.avatarURL, avatarLocalPath: group.avatarLocalPath),
                                                 current: group.id == activeGroupId, group: true,
                                                 trailing: groupTrailing?(group),
                                                 onSelect: onSelectGroup.map { select in { select(group) } })
@@ -476,7 +477,7 @@ public struct NewFriendRequestsView: View {
     private func identity(_ req: FriendRequest) -> some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         return HStack(spacing: FlareSizes.spacingMd) {
-            AvatarView(userId: req.userId ?? req.id, displayName: req.name, avatarURL: req.avatarURL, size: FlareSizes.avatarSize)
+            AvatarView(userId: req.userId ?? req.id, displayName: req.name, avatarURL: req.avatarURL, localPath: req.avatarLocalPath, size: FlareSizes.avatarSize)
             VStack(alignment: .leading) {
                 Text(req.name).font(.system(size: FlareSizes.fontSizeLg, weight: .medium)).foregroundColor(colors.textPrimary)
                 if let message = req.message, !message.isEmpty {
@@ -609,7 +610,7 @@ private struct GroupDirectoryRows: View {
                 Button { onSelect?(group) } label: {
                     HStack(spacing: FlareSizes.spacingMd) {
                         AvatarView(userId: group.id, displayName: group.name, avatarURL: group.avatarURL,
-                                   size: FlareSizes.avatarSize)
+                                   localPath: group.avatarLocalPath, size: FlareSizes.avatarSize)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(group.name)
                                 .font(.system(size: FlareSizes.fontSizeLg, weight: current ? .semibold : .medium))

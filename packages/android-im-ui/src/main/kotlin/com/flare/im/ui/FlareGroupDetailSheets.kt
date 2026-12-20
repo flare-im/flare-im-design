@@ -69,7 +69,7 @@ internal fun GroupJoinRequestsSheet(
                     Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingLg),
                 ) {
-                    Avatar(req.applicantId, req.applicantName, avatarUrl = req.avatarUrl, size = FlareSizes.avatarSize)
+                    Avatar(req.applicantId, req.applicantName, avatarUrl = req.avatarUrl, localPath = req.avatarLocalPath, size = FlareSizes.avatarSize)
                     Column(Modifier.weight(1f)) {
                         Text(req.applicantName, color = colors.textPrimary, fontSize = FlareSizes.fontSize2xl)
                         req.message?.takeIf { it.isNotEmpty() }?.let {
@@ -119,6 +119,7 @@ internal fun GroupInviteLinkSheet(
                             QRCard(
                                 name = model?.name ?: labels.fallbackTitle, avatarUrl = model?.avatarUrl,
                                 qrPayload = payload, hint = labels.inviteLinkHint,
+                                avatarLocalPath = model?.avatarLocalPath,
                             )
                         }
                     }
@@ -195,7 +196,7 @@ internal fun GroupInviteMembersSheet(
                         }.padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Avatar(contact.id, contact.name, avatarUrl = contact.avatarUrl, size = FlareSizes.avatarSize)
+                        Avatar(contact.id, contact.name, avatarUrl = contact.avatarUrl, localPath = contact.avatarLocalPath, size = FlareSizes.avatarSize)
                         Spacer(Modifier.width(FlareSizes.spacingMd))
                         Text(contact.name, color = colors.textPrimary, modifier = Modifier.weight(1f),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)

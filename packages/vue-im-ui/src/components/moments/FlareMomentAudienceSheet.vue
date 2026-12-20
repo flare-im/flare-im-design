@@ -147,6 +147,7 @@ function toggle(c: FlareContactBrief) {
             :user-id="c.userId"
             :display-name="c.displayName"
             :avatar-url="c.avatarUrl"
+            :local-path="c.avatarLocalPath"
             :size="32"
           />
           <span class="flare-moment-audience__contact-name">{{ c.displayName }}</span>

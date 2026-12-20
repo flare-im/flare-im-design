@@ -83,6 +83,7 @@ class FlareContactItem extends StatelessWidget {
             userId: item.id,
             displayName: item.name,
             avatarUrl: item.avatarUrl,
+            localPath: item.avatarLocalPath,
             size: FlareSizes.componentListAvatarSize,
             presence: showPresence ? item.presence : null,
             group: group,

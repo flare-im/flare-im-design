@@ -183,4 +183,114 @@ void main() {
     expect(built.single.localPath, '/cache/alice.png');
     expect(built.single.retryGeneration, 3);
   });
+
+  testWidgets('updating localPath switches to the new local file without getting stuck on old cache', (
+    tester,
+  ) async {
+    await dpr2(tester);
+    await tester.pumpWidget(
+      _host([
+        _avatar(url: 'https://cdn.test/u1.png', localPath: '/cache/u1_v1.png'),
+      ]),
+    );
+    expect((_source(tester) as FileImage).file.path, '/cache/u1_v1.png');
+
+    await tester.pumpWidget(
+      _host([
+        _avatar(url: 'https://cdn.test/u1.png', localPath: '/cache/u1_v2.png'),
+      ]),
+    );
+    expect((_source(tester) as FileImage).file.path, '/cache/u1_v2.png');
+  });
+
+  testWidgets('profile, contact, group, moment and message models forward avatarLocalPath to FlareAvatar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                const SizedBox(
+                  height: 160,
+                  child: FlareProfilePanel(
+                    user: FlareUserProfile(
+                      id: 'me',
+                      name: 'Me',
+                      avatarUrl: 'https://cdn.test/me.png',
+                      avatarLocalPath: '/cache/me.png',
+                    ),
+                    sections: [],
+                  ),
+                ),
+                const FlareContactItem(
+                  item: FlareContact(
+                    id: 'c1',
+                    name: 'Ann',
+                    avatarUrl: 'https://cdn.test/ann.png',
+                    avatarLocalPath: '/cache/ann.png',
+                  ),
+                ),
+                const SizedBox(
+                  height: 100,
+                  child: FlareGroupList(
+                    items: [
+                      FlareGroupSummary(
+                        id: 'g1',
+                        name: 'Team',
+                        avatarUrl: 'https://cdn.test/team.png',
+                        avatarLocalPath: '/cache/team.png',
+                      ),
+                    ],
+                  ),
+                ),
+                const FlareMomentCard(
+                  moment: FlareMoment(
+                    id: 'm1',
+                    author: FlareMomentAuthor(
+                      id: 'a1',
+                      name: 'Bob',
+                      avatarUrl: 'https://cdn.test/bob.png',
+                      avatarLocalPath: '/cache/bob.png',
+                    ),
+                    text: 'Hi',
+                  ),
+                ),
+                FlareMessageBubble(
+                  message: const FlareMessageData(
+                    id: 'msg1',
+                    senderId: 'u2',
+                    senderName: 'Carl',
+                    senderAvatarUrl: 'https://cdn.test/carl.png',
+                    senderAvatarLocalPath: '/cache/carl.png',
+                    content: FlareTextContent('Hello'),
+                  ),
+                  currentUserId: 'me',
+                  rowPresentation: const FlareMessageRowPresentation(
+                    showAvatar: true,
+                    reserveAvatarSpace: true,
+                    showSenderName: false,
+                    avatarPlacement: FlareAvatarPlacement.leading,
+                    tail: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final paths = tester
+        .widgetList<FlareAvatar>(find.byType(FlareAvatar))
+        .map((a) => a.localPath)
+        .toList();
+    expect(paths, [
+      '/cache/me.png',
+      '/cache/ann.png',
+      '/cache/team.png',
+      '/cache/bob.png',
+      '/cache/carl.png',
+    ]);
+  });
 }

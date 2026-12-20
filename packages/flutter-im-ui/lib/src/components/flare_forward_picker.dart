@@ -304,6 +304,7 @@ class _FlareForwardPickerState extends State<FlareForwardPicker> {
               userId: t.id,
               displayName: t.name,
               avatarUrl: t.avatarUrl,
+              localPath: t.avatarLocalPath,
               size: 38,
             ),
             const SizedBox(width: FlareSizes.spacingMd),

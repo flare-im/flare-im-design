@@ -7,6 +7,7 @@ class FlareContact {
     required this.id,
     required this.name,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.signature,
     this.presence,
     this.indexKey,
@@ -21,6 +22,7 @@ class FlareContact {
   final String id;
   final String name;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final String? signature;
   final FlarePresence? presence;
 
@@ -73,6 +75,7 @@ class FlareFriendRequest {
     required this.id,
     required this.name,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.message,
     this.source,
     this.direction = FlareFriendRequestDirection.incoming,
@@ -81,6 +84,7 @@ class FlareFriendRequest {
   final String id;
   final String name;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final String? message;
 
   /// Where the request came from, worded by the host ("通过名片添加，由 X
@@ -97,11 +101,13 @@ class FlareGroupSummary {
     required this.id,
     required this.name,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.memberCount = 0,
   });
   final String id;
   final String name;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final int memberCount;
 }
 
@@ -110,12 +116,14 @@ class FlareUserProfile {
     required this.id,
     required this.name,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.signature,
     this.flareId,
   });
   final String id;
   final String name;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final String? signature;
   final String? flareId;
 }
@@ -142,6 +150,7 @@ class FlareGroupDetailModel implements FlareGroupMemberRoles {
     required this.groupId,
     required this.name,
     this.avatarUrl,
+    this.avatarLocalPath,
     required this.memberCount,
     this.announcement,
     this.members = const [],
@@ -168,6 +177,7 @@ class FlareGroupDetailModel implements FlareGroupMemberRoles {
   final String groupId;
   final String name;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final int memberCount;
   final String? announcement;
   final List<FlareContact> members;
@@ -224,12 +234,14 @@ class FlareGroupJoinRequestView {
     required this.applicantId,
     required this.applicantName,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.message,
   });
   final String requestId;
   final String applicantId;
   final String applicantName;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final String? message;
 }
 
@@ -380,11 +392,13 @@ class FlareForwardTarget {
   final String id;
   final String name;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final String? subtitle;
   const FlareForwardTarget({
     required this.id,
     required this.name,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.subtitle,
   });
 }
@@ -394,6 +408,7 @@ class FlareMentionCandidate {
   final String id;
   final String name;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final String? detail;
   final bool isEveryone;
   final FlareGroupMemberRole? role;
@@ -401,6 +416,7 @@ class FlareMentionCandidate {
     required this.id,
     required this.name,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.detail,
     this.isEveryone = false,
     this.role,
@@ -443,6 +459,7 @@ class FlareSearchResultItem {
   final String title;
   final String? subtitle;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final String? meta;
 
   /// A service row's icon name (the registry's); `plugin` when unset.
@@ -453,6 +470,7 @@ class FlareSearchResultItem {
     required this.title,
     this.subtitle,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.meta,
     this.icon,
   });
@@ -507,10 +525,12 @@ class FlareMomentAuthor {
   final String id;
   final String name;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   const FlareMomentAuthor({
     required this.id,
     required this.name,
     this.avatarUrl,
+    this.avatarLocalPath,
   });
 }
 
@@ -609,11 +629,13 @@ class FlareContactBrief {
     required this.userId,
     required this.displayName,
     this.avatarUrl,
+    this.avatarLocalPath,
   });
 
   final String userId;
   final String displayName;
   final String? avatarUrl;
+  final String? avatarLocalPath;
 }
 
 /// One hit from a contact-book match.
@@ -622,6 +644,7 @@ class FlareMatchedContact extends FlareContactBrief {
     required super.userId,
     required super.displayName,
     super.avatarUrl,
+    super.avatarLocalPath,
     required this.matchedBy,
     this.alreadyFriend = false,
   });

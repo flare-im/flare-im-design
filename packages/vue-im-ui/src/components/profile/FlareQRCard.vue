@@ -12,6 +12,7 @@ const props = defineProps<{
   name: string;
   subtitle?: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   /** Text to encode (profile link, add-friend token). Without it the card says the code is unavailable. */
   qrPayload?: string;
   hint?: string;
@@ -43,7 +44,7 @@ defineExpose({ exportSvg: () => matrix.value?.exportSvg() ?? null, exportPng: as
 <template>
   <section class="flare-qr-card" :aria-label="t('common.myQrCode')" :aria-busy="busy">
     <div class="flare-qr-card__head">
-      <FlareAvatar :user-id="name" :display-name="name" :avatar-url="avatarUrl" :size="40" />
+      <FlareAvatar :user-id="name" :display-name="name" :avatar-url="avatarUrl" :local-path="avatarLocalPath" :size="40" />
       <div class="flare-qr-card__id">
         <div class="flare-qr-card__name">{{ name }}</div>
         <div v-if="subtitle" class="flare-qr-card__sub">{{ subtitle }}</div>

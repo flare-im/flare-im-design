@@ -11,12 +11,14 @@ class FlareContactPickerEntry {
     required this.userId,
     required this.name,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.subtitle,
     this.isSelf = false,
   });
   final String userId;
   final String name;
   final String? avatarUrl;
+  final String? avatarLocalPath;
 
   /// A secondary line (department, handle); searched with the name.
   final String? subtitle;
@@ -39,11 +41,13 @@ class FlareContactPickerEntry {
       other.userId == userId &&
       other.name == name &&
       other.avatarUrl == avatarUrl &&
+      other.avatarLocalPath == avatarLocalPath &&
       other.subtitle == subtitle &&
       other.isSelf == isSelf;
 
   @override
-  int get hashCode => Object.hash(userId, name, avatarUrl, subtitle, isSelf);
+  int get hashCode =>
+      Object.hash(userId, name, avatarUrl, avatarLocalPath, subtitle, isSelf);
 }
 
 /// The group id the kit labels "Friends".

@@ -105,7 +105,7 @@ private fun ContactDetailHeader(contact: Contact, contextLines: List<String>) {
         ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Avatar(contact.id, contact.name, size = 86.dp, avatarUrl = contact.avatarUrl, presence = contact.presence)
+        Avatar(contact.id, contact.name, size = 86.dp, avatarUrl = contact.avatarUrl, localPath = contact.avatarLocalPath, presence = contact.presence)
         Text(
             contact.name, color = colors.textPrimary, fontSize = role.fontSize, fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center, lineHeight = role.fontSize * role.lineHeight,

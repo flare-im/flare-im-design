@@ -595,7 +595,7 @@ public struct FlareGroupDetail: View {
                     List(joinRequests) { r in
                         HStack(spacing: FlareSizes.spacingMd) {
                             AvatarView(userId: r.applicantId, displayName: r.applicantName, avatarURL: r.avatarURL,
-                                       size: FlareSizes.avatarSize)
+                                       localPath: r.avatarLocalPath, size: FlareSizes.avatarSize)
                             VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
                                 Text(r.applicantName).font(.system(size: applicantSize, weight: .medium))
                                     .foregroundColor(colors.textPrimary)
@@ -647,7 +647,7 @@ public struct FlareGroupDetail: View {
                         .multilineTextAlignment(.center)
                     if let inviteUrl, !inviteUrl.isEmpty, let m = model {
                         QRCardView(name: m.name.isEmpty ? displayName(m) : m.name,
-                                   avatarURL: m.avatarURL, qrPayload: inviteUrl, hint: copy.inviteLinkHint)
+                                   avatarURL: m.avatarURL, avatarLocalPath: m.avatarLocalPath, qrPayload: inviteUrl, hint: copy.inviteLinkHint)
                     }
                     InviteCodeCopyView(code: code, copyLabel: copy.copyCode, copiedLabel: copy.copied,
                                        onCopied: { showInviteLink = false })

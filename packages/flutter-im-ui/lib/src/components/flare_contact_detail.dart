@@ -224,6 +224,7 @@ class FlareContactDetail extends StatelessWidget {
                 userId: contact.id,
                 displayName: contact.name,
                 avatarUrl: contact.avatarUrl,
+                localPath: contact.avatarLocalPath,
                 size: avatarSize,
                 presence: contact.presence,
               ),

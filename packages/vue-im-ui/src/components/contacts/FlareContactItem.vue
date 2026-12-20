@@ -62,7 +62,7 @@ const interactive = computed(() => Boolean(instance?.vnode.props?.onSelect));
       :aria-label="item.name"
       @update:model-value="emit('toggleSelect')"
     >
-      <FlareAvatar :user-id="item.id" :display-name="item.name" :avatar-url="item.avatarUrl" :size="AVATAR_SIZE" :group="group" :presence="showPresence ? item.presence : undefined" :aria-hidden="!showPresence || undefined" />
+      <FlareAvatar :user-id="item.id" :display-name="item.name" :avatar-url="item.avatarUrl" :local-path="item.avatarLocalPath" :size="AVATAR_SIZE" :group="group" :presence="showPresence ? item.presence : undefined" :aria-hidden="!showPresence || undefined" />
       <span class="flare-contact-item__name" :title="item.name">{{ item.name }}</span>
     </FlareCheckbox>
     <component
@@ -75,7 +75,7 @@ const interactive = computed(() => Boolean(instance?.vnode.props?.onSelect));
       :class="{ 'is-interactive': interactive, 'has-role': identity.tag }"
       @click="interactive && emit('select')"
     >
-      <FlareAvatar :user-id="item.id" :display-name="item.name" :avatar-url="item.avatarUrl" :size="AVATAR_SIZE" :group="group" :presence="showPresence ? item.presence : undefined" :aria-hidden="!showPresence || undefined" />
+      <FlareAvatar :user-id="item.id" :display-name="item.name" :avatar-url="item.avatarUrl" :local-path="item.avatarLocalPath" :size="AVATAR_SIZE" :group="group" :presence="showPresence ? item.presence : undefined" :aria-hidden="!showPresence || undefined" />
       <span class="flare-contact-item__name" :aria-hidden="identity.tag ? true : undefined" :title="item.name">{{ item.name }}</span>
       <FlareTag v-if="identity.tag" v-bind="identity.tag" aria-hidden="true" />
       <span v-if="hint" class="flare-contact-item__hint" :title="hint">{{ hint }}</span>

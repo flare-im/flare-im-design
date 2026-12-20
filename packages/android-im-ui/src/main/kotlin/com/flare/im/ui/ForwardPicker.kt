@@ -151,7 +151,7 @@ fun ForwardPicker(
                             if (on) Icon(Icons.Outlined.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
                         }
                         Spacer(Modifier.width(FlareSizes.spacingMd))
-                        Avatar(userId = tgt.id, displayName = tgt.name, avatarUrl = tgt.avatarUrl, size = 38.dp)
+                        Avatar(userId = tgt.id, displayName = tgt.name, avatarUrl = tgt.avatarUrl, localPath = tgt.avatarLocalPath, size = 38.dp)
                         Spacer(Modifier.width(FlareSizes.spacingMd))
                         Column(Modifier.weight(1f)) {
                             Text(tgt.name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg, fontWeight = FontWeight.Medium,

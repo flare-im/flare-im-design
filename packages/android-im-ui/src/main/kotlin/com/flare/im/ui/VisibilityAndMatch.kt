@@ -30,6 +30,7 @@ data class ContactBrief(
     val userId: String,
     val displayName: String,
     val avatarUrl: String? = null,
+    val avatarLocalPath: String? = null,
 )
 
 /** One hit from a contact-book match. */
@@ -44,6 +45,7 @@ data class MatchedContact(
     val matchedBy: String,
     /** Already a friend → offer 发消息 instead of 添加. */
     val alreadyFriend: Boolean = false,
+    val avatarLocalPath: String? = null,
 )
 
 /**
@@ -151,7 +153,7 @@ fun MomentsVisibilityRuleList(
                         .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Avatar(userId = m.userId, displayName = m.displayName, avatarUrl = m.avatarUrl, size = 32.dp)
+                    Avatar(userId = m.userId, displayName = m.displayName, avatarUrl = m.avatarUrl, size = 32.dp, localPath = m.avatarLocalPath)
                     Spacer(Modifier.width(FlareSizes.spacingSm))
                     Text(
                         m.displayName, color = colors.textPrimary,
@@ -220,7 +222,7 @@ fun ContactMatchList(
                     .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Avatar(userId = c.userId, displayName = c.displayName, size = FlareSizes.avatarSize)
+                Avatar(userId = c.userId, displayName = c.displayName, size = FlareSizes.avatarSize, avatarUrl = c.avatarUrl, localPath = c.avatarLocalPath)
                 Spacer(Modifier.width(FlareSizes.spacingMd))
                 Column(Modifier.weight(1f)) {
                     Text(c.displayName, color = colors.textPrimary,

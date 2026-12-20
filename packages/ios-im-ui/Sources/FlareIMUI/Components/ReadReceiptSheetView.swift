@@ -215,7 +215,7 @@ public struct ReadReceiptSheetView: View {
     private func row(_ colors: FlareColors, _ c: Contact) -> some View {
         Button { onSelect?(c.id) } label: {
             HStack(spacing: FlareSizes.spacingMd) {
-                AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, size: 36, presence: c.presence)
+                AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, localPath: c.avatarLocalPath, size: 36, presence: c.presence)
                 Text(c.name).font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.textPrimary).lineLimit(1)
                 Spacer(minLength: 0)
             }

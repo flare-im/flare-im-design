@@ -417,6 +417,7 @@ public struct SearchPanelView: View {
                 SearchGroupHeading(label: appStrings.searchRecentConversations)
                 ForEach(global.conversations) { row in
                     SearchResultRowView(row: .recent(row.id), title: row.title, avatarURL: row.avatarURL,
+                                        avatarLocalPath: row.avatarLocalPath,
                                         group: row.kind == .group, open: { pick(.recent(row.id)) })
                 }
             }

@@ -5,6 +5,7 @@ public struct Contact: Identifiable, Sendable {
     public let id: String
     public let name: String
     public let avatarURL: String?
+    public let avatarLocalPath: String?
     public let signature: String?
     public let presence: FlarePresence?
     /// Explicit A-Z index letter; derived from name when nil.
@@ -18,10 +19,10 @@ public struct Contact: Identifiable, Sendable {
     public let phone: String?
     public let tags: [String]
 
-    public init(id: String, name: String, avatarURL: String? = nil, signature: String? = nil,
+    public init(id: String, name: String, avatarURL: String? = nil, avatarLocalPath: String? = nil, signature: String? = nil,
                 presence: FlarePresence? = nil, indexKey: String? = nil, flareId: String? = nil,
                 remark: String? = nil, region: String? = nil, phone: String? = nil, tags: [String] = []) {
-        self.id = id; self.name = name; self.avatarURL = avatarURL; self.signature = signature
+        self.id = id; self.name = name; self.avatarURL = avatarURL; self.avatarLocalPath = avatarLocalPath; self.signature = signature
         self.presence = presence; self.indexKey = indexKey; self.flareId = flareId
         self.remark = remark; self.region = region; self.phone = phone; self.tags = tags
     }
@@ -59,6 +60,7 @@ public struct FriendRequest: Identifiable, Sendable {
     public let id: String
     public let name: String
     public let avatarURL: String?
+    public let avatarLocalPath: String?
     public let message: String?
     /// Incoming requests are accepted or declined; outgoing ones wait (and can be withdrawn).
     public let direction: FriendRequestDirection
@@ -69,10 +71,10 @@ public struct FriendRequest: Identifiable, Sendable {
     /// The other person (the applicant of an incoming request, the target of an outgoing one), so a host can open
     /// their profile from the row; nil when the host does not know it.
     public let userId: String?
-    public init(id: String, name: String, avatarURL: String? = nil, message: String? = nil,
+    public init(id: String, name: String, avatarURL: String? = nil, avatarLocalPath: String? = nil, message: String? = nil,
                 direction: FriendRequestDirection = .incoming, source: String? = nil, userId: String? = nil,
                 status: FlareFriendRequestStatus = .pending) {
-        self.id = id; self.name = name; self.avatarURL = avatarURL; self.message = message
+        self.id = id; self.name = name; self.avatarURL = avatarURL; self.avatarLocalPath = avatarLocalPath; self.message = message
         self.direction = direction; self.source = source; self.userId = userId
         self.status = status
     }
@@ -82,9 +84,10 @@ public struct GroupSummary: Identifiable, Sendable {
     public let id: String
     public let name: String
     public let avatarURL: String?
+    public let avatarLocalPath: String?
     public let memberCount: Int
-    public init(id: String, name: String, avatarURL: String? = nil, memberCount: Int = 0) {
-        self.id = id; self.name = name; self.avatarURL = avatarURL; self.memberCount = memberCount
+    public init(id: String, name: String, avatarURL: String? = nil, avatarLocalPath: String? = nil, memberCount: Int = 0) {
+        self.id = id; self.name = name; self.avatarURL = avatarURL; self.avatarLocalPath = avatarLocalPath; self.memberCount = memberCount
     }
 }
 
@@ -92,10 +95,11 @@ public struct UserProfile: Sendable {
     public let id: String
     public let name: String
     public let avatarURL: String?
+    public let avatarLocalPath: String?
     public let signature: String?
     public let flareId: String?
-    public init(id: String, name: String, avatarURL: String? = nil, signature: String? = nil, flareId: String? = nil) {
-        self.id = id; self.name = name; self.avatarURL = avatarURL; self.signature = signature; self.flareId = flareId
+    public init(id: String, name: String, avatarURL: String? = nil, avatarLocalPath: String? = nil, signature: String? = nil, flareId: String? = nil) {
+        self.id = id; self.name = name; self.avatarURL = avatarURL; self.avatarLocalPath = avatarLocalPath; self.signature = signature; self.flareId = flareId
     }
 }
 
@@ -166,7 +170,7 @@ public struct FlareSettingsSection: Identifiable {
 }
 
 public struct ReactionGroup: Identifiable, Sendable { public var id: String { emoji }; public let emoji: String; public let count: Int; public let reactedBySelf: Bool; public let users: [String]; public init(emoji: String, count: Int, reactedBySelf: Bool = false, users: [String] = []) { self.emoji = emoji; self.count = count; self.reactedBySelf = reactedBySelf; self.users = users } }
-public struct MentionCandidate: Identifiable, Equatable, Sendable { public let id: String; public let name: String; public let avatarURL: String?; public let detail: String?; public let isEveryone: Bool; public init(id: String, name: String, avatarURL: String? = nil, detail: String? = nil, isEveryone: Bool = false) { self.id = id; self.name = name; self.avatarURL = avatarURL; self.detail = detail; self.isEveryone = isEveryone } }
+public struct MentionCandidate: Identifiable, Equatable, Sendable { public let id: String; public let name: String; public let avatarURL: String?; public let avatarLocalPath: String?; public let detail: String?; public let isEveryone: Bool; public init(id: String, name: String, avatarURL: String? = nil, avatarLocalPath: String? = nil, detail: String? = nil, isEveryone: Bool = false) { self.id = id; self.name = name; self.avatarURL = avatarURL; self.avatarLocalPath = avatarLocalPath; self.detail = detail; self.isEveryone = isEveryone } }
 public struct QuickPhrase: Identifiable, Sendable { public let id: String; public let text: String; public init(id: String, text: String) { self.id = id; self.text = text } }
 public struct QuickPhraseGroup: Identifiable, Sendable { public var id: String { key }; public let key: String; public let title: String; public let phrases: [QuickPhrase]; public init(key: String, title: String, phrases: [QuickPhrase] = []) { self.key = key; self.title = title; self.phrases = phrases } }
 public enum SearchResultKind: String, Sendable { case contact, group, message, service }
@@ -176,16 +180,18 @@ public struct SearchResultItem: Identifiable, Sendable {
     public let title: String
     public let subtitle: String?
     public let avatarURL: String?
+    public let avatarLocalPath: String?
     public let meta: String?
     public let icon: String?
 
     public init(id: String, kind: SearchResultKind, title: String, subtitle: String? = nil,
-                avatarURL: String? = nil, meta: String? = nil, icon: String? = nil) {
+                avatarURL: String? = nil, avatarLocalPath: String? = nil, meta: String? = nil, icon: String? = nil) {
         self.id = id
         self.kind = kind
         self.title = title
         self.subtitle = subtitle
         self.avatarURL = avatarURL
+        self.avatarLocalPath = avatarLocalPath
         self.meta = meta
         self.icon = icon
     }
@@ -200,7 +206,7 @@ public struct SearchResultGroup: Identifiable, Sendable { public var id: String 
     }
 }
 
-public struct ForwardTarget: Identifiable, Sendable { public let id: String; public let name: String; public let avatarURL: String?; public let subtitle: String?; public init(id: String, name: String, avatarURL: String? = nil, subtitle: String? = nil) { self.id = id; self.name = name; self.avatarURL = avatarURL; self.subtitle = subtitle } }
+public struct ForwardTarget: Identifiable, Sendable { public let id: String; public let name: String; public let avatarURL: String?; public let avatarLocalPath: String?; public let subtitle: String?; public init(id: String, name: String, avatarURL: String? = nil, avatarLocalPath: String? = nil, subtitle: String? = nil) { self.id = id; self.name = name; self.avatarURL = avatarURL; self.avatarLocalPath = avatarLocalPath; self.subtitle = subtitle } }
 
 public struct SlashCommand: Identifiable, Sendable { public var id: String { command }; public let command: String; public let description: String?; public let hint: String?; public init(command: String, description: String? = nil, hint: String? = nil) { self.command = command; self.description = description; self.hint = hint } }
 
@@ -213,7 +219,7 @@ public struct StickerPack: Identifiable, Sendable { public var id: String { key 
 
 // MARK: - Moments
 
-public struct MomentAuthor: Identifiable, Sendable { public let id: String; public let name: String; public let avatarURL: String?; public init(id: String, name: String, avatarURL: String? = nil) { self.id = id; self.name = name; self.avatarURL = avatarURL } }
+public struct MomentAuthor: Identifiable, Sendable { public let id: String; public let name: String; public let avatarURL: String?; public let avatarLocalPath: String?; public init(id: String, name: String, avatarURL: String? = nil, avatarLocalPath: String? = nil) { self.id = id; self.name = name; self.avatarURL = avatarURL; self.avatarLocalPath = avatarLocalPath } }
 public struct MomentLike: Identifiable, Sendable { public let id: String; public let name: String; public init(id: String, name: String) { self.id = id; self.name = name } }
 public struct MomentComment: Identifiable, Sendable { public let id: String; public let author: MomentAuthor; public let text: String; public let replyToName: String?; public let time: String?; public init(id: String, author: MomentAuthor, text: String, replyToName: String? = nil, time: String? = nil) { self.id = id; self.author = author; self.text = text; self.replyToName = replyToName; self.time = time } }
 public struct Moment: Identifiable, Sendable { public let id: String; public let author: MomentAuthor; public let text: String?; public let images: [GridImage]; public let location: String?; public let time: String?; public let likes: [MomentLike]; public let comments: [MomentComment]; public let likedBySelf: Bool; public init(id: String, author: MomentAuthor, text: String? = nil, images: [GridImage] = [], location: String? = nil, time: String? = nil, likes: [MomentLike] = [], comments: [MomentComment] = [], likedBySelf: Bool = false) { self.id = id; self.author = author; self.text = text; self.images = images; self.location = location; self.time = time; self.likes = likes; self.comments = comments; self.likedBySelf = likedBySelf } }
@@ -246,11 +252,12 @@ public struct ContactBrief: Identifiable, Sendable {
     public let userId: String
     public let displayName: String
     public let avatarURL: String?
+    public let avatarLocalPath: String?
 
     public var id: String { userId }
 
-    public init(userId: String, displayName: String, avatarURL: String? = nil) {
-        self.userId = userId; self.displayName = displayName; self.avatarURL = avatarURL
+    public init(userId: String, displayName: String, avatarURL: String? = nil, avatarLocalPath: String? = nil) {
+        self.userId = userId; self.displayName = displayName; self.avatarURL = avatarURL; self.avatarLocalPath = avatarLocalPath
     }
 }
 
@@ -259,6 +266,7 @@ public struct MatchedContact: Identifiable, Sendable {
     public let userId: String
     public let displayName: String
     public let avatarURL: String?
+    public let avatarLocalPath: String?
     /// The phone/email that matched. Echoed on the row because the display name
     /// is a nickname the user may not recognise from their address book.
     public let matchedBy: String
@@ -267,9 +275,9 @@ public struct MatchedContact: Identifiable, Sendable {
 
     public var id: String { userId }
 
-    public init(userId: String, displayName: String, avatarURL: String? = nil,
+    public init(userId: String, displayName: String, avatarURL: String? = nil, avatarLocalPath: String? = nil,
                 matchedBy: String, alreadyFriend: Bool = false) {
-        self.userId = userId; self.displayName = displayName; self.avatarURL = avatarURL
+        self.userId = userId; self.displayName = displayName; self.avatarURL = avatarURL; self.avatarLocalPath = avatarLocalPath
         self.matchedBy = matchedBy; self.alreadyFriend = alreadyFriend
     }
 }

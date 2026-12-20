@@ -255,7 +255,7 @@ private fun ColumnScope.ReadReceiptBody(
                         .padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Avatar(userId = c.id, displayName = c.name, size = FlareSizes.controlHeightMd, avatarUrl = c.avatarUrl, presence = c.presence)
+                    Avatar(userId = c.id, displayName = c.name, size = FlareSizes.controlHeightMd, avatarUrl = c.avatarUrl, localPath = c.avatarLocalPath, presence = c.presence)
                     Spacer(Modifier.width(FlareSizes.spacingMd))
                     Text(
                         c.name,

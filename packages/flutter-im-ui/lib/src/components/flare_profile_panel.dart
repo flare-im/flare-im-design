@@ -274,6 +274,7 @@ class FlareProfilePanel extends StatelessWidget {
               userId: user.id,
               displayName: user.name,
               avatarUrl: user.avatarUrl,
+              localPath: user.avatarLocalPath,
               size: FlareSizes.componentMeIdentityAvatarSize,
             ),
             const SizedBox(width: FlareSizes.spacing2md),

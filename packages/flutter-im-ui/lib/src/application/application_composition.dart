@@ -128,12 +128,14 @@ class FlareNavigationIdentity {
     required this.userId,
     required this.displayName,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.accessibilityLabel,
   });
 
   final String userId;
   final String displayName;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final String? accessibilityLabel;
 }
 

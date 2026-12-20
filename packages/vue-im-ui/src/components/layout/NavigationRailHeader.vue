@@ -67,7 +67,7 @@ function onAction(action: FlareNavigationItem, event: MouseEvent): void {
       @mouseleave="hideTip"
       @blur="hideTip"
     >
-      <FlareAvatar :user-id="identity.userId" :display-name="identity.displayName" :avatar-url="identity.avatarUrl" :size="flareLayout.avatarSize" />
+      <FlareAvatar :user-id="identity.userId" :display-name="identity.displayName" :avatar-url="identity.avatarUrl" :local-path="identity.avatarLocalPath" :size="flareLayout.avatarSize" />
     </button>
     <template v-for="action in actions" :key="action.id">
       <!-- An action with a menu: the rail anchors it on its own button (the host cannot reach that button); a chosen

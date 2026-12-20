@@ -114,6 +114,7 @@ private fun ProfileIdentity(
                 Box(Modifier.clearAndSetSemantics {}) {
                     Avatar(
                         userId = user.id, displayName = user.name, avatarUrl = user.avatarUrl,
+                        localPath = user.avatarLocalPath,
                         size = FlareSizes.componentMeIdentityAvatarSize,
                     )
                 }
@@ -168,7 +169,7 @@ fun ProfileOverview(user: UserProfile, onEdit: () -> Unit) {
         Modifier.fillMaxWidth().padding(vertical = FlareSizes.spacing2xl, horizontal = pageInset),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXl),
     ) {
-        Avatar(user.id, user.name, size = 112.dp, avatarUrl = user.avatarUrl)
+        Avatar(user.id, user.name, size = 112.dp, avatarUrl = user.avatarUrl, localPath = user.avatarLocalPath)
         Column(Modifier.weight(1f)) {
             Text(user.name, fontSize = FlareSizes.fontSize5xl, color = colors.textPrimary, fontWeight = FontWeight.Bold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = FlareSizes.fontSize5xl * FlareSizes.lineHeightSnug)

@@ -117,7 +117,7 @@ extension MomentsCoverHeaderView {
     }
 
     @ViewBuilder private func avatar(size: CGFloat) -> some View {
-        let picture = AvatarView(userId: userId, displayName: name, avatarURL: avatarURL, size: size)
+        let picture = AvatarView(userId: userId, displayName: name, avatarURL: avatarURL, localPath: avatarLocalPath, size: size)
         if let onAvatar {
             Button(action: onAvatar) { picture }.buttonStyle(.plain)
         } else {

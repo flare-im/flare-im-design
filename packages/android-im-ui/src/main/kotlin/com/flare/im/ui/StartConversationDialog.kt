@@ -88,7 +88,7 @@ fun StartConversationDialog(
                     }.padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Avatar(userId = c.id, displayName = c.name, size = FlareSizes.avatarSize)
+                    Avatar(userId = c.id, displayName = c.name, size = FlareSizes.avatarSize, avatarUrl = c.avatarUrl, localPath = c.avatarLocalPath)
                     Spacer(Modifier.width(FlareSizes.spacingMd))
                     Column(Modifier.weight(1f)) {
                         Text(c.name, color = colors.textPrimary)

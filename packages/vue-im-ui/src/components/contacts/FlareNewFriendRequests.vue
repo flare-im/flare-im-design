@@ -38,7 +38,7 @@ const canView = computed(() => Boolean(instance?.vnode.props?.onView));
     <div class="flare-new-friends__row" :aria-busy="Boolean(pendingActions?.[r.id])" :class="{ 'is-outgoing': r.direction === 'outgoing' }">
       <!-- 按**人**取色,不按申请取色:`id` 是这条申请的 id,拿它配色会让同一个人在这份列表里
            和在别处是两种颜色。 -->
-      <FlareAvatar :user-id="r.userId || r.id" :display-name="r.name" :avatar-url="r.avatarUrl" :size="40" />
+      <FlareAvatar :user-id="r.userId || r.id" :display-name="r.name" :avatar-url="r.avatarUrl" :local-path="r.avatarLocalPath" :size="40" />
       <component
         :is="canView ? 'button' : 'div'"
         :type="canView ? 'button' : undefined"

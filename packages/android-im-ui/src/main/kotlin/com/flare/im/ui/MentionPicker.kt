@@ -230,7 +230,7 @@ private fun MentionPickerRow(
                 FlareIcon("people", size = 18.dp, tint = Color.White)
             }
         } else {
-            Avatar(userId = candidate.id, displayName = candidate.name, avatarUrl = candidate.avatarUrl, size = avatarSize)
+            Avatar(userId = candidate.id, displayName = candidate.name, avatarUrl = candidate.avatarUrl, localPath = candidate.avatarLocalPath, size = avatarSize)
         }
         Spacer(Modifier.width(FlareSizes.spacingMd))
         Column {

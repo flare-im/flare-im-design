@@ -214,6 +214,7 @@ class _CheckboxListTileLike extends StatelessWidget {
               userId: contact.id,
               displayName: contact.name,
               avatarUrl: contact.avatarUrl,
+              localPath: contact.avatarLocalPath,
               size: FlareSizes.avatarSize,
             ),
             const SizedBox(width: FlareSizes.spacingMd),
@@ -348,6 +349,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
                                     userId: r.applicantId,
                                     displayName: r.applicantName,
                                     avatarUrl: r.avatarUrl,
+                                    localPath: r.avatarLocalPath,
                                     size: FlareSizes.avatarSize,
                                   ),
                                   title: Text(r.applicantName),
@@ -429,6 +431,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
                       child: FlareQRCard(
                         name: _m?.name ?? _l.groupFallback,
                         avatarUrl: _m?.avatarUrl,
+                        avatarLocalPath: _m?.avatarLocalPath,
                         qrPayload: qrPayload,
                         hint:
                             _l._inviteLinkHint ??

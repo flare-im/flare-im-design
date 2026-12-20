@@ -59,6 +59,7 @@ fun QRCard(
     onShare: (() -> Unit)? = null,
     /** Scan instructions for the encoded destination, such as a group invitation. */
     hint: String? = null,
+    avatarLocalPath: String? = null,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
@@ -72,7 +73,7 @@ fun QRCard(
             .border(1.dp, colors.borderPrimary, shape).padding(18.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(userId = name, displayName = name, size = 44.dp, avatarUrl = avatarUrl)
+            Avatar(userId = name, displayName = name, size = 44.dp, avatarUrl = avatarUrl, localPath = avatarLocalPath)
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(name, color = colors.textPrimary, fontWeight = FontWeight.SemiBold,

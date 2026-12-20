@@ -159,6 +159,7 @@ class FlareGroupMemberGrid extends StatelessWidget {
             userId: m.id,
             displayName: m.name,
             avatarUrl: m.avatarUrl,
+            localPath: m.avatarLocalPath,
             size: _avatarSize,
           ),
           if (role == FlareGroupMemberRole.owner ||

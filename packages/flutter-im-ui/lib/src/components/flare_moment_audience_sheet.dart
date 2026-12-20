@@ -217,6 +217,7 @@ class FlareMomentAudienceSheet extends StatelessWidget {
                                 userId: c.userId,
                                 displayName: c.displayName,
                                 avatarUrl: c.avatarUrl,
+                                localPath: c.avatarLocalPath,
                                 size: 32,
                               ),
                               const SizedBox(width: FlareSizes.spacingSm),

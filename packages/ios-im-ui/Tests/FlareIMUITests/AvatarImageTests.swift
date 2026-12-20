@@ -131,6 +131,16 @@ extension AvatarImageTests {
             XCTAssertNil(missing)
         }
         XCTAssertEqual(downloads, 2)
+
+        // Updating localFile for the same web URL loads the new file without returning the stale cached copy.
+        let updated = FileManager.default.temporaryDirectory.appendingPathComponent("avatar-v2-\(UUID().uuidString).png")
+        try redPNG().write(to: updated)
+        defer { try? FileManager.default.removeItem(at: updated) }
+        let refreshed = await loader.photo(for: own, localFile: updated)
+        XCTAssertNotNil(refreshed)
+        XCTAssertEqual(refreshed?.localFile, updated)
+        XCTAssertFalse(refreshed === fromRow)
+        XCTAssertEqual(downloads, 2)
     }
 
     @MainActor

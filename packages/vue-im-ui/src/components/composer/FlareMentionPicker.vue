@@ -105,7 +105,7 @@ defineExpose({ onKeydown });
         @mousemove="activeIndex = index"
         @click="emit('select', candidate)"
       >
-        <FlareAvatar :user-id="candidate.id" :display-name="candidate.name" :avatar-url="candidate.avatarUrl" :size="docked ? 40 : 32" />
+        <FlareAvatar :user-id="candidate.id" :display-name="candidate.name" :avatar-url="candidate.avatarUrl" :local-path="candidate.avatarLocalPath" :size="docked ? 40 : 32" />
         <span class="flare-mention__copy">
           <span class="flare-mention__name">
             <strong>{{ candidate.name }}</strong>

@@ -42,6 +42,7 @@ data class FlareContactPickerEntry(
     val avatarUrl: String? = null,
     val subtitle: String? = null,
     val isSelf: Boolean = false,
+    val avatarLocalPath: String? = null,
 )
 
 /**
@@ -270,7 +271,7 @@ private fun ContactPickerRow(
         horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),
     ) {
         if (multiple) FlareCheckboxMark(chosen)
-        Avatar(userId = entry.userId, displayName = entry.name, size = FlareSizes.controlHeightMd, avatarUrl = entry.avatarUrl)
+        Avatar(userId = entry.userId, displayName = entry.name, size = FlareSizes.controlHeightMd, avatarUrl = entry.avatarUrl, localPath = entry.avatarLocalPath)
         Column(Modifier.weight(1f)) {
             val label = contactPickerDisplayName(entry, flareStrings())
             val styled = buildAnnotatedString {

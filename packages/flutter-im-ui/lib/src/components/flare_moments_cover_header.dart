@@ -24,6 +24,7 @@ class FlareMomentsCoverHeader extends StatelessWidget {
     this.coverUrl,
     this.coverImage,
     this.avatarUrl,
+    this.avatarLocalPath,
     this.signature,
     this.onEditCover,
     this.onAvatar,
@@ -37,6 +38,7 @@ class FlareMomentsCoverHeader extends StatelessWidget {
   /// [coverUrl].
   final ImageProvider? coverImage;
   final String? avatarUrl;
+  final String? avatarLocalPath;
   final String? signature;
   final VoidCallback? onEditCover;
   final VoidCallback? onAvatar;
@@ -300,6 +302,7 @@ class FlareMomentsCoverHeader extends StatelessWidget {
       userId: userId,
       displayName: name,
       avatarUrl: avatarUrl,
+      localPath: avatarLocalPath,
       size: size,
     ),
   );

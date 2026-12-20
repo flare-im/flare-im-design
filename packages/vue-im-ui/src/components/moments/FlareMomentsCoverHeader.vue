@@ -8,6 +8,7 @@ defineProps<{
   name: string;
   coverUrl?: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   signature?: string;
   /** Compact panel inset from the feed edges. */
   appearance?: "default" | "inset";
@@ -39,10 +40,10 @@ const handles = (listener: "onEditCover" | "onAvatar"): boolean => Boolean(insta
       <!-- Without a photo the change-cover affordance has no photo to sit on top of, so it
            takes its place at the end of the identity row instead of floating over a blank band. -->
       <button v-if="handles('onAvatar')" type="button" class="flare-moments-cover__avatar" @click="emit('avatar')">
-        <FlareAvatar :user-id="userId" :display-name="name" :avatar-url="avatarUrl" :size="coverUrl ? 56 : 48" />
+        <FlareAvatar :user-id="userId" :display-name="name" :avatar-url="avatarUrl" :local-path="avatarLocalPath" :size="coverUrl ? 56 : 48" />
       </button>
       <div v-else class="flare-moments-cover__avatar">
-        <FlareAvatar :user-id="userId" :display-name="name" :avatar-url="avatarUrl" :size="coverUrl ? 56 : 48" />
+        <FlareAvatar :user-id="userId" :display-name="name" :avatar-url="avatarUrl" :local-path="avatarLocalPath" :size="coverUrl ? 56 : 48" />
       </div>
       <div class="flare-moments-cover__text">
         <div class="flare-moments-cover__name">{{ name }}</div>

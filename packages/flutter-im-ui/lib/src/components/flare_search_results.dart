@@ -225,6 +225,7 @@ class _FlareSearchResultsState extends State<FlareSearchResults> {
         userId: item.id,
         displayName: item.title,
         avatarUrl: item.avatarUrl,
+        localPath: item.avatarLocalPath,
         // The palette's rows carry a 36 avatar (prototype `.searchPalette`).
         size: widget.dense ? 36 : FlareSizes.componentListAvatarSize,
         group: item.kind == FlareSearchResultKind.group,

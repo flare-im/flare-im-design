@@ -188,7 +188,7 @@ defineExpose({ focusFirst, focusLast, focusContact });
   <div class="flare-contact-list" :aria-busy="loading" :class="{ 'has-selection': chosen.length > 0 }">
     <div v-if="chosen.length" class="flare-contact-list__chosen" role="group" :aria-label="t('contactPicker.selectedCount', { count: chosen.length })">
       <button v-for="person in chosen" :key="person.id" type="button" class="flare-contact-list__chip" :aria-label="t('contactPicker.removeSelection', { name: person.name })" :title="person.name" @click="emit('toggleSelect', person.id)">
-        <FlareAvatar :user-id="person.id" :display-name="person.name" :avatar-url="person.avatarUrl" :size="24" />
+        <FlareAvatar :user-id="person.id" :display-name="person.name" :avatar-url="person.avatarUrl" :local-path="person.avatarLocalPath" :size="24" />
         <span>{{ person.name }}</span><FlareIcon name="close" size="sm" />
       </button>
     </div>
@@ -224,7 +224,7 @@ defineExpose({ focusFirst, focusLast, focusContact });
         <FlareContactItem
           v-for="g in groupMatches"
           :key="g.id"
-          :item="{ id: g.id, name: g.name, avatarUrl: g.avatarUrl }"
+          :item="{ id: g.id, name: g.name, avatarUrl: g.avatarUrl, avatarLocalPath: g.avatarLocalPath }"
           group
           :data-group-id="g.id"
           :current="Boolean(activeId) && g.id === activeId"

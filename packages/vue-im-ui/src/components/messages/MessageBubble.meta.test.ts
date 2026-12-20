@@ -306,3 +306,15 @@ it("only puts the role beside a visible group sender", () => {
   expect(render("group", false).find(".flare-tag").exists()).toBe(false);
   expect(render("single", true).find(".flare-tag").exists()).toBe(false);
 });
+
+it("prefers senderAvatarLocalPath on bubble avatars and falls back to senderAvatar on error", async () => {
+  const bubble = setup(
+    { contentType: "text", text: { text: "Hello" } }, false, "pc",
+    { senderAvatar: "https://cdn.example/ivy.png", senderAvatarLocalPath: "asset://localhost/cache/ivy.png" },
+    {},
+    { rowPresentation: { showSenderName: false, showAvatar: true, reserveAvatarSpace: true, avatarPlacement: "leading", tail: true } },
+  );
+  expect(bubble.get(".message-avatar img").attributes("src")).toBe("asset://localhost/cache/ivy.png");
+  await bubble.get(".message-avatar img").trigger("error");
+  expect(bubble.get(".message-avatar img").attributes("src")).toBe("https://cdn.example/ivy.png");
+});

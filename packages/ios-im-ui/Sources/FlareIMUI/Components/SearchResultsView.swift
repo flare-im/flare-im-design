@@ -37,7 +37,7 @@ public struct SearchResultsView: View {
             SearchGroupHeading(label: g.label)
             ForEach(g.items) { item in
                 SearchResultRowView(row: .hit(item.kind, item.id), title: item.title, subtitle: item.subtitle,
-                                    meta: item.meta, avatarURL: item.avatarURL, icon: item.icon, query: query,
+                                    meta: item.meta, avatarURL: item.avatarURL, avatarLocalPath: item.avatarLocalPath, icon: item.icon, query: query,
                                     open: { onOpen?(item) })
             }
             if let more = g.moreText(strings) {
@@ -93,6 +93,7 @@ struct SearchResultRowView: View {
     var subtitle: String?
     var meta: String?
     var avatarURL: String?
+    var avatarLocalPath: String? = nil
     var group = false
     var icon: String?
     var query = ""
@@ -161,7 +162,7 @@ struct SearchResultRowView: View {
         let size = palette ? 36 : FlareSizes.componentListAvatarSize
         switch row {
         case .recent(let id), .hit(.contact, let id), .hit(.group, let id):
-            AvatarView(userId: id, displayName: title, avatarURL: avatarURL, size: size,
+            AvatarView(userId: id, displayName: title, avatarURL: avatarURL, localPath: avatarLocalPath, size: size,
                        group: group || row == .hit(.group, id))
         case .hit(.service, _): IconView(icon ?? "plugin", size: FlareSizes.iconSizeMd, color: tint)
         case .hit(.message, _):

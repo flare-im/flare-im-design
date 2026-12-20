@@ -235,6 +235,7 @@ export interface GroupMemberSnapshot {
   id: string;
   name: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   role: GroupMemberRole;
   muted: boolean;
 }

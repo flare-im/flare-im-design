@@ -3,5 +3,6 @@ export interface FlareUserIdentityValue {
   name?: string;
   account?: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   state?: "ready" | "loading" | "unavailable";
 }

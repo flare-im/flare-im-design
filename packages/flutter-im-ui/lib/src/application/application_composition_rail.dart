@@ -465,6 +465,7 @@ class _RailIdentity extends StatelessWidget {
                   userId: identity.userId,
                   displayName: identity.displayName,
                   avatarUrl: identity.avatarUrl,
+                  localPath: identity.avatarLocalPath,
                   size: FlareSizes.avatarSize,
                 ),
               ),

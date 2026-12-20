@@ -5,6 +5,7 @@ export interface FlareMomentAuthor {
   id: string;
   name: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
 }
 
 export interface FlareMomentLike {

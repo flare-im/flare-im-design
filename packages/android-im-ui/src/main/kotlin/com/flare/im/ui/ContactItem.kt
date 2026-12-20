@@ -67,7 +67,7 @@ fun ContactItem(
         }
         Avatar(
             userId = item.id, displayName = item.name, size = FlareSizes.componentListAvatarSize,
-            avatarUrl = item.avatarUrl, group = group, presence = if (showPresence) item.presence else null,
+            avatarUrl = item.avatarUrl, localPath = item.avatarLocalPath, group = group, presence = if (showPresence) item.presence else null,
         )
         Spacer(Modifier.width(FlareSizes.spacing2sm))
         Text(

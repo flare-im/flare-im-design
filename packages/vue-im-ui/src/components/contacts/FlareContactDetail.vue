@@ -147,6 +147,7 @@ function onSelect(item: FlareSettingsItem) {
         :user-id="contact.id"
         :display-name="contact.name"
         :avatar-url="contact.avatarUrl"
+        :local-path="contact.avatarLocalPath"
         :size="86"
         :presence="contact.presence"
       />

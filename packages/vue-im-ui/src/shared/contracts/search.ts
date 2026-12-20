@@ -22,6 +22,7 @@ export interface FlareSearchResultItem {
   /** Secondary line — signature, member count, or the matched snippet. */
   subtitle?: string;
   avatarUrl?: string;
+  avatarLocalPath?: string;
   /** Draw the avatar as a group's rounded square (a `group` row always is). */
   group?: boolean;
   /** A semantic icon name drawn in place of the avatar (an `action` row); a `message` row draws `chats`. */
