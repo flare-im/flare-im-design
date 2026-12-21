@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -264,8 +267,10 @@ class FlareImagePreview extends StatefulWidget {
 class _FlareImagePreviewState extends State<FlareImagePreview>
     with SingleTickerProviderStateMixin {
   final _transform = TransformationController();
+  final _longScroll = ScrollController();
   final _viewer = GlobalKey();
   final _pointers = <int>{};
+  Size? _naturalSize;
   bool _copyFocused = false;
   bool _prevFocused = false;
   bool _nextFocused = false;
@@ -325,6 +330,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
   @override
   void dispose() {
     _motion.dispose();
+    _longScroll.dispose();
     _transform.dispose();
     super.dispose();
   }
@@ -336,7 +342,9 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
     _axis = null;
     _turns = 0;
     _pull = Offset.zero;
+    _naturalSize = null;
     _transform.value = Matrix4.identity();
+    if (_longScroll.hasClients) _longScroll.jumpTo(0);
   }
 
   void _rotate() {
@@ -573,86 +581,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
     final controls = _controls(strings);
     final Widget view;
     if (phone) {
-      view = Material(
-        color: Colors.black.withValues(alpha: 1 - fade),
-        child: FocusTraversalGroup(
-          policy: OrderedTraversalPolicy(),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: SafeArea(
-                  child: Column(
-                    children: [
-                      FlareHeaderIconScope(child: _phoneHeader(strings)),
-                      Expanded(
-                        child: ClipRect(
-                          child: Stack(
-                            children: [
-                              Positioned.fill(child: _stage()),
-                              if (_pull.dx != 0)
-                                Positioned.fill(child: _neighbor()),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (controls.isNotEmpty)
-                        FocusTraversalOrder(
-                          order: const NumericFocusOrder(1),
-                          child: FlareHeaderIconScope(
-                            child: _phoneActionBar(controls),
-                          ),
-                        ),
-                      ?widget.footer,
-                    ],
-                  ),
-                ),
-              ),
-              if (_pages) ...[
-                Positioned(
-                  left: FlareSizes.spacingSm,
-                  top: 0,
-                  bottom: 0,
-                  child: SafeArea(
-                    child: Center(
-                      child: FocusTraversalOrder(
-                        order: const NumericFocusOrder(2),
-                        child: _phonePageControl(
-                          icon: 'chevron-left',
-                          label: strings.imagePreviewPrevious,
-                          onTap: widget.onPrevious,
-                          focused: _prevFocused,
-                          onFocusChange: (focused) =>
-                              setState(() => _prevFocused = focused),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: FlareSizes.spacingSm,
-                  top: 0,
-                  bottom: 0,
-                  child: SafeArea(
-                    child: Center(
-                      child: FocusTraversalOrder(
-                        order: const NumericFocusOrder(3),
-                        child: _phonePageControl(
-                          icon: 'chevron-right',
-                          label: strings.imagePreviewNext,
-                          onTap: widget.onNext,
-                          focused: _nextFocused,
-                          onFocusChange: (focused) =>
-                              setState(() => _nextFocused = focused),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
+      view = _buildPhoneViewer(context, strings, controls, fade);
     } else {
       view = Material(
         color: Colors.black.withValues(alpha: 1 - fade),
@@ -702,7 +631,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
         ),
       );
     }
-    // Esc closes; ← and → page like the side keys.
+    // Esc closes; ← and → page like the side keys; ↑/↓/Page scroll long phone images.
     return CallbackShortcuts(
       bindings: {
         if (close != null)
@@ -711,6 +640,16 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
           const SingleActivator(LogicalKeyboardKey.arrowLeft): previous,
         if (_pages && next != null)
           const SingleActivator(LogicalKeyboardKey.arrowRight): next,
+        if (phone) ...{
+          const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
+              _scrollLongBy(80),
+          const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
+              _scrollLongBy(-80),
+          const SingleActivator(LogicalKeyboardKey.pageDown): () =>
+              _scrollLongBy(math.max(160.0, height * 0.75)),
+          const SingleActivator(LogicalKeyboardKey.pageUp): () =>
+              _scrollLongBy(-math.max(160.0, height * 0.75)),
+        },
       },
       // Focus only takes the keys: a node of its own would merge the labels
       // under it.
@@ -875,6 +814,35 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
     ),
   );
 
+  Widget _rawImageChild() =>
+      widget.imageBuilder?.call(context, widget.imageSrc) ??
+      _PreviewOriginal(
+        key: ValueKey((
+          widget.imageSrc,
+          widget.allowLocalFile,
+          widget.thumbnailOnly,
+        )),
+        original: widget.thumbnailOnly ? '' : widget.imageSrc,
+        local: widget.allowLocalFile,
+        thumbnail: widget.thumbnailUrl,
+        localThumbnail: widget.allowLocalThumbnail,
+        placeholderDataUrl: widget.placeholderDataUrl,
+        aspectRatio: widget.aspectRatio,
+        alt: widget.alt,
+        turns: _turns,
+        retryImage: widget.retryImage,
+        onImageSize: _onNaturalSize,
+      );
+
+  void _onNaturalSize(Size size) {
+    if (!mounted || size.width <= 0 || size.height <= 0) return;
+    if (_naturalSize == size) return;
+    setState(() => _naturalSize = size);
+  }
+
+  void _setPrevFocused(bool focused) => setState(() => _prevFocused = focused);
+  void _setNextFocused(bool focused) => setState(() => _nextFocused = focused);
+
   Widget _zoomableImage() => InteractiveViewer(
     key: _viewer,
     transformationController: _transform,
@@ -883,27 +851,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
     onInteractionStart: _onStart,
     onInteractionUpdate: _onUpdate,
     onInteractionEnd: _onEnd,
-    child: RotatedBox(
-      quarterTurns: _turns,
-      child:
-          widget.imageBuilder?.call(context, widget.imageSrc) ??
-          _PreviewOriginal(
-            key: ValueKey((
-              widget.imageSrc,
-              widget.allowLocalFile,
-              widget.thumbnailOnly,
-            )),
-            original: widget.thumbnailOnly ? '' : widget.imageSrc,
-            local: widget.allowLocalFile,
-            thumbnail: widget.thumbnailUrl,
-            localThumbnail: widget.allowLocalThumbnail,
-            placeholderDataUrl: widget.placeholderDataUrl,
-            aspectRatio: widget.aspectRatio,
-            alt: widget.alt,
-            turns: _turns,
-            retryImage: widget.retryImage,
-          ),
-    ),
+    child: RotatedBox(quarterTurns: _turns, child: _rawImageChild()),
   );
 
   /// The key at the top right: progress while downloading, the folder once

@@ -571,30 +571,69 @@ void main() {
   );
 
   testWidgets(
-    'phone preview fits image unobstructed between compact header and bottom '
-    'bar across portrait, landscape safe areas, long image and protected mode',
+    'phone preview uses fullscreen canvas, bottom-right close, scrollable long image, '
+    '1:1 small image, wide image centering, landscape safe areas and protected mode',
     (tester) async {
       final handle = tester.ensureSemantics();
       for (final scenario in [
         (
+          name: 'portrait-screenfit',
+          size: const Size(390, 844),
+          padding: const EdgeInsets.only(top: 47, bottom: 34),
+          imageSize: const Size(1170, 2532),
+          expectedWidth: 390.0,
+          expectedHeight: 844.0,
+          isLong: false,
+          protected: false,
+        ),
+        (
           name: 'portrait-long',
           size: const Size(390, 844),
           padding: const EdgeInsets.only(top: 47, bottom: 34),
-          aspect: 900 / 2800,
+          imageSize: const Size(900, 2800),
+          expectedWidth: 390.0,
+          expectedHeight: 390.0 * 2800 / 900,
+          isLong: true,
+          protected: false,
+        ),
+        (
+          name: 'portrait-small',
+          size: const Size(390, 844),
+          padding: const EdgeInsets.only(top: 47, bottom: 34),
+          imageSize: const Size(240, 180),
+          expectedWidth: 240.0,
+          expectedHeight: 180.0,
+          isLong: false,
+          protected: false,
+        ),
+        (
+          name: 'portrait-wide',
+          size: const Size(390, 844),
+          padding: const EdgeInsets.only(top: 47, bottom: 34),
+          imageSize: const Size(1600, 600),
+          expectedWidth: 390.0,
+          expectedHeight: 390.0 * 600 / 1600,
+          isLong: false,
           protected: false,
         ),
         (
           name: 'landscape-safe',
           size: const Size(844, 390),
           padding: const EdgeInsets.only(left: 47, right: 47, bottom: 21),
-          aspect: 1200 / 800,
+          imageSize: const Size(1200, 800),
+          expectedWidth: 585.0,
+          expectedHeight: 390.0,
+          isLong: false,
           protected: false,
         ),
         (
           name: 'portrait-protected',
           size: const Size(390, 844),
           padding: const EdgeInsets.only(top: 47, bottom: 34),
-          aspect: 900 / 1200,
+          imageSize: const Size(900, 1200),
+          expectedWidth: 390.0,
+          expectedHeight: 520.0,
+          isLong: false,
           protected: true,
         ),
       ]) {
@@ -617,17 +656,19 @@ void main() {
               author: scenario.protected ? null : '安娜',
               timeLabel: scenario.protected ? null : '09:41',
               fileName: scenario.protected ? null : 'IMG_secret.png',
+              aspectRatio: scenario.imageSize.width / scenario.imageSize.height,
               galleryIndex: scenario.protected ? null : 0,
               galleryCount: scenario.protected ? null : 3,
               onClose: () {},
               onDownload: scenario.protected ? null : () {},
               onPrevious: null,
               onNext: scenario.protected ? null : () => moved++,
-              imageBuilder: (_, _) => AspectRatio(
-                aspectRatio: scenario.aspect,
-                child: const ColoredBox(
-                  key: ValueKey('phone-stage-image'),
-                  color: Colors.teal,
+              imageBuilder: (_, _) => FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  key: const ValueKey('phone-stage-image'),
+                  width: scenario.imageSize.width,
+                  height: scenario.imageSize.height,
                 ),
               ),
             ),
@@ -643,68 +684,76 @@ void main() {
         final imageRect = tester.getRect(
           find.byKey(const ValueKey('phone-stage-image')),
         );
-        // Top and horizontal safe areas + compact top bar do not occlude image edges.
+        // Close button lives in bottom-right inside safe areas with >= 48dp hit target.
+        expect(closeRect.width, greaterThanOrEqualTo(48), reason: scenario.name);
+        expect(closeRect.height, greaterThanOrEqualTo(48), reason: scenario.name);
         expect(
-          closeRect.top,
-          greaterThanOrEqualTo(scenario.padding.top),
-          reason: scenario.name,
-        );
-        expect(
-          imageRect.top,
-          greaterThanOrEqualTo(closeRect.bottom - 0.5),
-          reason: scenario.name,
-        );
-        expect(
-          imageRect.left,
-          greaterThanOrEqualTo(scenario.padding.left - 0.5),
-          reason: scenario.name,
-        );
-        expect(
-          imageRect.right,
+          closeRect.right,
           lessThanOrEqualTo(scenario.size.width - scenario.padding.right + 0.5),
           reason: scenario.name,
         );
+        expect(
+          closeRect.left,
+          greaterThan(scenario.size.width * 0.7),
+          reason: scenario.name,
+        );
+        expect(
+          closeRect.bottom,
+          lessThanOrEqualTo(scenario.size.height - scenario.padding.bottom + 0.5),
+          reason: scenario.name,
+        );
+        expect(
+          closeRect.top,
+          greaterThan(scenario.size.height * 0.6),
+          reason: scenario.name,
+        );
+
+        // Four-class image sizing matches expected proportional dimensions without upscaling.
+        expect(imageRect.width, closeTo(scenario.expectedWidth, 0.5), reason: scenario.name);
+        expect(imageRect.height, closeTo(scenario.expectedHeight, 0.5), reason: scenario.name);
+        expect(
+          imageRect.width / scenario.imageSize.width,
+          lessThanOrEqualTo(1.001),
+          reason: scenario.name,
+        );
+
+        if (scenario.isLong) {
+          // Long image starts fit-width top-aligned and scrolls to bottom above bottom controls.
+          expect(imageRect.top, closeTo(0, 0.5), reason: scenario.name);
+          final scrollView = tester.widget<SingleChildScrollView>(
+            find.byType(SingleChildScrollView).first,
+          );
+          final controller = scrollView.controller!;
+          expect(controller.position.maxScrollExtent, greaterThan(400), reason: scenario.name);
+          controller.jumpTo(controller.position.maxScrollExtent);
+          await tester.pumpAndSettle();
+          final scrolledImageRect = tester.getRect(
+            find.byKey(const ValueKey('phone-stage-image')),
+          );
+          expect(
+            scrolledImageRect.bottom,
+            lessThanOrEqualTo(closeRect.top - 1),
+            reason: '${scenario.name} bottom clearance',
+          );
+        }
 
         if (scenario.protected) {
           expect(find.bySemanticsLabel('旋转 90°'), findsNothing);
           expect(find.bySemanticsLabel('放大图片'), findsNothing);
           expect(find.bySemanticsLabel('下载'), findsNothing);
-          expect(
-            imageRect.bottom,
-            lessThanOrEqualTo(
-              scenario.size.height - scenario.padding.bottom + 0.5,
-            ),
-            reason: scenario.name,
-          );
+          expect(find.text('安娜'), findsNothing);
+          expect(find.byType(Image), findsNothing);
         } else {
           expect(find.text('安娜'), findsOneWidget, reason: scenario.name);
           expect(find.text('1 / 3'), findsOneWidget, reason: scenario.name);
           final rotateRect = tester.getRect(find.bySemanticsLabel('旋转 90°'));
           final zoomRect = tester.getRect(find.bySemanticsLabel('放大图片'));
           final downloadRect = tester.getRect(find.bySemanticsLabel('下载'));
-          // Bottom action bar sits above bottom safe area and does not cover image bottom.
-          expect(
-            rotateRect.bottom,
-            lessThanOrEqualTo(
-              scenario.size.height - scenario.padding.bottom + 0.5,
-            ),
-            reason: scenario.name,
-          );
-          expect(
-            zoomRect.top,
-            closeTo(rotateRect.top, 0.5),
-            reason: scenario.name,
-          );
-          expect(
-            downloadRect.top,
-            closeTo(rotateRect.top, 0.5),
-            reason: scenario.name,
-          );
-          expect(
-            imageRect.bottom,
-            lessThanOrEqualTo(rotateRect.top + 0.5),
-            reason: scenario.name,
-          );
+          // Floating bottom actions share the bottom safe-area row with bottom-right close.
+          expect(rotateRect.top, closeTo(closeRect.top, 0.5), reason: scenario.name);
+          expect(zoomRect.top, closeTo(closeRect.top, 0.5), reason: scenario.name);
+          expect(downloadRect.top, closeTo(closeRect.top, 0.5), reason: scenario.name);
+          expect(downloadRect.right, lessThan(closeRect.left), reason: scenario.name);
           // Screen-reader / keyboard reachable paging keeps boundary enabled state.
           final prevNode = tester.getSemantics(find.bySemanticsLabel('上一张'));
           final nextNode = tester.getSemantics(find.bySemanticsLabel('下一张'));

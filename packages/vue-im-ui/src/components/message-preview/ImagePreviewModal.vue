@@ -16,28 +16,32 @@
       @cut="blockExport"
       @dragstart="blockExport"
     >
-      <div v-if="isPhone" class="image-preview-modal__toolbar image-preview-modal__toolbar--phone">
-        <button
-          type="button"
-          class="image-preview-modal__icon-btn image-preview-modal__icon-btn--phone"
-          ref="closeButton"
-          :title="t('imagePreviewModal.close')"
-          :aria-label="t('imagePreviewModal.close')"
-          @click="requestClose"
-        >
-          <n-icon aria-hidden="true" size="var(--flare-size-icon-size-lg)" :component="flareIcons.close" />
-        </button>
-        <div v-if="!protectedContent && author" class="image-preview-modal__meta image-preview-modal__meta--phone">
+      <div v-if="isPhone" class="image-preview-modal__backdrop" aria-hidden="true">
+        <img
+          v-if="phoneBackdropSrc"
+          class="image-preview-modal__backdrop-img"
+          :src="phoneBackdropSrc"
+          alt=""
+          draggable="false"
+        />
+        <div class="image-preview-modal__backdrop-scrim" />
+      </div>
+
+      <div
+        v-if="isPhone && !protectedContent && (author || pages)"
+        class="image-preview-modal__toolbar image-preview-modal__toolbar--phone"
+      >
+        <div v-if="author" class="image-preview-modal__meta image-preview-modal__meta--phone image-preview-modal__phone-pill">
           <span class="image-preview-modal__author">{{ author }}</span>
         </div>
         <span v-else class="image-preview-modal__phone-spacer" aria-hidden="true" />
-        <span v-if="pages" class="image-preview-modal__position" role="status" aria-live="polite">
+        <span v-if="pages" class="image-preview-modal__position image-preview-modal__phone-pill" role="status" aria-live="polite">
           <span aria-hidden="true">{{ positionText }}</span>
           <span class="image-preview-modal__sr">{{ positionLabel }}</span>
         </span>
       </div>
 
-      <div v-else class="image-preview-modal__toolbar">
+      <div v-else-if="!isPhone" class="image-preview-modal__toolbar">
         <div v-if="!protectedContent" class="image-preview-modal__toolbar-left">
           <button
             type="button"
@@ -150,9 +154,13 @@
           <div
             ref="viewportRef"
             class="image-preview-modal__viewport"
-            :class="{ 'is-swiping': scale <= 1 }"
+            :class="{
+              'is-swiping': scale <= 1,
+              'image-preview-modal__viewport--long': isPhoneLongScrollable,
+            }"
+            :data-phone-fit="isPhone ? phoneFit.mode : undefined"
             tabindex="0"
-            @wheel.prevent="onWheel"
+            @wheel="onViewportWheel"
             @dblclick.stop="toggleZoom"
             @pointerdown="onPointerDown($event, startTransform($event))"
             @pointermove="onPointerMove($event); moveTransform($event)"
@@ -160,7 +168,15 @@
             @pointercancel="onPointerUp($event); endTransform($event)"
             @lostpointercapture="onPointerUp($event); endTransform($event)"
           >
-            <div ref="transformEl" class="image-preview-modal__transform" :class="{ 'is-rotated': rotateDeg % 180 !== 0 }" :style="[transformStyle, swipeStyle]">
+            <div
+              ref="transformEl"
+              class="image-preview-modal__transform"
+              :class="{
+                'is-rotated': rotateDeg % 180 !== 0,
+                'image-preview-modal__transform--long': isPhoneLongScrollable,
+              }"
+              :style="[transformStyle, swipeStyle]"
+            >
               <img
                 :key="imageSrc"
                 ref="imageRef"
@@ -169,6 +185,7 @@
                 draggable="false"
                 class="image-preview-modal__img"
                 :class="{ 'is-ready': imageState === 'ready' }"
+                :style="phoneFit.style"
                 @load="onImageLoad"
                 @error="onImageError"
               />
@@ -186,8 +203,13 @@
         </div>
       </div>
 
-      <div v-if="isPhone && !protectedContent" class="image-preview-modal__bottom-bar" @click.stop>
-        <div class="image-preview-modal__bottom-actions">
+      <div
+        v-if="isPhone"
+        class="image-preview-modal__bottom-bar"
+        :class="{ 'image-preview-modal__bottom-bar--protected': protectedContent }"
+        @click.stop
+      >
+        <div v-if="!protectedContent" class="image-preview-modal__bottom-actions">
           <button
             type="button"
             class="image-preview-modal__icon-btn image-preview-modal__icon-btn--phone"
@@ -232,6 +254,16 @@
             <n-icon aria-hidden="true" size="var(--flare-size-icon-size-lg)" :component="flareIcons.copy" />
           </button>
         </div>
+        <button
+          type="button"
+          class="image-preview-modal__icon-btn image-preview-modal__icon-btn--phone image-preview-modal__close--phone"
+          ref="closeButton"
+          :title="t('imagePreviewModal.close')"
+          :aria-label="t('imagePreviewModal.close')"
+          @click="requestClose"
+        >
+          <n-icon aria-hidden="true" size="var(--flare-size-icon-size-lg)" :component="flareIcons.close" />
+        </button>
       </div>
 
       <div v-if="strip && !isPhone" ref="stripEl" class="image-preview-modal__strip" @click.stop>
@@ -374,8 +406,30 @@ const closeButton = ref<HTMLButtonElement | null>(null);
 const surfaceEl = ref<HTMLElement | null>(null);
 const imageRef = ref<HTMLImageElement | null>(null);
 const imageState = ref<'loading' | 'ready' | 'error'>('loading');
+const naturalSize = ref<{ width: number; height: number } | null>(null);
+const viewportBox = ref<{ width: number; height: number }>({ width: 0, height: 0 });
 const stripEl = ref<HTMLElement | null>(null);
 const strip = computed(() => (props.thumbnails?.length ?? 0) > 1);
+
+function syncViewportBox() {
+  const el = viewportRef.value;
+  const width = el?.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 0);
+  const height = el?.clientHeight || (typeof window !== 'undefined' ? window.innerHeight : 0);
+  if (width > 0 && height > 0) viewportBox.value = { width, height };
+}
+
+let viewportObserver: ResizeObserver | null = null;
+watch(viewportRef, (el) => {
+  viewportObserver?.disconnect();
+  viewportObserver = null;
+  if (!el) return;
+  syncViewportBox();
+  if (typeof ResizeObserver !== 'undefined') {
+    viewportObserver = new ResizeObserver(syncViewportBox);
+    viewportObserver.observe(el);
+  }
+});
+onBeforeUnmount(() => viewportObserver?.disconnect());
 
 const platform = useFlarePlatformSafe();
 const adaptive = useFlareAdaptiveSafe();
@@ -423,9 +477,68 @@ const canTransform = computed(
 const { transformEl, toggleZoom, toggleZoomFromCenter, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel, panBy } =
   useImagePreviewZoom(props, viewportRef, canTransform);
 
+// Softened ambient backdrop for necessary letterbox margins on phones; protected images never leak pixels.
+const phoneBackdropSrc = computed(() => {
+  if (!isPhone.value || props.protectedContent) return '';
+  if (props.thumbnail?.trim()) return props.thumbnail.trim();
+  if (imageState.value === 'ready' && props.imageSrc.trim()) return props.imageSrc.trim();
+  return '';
+});
+
+// Four-class phone image adaptation:
+// 1. Small images (nw <= vw && nh <= vh): natural 1:1 centered, no upscaling.
+// 2. Long tall images (fit-width height > 1.12 * vh): fit-width (<= 1x), top-aligned, scrollable to end.
+// 3. Screen-proportioned / standard / wide images: proportional contain within 100% viewport (<= 1x), centered.
+const phoneFit = computed<{ mode: 'default' | 'small' | 'long' | 'wide' | 'fit'; style?: Record<string, string>; isLong: boolean }>(() => {
+  if (!isPhone.value || !naturalSize.value) return { mode: 'default', isLong: false };
+  const { width: nw, height: nh } = naturalSize.value;
+  const vw = viewportBox.value.width || (typeof window !== 'undefined' ? window.innerWidth : 0);
+  const vh = viewportBox.value.height || (typeof window !== 'undefined' ? window.innerHeight : 0);
+  if (nw <= 0 || nh <= 0 || vw <= 0 || vh <= 0) return { mode: 'default', isLong: false };
+  const rotated = rotateDeg.value % 180 !== 0;
+  if (rotated) {
+    const fitScale = Math.min(1, vw / nh, vh / nw);
+    return {
+      mode: 'fit',
+      isLong: false,
+      style: { width: `${+(nw * fitScale).toFixed(2)}px`, height: `${+(nh * fitScale).toFixed(2)}px`, maxWidth: 'none', maxHeight: 'none' },
+    };
+  }
+  if (nw <= vw && nh <= vh) {
+    return {
+      mode: 'small',
+      isLong: false,
+      style: { width: `${nw}px`, height: `${nh}px`, maxWidth: 'none', maxHeight: 'none' },
+    };
+  }
+  const fitW = Math.min(nw, vw);
+  const fitH = fitW * (nh / nw);
+  if (nh > nw && fitH > vh * 1.12) {
+    return {
+      mode: 'long',
+      isLong: true,
+      style: { width: `${+fitW.toFixed(2)}px`, height: `${+fitH.toFixed(2)}px`, maxWidth: 'none', maxHeight: 'none' },
+    };
+  }
+  const fitScale = Math.min(1, vw / nw, vh / nh);
+  return {
+    mode: nw / nh >= 1.8 ? 'wide' : 'fit',
+    isLong: false,
+    style: { width: `${+(nw * fitScale).toFixed(2)}px`, height: `${+(nh * fitScale).toFixed(2)}px`, maxWidth: 'none', maxHeight: 'none' },
+  };
+});
+
+const isPhoneLongScrollable = computed(() => isPhone.value && phoneFit.value.isLong && scale.value <= 1);
+
+function onViewportWheel(e: WheelEvent) {
+  if (isPhoneLongScrollable.value && !e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  onWheel(e);
+}
+
 const { requestClose, enter, leave } = useDismissibleOverlayMotion("media", () => emit('update:show', false));
 const { pages, hasPrevious, hasNext, positionText, positionLabel, swipeStyle, backdrop, onPointerDown, onPointerMove, onPointerUp, cancelSwipe } =
-  useImagePreviewPaging(props, { t, scale, onPrevious: () => emit('previous'), onNext: () => emit('next'), onClose: requestClose });
+  useImagePreviewPaging(props, { t, scale, viewportRef, isLongScrollable: isPhoneLongScrollable, onPrevious: () => emit('previous'), onNext: () => emit('next'), onClose: requestClose });
 watch([() => props.show, () => props.imageSrc, scale], cancelSwipe);
 
 function blockExport(event: Event): void {
@@ -450,13 +563,17 @@ watch([surfaceEl, viewportRef, () => props.show], () => {
 
 function onImageLoad(event: Event) {
   if (event.target !== imageRef.value || !props.show) return;
-  if (!imageRef.value?.naturalWidth) { onImageError(); return; }
+  const img = imageRef.value;
+  if (!img?.naturalWidth) { onImageError(); return; }
+  naturalSize.value = { width: img.naturalWidth, height: img.naturalHeight || img.naturalWidth };
+  syncViewportBox();
   imageState.value = 'ready';
   emit('loaded');
 }
 
 function onImageError(event?: Event) {
   if (event && (event.target !== imageRef.value || !props.show)) return;
+  naturalSize.value = null;
   imageState.value = 'error';
   emit('failed');
 }
@@ -516,6 +633,13 @@ function onPreviewKeydown(e: KeyboardEvent) {
   } else if (e.key === '0' && (e.metaKey || e.ctrlKey)) {
     e.preventDefault();
     resetView();
+  } else if (isPhoneLongScrollable.value && viewportRef.value) {
+    const step = 80;
+    const pageStep = Math.max(160, Math.round((viewportRef.value.clientHeight || 400) * 0.75));
+    if (e.key === 'ArrowDown') { e.preventDefault(); viewportRef.value.scrollBy?.({ top: step }); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); viewportRef.value.scrollBy?.({ top: -step }); }
+    else if (e.key === 'PageDown') { e.preventDefault(); viewportRef.value.scrollBy?.({ top: pageStep }); }
+    else if (e.key === 'PageUp') { e.preventDefault(); viewportRef.value.scrollBy?.({ top: -pageStep }); }
   } else if (scale.value > 1) {
     const step = 80;
     const pageStep = Math.max(160, Math.round((viewportRef.value?.clientHeight ?? 400) * 0.75));
@@ -536,6 +660,7 @@ watch(
     if (typeof document === 'undefined') return;
     if (open) {
       resetView();
+      naturalSize.value = null;
       imageState.value = 'loading';
       listenVisualViewport();
     } else {
@@ -549,6 +674,7 @@ watch(() => props.galleryIndex, resetView);
 watch(
   () => props.imageSrc,
   () => {
+    naturalSize.value = null;
     imageState.value = 'loading';
     resetView();
   },

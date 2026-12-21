@@ -340,7 +340,7 @@ describe("image preview opened from a thumbnail", () => {
     } finally { wrapper.unmount(); }
   });
 
-  it("hides bottom actions and metadata for protected images in phone mode while keeping close", async () => {
+  it("hides bottom actions, top bar, metadata and backdrop image for protected images in phone mode while keeping bottom-right close", async () => {
     const icon = defineComponent({ render: () => null });
     const wrapper = mount(FlareUiProvider, {
       attachTo: document.body,
@@ -353,6 +353,7 @@ describe("image preview opened from a thumbnail", () => {
         default: () => h(ImagePreviewModal, {
           show: true,
           imageSrc: "blob:protected-phone",
+          thumbnail: "blob:protected-thumb",
           protectedContent: true,
           author: "安娜",
           timeLabel: "今天 09:41",
@@ -367,11 +368,89 @@ describe("image preview opened from a thumbnail", () => {
       await flushPromises();
       const surface = document.querySelector<HTMLElement>(".image-preview-modal")!;
       expect(surface.classList.contains("image-preview-modal--phone")).toBe(true);
-      expect(surface.querySelector(".image-preview-modal__bottom-bar")).toBeNull();
+      expect(surface.querySelector(".image-preview-modal__toolbar--phone")).toBeNull();
+      expect(surface.querySelector(".image-preview-modal__bottom-actions")).toBeNull();
+      expect(surface.querySelector(".image-preview-modal__bottom-bar--protected")).not.toBeNull();
+      expect(surface.querySelector(".image-preview-modal__backdrop-img")).toBeNull();
       expect(surface.querySelector(".image-preview-modal__meta")).toBeNull();
-      expect(surface.querySelector("button[aria-label='关闭预览']")).not.toBeNull();
+      const closeBtn = surface.querySelector<HTMLButtonElement>(".image-preview-modal__bottom-bar .image-preview-modal__close--phone");
+      expect(closeBtn?.getAttribute("aria-label")).toBe("关闭预览");
       const menu = new Event("contextmenu", { bubbles: true, cancelable: true });
       expect(surface.querySelector("img")!.dispatchEvent(menu)).toBe(false);
     } finally { wrapper.unmount(); }
+  });
+
+  it("adapts phone fullscreen canvas for screen-fit, scrollable long, 1:1 small, and wide images with bottom-right close", async () => {
+    const mountPhoneImage = (src: string, nw: number, nh: number) => {
+      const wrapper = mount(FlareUiProvider, {
+        attachTo: document.body,
+        props: {
+          themeMode: "light",
+          locale: "zh-CN",
+          layoutMode: "h5",
+        },
+        slots: {
+          default: () => h(ImagePreviewModal, {
+            show: true,
+            imageSrc: src,
+            thumbnail: `${src}-thumb`,
+            author: "安娜",
+            galleryIndex: 0,
+            galleryCount: 2,
+          }),
+        },
+      });
+      return { wrapper, nw, nh };
+    };
+
+    const cases = [
+      { src: "blob:screenfit", nw: 1170, nh: 2532, mode: "fit", w: 390, h: 844, isLong: false },
+      { src: "blob:long", nw: 900, nh: 2800, mode: "long", w: 390, h: 1213.33, isLong: true },
+      { src: "blob:small", nw: 240, nh: 180, mode: "small", w: 240, h: 180, isLong: false },
+      { src: "blob:wide", nw: 1600, nh: 600, mode: "wide", w: 390, h: 146.25, isLong: false },
+    ];
+
+    for (const c of cases) {
+      const { wrapper } = mountPhoneImage(c.src, c.nw, c.nh);
+      try {
+        await flushPromises();
+        const surface = document.querySelector<HTMLElement>(".image-preview-modal")!;
+        const viewport = surface.querySelector<HTMLElement>(".image-preview-modal__viewport")!;
+        const img = surface.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+        Object.defineProperty(viewport, "clientWidth", { value: 390, configurable: true });
+        Object.defineProperty(viewport, "clientHeight", { value: 844, configurable: true });
+        Object.defineProperty(img, "naturalWidth", { value: c.nw, configurable: true });
+        Object.defineProperty(img, "naturalHeight", { value: c.nh, configurable: true });
+        img.dispatchEvent(new Event("load"));
+        await flushPromises();
+
+        expect(viewport.dataset.phoneFit).toBe(c.mode);
+        expect(viewport.classList.contains("image-preview-modal__viewport--long")).toBe(c.isLong);
+        expect(parseFloat(img.style.width)).toBeCloseTo(c.w, 1);
+        expect(parseFloat(img.style.height)).toBeCloseTo(c.h, 1);
+        expect(surface.querySelector(".image-preview-modal__backdrop-img")?.getAttribute("src")).toBe(`${c.src}-thumb`);
+        expect(surface.querySelector(".image-preview-modal__toolbar--phone button")).toBeNull();
+        expect(surface.querySelector(".image-preview-modal__bottom-bar .image-preview-modal__close--phone")).not.toBeNull();
+
+        if (c.isLong) {
+          const scrollSpy = vi.fn();
+          viewport.scrollBy = scrollSpy;
+          document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+          expect(scrollSpy).toHaveBeenCalledWith({ top: 80 });
+
+          // Near-top downward return scroll (scrollTop > 0 -> 0 mid-drag) must never dismiss the viewer.
+          let st = 30;
+          Object.defineProperty(viewport, "scrollTop", { get: () => st, set: (v) => { st = v; }, configurable: true });
+          viewport.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 9, clientX: 195, clientY: 200, pointerType: "touch" }));
+          st = 0;
+          viewport.dispatchEvent(new PointerEvent("pointermove", { pointerId: 9, clientX: 195, clientY: 460, pointerType: "touch" }));
+          viewport.dispatchEvent(new PointerEvent("pointerup", { pointerId: 9, clientX: 195, clientY: 460, pointerType: "touch" }));
+          await flushPromises();
+          expect(document.querySelector(".image-preview-modal")).not.toBeNull();
+        }
+      } finally {
+        wrapper.unmount();
+      }
+    }
   });
 });

@@ -12,6 +12,7 @@ class _PreviewOriginal extends StatefulWidget {
     required this.alt,
     required this.turns,
     required this.retryImage,
+    this.onImageSize,
   });
 
   final String original;
@@ -23,6 +24,7 @@ class _PreviewOriginal extends StatefulWidget {
   final String? alt;
   final int turns;
   final Future<FlareImageContent?> Function()? retryImage;
+  final ValueChanged<Size>? onImageSize;
 
   @override
   State<_PreviewOriginal> createState() => _PreviewOriginalState();
@@ -35,6 +37,60 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
   );
   bool _loading = false;
   int _attempt = 0;
+
+  ImageStream? _sizeStream;
+  ImageStreamListener? _sizeListener;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolveNaturalSize();
+  }
+
+  @override
+  void didUpdateWidget(_PreviewOriginal oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.original != widget.original ||
+        oldWidget.local != widget.local) {
+      _provider = flareMediaImageProvider(
+        widget.original,
+        allowLocalFile: widget.local,
+      );
+      _resolveNaturalSize();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clearSizeStream();
+    super.dispose();
+  }
+
+  void _clearSizeStream() {
+    if (_sizeStream != null && _sizeListener != null) {
+      _sizeStream!.removeListener(_sizeListener!);
+    }
+    _sizeStream = null;
+    _sizeListener = null;
+  }
+
+  void _resolveNaturalSize() {
+    _clearSizeStream();
+    final provider = _provider;
+    final callback = widget.onImageSize;
+    if (provider == null || callback == null) return;
+    final stream = provider.resolve(createLocalImageConfiguration(context));
+    final listener = ImageStreamListener((info, _) {
+      final scale = info.scale <= 0 ? 1.0 : info.scale;
+      final size = Size(info.image.width / scale, info.image.height / scale);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onImageSize?.call(size);
+      });
+    }, onError: (_, _) {});
+    _sizeStream = stream;
+    _sizeListener = listener;
+    stream.addListener(listener);
+  }
 
   Future<void> _retry() async {
     if (_loading) return;
@@ -59,11 +115,13 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
     } catch (_) {
       _provider = null;
     } finally {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _attempt++;
           _loading = false;
         });
+        _resolveNaturalSize();
+      }
     }
   }
 

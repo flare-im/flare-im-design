@@ -132,29 +132,35 @@ public struct ImagePreviewView: View {
                 colors.mediaStage.ignoresSafeArea()
 
                 #if os(iOS)
-                VStack(spacing: 0) {
-                    phoneToolbar
-                    MediaDownloadIssueView(state: downloadState, retry: onDownload)
-                        .environment(\.flareMessageBodyForeground, colors.mediaOnStage)
-                    ZStack {
-                        imageContent.id(galleryIndex).offset(y: dragOffset)
-                        if pages {
-                            HStack(spacing: 0) {
-                                accessiblePageButton("chevron-left", label: strings.imagePreviewPrevious, onPrevious)
-                                    .keyboardShortcut(.leftArrow, modifiers: [])
-                                accessiblePageButton("chevron-right", label: strings.imagePreviewNext, onNext)
-                                    .keyboardShortcut(.rightArrow, modifiers: [])
-                            }
-                            .allowsHitTesting(false)
+                phoneBackdrop
+                ZStack {
+                    imageContent.id(galleryIndex).offset(y: dragOffset)
+                    if pages {
+                        HStack(spacing: 0) {
+                            accessiblePageButton("chevron-left", label: strings.imagePreviewPrevious, onPrevious)
+                                .keyboardShortcut(.leftArrow, modifiers: [])
+                            accessiblePageButton("chevron-right", label: strings.imagePreviewNext, onNext)
+                                .keyboardShortcut(.rightArrow, modifiers: [])
                         }
+                        .allowsHitTesting(false)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipped()
-                    .contentShape(Rectangle())
-                    .simultaneousGesture(dismissDrag)
-                    if hasPhoneBottomActions {
-                        phoneActionBar
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea()
+                .clipped()
+                .contentShape(Rectangle())
+                .simultaneousGesture(dismissDrag)
+                .overlay(alignment: .top) {
+                    VStack(spacing: FlareSizes.spacingXs) {
+                        if hasPhoneTopOverlay {
+                            phoneToolbar
+                        }
+                        MediaDownloadIssueView(state: downloadState, retry: onDownload)
+                            .environment(\.flareMessageBodyForeground, colors.mediaOnStage)
                     }
+                }
+                .overlay(alignment: .bottom) {
+                    phoneBottomOverlay
                 }
                 #else
                 VStack(spacing: 0) {
@@ -215,50 +221,107 @@ public struct ImagePreviewView: View {
         ) != nil
     }
 
+    private var hasPhoneTopOverlay: Bool {
+        ((author?.isEmpty == false) || pages) && (canTransformControls || hasSaveAction)
+    }
+
     private var hasPhoneBottomActions: Bool {
         canTransformControls || hasSaveAction
     }
 
+    @ViewBuilder
+    private var phoneBackdrop: some View {
+        ZStack {
+            RadialGradient(
+                colors: [colors.mediaOnStage.opacity(0.14), colors.mediaStage],
+                center: .init(x: 0.5, y: 0.42),
+                startRadius: 20,
+                endRadius: 520
+            )
+            if canTransformControls,
+               let thumb = galleryImage?.previewThumbnail,
+               let url = flarePictureURL(thumb.src, local: thumb.local) {
+                FlarePicture(url: url, size: .galleryThumbnail) { phase in
+                    if case let .success(image) = phase {
+                        return AnyView(
+                            Image(decorative: image, scale: 1)
+                                .resizable()
+                                .scaledToFill()
+                                .scaleEffect(1.16)
+                                .blur(radius: 24)
+                                .opacity(0.55)
+                        )
+                    }
+                    return AnyView(EmptyView())
+                }
+            }
+            LinearGradient(
+                colors: [
+                    Color.black.opacity(0.24),
+                    Color.black.opacity(0.06),
+                    Color.black.opacity(0.06),
+                    Color.black.opacity(0.32),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
     private var phoneToolbar: some View {
         HStack(spacing: FlareSizes.spacingSm) {
-            circleButton("close", label: strings.imagePreviewClose, onClose)
-                .keyboardShortcut(.cancelAction)
             if let author, !author.isEmpty {
                 Text(verbatim: author)
-                    .font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
+                    .font(.system(size: FlareSizes.fontSizeMd, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(Color.black.opacity(0.44)))
             }
             Spacer(minLength: 0)
             if pages, let galleryIndex, let galleryCount {
                 Text(verbatim: "\(galleryIndex + 1) / \(galleryCount)")
                     .font(.system(size: FlareSizes.fontSizeLg))
                     .fixedSize()
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(Color.black.opacity(0.44)))
                     .accessibilityLabel(strings.imagePreviewPosition(galleryIndex + 1, galleryCount))
             }
         }
         .foregroundColor(colors.mediaOnStage)
-        .padding(.horizontal, FlareSizes.spacingSm)
-        .padding(.vertical, FlareSizes.spacingXs)
+        .padding(.horizontal, FlareSizes.spacingMd)
+        .padding(.vertical, FlareSizes.spacingSm)
     }
 
-    private var phoneActionBar: some View {
+    private var phoneBottomOverlay: some View {
         HStack(spacing: FlareSizes.spacingSm) {
-            if canTransformControls {
-                circleButton("rotate", label: strings.imagePreviewRotate) {
-                    transform.rotate(minimum: zoomMin)
-                    dragOffset = 0
-                }
-                if zoomMax > zoomMin {
-                    circleButton(scale > zoomMin ? "zoom-out" : "zoom-in",
-                                 label: scale > zoomMin ? strings.imageZoomReset : strings.imageZoomIn, toggleZoom)
+            if hasPhoneBottomActions {
+                HStack(spacing: FlareSizes.spacingXs) {
+                    if canTransformControls {
+                        circleButton("rotate", label: strings.imagePreviewRotate) {
+                            transform.rotate(minimum: zoomMin)
+                            dragOffset = 0
+                        }
+                        if zoomMax > zoomMin {
+                            circleButton(scale > zoomMin ? "zoom-out" : "zoom-in",
+                                         label: scale > zoomMin ? strings.imageZoomReset : strings.imageZoomIn, toggleZoom)
+                        }
+                    }
+                    saveKey
                 }
             }
-            saveKey
+            Spacer(minLength: FlareSizes.spacingSm)
+            circleButton("close", label: strings.imagePreviewClose, onClose)
+                .keyboardShortcut(.cancelAction)
         }
         .foregroundColor(colors.mediaOnStage)
         .padding(.horizontal, FlareSizes.spacingMd)
-        .padding(.vertical, FlareSizes.spacingXs)
+        .padding(.vertical, FlareSizes.spacingSm)
     }
 
     /// Screen-reader and hardware-keyboard paging control kept out of the visual image viewport on phones.
@@ -350,6 +413,42 @@ public struct ImagePreviewView: View {
 
     private func interactiveImage<Content: View>(_ image: Content) -> some View {
         GeometryReader { reader in
+            #if os(iOS)
+            let aspect = galleryImage?.aspect
+            let isLong = aspect.map { $0 > 0 && $0 < 1 && (reader.size.width / $0) > reader.size.height * 1.12 } ?? false
+            if isLong, let aspect, transform.turns % 2 == 0, scale <= zoomMin {
+                let targetHeight = reader.size.width / aspect
+                let bottomClearance = FlareSizes.touchTarget + FlareSizes.spacingLg * 3 + reader.safeAreaInsets.bottom
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 0) {
+                        image
+                            .frame(width: reader.size.width, height: targetHeight)
+                            .contentShape(Rectangle())
+                            .onTapGesture(count: 2, perform: toggleZoom)
+                            .onTapGesture { onClose?() }
+                            .accessibilityLabel(alt.flatMap { $0.isEmpty ? nil : $0 } ?? strings.messageImage)
+                        Color.clear.frame(height: bottomClearance)
+                    }
+                }
+            } else {
+                let frame = transform.frame(reader.size)
+                image.frame(width: frame.width, height: frame.height)
+                    .rotationEffect(.degrees(Double(transform.turns) * 90))
+                    .scaleEffect(scale)
+                    .offset(transform.pan)
+                    .position(x: reader.size.width / 2, y: reader.size.height / 2)
+                    .contentShape(Rectangle())
+                    .onTapGesture(count: 2, perform: toggleZoom)
+                    .onTapGesture { onClose?() }
+                    .simultaneousGesture(MagnificationGesture().onChanged { value in
+                        transform.zoom(value, minimum: zoomMin, maximum: zoomMax, size: reader.size)
+                    }.onEnded { _ in transform.endZoom() })
+                    .simultaneousGesture(DragGesture().onChanged { value in
+                        if scale > zoomMin { transform.drag(value.translation, size: reader.size) }
+                    }.onEnded { _ in transform.endDrag() })
+                    .accessibilityLabel(alt.flatMap { $0.isEmpty ? nil : $0 } ?? strings.messageImage)
+            }
+            #else
             let frame = transform.frame(reader.size)
             image.frame(width: frame.width, height: frame.height)
                 .rotationEffect(.degrees(Double(transform.turns) * 90))
@@ -366,6 +465,7 @@ public struct ImagePreviewView: View {
                     if scale > zoomMin { transform.drag(value.translation, size: reader.size) }
                 }.onEnded { _ in transform.endDrag() })
                 .accessibilityLabel(alt.flatMap { $0.isEmpty ? nil : $0 } ?? strings.messageImage)
+            #endif
         }
     }
 

@@ -13,16 +13,26 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BrokenImage
 import androidx.compose.material3.Icon
@@ -43,12 +53,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -198,84 +212,126 @@ fun ImagePreview(
     val mediaControl = controls.firstOrNull { it.id == "download" || it.id == "reveal" }
     val canTransformControls = image == null && !loading && imageSrc.isNotBlank()
     val hasBottomActions = canTransformControls || mediaControl != null || (onDownload != null && downloading) || (downloading && onCancelSave != null)
+    val hasTopOverlay = hasBottomActions && (!author.isNullOrBlank() || pages)
+    val backdropThumb = if (canTransformControls) flarePlayableMediaUrl(thumbnail) else null
     FlareNativeBackEffect(enabled = onClose != null) { onClose?.invoke() }
     LaunchedEffect(focus, galleryIndex) { focus.requestFocus() }
     // The backdrop thins to half as the swipe nears the distance, so the chat behind shows through.
     val opacity = colors.mediaStage.alpha * (1f - (transform.dragY / dismissAfter).coerceIn(0f, 1f) / 2)
-    Column(
-        Modifier.fillMaxSize().background(colors.mediaStage.copy(alpha = opacity))
+    Box(
+        Modifier.fillMaxSize()
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(
+                        colors.mediaOnStage.copy(alpha = 0.14f * opacity),
+                        colors.mediaStage.copy(alpha = opacity),
+                    ),
+                ),
+            )
             .onPreviewKeyEvent { event ->
                 imagePreviewKey(event.key, event.type, pages, rtl, onClose, onPrevious, onNext)
             }
-            .focusRequester(focus).focusable()
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .focusRequester(focus).focusable(),
     ) {
-        // Compact phone top bar: close, sender (1 line), and page counter only.
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingXs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
-        ) {
-            CircleButton(closeControl, onClose)
-            Box(Modifier.weight(1f)) {
-                if (!author.isNullOrBlank()) {
-                    Text(
-                        author,
-                        color = colors.mediaOnStage,
-                        fontSize = FlareSizes.fontSizeLg,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            if (galleryIndex != null && galleryCount != null && pages) {
-                Text(
-                    "${galleryIndex + 1} / $galleryCount",
-                    color = colors.mediaOnStage,
-                    fontSize = FlareSizes.fontSizeLg,
-                    modifier = Modifier.clearAndSetSemantics {
-                        contentDescription = strings.imagePreviewPosition(galleryIndex + 1, galleryCount)
-                    },
-                )
-            }
+        if (backdropThumb != null) {
+            AsyncImage(
+                model = backdropThumb,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().blur(24.dp).alpha(0.42f * opacity),
+            )
         }
-        // Unobstructed image viewport bounded cleanly between compact top bar and bottom action bar.
-        Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
+        // Full-screen 100% viewport image stage (zero layout reservation for top/bottom overlays).
+        Box(Modifier.fillMaxSize().clipToBounds()) {
             key(imageSrc, galleryIndex) {
                 transform.Picture(imageSrc, loading, image, pages, dismissAfter, onClose, onPrevious, onNext, thumbnail, retryImage)
             }
             if (pages) {
-                Box(Modifier.align(Alignment.CenterStart).padding(FlareSizes.spacingSm)) {
+                Box(Modifier.align(Alignment.CenterStart).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(FlareSizes.spacingSm)) {
                     AccessiblePageButton(FlareIconControlSpec("previous", "chevron-left", strings.imagePreviewPrevious, enabled = onPrevious != null), onPrevious)
                 }
-                Box(Modifier.align(Alignment.CenterEnd).padding(FlareSizes.spacingSm)) {
+                Box(Modifier.align(Alignment.CenterEnd).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(FlareSizes.spacingSm)) {
                     AccessiblePageButton(FlareIconControlSpec("next", "chevron-right", strings.imagePreviewNext, enabled = onNext != null), onNext)
                 }
             }
         }
-        footer?.invoke()
-        if (hasBottomActions) {
+        // Zero-reservation floating top pill(s) inside top safe area (no top close button).
+        if (hasTopOverlay) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
-                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm, Alignment.CenterHorizontally),
+                Modifier.align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+            ) {
+                if (!author.isNullOrBlank()) {
+                    Box(
+                        Modifier.weight(1f, fill = false)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.Black.copy(alpha = 0.44f))
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            author,
+                            color = colors.mediaOnStage,
+                            fontSize = FlareSizes.fontSizeMd,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                if (galleryIndex != null && galleryCount != null && pages) {
+                    Box(
+                        Modifier.clip(RoundedCornerShape(50))
+                            .background(Color.Black.copy(alpha = 0.44f))
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            "${galleryIndex + 1} / $galleryCount",
+                            color = colors.mediaOnStage,
+                            fontSize = FlareSizes.fontSizeLg,
+                            modifier = Modifier.clearAndSetSemantics {
+                                contentDescription = strings.imagePreviewPosition(galleryIndex + 1, galleryCount)
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        // Zero-reservation floating bottom bar with actions on start and close pinned bottom-right.
+        Column(
+            Modifier.align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            footer?.invoke()
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
+                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (canTransformControls) {
-                    CircleButton(FlareIconControlSpec("rotate", "rotate", strings.imagePreviewRotate), transform::rotate)
-                    val zoomed = transform.scale > 1f
-                    CircleButton(FlareIconControlSpec("zoom", if (zoomed) "zoom-out" else "zoom-in",
-                        if (zoomed) strings.imageZoomReset else strings.imageZoomIn), transform::toggleZoom)
+                if (hasBottomActions) {
+                    if (canTransformControls) {
+                        CircleButton(FlareIconControlSpec("rotate", "rotate", strings.imagePreviewRotate), transform::rotate)
+                        val zoomed = transform.scale > 1f
+                        CircleButton(FlareIconControlSpec("zoom", if (zoomed) "zoom-out" else "zoom-in",
+                            if (zoomed) strings.imageZoomReset else strings.imageZoomIn), transform::toggleZoom)
+                    }
+                    when (mediaControl?.id) {
+                        "download" -> CircleButton(mediaControl, onDownload)
+                        "reveal" -> CircleButton(mediaControl, onReveal)
+                    }
+                    if (onDownload != null && downloading) DownloadProgressRing(progressPct, tint = colors.mediaOnStage)
+                    if (downloading && onCancelSave != null) {
+                        CircleButton(FlareIconControlSpec("cancelSave", "close", strings.mediaCancelSave), onCancelSave)
+                    }
                 }
-                when (mediaControl?.id) {
-                    "download" -> CircleButton(mediaControl, onDownload)
-                    "reveal" -> CircleButton(mediaControl, onReveal)
-                }
-                if (onDownload != null && downloading) DownloadProgressRing(progressPct, tint = colors.mediaOnStage)
-                if (downloading && onCancelSave != null) {
-                    CircleButton(FlareIconControlSpec("cancelSave", "close", strings.mediaCancelSave), onCancelSave)
-                }
+                Spacer(Modifier.weight(1f))
+                CircleButton(closeControl, onClose)
             }
         }
     }
@@ -401,21 +457,54 @@ internal class PreviewTransform {
                 loading || refreshing -> BusySpinner(FlareSizes.iconSizeXl, tint, strings.loading)
                 image != null -> Box(transform) { image() }
                 source != null && state !is AsyncImagePainter.State.Error -> {
-                    key(attempt) {
-                        AsyncImage(
-                            model = remember(source, attempt) {
-                                ImageRequest.Builder(context).data(source).decoderFactory(flareMotionDecoder()).apply {
-                                    if (attempt > 0) {
-                                        memoryCachePolicy(CachePolicy.DISABLED)
-                                        diskCachePolicy(CachePolicy.DISABLED)
-                                    }
-                                }.build()
-                            },
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            onState = { state = it },
-                            modifier = Modifier.fillMaxSize().then(transform),
-                        )
+                    val pictureMeta = LocalFlarePreviewPicture.current
+                    val intrinsic = (state as? AsyncImagePainter.State.Success)?.painter?.intrinsicSize
+                    val metaW = pictureMeta?.width
+                    val metaH = pictureMeta?.height
+                    val aspect = when {
+                        intrinsic != null && intrinsic.isSpecified && intrinsic.width > 0f && intrinsic.height > 0f ->
+                            intrinsic.width / intrinsic.height
+                        metaW != null && metaH != null && metaW > 0.0 && metaH > 0.0 ->
+                            (metaW / metaH).toFloat()
+                        else -> null
+                    }
+                    val bottomClearance = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() +
+                        FlareSizes.touchTarget + FlareSizes.spacingLg * 2
+                    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        val isLong = turns % 2 == 0 && scale <= 1f && aspect != null &&
+                            aspect < 1f && (maxWidth.value / aspect) > maxHeight.value * 1.12f
+                        val request = remember(source, attempt) {
+                            ImageRequest.Builder(context).data(source).decoderFactory(flareMotionDecoder()).apply {
+                                if (attempt > 0) {
+                                    memoryCachePolicy(CachePolicy.DISABLED)
+                                    diskCachePolicy(CachePolicy.DISABLED)
+                                }
+                            }.build()
+                        }
+                        if (isLong && aspect != null) {
+                            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                                key(attempt) {
+                                    AsyncImage(
+                                        model = request,
+                                        contentDescription = null,
+                                        contentScale = ContentScale.FillWidth,
+                                        onState = { state = it },
+                                        modifier = Modifier.fillMaxWidth().aspectRatio(aspect).then(transform),
+                                    )
+                                }
+                                Spacer(Modifier.height(bottomClearance))
+                            }
+                        } else {
+                            key(attempt) {
+                                AsyncImage(
+                                    model = request,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Inside,
+                                    onState = { state = it },
+                                    modifier = Modifier.fillMaxSize().then(transform),
+                                )
+                            }
+                        }
                     }
                     if (state is AsyncImagePainter.State.Loading || state is AsyncImagePainter.State.Empty) {
                         BusySpinner(FlareSizes.iconSizeXl, tint, strings.loading)
