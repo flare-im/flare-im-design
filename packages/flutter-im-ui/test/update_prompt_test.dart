@@ -9,11 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// read in, what the prompt, the bar and the version panel show out. The Vue,
 /// SwiftUI and Compose kits run the same file.
 void main() {
-  final table =
-      jsonDecode(
-            File('../../spec/update-prompt-vectors.json').readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+  final table = jsonDecode(
+    File('../../spec/update-prompt-vectors.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   List<Map<String, dynamic>> rows(String key) =>
       (table[key] as List).cast<Map<String, dynamic>>();
 
@@ -308,6 +306,24 @@ void main() {
       expect(find.text('版本 2.4.0 · 50.0 MB'), findsOneWidget);
       expect(find.text('50% · 25.0 MB / 50.0 MB'), findsOneWidget);
       expect(find.byType(FlareProgressBar), findsOneWidget);
+    });
+
+    testWidgets('shows received bytes with an indeterminate total', (
+      tester,
+    ) async {
+      await pumpPrompt(
+        tester,
+        const FlareUpdatePrompt(
+          form: FlareUpdatePromptForm.modal,
+          state: 'downloading',
+          progress: FlareUpdateProgress(received: 1048576),
+        ),
+      );
+      expect(find.text('1.0 MB'), findsOneWidget);
+      expect(
+        tester.widget<FlareProgressBar>(find.byType(FlareProgressBar)).value,
+        isNull,
+      );
     });
 
     testWidgets('draws no version line before a manifest has arrived', (

@@ -23,6 +23,7 @@ class FlareVersionPanel extends StatefulWidget {
     this.build,
     this.channel,
     this.updateState,
+    this.installPackage = false,
     this.onCheck,
     this.onUpdate,
   });
@@ -38,6 +39,7 @@ class FlareVersionPanel extends StatefulWidget {
 
   /// `UpdateStatus.state`.
   final String? updateState;
+  final bool installPackage;
 
   /// Check for an update (`update.check` with `manual`).
   final VoidCallback? onCheck;
@@ -118,7 +120,11 @@ class _FlareVersionPanelState extends State<FlareVersionPanel> {
               ),
             FlareSettingsItem(
               key: _rowKey,
-              label: flareVersionPanelRowLabel(model.row, strings),
+              label:
+                  widget.installPackage &&
+                      model.row == FlareVersionPanelRow.restart
+                  ? strings.updatePromptInstallPackage
+                  : flareVersionPanelRowLabel(model.row, strings),
               kind: FlareSettingKind.action,
               detail: detail,
               disabled: handler == null,

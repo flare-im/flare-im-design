@@ -3266,6 +3266,16 @@
       "updatePromptContinueDownload",
       "// en: Restart to finish updating",
       "updatePromptRestart",
+      "updatePromptPreparingDownload",
+      "updatePromptInstallPackage",
+      "updatePromptPackageReady",
+      "updatePromptInstallCancelled",
+      "updatePromptInstallPermissionTitle",
+      "updatePromptInstallPermissionExplain",
+      "updatePromptInstallPermissionSettings",
+      "updatePromptInstallPermissionDenied",
+      "updatePromptInstallSettingsUnavailable",
+      "updatePromptInstallRequestEnded",
       "// en: Try again",
       "updatePromptRetry",
       "// en: Download from the website",
@@ -18375,6 +18385,64 @@
         "flutter",
         "ios"
       ]
+    },
+    "updatePromptPreparingDownload": {
+      "zh": "正在准备下载",
+      "en": "Preparing download",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "updatePromptInstallPackage": {
+      "zh": "安装更新",
+      "en": "Install update",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "updatePromptPackageReady": {
+      "zh": "请在系统安装界面确认更新。",
+      "en": "Confirm the update in the system installer.",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "updatePromptInstallCancelled": {
+      "zh": "安装已取消",
+      "en": "Installation cancelled",
+      "kits": [
+        "flutter"
+      ]
+    },
+    "updatePromptInstallPermissionTitle": {
+      "zh": "允许安装更新",
+      "en": "Allow update installation",
+      "kits": ["flutter"]
+    },
+    "updatePromptInstallPermissionExplain": {
+      "zh": "请在系统设置中允许此应用安装更新。返回后会重新检查权限，再由系统请求安装确认。",
+      "en": "Allow this app to install updates in Settings. When you return, we'll check the permission and Android will ask you to confirm the installation.",
+      "kits": ["flutter"]
+    },
+    "updatePromptInstallPermissionSettings": {
+      "zh": "去设置",
+      "en": "Open settings",
+      "kits": ["flutter"]
+    },
+    "updatePromptInstallPermissionDenied": {
+      "zh": "此应用仍未获得安装权限。你可以重试并前往设置。",
+      "en": "This app still needs permission to install updates. Try again to open Settings.",
+      "kits": ["flutter"]
+    },
+    "updatePromptInstallSettingsUnavailable": {
+      "zh": "当前无法打开安装权限设置。请在系统设置中检查此应用的安装权限后重试。",
+      "en": "Installation settings are unavailable. Check this app's installation permission in system Settings, then try again.",
+      "kits": ["flutter"]
+    },
+    "updatePromptInstallRequestEnded": {
+      "zh": "本次安装请求已结束。请重试以检查当前可用的更新。",
+      "en": "This installation request ended. Try again to check the available update.",
+      "kits": ["flutter"]
     },
     "updatePromptRestart": {
       "zh": "重启以完成更新",

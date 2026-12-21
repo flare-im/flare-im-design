@@ -1622,6 +1622,16 @@ class FlareStrings {
     this.updatePromptContinueDownload = '继续下载',
     // en: Restart to finish updating
     this.updatePromptRestart = '重启以完成更新',
+    this.updatePromptPreparingDownload = '正在准备下载',
+    this.updatePromptInstallPackage = '安装更新',
+    this.updatePromptPackageReady = '请在系统安装界面确认更新。',
+    this.updatePromptInstallCancelled = '安装已取消',
+    this.updatePromptInstallPermissionTitle = '允许安装更新',
+    this.updatePromptInstallPermissionExplain = '请在系统设置中允许此应用安装更新。返回后会重新检查权限，再由系统请求安装确认。',
+    this.updatePromptInstallPermissionSettings = '去设置',
+    this.updatePromptInstallPermissionDenied = '此应用仍未获得安装权限。你可以重试并前往设置。',
+    this.updatePromptInstallSettingsUnavailable = '当前无法打开安装权限设置。请在系统设置中检查此应用的安装权限后重试。',
+    this.updatePromptInstallRequestEnded = '本次安装请求已结束。请重试以检查当前可用的更新。',
     // en: Try again
     this.updatePromptRetry = '重试',
     // en: Download from the website
@@ -3537,6 +3547,16 @@ class FlareStrings {
   final String updatePromptContinueDownload;
   // en: Restart to finish updating
   final String updatePromptRestart;
+  final String updatePromptPreparingDownload;
+  final String updatePromptInstallPackage;
+  final String updatePromptPackageReady;
+  final String updatePromptInstallCancelled;
+  final String updatePromptInstallPermissionTitle;
+  final String updatePromptInstallPermissionExplain;
+  final String updatePromptInstallPermissionSettings;
+  final String updatePromptInstallPermissionDenied;
+  final String updatePromptInstallSettingsUnavailable;
+  final String updatePromptInstallRequestEnded;
   // en: Try again
   final String updatePromptRetry;
   // en: Download from the website
@@ -5088,6 +5108,16 @@ class FlareStrings {
     String? updatePromptFailUnknown,
     String? updatePromptContinueDownload,
     String? updatePromptRestart,
+    String? updatePromptPreparingDownload,
+    String? updatePromptInstallPackage,
+    String? updatePromptPackageReady,
+    String? updatePromptInstallCancelled,
+    String? updatePromptInstallPermissionTitle,
+    String? updatePromptInstallPermissionExplain,
+    String? updatePromptInstallPermissionSettings,
+    String? updatePromptInstallPermissionDenied,
+    String? updatePromptInstallSettingsUnavailable,
+    String? updatePromptInstallRequestEnded,
     String? updatePromptRetry,
     String? updatePromptFallbackWebsite,
     String? updatePromptFallbackStore,
@@ -6542,6 +6572,16 @@ class FlareStrings {
       updatePromptFailUnknown: updatePromptFailUnknown ?? this.updatePromptFailUnknown,
       updatePromptContinueDownload: updatePromptContinueDownload ?? this.updatePromptContinueDownload,
       updatePromptRestart: updatePromptRestart ?? this.updatePromptRestart,
+      updatePromptPreparingDownload: updatePromptPreparingDownload ?? this.updatePromptPreparingDownload,
+      updatePromptInstallPackage: updatePromptInstallPackage ?? this.updatePromptInstallPackage,
+      updatePromptPackageReady: updatePromptPackageReady ?? this.updatePromptPackageReady,
+      updatePromptInstallCancelled: updatePromptInstallCancelled ?? this.updatePromptInstallCancelled,
+      updatePromptInstallPermissionTitle: updatePromptInstallPermissionTitle ?? this.updatePromptInstallPermissionTitle,
+      updatePromptInstallPermissionExplain: updatePromptInstallPermissionExplain ?? this.updatePromptInstallPermissionExplain,
+      updatePromptInstallPermissionSettings: updatePromptInstallPermissionSettings ?? this.updatePromptInstallPermissionSettings,
+      updatePromptInstallPermissionDenied: updatePromptInstallPermissionDenied ?? this.updatePromptInstallPermissionDenied,
+      updatePromptInstallSettingsUnavailable: updatePromptInstallSettingsUnavailable ?? this.updatePromptInstallSettingsUnavailable,
+      updatePromptInstallRequestEnded: updatePromptInstallRequestEnded ?? this.updatePromptInstallRequestEnded,
       updatePromptRetry: updatePromptRetry ?? this.updatePromptRetry,
       updatePromptFallbackWebsite: updatePromptFallbackWebsite ?? this.updatePromptFallbackWebsite,
       updatePromptFallbackStore: updatePromptFallbackStore ?? this.updatePromptFallbackStore,

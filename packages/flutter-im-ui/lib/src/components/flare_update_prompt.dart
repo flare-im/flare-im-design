@@ -12,6 +12,8 @@ import 'flare_progress_bar.dart';
 import 'flare_screen.dart';
 import 'flare_storage_usage.dart' show formatBytes;
 
+enum FlareUpdatePromptActivity { checking, preparingDownload, installing }
+
 /// The update prompt: the SDK's update status in as plain values, the kit's
 /// words, progress and actions out, and every action back to the host. Spec:
 /// Feedback/UpdatePrompt (`FlareUpdatePrompt`).
@@ -36,6 +38,9 @@ class FlareUpdatePrompt extends StatefulWidget {
     this.state,
     this.progress,
     this.errorCode,
+    this.activity,
+    this.installPackage = false,
+    this.installCancelled = false,
     this.retryable = true,
     this.fallbackTarget = FlareUpdateFallbackTarget.website,
     this.canContinueReadOnly = false,
@@ -45,6 +50,8 @@ class FlareUpdatePrompt extends StatefulWidget {
     this.onRetry,
     this.onFallback,
     this.onContinueReadOnly,
+    this.onOpenInstallSettings,
+    this.onCancelInstallSettings,
   });
 
   /// `UpdateStatus.prompt`.
@@ -75,6 +82,11 @@ class FlareUpdatePrompt extends StatefulWidget {
   /// `UpdateStatus.error.code`.
   final String? errorCode;
 
+  /// An action the host is performing before its next status arrives.
+  final FlareUpdatePromptActivity? activity;
+  final bool installPackage;
+  final bool installCancelled;
+
   /// `UpdateStatus.error.retryable`.
   final bool retryable;
 
@@ -104,10 +116,28 @@ class FlareUpdatePrompt extends StatefulWidget {
   /// Step aside into read-only browsing.
   final VoidCallback? onContinueReadOnly;
 
+  /// Offer to open the system settings, with cancellation available while waiting.
+  final VoidCallback? onOpenInstallSettings;
+  final VoidCallback? onCancelInstallSettings;
+
+  String? _installPermissionError(FlareStrings strings) => switch (errorCode) {
+    'update.installPermissionDenied' =>
+      strings.updatePromptInstallPermissionDenied,
+    'update.installSettingsUnavailable' =>
+      strings.updatePromptInstallSettingsUnavailable,
+    'update.installRequestEnded' => strings.updatePromptInstallRequestEnded,
+    _ => null,
+  };
+
   FlareUpdatePromptModel get _model => flareUpdatePrompt(
     form: form,
     mandatory: mandatory,
-    state: state,
+    state: activity != null
+        ? 'installing'
+        : installCancelled ||
+              (installPackage && state == 'readyToInstall' && errorCode != null)
+        ? 'failed'
+        : state,
     progress: progress,
     errorCode: errorCode,
     retryable: retryable,
@@ -130,6 +160,22 @@ class FlareUpdatePrompt extends StatefulWidget {
     FlareUpdatePromptAction.skip => onSkip,
     FlareUpdatePromptAction.continueReadOnly => onContinueReadOnly,
   };
+
+  String _title(FlareUpdatePromptModel model, FlareStrings strings) =>
+      switch (activity) {
+        FlareUpdatePromptActivity.checking => strings.versionPanelChecking,
+        FlareUpdatePromptActivity.preparingDownload =>
+          strings.updatePromptPreparingDownload,
+        _ =>
+          installCancelled
+              ? strings.updatePromptInstallCancelled
+              : flareUpdateTitleLabel(model.title, strings),
+      };
+
+  String _actionLabel(FlareUpdatePromptAction action, FlareStrings strings) =>
+      installPackage && action == FlareUpdatePromptAction.restart
+      ? strings.updatePromptInstallPackage
+      : flareUpdateActionLabel(action, strings, fallbackTarget: fallbackTarget);
 
   @override
   State<FlareUpdatePrompt> createState() => _FlareUpdatePromptState();
@@ -170,15 +216,25 @@ class _FlareUpdatePromptState extends State<FlareUpdatePrompt> {
     final strings = FlareStrings.of(context);
     final model = widget._model;
     final size = formatBytes(widget.sizeBytes);
-    final title = flareUpdateTitleLabel(model.title, strings);
-    final message = model.message == null
+    final installSettings = widget.onCancelInstallSettings != null;
+    final title = installSettings
+        ? strings.updatePromptInstallPermissionTitle
+        : widget._title(model, strings);
+    final message = installSettings
+        ? strings.updatePromptInstallPermissionExplain
+        : widget.installCancelled
         ? null
-        : flareUpdateMessageLabel(
-            model.message!,
-            strings,
-            size: size,
-            reason: widget.reason,
-          );
+        : widget.installPackage && model.phase == FlareUpdatePromptPhase.ready
+        ? strings.updatePromptPackageReady
+        : widget._installPermissionError(strings) ??
+              (model.message == null
+                  ? null
+                  : flareUpdateMessageLabel(
+                      model.message!,
+                      strings,
+                      size: size,
+                      reason: widget.reason,
+                    ));
     _announce(message == null ? title : '$title $message', model.live);
 
     final version = flareUpdateVersionShown(widget.version)
@@ -199,7 +255,9 @@ class _FlareUpdatePromptState extends State<FlareUpdatePrompt> {
     final received = formatBytes(widget.progress?.received);
     final total = formatBytes(widget.progress?.total);
     final progressText = percent == null
-        ? null
+        ? model.phase == FlareUpdatePromptPhase.downloading
+              ? received
+              : null
         : received != null && total != null
         ? '$percent% · $received / $total'
         : '$percent%';
@@ -267,25 +325,37 @@ class _FlareUpdatePromptState extends State<FlareUpdatePrompt> {
               for (final note in widget.notes) Text('• $note', style: body),
             ],
           ),
-        if (actions.isNotEmpty)
+        if (installSettings || actions.isNotEmpty)
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: FlareSizes.spacingSm,
             children: [
-              for (var i = 0; i < actions.length; i++)
+              if (installSettings) ...[
                 FlareButton(
-                  key: ValueKey(actions[i]),
-                  label: flareUpdateActionLabel(
-                    actions[i],
-                    strings,
-                    fallbackTarget: widget.fallbackTarget,
-                  ),
-                  variant: _variant(actions[i], i),
+                  label: strings.updatePromptInstallPermissionSettings,
+                  variant: FlareButtonVariant.primary,
                   size: FlareControlSize.lg,
                   block: true,
-                  onPressed: widget._handler(actions[i]),
+                  onPressed: widget.onOpenInstallSettings,
                 ),
+                FlareButton(
+                  label: strings.cancel,
+                  variant: FlareButtonVariant.quiet,
+                  size: FlareControlSize.lg,
+                  block: true,
+                  onPressed: widget.onCancelInstallSettings,
+                ),
+              ] else
+                for (var i = 0; i < actions.length; i++)
+                  FlareButton(
+                    key: ValueKey(actions[i]),
+                    label: widget._actionLabel(actions[i], strings),
+                    variant: _variant(actions[i], i),
+                    size: FlareControlSize.lg,
+                    block: true,
+                    onPressed: widget._handler(actions[i]),
+                  ),
             ],
           ),
       ],
@@ -389,10 +459,7 @@ class _FlareUpdatePromptPresenterState
   void _show() {
     final navigator = Navigator.of(context, rootNavigator: true);
     final prompt = widget.prompt;
-    final title = flareUpdateTitleLabel(
-      prompt._model.title,
-      FlareStrings.of(context),
-    );
+    final title = prompt._title(prompt._model, FlareStrings.of(context));
     Widget live(BuildContext _) => ValueListenableBuilder<FlareUpdatePrompt>(
       valueListenable: _current,
       builder: (_, current, _) => _guarded(current),
