@@ -510,6 +510,7 @@ fun flareStringsEnglish(): FlareStrings = FlareStrings {
     hideTranscript = "Hide transcript"
     imageAnimated = "Animated"
     imageLoadFailed = "Image didn't load"
+    imageLong = "Long"
     imagePreviewClose = "Close preview"
     imagePreviewNext = "Next"
     imagePreviewOpen = "View photo"

@@ -5,6 +5,7 @@ part of '../flare_composer.dart';
 class _ComposerTray extends StatefulWidget {
   const _ComposerTray({
     required this.keyboard,
+    this.maxHeight,
     required this.panel,
     required this.resume,
     required this.scope,
@@ -15,6 +16,7 @@ class _ComposerTray extends StatefulWidget {
   });
 
   final double keyboard;
+  final double? maxHeight;
   final _ComposerPanel? panel;
   final bool resume;
   final (TextEditingController, String) scope;
@@ -136,22 +138,32 @@ class _ComposerTrayState extends State<_ComposerTray>
         : _returning
         ? _keyboardHeight
         : null;
+    final editor = AnimatedBuilder(
+      animation: _clock,
+      child: widget.editor,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(
+          0,
+          _switching
+              ? 0
+              : (open ? 1 : -1) *
+                    FlareSizes.componentTrayMaxOffset *
+                    (1 - _clock.value),
+        ),
+        child: child,
+      ),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AnimatedBuilder(
-          animation: _clock,
-          child: widget.editor,
-          builder: (context, child) => Transform.translate(
-            offset: Offset(
-              0,
-              _switching
-                  ? 0
-                  : (open ? 1 : -1) *
-                        FlareSizes.componentTrayMaxOffset *
-                        (1 - _clock.value),
-            ),
-            child: child,
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: widget.maxHeight ?? double.infinity,
+          ),
+          child: SingleChildScrollView(
+            reverse: true,
+            physics: const ClampingScrollPhysics(),
+            child: editor,
           ),
         ),
         Flexible(
@@ -248,6 +260,244 @@ class _RenderTraySlot extends RenderProxyBox {
     };
     size = constraints.constrain(
       Size(constraints.maxWidth, math.max(0, extra)),
+    );
+  }
+}
+
+/// Why the conversation takes no messages right now, over the field: a
+/// warning dot and the reason, announced as a status (Vue
+/// `.composer-status-hint`). A phone composer draws it full width, closed by a
+/// hairline like the reply strip.
+class _ComposerStatusHint extends StatelessWidget {
+  const _ComposerStatusHint({required this.text, required this.flush});
+
+  final String text;
+  final bool flush;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    return Semantics(
+      key: const ValueKey('composer-status-hint'),
+      container: true,
+      liveRegion: true,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 36),
+        padding: EdgeInsets.symmetric(
+          horizontal: flush ? FlareSizes.spacingLg : FlareSizes.spacingSm,
+          vertical: FlareSizes.spacingXs,
+        ),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: colors.borderPrimary)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: FlareSizes.spacingSm,
+              height: FlareSizes.spacingSm,
+              decoration: BoxDecoration(
+                color: colors.warning,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: FlareSizes.spacingSm),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: colors.warningText,
+                  fontSize: FlareSizes.fontSizeSm,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact inline reply / edit indicator used inside the single-row tight
+/// landscape IME bar so the timeline retains operable height while keeping
+/// quote identity and cancel action visible, tappable and announced.
+class _CompactTargetPill extends StatelessWidget {
+  const _CompactTargetPill({
+    required this.maxWidth,
+    required this.label,
+    required this.senderName,
+    required this.summary,
+    required this.cancelLabel,
+    required this.onCancel,
+    required this.focusGroupId,
+  });
+
+  final double maxWidth;
+  final String label;
+  final String senderName;
+  final String summary;
+  final String cancelLabel;
+  final VoidCallback? onCancel;
+  final Object focusGroupId;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    final header = senderName.isEmpty ? label : '$label $senderName';
+    final text = summary.isEmpty ? header : '$header: $summary';
+    return TapRegion(
+      groupId: focusGroupId,
+      child: Semantics(
+        key: const ValueKey('composer-compact-target'),
+        container: true,
+        label: text,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: 36),
+          child: Container(
+            margin: const EdgeInsetsDirectional.only(
+              end: FlareSizes.spacing2xs,
+            ),
+            padding: const EdgeInsetsDirectional.only(
+              start: FlareSizes.spacingXs,
+            ),
+            decoration: BoxDecoration(
+              color: colors.messageReplyBackground,
+              borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
+              border: Border(
+                left: BorderSide(color: colors.messageReplyBorder, width: 3),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.textSecondary,
+                      fontSize: FlareSizes.fontSizeXs,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey('composer-compact-target-cancel'),
+                  tooltip: cancelLabel,
+                  onPressed: onCancel,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 30,
+                    height: 36,
+                  ),
+                  style: IconButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    minimumSize: const Size(30, 36),
+                    maximumSize: const Size(30, 36),
+                  ),
+                  icon: FlareIcon(
+                    'close',
+                    size: FlareSizes.iconSizeSm,
+                    color: colors.textTertiary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The two shapes a composer takes, resolved once from the width it is given so
+/// build() reads as one composer with values in it rather than two layouts
+/// interleaved.
+///
+/// [wide] follows the same container breakpoint as the Web composer. A wide
+/// chat puts the field and compact tools on one flat footer row; a narrower
+/// chat keeps full touch targets on a second row.
+class _Metrics {
+  const _Metrics({
+    required this.width,
+    required this.wide,
+    required this.mobile,
+    required this.tight,
+    required this.text,
+    required this.stripHeight,
+    required this.stripInset,
+    required this.toolInset,
+  });
+
+  /// The phone band's side inset (C1).
+  static const double phoneInset = 6;
+
+  final double width;
+  final bool wide;
+  final bool mobile;
+  final bool tight;
+  final EdgeInsets text;
+  final double stripHeight;
+  final double stripInset;
+  final double toolInset;
+
+  factory _Metrics.of(
+    double width,
+    int keys, {
+    required bool mobile,
+    required double micExtra,
+    bool tight = false,
+  }) {
+    if (tight) {
+      return _Metrics(
+        width: width,
+        wide: true,
+        mobile: mobile,
+        tight: true,
+        text: const EdgeInsets.symmetric(
+          horizontal: FlareSizes.spacingSm,
+          vertical: FlareSizes.spacing2xs,
+        ),
+        stripHeight: 32,
+        stripInset: 0,
+        toolInset: 0,
+      );
+    }
+    // The Web kit's FLARE_BREAKPOINT_TABLET_MIN is the same 600px boundary.
+    if (width >= FlareSizes.navigationRailMinWidth) {
+      return _Metrics(
+        width: width,
+        wide: true,
+        mobile: mobile,
+        tight: false,
+        text: const EdgeInsets.symmetric(
+          horizontal: FlareSizes.spacingLg,
+          vertical: FlareSizes.spacing2sm,
+        ),
+        stripHeight: 32,
+        stripInset: 0,
+        toolInset: 0,
+      );
+    }
+    // The prototype's phone field: a 16/24 line with 10 above and below, the
+    // text 9 in from the band's 6 inset (C2). The keys spread edge to edge
+    // inside that inset (C4); seven 44px targets already fill a 320px screen,
+    // so the inset gives way first — the targets must not shrink.
+    return _Metrics(
+      width: width,
+      wide: false,
+      mobile: mobile,
+      tight: false,
+      text: const EdgeInsets.fromLTRB(
+        9,
+        FlareSizes.spacing2sm,
+        0,
+        FlareSizes.spacing2sm,
+      ),
+      stripHeight: FlareSizes.componentComposerActionWidth,
+      stripInset: 6,
+      toolInset: ((width - keys * 44.0 - micExtra) / 2).clamp(0.0, phoneInset),
     );
   }
 }

@@ -23,6 +23,7 @@ class FlareImageMessage extends StatefulWidget {
     this.allowLocalFile = false,
     this.placeholderDataUrl,
     this.alignment = Alignment.center,
+    this.tallCropped = false,
   });
 
   final String? src;
@@ -37,6 +38,9 @@ class FlareImageMessage extends StatefulWidget {
   /// Alignment when cropping (`Alignment.topCenter` for ultra-tall stitched images).
   final AlignmentGeometry alignment;
 
+  /// True when the picture exceeded the timeline height cap and was top-cropped.
+  final bool tallCropped;
+
   /// Show a motion badge even when [src] is a static thumbnail.
   final bool animated;
   final String? mimeType;
@@ -48,6 +52,8 @@ class FlareImageMessage extends StatefulWidget {
 
   /// The failure placeholder (tap to retry).
   static const Key failedKey = ValueKey('flare-image-message-failed');
+  static const Key longImageFadeKey = ValueKey('flare-image-message-long-fade');
+  static const Key longImageBadgeKey = ValueKey('flare-image-message-long-badge');
 
   @override
   State<FlareImageMessage> createState() => _FlareImageMessageState();
@@ -140,6 +146,19 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
         ),
       ),
     );
+    final badge = widget.mimeType?.toLowerCase() == 'image/gif'
+        ? 'GIF'
+        : strings.imageAnimated;
+    Widget decorateLoaded(Widget child) => !widget.tallCropped || _failed
+        ? child
+        : flareLongImageOverlay(
+            child: child,
+            colors: c,
+            strings: strings,
+            showBadge: !widget.animated,
+            fadeKey: FlareImageMessage.longImageFadeKey,
+            badgeKey: FlareImageMessage.longImageBadgeKey,
+          );
     final Widget picture;
     if (provider == null) {
       picture = loading;
@@ -150,9 +169,12 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
         key: ValueKey(_attempt),
         image: provider,
         fit: BoxFit.cover,
-        alignment: widget.alignment,
+        alignment: widget.tallCropped ? Alignment.topCenter : widget.alignment,
         gaplessPlayback: true,
-        frameBuilder: flareKeepFrame(loading),
+        frameBuilder: flareKeepFrame(
+          loading,
+          loadedOverlay: widget.tallCropped ? decorateLoaded : null,
+        ),
         errorBuilder: (_, _, _) {
           // Remember the failure so a tap retries rather than opens.
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -162,33 +184,24 @@ class _FlareImageMessageState extends State<FlareImageMessage> {
         },
       );
     }
-    final badge = widget.mimeType?.toLowerCase() == 'image/gif'
-        ? 'GIF'
-        : strings.imageAnimated;
+    final semanticsParts = <String>[
+      if (widget.alt?.isNotEmpty == true) widget.alt!,
+      if (widget.animated) badge,
+      if (widget.tallCropped) strings.imageLong,
+    ];
     return _tap(
       provider == null || _failed ? null : widget.onTap,
       Semantics(
         image: true,
-        label: widget.animated
-            ? [if (widget.alt?.isNotEmpty == true) widget.alt, badge].join('\n')
-            : widget.alt,
+        button: provider != null && !_failed && widget.onTap != null,
+        label: semanticsParts.isEmpty ? null : semanticsParts.join('\n'),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(FlareSizes.radiusCard),
           child: SizedBox(
-            width: _failed
-                ? math.min(widget.width, FlareSizes.componentFailedImageWidth)
-                : widget.width,
-            height: _failed
-                ? math.min(widget.height, FlareSizes.componentFailedImageHeight)
-                : widget.height,
+            width: _failed ? math.min(widget.width, FlareSizes.componentFailedImageWidth) : widget.width,
+            height: _failed ? math.min(widget.height, FlareSizes.componentFailedImageHeight) : widget.height,
             child: widget.animated && !_failed
-                ? Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      picture,
-                      FlareAnimatedImageBadge(label: badge),
-                    ],
-                  )
+                ? Stack(fit: StackFit.expand, children: [picture, FlareAnimatedImageBadge(label: badge)])
                 : picture,
           ),
         ),

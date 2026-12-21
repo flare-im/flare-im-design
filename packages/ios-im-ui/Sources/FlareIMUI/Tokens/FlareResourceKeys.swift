@@ -708,6 +708,7 @@ extension FlareStrings {
         case "imageLoadFailed": return self.imageLoadFailed
         case "imageReload": return self.imageReload
         case "imageAnimated": return self.imageAnimated
+        case "imageLong": return self.imageLong
         case "imageZoomIn": return self.imageZoomIn
         case "imageZoomReset": return self.imageZoomReset
         case "stickerLoadFailed": return self.stickerLoadFailed
@@ -1964,6 +1965,7 @@ extension FlareStrings {
         case "imageLoadFailed": self.imageLoadFailed = value
         case "imageReload": self.imageReload = value
         case "imageAnimated": self.imageAnimated = value
+        case "imageLong": self.imageLong = value
         case "imageZoomIn": self.imageZoomIn = value
         case "imageZoomReset": self.imageZoomReset = value
         case "stickerLoadFailed": self.stickerLoadFailed = value

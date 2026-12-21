@@ -483,6 +483,7 @@ const FlareStrings flareStringsEnglish = FlareStrings(
   hideTranscript: 'Hide transcript',
   imageAnimated: 'Animated',
   imageLoadFailed: 'Image didn\'t load',
+  imageLong: 'Long',
   imagePreviewNext: 'Next',
   imagePreviewPrevious: 'Previous',
   imagePreviewRotate: 'Rotate 90°',

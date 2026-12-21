@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart'
     show RenderConstrainedBox, RenderFlex, ScrollDirection;
@@ -31,6 +32,7 @@ import 'flare_empty_state.dart';
 import 'flare_icon.dart';
 import 'flare_locate_highlight_scope.dart';
 import 'flare_media_controller.dart';
+import 'flare_media_image.dart';
 import 'flare_message_bubble.dart';
 import 'flare_message_motion_scope.dart';
 import 'flare_message_status.dart';
@@ -324,6 +326,8 @@ class _FlareMessageListState extends State<FlareMessageList>
   /// The viewport height of the last layout, to keep a reader's rows in place
   /// when it changes.
   double? _viewportHeight;
+  final FlareTimelineViewportStability _viewportStability =
+      FlareTimelineViewportStability();
 
   FlareMediaController? _ownMedia;
   bool _onScreen = true;

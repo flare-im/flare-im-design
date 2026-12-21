@@ -745,16 +745,23 @@ class FlareComposerState extends State<FlareComposer> {
     final media = mobile ? MediaQuery.of(context) : null;
     final band = LayoutBuilder(
       builder: (context, constraints) {
+        if (media != null) {
+          return _phoneComposer(
+            context,
+            constraints.maxWidth,
+            mobile,
+            colors,
+            media,
+          );
+        }
         final m = _Metrics.of(
           constraints.maxWidth,
           _keyCount,
           micExtra: _voiceTool ? _voiceTarget - 44 : 0,
           mobile: mobile,
         );
-        _phone = m.mobile && !m.wide;
-        return media == null
-            ? _composerBand(m, colors)
-            : _phoneComposer(context, m, colors, media);
+        _phone = false;
+        return _composerBand(m, colors);
       },
     );
     // Keep raw window updates outside the layout boundary. A covered editor

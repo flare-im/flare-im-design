@@ -485,6 +485,7 @@ public extension FlareStrings {
             copy.hideTranscript = "Hide transcript"
             copy.imageAnimated = "Animated"
             copy.imageLoadFailed = "Image didn't load"
+            copy.imageLong = "Long"
             copy.imagePreviewClose = "Close preview"
             copy.imagePreviewNext = "Next"
             copy.imagePreviewPrevious = "Previous"

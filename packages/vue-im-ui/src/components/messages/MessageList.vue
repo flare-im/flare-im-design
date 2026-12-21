@@ -130,6 +130,7 @@ const {
   arrivalAnnouncement,
   scrollContainerRef,
   footerRef,
+  timelineImageMetrics,
   onTimelineKeydown,
   batch,
   latestEntry,
@@ -171,7 +172,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="message-list-root" :class="{ 'message-list-root--readable': readable }" role="log" aria-live="off" @click.capture="onContentLink"
+  <div class="message-list-root" :class="{ 'message-list-root--readable': readable }" :style="{ '--flare-timeline-image-max-height': `${timelineImageMetrics.maxHeight}px` }" role="log" aria-live="off" @click.capture="onContentLink"
     @dragenter="fileDrop.onDragEnter" @dragleave="fileDrop.onDragLeave"
     @dragover="fileDrop.onDragOver" @drop="fileDrop.onDrop">
     <div v-if="olderEdge.spinner" class="message-list-load-older" aria-live="polite">

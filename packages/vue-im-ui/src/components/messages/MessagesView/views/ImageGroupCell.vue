@@ -26,7 +26,7 @@ const props = defineProps<{
   messageId?: string;
   loadFull?: boolean;
 }>();
-const emit = defineEmits<{ (event: "resolved", value: ImageGroupCellResolution): void }>();
+const emit = defineEmits<{ (event: "resolved", value: ImageGroupCellResolution): void; (event: "loaded"): void; (event: "error"): void }>();
 const { t } = useFlareI18n();
 
 const failedThumbnail = ref("");
@@ -46,6 +46,7 @@ const fullUrl = computed(() => resolvedFull.loading.value || failedFull.value ==
 const url = computed(() => thumbnailUrl.value || fullUrl.value);
 
 function imageFailed(): void {
+  emit("error");
   if (thumbnailUrl.value) {
     resolvedThumbnail.fallbackFromLocal(url.value);
     failedThumbnail.value = url.value;
@@ -64,7 +65,7 @@ watch(
 
 <template>
   <MessagePicture :key="url" :tile="tile" :src="url" :alt="tile.alt"
-    :placeholder="tile.placeholder" @error="imageFailed">
+    :placeholder="tile.placeholder" @loaded="emit('loaded')" @error="imageFailed">
     <span class="im-image-group-cell__placeholder">
       <MsgIcon name="image" :size="22" />
       <small v-if="resolvedThumbnail.loading.value || resolvedFull.loading.value">{{ t('media.loading') }}</small>

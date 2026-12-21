@@ -23,20 +23,60 @@ Map<String, dynamic> _spec(String name) =>
 /// picture it reports, and the 原图 choice.
 void main() {
   group('frame (spec/image-frame-vectors.json)', () {
-    final cases = (_spec('image-frame-vectors.json')['cases'] as List)
-        .cast<Map<String, dynamic>>();
+    final table = _spec('image-frame-vectors.json');
+    final cases = (table['cases'] as List).cast<Map<String, dynamic>>();
     for (final c in cases) {
       test(c['id'], () {
         final maxWidth = (c['maxWidth'] as num).toDouble();
+        final maxHeight =
+            (c['maxHeight'] as num?)?.toDouble() ?? flareImageFrameMaxHeight;
         final w = (c['width'] as num?)?.toDouble();
         final h = (c['height'] as num?)?.toDouble();
-        final got = flareImageFrameSize(maxWidth, w, h);
+        final got = flareImageFrameSize(maxWidth, w, h, maxHeight: maxHeight);
         expect(got.width, closeTo((c['frameWidth'] as num).toDouble(), 0.01));
         expect(got.height, closeTo((c['frameHeight'] as num).toDouble(), 0.01));
         expect(got.tallCropped, c['tallCropped']);
         expect(
-          flareImageFrameHeight(maxWidth, w, h),
+          flareImageFrameHeight(maxWidth, w, h, maxHeight: maxHeight),
           closeTo((c['frameHeight'] as num).toDouble(), 0.01),
+        );
+      });
+    }
+
+    final boundedCases = (table['boundedCases'] as List)
+        .cast<Map<String, dynamic>>();
+    for (final c in boundedCases) {
+      test('bounded: ${c['id']}', () {
+        final maxWidth = (c['maxWidth'] as num).toDouble();
+        final maxHeight = (c['maxHeight'] as num).toDouble();
+        final w = (c['width'] as num?)?.toDouble();
+        final h = (c['height'] as num?)?.toDouble();
+        final got = flareImageFrameSize(maxWidth, w, h, maxHeight: maxHeight);
+        expect(got.width, closeTo((c['frameWidth'] as num).toDouble(), 0.01));
+        expect(got.height, closeTo((c['frameHeight'] as num).toDouble(), 0.01));
+        expect(got.tallCropped, c['tallCropped']);
+      });
+    }
+
+    final timelineCases = (table['timelineCases'] as List)
+        .cast<Map<String, dynamic>>();
+    for (final c in timelineCases) {
+      test('timeline: ${c['id']}', () {
+        final vh = (c['viewportHeight'] as num?)?.toDouble();
+        final vw = (c['viewportWidth'] as num?)?.toDouble();
+        final desktop = c['desktop'] as bool;
+        final effectiveMaxH = (c['effectiveMaxHeight'] as num).toDouble();
+        expect(
+          flareTimelineImageMaxHeight(vh, vw, desktop: desktop),
+          closeTo(effectiveMaxH, 0.01),
+        );
+        expect(
+          flareTimelineImageMaxWidth(vw),
+          closeTo((c['maxWidth'] as num).toDouble(), 0.01),
+        );
+        expect(
+          flareTimelineAlbumMaxWidth(240.0, effectiveMaxH, viewportHeight: vh),
+          closeTo((c['albumMaxWidth'] as num).toDouble(), 0.01),
         );
       });
     }
@@ -73,12 +113,14 @@ void main() {
     );
     final images = tester.widgetList<FlareImageMessage>(find.byType(FlareImageMessage)).toList();
     expect(images, hasLength(2));
-    expect(images[0].width, closeTo(157.11, 0.01));
-    expect(images[0].height, closeTo(340, 0.01));
+    expect(images[0].width, closeTo(110.90, 0.01));
+    expect(images[0].height, closeTo(240, 0.01));
     expect(images[0].alignment, Alignment.center);
+    expect(images[0].tallCropped, isFalse);
     expect(images[1].width, closeTo(96, 0.01));
-    expect(images[1].height, closeTo(340, 0.01));
+    expect(images[1].height, closeTo(240, 0.01));
     expect(images[1].alignment, Alignment.topCenter);
+    expect(images[1].tallCropped, isTrue);
   });
 
   test('full-screen preview allows zooming up to 8x for tall images', () {

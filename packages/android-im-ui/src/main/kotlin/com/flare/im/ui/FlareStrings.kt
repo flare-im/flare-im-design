@@ -659,6 +659,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["imageReload"] as? String) ?: "重新加载"
     val imageAnimated: String
         get() = (overrides["imageAnimated"] as? String) ?: "动图"
+    val imageLong: String
+        get() = (overrides["imageLong"] as? String) ?: "长图"
     val imageZoomIn: String
         get() = (overrides["imageZoomIn"] as? String) ?: "放大图片"
     val imageZoomReset: String
@@ -3837,6 +3839,9 @@ class FlareStringsBuilder internal constructor() {
     var imageAnimated: String
         get() = (values["imageAnimated"] as? String) ?: "动图"
         set(value) { values["imageAnimated"] = value }
+    var imageLong: String
+        get() = (values["imageLong"] as? String) ?: "长图"
+        set(value) { values["imageLong"] = value }
     var imageZoomIn: String
         get() = (values["imageZoomIn"] as? String) ?: "放大图片"
         set(value) { values["imageZoomIn"] = value }

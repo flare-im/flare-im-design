@@ -103,7 +103,10 @@ extension _FlareComposerVoice on FlareComposerState {
           builder: (down) => MergeSemantics(
             child: Semantics(
               hint: strings.voiceHoldButtonLabel,
-              child: FlareHitSlop(minSize: _voiceTarget, child: icon(down)),
+              child: FlareHitSlop(
+                minSize: metrics.tight ? 36 : _voiceTarget,
+                child: icon(down),
+              ),
             ),
           ),
         ),

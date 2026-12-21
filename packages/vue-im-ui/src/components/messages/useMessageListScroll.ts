@@ -7,6 +7,8 @@ import { findMessage, resolveMessageId } from "../../shared/contracts/messageRow
 import { countAppendedItems, countPrependedItems } from "../../utils";
 import { escapeSelectorValue, useMessageListAnchor } from "./useMessageListAnchor";
 import { FLARE_MESSAGE_LIST_BOTTOM_WITHIN_PX, FlareMessageListBottomReport, flareMessageListLatestEntry, flareMessageListFillsViewport, flareMessageListRequests, flareMessageListWindowReplaced } from "./messageListPaging";
+import { provideTimelineImageMetrics } from "./timelineImageMetrics";
+import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 import type { MessageListEmit, MessageListProps } from "./useMessageList";
 import type { useMessageListIntents } from "./useMessageListIntents";
 import type { useMessageListRows } from "./useMessageListRows";
@@ -38,6 +40,9 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   } = prior;
   const scrollContainerRef = ref<HTMLElement | null>(null);
   const footerRef = ref<HTMLElement | null>(null);
+  const platform = useFlarePlatformSafe();
+  const isDesktopPointer = () => platform.capabilities.value.pointer === "fine";
+  const timelineImageMetrics = provideTimelineImageMetrics(isDesktopPointer());
   const isAtBottom = ref(true);
   const followTail = ref(true);
   const historyStartHintVisible = ref(false);
@@ -724,8 +729,13 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
       tellBottom(bottomReport.emptied());
     }
     const root = getScrollContainer();
+    if (root) {
+      timelineImageMetrics.measure(root, isDesktopPointer());
+    }
     if (root && typeof ResizeObserver !== "undefined") {
-      listResizeObserver = new ResizeObserver(() => {
+      listResizeObserver = new ResizeObserver((entries) => {
+        const rect = entries[0]?.contentRect;
+        timelineImageMetrics.measure(root, isDesktopPointer(), rect ? { width: rect.width, height: rect.height } : undefined);
         updateShortTimelineSpacer();
         void fitMounted(root);
         // Keep the reading position through layout changes, including composer expansion.
@@ -767,6 +777,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   return {
     scrollContainerRef,
     footerRef,
+    timelineImageMetrics: timelineImageMetrics.metrics,
     isAtBottom,
     followTail,
     onTimelineKeydown,

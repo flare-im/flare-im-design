@@ -26,18 +26,33 @@ extension _FlareComposerLayout on FlareComposerState {
     FlareColors colors, {
     bool compactDraft = false,
     double keyboard = 0,
+    double? maxHeight,
   }) {
     final rich = _effectiveRich;
-    final inset = _voiceTool
+    final inset = m.tight
+        ? FlareSizes.spacingSm
+        : _voiceTool
         ? FlareSizes.spacingMd - (_voiceTarget - 34) / 2
         : FlareSizes.spacingMd;
-    final vertical = _voiceTool && _voiceTarget == 48
+    final vertical = m.tight
+        ? FlareSizes.spacing3xs
+        : _voiceTool && _voiceTarget == 48
         ? 7.0
         : FlareSizes.spacingSm;
+    final verticalChrome =
+        1.0 + (m.wide ? (rich ? vertical : vertical * 2) : FlareSizes.spacingXs);
+    final editorMaxHeight = maxHeight == null
+        ? null
+        : math.max(0.0, maxHeight - verticalChrome);
     final panel = _panelContent(m);
     final (hasText, hasLineBreak) = FlareComposerState._rowInputs(
       _controller.text,
     );
+    final hasTarget = widget.editing || widget.replyTo != null;
+    final inlineTargetWidth = m.tight && hasTarget && !_voiceMode
+        ? (m.width - inset * 2 - _keyCount * 34.0 - 96.0).clamp(0.0, 156.0)
+        : 0.0;
+    final useInlineTarget = inlineTargetWidth >= 72.0;
     return Container(
       decoration: BoxDecoration(
         // White on every width, as the prototype draws it (C1).
@@ -73,11 +88,12 @@ extension _FlareComposerLayout on FlareComposerState {
       child: _bandWithPanel(
         m,
         keyboard,
+        editorMaxHeight,
         panel,
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ..._header(m),
+            ..._header(m, hideTarget: useInlineTarget),
             if (_voiceMode)
               _draftBar(_voice!)
             else ...[
@@ -93,14 +109,25 @@ extension _FlareComposerLayout on FlareComposerState {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (rich) _formatBar(m, colors),
-                    ComposerFieldRow(
-                      key: const ValueKey('composer-field-row'),
-                      measure: m.wide,
-                      hasText: hasText,
-                      hasLineBreak: hasLineBreak,
-                      keysAtBottom: _expanded,
-                      field: _inputField(m, colors, compactDraft: compactDraft),
-                      keys: m.wide ? _tools(m) : _resizeTool(m),
+                    Row(
+                      children: [
+                        if (useInlineTarget) _inlineTargetPill(inlineTargetWidth),
+                        Expanded(
+                          child: ComposerFieldRow(
+                            key: const ValueKey('composer-field-row'),
+                            measure: m.wide && !m.tight,
+                            hasText: hasText,
+                            hasLineBreak: hasLineBreak,
+                            keysAtBottom: _expanded && !m.tight,
+                            field: _inputField(
+                              m,
+                              colors,
+                              compactDraft: compactDraft,
+                            ),
+                            keys: m.wide ? _tools(m) : _resizeTool(m),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -116,12 +143,14 @@ extension _FlareComposerLayout on FlareComposerState {
   Widget _bandWithPanel(
     _Metrics m,
     double keyboard,
+    double? editorMaxHeight,
     Widget? panel,
     Widget editor,
   ) {
     if (!m.mobile) return editor;
     return _ComposerTray(
       keyboard: keyboard,
+      maxHeight: editorMaxHeight,
       panel: _voiceMode ? null : _panel,
       resume: _returnToKeyboard,
       scope: (_controller, widget.conversationKey),
@@ -132,10 +161,37 @@ extension _FlareComposerLayout on FlareComposerState {
     );
   }
 
-  List<Widget> _header(_Metrics m) {
+  Widget _inlineTargetPill(double maxWidth) {
+    final strings = FlareStrings.of(context);
+    if (widget.editing) {
+      return _CompactTargetPill(
+        maxWidth: maxWidth,
+        label: strings.composerEditingMessage,
+        senderName: '',
+        summary: (widget.editPreview?.trim().isNotEmpty ?? false)
+            ? widget.editPreview!.trim()
+            : _controller.text.trim(),
+        cancelLabel: strings.composerCancelEdit,
+        onCancel: widget.onClearEdit,
+        focusGroupId: _focusNode,
+      );
+    }
+    final reply = widget.replyTo!;
+    return _CompactTargetPill(
+      maxWidth: maxWidth,
+      label: _replyLabel,
+      senderName: flareQuoteSenderText(reply, strings),
+      summary: reply.summary,
+      cancelLabel: strings.cancelReply,
+      onCancel: widget.onCancelReply,
+      focusGroupId: _focusNode,
+    );
+  }
+
+  List<Widget> _header(_Metrics m, {bool hideTarget = false}) {
     // Voice replaces the field with its own recording-specific explanation.
     final hint = _sendDisabledReason ?? widget.statusHint?.trim() ?? '';
-    final strip = _targetStrip(m);
+    final strip = hideTarget ? null : _targetStrip(m);
     final reply = widget.replyTo;
     final animate =
         !widget.disabled &&
@@ -437,7 +493,8 @@ extension _FlareComposerLayout on FlareComposerState {
       dismissPanel();
       return KeyEventResult.handled;
     }
-    if ((m.wide || FlarePlatform.of(context).capabilities.keyboardShortcut) &&
+    if (((m.wide && !m.tight) ||
+            FlarePlatform.of(context).capabilities.keyboardShortcut) &&
         _shouldSubmit(event)) {
       _send();
       return KeyEventResult.handled;
@@ -453,6 +510,9 @@ extension _FlareComposerLayout on FlareComposerState {
     final inline = _effectiveRich
         ? _formatting.inlineStyles
         : const <RichComposerInlineStyle>{};
+    final singleLineHeight =
+        MediaQuery.textScalerOf(context).scale(FlareSizes.fontSize2xl) *
+        FlareSizes.lineHeightNormal;
     final field = Padding(
       padding: m.text,
       child: Focus(
@@ -475,28 +535,33 @@ extension _FlareComposerLayout on FlareComposerState {
               child: ComposerDraftSpace(
                 target: _resizeTarget,
                 compact: compactDraft,
-                builder: (minLines) => ExtendedTextField(
-                  // Re-keying when the catalog loads loses the first keystroke.
-                  // The span builder repaints restored `[key]` drafts in place.
-                  key: const ValueKey('composer-input'),
-                  extendedContextMenuBuilder: _editMenu,
-                  specialTextSpanBuilder: FlareComposerEmojiSpanBuilder(
-                    delegate: widget.specialTextSpanBuilder,
-                    locale: Localizations.localeOf(context).toLanguageTag(),
+                builder: (minLines) => ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: m.tight ? singleLineHeight : double.infinity,
                   ),
-                  controller: _controller,
-                  focusNode: _focusNode,
-                  groupId: _focusNode,
-                  onTap: _resumeEditing,
-                  onTapAlwaysCalled: true,
-                  onTapOutside: (_) {},
-                  enabled: !widget.disabled,
-                  minLines: minLines,
-                  maxLines: compactDraft
-                      ? 2
-                      : _expanded
-                      ? 14
-                      : 6,
+                  child: ExtendedTextField(
+                    // Re-keying when the catalog loads loses the first keystroke.
+                    // The span builder repaints restored `[key]` drafts in place.
+                    key: const ValueKey('composer-input'),
+                    extendedContextMenuBuilder: _editMenu,
+                    specialTextSpanBuilder: FlareComposerEmojiSpanBuilder(
+                      delegate: widget.specialTextSpanBuilder,
+                      locale: Localizations.localeOf(context).toLanguageTag(),
+                    ),
+                    controller: _controller,
+                    focusNode: _focusNode,
+                    groupId: _focusNode,
+                    onTap: _resumeEditing,
+                    onTapAlwaysCalled: true,
+                    onTapOutside: (_) {},
+                    enabled: !widget.disabled,
+                    keyboardType: TextInputType.multiline,
+                    minLines: minLines,
+                    maxLines: _expanded
+                        ? 14
+                        : compactDraft && !m.tight
+                        ? 2
+                        : 6,
                   maxLength: widget.maxLength,
                   textInputAction: TextInputAction.newline,
                   onSubmitted: (_) => _send(),
@@ -544,6 +609,7 @@ extension _FlareComposerLayout on FlareComposerState {
                     // The field row measures the text alone, not the hint.
                     maintainHintSize: false,
                   ),
+                ),
                 ),
               ),
             ),
@@ -602,23 +668,47 @@ extension _FlareComposerLayout on FlareComposerState {
   }
 
   // Scaffold consumes the keyboard inset and its chat column gives the
-  // composer unbounded height. Let the picker yield to the measured editor.
+  // composer unbounded height. Let the picker yield to the measured editor,
+  // and collapse to a compact single-row bar when short landscape IME heights
+  // cannot fit the 2-row phone band alongside the message list.
   Widget _phoneComposer(
     BuildContext context,
-    _Metrics m,
+    double width,
+    bool mobile,
     FlareColors colors,
     MediaQueryData media,
   ) {
     final available = flareOverlayDefaultMaxHeight(context, ratio: 1);
-    final height = math.max(0.0, available - FlareSizes.headerHeightMobile);
-    final consumed =
-        MediaQuery.viewInsetsOf(context).bottom - media.viewInsets.bottom;
+    final windowWidth = MediaQuery.sizeOf(context).width;
+    final headerHeight = windowWidth < FlareSizes.navigationRailMinWidth
+        ? FlareSizes.headerHeightMobile
+        : FlareSizes.headerHeight;
+    final height = math.max(0.0, available - headerHeight);
+    final consumed = math.max(
+      0.0,
+      MediaQuery.viewInsetsOf(context).bottom - media.viewInsets.bottom,
+    );
+    final tight =
+        height < 93.0 ||
+        (consumed > 0 &&
+            windowWidth >= FlareSizes.navigationRailMinWidth &&
+            height < 128.0);
+    final m = _Metrics.of(
+      width,
+      _keyCount,
+      micExtra: _voiceTool ? _voiceTarget - 44 : 0,
+      mobile: mobile,
+      tight: tight,
+    );
+    _phone = m.mobile && !m.wide;
     final composer = _composerBand(
       m,
       colors,
-      keyboard: math.max(0, consumed),
+      keyboard: consumed,
+      maxHeight: height,
       compactDraft:
-          _panel != null && height < FlareSizes.componentEmojiPanelHeight,
+          tight ||
+          (_panel != null && height < FlareSizes.componentEmojiPanelHeight),
     );
     return MediaQuery(
       data: media,
@@ -649,127 +739,6 @@ extension _FlareComposerLayout on FlareComposerState {
         onHorizontalDragUpdate: (drag) {
           if (ltr ? drag.delta.dx > 0 : drag.delta.dx < 0) dismissPanel();
         },
-      ),
-    );
-  }
-}
-
-/// The two shapes a composer takes, resolved once from the width it is given so
-/// build() reads as one composer with values in it rather than two layouts
-/// interleaved.
-///
-/// [wide] follows the same container breakpoint as the Web composer. A wide
-/// chat puts the field and compact tools on one flat footer row; a narrower
-/// chat keeps full touch targets on a second row.
-class _Metrics {
-  const _Metrics({
-    required this.wide,
-    required this.mobile,
-    required this.text,
-    required this.stripHeight,
-    required this.stripInset,
-    required this.toolInset,
-  });
-
-  /// The phone band's side inset (C1).
-  static const double phoneInset = 6;
-
-  final bool wide;
-  final bool mobile;
-  final EdgeInsets text;
-  final double stripHeight;
-  final double stripInset;
-  final double toolInset;
-
-  factory _Metrics.of(
-    double width,
-    int keys, {
-    required bool mobile,
-    required double micExtra,
-  }) {
-    // The Web kit's FLARE_BREAKPOINT_TABLET_MIN is the same 600px boundary.
-    if (width >= FlareSizes.navigationRailMinWidth) {
-      return _Metrics(
-        wide: true,
-        mobile: mobile,
-        text: const EdgeInsets.symmetric(
-          horizontal: FlareSizes.spacingLg,
-          vertical: FlareSizes.spacing2sm,
-        ),
-        stripHeight: 32,
-        stripInset: 0,
-        toolInset: 0,
-      );
-    }
-    // The prototype's phone field: a 16/24 line with 10 above and below, the
-    // text 9 in from the band's 6 inset (C2). The keys spread edge to edge
-    // inside that inset (C4); seven 44px targets already fill a 320px screen,
-    // so the inset gives way first — the targets must not shrink.
-    return _Metrics(
-      wide: false,
-      mobile: mobile,
-      text: const EdgeInsets.fromLTRB(
-        9,
-        FlareSizes.spacing2sm,
-        0,
-        FlareSizes.spacing2sm,
-      ),
-      stripHeight: FlareSizes.componentComposerActionWidth,
-      stripInset: 6,
-      toolInset: ((width - keys * 44.0 - micExtra) / 2).clamp(0.0, phoneInset),
-    );
-  }
-}
-
-/// Why the conversation takes no messages right now, over the field: a
-/// warning dot and the reason, announced as a status (Vue
-/// `.composer-status-hint`). A phone composer draws it full width, closed by a
-/// hairline like the reply strip.
-class _ComposerStatusHint extends StatelessWidget {
-  const _ComposerStatusHint({required this.text, required this.flush});
-
-  final String text;
-  final bool flush;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
-    return Semantics(
-      key: const ValueKey('composer-status-hint'),
-      container: true,
-      liveRegion: true,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 36),
-        padding: EdgeInsets.symmetric(
-          horizontal: flush ? FlareSizes.spacingLg : FlareSizes.spacingSm,
-          vertical: FlareSizes.spacingXs,
-        ),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: colors.borderPrimary)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: FlareSizes.spacingSm,
-              height: FlareSizes.spacingSm,
-              decoration: BoxDecoration(
-                color: colors.warning,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: FlareSizes.spacingSm),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(
-                  color: colors.warningText,
-                  fontSize: FlareSizes.fontSizeSm,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

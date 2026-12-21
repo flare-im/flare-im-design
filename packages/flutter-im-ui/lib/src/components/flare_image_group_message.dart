@@ -1,8 +1,9 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-import 'dart:async';
 
 import '../models/image_group_layout.dart';
 import '../models/message_content.dart';
@@ -51,21 +52,38 @@ class FlareImageGroupMessage extends StatelessWidget {
     final strings = FlareStrings.of(context);
     final layout = flareImageGroupLayout(count);
     final press = FlareAlbumPressScope.maybeOf(context);
+    final metrics = FlareTimelineMetricsScope.maybeOf(context);
+    final effectiveMaxHeight = metrics?.maxHeight ?? flareImageFrameMaxHeight;
     const gap = FlareSizes.spacingXs;
     final featured = count == 3;
     final columns = featured ? 2 : layout.columns;
-    final tileWidth = (width - gap * (columns - 1)) / columns;
+    final singleFrame = count == 1
+        ? flareImageFrameSize(
+            metrics?.maxWidth ?? width,
+            images.first.width,
+            images.first.height,
+            maxHeight: effectiveMaxHeight,
+          )
+        : null;
+    final albumWidth = count == 1
+        ? singleFrame!.width
+        : flareTimelineAlbumMaxWidth(
+            math.min(width, metrics?.maxWidth ?? width),
+            effectiveMaxHeight,
+            viewportHeight: metrics?.viewportHeight,
+          );
+    final tileWidth = (albumWidth - gap * (columns - 1)) / columns;
     final rows = <Widget>[
       if (featured)
         _tile(
           context,
           0,
-          width,
+          albumWidth,
           layout,
           colors,
           strings,
           press,
-          height: width / 2.5,
+          height: albumWidth / 2.5,
         ),
     ];
     for (
@@ -89,7 +107,8 @@ class FlareImageGroupMessage extends StatelessWidget {
                 colors,
                 strings,
                 press,
-                height: count > 1 ? tileWidth : null,
+                height: count > 1 ? tileWidth : singleFrame!.height,
+                tallCropped: count == 1 && singleFrame!.tallCropped,
               ),
           ],
         ),
@@ -101,7 +120,7 @@ class FlareImageGroupMessage extends StatelessWidget {
       explicitChildNodes: true,
       label: strings.messageImageGroupLabel(count),
       child: SizedBox(
-        width: width,
+        width: albumWidth,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -140,7 +159,8 @@ class FlareImageGroupMessage extends StatelessWidget {
     FlareColors colors,
     FlareStrings strings,
     FlareAlbumPressScope? press, {
-    double? height,
+    required double height,
+    bool tallCropped = false,
   }) {
     final image = images[index];
     final covered = layout.covers(index);
@@ -158,7 +178,9 @@ class FlareImageGroupMessage extends StatelessWidget {
       image,
       tileWidth,
       colors,
+      strings,
       covered ? layout.more : 0,
+      tallCropped: tallCropped,
     );
     final tile = openMenu == null
         ? GestureDetector(
@@ -187,17 +209,18 @@ class FlareImageGroupMessage extends StatelessWidget {
               ],
             ),
           );
+    final semanticsParts = <String>[
+      label,
+      if (image.animated) strings.imageAnimated,
+      if (tallCropped) strings.imageLong,
+    ];
     return SizedBox(
       width: tileWidth,
-      height:
-          height ??
-          (flareImageAspect(image) == null
-              ? tileWidth
-              : flareImageFrameHeight(tileWidth, image.width, image.height)),
+      height: height,
       child: Semantics(
         container: true,
         button: open != null,
-        label: image.animated ? '$label\n${strings.imageAnimated}' : label,
+        label: semanticsParts.join('\n'),
         excludeSemantics: true,
         onTap: open == null ? null : () => open(index),
         child: _pressReport(press?.onPress, index, tile),
@@ -210,8 +233,10 @@ class FlareImageGroupMessage extends StatelessWidget {
     FlareImageContent image,
     double tileWidth,
     FlareColors colors,
-    int more,
-  ) {
+    FlareStrings strings,
+    int more, {
+    bool tallCropped = false,
+  }) {
     final pixels = flareDecodeWidth(context, tileWidth);
 
     final placeholder = flareImagePlaceholder(
@@ -221,26 +246,39 @@ class FlareImageGroupMessage extends StatelessWidget {
         child: Center(child: FlareIcon('image', color: colors.textTertiary)),
       ),
     );
+    Widget decorateLoaded(Widget child) => !tallCropped
+        ? child
+        : flareLongImageOverlay(
+            child: child,
+            colors: colors,
+            strings: strings,
+            showBadge: !image.animated,
+          );
+
     Widget picture(String? url, String? localPath, [Widget? fallback]) {
       final path = kIsWeb ? '' : localPath?.trim() ?? '';
       final remote = flareMediaImage(
         url,
         placeholder: placeholder,
         fallback: fallback,
+        alignment: tallCropped ? Alignment.topCenter : Alignment.center,
         gaplessPlayback: true,
         allowLocalFile: allowLocalFile,
         cacheWidth: pixels,
         cacheHeight: pixels,
+        loadedOverlay: tallCropped ? decorateLoaded : null,
       );
       if (path.isEmpty) return remote;
       return flareMediaImage(
         path,
         placeholder: placeholder,
         fallback: remote,
+        alignment: tallCropped ? Alignment.topCenter : Alignment.center,
         gaplessPlayback: true,
         allowLocalFile: true,
         cacheWidth: pixels,
         cacheHeight: pixels,
+        loadedOverlay: tallCropped ? decorateLoaded : null,
       );
     }
 

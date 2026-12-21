@@ -260,6 +260,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "imageLoadFailed",
     "imageReload",
     "imageAnimated",
+    "imageLong",
     "imageZoomIn",
     "imageZoomReset",
     "stickerLoadFailed",
@@ -1532,6 +1533,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "imageLoadFailed" -> this.imageLoadFailed
     "imageReload" -> this.imageReload
     "imageAnimated" -> this.imageAnimated
+    "imageLong" -> this.imageLong
     "imageZoomIn" -> this.imageZoomIn
     "imageZoomReset" -> this.imageZoomReset
     "stickerLoadFailed" -> this.stickerLoadFailed

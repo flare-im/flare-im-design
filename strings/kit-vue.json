@@ -5126,6 +5126,7 @@
     "business.voteDetails": {"zh-CN": "查看详情", "en-US": "View details"},
     "business.voteReadOnly": {"zh-CN": "仅供查看", "en-US": "Read only"},
     "mediaMessage.reloadImage": {"zh-CN": "重新加载", "en-US": "Reload"},
+    "mediaMessage.longImage": {"zh-CN": "长图", "en-US": "Long"},
     "mediaMessage.resumeUpload": {"zh-CN": "继续", "en-US": "Resume"},
     "mediaMessage.cancelUpload": {"zh-CN": "取消上传", "en-US": "Cancel upload"},
     "message.spoilerReveal": {

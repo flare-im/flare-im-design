@@ -7,7 +7,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { FlareMediaResolver } from "../../shared/contracts/media";
 import type { MessageLike } from "../../shared/contracts/messageRow";
-import { imageFrameHeight, imageFrameSize, imagePictureHints, placeholderBackground } from "../../utils/imageFrame";
+import {
+  imageFrameHeight,
+  imageFrameSize,
+  imagePictureHints,
+  placeholderBackground,
+  resolveTimelineAlbumMaxWidth,
+  resolveTimelineImageMaxHeight,
+  resolveTimelineImageMaxWidth,
+} from "../../utils/imageFrame";
 import { buildMediaResolveRequest } from "../../utils/mediaResolveRequest";
 import FlareImageMessage from "./standalone/FlareImageMessage.vue";
 import ImageView from "./MessagesView/views/ImageView.vue";
@@ -15,7 +23,9 @@ import MessageList from "./MessageList.vue";
 
 /** The shared table (`spec/image-frame-vectors.json`); the three native kits read the same file. */
 const frames = JSON.parse(readFileSync(resolve(__dirname, "../../../../../spec/image-frame-vectors.json"), "utf8")) as {
-  cases: { id: string; maxWidth: number; width: number | null; height: number | null; frameWidth: number; frameHeight: number; tallCropped: boolean }[];
+  cases: { id: string; maxWidth: number; maxHeight?: number; width: number | null; height: number | null; frameWidth: number; frameHeight: number; tallCropped: boolean }[];
+  boundedCases: { id: string; maxWidth: number; maxHeight: number; width: number | null; height: number | null; frameWidth: number; frameHeight: number; tallCropped: boolean }[];
+  timelineCases: { id: string; viewportHeight: number | null; viewportWidth: number | null; desktop: boolean; effectiveMaxHeight: number; maxWidth: number; albumMaxWidth: number }[];
 };
 const PLACEHOLDER = "data:image/bmp;base64,Qk0=";
 
@@ -32,12 +42,25 @@ function provided(render: () => ReturnType<typeof h>, mediaResolver?: FlareMedia
 }
 
 describe("picture frame", () => {
-  it.each(frames.cases)("$id", ({ maxWidth, width, height, frameWidth, frameHeight, tallCropped }) => {
-    const got = imageFrameSize(maxWidth, width, height);
+  it.each(frames.cases)("$id", ({ maxWidth, maxHeight, width, height, frameWidth, frameHeight, tallCropped }) => {
+    const got = imageFrameSize(maxWidth, width, height, maxHeight);
     expect(got.width).toBeCloseTo(frameWidth, 2);
     expect(got.height).toBeCloseTo(frameHeight, 2);
     expect(got.tallCropped).toBe(tallCropped);
-    expect(imageFrameHeight(maxWidth, width, height)).toBeCloseTo(frameHeight, 2);
+    expect(imageFrameHeight(maxWidth, width, height, maxHeight)).toBeCloseTo(frameHeight, 2);
+  });
+
+  it.each(frames.boundedCases)("bounded: $id", ({ maxWidth, maxHeight, width, height, frameWidth, frameHeight, tallCropped }) => {
+    const got = imageFrameSize(maxWidth, width, height, maxHeight);
+    expect(got.width).toBeCloseTo(frameWidth, 2);
+    expect(got.height).toBeCloseTo(frameHeight, 2);
+    expect(got.tallCropped).toBe(tallCropped);
+  });
+
+  it.each(frames.timelineCases)("timeline: $id", ({ viewportHeight, viewportWidth, desktop, effectiveMaxHeight, maxWidth, albumMaxWidth }) => {
+    expect(resolveTimelineImageMaxHeight(viewportHeight, viewportWidth, { desktop })).toBe(effectiveMaxHeight);
+    expect(resolveTimelineImageMaxWidth(viewportWidth)).toBeCloseTo(maxWidth, 2);
+    expect(resolveTimelineAlbumMaxWidth(240, effectiveMaxHeight, viewportHeight)).toBeCloseTo(albumMaxWidth, 2);
   });
 
   it("reads the core's size and placeholder from the full-size picture, then the thumbnail", () => {
@@ -72,8 +95,8 @@ describe("picture frame", () => {
     const view = provided(() => h(ImageView as Component, { content: screenshot, isSelf: false, messageId: "m-phone" }));
     await flushPromises();
     const frame = view.get<HTMLElement>(".fm-img");
-    expect(frame.attributes("style")).toContain("--fm-img-max-w: min(157.11px, 75cqw)");
-    expect(frame.attributes("style")).toContain("--fm-img-max-h: 340px");
+    expect(frame.attributes("style")).toContain("--fm-img-max-w: min(110.9px, 75cqw)");
+    expect(frame.attributes("style")).toContain("--fm-img-max-h: 240px");
     expect(frame.classes()).not.toContain("fm-img--crop-top");
     host?.unmount();
 
@@ -82,7 +105,7 @@ describe("picture frame", () => {
     await flushPromises();
     const tallFrame = tallView.get<HTMLElement>(".fm-img");
     expect(tallFrame.attributes("style")).toContain("--fm-img-max-w: min(96px, 75cqw)");
-    expect(tallFrame.attributes("style")).toContain("--fm-img-max-h: 340px");
+    expect(tallFrame.attributes("style")).toContain("--fm-img-max-h: 240px");
     expect(tallFrame.classes()).toContain("fm-img--crop-top");
   });
 });

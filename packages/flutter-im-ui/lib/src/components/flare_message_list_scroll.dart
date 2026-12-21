@@ -541,53 +541,79 @@ extension _FlareMessageListScroll on _FlareMessageListState {
         }
 
         final caps = flareCapabilitiesOf(context);
-        return CustomScrollView(
-          key: _viewportKey,
-          controller: _controller,
-          keyboardDismissBehavior:
-              caps.bottomSheet && caps.pointer == FlarePointerKind.coarse
-              ? ScrollViewKeyboardDismissBehavior.onDrag
-              : ScrollViewKeyboardDismissBehavior.manual,
-          reverse: true,
-          center: _centerKey,
-          slivers: [
-            if (after.isNotEmpty && newer != null)
-              SliverToBoxAdapter(child: newer),
-            SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, i) => _message(split + i),
-                childCount: after.length,
-                findChildIndexCallback: (key) {
-                  final i = after.indexOf((key as ValueKey<String>).value);
-                  return i < 0 ? null : i;
-                },
-              ),
-            ),
-            SliverList(
-              key: _centerKey,
-              delegate: SliverChildBuilderDelegate(
-                (context, i) => i < bottom.length
-                    ? bottom[i]
-                    : _message(split - 1 - (i - bottom.length)),
-                childCount: before.length + bottom.length,
-                findChildIndexCallback: (key) {
-                  final i = before.indexOf((key as ValueKey<String>).value);
-                  return i < 0 ? null : i + bottom.length;
-                },
-              ),
-            ),
-            if (olderEdge.visible)
-              SliverToBoxAdapter(
-                child: _endBand(
-                  olderEdge,
-                  error: widget.olderError,
-                  label: _loadOlderText,
-                  requested: _requested,
-                  load: () => _requestOlder(retry: true),
-                  colors: colors,
+        final mediaQuerySize = MediaQuery.maybeSizeOf(context) ?? Size.zero;
+        final gutter = mediaQuerySize.width < FlareSizes.navigationRailMinWidth
+            ? FlareSizes.spacing2sm + 1
+            : FlareSizes.spacingLg;
+        final timelineWidth = math.max(0.0, constraints.maxWidth - gutter * 2);
+        final mqInset = MediaQuery.viewInsetsOf(context).bottom;
+        final rawView = View.maybeOf(context);
+        final rawInset = rawView == null || rawView.devicePixelRatio <= 0
+            ? 0.0
+            : rawView.viewInsets.bottom / rawView.devicePixelRatio;
+        final bottomInset = math.max(mqInset, rawInset);
+        final editableFocused = flareIsEditableTextFocused();
+        final resizesForBottomInset =
+            Scaffold.maybeOf(context)?.widget.resizeToAvoidBottomInset ?? true;
+        final timelineMetrics = _viewportStability.resolve(
+          timelineWidth: timelineWidth,
+          viewportHeight: height,
+          windowSize: mediaQuerySize,
+          bottomInset: bottomInset,
+          desktop: caps.pointer == FlarePointerKind.fine,
+          editableFocused: editableFocused,
+          resizesForBottomInset: resizesForBottomInset,
+        );
+        return FlareTimelineMetricsScope(
+          metrics: timelineMetrics,
+          child: CustomScrollView(
+            key: _viewportKey,
+            controller: _controller,
+            keyboardDismissBehavior:
+                caps.bottomSheet && caps.pointer == FlarePointerKind.coarse
+                ? ScrollViewKeyboardDismissBehavior.onDrag
+                : ScrollViewKeyboardDismissBehavior.manual,
+            reverse: true,
+            center: _centerKey,
+            slivers: [
+              if (after.isNotEmpty && newer != null)
+                SliverToBoxAdapter(child: newer),
+              SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => _message(split + i),
+                  childCount: after.length,
+                  findChildIndexCallback: (key) {
+                    final i = after.indexOf((key as ValueKey<String>).value);
+                    return i < 0 ? null : i;
+                  },
                 ),
               ),
-          ],
+              SliverList(
+                key: _centerKey,
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => i < bottom.length
+                      ? bottom[i]
+                      : _message(split - 1 - (i - bottom.length)),
+                  childCount: before.length + bottom.length,
+                  findChildIndexCallback: (key) {
+                    final i = before.indexOf((key as ValueKey<String>).value);
+                    return i < 0 ? null : i + bottom.length;
+                  },
+                ),
+              ),
+              if (olderEdge.visible)
+                SliverToBoxAdapter(
+                  child: _endBand(
+                    olderEdge,
+                    error: widget.olderError,
+                    label: _loadOlderText,
+                    requested: _requested,
+                    load: () => _requestOlder(retry: true),
+                    colors: colors,
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );

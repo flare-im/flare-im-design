@@ -6,7 +6,7 @@ import type { ContentElem } from "../../../../utils/contentElem";
 import { readString } from "../../../../utils/contentData";
 import { imageInfoIsMotion } from "../../../../utils/motionImage";
 import { imageMessagePayload, imageSourceRequest, imageThumbnailRequest } from "../../../../utils/imageRequests";
-import { IMAGE_FRAME_MAX_WIDTH, imageFrameSize, imagePictureHints } from "../../../../utils/imageFrame";
+import { IMAGE_FRAME_MAX_HEIGHT, IMAGE_FRAME_MAX_WIDTH, imageFrameSize, imagePictureHints } from "../../../../utils/imageFrame";
 import { useResolvedMediaUrl } from "../../../../composables/useMediaResolver";
 import { useFlareI18n } from "../../../../shared/i18n/useFlareI18n";
 import ImagePreviewModal from "../../../message-preview/ImagePreviewModal.vue";
@@ -14,6 +14,7 @@ import FlareImageMessage from "../../standalone/FlareImageMessage.vue";
 import MediaUnavailableView from "./MediaUnavailableView.vue";
 import type { MessageMediaDownloadUiState } from "../../MessageBubble.vue";
 import { injectTimelineImageGallery } from "../../timelineImageGallery";
+import { injectTimelineImageMetrics } from "../../timelineImageMetrics";
 
 // Timeline adapter: image payload → thumbnail / full-size resolution → the
 // contract body (flexible mode). The body owns load-failure + retry; the
@@ -64,8 +65,11 @@ const resolving = computed(() => !thumbUrl.value && (resolvedThumb.loading.value
 const unavailable = computed(() => !thumbUrl.value && !resolving.value);
 
 // The frame is reserved proportionally from the picture's size before it loads, 4:3 when the message has none.
+const timelineMetrics = injectTimelineImageMetrics();
+const effectiveMaxWidth = computed(() => timelineMetrics?.value.maxWidth ?? IMAGE_FRAME_MAX_WIDTH);
+const effectiveMaxHeight = computed(() => timelineMetrics?.value.maxHeight ?? IMAGE_FRAME_MAX_HEIGHT);
 const hints = computed(() => imagePictureHints(payload.value));
-const frame = computed(() => imageFrameSize(IMAGE_FRAME_MAX_WIDTH, hints.value.width, hints.value.height));
+const frame = computed(() => imageFrameSize(effectiveMaxWidth.value, hints.value.width, hints.value.height, effectiveMaxHeight.value));
 const aspectRatio = computed(() => frame.value.width / frame.value.height);
 const frameMaxWidth = computed(() => `min(${Number(frame.value.width.toFixed(2))}px, 75cqw)`);
 const frameMaxHeight = computed(() => `${Number(frame.value.height.toFixed(2))}px`);
@@ -130,6 +134,7 @@ function retryImage(): void {
       :aspect-ratio="aspectRatio"
       :placeholder="hints.placeholder"
       :crop-align="frame.tallCropped ? 'top' : 'center'"
+      :tall-cropped="frame.tallCropped"
       :max-width="frameMaxWidth"
       :max-height="frameMaxHeight"
       @click="openPreview"

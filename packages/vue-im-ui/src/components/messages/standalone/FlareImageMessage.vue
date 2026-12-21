@@ -31,19 +31,23 @@ const props = withDefaults(
     placeholder?: string;
     /** Vertical alignment when a tall stitched picture is cropped (`top` avoids cutting off the header). */
     cropAlign?: "center" | "top";
+    /** True when the picture exceeded the timeline's height cap and was top-cropped to preserve minWidth. */
+    tallCropped?: boolean;
   }>(),
-  { src: "", width: 132, height: 92, alt: "", badge: "", loading: false, cropAlign: "center" },
+  { src: "", width: 132, height: 92, alt: "", badge: "", loading: false, cropAlign: "center", tallCropped: false },
 );
 const emit = defineEmits<{ click: []; "load-error": [url: string]; retry: [] }>();
 const { t } = useFlareI18nOptional();
 
 const failed = ref(false);
+const imageLoaded = ref(false);
 const retryKey = ref(0);
 watch(
   () => props.src,
-  () => {
+  (next) => {
     failed.value = false;
     retryKey.value = 0;
+    if (!next) imageLoaded.value = false;
   },
 );
 
@@ -60,6 +64,12 @@ const sizeStyle = computed(() =>
     : { width: `${props.width}px`, height: `${props.height}px` },
 );
 const showImage = computed(() => Boolean(props.src) && !failed.value);
+const showLongIndicators = computed(() => props.tallCropped && showImage.value && imageLoaded.value && !props.loading);
+const effectiveBadge = computed(() => {
+  if (!showImage.value || props.loading) return "";
+  if (props.badge) return props.badge;
+  return showLongIndicators.value ? t("mediaMessage.longImage") : "";
+});
 const placeholderText = computed(() => {
   if (props.loading) return t("mediaMessage.loading");
   if (failed.value) return t("mediaMessage.imageFailed");
@@ -67,13 +77,22 @@ const placeholderText = computed(() => {
 });
 const label = computed(() => {
   const base = props.alt || t("mediaMessage.image");
-  if (failed.value) return `${base}, ${placeholderText.value}, ${t("mediaMessage.reloadImage")}`;
-  return placeholderText.value ? `${base}, ${placeholderText.value}` : base;
+  const longText = t("mediaMessage.longImage");
+  const withLong = props.tallCropped && !base.includes(longText) ? `${base}, ${longText}` : base;
+  if (failed.value) return `${withLong}, ${placeholderText.value}, ${t("mediaMessage.reloadImage")}`;
+  return placeholderText.value ? `${withLong}, ${placeholderText.value}` : withLong;
 });
+
+function onLoadError(): void {
+  failed.value = true;
+  imageLoaded.value = false;
+  emit("load-error", props.src);
+}
 
 function onClick(): void {
   if (failed.value) {
     failed.value = false;
+    imageLoaded.value = false;
     retryKey.value += 1;
     emit("retry");
     return;
@@ -85,7 +104,7 @@ function onClick(): void {
   <button
     type="button"
     class="fm-img"
-    :class="{ 'fm-img--flex': flexible, 'fm-img--framed': framed, 'fm-img--failed': failed, 'fm-img--crop-top': cropAlign === 'top' }"
+    :class="{ 'fm-img--flex': flexible, 'fm-img--framed': framed, 'fm-img--failed': failed, 'fm-img--crop-top': cropAlign === 'top' || tallCropped }"
     :style="sizeStyle"
     :aria-label="label"
     @click="onClick"
@@ -96,7 +115,8 @@ function onClick(): void {
       :src="showImage ? src : ''"
       :alt="alt"
       :placeholder="failed ? '' : placeholder"
-      @error="failed = true; emit('load-error', src)"
+      @loaded="imageLoaded = true"
+      @error="onLoadError"
     >
       <span class="ph">
         <MsgIcon name="image" size="lg" />
@@ -106,7 +126,8 @@ function onClick(): void {
         </span>
       </span>
     </MessagePicture>
-    <ImageBadge v-if="badge && showImage">{{ badge }}</ImageBadge>
+    <span v-if="showLongIndicators" class="fm-img__long-fade" aria-hidden="true" />
+    <ImageBadge v-if="effectiveBadge">{{ effectiveBadge }}</ImageBadge>
   </button>
 </template>
 <style scoped>
@@ -118,6 +139,7 @@ function onClick(): void {
 .fm-img--framed { min-height: 48px; max-height: var(--fm-img-max-h); }
 .fm-img--framed :deep(img) { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; }
 .fm-img--crop-top :deep(img) { object-position: top center; }
+.fm-img__long-fade { position: absolute; inset-inline: 0; bottom: 0; height: var(--flare-size-spacing-2xl); background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 22%)); pointer-events: none; }
 .fm-img--failed { max-width: min(100%, var(--flare-size-component-failed-image-width)); max-height: var(--flare-size-component-failed-image-height); }
 .fm-img--failed.fm-img--flex {
   width: min(var(--fm-img-max-w), var(--flare-size-component-failed-image-width), 100%);

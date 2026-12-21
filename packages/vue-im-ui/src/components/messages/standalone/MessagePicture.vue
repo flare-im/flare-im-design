@@ -9,7 +9,7 @@ const props = defineProps<{
   placeholder?: string;
   tile?: { width?: number; height?: number };
 }>();
-const emit = defineEmits<{ error: [] }>();
+const emit = defineEmits<{ error: []; loaded: [] }>();
 const failed = ref(false);
 const useFallback = ref(false);
 const src = computed(() => failed.value ? "" : useFallback.value ? props.fallbackSrc : props.src);
@@ -65,6 +65,7 @@ watch([canvas, width, src, portrait], async ([element, edge, src, tall], _, clea
     element.height = Math.ceil(bitmap.height * scale);
     context.drawImage(bitmap, 0, 0, element.width, element.height);
     loaded.value = true;
+    emit("loaded");
   } catch {
     // A cross-origin picture can be displayable by the browser but unreadable as a blob.
     if (!controller.signal.aborted) fallback.value = src;
@@ -75,7 +76,13 @@ watch([canvas, width, src, portrait], async ([element, edge, src, tall], _, clea
 watch([() => props.src, () => props.fallbackSrc], () => {
   failed.value = false;
   useFallback.value = false;
+  if (!props.src && !props.fallbackSrc) loaded.value = false;
 });
+
+function imageLoaded(): void {
+  loaded.value = true;
+  emit("loaded");
+}
 
 function imageFailed(): void {
   loaded.value = false;
@@ -91,7 +98,7 @@ function imageFailed(): void {
 <template>
   <canvas v-if="resize" ref="canvas" :style="background" :role="alt ? 'img' : 'presentation'" :aria-label="alt || undefined" />
   <img v-else-if="src" :src="src" :alt="alt ?? ''" :style="background" loading="lazy" decoding="async"
-    @load="loaded = true" @error="imageFailed" />
+    @load="imageLoaded" @error="imageFailed" />
   <span v-else-if="background" class="ph--picture" :style="background" />
   <slot v-else />
 </template>

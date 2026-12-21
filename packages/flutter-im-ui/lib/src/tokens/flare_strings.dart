@@ -1404,6 +1404,7 @@ class FlareStrings {
     this.imageLoadFailed = '图片加载失败',
     this.imageReload = '重新加载',
     this.imageAnimated = '动图',
+    this.imageLong = '长图',
     this.imageZoomIn = '放大图片',
     this.imageZoomReset = '恢复原始大小',
     this.stickerLoadFailed = '贴纸加载失败',
@@ -3330,6 +3331,7 @@ class FlareStrings {
   final String imageLoadFailed;
   final String imageReload;
   final String imageAnimated;
+  final String imageLong;
   final String imageZoomIn;
   final String imageZoomReset;
   final String stickerLoadFailed;
@@ -5000,6 +5002,7 @@ class FlareStrings {
     String? imageLoadFailed,
     String? imageReload,
     String? imageAnimated,
+    String? imageLong,
     String? imageZoomIn,
     String? imageZoomReset,
     String? stickerLoadFailed,
@@ -6465,6 +6468,7 @@ class FlareStrings {
       imageLoadFailed: imageLoadFailed ?? this.imageLoadFailed,
       imageReload: imageReload ?? this.imageReload,
       imageAnimated: imageAnimated ?? this.imageAnimated,
+      imageLong: imageLong ?? this.imageLong,
       imageZoomIn: imageZoomIn ?? this.imageZoomIn,
       imageZoomReset: imageZoomReset ?? this.imageZoomReset,
       stickerLoadFailed: stickerLoadFailed ?? this.stickerLoadFailed,

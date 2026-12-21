@@ -33,14 +33,19 @@ const payload = computed(() => {
   return Object.keys(nested).length ? nested : (props.content as Record<string, unknown>);
 });
 const rawImages = computed(() => imageGroupPictures(payload.value));
-const images = computed(() => rawImages.value.map((image) => ({
-  ...imagePictureHints(image),
-  animated: imageInfoIsMotion(image),
-  alt: readString(image, "description", "title"),
-})));
+const resolved = reactive(new Map<number, ImageGroupCellResolution>());
+const images = computed(() => rawImages.value.map((image, index) => {
+  const entry = resolved.get(index);
+  return {
+    ...imagePictureHints(image),
+    src: entry?.fullUrl || undefined,
+    thumbnailSrc: entry?.thumbnail || undefined,
+    animated: imageInfoIsMotion(image),
+    alt: readString(image, "description", "title"),
+  };
+}));
 const description = computed(() => readString(payload.value, "description"));
 
-const resolved = reactive(new Map<number, ImageGroupCellResolution>());
 const openIndex = ref<number | null>(null);
 const opened = computed(() => (openIndex.value == null ? undefined : resolved.get(openIndex.value)));
 const previewOpen = computed({
@@ -95,8 +100,8 @@ async function download(): Promise<void> {
 <template>
   <div class="im-image-group">
     <FlareImageGroupMessage :images="images" :description="description" :self="isSelf" @open="openTile">
-      <template #image="{ image, index }">
-        <ImageGroupCell :image="rawImages[index]" :index="index" :tile="image" :message-id="messageId" :load-full="openIndex === index" @resolved="onResolved" />
+      <template #image="{ image, index, onLoaded, onError }">
+        <ImageGroupCell :image="rawImages[index]" :index="index" :tile="image" :message-id="messageId" :load-full="openIndex === index" @resolved="onResolved" @loaded="onLoaded" @error="onError" />
       </template>
     </FlareImageGroupMessage>
     <ImagePreviewModal

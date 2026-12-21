@@ -530,8 +530,9 @@ class FlareMessageContentView extends StatelessWidget {
 
   /// A media body while its upload runs: drawn like the finished one (a
   /// picture from the local file, the video or voice card) but inert.
-  Widget? _uploadingBody() => switch (content) {
+  Widget? _uploadingBody(BuildContext context) => switch (content) {
     FlareImageContent c => _imageBubble(
+      context,
       c,
       src: c.thumbnailUrl ?? c.url,
       allowLocalFile: true,
@@ -556,18 +557,21 @@ class FlareMessageContentView extends StatelessWidget {
     _ => null,
   };
 
-  /// A picture message's frame: proportional within 290×340 ([flareImageFrameSize]),
-  /// top-aligned when an ultra-tall stitched picture clamps to minWidth.
+  /// A picture message's frame: proportional within timeline metrics
+  /// ([flareImageFrameSize]), top-aligned when a tall picture clamps to minWidth.
   static Widget _imageBubble(
+    BuildContext context,
     FlareImageContent c, {
     required String src,
     required bool allowLocalFile,
     VoidCallback? onTap,
   }) {
+    final metrics = FlareTimelineMetricsScope.maybeOf(context);
     final frame = flareImageFrameSize(
-      flareImageFrameMaxWidth,
+      metrics?.maxWidth ?? flareImageFrameMaxWidth,
       c.width,
       c.height,
+      maxHeight: metrics?.maxHeight ?? flareImageFrameMaxHeight,
     );
     return FlareImageMessage(
       src: src,
@@ -579,6 +583,7 @@ class FlareMessageContentView extends StatelessWidget {
       width: frame.width,
       height: frame.height,
       alignment: frame.tallCropped ? Alignment.topCenter : Alignment.center,
+      tallCropped: frame.tallCropped,
       onTap: onTap,
     );
   }
@@ -603,7 +608,7 @@ class FlareMessageContentView extends StatelessWidget {
     VoidCallback? action(FlareMessageContent value) =>
         onMediaAction == null ? null : () => onMediaAction!(value);
     if (uploading) {
-      final pending = _uploadingBody();
+      final pending = _uploadingBody(context);
       if (pending != null) return pending;
     }
     final media = FlareMediaScope.maybeOf(context);
@@ -643,6 +648,7 @@ class FlareMessageContentView extends StatelessWidget {
         onTap: action(c),
       ),
       FlareImageContent c => _imageBubble(
+        context,
         c,
         src: flarePictureSource(c).src,
         allowLocalFile: flarePictureSource(c).local,

@@ -350,6 +350,7 @@
       "imageLoadFailed",
       "imageReload",
       "imageAnimated",
+      "imageLong",
       "imageZoomIn",
       "imageZoomReset",
       "stickerLoadFailed",
@@ -3049,6 +3050,7 @@
       "imageLoadFailed",
       "imageReload",
       "imageAnimated",
+      "imageLong",
       "imageZoomIn",
       "imageZoomReset",
       "stickerLoadFailed",
@@ -4416,6 +4418,7 @@
       "imageLoadFailed",
       "imageReload",
       "imageAnimated",
+      "imageLong",
       "imageZoomIn",
       "imageZoomReset",
       "stickerLoadFailed",
@@ -10547,6 +10550,11 @@
       "zh": "动图",
       "en": "Animated",
       "kits": ["android", "flutter", "ios", "vue"]
+    },
+    "imageLong": {
+      "zh": "长图",
+      "en": "Long",
+      "kits": ["android", "flutter", "ios"]
     },
     "imageZoomIn": {
       "zh": "放大图片",

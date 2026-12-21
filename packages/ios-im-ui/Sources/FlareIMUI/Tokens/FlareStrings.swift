@@ -975,6 +975,7 @@ public struct FlareStringsTable: Sendable {
     public var imageLoadFailed: String = "图片加载失败"
     public var imageReload: String = "重新加载"
     public var imageAnimated: String = "动图"
+    public var imageLong: String = "长图"
     public var imageZoomIn: String = "放大图片"
     public var imageZoomReset: String = "恢复原始大小"
     public var stickerLoadFailed: String = "贴纸加载失败"
