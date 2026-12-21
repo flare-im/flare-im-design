@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { h, ref } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
+import { defaultMessageLifecycle } from "../../shared/contracts/message-lifecycle";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import MessageActionSheet from "./MessageActionSheet.vue";
 import MessageMenu from "./MessageMenu.vue";
@@ -394,4 +395,56 @@ describe("the pointer's hover toolbar below the desktop width (P5-3)", () => {
     expect(touch.find(".im-floating-bar").exists()).toBe(false);
     touch.unmount();
   });
+});
+
+const literal = '  {"text":"literal","args":{"t":"nested"}}  ';
+it.each([
+  { data: { text: literal } },
+  { text: literal },
+  { body: literal },
+  { text: { plainText: literal } },
+  { data: { t: literal } },
+  { args: { text: literal } },
+  { text: { a: { t: literal } } },
+])("copies the exact plain message from the pointer menu (%j)", async fields => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { userAgent: navigator.userAgent, clipboard: { writeText } });
+  const host = mount(FlareUiProvider, {
+    attachTo: document.body,
+    props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
+    slots: { default: () => h(MessageMenu, {
+      message: { ...message, content: { contentType: "text", ...fields } },
+      currentUserId: "me", presentation: "dropdown", enableContextMenu: true,
+    }, { default: () => h("div", literal) }) },
+  });
+  try {
+    await host.get(".message-menu-anchor").trigger("contextmenu");
+    await flushPromises();
+    document.querySelector<HTMLButtonElement>('[data-action-id="copy"]')!.click();
+    await flushPromises();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(literal);
+  } finally {
+    host.unmount();
+  }
+});
+
+it.each(["blank", "empty", "protected", "denied"])("never offers Copy for %s text", async mode => {
+  const host = mount(FlareUiProvider, {
+    attachTo: document.body,
+    props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
+    slots: { default: () => h(MessageMenu, {
+      message: { ...message, content: { contentType: "text",
+        data: { text: mode === "empty" ? "" : mode === "blank" ? "   " : "private", body: "hidden" } },
+        ...(mode === "protected" ? { lifecycle: { ...defaultMessageLifecycle, ephemeral: "readOnce" as const } } : {}) },
+      currentUserId: "me", presentation: "dropdown", enableContextMenu: true,
+      menuConfig: { availability: () => ({ canCopy: mode !== "denied" }) },
+    }, { default: () => h("div", "bubble") }) },
+  });
+  try {
+    await host.get(".message-menu-anchor").trigger("contextmenu");
+    await flushPromises();
+    expect(document.querySelector('[data-action-id="copy"]')).toBeNull();
+  } finally {
+    host.unmount();
+  }
 });

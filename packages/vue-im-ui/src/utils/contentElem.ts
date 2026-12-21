@@ -76,12 +76,12 @@ export function messageExtraAsStrings(extra?: Record<string, unknown>): Record<s
   return out;
 }
 
-export function textBodyFromContent(content: ContentElem): string {
+export function textBodyFromContent(content: ContentElem, mode: "display" | "copy" = "display"): string {
   if (content.contentType !== "text") return "";
   const nested = pickNestedPayload(content, "text");
   const rootArgs = asRecord(content.args ?? content.a);
   const nestedArgs = asRecord(nested.args ?? nested.a);
-  for (const value of [
+  const fields = [
     content.text,
     content.body,
     content.plainText,
@@ -94,7 +94,14 @@ export function textBodyFromContent(content: ContentElem): string {
     nested.t,
     nestedArgs.text,
     nestedArgs.t,
-  ]) {
+  ];
+  if (mode === "copy") {
+    // A literal body may itself be JSON. An explicit blank body cannot authorize
+    // copying a different field from the envelope.
+    const body = typeof nested.text === "string" ? nested.text : fields.find(value => typeof value === "string");
+    return body?.trim() ? body : "";
+  }
+  for (const value of fields) {
     const text = decodedTextValue(value);
     if (text) return text;
   }

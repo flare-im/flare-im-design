@@ -12,7 +12,7 @@ export function messageCopyBody(message: MessageLike): string {
   const content = messageCurrentContentElem(message.content);
   if (!content) return "";
   const type = content.contentType;
-  if (type === "text") return textBodyFromContent(content);
+  if (type === "text") return textBodyFromContent(content, "copy");
   const nested = pickNestedPayload(content, type);
   const source = Object.keys(nested).length ? nested : content;
   if (type === "rich_text") {
