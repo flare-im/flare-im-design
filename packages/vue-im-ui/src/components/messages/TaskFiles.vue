@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from "vue
 import { useFlareI18n } from "../../shared/i18n";
 import { useFileDropTarget } from "../../shared/useFileDropTarget";
 import { formatBytes } from "../../shared/contracts/storage-usage";
+import { normalizeTaskFile } from "./task-clipboard";
 import FlareBottomSheet from "../general/FlareBottomSheet.vue";
 import FlareIcon from "../general/FlareIcon.vue";
 import FlareIconTile from "../general/FlareIconTile.vue";
@@ -30,7 +31,8 @@ const rows = ref<Entry[]>([]);
 watch(() => props.files, files => {
   rows.value = files.map(remote => ({ remote, name: remote.name, size: remote.sizeBytes }));
 }, { immediate: true });
-const canAdd = computed(() => !props.disabled && Boolean(props.upload) && rows.value.length < 5);
+const writable = computed(() => !props.disabled && Boolean(props.upload));
+const canAdd = computed(() => writable.value && rows.value.length < 5);
 const invalid = ref(false);
 function changed() {
   const uploaded = rows.value.flatMap(row => row.remote ? [row.remote] : []);
@@ -47,14 +49,20 @@ async function send(row: Entry) {
   }
 }
 function add(files: File[]) {
-  if (!canAdd.value) return;
+  if (!writable.value || !files.length) return;
   invalid.value = files.length + rows.value.length > 5 || files.some(file => !file.size || file.size > 5 * 1024 * 1024);
   if (invalid.value) return;
-  for (const local of files) {
+  for (const raw of files) {
+    const local = normalizeTaskFile(raw);
     const row = reactive<Entry>({ local, name: local.name, size: local.size });
     rows.value.push(row);
     void send(row);
   }
+  changed();
+}
+function remove(index: number) {
+  invalid.value = false;
+  rows.value.splice(index, 1);
   changed();
 }
 function picked() {
@@ -63,6 +71,8 @@ function picked() {
 }
 const { dragging, enter, over, leave, dropped } = useFileDropTarget(() => canAdd.value, add);
 const preview = shallowRef<Entry>();
+const previewing = computed(() => Boolean(preview.value));
+defineExpose({ add, previewing });
 const url = ref(""), text = ref(""), image = ref(false), failed = ref(false);
 function close() {
   if (url.value) URL.revokeObjectURL(url.value);
@@ -119,10 +129,10 @@ async function open(row: Entry) {
         </button>
         <FlareButton v-if="!row.remote && !row.uploading" appearance="text" :disabled="disabled" :label="t('app.task.fileRetry')" @click="send(row)" />
         <FlareButton v-if="upload" data-task-remove-file :aria-label="t('app.task.removeFile')" appearance="text" :disabled="disabled"
-          @click="rows.splice(index, 1); changed()"><FlareIcon name="close" size="sm" /></FlareButton>
+          @click="remove(index)"><FlareIcon name="close" size="sm" /></FlareButton>
       </div>
     </div>
-    <small v-if="upload" :class="{ problem: invalid }">{{ t("app.task.fileHint") }}</small>
+    <small v-if="upload" :class="{ problem: invalid }" :role="invalid ? 'alert' : undefined">{{ t("app.task.fileHint") }}</small>
     <small v-if="rows.some(row => !row.remote && !row.uploading)" class="problem">{{ t("app.task.uploadFailed") }}</small>
     <FlareBottomSheet v-if="preview" open :title="preview.name" show-close @close="close">
       <div class="content">

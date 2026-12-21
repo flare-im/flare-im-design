@@ -46,3 +46,38 @@ it("only resolves task images online and releases the thumbnail on removal", asy
     release.mockRestore();
   }
 });
+
+it("opens submitted image, ordinary file and video attachments via the authorized reader", async () => {
+  const video = { fileId: "vid", name: "demo.mp4", contentType: "video/mp4", sizeBytes: 16 };
+  const pdf = { fileId: "pdf", name: "spec.pdf", contentType: "application/pdf", sizeBytes: 32 };
+  const read = vi.fn(async (file: { fileId: string; contentType: string }) => {
+    if (file.fileId === "pic") return new Blob(["img"], { type: "image/jpeg" });
+    if (file.fileId === "vid") return new Blob(["mp4data"], { type: "video/mp4" });
+    return new Blob(["%PDF-1.4"], { type: "application/pdf" });
+  });
+  const view = mount(defineComponent({ setup() {
+    useFlareI18nProvider("zh-CN");
+    return () => h(TaskFiles, { files: [photo, pdf, video], read });
+  } }), { attachTo: document.body });
+  try {
+    const buttons = view.findAll("button.preview");
+    // Open image -> renders <img> + download link.
+    await buttons[0].trigger("click");
+    await flushPromises();
+    expect(document.body.querySelector('img[alt="lake.jpg"]')).not.toBeNull();
+    expect(document.body.querySelector('a[download="lake.jpg"]')).not.toBeNull();
+
+    // Open ordinary file (PDF) -> renders download link without active navigation.
+    await buttons[1].trigger("click");
+    await flushPromises();
+    expect(document.body.querySelector('a[download="spec.pdf"]')).not.toBeNull();
+
+    // Open video (MP4) -> renders download link and reads through authorized reader.
+    await buttons[2].trigger("click");
+    await flushPromises();
+    expect(document.body.querySelector('a[download="demo.mp4"]')).not.toBeNull();
+    expect(read).toHaveBeenCalledWith(video);
+  } finally {
+    view.unmount();
+  }
+});

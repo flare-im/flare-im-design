@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { useFlareI18n } from "../../shared/i18n";
 import type { FlarePluginInput, FlarePluginMember } from "../../shared/contracts/plugin-ui";
 import FlareScreen from "../layout/FlareScreen.vue";
@@ -14,6 +14,7 @@ import FlareContactPicker from "../composer/FlareContactPicker.vue";
 import FlareDangerConfirm from "../scenes/FlareDangerConfirm.vue";
 import TaskRecipients from "./TaskRecipients.vue";
 import TaskFiles from "./TaskFiles.vue";
+import { extractClipboardFiles, isEditorPasteTarget } from "./task-clipboard";
 import type { FlareTaskAttachment, FlareTaskDraft, FlareTaskReader, FlareTaskRecipient, FlareTaskRow } from "./task-page";
 
 const props = defineProps<{
@@ -40,6 +41,8 @@ const initialFiles = props.task?.attachments ?? [];
 const files = shallowRef(initialFiles);
 const blocked = ref(false), picking = ref(false);
 const confirm = ref<"removeDone" | "discard">();
+const body = ref<HTMLElement>();
+const taskFiles = ref<InstanceType<typeof TaskFiles>>();
 const ids = ref([...(props.task?.assigneeIds ?? [])]);
 const offlineOrBusy = computed(() => props.offline || props.writing);
 const entries = computed(() => {
@@ -75,6 +78,18 @@ function confirmed() {
   else save(true);
   confirm.value = undefined;
 }
+function onPaste(event: ClipboardEvent) {
+  if (offlineOrBusy.value || picking.value || confirm.value || taskFiles.value?.previewing) return;
+  const root = body.value?.closest<HTMLElement>(".flare-screen") ?? body.value ?? null;
+  if (!isEditorPasteTarget(event.target, root)) return;
+  const pasted = extractClipboardFiles(event.clipboardData);
+  if (!pasted.length) return;
+  event.preventDefault();
+  event.stopPropagation();
+  taskFiles.value?.add(pasted);
+}
+onMounted(() => document.addEventListener("paste", onPaste, true));
+onBeforeUnmount(() => document.removeEventListener("paste", onPaste, true));
 defineExpose({ close });
 </script>
 
@@ -82,7 +97,7 @@ defineExpose({ close });
   <FlareScreen :title="t(task ? 'app.task.editTask' : 'app.task.createTask')" back padded surface="canvas" :content-max-width="620" @back="close">
     <FlareStatusBanner v-if="offline" :text="t('app.task.offline')" tone="warning" />
     <FlareStatusBanner v-if="error" :text="error" tone="danger" :action-text="task && !scope ? t('common.retry') : undefined" @action="plan" />
-    <section>
+    <section ref="body">
       <div class="group"><FlareAvatar :name="group" :size="28" :avatar-url="avatarUrl" group /> {{ group }}</div>
       <div class="card fields">
         <label>{{ t("app.task.title") }}
@@ -109,7 +124,7 @@ defineExpose({ close });
           </div>
         </div>
       </div>
-      <TaskFiles :files="initialFiles" :disabled="offlineOrBusy" :upload="upload" :read="read"
+      <TaskFiles ref="taskFiles" :files="initialFiles" :disabled="offlineOrBusy" :upload="upload" :read="read"
         @change="(ready, pending) => { files = ready; blocked = pending; }" />
       <div v-if="task && scope" class="card">
         <TaskRecipients editing :people="people" :recipients="scope.recipients" />
