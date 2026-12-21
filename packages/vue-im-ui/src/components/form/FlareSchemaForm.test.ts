@@ -421,3 +421,110 @@ it("an integer field has no unnamed step buttons, and stays a labelled spinbutto
   expect(wrapper.find("input").attributes("aria-label")).toBe("Rate");
   wrapper.unmount();
 });
+
+it("partitions compact root forms into group cards and keeps optional composite object and array resets via canResetField", async () => {
+  const wrapper = mount(FlareSchemaForm, {
+    props: {
+      descriptionMode: "compact",
+      defaultGroupLabel: "Basic settings",
+      helpLabel: "Help",
+      resetLabel: "Reset",
+      addLabel: "Add",
+      removeLabel: "Remove",
+      schema: {
+        type: "object",
+        required: ["requiredPlans"],
+        properties: {
+          brand: {
+            type: "string",
+            title: "Brand",
+            description:
+              "Long guidance sentence that exceeds twenty-four characters and moves to help.",
+          },
+          requiredPlans: {
+            type: "array",
+            title: "Funding plans",
+            minItems: 1,
+            items: {
+              type: "object",
+              properties: {
+                asset: { type: "string", title: "Asset", description: "Short hint." },
+              },
+            },
+          },
+          optionalObject: {
+            type: "object",
+            title: "Fallback policy",
+            properties: {
+              retries: { type: "integer", title: "Retries" },
+            },
+          },
+          optionalArray: {
+            type: "array",
+            title: "Extra rules",
+            items: {
+              type: "object",
+              properties: {
+                tag: { type: "string", title: "Tag" },
+              },
+            },
+          },
+          maxShares: { type: "integer", title: "Max shares" },
+        },
+      },
+      uiHints: {
+        brand: { order: 1 },
+        requiredPlans: { order: 2 },
+        optionalObject: { order: 3 },
+        optionalArray: { order: 4 },
+        maxShares: { group: "limits", order: 1 },
+      },
+      groupLabels: { limits: "Limits" },
+      modelValue: {
+        brand: "Flare",
+        requiredPlans: [{ asset: "CNY" }],
+        optionalObject: { retries: 2 },
+        optionalArray: [{ tag: "vip" }],
+        maxShares: 100,
+      },
+    },
+  });
+
+  // Top-level compact group cards and headings
+  const cards = wrapper.findAll(".flare-schema-form-group--card");
+  expect(cards).toHaveLength(5);
+  expect(wrapper.findAll(".flare-schema-form-heading").map((el) => el.text())).toEqual([
+    "Basic settings",
+    "Funding plans *",
+    "Fallback policy",
+    "Extra rules",
+    "Limits",
+  ]);
+  // Long description moves into FlareFieldHelp; short nested description stays inline
+  expect(wrapper.findAll("button.flare-field-help__trigger")).toHaveLength(1);
+  // Array item header renders compact index badge
+  expect(wrapper.find(".flare-schema-form-array-item__index").text()).toBe("#1");
+
+  // Required composite has no reset; optional object & optional array both render reset in card header
+  expect(wrapper.find('button[aria-label="Reset: Funding plans"]').exists()).toBe(false);
+  const resetObj = wrapper.get('button[aria-label="Reset: Fallback policy"]');
+  const resetArr = wrapper.get('button[aria-label="Reset: Extra rules"]');
+
+  await resetObj.trigger("click");
+  expect(wrapper.emitted("update:modelValue")?.[0]?.[0]).toEqual({
+    brand: "Flare",
+    requiredPlans: [{ asset: "CNY" }],
+    optionalArray: [{ tag: "vip" }],
+    maxShares: 100,
+  });
+
+  await resetArr.trigger("click");
+  expect(wrapper.emitted("update:modelValue")?.[1]?.[0]).toEqual({
+    brand: "Flare",
+    requiredPlans: [{ asset: "CNY" }],
+    optionalObject: { retries: 2 },
+    maxShares: 100,
+  });
+
+  wrapper.unmount();
+});

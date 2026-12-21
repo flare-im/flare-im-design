@@ -3,6 +3,7 @@ import { computed, useId, useSlots } from "vue";
 import { useAuthShell } from "../../shared/auth-shell";
 import { NFormItem } from "naive-ui";
 import FlareIcon from "../general/FlareIcon.vue";
+import FlareFieldHelp from "./FlareFieldHelp.vue";
 import { injectFlareFormLayout, provideFlareFormField } from "../../shared/useFlareFormField";
 // A form field wrapper — label (+ required mark), the control (default slot),
 // an optional hint, and an error message that replaces the hint when present.
@@ -19,6 +20,10 @@ const props = defineProps<{
   optionalLabel?: string;
   /** Plain-text hint; the `hint` slot takes links or buttons instead. */
   hint?: string;
+  /** On-demand field guidance shown via an accessible help popover next to the label. */
+  help?: string;
+  /** Accessible prefix for the help button when `help` is set. */
+  helpLabel?: string;
   /** Validation tone of the hint: `warning` or `success`. An error is `error`, which replaces the hint. */
   hintTone?: "warning" | "success";
   /** Informational character count under the control at its end (R6); never part of the control's name. */
@@ -106,6 +111,11 @@ const labelFor = computed(
         {{ label }}<span v-if="required && !auth" class="flare-form-field__req" aria-hidden="true">*</span>
         <span v-if="!required && optionalLabel" class="flare-form-field__optional">{{ optionalLabel }}</span>
       </label>
+      <FlareFieldHelp
+        v-if="help"
+        :label="`${helpLabel ?? 'Help'}: ${label}`"
+        :text="help"
+      />
     </div>
     <div class="flare-form-field__control">
       <slot
@@ -136,7 +146,7 @@ const labelFor = computed(
 }
 .flare-form-field.is-fill { flex: 1 1 auto; min-height: 0; }
 .flare-form-field.is-fill > .flare-form-field__control { flex: 1; min-height: 0; }
-.flare-form-field__header { display: flex; align-items: baseline; justify-content: space-between; min-width: 0; gap: var(--flare-size-spacing-sm); }
+.flare-form-field__header { display: flex; align-items: center; justify-content: flex-start; min-width: 0; gap: var(--flare-size-spacing-2xs); }
 .flare-form-field__footer { display: flex; align-items: flex-start; gap: var(--flare-size-spacing-sm); min-width: 0; }
 .flare-form-field__counter { flex: none; margin-inline-start: auto; color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-sm); font-weight: var(--flare-size-font-weight-regular); font-variant-numeric: tabular-nums; }
 .flare-form-field__label {
