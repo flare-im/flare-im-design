@@ -774,35 +774,19 @@ defineExpose({ title, canStepBack, busy, stepBack });
     :upgrade-status="upgrade.status.value"
     :on-update="upgrade.update.value"
     :upgrade-busy="upgrade.busy.value"
-    @back="back"
-    @refresh="load('refresh')"
-    @done="done"
-    @retry="load()"
-    @load-more="loadMore"
-    @filter="filter"
-    @action="action"
-    @file-action="fileAction"
-    @location-action="locationAction"
-    @protected-media-read="protectedMediaRead"
-    @qr-refresh="refreshQr"
-    @tab="tab"
+    @back="back" @refresh="load('refresh')" @done="done" @retry="load()" @load-more="loadMore"
+    @filter="filter" @action="action" @file-action="fileAction" @location-action="locationAction"
+    @protected-media-read="protectedMediaRead" @qr-refresh="refreshQr" @tab="tab"
   >
     <template v-if="contentPresentation" #content="context">
       <component :is="contentPresentation.component" v-bind="context" :content-state="top.contentState" />
     </template>
   </FlarePluginPage>
-  <FlareImagePreview
-    :show="Boolean(filePreview)"
-    :image-src="filePreview?.url ?? ''"
-    :alt="filePreview?.name ?? ''"
-    @update:show="(show) => { if (!show) filePreview = undefined; }"
-  />
+  <FlareImagePreview :show="Boolean(filePreview)" :image-src="filePreview?.url ?? ''" :alt="filePreview?.name ?? ''"
+    @update:show="(show) => { if (!show) filePreview = undefined; }" />
 </template>
 
 <style scoped>
 /* The page fills the destination it is pushed into. */
-.core-plugin-page {
-  height: 100%;
-  min-height: 0;
-}
+.core-plugin-page { height: 100%; min-height: 0; }
 </style>

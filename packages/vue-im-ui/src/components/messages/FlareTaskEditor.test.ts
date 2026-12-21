@@ -222,14 +222,14 @@ it("supports desktop Linux clipboard bridge with URL/plain-text preservation, Fl
     return item;
   });
   const submit = vi.fn();
-  let activeHandler: ((event: TaskClipboardHostEvent) => void) | null = null;
+  const active: { handler: ((event: TaskClipboardHostEvent) => void) | null } = { handler: null };
   const requestPaste = vi.fn(async (_slots: number) => ({ accepted: true }));
   const claimDelivery = vi.fn(async (_token: string): Promise<File[]> => []);
   const discardDelivery = vi.fn(async (_token: string) => {});
   const bridge: DesktopTaskClipboardBridge = {
     register(handler) {
-      activeHandler = handler;
-      return () => { if (activeHandler === handler) activeHandler = null; };
+      active.handler = handler;
+      return () => { if (active.handler === handler) active.handler = null; };
     },
     requestPaste,
     claimDelivery,
@@ -276,7 +276,7 @@ it("supports desktop Linux clipboard bridge with URL/plain-text preservation, Fl
     expect(probeTitleEvent.defaultPrevented).toBe(true);
     expect(requestPaste).toHaveBeenCalledWith(5);
     await flushPromises();
-    activeHandler?.({ status: "not_attachment" });
+    active.handler?.({ status: "not_attachment" });
     await flushPromises();
     await nextTick();
     expect(titleEl.value).toBe("任务 custom://ref-9");
@@ -293,7 +293,7 @@ it("supports desktop Linux clipboard bridge with URL/plain-text preservation, Fl
     });
     expect(probeDescEvent.defaultPrevented).toBe(true);
     await flushPromises();
-    activeHandler?.({ status: "not_attachment" });
+    active.handler?.({ status: "not_attachment" });
     await flushPromises();
     await nextTick();
     expect(descEl.value).toBe("前中段后");
@@ -305,7 +305,7 @@ it("supports desktop Linux clipboard bridge with URL/plain-text preservation, Fl
     const shotEvent = dispatchPaste(descEl, { types: [] });
     expect(shotEvent.defaultPrevented).toBe(true);
     await flushPromises();
-    activeHandler?.({ status: "ready", token: "tok-png", itemCount: 1 });
+    active.handler?.({ status: "ready", token: "tok-png", itemCount: 1 });
     await flushPromises();
     expect(claimDelivery).toHaveBeenCalledWith("tok-png");
     expect(uploaded[0]).toMatchObject({ name: "image.png", contentType: "image/png", sizeBytes: 4 });
@@ -314,7 +314,7 @@ it("supports desktop Linux clipboard bridge with URL/plain-text preservation, Fl
     const errEvent1 = dispatchPaste(descEl, { types: ["text/uri-list"], uriList: "file:///tmp/a.txt" });
     expect(errEvent1.defaultPrevented).toBe(true);
     await flushPromises();
-    activeHandler?.({ status: "error", code: "timeout" });
+    active.handler?.({ status: "error", code: "timeout" });
     await flushPromises();
 
     // Blur mid-flight clears pending state so next paste works immediately.
@@ -327,7 +327,7 @@ it("supports desktop Linux clipboard bridge with URL/plain-text preservation, Fl
     const limitEvent = dispatchPaste(descEl, { types: [] });
     expect(limitEvent.defaultPrevented).toBe(true);
     await flushPromises();
-    activeHandler?.({ status: "error", code: "size_limit" });
+    active.handler?.({ status: "error", code: "size_limit" });
     await flushPromises();
     expect(wrapper.get("small.problem").attributes("role")).toBe("alert");
 
@@ -344,7 +344,7 @@ it("supports desktop Linux clipboard bridge with URL/plain-text preservation, Fl
     await flushPromises();
     expect(uploaded).toHaveLength(4);
 
-    activeHandler?.({ status: "ready", token: "tok-race", itemCount: 2 });
+    active.handler?.({ status: "ready", token: "tok-race", itemCount: 2 });
     await flushPromises();
     expect(discardDelivery).toHaveBeenCalledWith("tok-race");
     expect(claimDelivery).toHaveBeenCalledTimes(1); // still only tok-png
@@ -370,6 +370,6 @@ it("supports desktop Linux clipboard bridge with URL/plain-text preservation, Fl
     expect(submit.mock.calls[0][0].attachments).toHaveLength(4);
   } finally {
     wrapper.unmount();
-    expect(activeHandler).toBeNull();
+    expect(active.handler).toBeNull();
   }
 });
