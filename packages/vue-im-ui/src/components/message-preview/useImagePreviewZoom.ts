@@ -123,6 +123,17 @@ export function useImagePreviewZoom(
     animateFlare(transformEl.value, from, "normal");
   }
 
+  function toggleZoomFromCenter() {
+    if (!canTransform.value) return;
+    takeZoom();
+    if (scale.value > 1) {
+      resetView();
+    } else {
+      offset.value = { x: 0, y: 0 };
+      scale.value = clampScale(2);
+    }
+  }
+
   const zoomPercentLabel = computed(() => `${Math.round(scale.value * 100)}%`);
 
   const transformStyle = computed(() => ({
@@ -197,5 +208,5 @@ export function useImagePreviewZoom(
     }
   }
 
-  return { transformEl, toggleZoom, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel, panBy };
+  return { transformEl, toggleZoom, toggleZoomFromCenter, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel, panBy };
 }

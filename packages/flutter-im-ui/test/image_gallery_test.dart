@@ -164,40 +164,42 @@ void main() {
         FlareImageContent(url: 'https://cdn.example/$i.jpg'),
     ];
 
-    testWidgets('pages with its side keys and says where it is', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => FlareImagePreview.presentGallery(
-                context,
-                images: images,
-                initialIndex: 1,
+    testWidgets(
+      'pages with its side keys and says where it is on desktop',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => FlareImagePreview.presentGallery(
+                  context,
+                  images: images,
+                  initialIndex: 1,
+                ),
+                child: const Text('open'),
               ),
-              child: const Text('open'),
             ),
           ),
-        ),
-      );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      expect(find.text('2 / 3'), findsOneWidget);
-      // The position at the top, and the marked thumbnail in the strip.
-      expect(find.bySemanticsLabel('第 2 张，共 3 张'), findsNWidgets(2));
-      await tester.tap(find.bySemanticsLabel('下一张'));
-      await tester.pump();
-      expect(find.text('3 / 3'), findsOneWidget);
-      // At the last image the next key does nothing.
-      await tester.tap(find.bySemanticsLabel('下一张'));
-      await tester.pump();
-      expect(find.text('3 / 3'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('上一张'));
-      await tester.tap(find.bySemanticsLabel('上一张'));
-      await tester.pump();
-      expect(find.text('1 / 3'), findsOneWidget);
-    });
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        expect(find.text('2 / 3'), findsOneWidget);
+        // The position at the top, and the marked thumbnail in the strip.
+        expect(find.bySemanticsLabel('第 2 张，共 3 张'), findsNWidgets(2));
+        await tester.tap(find.bySemanticsLabel('下一张'));
+        await tester.pump();
+        expect(find.text('3 / 3'), findsOneWidget);
+        // At the last image the next key does nothing.
+        await tester.tap(find.bySemanticsLabel('下一张'));
+        await tester.pump();
+        expect(find.text('3 / 3'), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('上一张'));
+        await tester.tap(find.bySemanticsLabel('上一张'));
+        await tester.pump();
+        expect(find.text('1 / 3'), findsOneWidget);
+      },
+    );
 
     Future<void> open(WidgetTester tester, {int initialIndex = 0}) async {
       await tester.pumpWidget(
@@ -218,31 +220,35 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('only the unavailable gallery arrow is dimmed', (tester) async {
-      double opacity(String label) {
-        final button = find.ancestor(
-          of: find.bySemanticsLabel(label),
-          matching: find.byType(FlareIconButton),
-        );
-        final fade = find.descendant(
-          of: button,
-          matching: find.byType(Opacity),
-        );
-        return tester.widget<Opacity>(fade).opacity;
-      }
+    testWidgets(
+      'only the unavailable gallery arrow is dimmed on desktop',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
+        double opacity(String label) {
+          final button = find.ancestor(
+            of: find.bySemanticsLabel(label),
+            matching: find.byType(FlareIconButton),
+          );
+          final fade = find.descendant(
+            of: button,
+            matching: find.byType(Opacity),
+          );
+          return tester.widget<Opacity>(fade).opacity;
+        }
 
-      await open(tester);
-      expect(opacity('上一张'), lessThan(1));
-      expect(opacity('下一张'), 1);
-      await tester.tap(find.bySemanticsLabel('下一张'));
-      await tester.pumpAndSettle();
-      expect(opacity('上一张'), 1);
-      expect(opacity('下一张'), 1);
-      await tester.tap(find.bySemanticsLabel('下一张'));
-      await tester.pumpAndSettle();
-      expect(opacity('上一张'), 1);
-      expect(opacity('下一张'), lessThan(1));
-    });
+        await open(tester);
+        expect(opacity('上一张'), lessThan(1));
+        expect(opacity('下一张'), 1);
+        await tester.tap(find.bySemanticsLabel('下一张'));
+        await tester.pumpAndSettle();
+        expect(opacity('上一张'), 1);
+        expect(opacity('下一张'), 1);
+        await tester.tap(find.bySemanticsLabel('下一张'));
+        await tester.pumpAndSettle();
+        expect(opacity('上一张'), 1);
+        expect(opacity('下一张'), lessThan(1));
+      },
+    );
 
     testWidgets('← and → page like the side keys, stopping at the ends; Esc '
         'closes', (tester) async {
@@ -263,90 +269,96 @@ void main() {
       expect(find.byType(FlareImagePreview), findsNothing);
     });
 
-    testWidgets('the strip marks the image on screen; a thumbnail opens its '
-        'image', (tester) async {
-      await open(tester);
-      final handle = tester.ensureSemantics();
-      final third = find.bySemanticsLabel('第 3 张，共 3 张');
-      expect(
-        tester.getSemantics(third),
-        matchesSemantics(
-          label: '第 3 张，共 3 张',
-          isButton: true,
-          hasSelectedState: true,
-          isSelected: false,
-          hasTapAction: true,
-        ),
-      );
-      await tester.tap(third.last);
-      await tester.pumpAndSettle();
-      expect(find.text('3 / 3'), findsOneWidget);
-      // The page and the strip agree, and keys still reach the new page.
-      expect(
-        tester.getSemantics(third.last),
-        matchesSemantics(
-          label: '第 3 张，共 3 张',
-          isButton: true,
-          hasSelectedState: true,
-          isSelected: true,
-          hasTapAction: true,
-        ),
-      );
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-      await tester.pumpAndSettle();
-      expect(find.text('2 / 3'), findsOneWidget);
-      handle.dispose();
-    });
-
-    testWidgets('a timeline gallery names who sent the picture and when', (
-      tester,
-    ) async {
-      final messages = [
-        FlareMessageData(
-          id: 'm1',
-          senderId: 'u',
-          senderName: '安娜',
-          timeLabel: '09:41',
-          content: FlareImageGroupContent(images: [images[0], images[1]]),
-        ),
-        FlareMessageData(
-          id: 'm2',
-          senderId: 'v',
-          senderName: '本',
-          timeLabel: '10:05',
-          content: FlareImageGroupContent(images: [images[2], images[0]]),
-        ),
-      ];
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: FlareMessageList(messages: messages, currentUserId: 'me'),
+    testWidgets(
+      'the strip marks the image on screen on desktop; a thumbnail opens its '
+      'image',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
+        await open(tester);
+        final handle = tester.ensureSemantics();
+        final third = find.bySemanticsLabel('第 3 张，共 3 张');
+        expect(
+          tester.getSemantics(third),
+          matchesSemantics(
+            label: '第 3 张，共 3 张',
+            isButton: true,
+            hasSelectedState: true,
+            isSelected: false,
+            hasTapAction: true,
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel(RegExp('第 2 张图片')).first);
-      await tester.pumpAndSettle();
-      Finder top(String text) => find.descendant(
-        of: find.byType(FlareImagePreview),
-        matching: find.text(text),
-      );
-      Future<void> press(LogicalKeyboardKey key) async {
-        for (var i = 0; i < 3; i++) {
-          await tester.sendKeyEvent(key);
-          await tester.pumpAndSettle();
-        }
-      }
+        );
+        await tester.tap(third.last);
+        await tester.pumpAndSettle();
+        expect(find.text('3 / 3'), findsOneWidget);
+        // The page and the strip agree, and keys still reach the new page.
+        expect(
+          tester.getSemantics(third.last),
+          matchesSemantics(
+            label: '第 3 张，共 3 张',
+            isButton: true,
+            hasSelectedState: true,
+            isSelected: true,
+            hasTapAction: true,
+          ),
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pumpAndSettle();
+        expect(find.text('2 / 3'), findsOneWidget);
+        handle.dispose();
+      },
+    );
 
-      await press(LogicalKeyboardKey.arrowRight);
-      expect(find.text('4 / 4'), findsOneWidget);
-      expect(top('本'), findsOneWidget);
-      expect(top('10:05'), findsOneWidget);
-      await press(LogicalKeyboardKey.arrowLeft);
-      expect(find.text('1 / 4'), findsOneWidget);
-      expect(top('安娜'), findsOneWidget);
-      expect(top('09:41'), findsOneWidget);
-    });
+    testWidgets(
+      'a timeline gallery names who sent the picture and when on desktop',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
+        final messages = [
+          FlareMessageData(
+            id: 'm1',
+            senderId: 'u',
+            senderName: '安娜',
+            timeLabel: '09:41',
+            content: FlareImageGroupContent(images: [images[0], images[1]]),
+          ),
+          FlareMessageData(
+            id: 'm2',
+            senderId: 'v',
+            senderName: '本',
+            timeLabel: '10:05',
+            content: FlareImageGroupContent(images: [images[2], images[0]]),
+          ),
+        ];
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: FlareMessageList(messages: messages, currentUserId: 'me'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel(RegExp('第 2 张图片')).first);
+        await tester.pumpAndSettle();
+        Finder top(String text) => find.descendant(
+          of: find.byType(FlareImagePreview),
+          matching: find.text(text),
+        );
+        Future<void> press(LogicalKeyboardKey key) async {
+          for (var i = 0; i < 3; i++) {
+            await tester.sendKeyEvent(key);
+            await tester.pumpAndSettle();
+          }
+        }
+
+        await press(LogicalKeyboardKey.arrowRight);
+        expect(find.text('4 / 4'), findsOneWidget);
+        expect(top('本'), findsOneWidget);
+        expect(top('10:05'), findsOneWidget);
+        await press(LogicalKeyboardKey.arrowLeft);
+        expect(find.text('1 / 4'), findsOneWidget);
+        expect(top('安娜'), findsOneWidget);
+        expect(top('09:41'), findsOneWidget);
+      },
+    );
 
     testWidgets('a sideways swipe pages', (tester) async {
       await tester.pumpWidget(
@@ -478,8 +490,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('3 / 3'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('下载'));
-      await tester.tap(find.bySemanticsLabel('上一张'));
-      await tester.tap(find.bySemanticsLabel('上一张'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pump();
       expect(find.text('1 / 3'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('下载'));
@@ -522,7 +534,8 @@ void main() {
   });
 
   testWidgets(
-    'the close key closes a gallery, the paging keys do not cover it',
+    'the close key closes a gallery, the paging keys do not cover it on desktop',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
     (tester) async {
       var closed = 0;
       var previous = 0;
@@ -554,6 +567,217 @@ void main() {
         ),
       );
       expect(key.height, lessThan(100));
+    },
+  );
+
+  testWidgets(
+    'phone preview fits image unobstructed between compact header and bottom '
+    'bar across portrait, landscape safe areas, long image and protected mode',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      for (final scenario in [
+        (
+          name: 'portrait-long',
+          size: const Size(390, 844),
+          padding: const EdgeInsets.only(top: 47, bottom: 34),
+          aspect: 900 / 2800,
+          protected: false,
+        ),
+        (
+          name: 'landscape-safe',
+          size: const Size(844, 390),
+          padding: const EdgeInsets.only(left: 47, right: 47, bottom: 21),
+          aspect: 1200 / 800,
+          protected: false,
+        ),
+        (
+          name: 'portrait-protected',
+          size: const Size(390, 844),
+          padding: const EdgeInsets.only(top: 47, bottom: 34),
+          aspect: 900 / 1200,
+          protected: true,
+        ),
+      ]) {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = scenario.size;
+        tester.view.padding = FakeViewPadding(
+          left: scenario.padding.left,
+          top: scenario.padding.top,
+          right: scenario.padding.right,
+          bottom: scenario.padding.bottom,
+        );
+        var moved = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            home: FlareImagePreview(
+              show: true,
+              imageSrc: 'https://cdn.example/a.png',
+              showZoomButton: !scenario.protected,
+              author: scenario.protected ? null : '安娜',
+              timeLabel: scenario.protected ? null : '09:41',
+              fileName: scenario.protected ? null : 'IMG_secret.png',
+              galleryIndex: scenario.protected ? null : 0,
+              galleryCount: scenario.protected ? null : 3,
+              onClose: () {},
+              onDownload: scenario.protected ? null : () {},
+              onPrevious: null,
+              onNext: scenario.protected ? null : () => moved++,
+              imageBuilder: (_, _) => AspectRatio(
+                aspectRatio: scenario.aspect,
+                child: const ColoredBox(
+                  key: ValueKey('phone-stage-image'),
+                  color: Colors.teal,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('IMG_secret.png'), findsNothing, reason: scenario.name);
+        expect(find.text('09:41'), findsNothing, reason: scenario.name);
+        expect(find.byType(ListView), findsNothing, reason: scenario.name);
+
+        final closeRect = tester.getRect(find.bySemanticsLabel('关闭预览'));
+        final imageRect = tester.getRect(
+          find.byKey(const ValueKey('phone-stage-image')),
+        );
+        // Top and horizontal safe areas + compact top bar do not occlude image edges.
+        expect(
+          closeRect.top,
+          greaterThanOrEqualTo(scenario.padding.top),
+          reason: scenario.name,
+        );
+        expect(
+          imageRect.top,
+          greaterThanOrEqualTo(closeRect.bottom - 0.5),
+          reason: scenario.name,
+        );
+        expect(
+          imageRect.left,
+          greaterThanOrEqualTo(scenario.padding.left - 0.5),
+          reason: scenario.name,
+        );
+        expect(
+          imageRect.right,
+          lessThanOrEqualTo(scenario.size.width - scenario.padding.right + 0.5),
+          reason: scenario.name,
+        );
+
+        if (scenario.protected) {
+          expect(find.bySemanticsLabel('旋转 90°'), findsNothing);
+          expect(find.bySemanticsLabel('放大图片'), findsNothing);
+          expect(find.bySemanticsLabel('下载'), findsNothing);
+          expect(
+            imageRect.bottom,
+            lessThanOrEqualTo(
+              scenario.size.height - scenario.padding.bottom + 0.5,
+            ),
+            reason: scenario.name,
+          );
+        } else {
+          expect(find.text('安娜'), findsOneWidget, reason: scenario.name);
+          expect(find.text('1 / 3'), findsOneWidget, reason: scenario.name);
+          final rotateRect = tester.getRect(find.bySemanticsLabel('旋转 90°'));
+          final zoomRect = tester.getRect(find.bySemanticsLabel('放大图片'));
+          final downloadRect = tester.getRect(find.bySemanticsLabel('下载'));
+          // Bottom action bar sits above bottom safe area and does not cover image bottom.
+          expect(
+            rotateRect.bottom,
+            lessThanOrEqualTo(
+              scenario.size.height - scenario.padding.bottom + 0.5,
+            ),
+            reason: scenario.name,
+          );
+          expect(
+            zoomRect.top,
+            closeTo(rotateRect.top, 0.5),
+            reason: scenario.name,
+          );
+          expect(
+            downloadRect.top,
+            closeTo(rotateRect.top, 0.5),
+            reason: scenario.name,
+          );
+          expect(
+            imageRect.bottom,
+            lessThanOrEqualTo(rotateRect.top + 0.5),
+            reason: scenario.name,
+          );
+          // Screen-reader / keyboard reachable paging keeps boundary enabled state.
+          final prevNode = tester.getSemantics(find.bySemanticsLabel('上一张'));
+          final nextNode = tester.getSemantics(find.bySemanticsLabel('下一张'));
+          expect(
+            prevNode,
+            matchesSemantics(
+              label: '上一张',
+              isButton: true,
+              hasEnabledState: true,
+              isEnabled: false,
+            ),
+            reason: scenario.name,
+          );
+          expect(
+            nextNode,
+            matchesSemantics(
+              label: '下一张',
+              isButton: true,
+              hasEnabledState: true,
+              isEnabled: true,
+              hasTapAction: true,
+            ),
+            reason: scenario.name,
+          );
+          tester.semantics.tap(find.semantics.byLabel('下一张'));
+          await tester.pump();
+          expect(moved, 1, reason: scenario.name);
+        }
+        tester.view.reset();
+      }
+      handle.dispose();
+    },
+  );
+
+  testWidgets(
+    'narrow desktop keeps PC layout (author, time, strip, top controls) and only hides fileName',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(480, 720);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => FlareImagePreview.presentGallery(
+                context,
+                images: const [
+                  FlareImageContent(
+                    url: 'https://cdn.example/1.jpg',
+                    localPath: '/tmp/narrow_secret.png',
+                  ),
+                  FlareImageContent(url: 'https://cdn.example/2.jpg'),
+                ],
+                authorAt: (_) => '安娜',
+                timeLabelAt: (_) => '09:41',
+                onDownload: (_) {},
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('安娜'), findsOneWidget);
+      expect(find.text('09:41'), findsOneWidget);
+      expect(find.text('narrow_secret.png'), findsNothing);
+      expect(find.byType(ListView), findsOneWidget);
+      final rotateRect = tester.getRect(find.bySemanticsLabel('旋转 90°'));
+      final viewerRect = tester.getRect(find.byType(InteractiveViewer));
+      // Desktop controls stay above the viewer, not below it.
+      expect(rotateRect.bottom, lessThanOrEqualTo(viewerRect.top + 1));
     },
   );
 

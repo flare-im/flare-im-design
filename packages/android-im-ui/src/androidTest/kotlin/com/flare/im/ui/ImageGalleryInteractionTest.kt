@@ -6,7 +6,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -174,7 +173,7 @@ class ImageGalleryInteractionTest {
     ))
 
     @OptIn(ExperimentalTestApi::class)
-    @Test fun thumbnailsAndKeysChangeThePictureLabelsAndSaveTargetTogether() {
+    @Test fun keysAndSwipeChangeThePictureAuthorAndSaveTargetWithoutTimeOrStrip() {
         var show by mutableStateOf(true)
         val saves = mutableListOf<Int>()
         val gallery = FlareTimelineGallery(pages) { saves += pages.indexOf(it) }
@@ -186,19 +185,19 @@ class ImageGalleryInteractionTest {
         fun tile(position: Int) = compose.onNodeWithContentDescription(
             "${strings.imagePreviewOpen} ${strings.imagePreviewPosition(position, pages.size)}",
         )
-        tile(2).assertIsSelected()
+        tile(2).assertDoesNotExist()
         compose.onNodeWithText("Ivy").assertExists()
-        compose.onNodeWithText("09:32").assertExists()
-        tile(1).performClick().assertIsSelected()
+        compose.onNodeWithText("09:32").assertDoesNotExist()
+        compose.onNodeWithContentDescription(strings.imagePreviewPrevious).performClick()
         compose.onNodeWithText("Ann").assertExists()
-        compose.onNodeWithText("08:13").assertExists()
+        compose.onNodeWithText("08:13").assertDoesNotExist()
         compose.onNodeWithContentDescription(strings.download).performClick()
         compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
-        tile(2).assertIsSelected()
+        compose.onNodeWithContentDescription(strings.imagePreviewPosition(2, pages.size)).assertExists()
         compose.onNodeWithContentDescription(strings.download).performClick()
         compose.runOnIdle { assertEquals(listOf(0, 1), saves) }
         compose.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
-        tile(1).assertIsSelected()
+        compose.onNodeWithContentDescription(strings.imagePreviewPosition(1, pages.size)).assertExists()
         compose.onRoot().performKeyInput { pressKey(Key.Escape) }
         compose.onNodeWithContentDescription(strings.imagePreviewClose).assertDoesNotExist()
     }

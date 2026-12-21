@@ -411,9 +411,10 @@ void main() {
       expect(shown, ['m1#1', 'm2#0', 'm1#1', 'm1#0']);
     });
 
-    testWidgets('shows the thumbnail while the full size loads', (
-      tester,
-    ) async {
+    testWidgets(
+      'shows the thumbnail while the full size loads',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
       final images = [
         const FlareImageContent(
           url: 'https://cdn.example/full.jpg',
@@ -455,7 +456,10 @@ void main() {
       expect(strip, findsOneWidget);
     });
 
-    testWidgets('builds strip tiles as they scroll into view', (tester) async {
+    testWidgets(
+      'builds strip tiles as they scroll into view',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
       final images = [
         for (var i = 0; i < 200; i++)
           FlareImageContent(url: 'https://cdn.example/$i.jpg'),

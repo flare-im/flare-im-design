@@ -131,6 +131,32 @@ public struct ImagePreviewView: View {
             ZStack {
                 colors.mediaStage.ignoresSafeArea()
 
+                #if os(iOS)
+                VStack(spacing: 0) {
+                    phoneToolbar
+                    MediaDownloadIssueView(state: downloadState, retry: onDownload)
+                        .environment(\.flareMessageBodyForeground, colors.mediaOnStage)
+                    ZStack {
+                        imageContent.id(galleryIndex).offset(y: dragOffset)
+                        if pages {
+                            HStack(spacing: 0) {
+                                accessiblePageButton("chevron-left", label: strings.imagePreviewPrevious, onPrevious)
+                                    .keyboardShortcut(.leftArrow, modifiers: [])
+                                accessiblePageButton("chevron-right", label: strings.imagePreviewNext, onNext)
+                                    .keyboardShortcut(.rightArrow, modifiers: [])
+                            }
+                            .allowsHitTesting(false)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .contentShape(Rectangle())
+                    .simultaneousGesture(dismissDrag)
+                    if hasPhoneBottomActions {
+                        phoneActionBar
+                    }
+                }
+                #else
                 VStack(spacing: 0) {
                     toolbar
                     MediaDownloadIssueView(state: downloadState, retry: onDownload)
@@ -154,6 +180,7 @@ public struct ImagePreviewView: View {
                     .simultaneousGesture(dismissDrag)
                     if let thumbnails { thumbnails }
                 }
+                #endif
             }
             .onChange(of: galleryIndex) { _ in
                 transform = ImagePreviewTransform(scale: zoomMin)
@@ -175,14 +202,82 @@ public struct ImagePreviewView: View {
         return items[galleryIndex]
     }
 
+    private var canTransformControls: Bool {
+        providedImageContent == nil && !imageSrc.isEmpty
+    }
+
+    private var hasSaveAction: Bool {
+        !downloadState.hasIssue && FlareMediaKey.resolve(
+            canDownload: onDownload != nil,
+            downloading: downloadState.isDownloading,
+            saved: downloadState.isSaved,
+            canReveal: onReveal != nil
+        ) != nil
+    }
+
+    private var hasPhoneBottomActions: Bool {
+        canTransformControls || hasSaveAction
+    }
+
+    private var phoneToolbar: some View {
+        HStack(spacing: FlareSizes.spacingSm) {
+            circleButton("close", label: strings.imagePreviewClose, onClose)
+                .keyboardShortcut(.cancelAction)
+            if let author, !author.isEmpty {
+                Text(verbatim: author)
+                    .font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            Spacer(minLength: 0)
+            if pages, let galleryIndex, let galleryCount {
+                Text(verbatim: "\(galleryIndex + 1) / \(galleryCount)")
+                    .font(.system(size: FlareSizes.fontSizeLg))
+                    .fixedSize()
+                    .accessibilityLabel(strings.imagePreviewPosition(galleryIndex + 1, galleryCount))
+            }
+        }
+        .foregroundColor(colors.mediaOnStage)
+        .padding(.horizontal, FlareSizes.spacingSm)
+        .padding(.vertical, FlareSizes.spacingXs)
+    }
+
+    private var phoneActionBar: some View {
+        HStack(spacing: FlareSizes.spacingSm) {
+            if canTransformControls {
+                circleButton("rotate", label: strings.imagePreviewRotate) {
+                    transform.rotate(minimum: zoomMin)
+                    dragOffset = 0
+                }
+                if zoomMax > zoomMin {
+                    circleButton(scale > zoomMin ? "zoom-out" : "zoom-in",
+                                 label: scale > zoomMin ? strings.imageZoomReset : strings.imageZoomIn, toggleZoom)
+                }
+            }
+            saveKey
+        }
+        .foregroundColor(colors.mediaOnStage)
+        .padding(.horizontal, FlareSizes.spacingMd)
+        .padding(.vertical, FlareSizes.spacingXs)
+    }
+
+    /// Screen-reader and hardware-keyboard paging control kept out of the visual image viewport on phones.
+    private func accessiblePageButton(_ icon: String, label: String, _ action: (() -> Void)?) -> some View {
+        Button { action?() } label: {
+            Image(systemName: flareIconSymbol(icon))
+                .frame(width: 1, height: 1)
+                .opacity(0.01)
+        }
+        .buttonStyle(.plain)
+        .disabled(action == nil)
+        .accessibilityLabel(label)
+    }
+
     private var toolbar: some View {
         HStack(spacing: FlareSizes.spacingSm) {
             circleButton("close", label: strings.imagePreviewClose, onClose)
                 .keyboardShortcut(.cancelAction)
             VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
-                if let name = Self.fileName(downloadState.fileName, source: imageSrc, local: allowLocalFile) {
-                    Text(verbatim: name).font(.system(size: FlareSizes.fontSizeSm)).truncationMode(.middle)
-                }
                 if let author, !author.isEmpty {
                     Text(verbatim: author).font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
                 }
@@ -199,7 +294,7 @@ public struct ImagePreviewView: View {
                     .fixedSize()
                     .accessibilityLabel(strings.imagePreviewPosition(galleryIndex + 1, galleryCount))
             }
-            if providedImageContent == nil && !imageSrc.isEmpty {
+            if canTransformControls {
                 circleButton("rotate", label: strings.imagePreviewRotate) {
                     transform.rotate(minimum: zoomMin)
                     dragOffset = 0

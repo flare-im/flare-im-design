@@ -106,7 +106,7 @@ class _FlareImageGalleryState extends State<_FlareImageGallery> {
       downloadIssue: flareMediaIssueLabel(state, FlareStrings.of(context)),
       author: widget.authorAt?.call(index),
       timeLabel: widget.timeLabelAt?.call(index),
-      footer: widget.images.length > 1
+      footer: !_isPhonePreview(context) && widget.images.length > 1
           ? _GalleryStrip(images: widget.images, selected: index, onSelect: _go)
           : null,
       onClose: widget.onClose,
@@ -270,4 +270,121 @@ class _GalleryStripState extends State<_GalleryStrip> {
       ),
     );
   }
+}
+
+extension _FlareImagePreviewPhoneChrome on _FlareImagePreviewState {
+  Widget _phoneHeader(FlareStrings strings) {
+    final colors = FlareColors.of(context);
+    final author = widget.author ?? '';
+    final position = _pages
+        ? '${widget.galleryIndex! + 1} / ${widget.galleryCount}'
+        : null;
+    const positionStyle = TextStyle(
+      color: Colors.white,
+      fontSize: FlareSizes.fontSizeLg,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: FlareSizes.spacingSm,
+        vertical: FlareSizes.spacingXs,
+      ),
+      child: Row(
+        children: [
+          _circleButton('close', strings.closePreview, widget.onClose),
+          const SizedBox(width: FlareSizes.spacingSm),
+          Expanded(
+            child: author.isEmpty
+                ? const SizedBox.shrink()
+                : Text(
+                    author,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.mediaOnStage,
+                      fontSize: FlareSizes.fontSizeLg,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+          ),
+          if (position != null) ...[
+            const SizedBox(width: FlareSizes.spacingSm),
+            Semantics(
+              container: true,
+              label: strings.imagePreviewPosition(
+                widget.galleryIndex! + 1,
+                widget.galleryCount!,
+              ),
+              excludeSemantics: true,
+              child: Text(position, style: positionStyle),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _phoneActionBar(List<Widget> controls) => Padding(
+    padding: const EdgeInsets.symmetric(
+      horizontal: FlareSizes.spacingMd,
+      vertical: FlareSizes.spacingXs,
+    ),
+    child: Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: FlareSizes.spacingSm,
+        runSpacing: FlareSizes.spacingSm,
+        children: controls,
+      ),
+    ),
+  );
+
+  Widget _phonePageControl({
+    required String icon,
+    required String label,
+    required VoidCallback? onTap,
+    required bool focused,
+    required ValueChanged<bool> onFocusChange,
+  }) => Focus(
+    includeSemantics: false,
+    skipTraversal: onTap == null,
+    onFocusChange: onFocusChange,
+    onKeyEvent: (_, event) {
+      if (onTap == null ||
+          event is! KeyDownEvent ||
+          (event.logicalKey != LogicalKeyboardKey.enter &&
+              event.logicalKey != LogicalKeyboardKey.space)) {
+        return KeyEventResult.ignored;
+      }
+      onTap();
+      return KeyEventResult.handled;
+    },
+    child: Semantics(
+      container: true,
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: IgnorePointer(
+        ignoring: !focused,
+        child: Opacity(
+          opacity: focused ? 1 : 0,
+          alwaysIncludeSemantics: false,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: focused
+                  ? Border.all(
+                      color: FlareColors.of(context).mediaOnStage,
+                      width: FlareSizes.componentFocusRingWidth,
+                    )
+                  : null,
+            ),
+            child: _circleButton(icon, label, onTap),
+          ),
+        ),
+      ),
+    ),
+  );
 }

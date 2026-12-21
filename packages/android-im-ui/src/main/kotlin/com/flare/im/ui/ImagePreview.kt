@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -46,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -65,9 +67,12 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -178,6 +183,7 @@ fun ImagePreview(
     onCancelSave: (() -> Unit)? = null,
     thumbnail: String? = null,
     retryImage: (suspend () -> FlareImageContent?)? = null,
+    author: String? = null,
 ) {
     if (!show) return
     val strings = flareStrings()
@@ -187,6 +193,11 @@ fun ImagePreview(
     val pages = galleryIndex != null && (galleryCount ?: 0) > 1
     val transform = remember(imageSrc, galleryIndex) { PreviewTransform() }
     val dismissAfter = with(LocalDensity.current) { DismissDistance.toPx() }
+    val controls = imagePreviewControls(strings, onDownload != null, downloading, saved, onReveal != null, mediaLocateLabel())
+    val closeControl = controls.first { it.id == "close" }
+    val mediaControl = controls.firstOrNull { it.id == "download" || it.id == "reveal" }
+    val canTransformControls = image == null && !loading && imageSrc.isNotBlank()
+    val hasBottomActions = canTransformControls || mediaControl != null || (onDownload != null && downloading) || (downloading && onCancelSave != null)
     FlareNativeBackEffect(enabled = onClose != null) { onClose?.invoke() }
     LaunchedEffect(focus, galleryIndex) { focus.requestFocus() }
     // The backdrop thins to half as the swipe nears the distance, so the chat behind shows through.
@@ -200,26 +211,66 @@ fun ImagePreview(
             .windowInsetsPadding(WindowInsets.safeDrawing),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier.fillMaxWidth().padding(FlareSizes.spacingSm),
-            contentAlignment = Alignment.Center,
+        // Compact phone top bar: close, sender (1 line), and page counter only.
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingXs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                imagePreviewControls(strings, onDownload != null, downloading, saved, onReveal != null, mediaLocateLabel()).forEach { control ->
-                    when (control.id) {
-                        "close" -> CircleButton(control, onClose)
-                        "download" -> CircleButton(control, onDownload)
-                        "reveal" -> CircleButton(control, onReveal)
-                    }
-                    if (control.id == "close") {
-                        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                        if (image == null && !loading && imageSrc.isNotBlank()) {
-                            val zoomed = transform.scale > 1f
-                            CircleButton(FlareIconControlSpec("zoom", if (zoomed) "zoom-out" else "zoom-in",
-                                if (zoomed) strings.imageZoomReset else strings.imageZoomIn), transform::toggleZoom)
-                            CircleButton(FlareIconControlSpec("rotate", "rotate", strings.imagePreviewRotate), transform::rotate)
-                        }
-                    }
+            CircleButton(closeControl, onClose)
+            Box(Modifier.weight(1f)) {
+                if (!author.isNullOrBlank()) {
+                    Text(
+                        author,
+                        color = colors.mediaOnStage,
+                        fontSize = FlareSizes.fontSizeLg,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (galleryIndex != null && galleryCount != null && pages) {
+                Text(
+                    "${galleryIndex + 1} / $galleryCount",
+                    color = colors.mediaOnStage,
+                    fontSize = FlareSizes.fontSizeLg,
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = strings.imagePreviewPosition(galleryIndex + 1, galleryCount)
+                    },
+                )
+            }
+        }
+        // Unobstructed image viewport bounded cleanly between compact top bar and bottom action bar.
+        Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
+            key(imageSrc, galleryIndex) {
+                transform.Picture(imageSrc, loading, image, pages, dismissAfter, onClose, onPrevious, onNext, thumbnail, retryImage)
+            }
+            if (pages) {
+                Box(Modifier.align(Alignment.CenterStart).padding(FlareSizes.spacingSm)) {
+                    AccessiblePageButton(FlareIconControlSpec("previous", "chevron-left", strings.imagePreviewPrevious, enabled = onPrevious != null), onPrevious)
+                }
+                Box(Modifier.align(Alignment.CenterEnd).padding(FlareSizes.spacingSm)) {
+                    AccessiblePageButton(FlareIconControlSpec("next", "chevron-right", strings.imagePreviewNext, enabled = onNext != null), onNext)
+                }
+            }
+        }
+        footer?.invoke()
+        if (hasBottomActions) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
+                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (canTransformControls) {
+                    CircleButton(FlareIconControlSpec("rotate", "rotate", strings.imagePreviewRotate), transform::rotate)
+                    val zoomed = transform.scale > 1f
+                    CircleButton(FlareIconControlSpec("zoom", if (zoomed) "zoom-out" else "zoom-in",
+                        if (zoomed) strings.imageZoomReset else strings.imageZoomIn), transform::toggleZoom)
+                }
+                when (mediaControl?.id) {
+                    "download" -> CircleButton(mediaControl, onDownload)
+                    "reveal" -> CircleButton(mediaControl, onReveal)
                 }
                 if (onDownload != null && downloading) DownloadProgressRing(progressPct, tint = colors.mediaOnStage)
                 if (downloading && onCancelSave != null) {
@@ -227,30 +278,6 @@ fun ImagePreview(
                 }
             }
         }
-        if (galleryIndex != null && galleryCount != null && pages) {
-            Text(
-                "${galleryIndex + 1} / $galleryCount",
-                color = colors.mediaOnStage,
-                fontSize = FlareSizes.fontSizeLg,
-                modifier = Modifier.padding(horizontal = FlareSizes.touchTarget).clearAndSetSemantics {
-                    contentDescription = strings.imagePreviewPosition(galleryIndex + 1, galleryCount)
-                },
-            )
-        }
-        Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
-            key(imageSrc, galleryIndex) {
-                transform.Picture(imageSrc, loading, image, pages, dismissAfter, onClose, onPrevious, onNext, thumbnail, retryImage)
-            }
-            if (pages) {
-                Box(Modifier.align(Alignment.CenterStart).padding(FlareSizes.spacingSm)) {
-                    CircleButton(FlareIconControlSpec("previous", "chevron-left", strings.imagePreviewPrevious, enabled = onPrevious != null), onPrevious)
-                }
-                Box(Modifier.align(Alignment.CenterEnd).padding(FlareSizes.spacingSm)) {
-                    CircleButton(FlareIconControlSpec("next", "chevron-right", strings.imagePreviewNext, enabled = onNext != null), onNext)
-                }
-            }
-        }
-        footer?.invoke()
     }
 }
 
@@ -470,6 +497,28 @@ private fun ImagePreviewFailed(strings: FlareStrings, onRetry: (() -> Unit)?) {
     }
 }
 
+/** Screen-reader and keyboard-focus paging entry that stays invisible during touch viewing. */
+@Composable
+private fun AccessiblePageButton(control: FlareIconControlSpec, onClick: (() -> Unit)?) {
+    var focused by remember { mutableStateOf(false) }
+    val tint = flareColors().mediaOnStage
+    Box(
+        Modifier
+            .onFocusChanged { focused = it.isFocused }
+            .size(if (focused) FlareSizes.touchTarget else 1.dp)
+            .graphicsLayer { alpha = if (focused) 1f else 0f }
+            .navigationFocusRing()
+            .semantics { contentDescription = control.label }
+            .clickable(enabled = control.enabled, role = Role.Button) { onClick?.invoke() },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (focused) {
+            Box(Modifier.matchParentSize().clip(CircleShape).background(tint.copy(alpha = FlareOpacity.tintStrong)))
+            Icon(flareIconVector(control.icon), null, tint = tint)
+        }
+    }
+}
+
 /** A glyph on a translucent disc the size of the touch target. */
 @Composable
 private fun CircleButton(control: FlareIconControlSpec, onClick: (() -> Unit)?) {
@@ -521,14 +570,8 @@ internal fun ImageGalleryPreview(
         onNext = if (page.index < items.lastIndex) ({ select(page.index + 1) }) else null,
         saved = state?.isSaved == true,
         onReveal = page.onReveal,
-        footer = {
-            MediaDownloadFeedback(state, page.onDownload)
-            page.item.fileName(state)?.let {
-                Text(it, color = flareColors().mediaOnStage, maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            }
-            ImageGalleryStrip(items, page.index, ::select)
-        },
+        author = page.item.senderName.ifBlank { null },
+        footer = { MediaDownloadFeedback(state, page.onDownload) },
     ) }
 }
 

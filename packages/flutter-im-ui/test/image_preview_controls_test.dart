@@ -215,7 +215,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(cancel, findsNothing);
-      expect(find.text('iris.png'), findsOneWidget);
+      // Viewer hides fileName while preserving download state fileName and helper.
+      expect(find.text('iris.png'), findsNothing);
+      expect(
+        tester
+            .widget<FlareImagePreview>(find.byType(FlareImagePreview))
+            .fileName,
+        'iris.png',
+      );
       expect(flareLocalFileName('https://example.invalid/file?token'), isNull);
     },
   );
@@ -257,16 +264,38 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('C133 names only the current trusted file', (tester) async {
+  testWidgets(
+    'C133 desktop hides viewer fileName while keeping author and time',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      await open(tester);
+      expect(find.text('Ada'), findsOneWidget);
+      expect(find.text('12:34'), findsOneWidget);
+      expect(find.text('orchid.png'), findsNothing);
+      expect(find.textContaining('/private'), findsNothing);
+      expect(
+        tester
+            .widget<FlareImagePreview>(find.byType(FlareImagePreview))
+            .fileName,
+        'orchid.png',
+      );
+      await tester.tap(find.bySemanticsLabel('下一张'));
+      await tester.pump();
+      expect(find.text('orchid.png'), findsNothing);
+      expect(find.textContaining('remote'), findsNothing);
+    },
+  );
+
+  testWidgets('C133 phone hides fileName, time, and thumbnail strip', (
+    tester,
+  ) async {
     await open(tester);
     expect(find.text('Ada'), findsOneWidget);
-    expect(find.text('12:34'), findsOneWidget);
-    expect(find.text('orchid.png'), findsOneWidget);
-    expect(find.textContaining('/private'), findsNothing);
-    await tester.tap(find.bySemanticsLabel('下一张'));
-    await tester.pump();
+    expect(find.text('12:34'), findsNothing);
     expect(find.text('orchid.png'), findsNothing);
-    expect(find.textContaining('remote'), findsNothing);
+    expect(find.textContaining('/private'), findsNothing);
+    expect(find.byType(ListView), findsNothing);
+    expect(find.text('1 / 2'), findsOneWidget);
   });
 
   testWidgets('C136 rotating refits and paging resets the angle', (

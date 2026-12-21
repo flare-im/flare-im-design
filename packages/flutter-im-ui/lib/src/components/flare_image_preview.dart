@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import '../models/image_gallery.dart' show flareLocalFileName;
 import '../models/image_copy.dart';
 import '../models/message_content.dart';
+import '../platform/flare_platform.dart'
+    show FlarePointerKind, flareCapabilitiesOf;
 import 'flare_image_placeholder.dart';
 import 'flare_media_image.dart';
 import '../tokens/flare_strings.dart';
@@ -19,6 +21,13 @@ import 'media_issue.dart' show flareMediaIssueLabel;
 
 part 'flare_image_gallery.dart';
 part 'flare_preview_original.dart';
+
+/// Phone preview layout follows coarse non-hover input capabilities, never
+/// viewport width alone, so narrow desktop windows keep desktop controls.
+bool _isPhonePreview(BuildContext context) {
+  final capabilities = flareCapabilitiesOf(context);
+  return capabilities.pointer == FlarePointerKind.coarse && !capabilities.hover;
+}
 
 /// Full-screen image viewer — zoom/pan, download with progress. Spec:
 /// Media/ImagePreviewModal (`FlareImagePreview`). Renders nothing when [show]
@@ -258,6 +267,8 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
   final _viewer = GlobalKey();
   final _pointers = <int>{};
   bool _copyFocused = false;
+  bool _prevFocused = false;
+  bool _nextFocused = false;
   late final AnimationController _motion;
 
   @override
@@ -558,53 +569,139 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
     final close = widget.onClose;
     final previous = widget.onPrevious;
     final next = widget.onNext;
-    final view = Material(
-      color: Colors.black.withValues(alpha: 1 - fade),
-      child: SafeArea(
-        child: Column(
-          children: [
-            FlareHeaderIconScope(child: _header(strings)),
-            Expanded(
-              child: ClipRect(
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: _stage()),
-                    if (_pull.dx != 0) Positioned.fill(child: _neighbor()),
-                    if (_pages) ...[
-                      Positioned(
-                        left: FlareSizes.spacingSm,
-                        top: 0,
-                        bottom: 0,
-                        child: Center(
-                          child: _circleButton(
-                            'chevron-left',
-                            strings.imagePreviewPrevious,
-                            widget.onPrevious,
+    final phone = _isPhonePreview(context);
+    final controls = _controls(strings);
+    final Widget view;
+    if (phone) {
+      view = Material(
+        color: Colors.black.withValues(alpha: 1 - fade),
+        child: FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: SafeArea(
+                  child: Column(
+                    children: [
+                      FlareHeaderIconScope(child: _phoneHeader(strings)),
+                      Expanded(
+                        child: ClipRect(
+                          child: Stack(
+                            children: [
+                              Positioned.fill(child: _stage()),
+                              if (_pull.dx != 0)
+                                Positioned.fill(child: _neighbor()),
+                            ],
                           ),
                         ),
                       ),
-                      Positioned(
-                        right: FlareSizes.spacingSm,
-                        top: 0,
-                        bottom: 0,
-                        child: Center(
-                          child: _circleButton(
-                            'chevron-right',
-                            strings.imagePreviewNext,
-                            widget.onNext,
+                      if (controls.isNotEmpty)
+                        FocusTraversalOrder(
+                          order: const NumericFocusOrder(1),
+                          child: FlareHeaderIconScope(
+                            child: _phoneActionBar(controls),
                           ),
                         ),
-                      ),
+                      ?widget.footer,
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-            ?widget.footer,
-          ],
+              if (_pages) ...[
+                Positioned(
+                  left: FlareSizes.spacingSm,
+                  top: 0,
+                  bottom: 0,
+                  child: SafeArea(
+                    child: Center(
+                      child: FocusTraversalOrder(
+                        order: const NumericFocusOrder(2),
+                        child: _phonePageControl(
+                          icon: 'chevron-left',
+                          label: strings.imagePreviewPrevious,
+                          onTap: widget.onPrevious,
+                          focused: _prevFocused,
+                          onFocusChange: (focused) =>
+                              setState(() => _prevFocused = focused),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: FlareSizes.spacingSm,
+                  top: 0,
+                  bottom: 0,
+                  child: SafeArea(
+                    child: Center(
+                      child: FocusTraversalOrder(
+                        order: const NumericFocusOrder(3),
+                        child: _phonePageControl(
+                          icon: 'chevron-right',
+                          label: strings.imagePreviewNext,
+                          onTap: widget.onNext,
+                          focused: _nextFocused,
+                          onFocusChange: (focused) =>
+                              setState(() => _nextFocused = focused),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    } else {
+      view = Material(
+        color: Colors.black.withValues(alpha: 1 - fade),
+        child: SafeArea(
+          child: Column(
+            children: [
+              FlareHeaderIconScope(child: _header(strings, controls)),
+              Expanded(
+                child: ClipRect(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(child: _stage()),
+                      if (_pull.dx != 0) Positioned.fill(child: _neighbor()),
+                      if (_pages) ...[
+                        Positioned(
+                          left: FlareSizes.spacingSm,
+                          top: 0,
+                          bottom: 0,
+                          child: Center(
+                            child: _circleButton(
+                              'chevron-left',
+                              strings.imagePreviewPrevious,
+                              widget.onPrevious,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          right: FlareSizes.spacingSm,
+                          top: 0,
+                          bottom: 0,
+                          child: Center(
+                            child: _circleButton(
+                              'chevron-right',
+                              strings.imagePreviewNext,
+                              widget.onNext,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              ?widget.footer,
+            ],
+          ),
+        ),
+      );
+    }
     // Esc closes; ← and → page like the side keys.
     return CallbackShortcuts(
       bindings: {
@@ -626,21 +723,10 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
     );
   }
 
-  Widget _header(FlareStrings strings) {
+  List<Widget> _controls(FlareStrings strings) {
     final mediaKey = _mediaKey(strings);
     final copyState = _copyState;
-    final colors = FlareColors.of(context);
-    final author = widget.author ?? '';
-    final time = widget.timeLabel ?? '';
-    final fileName = widget.fileName ?? '';
-    final position = _pages
-        ? '${widget.galleryIndex! + 1} / ${widget.galleryCount}'
-        : null;
-    const positionStyle = TextStyle(
-      color: Colors.white,
-      fontSize: FlareSizes.fontSizeLg,
-    );
-    final controls = [
+    return [
       if (widget.showZoomButton && !widget.loading)
         _circleButton('rotate', strings.imagePreviewRotate, _rotate),
       if (widget.showZoomButton && _canZoom)
@@ -656,6 +742,19 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
       if (copyState != FlareImageCopyState.unavailable)
         _copyButton(strings, copyState == FlareImageCopyState.available),
     ];
+  }
+
+  Widget _header(FlareStrings strings, List<Widget> controls) {
+    final colors = FlareColors.of(context);
+    final author = widget.author ?? '';
+    final time = widget.timeLabel ?? '';
+    final position = _pages
+        ? '${widget.galleryIndex! + 1} / ${widget.galleryCount}'
+        : null;
+    const positionStyle = TextStyle(
+      color: Colors.white,
+      fontSize: FlareSizes.fontSizeLg,
+    );
     final heading = [
       _circleButton('close', strings.closePreview, widget.onClose),
       const SizedBox(width: FlareSizes.spacingSm),
@@ -677,12 +776,9 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              for (final text in [
-                time,
-                fileName,
-              ].where((text) => text.isNotEmpty))
+              if (time.isNotEmpty)
                 Text(
-                  text,
+                  time,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

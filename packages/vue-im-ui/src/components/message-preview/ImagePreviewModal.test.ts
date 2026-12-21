@@ -1,11 +1,16 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it } from "vitest";
-import { defineComponent } from "vue";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, h } from "vue";
+import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import { setFlareRuntimeLocale } from "../../shared/i18n/messages";
 import ImagePreviewModal from "./ImagePreviewModal.vue";
 
-afterEach(() => setFlareRuntimeLocale('zh-CN'));
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setFlareRuntimeLocale('zh-CN');
+  document.body.innerHTML = "";
+});
 
 describe("image preview opened from a thumbnail", () => {
   it("locks the first axis while following a drag and cannot dismiss after a pinch", async () => {
@@ -53,13 +58,15 @@ describe("image preview opened from a thumbnail", () => {
     } finally { wrapper.unmount(); }
   });
 
-  it("re-centers double-click zoom and pinch, refits quarter turns and resets on the next picture", async () => {
+  it("re-centers double-click zoom and pinch, refits quarter turns, hides viewer fileName and resets on the next picture", async () => {
     const wrapper = mount(ImagePreviewModal, { attachTo: document.body, props: {
-      show: true, imageSrc: "blob:one", galleryIndex: 0, galleryCount: 2, fileName: "local.png", zoomMax: 1.75,
+      show: true, imageSrc: "blob:one", galleryIndex: 0, galleryCount: 2, author: "Ada", timeLabel: "09:41", fileName: "local.png", zoomMax: 1.75,
     } });
     try {
       await flushPromises();
-      expect(document.body.textContent).toContain("local.png");
+      expect(document.body.textContent).toContain("Ada");
+      expect(document.body.textContent).toContain("09:41");
+      expect(document.body.textContent).not.toContain("local.png");
       const viewport = document.querySelector<HTMLElement>(".image-preview-modal__viewport")!;
       const transform = viewport.querySelector<HTMLElement>(".image-preview-modal__transform")!;
       const image = viewport.querySelector("img")!;
@@ -82,7 +89,7 @@ describe("image preview opened from a thumbnail", () => {
       expect(transform.classList.contains("is-rotated")).toBe(true);
       await wrapper.setProps({ galleryIndex: 1, fileName: "second.png" });
       expect(transform.style.transform).toBe("rotate(0deg) scale(1)");
-      expect(document.body.textContent).toContain("second.png");
+      expect(document.body.textContent).not.toContain("second.png");
     } finally { wrapper.unmount(); }
   });
   it("dismisses a gallery on a downward swipe only at normal zoom, and ignores multi-touch", async () => {
@@ -205,6 +212,166 @@ describe("image preview opened from a thumbnail", () => {
       const scrolledY = parseFloat(transform.style.translate.split(" ")[1] ?? "0");
       expect(scrolledY).toBeCloseTo(initialY - 200, 1);
       expect(Number(/scale\(([\d.]+)\)/.exec(transform.style.transform)?.[1])).toBeCloseTo(2532 / 700, 2);
+    } finally { wrapper.unmount(); }
+  });
+
+  it("keeps desktop layout on a narrow fine-pointer window and only hides viewer fileName", async () => {
+    const icon = defineComponent({ render: () => null });
+    const wrapper = mount(FlareUiProvider, {
+      attachTo: document.body,
+      props: {
+        themeMode: "light",
+        locale: "zh-CN",
+        layoutMode: "auto",
+        platform: { capabilities: { pointer: "fine", hover: true, bottomSheet: true } },
+      },
+      slots: {
+        default: () => h(ImagePreviewModal, {
+          show: true,
+          imageSrc: "blob:narrow-pc",
+          author: "安娜",
+          timeLabel: "今天 09:41",
+          fileName: "secret_file.png",
+          galleryIndex: 0,
+          galleryCount: 2,
+          thumbnails: ["blob:one", "blob:two"],
+          primaryActionIcon: icon,
+          primaryActionTitle: "下载图片",
+        }),
+      },
+    });
+    try {
+      await flushPromises();
+      const surface = document.querySelector<HTMLElement>(".image-preview-modal")!;
+      expect(surface.classList.contains("image-preview-modal--phone")).toBe(false);
+      expect(surface.querySelector(".image-preview-modal__toolbar-left")).not.toBeNull();
+      expect(surface.querySelector(".image-preview-modal__bottom-bar")).toBeNull();
+      expect(surface.querySelector(".image-preview-modal__strip")).not.toBeNull();
+      expect(surface.querySelector(".image-preview-modal__author")?.textContent).toBe("安娜");
+      expect(surface.querySelector(".image-preview-modal__time")?.textContent).toBe("今天 09:41");
+      expect(surface.textContent).not.toContain("secret_file.png");
+    } finally { wrapper.unmount(); }
+  });
+
+  it("uses compact phone chrome, bottom action bar, no strip/time/fileName, and keeps accessible paging on touch devices", async () => {
+    const icon = defineComponent({ render: () => null });
+    const saved = vi.fn();
+    const copied = vi.fn();
+    const wrapper = mount(FlareUiProvider, {
+      attachTo: document.body,
+      props: {
+        themeMode: "light",
+        locale: "zh-CN",
+        layoutMode: "auto",
+        platform: { capabilities: { pointer: "coarse", hover: false } },
+      },
+      slots: {
+        default: () => h(ImagePreviewModal, {
+          show: true,
+          imageSrc: "blob:phone-1",
+          author: "安娜",
+          timeLabel: "今天 09:41",
+          fileName: "secret_phone.png",
+          galleryIndex: 0,
+          galleryCount: 2,
+          thumbnails: ["blob:phone-1", "blob:phone-2"],
+          primaryActionIcon: icon,
+          primaryActionTitle: "下载图片",
+          copyAction: { state: "available", target: { messageId: "m1", part: "body", imageIndex: 0 } },
+          onPrimaryAction: saved,
+          onCopyImage: copied,
+        }),
+      },
+    });
+    try {
+      await flushPromises();
+      const surface = document.querySelector<HTMLElement>(".image-preview-modal")!;
+      expect(surface.classList.contains("image-preview-modal--phone")).toBe(true);
+      expect(surface.querySelector(".image-preview-modal__toolbar--phone")).not.toBeNull();
+      expect(surface.querySelector(".image-preview-modal__toolbar-left")).toBeNull();
+      expect(surface.querySelector(".image-preview-modal__strip")).toBeNull();
+      expect(surface.querySelector(".image-preview-modal__author")?.textContent).toBe("安娜");
+      expect(surface.querySelector(".image-preview-modal__time")).toBeNull();
+      expect(surface.textContent).not.toContain("今天 09:41");
+      expect(surface.textContent).not.toContain("secret_phone.png");
+      expect(surface.querySelector(".image-preview-modal__position [aria-hidden='true']")?.textContent).toBe("1 / 2");
+
+      // Accessible paging buttons remain in DOM with boundary disabled state.
+      const prevBtn = surface.querySelector<HTMLButtonElement>(".image-preview-modal__page--previous")!;
+      const nextBtn = surface.querySelector<HTMLButtonElement>(".image-preview-modal__page--next")!;
+      expect(prevBtn.disabled).toBe(true);
+      expect(nextBtn.disabled).toBe(false);
+
+      // Bottom action bar carries rotate, zoom/reset, save, copy.
+      const bottom = surface.querySelector<HTMLElement>(".image-preview-modal__bottom-bar")!;
+      expect(bottom).not.toBeNull();
+      const rotateBtn = bottom.querySelector<HTMLButtonElement>("button[aria-label='旋转 90°']")!;
+      const zoomBtn = bottom.querySelector<HTMLButtonElement>("button[aria-label='放大']")!;
+      const saveBtn = bottom.querySelector<HTMLButtonElement>("button[aria-label='下载图片']")!;
+      const copyBtn = bottom.querySelector<HTMLButtonElement>("button[aria-label='复制图片']")!;
+      expect(rotateBtn.disabled).toBe(true);
+      expect(zoomBtn.disabled).toBe(true);
+
+      const image = surface.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      Object.defineProperty(image, "naturalWidth", { value: 400 });
+      image.dispatchEvent(new Event("load"));
+      await flushPromises();
+      expect(rotateBtn.disabled).toBe(false);
+      expect(zoomBtn.disabled).toBe(false);
+
+      zoomBtn.click();
+      await flushPromises();
+      const transform = surface.querySelector<HTMLElement>(".image-preview-modal__transform")!;
+      expect(transform.style.transform).toContain("scale(2)");
+      const resetBtn = bottom.querySelector<HTMLButtonElement>("button[aria-label='还原缩放与旋转']")!;
+      expect(resetBtn).not.toBeNull();
+      resetBtn.click();
+      await flushPromises();
+      expect(transform.style.transform).toBe("rotate(0deg) scale(1)");
+
+      rotateBtn.click();
+      await flushPromises();
+      expect(transform.style.transform).toBe("rotate(90deg) scale(1)");
+
+      saveBtn.click();
+      copyBtn.click();
+      expect(saved).toHaveBeenCalledTimes(1);
+      expect(copied).toHaveBeenCalledWith({ messageId: "m1", part: "body", imageIndex: 0 });
+    } finally { wrapper.unmount(); }
+  });
+
+  it("hides bottom actions and metadata for protected images in phone mode while keeping close", async () => {
+    const icon = defineComponent({ render: () => null });
+    const wrapper = mount(FlareUiProvider, {
+      attachTo: document.body,
+      props: {
+        themeMode: "light",
+        locale: "zh-CN",
+        layoutMode: "h5",
+      },
+      slots: {
+        default: () => h(ImagePreviewModal, {
+          show: true,
+          imageSrc: "blob:protected-phone",
+          protectedContent: true,
+          author: "安娜",
+          timeLabel: "今天 09:41",
+          fileName: "secret.png",
+          primaryActionIcon: icon,
+          primaryActionTitle: "下载图片",
+          copyAction: { state: "available", target: { messageId: "m1", part: "body", imageIndex: 0 } },
+        }),
+      },
+    });
+    try {
+      await flushPromises();
+      const surface = document.querySelector<HTMLElement>(".image-preview-modal")!;
+      expect(surface.classList.contains("image-preview-modal--phone")).toBe(true);
+      expect(surface.querySelector(".image-preview-modal__bottom-bar")).toBeNull();
+      expect(surface.querySelector(".image-preview-modal__meta")).toBeNull();
+      expect(surface.querySelector("button[aria-label='关闭预览']")).not.toBeNull();
+      const menu = new Event("contextmenu", { bubbles: true, cancelable: true });
+      expect(surface.querySelector("img")!.dispatchEvent(menu)).toBe(false);
     } finally { wrapper.unmount(); }
   });
 });

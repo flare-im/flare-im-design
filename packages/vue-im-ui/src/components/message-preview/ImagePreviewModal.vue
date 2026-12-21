@@ -5,6 +5,7 @@
       v-if="show"
       ref="surfaceEl"
       class="image-preview-modal"
+      :class="{ 'image-preview-modal--phone': isPhone }"
       :style="backdrop"
       role="dialog"
       :aria-label="alt || t('mediaMessage.image')"
@@ -15,7 +16,28 @@
       @cut="blockExport"
       @dragstart="blockExport"
     >
-      <div class="image-preview-modal__toolbar">
+      <div v-if="isPhone" class="image-preview-modal__toolbar image-preview-modal__toolbar--phone">
+        <button
+          type="button"
+          class="image-preview-modal__icon-btn image-preview-modal__icon-btn--phone"
+          ref="closeButton"
+          :title="t('imagePreviewModal.close')"
+          :aria-label="t('imagePreviewModal.close')"
+          @click="requestClose"
+        >
+          <n-icon aria-hidden="true" size="var(--flare-size-icon-size-lg)" :component="flareIcons.close" />
+        </button>
+        <div v-if="!protectedContent && author" class="image-preview-modal__meta image-preview-modal__meta--phone">
+          <span class="image-preview-modal__author">{{ author }}</span>
+        </div>
+        <span v-else class="image-preview-modal__phone-spacer" aria-hidden="true" />
+        <span v-if="pages" class="image-preview-modal__position" role="status" aria-live="polite">
+          <span aria-hidden="true">{{ positionText }}</span>
+          <span class="image-preview-modal__sr">{{ positionLabel }}</span>
+        </span>
+      </div>
+
+      <div v-else class="image-preview-modal__toolbar">
         <div v-if="!protectedContent" class="image-preview-modal__toolbar-left">
           <button
             type="button"
@@ -69,9 +91,8 @@
             <n-icon aria-hidden="true" :size="20" :component="flareIcons.rotate" />
           </button>
         </div>
-        <div v-if="!protectedContent && (author || timeLabel || fileName)" class="image-preview-modal__meta">
+        <div v-if="!protectedContent && (author || timeLabel)" class="image-preview-modal__meta">
           <span v-if="author" class="image-preview-modal__author">{{ author }}</span>
-          <span v-if="fileName" class="image-preview-modal__author" :title="fileName">{{ fileName }}</span>
           <span v-if="timeLabel" class="image-preview-modal__time">{{ timeLabel }}</span>
         </div>
         <span v-if="pages" class="image-preview-modal__position" role="status" aria-live="polite">
@@ -165,7 +186,55 @@
         </div>
       </div>
 
-      <div v-if="strip" ref="stripEl" class="image-preview-modal__strip" @click.stop>
+      <div v-if="isPhone && !protectedContent" class="image-preview-modal__bottom-bar" @click.stop>
+        <div class="image-preview-modal__bottom-actions">
+          <button
+            type="button"
+            class="image-preview-modal__icon-btn image-preview-modal__icon-btn--phone"
+            :title="t('imagePreviewModal.rotate')"
+            :aria-label="t('imagePreviewModal.rotate')"
+            :disabled="!canTransform"
+            @click="rotateCw"
+          >
+            <n-icon aria-hidden="true" size="var(--flare-size-icon-size-lg)" :component="flareIcons.rotate" />
+          </button>
+          <button
+            v-if="zoomMax > 1"
+            type="button"
+            class="image-preview-modal__icon-btn image-preview-modal__icon-btn--phone"
+            :title="scale > 1 ? t('imagePreviewModal.resetView') : t('imagePreviewModal.zoomIn')"
+            :aria-label="scale > 1 ? t('imagePreviewModal.resetView') : t('imagePreviewModal.zoomIn')"
+            :disabled="!canTransform"
+            @click="toggleZoomFromCenter"
+          >
+            <n-icon aria-hidden="true" size="var(--flare-size-icon-size-lg)" :component="scale > 1 ? flareIcons['zoom-out'] : flareIcons['zoom-in']" />
+          </button>
+          <button
+            v-if="primaryActionIcon"
+            type="button"
+            class="image-preview-modal__icon-btn image-preview-modal__icon-btn--phone"
+            :disabled="primaryActionDisabled"
+            :title="primaryActionTitle"
+            :aria-label="primaryActionTitle"
+            @click="emitPrimary"
+          >
+            <n-icon aria-hidden="true" size="var(--flare-size-icon-size-lg)" :component="primaryActionIcon" />
+          </button>
+          <button
+            v-if="visibleCopyAction"
+            type="button"
+            class="image-preview-modal__icon-btn image-preview-modal__icon-btn--phone"
+            :aria-disabled="visibleCopyAction.state === 'preparing' || undefined"
+            :aria-label="t(visibleCopyAction.state === 'preparing' ? 'media.imageCopyPreparing' : 'media.copyImage')"
+            :title="t(visibleCopyAction.state === 'preparing' ? 'media.imageCopyPreparing' : 'media.copyImage')"
+            @click="copyImage"
+          >
+            <n-icon aria-hidden="true" size="var(--flare-size-icon-size-lg)" :component="flareIcons.copy" />
+          </button>
+        </div>
+      </div>
+
+      <div v-if="strip && !isPhone" ref="stripEl" class="image-preview-modal__strip" @click.stop>
         <button
           v-for="(thumb, index) in thumbnails"
           :key="index"
@@ -213,7 +282,7 @@
 // 共用的 `useFlareModalSurface`。以前它自己写 `document.body.style.overflow = ''`,
 // 不计数也不还原:从一张面板里点开图片再关掉,面板还开着,背后的页面却又能滚了;
 // 而且 Escape 两边各听各的 document,一次按键会连着关两层。
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useFlareModalSurface } from "../../shared/useModalSurface";
 import { useDismissibleOverlayMotion } from "../general/overlay-motion";
 import { NIcon } from 'naive-ui';
@@ -222,6 +291,10 @@ import { flareIcons } from "../../shared/icons";
 import FlareProgressBar from "../general/FlareProgressBar.vue";
 import type { CopyImageTarget, ImageCopyAction } from "../../shared/contracts/image-copy";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
+import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
+import { useOptionalViewport } from "../../composables/useViewport";
+import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
+import { detectWebCapabilities } from "../../shared/platform/web-adapter";
 import { useImagePreviewPaging } from "./useImagePreviewPaging";
 import { useImagePreviewViewportHeight } from "./useImagePreviewViewportHeight";
 import { useImagePreviewZoom } from "./useImagePreviewZoom";
@@ -304,16 +377,50 @@ const imageState = ref<'loading' | 'ready' | 'error'>('loading');
 const stripEl = ref<HTMLElement | null>(null);
 const strip = computed(() => (props.thumbnails?.length ?? 0) > 1);
 
+const platform = useFlarePlatformSafe();
+const adaptive = useFlareAdaptiveSafe();
+const hasProvider = Boolean(useOptionalViewport());
+const standalonePhoneInput = ref(false);
+
+function syncStandalonePhoneInput() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    standalonePhoneInput.value = false;
+    return;
+  }
+  const caps = detectWebCapabilities();
+  standalonePhoneInput.value = caps.pointer === 'coarse' && !caps.hover;
+}
+
+onMounted(() => {
+  if (hasProvider || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+  const queries = ['(pointer: fine)', '(pointer: coarse)', '(any-pointer: fine)', '(hover: hover)'];
+  const lists = queries.map((query) => window.matchMedia(query));
+  lists.forEach((list) => list.addEventListener?.('change', syncStandalonePhoneInput));
+  syncStandalonePhoneInput();
+  onBeforeUnmount(() => lists.forEach((list) => list.removeEventListener?.('change', syncStandalonePhoneInput)));
+});
+
+// Phone form factor follows explicit H5 mode or coarse non-hover touch input — never viewport width alone,
+// so a narrow desktop/Tauri window keeps desktop controls and mouse/keyboard ergonomics.
+const isPhone = computed(() => {
+  if (adaptive.layoutMode.value === 'h5') return true;
+  if (adaptive.layoutMode.value === 'pc') return false;
+  if (hasProvider) {
+    return platform.capabilities.value.pointer === 'coarse' && !platform.capabilities.value.hover;
+  }
+  return standalonePhoneInput.value;
+});
+
 // The strip keeps the picture on screen in view, in the middle when it can.
-watch(() => [props.show, props.galleryIndex] as const, ([open]) => {
-  if (open) void nextTick(() => stripEl.value?.querySelector<HTMLElement>('.is-current')?.scrollIntoView?.({ block: 'nearest', inline: 'center' }));
+watch(() => [props.show, props.galleryIndex, isPhone.value] as const, ([open, , phone]) => {
+  if (open && !phone) void nextTick(() => stripEl.value?.querySelector<HTMLElement>('.is-current')?.scrollIntoView?.({ block: 'nearest', inline: 'center' }));
 });
 
 const canTransform = computed(
   () => props.show && !props.loading && imageState.value === 'ready' && Boolean(props.imageSrc.trim()),
 );
 
-const { transformEl, toggleZoom, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel, panBy } =
+const { transformEl, toggleZoom, toggleZoomFromCenter, startTransform, moveTransform, endTransform, scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel, panBy } =
   useImagePreviewZoom(props, viewportRef, canTransform);
 
 const { requestClose, enter, leave } = useDismissibleOverlayMotion("media", () => emit('update:show', false));
