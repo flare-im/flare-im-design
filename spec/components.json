@@ -11034,6 +11034,7 @@
           },
           "platforms": [
             "vue",
+            "flutter",
             "ios",
             "compose"
           ]
@@ -11065,6 +11066,30 @@
           "description": {
             "en": "Caption to restore when the preview opens again after an unsuccessful send.",
             "zh": "发送失败后重新打开时恢复的说明内容。"
+          },
+          "platforms": [
+            "vue"
+          ]
+        },
+        {
+          "name": "initialReadOnce",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "Read-once state to restore when reopening the same selection after a failed send.",
+            "zh": "发送失败后重开同一选择时恢复的仅看一次状态。"
+          },
+          "platforms": [
+            "vue"
+          ]
+        },
+        {
+          "name": "initialOriginal",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "Original-image state to restore when reopening the same selection after a failed send.",
+            "zh": "发送失败后重开同一选择时恢复的原图状态。"
           },
           "platforms": [
             "vue"
@@ -11186,6 +11211,7 @@
           },
           "platforms": [
             "vue",
+            "flutter",
             "ios",
             "compose"
           ]

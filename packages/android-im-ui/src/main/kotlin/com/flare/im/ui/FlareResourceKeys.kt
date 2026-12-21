@@ -882,6 +882,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "composerImagePreview",
     "composerOriginalImage",
     "composerVideoCaption",
+    "composerVideoPreview",
     "updatePromptMessageMetered",
     "updatePromptMessageMeteredUnknown",
     "updatePromptMessageReady",
@@ -2153,6 +2154,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "composerImagePreview" -> this.composerImagePreview
     "composerOriginalImage" -> this.composerOriginalImage
     "composerVideoCaption" -> this.composerVideoCaption
+    "composerVideoPreview" -> this.composerVideoPreview
     "updatePromptMessageMetered" -> this.updatePromptMessageMetered
     "updatePromptMessageMeteredUnknown" -> this.updatePromptMessageMeteredUnknown
     "updatePromptMessageReady" -> this.updatePromptMessageReady

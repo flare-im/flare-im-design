@@ -95,6 +95,261 @@ void main() {
     );
   }
 
+  group('FlareComposerMediaPreview polish & layout', () {
+    testWidgets(
+      'denoises single image filename/size, preserves file metadata, and falls back on image decode failure',
+      (tester) async {
+        const strings = FlareStrings();
+        final validProvider = MemoryImage(Uint8List(1));
+        final validFrame = Completer<ImageInfo>();
+        imageCache.putIfAbsent(
+          validProvider,
+          () => OneFrameImageStreamCompleter(validFrame.future),
+        );
+        addTearDown(() => imageCache.evict(validProvider));
+        final pixels = await tester.runAsync(
+          () => createTestImage(width: 100, height: 100),
+        );
+        validFrame.complete(ImageInfo(image: pixels!));
+
+        await tester.pumpWidget(
+          _host(
+            FlareComposerMediaPreview(
+              kind: 'image',
+              items: [
+                FlareMediaUploadItem(
+                  id: 'p1',
+                  name: 'image_picker_E6CF3FE1.jpg',
+                  state: FlareImageUploadState.selected,
+                  statusText: 'ready',
+                  image: validProvider,
+                  sizeBytes: 182_600,
+                ),
+              ],
+              captionPlaceholder: strings.composerImageCaption,
+              onRemove: (_) {},
+              onCancel: () {},
+              onSend: () {},
+              onPreview: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        // Primary image view hides raw temp filename & persistent file size.
+        expect(find.text('image_picker_E6CF3FE1.jpg'), findsNothing);
+        expect(find.textContaining('KB'), findsNothing);
+        // Accessible labels remain present for screen readers.
+        expect(
+          find.bySemanticsLabel(
+            '${strings.pluginFilePreview}: image_picker_E6CF3FE1.jpg',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(
+            '${strings.pluginFileRemove}: image_picker_E6CF3FE1.jpg',
+          ),
+          findsOneWidget,
+        );
+
+        // Regular file keeps recognizable name and size.
+        await tester.pumpWidget(
+          _host(
+            FlareComposerMediaPreview(
+              kind: 'file',
+              items: const [
+                FlareMediaUploadItem(
+                  id: 'f1',
+                  name: 'quarterly-report.pdf',
+                  state: FlareImageUploadState.selected,
+                  statusText: 'ready',
+                  sizeBytes: 2048,
+                ),
+              ],
+              onRemove: (_) {},
+              onCancel: () {},
+              onSend: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('quarterly-report.pdf'), findsOneWidget);
+        expect(find.text('2.0 KB'), findsOneWidget);
+
+        // Corrupt image shows recognizable fallback with filename and failure text.
+        final brokenProvider = MemoryImage(Uint8List.fromList([1, 2, 3]));
+        addTearDown(() => imageCache.evict(brokenProvider));
+        await tester.pumpWidget(
+          _host(
+            FlareComposerMediaPreview(
+              kind: 'image',
+              items: [
+                FlareMediaUploadItem(
+                  id: 'bad1',
+                  name: 'broken-photo.png',
+                  state: FlareImageUploadState.selected,
+                  statusText: 'ready',
+                  image: brokenProvider,
+                  sizeBytes: 4096,
+                ),
+              ],
+              onRemove: (_) {},
+              onCancel: () {},
+              onSend: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('broken-photo.png'), findsOneWidget);
+        expect(find.text(strings.imageLoadFailed), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'video preview exposes play affordance when playable and recognizable fallback when unplayable',
+      (tester) async {
+        const strings = FlareStrings();
+        String? previewed;
+        await tester.pumpWidget(
+          _host(
+            FlareComposerMediaPreview(
+              kind: 'video',
+              items: const [
+                FlareMediaUploadItem(
+                  id: '/tmp/clip.mp4',
+                  name: 'IMG_TEMP_9999.mp4',
+                  state: FlareImageUploadState.selected,
+                  statusText: 'ready',
+                  sizeBytes: 512_000,
+                ),
+              ],
+              captionPlaceholder: strings.composerVideoCaption,
+              onRemove: (_) {},
+              onCancel: () {},
+              onSend: () {},
+              onPreview: (id) => previewed = id,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('IMG_TEMP_9999.mp4'), findsNothing);
+        expect(find.textContaining('KB'), findsNothing);
+        expect(
+          find.bySemanticsLabel('${strings.play}: IMG_TEMP_9999.mp4'),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.bySemanticsLabel('${strings.play}: IMG_TEMP_9999.mp4'),
+        );
+        expect(previewed, '/tmp/clip.mp4');
+
+        // Unplayable video (onPreview == null) falls back to filename + size + error feedback.
+        await tester.pumpWidget(
+          _host(
+            FlareComposerMediaPreview(
+              kind: 'video',
+              items: const [
+                FlareMediaUploadItem(
+                  id: '/tmp/missing.mp4',
+                  name: 'missing-clip.mp4',
+                  state: FlareImageUploadState.selected,
+                  statusText: 'ready',
+                  sizeBytes: 0,
+                ),
+              ],
+              onRemove: (_) {},
+              onCancel: () {},
+              onSend: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('missing-clip.mp4'), findsOneWidget);
+        expect(find.text(strings.videoLoadFailed), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'keeps Send reachable in landscape, long image, keyboard and 2x large text, and auto-expands saved caption draft',
+      (tester) async {
+        const strings = FlareStrings();
+        final longProvider = MemoryImage(Uint8List(1));
+        final longFrame = Completer<ImageInfo>();
+        imageCache.putIfAbsent(
+          longProvider,
+          () => OneFrameImageStreamCompleter(longFrame.future),
+        );
+        addTearDown(() => imageCache.evict(longProvider));
+        final tallPixels = await tester.runAsync(
+          () => createTestImage(width: 90, height: 400),
+        );
+        longFrame.complete(ImageInfo(image: tallPixels!));
+
+        // Landscape short window + soft keyboard + 2x text scaling.
+        tester.view.physicalSize = const Size(844, 390);
+        tester.view.devicePixelRatio = 1.0;
+        tester.view.viewInsets = const FakeViewPadding(bottom: 120);
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+          tester.view.resetViewInsets();
+        });
+
+        var sent = 0;
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(844, 390),
+              viewInsets: EdgeInsets.only(bottom: 120),
+              textScaler: TextScaler.linear(2.0),
+            ),
+            child: MaterialApp(
+              home: Scaffold(
+                body: SafeArea(
+                  child: SizedBox(
+                    height: 270,
+                    child: FlareComposerMediaPreview(
+                      kind: 'image',
+                      items: [
+                        FlareMediaUploadItem(
+                          id: 'tall',
+                          name: 'tall-screenshot.png',
+                          state: FlareImageUploadState.selected,
+                          statusText: 'ready',
+                          image: longProvider,
+                        ),
+                      ],
+                      caption: '保留的长图说明',
+                      captionPlaceholder: strings.composerImageCaption,
+                      original: true,
+                      onOriginalChanged: (_) {},
+                      onReadOnceChanged: (_) {},
+                      onRemove: (_) {},
+                      onCancel: () {},
+                      onSend: () => sent++,
+                      sendKey: const ValueKey('send-tall'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        // Existing caption draft auto-expands for read/edit/retry.
+        expect(find.byType(FlareTextarea), findsOneWidget);
+        expect(find.text('保留的长图说明'), findsOneWidget);
+        // Send button stays pinned and tappable within the bounded viewport.
+        final sendFinder = find.byKey(const ValueKey('send-tall'));
+        expect(sendFinder, findsOneWidget);
+        final rect = tester.getRect(sendFinder);
+        expect(rect.bottom, lessThanOrEqualTo(270));
+        await tester.tap(sendFinder);
+        expect(sent, 1);
+      },
+    );
+  });
+
   group('FlareComposer', () {
     testWidgets('send is disabled until there is text, then sends and clears', (
       tester,

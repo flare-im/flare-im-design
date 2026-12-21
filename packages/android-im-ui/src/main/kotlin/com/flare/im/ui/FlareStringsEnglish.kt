@@ -255,6 +255,7 @@ fun flareStringsEnglish(): FlareStrings = FlareStrings {
     composerSaveEdit = "Save edit"
     composerToolsTitle = "Chat tools"
     composerVideoCaption = "Add a video caption"
+    composerVideoPreview = "Send video"
     composerVoice = "Voice"
     confirm = "Confirm"
     confirmAction = "Confirm"

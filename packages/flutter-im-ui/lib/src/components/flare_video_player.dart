@@ -13,6 +13,7 @@ import 'flare_content_transition.dart';
 import 'flare_icon.dart';
 import 'flare_icon_button.dart';
 import 'flare_overlay.dart' show flareReduceMotion;
+import 'flare_route_scope.dart';
 import 'icon_control.dart';
 import 'media_dialog.dart';
 import 'media_issue.dart' show flareMediaIssueLabel;
@@ -87,6 +88,7 @@ class FlareVideoPlayer extends StatefulWidget {
   /// interrupting playback.
   static Future<void> present(
     BuildContext context, {
+    FlareRouteScope? scope,
     required String videoSrc,
     String? localPath,
     String? poster,
@@ -121,6 +123,7 @@ class FlareVideoPlayer extends StatefulWidget {
               valueListenable: downloadState,
               builder: (ctx, state, _) => player(ctx, state),
             ),
+      scope: scope,
     );
   }
 

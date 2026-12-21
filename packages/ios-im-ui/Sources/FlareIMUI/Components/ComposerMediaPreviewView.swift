@@ -13,8 +13,9 @@ public extension View {
 }
 
 /// Content of a confirmation sheet. The host owns local files, their order and the draft across retries.
-/// Only images can open a local preview. Files have no caption field. With `original` images offer 原图: off sends
-/// them compressed, on as they are; the host reads the binding when it sends.
+/// Only images and playable videos omit raw filenames/sizes in the primary preview; files and failed previews keep
+/// recognizable metadata. Captions expand on demand unless a draft is already present. With `original` images offer
+/// 原图: off sends them compressed, on as they are; the host reads the binding when it sends.
 public struct ComposerMediaPreviewView: View {
     public enum Kind: Sendable { case images, video, file }
 
@@ -30,6 +31,7 @@ public struct ComposerMediaPreviewView: View {
     private let onPreview: ((String) -> Void)?
     private let onCancel: () -> Void
     private let onSend: () -> Void
+    @State private var captionExpanded = false
     @Environment(\.flareSheetViewportHeight) private var viewportHeight
     @Environment(\.flareStrings) private var strings
     @Environment(\.colorScheme) private var scheme
@@ -54,8 +56,22 @@ public struct ComposerMediaPreviewView: View {
         self.onSend = onSend
     }
 
+    private var captionPrompt: String {
+        kind == .images ? strings.composerImageCaption : strings.composerVideoCaption
+    }
+
+    private var isReadOnce: Bool { readOnce?.wrappedValue == true }
+    private var hasCaption: Bool { !caption.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var showsCaptionField: Bool {
+        kind != .file && !items.isEmpty && !isReadOnce && (captionExpanded || hasCaption)
+    }
+    private var showsCaptionTrigger: Bool {
+        kind != .file && !items.isEmpty && !isReadOnce && !showsCaptionField
+    }
+
     public var body: some View {
-        VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
+        let colors = FlareColors.of(scheme, brand: brand)
+        VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
             if let notice { StatusBannerView(text: notice) }
             if items.count == 1, let item = items.first {
                 singleAttachment(item)
@@ -63,21 +79,47 @@ public struct ComposerMediaPreviewView: View {
                 MediaUploadView(title: kind == .images ? strings.composerImagePreview : nil, items: items,
                                 layout: kind == .images ? .images : .files, onRemove: onRemove, onPreview: onPreview)
             }
-            if let readOnce, kind == .images, items.count == 1 {
-                Toggle(strings.messageReadOnce, isOn: readOnce)
-                    .toggleStyle(FlareSwitchStyle(size: .md, fillsRow: true))
-                    .disabled(!caption.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                if readOnce.wrappedValue { Text(strings.messageReadOnceHint) }
+            if !items.isEmpty, (original != nil && kind == .images && !isReadOnce) ||
+                (readOnce != nil && kind == .images && items.count == 1) || showsCaptionTrigger {
+                HStack(spacing: FlareSizes.spacingXs) {
+                    if let original, kind == .images, !isReadOnce {
+                        Toggle(strings.composerOriginalImage, isOn: original)
+                            .toggleStyle(CompactChipToggleStyle(colors: colors))
+                    }
+                    if let readOnce, kind == .images, items.count == 1 {
+                        Toggle(strings.messageReadOnce, isOn: readOnce)
+                            .toggleStyle(CompactChipToggleStyle(colors: colors, icon: "eye"))
+                            .disabled(!readOnce.wrappedValue && hasCaption)
+                    }
+                    if showsCaptionTrigger {
+                        Button { captionExpanded = true } label: {
+                            HStack(spacing: FlareSizes.spacingXs) {
+                                FlareIconImage(name: "edit", size: FlareSizes.iconSizeSm)
+                                    .foregroundColor(colors.textSecondary)
+                                Text(captionPrompt).lineLimit(1)
+                            }
+                            .font(.system(size: FlareSizes.fontSizeSm, weight: .medium))
+                            .foregroundColor(colors.textSecondary)
+                            .padding(.horizontal, FlareSizes.spacingMd)
+                            .padding(.vertical, FlareSizes.spacingXs)
+                            .frame(minHeight: FlareSizes.touchTarget)
+                            .background(colors.bgSecondary, in: Capsule())
+                            .overlay(Capsule().strokeBorder(colors.borderHover, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(captionPrompt)
+                    }
+                }
             }
-            if let original, kind == .images, !items.isEmpty {
-                Toggle(strings.composerOriginalImage, isOn: original)
-                    .toggleStyle(FlareSwitchStyle(size: .md, fillsRow: true))
+            if isReadOnce, !items.isEmpty {
+                Text(strings.messageReadOnceHint)
+                    .font(.system(size: FlareSizes.fontSizeXs))
+                    .foregroundColor(colors.textSecondary)
             }
-            if kind != .file, !items.isEmpty, readOnce?.wrappedValue != true {
-                let prompt = kind == .images ? strings.composerImageCaption : strings.composerVideoCaption
-                InputView(text: $caption, placeholder: prompt, multiline: true)
+            if showsCaptionField {
+                InputView(text: $caption, placeholder: captionPrompt, multiline: true)
                     .multilineLines(2...4)
-                    .accessibilityLabel(prompt)
+                    .accessibilityLabel(captionPrompt)
             }
             if let error { StatusBannerView(text: error, tone: .danger) }
             Divider()
@@ -94,33 +136,121 @@ public struct ComposerMediaPreviewView: View {
     private func singleAttachment(_ item: FlareMediaUploadItem) -> some View {
         let colors = FlareColors.of(scheme, brand: brand)
         let shape = RoundedRectangle(cornerRadius: FlareSizes.radiusMd)
-        return VStack(spacing: 0) {
-            ZStack(alignment: .topTrailing) {
-                if let picture = item.thumbnail {
+        let previewCap = min(280, max(132, (viewportHeight ?? 760) * 0.34))
+        return Group {
+            if kind == .images, let picture = item.thumbnail {
+                ZStack(alignment: .topTrailing) {
                     Button { onPreview?(item.id) } label: {
                         picture.resizable().scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: viewportHeight.map { $0 * 0.37 }
-                                    ?? FlareSizes.componentMediaImageMaxWidth)
+                            .frame(maxWidth: .infinity, maxHeight: previewCap)
                     }
                     .buttonStyle(.plain)
-                    .disabled(onPreview == nil)
+                    .disabled(onPreview == nil || isReadOnce)
                     .accessibilityLabel("\(strings.pluginFilePreview): \(item.name)")
-                    .padding(.horizontal, FlareSizes.touchTargetMin)
-                } else {
-                    Color.clear.frame(height: FlareSizes.touchTargetMin)
+                    IconButtonView(icon: "close", accessibilityLabel: "\(strings.pluginFileRemove): \(item.name)") {
+                        onRemove(item.id)
+                    }
+                    .padding(FlareSizes.spacingXs)
                 }
-                IconButtonView(icon: "close", accessibilityLabel: "\(strings.pluginFileRemove): \(item.name)") {
-                    onRemove(item.id)
+            } else if kind == .video, let preview = onPreview {
+                ZStack(alignment: .topTrailing) {
+                    Button { preview(item.id) } label: {
+                        ZStack {
+                            if let poster = item.thumbnail {
+                                poster.resizable().scaledToFit()
+                            } else {
+                                colors.bgSecondary
+                            }
+                            VStack(spacing: FlareSizes.spacingXs) {
+                                FlareIconImage(name: "play", size: FlareSizes.iconSizeXl)
+                                    .foregroundColor(.white)
+                                    .frame(width: 56, height: 56)
+                                    .background(colors.scrim, in: Circle())
+                                Text(strings.play)
+                                    .font(.system(size: FlareSizes.fontSizeXs, weight: .medium))
+                                    .foregroundColor(colors.textPrimary)
+                                    .padding(.horizontal, FlareSizes.spacingSm)
+                                    .padding(.vertical, FlareSizes.spacing3xs)
+                                    .background(colors.bgPrimary.opacity(0.9), in: Capsule())
+                            }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 132, maxHeight: previewCap)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(strings.play): \(item.name)")
+                    IconButtonView(icon: "close", accessibilityLabel: "\(strings.pluginFileRemove): \(item.name)") {
+                        onRemove(item.id)
+                    }
+                    .padding(FlareSizes.spacingXs)
                 }
+            } else {
+                let fallbackIcon = kind == .images ? "image" : kind == .video ? "video" : "file"
+                let fallbackReason = kind == .images ? strings.imageLoadFailed : kind == .video ? strings.videoLoadFailed : nil
+                HStack(spacing: FlareSizes.spacingSm) {
+                    FlareIconImage(name: fallbackIcon, size: FlareSizes.iconSizeMd)
+                        .foregroundColor(colors.textSecondary)
+                    VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
+                        Text(verbatim: item.name)
+                            .lineLimit(2)
+                            .foregroundColor(colors.textPrimary)
+                        if let status = item.statusText {
+                            Text(verbatim: status)
+                                .font(.system(size: FlareSizes.fontSizeXs))
+                                .foregroundColor(colors.textSecondary)
+                        }
+                        if let fallbackReason {
+                            Text(fallbackReason)
+                                .font(.system(size: FlareSizes.fontSizeXs))
+                                .foregroundColor(colors.errorText)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    IconButtonView(icon: "close", accessibilityLabel: "\(strings.pluginFileRemove): \(item.name)") {
+                        onRemove(item.id)
+                    }
+                }
+                .padding(FlareSizes.spacingMd)
             }
-            HStack(spacing: FlareSizes.spacingSm) {
-                Text(verbatim: item.name).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-                if let status = item.statusText { Text(verbatim: status).fixedSize() }
-            }
-            .foregroundColor(colors.textSecondary)
-            .padding(FlareSizes.spacingMd)
         }
         .background(colors.bgSecondary, in: shape)
+        .clipShape(shape)
         .overlay(shape.strokeBorder(colors.borderPrimary))
+    }
+}
+
+private struct CompactChipToggleStyle: ToggleStyle {
+    let colors: FlareColors
+    var icon: String? = nil
+
+    func makeBody(configuration: Configuration) -> some View {
+        let on = configuration.isOn
+        Button { configuration.isOn.toggle() } label: {
+            HStack(spacing: FlareSizes.spacingXs) {
+                if let icon {
+                    FlareIconImage(name: icon, size: FlareSizes.iconSizeSm)
+                        .foregroundColor(on ? colors.primaryText : colors.textSecondary)
+                } else {
+                    ZStack {
+                        Circle()
+                            .fill(on ? colors.primary : Color.clear)
+                            .overlay(Circle().strokeBorder(on ? colors.primary : colors.textSecondary, lineWidth: 1.5))
+                        if on {
+                            FlareIconImage(name: "check", size: 10)
+                                .foregroundColor(.white)
+                        }
+                    }
+                    .frame(width: 15, height: 15)
+                }
+                configuration.label.lineLimit(1)
+            }
+            .font(.system(size: FlareSizes.fontSizeSm, weight: .medium))
+            .foregroundColor(on ? colors.primaryText : colors.textSecondary)
+            .padding(.horizontal, FlareSizes.spacingMd)
+            .padding(.vertical, FlareSizes.spacingXs)
+            .frame(minHeight: FlareSizes.touchTarget)
+            .background(on ? colors.bgSelected : colors.bgSecondary, in: Capsule())
+            .overlay(Capsule().strokeBorder(on ? colors.borderSelected : colors.borderPrimary))
+        }
+        .buttonStyle(.plain)
     }
 }

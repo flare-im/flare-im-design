@@ -91,3 +91,73 @@ it("sends 原图 for a picture or an album, never for video or read-once", async
     revoke.mockRestore();
   }
 });
+
+it("preserves original, caption and readOnce on failed retry with the same selectionKey and ignores cancel/remove while sending", async () => {
+  const create = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:retry");
+  const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+  let resolveSend!: (accepted: boolean) => void;
+  const send = vi.fn(() => new Promise<boolean>(resolve => { resolveSend = resolve; }));
+  let allowReadOnce = true;
+  let attachments!: ReturnType<typeof useFlareComposerAttachments>;
+  const Probe = defineComponent({ setup() {
+    attachments = useFlareComposerAttachments({
+      maxImages: 9,
+      get allowReadOnce() { return allowReadOnce; },
+      allowOriginal: true,
+      send,
+    });
+    return () => null;
+  } });
+  const wrapper = mount(defineComponent({ setup() {
+    useFlareI18nProvider("zh-CN");
+    return () => h(Probe);
+  } }));
+  const picture = new File([], "orig.png", { type: "image/png" });
+  try {
+    attachments.select([picture]);
+    const keyBefore = attachments.previewProps.value.key;
+    const id = attachments.previewProps.value.items[0].id;
+    const first = attachments.previewEvents.submit("keep me", false, true);
+    // Racing cancel / remove / duplicate submit during an in-flight send must be ignored.
+    attachments.previewEvents.cancel();
+    attachments.previewEvents.remove(id);
+    await attachments.previewEvents.submit("duplicate", false, false);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(revoke).not.toHaveBeenCalled();
+
+    resolveSend(false);
+    await first;
+    expect(attachments.previewProps.value).toMatchObject({
+      key: keyBefore,
+      show: true,
+      initialDescription: "keep me",
+      initialOriginal: true,
+      initialReadOnce: false,
+      error: expect.stringContaining("重试"),
+    });
+
+    // Retry succeeds with original and caption intact, then next selection starts clean.
+    const retry = attachments.previewEvents.submit("keep me", false, true);
+    resolveSend(true);
+    await retry;
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenLastCalledWith({ files: [picture], kind: "image", description: "keep me", original: true });
+
+    attachments.select([picture]);
+    expect(attachments.previewProps.value).toMatchObject({
+      initialDescription: "",
+      initialOriginal: false,
+      initialReadOnce: false,
+    });
+
+    // Read-once rejection while permission drops never downgrades to normal send.
+    allowReadOnce = false;
+    await attachments.previewEvents.submit("", true, false);
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(attachments.previewProps.value.initialReadOnce).toBe(true);
+  } finally {
+    wrapper.unmount();
+    create.mockRestore();
+    revoke.mockRestore();
+  }
+});

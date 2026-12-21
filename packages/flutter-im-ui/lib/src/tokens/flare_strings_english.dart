@@ -243,6 +243,7 @@ const FlareStrings flareStringsEnglish = FlareStrings(
   composerStrike: 'Strikethrough',
   composerToolsTitle: 'Chat tools',
   composerVideoCaption: 'Add a video caption',
+  composerVideoPreview: 'Send video',
   composerVoice: 'Voice',
   composerVoiceCancel: 'Release to cancel',
   composerVoiceInput: 'Voice',

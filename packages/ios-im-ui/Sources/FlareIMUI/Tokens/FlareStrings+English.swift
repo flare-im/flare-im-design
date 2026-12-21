@@ -239,6 +239,7 @@ public extension FlareStrings {
             copy.composerRichText = "Rich text"
             copy.composerToolsTitle = "Chat tools"
             copy.composerVideoCaption = "Add a video caption"
+            copy.composerVideoPreview = "Send video"
             copy.composerVoice = "Voice"
             copy.confirm = "Confirm"
             copy.confirmAction = "Confirm"

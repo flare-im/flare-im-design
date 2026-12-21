@@ -869,6 +869,7 @@ class FlareStrings {
     this.composerImagePreview = '发送图片',
     this.composerOriginalImage = '原图',
     this.composerVideoCaption = '添加视频说明',
+    this.composerVideoPreview = '发送视频',
     this.composerReply = '回复',
     this.composerEditingMessage = '编辑消息',
     this.composerCancelEdit = '取消编辑',
@@ -2762,6 +2763,7 @@ class FlareStrings {
   final String composerImagePreview;
   final String composerOriginalImage;
   final String composerVideoCaption;
+  final String composerVideoPreview;
   final String composerReply;
 
   /// The strip over the field while the composer holds a sent message being
@@ -4564,6 +4566,7 @@ class FlareStrings {
     String? composerImagePreview,
     String? composerOriginalImage,
     String? composerVideoCaption,
+    String? composerVideoPreview,
     String? composerReply,
     String? composerEditingMessage,
     String? composerCancelEdit,
@@ -6028,6 +6031,7 @@ class FlareStrings {
       composerImagePreview: composerImagePreview ?? this.composerImagePreview,
       composerOriginalImage: composerOriginalImage ?? this.composerOriginalImage,
       composerVideoCaption: composerVideoCaption ?? this.composerVideoCaption,
+      composerVideoPreview: composerVideoPreview ?? this.composerVideoPreview,
       composerReply: composerReply ?? this.composerReply,
       composerEditingMessage: composerEditingMessage ?? this.composerEditingMessage,
       composerCancelEdit: composerCancelEdit ?? this.composerCancelEdit,

@@ -80,11 +80,17 @@ void main() {
         ),
       );
       await show([item]);
-      expect(find.byType(FlareTextarea), findsOneWidget);
-      await tester.tap(find.text(const FlareStrings().messageReadOnce));
+      const strings = FlareStrings();
+      // Caption starts collapsed and expands on demand; hint is hidden until readOnce is active.
+      expect(find.byType(FlareTextarea), findsNothing);
+      expect(find.text(strings.messageReadOnceHint), findsNothing);
+      expect(find.text('caption'), findsOneWidget);
+      await tester.tap(find.text(strings.messageReadOnce));
       await tester.pumpAndSettle();
       expect(readOnce, isTrue);
+      expect(find.text(strings.messageReadOnceHint), findsOneWidget);
       expect(find.byType(FlareTextarea), findsNothing);
+      expect(find.text('caption'), findsNothing);
       readOnce = false;
       await show([
         item,
@@ -95,7 +101,9 @@ void main() {
           statusText: '',
         ),
       ]);
-      expect(find.byType(FlareSwitch), findsNothing);
+      expect(find.text(strings.messageReadOnce), findsNothing);
+      await tester.tap(find.text('caption'));
+      await tester.pumpAndSettle();
       expect(find.byType(FlareTextarea), findsOneWidget);
     },
   );

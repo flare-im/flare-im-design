@@ -1080,6 +1080,7 @@
       "composerImagePreview",
       "composerOriginalImage",
       "composerVideoCaption",
+      "composerVideoPreview",
       "updatePromptMessageMetered",
       "updatePromptMessageMeteredUnknown",
       "updatePromptMessageReady",
@@ -2481,6 +2482,7 @@
       "composerImagePreview",
       "composerOriginalImage",
       "composerVideoCaption",
+      "composerVideoPreview",
       "composerReply",
       "",
       "/// The strip over the field while the composer holds a sent message being",
@@ -4656,6 +4658,7 @@
       "composerImagePreview",
       "composerOriginalImage",
       "composerVideoCaption",
+      "composerVideoPreview",
       "updatePromptMessageMetered",
       "updatePromptMessageMeteredUnknown",
       "updatePromptMessageReady",
@@ -7900,6 +7903,15 @@
     "composerVideoCaption": {
       "zh": "添加视频说明",
       "en": "Add a video caption",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "composerVideoPreview": {
+      "zh": "发送视频",
+      "en": "Send video",
       "kits": [
         "android",
         "flutter",

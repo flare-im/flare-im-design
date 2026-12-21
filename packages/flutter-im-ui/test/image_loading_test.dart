@@ -526,15 +526,31 @@ void main() {
       final label = const FlareStrings().composerOriginalImage;
       expect(find.text(label), findsOneWidget);
       expect(
-        tester.widget<FlareSwitch>(find.byType(FlareSwitch)).value,
-        isFalse,
+        tester.getSemantics(find.bySemanticsLabel(label)),
+        matchesSemantics(
+          label: label,
+          isButton: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          hasToggledState: true,
+          isToggled: false,
+          hasTapAction: true,
+        ),
       );
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(changes, [true]);
       expect(
-        tester.widget<FlareSwitch>(find.byType(FlareSwitch)).value,
-        isTrue,
+        tester.getSemantics(find.bySemanticsLabel(label)),
+        matchesSemantics(
+          label: label,
+          isButton: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          hasToggledState: true,
+          isToggled: true,
+          hasTapAction: true,
+        ),
       );
     });
 

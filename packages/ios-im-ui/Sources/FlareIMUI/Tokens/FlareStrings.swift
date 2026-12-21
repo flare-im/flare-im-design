@@ -1217,6 +1217,7 @@ public struct FlareStringsTable: Sendable {
     public var composerImagePreview: String = "发送图片"
     public var composerOriginalImage: String = "原图"
     public var composerVideoCaption: String = "添加视频说明"
+    public var composerVideoPreview: String = "发送视频"
     public var updatePromptMessageMetered: String = "当前是计费网络，这次下载约"
     public var updatePromptMessageMeteredUnknown: String = "当前是计费网络，下载会消耗流量。"
     public var updatePromptMessageReady: String = "重启后新版本生效，应用不会自动重启。"

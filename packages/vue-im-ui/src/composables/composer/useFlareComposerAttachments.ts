@@ -28,6 +28,8 @@ export function useFlareComposerAttachments(options: {
   const failed = ref(false);
   const selectionNotice = ref<"images" | "file" | null>(null);
   const description = ref("");
+  const selectedReadOnce = ref(false);
+  const selectedOriginal = ref(false);
   const selectionKey = ref(0);
   let generation = 0;
 
@@ -46,6 +48,8 @@ export function useFlareComposerAttachments(options: {
       : selectionNotice.value === "file" ? t("composer.attachmentSingleFile") : "",
     error: failed.value ? t("composer.attachmentSendFailed") : "",
     initialDescription: description.value,
+    initialReadOnce: selectedReadOnce.value,
+    initialOriginal: selectedOriginal.value,
     allowReadOnce: options.allowReadOnce,
     allowOriginal: allowOriginal.value,
     showDescription: kind.value !== "file",
@@ -60,6 +64,13 @@ export function useFlareComposerAttachments(options: {
     failed.value = false;
     selectionNotice.value = null;
     description.value = "";
+    selectedReadOnce.value = false;
+    selectedOriginal.value = false;
+  }
+
+  function cancel(): void {
+    if (sending.value) return;
+    reset();
   }
 
   function select(files: readonly File[]): void {
@@ -88,12 +99,18 @@ export function useFlareComposerAttachments(options: {
 
   async function submit(text: string, readOnce = false, original = false): Promise<void> {
     if (!open.value || sending.value || !attachments.value.length) return;
-    if (readOnce && (!options.allowReadOnce || kind.value !== "image" || text)) return;
+    if (readOnce && (!options.allowReadOnce || kind.value !== "image" || text)) {
+      selectedReadOnce.value = true;
+      return;
+    }
     const ticket = generation;
+    const sendOriginal = original && !readOnce && allowOriginal.value;
     const request = { files: attachments.value.map((item) => item.file), kind: kind.value, description: text,
       ...(readOnce ? { readOnce } : {}),
-      ...(original && !readOnce && allowOriginal.value ? { original } : {}) };
+      ...(sendOriginal ? { original: true } : {}) };
     description.value = text;
+    selectedReadOnce.value = readOnce;
+    selectedOriginal.value = sendOriginal;
     sending.value = true;
     failed.value = false;
     // Upload progress can appear in the timeline as soon as the host has created the message.
@@ -114,5 +131,5 @@ export function useFlareComposerAttachments(options: {
   }
 
   onScopeDispose(reset);
-  return { select, reset, previewProps, previewEvents: { cancel: reset, remove, submit } };
+  return { select, reset, previewProps, previewEvents: { cancel, remove, submit } };
 }
