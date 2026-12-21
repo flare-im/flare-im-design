@@ -50,6 +50,8 @@ const props = withDefaults(
     showClose?: boolean;
     /** Draw a leading back button; Escape and platform back then emit `back` instead of `close`. */
     showBack?: boolean;
+    /** Keep the docked edge, width cap, and clickable scrim gutter even on narrow desktop windows. */
+    docked?: boolean;
     /** Shared content gutter. Full-bleed workspaces must opt out explicitly. */
     contentPadding?: "normal" | "none";
     /** Dense admin actions opt in; communication clients retain larger mobile targets. */
@@ -61,6 +63,7 @@ const props = withDefaults(
     dismissible: true,
     showClose: true,
     showBack: false,
+    docked: false,
     contentPadding: "normal",
     footerDensity: "comfortable",
   },
@@ -88,8 +91,8 @@ const hasHeader = computed(
       props.showClose ||
       Boolean(slots.actions)),
 );
-// 手机形态下抽屉占满整宽:应用不必自己去算「现在是不是手机」。
-const compact = computed(() => platform.capabilities.value.bottomSheet);
+// 手机形态下抽屉占满整宽:应用不必自己去算「现在是不是手机」;显式 docked 的桌面抽屉仍靠边并保留遮罩边。
+const compact = computed(() => !props.docked && platform.capabilities.value.bottomSheet);
 
 const surfaceStyle = computed(() =>
   props.width ? { "--flare-drawer-width": props.width } : {},
@@ -147,7 +150,7 @@ watch(
           class="flare-drawer"
           :class="[
             `flare-drawer--${placement}`,
-            { 'flare-drawer--compact': compact },
+            { 'flare-drawer--compact': compact, 'flare-drawer--docked': docked },
           ]"
           :style="surfaceStyle"
           role="dialog"
@@ -340,7 +343,7 @@ watch(
   max-width: 100%;
 }
 @media (max-width: 640px) {
-  .flare-drawer { width: 100%; border-radius: 0; }
+  .flare-drawer:not(.flare-drawer--docked) { width: 100%; border-radius: 0; }
   .flare-drawer__footer:not(.flare-drawer__footer--compact) :deep(.n-button) {
     min-height: var(--flare-size-layout-touch-target);
   }

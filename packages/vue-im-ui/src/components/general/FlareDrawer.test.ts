@@ -136,6 +136,11 @@ describe("FlareDrawer DOM contract", () => {
     mountDrawer({ title: "A" }, { bottomSheet: true });
     await nextTick();
     expect(surface().classList).toContain("flare-drawer--compact");
+    reset();
+    mountDrawer({ title: "A", docked: true }, { bottomSheet: true });
+    await nextTick();
+    expect(surface().classList).not.toContain("flare-drawer--compact");
+    expect(surface().classList).toContain("flare-drawer--docked");
   });
 
   it("draws header actions as chrome and a sticky footer after the body", async () => {

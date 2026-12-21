@@ -39,7 +39,20 @@ export { default as FlareContactMessage } from "./messages/standalone/FlareConta
 export { default as FlareLinkCardMessage } from "./messages/standalone/FlareLinkCardMessage.vue";
 export { default as FlareVoteMessage } from "./messages/standalone/FlareVoteMessage.vue";
 export { default as FlareTaskEditor } from "./messages/FlareTaskEditor.vue";
-export type { FlareTaskAttachment, FlareTaskDraft, FlareTaskRow } from "./messages/task-page";
+export {
+  FLARE_TASK_DRAWER_WIDTHS,
+  FLARE_TASK_SPLIT_MIN_HEIGHT,
+  FLARE_TASK_SPLIT_MIN_WIDTH,
+  canFlareTaskSplit,
+  flareTaskDrawerWidth,
+  resolveFlareTaskLayout,
+} from "./messages/task-page";
+export type {
+  FlareTaskAttachment,
+  FlareTaskDraft,
+  FlareTaskLayoutState,
+  FlareTaskRow,
+} from "./messages/task-page";
 export { default as FlareTaskPage } from "./messages/FlareTaskPage.vue";
 export { default as FlareTaskMessage } from "./messages/standalone/FlareTaskMessage.vue";
 export { default as FlareStickerMessage } from "./messages/standalone/FlareStickerMessage.vue";

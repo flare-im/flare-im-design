@@ -122,7 +122,7 @@ General UI and IM UI are logical layers inside one cohesive package. They are no
 - `FlareDangerConfirm` 的 `disabled` 只禁用确认，用户仍能取消和关闭。操作提交中用 `busy` 锁定全部控件。
 - `FlarePluginPage` 和 `FlareAccountView` 的 `onRevealBalance` 每次显示前向宿主请求验证。未提供时禁用显示键。验证成功的展示数据只留在当前组件，失焦、隐藏、离线、换号或页面更新时清除，晚到结果失效。
 - 宿主将已授权的卡片详情映射到本地页面时，`FlarePluginView` 的 `offlineDetail` 只允许离线查看详情。提交、选择、转发副本和忙碌锁的限制保持不变。
-- `FlareTaskPage` 展示会话任务列表或 `taskId` 指向的详情。宿主按 `filter` 读取对应的 SDK 投影，按 `command` 提交变更。`offline` 保留筛选和详情导航，禁用写操作。`canCreate` 由会话输入栏菜单决定。`FlareCheckbox` 的 `round` 用于清单里的圆形勾选框。
+- `FlareTaskPage` 展示会话任务列表或 `taskId` 指向的详情。宿主按 `filter` 读取对应的 SDK 投影，按 `command` 提交变更。`offline` 保留筛选和详情导航，禁用写操作。`canCreate` 由会话输入栏菜单决定。`drawer` 用于桌面三态右侧抽屉（单栏详情、窄列表、宽双栏，不渲染近期更新和空详情占位），通过 `layoutChange` 报告单一布局状态（`detail` / `list` / `split`）供宿主驱动 `FlareDrawer` 宽度；`FlareCheckbox` 的 `round` 用于清单里的圆形勾选框。
 - `FlarePluginDetailSheet` 通过 `offline` 禁止离线提交和翻页。读写过程中保留当前内容，等待操作完成。
 
 ## 名单与最近服务
