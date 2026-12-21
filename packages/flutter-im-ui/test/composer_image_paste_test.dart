@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,4 +94,60 @@ void main() {
       expect(controller.text, 'draft text text');
     },
   );
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('text paste from the chat edit menu on ${platform.name}', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      const clipboardText = '  第一行\n第二行  ';
+      final imageRead = Completer<bool>();
+      var imageReads = 0;
+      var textReads = 0;
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.hasStrings') return {'value': true};
+        if (call.method == 'Clipboard.getData') {
+          textReads++;
+          return {'text': clipboardText};
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: FlareComposer(
+                controller: controller,
+                onPasteImage: () {
+                  imageReads++;
+                  return imageRead.future;
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.longPress(find.byKey(const ValueKey('composer-input')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Paste'));
+      await tester.pump();
+      expect(imageReads, 1);
+      expect(textReads, 0);
+
+      imageRead.complete(false);
+      await tester.pumpAndSettle();
+
+      expect(textReads, 1);
+      expect(controller.text, clipboardText);
+    });
+  }
 }

@@ -482,9 +482,13 @@ extension _FlareComposerLayout on FlareComposerState {
         items[index] = paste;
       }
     }
-    return AdaptiveTextSelectionToolbar.buttonItems(
-      anchors: editor.contextMenuAnchors,
-      buttonItems: items,
+    // The overlay toolbar is part of the editor's tap region.
+    return TextFieldTapRegion(
+      groupId: _focusNode,
+      child: AdaptiveTextSelectionToolbar.buttonItems(
+        anchors: editor.contextMenuAnchors,
+        buttonItems: items,
+      ),
     );
   }
 
