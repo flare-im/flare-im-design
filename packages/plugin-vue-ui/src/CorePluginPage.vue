@@ -58,6 +58,7 @@ import {
   type PluginUiSession,
 } from "@flareim/core-sdk/plugin-ui";
 import { pluginUiDirectoryKey, pluginUiHostKey, pluginUiNativeKey, type CorePluginErrorText, type CorePluginHost } from "./context";
+import { hasLocalPluginBundleProbe, probeLocalPluginBundle } from "./pluginBundle";
 import { useCorePluginUpgrade } from "./upgrade";
 import { corePluginPageEntry, corePluginPageSession, pluginPagePostedCard, type CorePluginPageEntry, type CorePluginPagePromptPolicy } from "./pluginPage";
 import CorePluginBundle from "./CorePluginBundle.vue";
@@ -112,13 +113,20 @@ const props = withDefaults(defineProps<{
   rootBack?: boolean;
   /** Hide the inner FlarePluginPage header when the host surface (such as FlareDrawer) draws the single header. */
   hideHeader?: boolean;
-}>(), { visible: true, rootBack: true, hideHeader: false });
+  /** Optional gentle top update-ready bar forwarded to the active web bundle host. */
+  bundleUpdateAvailable?: boolean;
+  /** Optional custom copy for the gentle top update-ready bar. */
+  bundleUpdateMessage?: string;
+  /** Optional custom action label for the gentle top update-ready bar. */
+  bundleUpdateActionLabel?: string;
+}>(), { visible: true, rootBack: true, hideHeader: false, bundleUpdateAvailable: false, bundleUpdateMessage: undefined, bundleUpdateActionLabel: undefined });
 const emit = defineEmits<{
   surfaceHints: [hints: { secure: boolean; maxBrightness: boolean }];
   back: [];
   posted: [card: PluginPostedCard, owner: CorePluginPageEntry];
   flowComplete: [];
   flowUnavailable: [];
+  bundleRefreshUpdate: [];
 }>();
 
 const directory = inject(pluginUiDirectoryKey, {});
@@ -173,8 +181,12 @@ function openPage(entry: CorePluginPageEntry, run?: string): void {
   pendingPrompt = prompt ? { ...prompt, owner: props.root, entry: top.value, session: session.value } : undefined;
 }
 const session = shallowRef<PluginUiSession | null>(null);
+const declarative = ref<ReadonlySet<string>>(new Set());
+const localBundleOffered = ref<boolean | null>(null);
 watch([() => props.port, () => props.viewerId], ([port]) => {
   pendingPrompt = undefined;
+  declarative.value = new Set();
+  localBundleOffered.value = null;
   clearContentState();
   session.value?.reset();
   session.value = port
@@ -186,18 +198,21 @@ watch(() => props.visible, visible => { if (visible === false) { pendingPrompt =
 
 const view = shallowRef<PluginPagePresentation>();
 const shownView = computed(() => view.value && (props.mapPageView?.({pluginId: top.value.pluginId, page: top.value.page}, view.value) ?? view.value));
-/**
- * The declarative page is always read first; when it says a web bundle is offered to this client (`view.bundle`), the
- * page opens in the kit's bundle host instead, so a declarative page never shows an opening state. The entries the
- * bundle could not show (closed by the bridge, failing) draw the view already read.
- */
+/** Local-first bundle check (0 RTT via host probe or intra-bundle route) with declarative fallback on miss. */
 const bundles = computed(() => pluginHost().bundles);
 const entryKey = (entry: CorePluginPageEntry) => `${entry.pluginId}\u0000${entry.page}\u0000${entry.route ?? ""}`;
-const declarative = ref<ReadonlySet<string>>(new Set());
-const bundleShown = computed(() => Boolean(bundles.value) && view.value?.bundle === true
+let probeGeneration = 0;
+
+const bundleShown = computed(() => Boolean(bundles.value)
+  && (localBundleOffered.value === true || view.value?.bundle === true)
   && !declarative.value.has(entryKey(top.value)));
+function activateLocalBundle(): void {
+  generation++; localBundleOffered.value = true; view.value = undefined; error.value = ""; loading.value = false; refreshing.value = false;
+}
 function bundleFallback(): void {
   declarative.value = new Set([...declarative.value, entryKey(top.value)]);
+  localBundleOffered.value = false;
+  if (!view.value && !loading.value) { void load("open"); return; }
   if (top.value.flowId && !view.value?.available) emit("flowUnavailable");
 }
 function prepareBundleNavigation(target: FlarePluginBundleNavigation): () => void {
@@ -373,6 +388,7 @@ async function protectedMediaRead(read: FlarePluginProtectedMediaRead): Promise<
 
 onBeforeUnmount(() => {
   generation++;
+  probeGeneration++;
   paginationTicket++;
   actionTicket++;
   clearFiles();
@@ -476,9 +492,25 @@ watch([() => props.root, () => session.value, () => top.value.pluginId, () => to
   busyActionId.value = undefined;
   actionError.value = "";
   formErrors.value = [];
+  const currentEntry = top.value;
   // Back on a page it covered (back, done, a flow returning to its status page): its last view now, then a quiet re-read.
-  const covered = coveredViews.get(toRaw(top.value));
-  coveredViews.delete(toRaw(top.value));
+  const covered = coveredViews.get(toRaw(currentEntry));
+  coveredViews.delete(toRaw(currentEntry));
+  const host = bundles.value;
+  const myProbe = ++probeGeneration;
+  if (host && !declarative.value.has(entryKey(currentEntry)) && (currentEntry.route || hasLocalPluginBundleProbe(host))) {
+    if (currentEntry.route) { activateLocalBundle(); return; }
+    localBundleOffered.value = null; error.value = ""; refreshing.value = false; loading.value = true;
+    void probeLocalPluginBundle(host, currentEntry, pluginManifestLocale(locale.value)).then((offered) => {
+      if (myProbe !== probeGeneration) return;
+      if (offered) { activateLocalBundle(); return; }
+      localBundleOffered.value = false;
+      if (covered) view.value = covered;
+      void load(covered ? "return" : "open");
+    });
+    return;
+  }
+  localBundleOffered.value = false;
   if (covered) view.value = covered;
   void load(covered ? "return" : "open");
 }, { immediate: true });
@@ -686,11 +718,15 @@ defineExpose({ title, canStepBack, busy, stepBack });
     :conversation="top.conversationId ? { id: top.conversationId, type: '' } : undefined"
     :title="top.title"
     :back="!top.flowId && (stack.length > 1 || rootBack)"
+    :update-available="bundleUpdateAvailable"
+    :update-message="bundleUpdateMessage"
+    :update-action-label="bundleUpdateActionLabel"
     @back="back"
     @close="back"
     :prepare-navigation="prepareBundleNavigation"
     @fallback="bundleFallback"
     @unavailable="emit('flowUnavailable')"
+    @refresh-update="emit('bundleRefreshUpdate')"
   />
   <FlarePluginPage
     ref="pluginPage"

@@ -25,7 +25,13 @@ const props = withDefaults(defineProps<{
   title?: string;
   back?: boolean;
   prepareNavigation?: (target: FlarePluginBundleNavigation) => (() => void) | undefined;
-}>(), { presentation: "page", route: undefined, args: undefined, conversation: undefined, title: "", back: false });
+  /** Show the gentle top update-ready bar when a newer cached bundle version is available. */
+  updateAvailable?: boolean;
+  /** Custom copy for the gentle top update-ready bar. */
+  updateMessage?: string;
+  /** Custom action label for the gentle top update-ready bar. */
+  updateActionLabel?: string;
+}>(), { presentation: "page", route: undefined, args: undefined, conversation: undefined, title: "", back: false, updateAvailable: false, updateMessage: undefined, updateActionLabel: undefined });
 const emit = defineEmits<{
   /** Draw the declarative variant instead. */
   fallback: [];
@@ -34,6 +40,7 @@ const emit = defineEmits<{
   close: [result?: unknown];
   title: [title: string];
   resize: [height: number];
+  refreshUpdate: [];
 }>();
 
 const { t, locale } = useFlareI18n();
@@ -126,6 +133,10 @@ function failed(): void {
   if (props.flowId) emit("unavailable");
   else if (opened && corePluginBundleFailed(key(opened.root))) { release(); emit("fallback"); }
 }
+function refreshUpdate(): void {
+  emit("refreshUpdate");
+  void open();
+}
 
 watch([
   () => props.pluginId,
@@ -154,6 +165,9 @@ onBeforeUnmount(() => { generation++; release(); });
     :title="title"
     :back="back"
     :error="error"
+    :update-available="updateAvailable"
+    :update-message="updateMessage"
+    :update-action-label="updateActionLabel"
     :open-external="host.openExternal"
     :prepare-navigation="prepareNavigation"
     @back="emit('back')"
@@ -163,5 +177,6 @@ onBeforeUnmount(() => { generation++; release(); });
     @closed="closed"
     @failed="failed"
     @retry="open"
+    @refresh-update="refreshUpdate"
   />
 </template>

@@ -279,6 +279,10 @@ void main() {
     messenger.setMockMethodCallHandler(SystemChannels.platform_views, (
       call,
     ) async {
+      if (call.method == 'resize') {
+        final args = call.arguments as Map;
+        return {'width': args['width'], 'height': args['height']};
+      }
       if (call.method != 'create') return null;
       final id = (call.arguments as Map)['id'];
       final channel = '$flarePluginBundleViewType/view_$id';
@@ -412,6 +416,124 @@ void main() {
       await show(offline: true);
       await nativeCall('close', {}, channel: channel);
       expect(closes, 1);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.android}),
+  );
+
+  testWidgets(
+    'gentle top update banner shows when ready without remounting view and invokes onRefreshUpdate on tap',
+    (tester) async {
+      final (:channels, :visibility) = platformViews();
+      var refreshed = 0;
+      Future<void> show({required bool updateAvailable}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FlarePluginBundleHost(
+              request: const FlarePluginBundleOpenRequest(
+                pluginId: 'acme.source',
+                contributionId: 'acme.source.entry',
+              ),
+              title: 'Example',
+              updateAvailable: updateAvailable,
+              onRefreshUpdate: () => refreshed++,
+              onFallback: (reason) => fail(reason),
+              onClose: (_) => fail('unexpected close'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await show(updateAvailable: false);
+      expect(channels, hasLength(1));
+      expect(
+        find.byKey(const ValueKey('flare_plugin_bundle_update_banner')),
+        findsNothing,
+      );
+      await show(updateAvailable: true);
+      // Toggling the banner must keep the live platform view mounted.
+      expect(channels, hasLength(1));
+      expect(
+        find.byKey(const ValueKey('flare_plugin_bundle_update_banner')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('flare_plugin_bundle_update_refresh')),
+      );
+      await tester.pumpAndSettle();
+      expect(refreshed, 1);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.android}),
+  );
+
+  testWidgets(
+    'native updateReady event shows top banner without remounting and clears on reload or conversation switch',
+    (tester) async {
+      final (:channels, :visibility) = platformViews();
+      final calls = <String>[];
+      Future<void> show({required String conversationId}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FlarePluginBundleHost(
+              request: FlarePluginBundleOpenRequest(
+                pluginId: 'acme.source',
+                contributionId: 'acme.source.entry',
+                conversationId: conversationId,
+              ),
+              title: 'Example',
+              onFallback: (reason) => fail(reason),
+              onClose: (_) => fail('unexpected close'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await show(conversationId: 'conv-1');
+      expect(channels, hasLength(1));
+      final channel1 = channels.first;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        MethodChannel(channel1),
+        (call) async {
+          calls.add('${call.method}@1');
+          if (call.method == 'attach') return {'state': 'ready'};
+          return null;
+        },
+      );
+      await nativeCall('updateReady', null, channel: channel1);
+      await tester.pumpAndSettle();
+      expect(channels, hasLength(1));
+      expect(
+        find.byKey(const ValueKey('flare_plugin_bundle_update_banner')),
+        findsOneWidget,
+      );
+
+      // Tapping Refresh without custom callback clears banner and triggers reload on active view.
+      await tester.tap(
+        find.byKey(const ValueKey('flare_plugin_bundle_update_refresh')),
+      );
+      await tester.pump();
+      expect(calls, contains('reload@1'));
+      expect(
+        find.byKey(const ValueKey('flare_plugin_bundle_update_banner')),
+        findsNothing,
+      );
+
+      // Raise updateReady again after ready, then switch conversation: old view detaches and banner clears.
+      await nativeCall('state', {'state': 'ready'}, channel: channel1);
+      await tester.pump();
+      await nativeCall('updateReady', null, channel: channel1);
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('flare_plugin_bundle_update_banner')),
+        findsOneWidget,
+      );
+      await show(conversationId: 'conv-2');
+      expect(channels, hasLength(2));
+      expect(
+        find.byKey(const ValueKey('flare_plugin_bundle_update_banner')),
+        findsNothing,
+      );
     },
     variant: const TargetPlatformVariant({TargetPlatform.android}),
   );

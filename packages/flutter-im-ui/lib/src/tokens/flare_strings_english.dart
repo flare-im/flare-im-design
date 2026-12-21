@@ -1012,6 +1012,8 @@ const FlareStrings flareStringsEnglish = FlareStrings(
   pluginBundleOpening: 'Opening…',
   pluginBundleReload: 'Reload',
   pluginBundleUnavailable: 'This page can\'t be opened right now',
+  pluginBundleUpdateAction: 'Refresh',
+  pluginBundleUpdateReady: 'A new version is ready',
   pluginFileChoose: 'Choose file',
   pluginFileFailed: 'Upload is incomplete. Retry or choose another file',
   pluginFilePreview: 'Preview',

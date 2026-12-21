@@ -290,6 +290,10 @@ internal class BundlePlatformView(
         if (!disposed) channel.invokeMethod("state", bundleStateArguments(state))
     }
 
+    override fun onUpdateReady() {
+        if (!disposed) channel.invokeMethod("updateReady", null)
+    }
+
     override fun onHostRequest(request: FlarePluginBundleHostRequest, respond: (FlarePluginBundleHostAnswer) -> Unit) {
         val arguments = mapOf("id" to request.id, "method" to request.method, "params" to request.paramsJson)
         Handler(Looper.getMainLooper()).post {

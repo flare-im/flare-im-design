@@ -526,6 +526,8 @@ class FlareStrings {
     this.pluginBundleExternalMessage = '将在浏览器中打开以下地址，请确认来源可信。',
     this.pluginBundleExternalOpen = '打开',
     this.pluginBundleCopied = '已复制',
+    this.pluginBundleUpdateReady = '发现新版本，点击刷新生效',
+    this.pluginBundleUpdateAction = '点击刷新',
     this.pluginBridgeErrorInvalidEnvelope = '请求格式不正确',
     this.pluginBridgeErrorUnsupportedBridge = '当前版本不支持该页面',
     this.pluginBridgeErrorNotReady = '页面还没准备好',
@@ -2388,6 +2390,8 @@ class FlareStrings {
   final String pluginBundleExternalMessage;
   final String pluginBundleExternalOpen;
   final String pluginBundleCopied;
+  final String pluginBundleUpdateReady;
+  final String pluginBundleUpdateAction;
   final String pluginBridgeErrorInvalidEnvelope;
   final String pluginBridgeErrorUnsupportedBridge;
   final String pluginBridgeErrorNotReady;
@@ -4261,6 +4265,8 @@ class FlareStrings {
     String? pluginBundleExternalMessage,
     String? pluginBundleExternalOpen,
     String? pluginBundleCopied,
+    String? pluginBundleUpdateReady,
+    String? pluginBundleUpdateAction,
     String? pluginBridgeErrorInvalidEnvelope,
     String? pluginBridgeErrorUnsupportedBridge,
     String? pluginBridgeErrorNotReady,
@@ -5727,6 +5733,8 @@ class FlareStrings {
       pluginBundleExternalMessage: pluginBundleExternalMessage ?? this.pluginBundleExternalMessage,
       pluginBundleExternalOpen: pluginBundleExternalOpen ?? this.pluginBundleExternalOpen,
       pluginBundleCopied: pluginBundleCopied ?? this.pluginBundleCopied,
+      pluginBundleUpdateReady: pluginBundleUpdateReady ?? this.pluginBundleUpdateReady,
+      pluginBundleUpdateAction: pluginBundleUpdateAction ?? this.pluginBundleUpdateAction,
       pluginBridgeErrorInvalidEnvelope: pluginBridgeErrorInvalidEnvelope ?? this.pluginBridgeErrorInvalidEnvelope,
       pluginBridgeErrorUnsupportedBridge: pluginBridgeErrorUnsupportedBridge ?? this.pluginBridgeErrorUnsupportedBridge,
       pluginBridgeErrorNotReady: pluginBridgeErrorNotReady ?? this.pluginBridgeErrorNotReady,

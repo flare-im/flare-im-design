@@ -19,6 +19,7 @@ const flarePluginBundleRoutes = {
   'plugin_bundle_host_event',
   'plugin_bundle_close',
   'plugin_bundle_prefetch',
+  'plugin_bundle_prefetch_when_idle',
 };
 
 /// The `sdk.plugin_bundle.*` reason an engine refusal names (`not_offered`,
@@ -106,6 +107,28 @@ abstract final class FlarePluginBundleBindings {
       return fetched is num ? fetched.toInt() : 0;
     } catch (_) {
       return 0;
+    }
+  }
+
+  /// `plugin_bundle_prefetch_when_idle` `{unmetered, lowPower}`: tells the
+  /// engine whether background prefetch (including catalog-change incremental
+  /// prefetch) is allowed and schedules entry prefetch after the idle window.
+  /// Returns null when the host does not wire this route yet.
+  static Future<int?> prefetchWhenIdle({
+    required bool unmetered,
+    bool lowPower = false,
+  }) async {
+    final engine = _engine;
+    if (engine == null) return null;
+    try {
+      final answer = await engine('plugin_bundle_prefetch_when_idle', {
+        'unmetered': unmetered,
+        'lowPower': lowPower,
+      });
+      final fetched = answer is Map ? answer['fetched'] : null;
+      return fetched is num ? fetched.toInt() : 0;
+    } catch (_) {
+      return null;
     }
   }
 }
@@ -233,12 +256,20 @@ class FlarePluginBundlePrefetch {
   void cancel() {
     _timer?.cancel();
     _timer = null;
+    if (FlarePluginBundleBindings.installed) {
+      unawaited(FlarePluginBundleBindings.prefetchWhenIdle(unmetered: false));
+    }
   }
 
   Future<void> _run() async {
     _timer = null;
     if (!FlarePluginBundleBindings.installed) return;
-    if (!await FlarePluginBundleRuntime.unmeteredNetwork()) return;
-    await FlarePluginBundleBindings.prefetch();
+    final unmetered = await FlarePluginBundleRuntime.unmeteredNetwork();
+    final idleFetched = await FlarePluginBundleBindings.prefetchWhenIdle(
+      unmetered: unmetered,
+    );
+    if (idleFetched == null && unmetered) {
+      await FlarePluginBundleBindings.prefetch();
+    }
   }
 }

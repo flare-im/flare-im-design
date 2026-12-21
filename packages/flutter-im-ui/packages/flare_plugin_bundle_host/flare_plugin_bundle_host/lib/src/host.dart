@@ -132,6 +132,10 @@ class FlarePluginBundleHost extends StatefulWidget {
     this.offline = false,
     this.onReconnect,
     this.gestureRecognizers,
+    this.updateAvailable = false,
+    this.updateMessage,
+    this.updateActionLabel,
+    this.onRefreshUpdate,
   });
 
   final FlarePluginBundleOpenRequest request;
@@ -151,6 +155,18 @@ class FlarePluginBundleHost extends StatefulWidget {
   /// Gestures the page claims; by default all of them (it scrolls itself).
   final Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers;
 
+  /// Whether a newer cached bundle version is ready to load when the user taps refresh.
+  final bool updateAvailable;
+
+  /// Optional custom copy for the gentle top update-ready bar.
+  final String? updateMessage;
+
+  /// Optional custom action label for the gentle top update-ready bar.
+  final String? updateActionLabel;
+
+  /// Invoked when the user taps Refresh on the gentle top update-ready bar; defaults to reloading the view.
+  final VoidCallback? onRefreshUpdate;
+
   @override
   State<FlarePluginBundleHost> createState() => _FlarePluginBundleHostState();
 }
@@ -159,6 +175,7 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
     with WidgetsBindingObserver {
   MethodChannel? _view;
   FlarePluginBundlePhase _phase = FlarePluginBundlePhase.opening;
+  bool _bridgeUpdateAvailable = false;
   String? _title;
   bool _dark = false;
   bool _themeRead = false;
@@ -212,6 +229,7 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
       _view?.setMethodCallHandler(null);
       _view = null;
       _phase = FlarePluginBundlePhase.opening;
+      _bridgeUpdateAvailable = false;
       _title = null;
       _finished = false;
     } else if (oldWidget.request.locale != widget.request.locale) {
@@ -314,6 +332,9 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
       case 'state':
         _state(args);
         return null;
+      case 'updateReady':
+        if (mounted) setState(() => _bridgeUpdateAvailable = true);
+        return null;
       case 'hostRequest':
         return _hostRequest(
           args['method'] as String? ?? '',
@@ -346,14 +367,22 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
   void _state(Map<String, Object?> args) {
     switch (args['state']) {
       case 'opening' || 'suspended':
-        setState(() => _phase = FlarePluginBundlePhase.opening);
+        setState(() {
+          _phase = FlarePluginBundlePhase.opening;
+          _bridgeUpdateAvailable = false;
+        });
       case 'ready':
         setState(() => _phase = FlarePluginBundlePhase.ready);
       case 'crashed':
-        setState(() => _phase = FlarePluginBundlePhase.crashed);
+        setState(() {
+          _phase = FlarePluginBundlePhase.crashed;
+          _bridgeUpdateAvailable = false;
+        });
       case 'fallback':
+        _bridgeUpdateAvailable = false;
         _fallback(args['reason'] as String? ?? 'unavailable');
       case 'closed':
+        _bridgeUpdateAvailable = false;
         _closed(null);
     }
   }
@@ -552,6 +581,50 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
     };
   }
 
+  Widget _updateBanner(FlareStrings strings, FlareColors colors) => Container(
+    key: const ValueKey('flare_plugin_bundle_update_banner'),
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(
+      horizontal: FlareSizes.spacingMd,
+      vertical: FlareSizes.spacingXs,
+    ),
+    decoration: BoxDecoration(
+      color: colors.bgSecondary,
+      border: Border(bottom: BorderSide(color: colors.borderSecondary)),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            widget.updateMessage ?? strings.pluginBundleUpdateReady,
+            style: TextStyle(
+              color: colors.textPrimary,
+              fontSize: FlareSizes.fontSizeMd,
+            ),
+          ),
+        ),
+        FlareButton(
+          key: const ValueKey('flare_plugin_bundle_update_refresh'),
+          label: widget.updateActionLabel ?? strings.pluginBundleUpdateAction,
+          variant: FlareButtonVariant.text,
+          size: FlareControlSize.sm,
+          onPressed: () {
+            if (_bridgeUpdateAvailable) {
+              setState(() => _bridgeUpdateAvailable = false);
+            }
+            final refresh = widget.onRefreshUpdate;
+            if (refresh != null) {
+              refresh();
+            } else {
+              setState(() => _phase = FlarePluginBundlePhase.opening);
+              unawaited(_call('reload'));
+            }
+          },
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final strings = FlareStrings.of(context);
@@ -559,7 +632,7 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
     final layer = widget.offline
         ? FlarePluginPage.offlineState(context, onReconnect: widget.onReconnect)
         : _stateLayer(strings, colors);
-    final body = Stack(
+    final stage = Stack(
       fit: StackFit.expand,
       children: [
         // Wait to create a cold view. Keep a live one offstage with focus
@@ -572,6 +645,16 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
             child: _platformView(),
           ),
         ?layer,
+      ],
+    );
+    final showUpdateBanner =
+        (widget.updateAvailable || _bridgeUpdateAvailable) &&
+        !widget.offline &&
+        _phase == FlarePluginBundlePhase.ready;
+    final body = Column(
+      children: [
+        if (showUpdateBanner) _updateBanner(strings, colors),
+        Expanded(child: stage),
       ],
     );
     if (!widget.showHeader ||

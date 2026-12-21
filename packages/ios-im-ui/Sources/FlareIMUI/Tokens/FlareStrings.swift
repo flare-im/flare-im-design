@@ -1550,6 +1550,8 @@ public struct FlareStringsTable: Sendable {
     public var pluginBundleExternalMessage: String = "将在浏览器中打开以下地址，请确认来源可信。"
     public var pluginBundleExternalOpen: String = "打开"
     public var pluginBundleCopied: String = "已复制"
+    public var pluginBundleUpdateReady: String = "发现新版本，点击刷新生效"
+    public var pluginBundleUpdateAction: String = "点击刷新"
     public var pluginBridgeErrorInvalidEnvelope: String = "请求格式不正确"
     public var pluginBridgeErrorUnsupportedBridge: String = "当前版本不支持该页面"
     public var pluginBridgeErrorNotReady: String = "页面还没准备好"

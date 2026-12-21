@@ -1344,6 +1344,8 @@
       "pluginBundleExternalMessage",
       "pluginBundleExternalOpen",
       "pluginBundleCopied",
+      "pluginBundleUpdateReady",
+      "pluginBundleUpdateAction",
       "pluginBridgeErrorInvalidEnvelope",
       "pluginBridgeErrorUnsupportedBridge",
       "pluginBridgeErrorNotReady",
@@ -2107,6 +2109,8 @@
       "pluginBundleExternalMessage",
       "pluginBundleExternalOpen",
       "pluginBundleCopied",
+      "pluginBundleUpdateReady",
+      "pluginBundleUpdateAction",
       "pluginBridgeErrorInvalidEnvelope",
       "pluginBridgeErrorUnsupportedBridge",
       "pluginBridgeErrorNotReady",
@@ -4993,6 +4997,8 @@
       "pluginBundleExternalMessage",
       "pluginBundleExternalOpen",
       "pluginBundleCopied",
+      "pluginBundleUpdateReady",
+      "pluginBundleUpdateAction",
       "pluginBridgeErrorInvalidEnvelope",
       "pluginBridgeErrorUnsupportedBridge",
       "pluginBridgeErrorNotReady",
@@ -14571,6 +14577,24 @@
     "pluginBundleCopied": {
       "zh": "已复制",
       "en": "Copied",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "pluginBundleUpdateReady": {
+      "zh": "发现新版本，点击刷新生效",
+      "en": "A new version is ready",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "pluginBundleUpdateAction": {
+      "zh": "点击刷新",
+      "en": "Refresh",
       "kits": [
         "android",
         "flutter",

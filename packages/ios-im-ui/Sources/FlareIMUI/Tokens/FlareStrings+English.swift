@@ -856,6 +856,8 @@ public extension FlareStrings {
             copy.pluginBundleOpening = "Opening…"
             copy.pluginBundleReload = "Reload"
             copy.pluginBundleUnavailable = "This page can't be opened right now"
+            copy.pluginBundleUpdateAction = "Refresh"
+            copy.pluginBundleUpdateReady = "A new version is ready"
             copy.pluginFileChoose = "Choose file"
             copy.pluginFileFailed = "Upload is incomplete. Retry or choose another file"
             copy.pluginFilePreview = "Preview"

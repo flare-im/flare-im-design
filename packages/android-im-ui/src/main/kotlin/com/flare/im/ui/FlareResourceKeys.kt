@@ -1101,6 +1101,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "pluginBundleExternalMessage",
     "pluginBundleExternalOpen",
     "pluginBundleCopied",
+    "pluginBundleUpdateReady",
+    "pluginBundleUpdateAction",
     "pluginBridgeErrorInvalidEnvelope",
     "pluginBridgeErrorUnsupportedBridge",
     "pluginBridgeErrorNotReady",
@@ -2374,6 +2376,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "pluginBundleExternalMessage" -> this.pluginBundleExternalMessage
     "pluginBundleExternalOpen" -> this.pluginBundleExternalOpen
     "pluginBundleCopied" -> this.pluginBundleCopied
+    "pluginBundleUpdateReady" -> this.pluginBundleUpdateReady
+    "pluginBundleUpdateAction" -> this.pluginBundleUpdateAction
     "pluginBridgeErrorInvalidEnvelope" -> this.pluginBridgeErrorInvalidEnvelope
     "pluginBridgeErrorUnsupportedBridge" -> this.pluginBridgeErrorUnsupportedBridge
     "pluginBridgeErrorNotReady" -> this.pluginBridgeErrorNotReady

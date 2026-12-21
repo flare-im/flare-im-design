@@ -182,6 +182,9 @@ public struct FlarePluginBundleCalls {
         public static let hostEvent = "plugin_bundle_host_event"
         public static let close = "plugin_bundle_close"
         public static let prefetch = "plugin_bundle_prefetch"
+        public static let openRequest = "plugin_bundle_open_request"
+        public static let fellBack = "plugin_bundle_fell_back"
+        public static let prefetchWhenIdle = "plugin_bundle_prefetch_when_idle"
     }
 
     private let dispatch: Dispatch
@@ -214,6 +217,24 @@ public struct FlarePluginBundleCalls {
     @MainActor public func prefetch(wifi: Bool, idle: Bool) async -> Int {
         let answer = try? await dispatch(Route.prefetch, ["wifi": wifi, "idle": idle])
         return (answer?["fetched"] as? NSNumber)?.intValue ?? 0
+    }
+
+    /// `plugin_bundle_open_request`: local-only 0-RTT check whether the local catalog offers a bundle for `payload`.
+    @MainActor public func openRequest(_ payload: [String: Any]) async -> [String: Any]? {
+        try? await dispatch(Route.openRequest, payload)
+    }
+
+    /// `plugin_bundle_fell_back`: tells the engine that a contribution fell back to its declarative variant.
+    @MainActor public func fellBack(pluginId: String, contributionId: String, reason: String) async {
+        _ = try? await dispatch(Route.fellBack, ["pluginId": pluginId, "contributionId": contributionId, "reason": reason])
+    }
+
+    /// `plugin_bundle_prefetch_when_idle`: syncs unmetered network state for incremental prefetch and schedules idle fetch.
+    @MainActor public func prefetchWhenIdle(unmetered: Bool, lowPower: Bool = false) async -> Int? {
+        guard let answer = try? await dispatch(Route.prefetchWhenIdle, ["unmetered": unmetered, "lowPower": lowPower]) else {
+            return nil
+        }
+        return (answer["fetched"] as? NSNumber)?.intValue ?? 0
     }
 }
 
@@ -429,6 +450,8 @@ public final class FlarePluginBundleHostController: ObservableObject {
     }
 
     @Published public private(set) var phase: Phase = .idle
+    /// Whether the engine announced `bundle.update_ready` for the active session.
+    @Published public private(set) var updateReady: Bool = false
     /// The bundle's `ui.setTitle`.
     @Published public private(set) var title: String?
     /// The bundle's `ui.resize` height, while ``resizable``.
@@ -506,6 +529,7 @@ public final class FlarePluginBundleHostController: ObservableObject {
             return load(session)
         }
         phase = .opening
+        updateReady = false
         if let old = session { session = nil; FlarePluginBundleEvents.unregister(sessionId: old.sessionId); await calls.close(sessionId: old.sessionId) }
         guard mine == generation else { return }
         var opened: FlarePluginBundleSession?
@@ -537,15 +561,22 @@ public final class FlarePluginBundleHostController: ObservableObject {
 
     /// The crash or failure state's Reload.
     public func reload() async {
+        updateReady = false
         teardownWebView()
         if case .ended = phase { return }
         phase = .failed
         await start()
     }
 
+    /// Clears the pending update-ready banner before an external refresh handler runs.
+    public func clearUpdateReady() {
+        updateReady = false
+    }
+
     /// The host is done with the page (its close button, the view went away for good): the session ends.
     public func close() async {
         generation += 1
+        updateReady = false
         backgroundTimer?.cancel(); backgroundTimer = nil
         teardownWebView()
         if case .ended = phase {} else { phase = .ended("closed") }
@@ -582,6 +613,12 @@ public final class FlarePluginBundleHostController: ObservableObject {
 
     /// An event envelope the engine sent (`plugin.bundle_event`).
     public func deliver(envelope: String) {
+        if let data = envelope.data(using: .utf8),
+           let body = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+           body["type"] as? String == "event",
+           body["event"] as? String == "bundle.update_ready" {
+            updateReady = true
+        }
         guard let webView, phase == .loading || phase == .ready,
               let script = FlarePluginBundleRules.deliveryScript(envelope) else { return }
         webView.evaluateJavaScript(script, completionHandler: nil)
@@ -591,6 +628,7 @@ public final class FlarePluginBundleHostController: ObservableObject {
     /// shown; any other reason gives the contribution back to its declarative variant.
     public func end(reason: String) {
         generation += 1
+        updateReady = false
         teardownWebView()
         if let session { FlarePluginBundleEvents.unregister(sessionId: session.sessionId) }
         session = nil
@@ -1115,14 +1153,23 @@ public struct FlarePluginBundleHost: View {
     private let title: String?
     private let showHeader: Bool
     private let onClose: (() -> Void)?
+    private let updateAvailable: Bool
+    private let updateMessage: String?
+    private let updateActionLabel: String?
+    private let onRefreshUpdate: (() -> Void)?
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareFeedback) private var feedback
     @Environment(\.flareStrings) private var strings
 
     public init(controller: FlarePluginBundleHostController, title: String? = nil, showHeader: Bool = false,
-                onClose: (() -> Void)? = nil) {
+                onClose: (() -> Void)? = nil, updateAvailable: Bool = false,
+                updateMessage: String? = nil, updateActionLabel: String? = nil,
+                onRefreshUpdate: (() -> Void)? = nil) {
         _controller = ObservedObject(wrappedValue: controller)
         self.title = title; self.showHeader = showHeader; self.onClose = onClose
+        self.updateAvailable = updateAvailable; self.updateMessage = updateMessage
+        self.updateActionLabel = updateActionLabel; self.onRefreshUpdate = onRefreshUpdate
     }
 
     public var body: some View {
@@ -1149,16 +1196,48 @@ public struct FlarePluginBundleHost: View {
     }
 
     private var content: some View {
-        ZStack {
-            if let webView = controller.webView {
-                FlarePluginBundleWebView(webView: webView)
-                    .id(ObjectIdentifier(webView))
-                    .opacity(controller.phase == .ready ? 1 : 0)
-                    .accessibilityHidden(controller.phase != .ready)
+        VStack(spacing: 0) {
+            if (updateAvailable || controller.updateReady) && controller.phase == .ready {
+                updateBanner
             }
-            state
+            ZStack {
+                if let webView = controller.webView {
+                    FlarePluginBundleWebView(webView: webView)
+                        .id(ObjectIdentifier(webView))
+                        .opacity(controller.phase == .ready ? 1 : 0)
+                        .accessibilityHidden(controller.phase != .ready)
+                }
+                state
+            }
+            .frame(maxWidth: .infinity, maxHeight: controller.resizable ? controller.preferredHeight ?? .infinity : .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: controller.resizable ? controller.preferredHeight ?? .infinity : .infinity)
+    }
+
+    private var updateBanner: some View {
+        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
+        return HStack(spacing: FlareSizes.spacingSm) {
+            Text(updateMessage ?? strings.pluginBundleUpdateReady)
+                .font(.system(size: FlareSizes.fontSizeMd))
+                .foregroundColor(colors.textPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                if let onRefreshUpdate {
+                    controller.clearUpdateReady()
+                    onRefreshUpdate()
+                } else {
+                    Task { await controller.reload() }
+                }
+            } label: {
+                Text(updateActionLabel ?? strings.pluginBundleUpdateAction)
+                    .font(.system(size: FlareSizes.fontSizeMd, weight: .medium))
+                    .foregroundColor(colors.primaryText)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, FlareSizes.spacingMd)
+        .padding(.vertical, FlareSizes.spacingSm)
+        .background(colors.bgSecondary)
+        .overlay(Rectangle().frame(height: 1).foregroundColor(colors.borderSecondary), alignment: .bottom)
     }
 
     @ViewBuilder private var state: some View {

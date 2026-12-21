@@ -1091,6 +1091,8 @@ extension FlareStrings {
         case "pluginBundleExternalMessage": return self.pluginBundleExternalMessage
         case "pluginBundleExternalOpen": return self.pluginBundleExternalOpen
         case "pluginBundleCopied": return self.pluginBundleCopied
+        case "pluginBundleUpdateReady": return self.pluginBundleUpdateReady
+        case "pluginBundleUpdateAction": return self.pluginBundleUpdateAction
         case "pluginBridgeErrorInvalidEnvelope": return self.pluginBridgeErrorInvalidEnvelope
         case "pluginBridgeErrorUnsupportedBridge": return self.pluginBridgeErrorUnsupportedBridge
         case "pluginBridgeErrorNotReady": return self.pluginBridgeErrorNotReady
@@ -2348,6 +2350,8 @@ extension FlareStrings {
         case "pluginBundleExternalMessage": self.pluginBundleExternalMessage = value
         case "pluginBundleExternalOpen": self.pluginBundleExternalOpen = value
         case "pluginBundleCopied": self.pluginBundleCopied = value
+        case "pluginBundleUpdateReady": self.pluginBundleUpdateReady = value
+        case "pluginBundleUpdateAction": self.pluginBundleUpdateAction = value
         case "pluginBridgeErrorInvalidEnvelope": self.pluginBridgeErrorInvalidEnvelope = value
         case "pluginBridgeErrorUnsupportedBridge": self.pluginBridgeErrorUnsupportedBridge = value
         case "pluginBridgeErrorNotReady": self.pluginBridgeErrorNotReady = value

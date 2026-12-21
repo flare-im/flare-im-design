@@ -2556,6 +2556,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["pluginBundleExternalOpen"] as? String) ?: "打开"
     val pluginBundleCopied: String
         get() = (overrides["pluginBundleCopied"] as? String) ?: "已复制"
+    val pluginBundleUpdateReady: String
+        get() = (overrides["pluginBundleUpdateReady"] as? String) ?: "发现新版本，点击刷新生效"
+    val pluginBundleUpdateAction: String
+        get() = (overrides["pluginBundleUpdateAction"] as? String) ?: "点击刷新"
     val pluginBridgeErrorInvalidEnvelope: String
         get() = (overrides["pluginBridgeErrorInvalidEnvelope"] as? String) ?: "请求格式不正确"
     val pluginBridgeErrorUnsupportedBridge: String
@@ -6609,6 +6613,12 @@ class FlareStringsBuilder internal constructor() {
     var pluginBundleCopied: String
         get() = (values["pluginBundleCopied"] as? String) ?: "已复制"
         set(value) { values["pluginBundleCopied"] = value }
+    var pluginBundleUpdateReady: String
+        get() = (values["pluginBundleUpdateReady"] as? String) ?: "发现新版本，点击刷新生效"
+        set(value) { values["pluginBundleUpdateReady"] = value }
+    var pluginBundleUpdateAction: String
+        get() = (values["pluginBundleUpdateAction"] as? String) ?: "点击刷新"
+        set(value) { values["pluginBundleUpdateAction"] = value }
     var pluginBridgeErrorInvalidEnvelope: String
         get() = (values["pluginBridgeErrorInvalidEnvelope"] as? String) ?: "请求格式不正确"
         set(value) { values["pluginBridgeErrorInvalidEnvelope"] = value }

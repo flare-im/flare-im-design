@@ -149,6 +149,160 @@ describe("CorePluginPage with web bundles", () => {
     await flushPromises();
     expect(next.wrapper.getComponent(FlarePluginBundleHost).props("files")).toBe(root);
   });
+
+  it("opens a locally offered bundle directly with zero pluginPage calls (port.pluginBundleOpenRequest)", async () => {
+    const port = Object.assign(bundlePort(async () => opened), {
+      pluginBundleOpenRequest: vi.fn(async () => ({ request: { pluginId: "plugin.task", contributionId: "task.dashboard" } })),
+    });
+    const { wrapper, port: pagePort } = render({ port, events: createPluginBundleEventHub(), theme: () => ({ mode: "light" }) });
+    await flushPromises();
+    expect(port.pluginBundleOpenRequest).toHaveBeenCalledTimes(1);
+    expect(pagePort.pluginPage).toHaveBeenCalledTimes(0);
+    expect(port.pluginBundleOpen).toHaveBeenCalledTimes(1);
+    expect(wrapper.findComponent(FlarePluginBundleHost).exists()).toBe(true);
+    expect(wrapper.findComponent(FlarePluginPage).exists()).toBe(false);
+  });
+
+  it("opens a locally offered bundle directly with zero pluginPage calls (host.bundleOffered)", async () => {
+    const port = bundlePort(async () => opened);
+    const bundleOffered = vi.fn(() => true);
+    const { wrapper, port: pagePort } = render({ port, events: createPluginBundleEventHub(), theme: () => ({ mode: "light" }), bundleOffered });
+    await flushPromises();
+    expect(bundleOffered).toHaveBeenCalledWith(expect.objectContaining({ presentation: "page", pluginId: "plugin.task", contributionId: "task.dashboard" }));
+    expect(pagePort.pluginPage).toHaveBeenCalledTimes(0);
+    expect(port.pluginBundleOpen).toHaveBeenCalledTimes(1);
+    expect(wrapper.findComponent(FlarePluginBundleHost).exists()).toBe(true);
+  });
+
+  it("loads declarative FlarePluginPage seamlessly when a local-first bundle falls back", async () => {
+    const port = Object.assign(bundlePort(async () => { throw new Error("sdk.plugin_bundle.not_offered"); }), {
+      pluginBundleOpenRequest: vi.fn(async () => ({ request: { pluginId: "plugin.task", contributionId: "task.dashboard" } })),
+    });
+    const { wrapper, port: pagePort } = render({ port, events: createPluginBundleEventHub(), theme: () => ({ mode: "light" }) }, false);
+    await flushPromises();
+    expect(port.pluginBundleOpenRequest).toHaveBeenCalledTimes(1);
+    expect(port.pluginBundleOpen).toHaveBeenCalledTimes(1);
+    expect(pagePort.pluginPage).toHaveBeenCalledTimes(1);
+    expect(wrapper.findComponent(FlarePluginPage).exists()).toBe(true);
+    expect(wrapper.findComponent(FlarePluginBundleHost).exists()).toBe(false);
+  });
+
+  it("loads declarative FlarePluginPage when local probe reports no bundle offered", async () => {
+    const port = Object.assign(bundlePort(async () => opened), {
+      pluginBundleOpenRequest: vi.fn(async () => ({})),
+    });
+    const { wrapper, port: pagePort } = render({ port, events: createPluginBundleEventHub(), theme: () => ({ mode: "light" }) }, false);
+    await flushPromises();
+    expect(port.pluginBundleOpenRequest).toHaveBeenCalledTimes(1);
+    expect(pagePort.pluginPage).toHaveBeenCalledTimes(1);
+    expect(port.pluginBundleOpen).toHaveBeenCalledTimes(0);
+    expect(wrapper.findComponent(FlarePluginPage).exists()).toBe(true);
+  });
+
+  it("shows the gentle update banner on CorePluginPage and reloads the bundle when clicked", async () => {
+    let openCount = 0;
+    const port = bundlePort(async () => ({ ...opened, sessionId: `s-${++openCount}` }));
+    const bundles: CorePluginBundleHost = {
+      port,
+      events: createPluginBundleEventHub(),
+      theme: () => ({ mode: "light" }),
+      bundleOffered: () => true,
+      files: () => "about:blank",
+    };
+    const pagePort = { ...fakePort(), pluginPage: vi.fn(async () => ({ available: true, title: "Tasks", fields: [], actions: [] })) };
+    const onRefreshUpdate = vi.fn();
+    const Host = defineComponent({ setup() {
+      provideCorePluginHost({ bundles });
+      return () => h(CorePluginPage as Component, {
+        root, port: pagePort, platform: "web", loadFailedText: "failed",
+        bundleUpdateAvailable: true, onBundleRefreshUpdate: onRefreshUpdate,
+      });
+    } });
+    const wrapper = mount(defineComponent({ setup() { useFlareI18nProvider("en-US"); return () => h(Host as Component); } }), { attachTo: document.body });
+    mounted.push(wrapper);
+    await flushPromises();
+    expect(pagePort.pluginPage).toHaveBeenCalledTimes(0);
+    expect(port.pluginBundleOpen).toHaveBeenCalledTimes(1);
+
+    const frame = wrapper.get("iframe[data-bundle-frame]").element as HTMLIFrameElement;
+    window.dispatchEvent(new MessageEvent("message", {
+      source: frame.contentWindow as Window,
+      data: { bridge: 1, id: "hello-1", type: "request", method: "host.hello", params: {} },
+    }));
+    await flushPromises();
+    expect(wrapper.find("[data-bundle-update-banner]").exists()).toBe(true);
+    await wrapper.get("[data-bundle-update-refresh]").trigger("click");
+    await flushPromises();
+    expect(onRefreshUpdate).toHaveBeenCalledTimes(1);
+    expect(port.pluginBundleOpen).toHaveBeenCalledTimes(2);
+  });
+
+  it("closes old bundle session, drops stale update_ready, and ignores stale probes on conversation switch", async () => {
+    let openCount = 0;
+    const events = createPluginBundleEventHub();
+    const port = bundlePort(async () => ({ ...opened, sessionId: `s-${++openCount}` }));
+    const resolvers: Array<(offered: boolean) => void> = [];
+    const bundles: CorePluginBundleHost = {
+      port,
+      events,
+      theme: () => ({ mode: "light" }),
+      bundleOffered: vi.fn(() => new Promise<boolean>((resolve) => { resolvers.push(resolve); })),
+      files: () => "about:blank",
+    };
+    const pagePort = { ...fakePort(), pluginPage: vi.fn(async () => ({ available: true, title: "Tasks", fields: [], actions: [] })) };
+    const activeRoot = ref<CorePluginPageEntry>({ ...root, conversationId: "conv-a" });
+    const Host = defineComponent({ setup() {
+      provideCorePluginHost({ bundles });
+      return () => h(CorePluginPage as Component, {
+        root: activeRoot.value, port: pagePort, platform: "web", loadFailedText: "failed",
+      });
+    } });
+    const wrapper = mount(defineComponent({ setup() { useFlareI18nProvider("en-US"); return () => h(Host as Component); } }), { attachTo: document.body });
+    mounted.push(wrapper);
+    await flushPromises();
+    expect(resolvers).toHaveLength(1);
+
+    // Switch conversation before conv-a probe finishes: conv-a probe is superseded.
+    activeRoot.value = { ...root, conversationId: "conv-b" };
+    await flushPromises();
+    expect(resolvers).toHaveLength(2);
+    // Resolving stale conv-a probe must NOT open conv-a.
+    resolvers[0](true);
+    await flushPromises();
+    expect(port.pluginBundleOpen).toHaveBeenCalledTimes(0);
+
+    // Resolving conv-b opens s-1 with 0 pluginPage calls.
+    resolvers[1](true);
+    await flushPromises();
+    expect(pagePort.pluginPage).toHaveBeenCalledTimes(0);
+    expect(port.pluginBundleOpen).toHaveBeenCalledTimes(1);
+    const frameB = wrapper.get("iframe[data-bundle-frame]").element as HTMLIFrameElement;
+    window.dispatchEvent(new MessageEvent("message", {
+      source: frameB.contentWindow as Window,
+      data: { bridge: 1, id: "hello-b", type: "request", method: "host.hello", params: {} },
+    }));
+    await flushPromises();
+    events.announce({ sessionId: "s-1", envelope: JSON.stringify({ bridge: 1, type: "event", event: "bundle.update_ready", payload: { digest: "sha256:new" } }) });
+    await flushPromises();
+    expect(wrapper.find("[data-bundle-update-banner]").exists()).toBe(true);
+
+    // Switch to conv-c: s-1 must be closed, its banner cleared, and late s-1 events ignored.
+    activeRoot.value = { ...root, conversationId: "conv-c" };
+    await flushPromises();
+    expect(port.pluginBundleClose).toHaveBeenCalledWith({ sessionId: "s-1" });
+    resolvers[2](true);
+    await flushPromises();
+    expect(port.pluginBundleOpen).toHaveBeenCalledTimes(2);
+    const frameC = wrapper.get("iframe[data-bundle-frame]").element as HTMLIFrameElement;
+    window.dispatchEvent(new MessageEvent("message", {
+      source: frameC.contentWindow as Window,
+      data: { bridge: 1, id: "hello-c", type: "request", method: "host.hello", params: {} },
+    }));
+    await flushPromises();
+    events.announce({ sessionId: "s-1", envelope: JSON.stringify({ bridge: 1, type: "event", event: "bundle.update_ready", payload: { digest: "sha256:stale" } }) });
+    await flushPromises();
+    expect(wrapper.find("[data-bundle-update-banner]").exists()).toBe(false);
+  });
 });
 
 describe("bundle failure budget", () => {

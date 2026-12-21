@@ -781,6 +781,8 @@ export const flareMessagesZhCN: FlareMessageTree = {
     openExternalTitle: "打开外部链接？",
     openExternalMessage: "插件请求在浏览器中打开以下地址，请确认它可信。",
     openExternalConfirm: "打开",
+    updateReady: "发现新版本，点击刷新生效",
+    updateAction: "点击刷新",
     error: {
       invalidEnvelope: "插件页面发来的消息格式不对。",
       unsupportedBridge: "插件页面需要更新的客户端。",
@@ -3109,6 +3111,8 @@ export const flareMessagesEnUS: FlareMessageTree = {
     openExternalTitle: "Open an external link?",
     openExternalMessage: "The plugin asks to open this address in your browser. Make sure you trust it.",
     openExternalConfirm: "Open",
+    updateReady: "A new version is ready",
+    updateAction: "Refresh",
     error: {
       invalidEnvelope: "The plugin page sent a malformed message.",
       unsupportedBridge: "The plugin page needs a newer app.",

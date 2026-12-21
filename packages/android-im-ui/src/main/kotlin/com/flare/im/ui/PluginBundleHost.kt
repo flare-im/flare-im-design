@@ -32,10 +32,16 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -386,6 +392,15 @@ interface FlarePluginBundleHostDelegate {
 
     /** The page moved to [state] (main thread). */
     fun onStateChanged(state: FlarePluginBundleState) {}
+
+    /** The engine announced `bundle.update_ready` for the active session (main thread). */
+    fun onUpdateReady() {}
+}
+
+/** Whether [envelope] is the engine's `bundle.update_ready` event. */
+internal fun isPluginBundleUpdateReadyEnvelope(envelope: String): Boolean {
+    val map = runCatching { FlareJson.parse(envelope) }.getOrNull() as? Map<*, *> ?: return false
+    return map["type"] == "event" && map["event"] == "bundle.update_ready"
 }
 
 /** What the engine's close reason means to the host: the declarative variant, a later reopen, or nothing at all. */
@@ -613,9 +628,10 @@ class FlarePluginBundleView(context: Context) : FrameLayout(context) {
         delegate = null
     }
 
-    /** An engine envelope for [forSession] (`catalog.changed`, `entity.state`, `lifecycle.revoked`). */
+    /** An engine envelope for [forSession] (`catalog.changed`, `entity.state`, `lifecycle.revoked`, `bundle.update_ready`). */
     internal fun deliver(forSession: String, envelope: String) {
         if (disposed || session?.sessionId != forSession) return
+        if (isPluginBundleUpdateReadyEnvelope(envelope)) delegate?.onUpdateReady()
         post(envelope)
     }
 
@@ -876,8 +892,8 @@ class FlarePluginBundleView(context: Context) : FrameLayout(context) {
             val served = pluginBundleServe(request.url.toString(), request.method ?: "GET", current)
             val file = (served as? PluginBundleServe.File)?.file ?: return forbidden(current.csp)
             val target = runCatching { File(root, file.path).canonicalFile }.getOrNull() ?: return forbidden(current.csp)
-            // The engine checked every path before writing it; check containment again before reading.
-            if (!target.path.startsWith(root.path + File.separator) || !target.isFile) return forbidden(current.csp)
+            // The engine checked every path before writing it; check containment and exact byte size before reading.
+            if (!target.path.startsWith(root.path + File.separator) || !target.isFile || target.length() != file.size) return forbidden(current.csp)
             val stream = runCatching { FileInputStream(target) }.getOrNull() ?: return forbidden(current.csp)
             val (mime, charset) = pluginBundleMime(file.contentType)
             return WebResourceResponse(mime, charset, 200, "OK", pluginBundleHeaders(current.csp), stream)
@@ -1092,14 +1108,20 @@ fun FlarePluginBundleHost(
     onNavigate: ((FlarePluginBundleNavigation) -> (() -> Unit)?)? = null,
     onOpenExternal: ((String) -> Unit)? = null,
     onHeightChange: ((Int) -> Unit)? = null,
+    updateAvailable: Boolean = false,
+    updateMessage: String? = null,
+    updateActionLabel: String? = null,
+    onRefreshUpdate: (() -> Unit)? = null,
 ) {
     val strings = flareStrings()
-    val dark = flareColors().bgPrimary.luminance() < 0.5f
+    val colors = flareColors()
+    val dark = colors.bgPrimary.luminance() < 0.5f
     val context = LocalContext.current
     val toast = LocalFlareToast.current
     val dialogs = LocalFlareDialog.current
     val scope = rememberCoroutineScope()
     var state by remember(request) { mutableStateOf<FlarePluginBundleState>(FlarePluginBundleState.Opening) }
+    var bridgeUpdateAvailable by remember(request) { mutableStateOf(false) }
     var pageTitle by remember(request) { mutableStateOf<String?>(null) }
     var view by remember(request) { mutableStateOf<FlarePluginBundleView?>(null) }
     val fallback by rememberUpdatedState(onFallback)
@@ -1117,8 +1139,13 @@ fun FlarePluginBundleHost(
                     FlarePluginBundleState.Closed -> close(null)
                     else -> Unit
                 }
+                if (state != FlarePluginBundleState.Ready) bridgeUpdateAvailable = false
                 // Assigned after the callbacks: a fallback replaces this host, so its state is never drawn.
                 setState(state)
+            }
+
+            override fun onUpdateReady() {
+                bridgeUpdateAvailable = true
             }
 
             private fun setState(next: FlarePluginBundleState) {
@@ -1228,34 +1255,68 @@ fun FlarePluginBundleHost(
     }
 
     val body: @Composable () -> Unit = {
-        Box(Modifier.fillMaxSize()) {
-            key(request) {
-                AndroidView(
-                    factory = { ctx ->
-                        FlarePluginBundleView(ctx).also { created ->
-                            created.start(request, channel, delegate, dark)
-                            view = created
-                        }
-                    },
-                    onRelease = { released -> released.dispose() },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            when (val shown = state) {
-                FlarePluginBundleState.Opening, FlarePluginBundleState.Suspended -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    EmptyState(title = strings.pluginBundleOpening, icon = "plugin", loading = true)
-                }
-                is FlarePluginBundleState.Crashed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    EmptyState(
-                        title = strings.pluginBundleCrashed,
-                        description = strings.pluginBundleCrashedHint,
-                        actionText = strings.pluginBundleReload,
-                        icon = "warning",
-                        tone = FlareEmptyStateTone.Error,
-                        onAction = { view?.reload() },
+        Column(Modifier.fillMaxSize()) {
+            if ((updateAvailable || bridgeUpdateAvailable) && state == FlarePluginBundleState.Ready) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(colors.bgSecondary)
+                        .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+                ) {
+                    Text(
+                        text = updateMessage ?: strings.pluginBundleUpdateReady,
+                        modifier = Modifier.weight(1f),
+                        color = colors.textPrimary,
+                        fontSize = FlareSizes.fontSizeMd,
+                    )
+                    Button(
+                        label = updateActionLabel ?: strings.pluginBundleUpdateAction,
+                        variant = FlareButtonVariant.Text,
+                        size = FlareControlSize.Sm,
+                        onClick = {
+                            bridgeUpdateAvailable = false
+                            onRefreshUpdate?.invoke() ?: view?.reload()
+                        },
                     )
                 }
-                else -> Unit
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(colors.borderSecondary),
+                )
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                key(request) {
+                    AndroidView(
+                        factory = { ctx ->
+                            FlarePluginBundleView(ctx).also { created ->
+                                created.start(request, channel, delegate, dark)
+                                view = created
+                            }
+                        },
+                        onRelease = { released -> released.dispose() },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+                when (val shown = state) {
+                    FlarePluginBundleState.Opening, FlarePluginBundleState.Suspended -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        EmptyState(title = strings.pluginBundleOpening, icon = "plugin", loading = true)
+                    }
+                    is FlarePluginBundleState.Crashed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        EmptyState(
+                            title = strings.pluginBundleCrashed,
+                            description = strings.pluginBundleCrashedHint,
+                            actionText = strings.pluginBundleReload,
+                            icon = "warning",
+                            tone = FlareEmptyStateTone.Error,
+                            onAction = { view?.reload() },
+                        )
+                    }
+                    else -> Unit
+                }
             }
         }
     }

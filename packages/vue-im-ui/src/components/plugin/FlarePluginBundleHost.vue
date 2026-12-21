@@ -67,8 +67,14 @@ const props = withDefaults(
     prepareNavigation?: (target: FlarePluginBundleNavigation) => (() => void) | undefined;
     /** A host-side failure to show instead of the frame (opening failed); `retry` asks the host to open again. */
     error?: string;
+    /** Whether a newer cached bundle version is ready to load when the user chooses to refresh. */
+    updateAvailable?: boolean;
+    /** Custom copy for the gentle top update-ready bar; defaults to `pluginBundle.updateReady`. */
+    updateMessage?: string;
+    /** Custom action label for the gentle top update-ready bar; defaults to `pluginBundle.updateAction`. */
+    updateActionLabel?: string;
   }>(),
-  { entry: "index.html", presentation: "page", back: false, theme: undefined, locale: undefined, title: "", error: undefined, openExternal: undefined, writeClipboard: undefined },
+  { entry: "index.html", presentation: "page", back: false, theme: undefined, locale: undefined, title: "", error: undefined, openExternal: undefined, writeClipboard: undefined, updateAvailable: false, updateMessage: undefined, updateActionLabel: undefined },
 );
 const emit = defineEmits<{
   back: [];
@@ -84,6 +90,8 @@ const emit = defineEmits<{
   failed: [];
   /** Retry after a failure (the host opens again). */
   retry: [];
+  /** User clicked Refresh on the gentle top update-ready bar to load the newer cached bundle version. */
+  refreshUpdate: [];
 }>();
 
 const { t } = useFlareI18nOptional();
@@ -94,6 +102,7 @@ const timedOut = ref(false);
 const ended = ref<string>();
 const ownTitle = ref("");
 const height = ref<number>();
+const bridgeUpdateAvailable = ref(false);
 const toast = shallowRef<{ message: string; variant: "info" | "success" | "error"; key: number }>();
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 let helloTimer: ReturnType<typeof setTimeout> | undefined;
@@ -109,6 +118,7 @@ const src = computed(() => {
 });
 const heading = computed(() => ownTitle.value || props.title);
 const state = computed(() => (props.error ? "error" : ended.value ? "ended" : timedOut.value ? "failed" : ready.value ? "ready" : "loading"));
+const showUpdateBanner = computed(() => (props.updateAvailable || bridgeUpdateAvailable.value) && state.value === "ready");
 
 function post(envelope: FlarePluginBundleEnvelope | undefined): void {
   const target = frame.value?.contentWindow;
@@ -256,7 +266,12 @@ function subscribe(bridge: FlarePluginBundleBridge | null): void {
   unsubscribe?.();
   unsubscribe = bridge?.subscribe?.((raw) => {
     const event = flarePluginBundleEvent(raw);
-    if (event.envelope) post(event.envelope);
+    if (event.envelope) {
+      if (event.envelope.type === "event" && event.envelope.event === "bundle.update_ready") {
+        bridgeUpdateAvailable.value = true;
+      }
+      post(event.envelope);
+    }
     if (event.close && !ended.value) {
       ended.value = event.close;
       emit("closed", event.close);
@@ -296,13 +311,29 @@ function reload(): void {
   startHelloTimer();
 }
 
+function refreshForUpdate(): void {
+  bridgeUpdateAvailable.value = false;
+  emit("refreshUpdate");
+}
+
+let hadBridge = false;
+
 watch(() => props.bridge, (bridge, previous) => {
   if (previous && previous !== bridge) previous.close?.();
   closed = !bridge;
   ended.value = undefined;
   ownTitle.value = "";
+  bridgeUpdateAvailable.value = false;
   subscribe(bridge);
-  if (bridge) startHelloTimer();
+  if (bridge) {
+    if (hadBridge) frameKey.value++;
+    hadBridge = true;
+    startHelloTimer();
+  } else {
+    clearTimeout(helloTimer);
+    ready.value = false;
+    timedOut.value = false;
+  }
 }, { immediate: true });
 watch(() => props.theme, (theme) => { if (theme) void hostEvent("theme.changed", { mode: theme.mode, tokens: theme.tokens ?? {} }); }, { deep: true });
 watch(() => props.locale, (locale) => { if (locale) void hostEvent("locale.changed", { locale }); });
@@ -331,44 +362,64 @@ defineExpose({ sandbox: FLARE_PLUGIN_BUNDLE_SANDBOX });
     :data-state="state"
     @back="emit('back')"
   >
-    <div class="flare-plugin-bundle-host__stage" :style="height && presentation !== 'page' ? { height: `${height}px` } : undefined">
-      <iframe
-        v-if="src && !ended && !error"
-        :key="frameKey"
-        ref="frame"
-        class="flare-plugin-bundle-host__frame"
-        :class="{ 'is-hidden': !ready }"
-        :src="src"
-        :sandbox="FLARE_PLUGIN_BUNDLE_SANDBOX"
-        referrerpolicy="no-referrer"
-        allow=""
-        loading="eager"
-        :title="heading || t('pluginBundle.frameLabel')"
-        data-bundle-frame="true"
-        @load="gesture?.reset()"
-        @error="() => { if (!ready) { timedOut = true; emit('failed'); } }"
-      />
-      <div v-if="state === 'loading'" class="flare-plugin-bundle-host__overlay">
-        <FlareEmptyState :title="t('pluginBundle.loading')" loading />
+    <div class="flare-plugin-bundle-host__body">
+      <div
+        v-if="showUpdateBanner"
+        class="flare-plugin-bundle-host__update-banner"
+        role="status"
+        aria-live="polite"
+        data-bundle-update-banner="true"
+      >
+        <span class="flare-plugin-bundle-host__update-text">
+          {{ updateMessage || t("pluginBundle.updateReady") }}
+        </span>
+        <FlareButton
+          size="sm"
+          variant="text"
+          :label="updateActionLabel || t('pluginBundle.updateAction')"
+          data-bundle-update-refresh="true"
+          @click="refreshForUpdate"
+        />
       </div>
-      <div v-else-if="state === 'failed' || state === 'error'" class="flare-plugin-bundle-host__overlay" role="alert">
-        <FlareEmptyState :title="error || t('pluginBundle.failed')" icon="info" tone="error">
-          <template #actions>
-            <FlareButton variant="secondary" :label="t('common.retry')" data-bundle-retry="true" @click="reload" />
-          </template>
-        </FlareEmptyState>
+      <div class="flare-plugin-bundle-host__stage" :style="height && presentation !== 'page' ? { height: `${height}px` } : undefined">
+        <iframe
+          v-if="src && !ended && !error"
+          :key="frameKey"
+          ref="frame"
+          class="flare-plugin-bundle-host__frame"
+          :class="{ 'is-hidden': !ready }"
+          :src="src"
+          :sandbox="FLARE_PLUGIN_BUNDLE_SANDBOX"
+          referrerpolicy="no-referrer"
+          allow=""
+          loading="eager"
+          :title="heading || t('pluginBundle.frameLabel')"
+          data-bundle-frame="true"
+          @load="gesture?.reset()"
+          @error="() => { if (!ready) { timedOut = true; emit('failed'); } }"
+        />
+        <div v-if="state === 'loading'" class="flare-plugin-bundle-host__overlay">
+          <FlareEmptyState :title="t('pluginBundle.loading')" loading />
+        </div>
+        <div v-else-if="state === 'failed' || state === 'error'" class="flare-plugin-bundle-host__overlay" role="alert">
+          <FlareEmptyState :title="error || t('pluginBundle.failed')" icon="info" tone="error">
+            <template #actions>
+              <FlareButton variant="secondary" :label="t('common.retry')" data-bundle-retry="true" @click="reload" />
+            </template>
+          </FlareEmptyState>
+        </div>
+        <div v-else-if="state === 'ended'" class="flare-plugin-bundle-host__overlay">
+          <FlareEmptyState :title="t('pluginBundle.ended')" icon="info" />
+        </div>
+        <FlareToast
+          v-if="toast"
+          :key="toast.key"
+          class="flare-plugin-bundle-host__toast"
+          :message="toast.message"
+          :variant="toast.variant"
+          @close="toast = undefined"
+        />
       </div>
-      <div v-else-if="state === 'ended'" class="flare-plugin-bundle-host__overlay">
-        <FlareEmptyState :title="t('pluginBundle.ended')" icon="info" />
-      </div>
-      <FlareToast
-        v-if="toast"
-        :key="toast.key"
-        class="flare-plugin-bundle-host__toast"
-        :message="toast.message"
-        :variant="toast.variant"
-        @close="toast = undefined"
-      />
     </div>
     <FlareModal :open="Boolean(confirming)" :title="confirming?.title || t('pluginBundle.confirmTitle')" :dismissible="true" @close="confirmDone(false)">
       <p v-if="confirming?.message" class="flare-plugin-bundle-host__text">{{ confirming.message }}</p>
@@ -400,16 +451,37 @@ defineExpose({ sandbox: FLARE_PLUGIN_BUNDLE_SANDBOX });
   min-height: 0;
   height: 100%;
 }
+.flare-plugin-bundle-host__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* A page's body sits in the screen body, which is no flex container: it takes the body's height,
+   or the frame keeps the 150px a frame has by default. */
+.flare-plugin-bundle-host.is-page .flare-plugin-bundle-host__body {
+  height: 100%;
+}
+.flare-plugin-bundle-host__update-banner {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--flare-size-spacing-sm);
+  padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-md);
+  background: var(--flare-color-bg-secondary);
+  border-bottom: 1px solid var(--flare-color-border-secondary);
+}
+.flare-plugin-bundle-host__update-text {
+  font-size: var(--flare-size-font-size-md);
+  color: var(--flare-color-text-primary);
+  min-width: 0;
+}
 .flare-plugin-bundle-host__stage {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
   background: var(--flare-color-bg-primary);
-}
-/* A page's stage sits in the screen body, which is no flex container: it takes the body's height,
-   or the frame keeps the 150px a frame has by default. */
-.flare-plugin-bundle-host.is-page .flare-plugin-bundle-host__stage {
-  height: 100%;
 }
 .flare-plugin-bundle-host.is-detail .flare-plugin-bundle-host__stage,
 .flare-plugin-bundle-host.is-composerForm .flare-plugin-bundle-host__stage {

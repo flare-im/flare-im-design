@@ -79,6 +79,19 @@ export interface CorePluginHost {
   bundles?: CorePluginBundleHost;
 }
 
+/** Local-only bundle availability probe input (0 network RTT, aligned with `plugin_bundle_open_request`). */
+export interface CorePluginBundleProbeRequest {
+  presentation: "page" | "detail" | "composerForm";
+  pluginId: string;
+  contributionId: string;
+  locale: string;
+  route?: string;
+  arguments?: Record<string, unknown>;
+  conversationId?: string;
+  conversationType?: string;
+  flowId?: string;
+}
+
 /** What a browser or webview host provides for plugin web bundles. */
 export interface CorePluginBundleHost {
   /** The engine's bundle routes (the IM SDK's `plugins` facade). */
@@ -99,6 +112,17 @@ export interface CorePluginBundleHost {
   hostOrigin?: () => string | undefined;
   /** Opens a confirmed https link (Tauri: the system browser); a new browsing context by default. */
   openExternal?: (url: string) => void | Promise<void>;
+  /**
+   * Optional local-only check (0 network RTT) whether a web bundle is offered for this entry.
+   * When provided (or when `openRequest` / `port.pluginBundleOpenRequest` exists), `CorePluginPage` mounts the web
+   * bundle directly without first waiting on `capability.plugin_page`.
+   */
+  bundleOffered?: (request: CorePluginBundleProbeRequest) => boolean | Promise<boolean>;
+  /**
+   * Optional local-only open-request probe (0 network RTT, e.g. backed by `capability.plugin_bundle_open_request`).
+   * Returning `{ request: {...} }` or a non-empty request object marks the entry as locally offered.
+   */
+  openRequest?: (request: CorePluginBundleProbeRequest) => Record<string, unknown> | null | undefined | Promise<Record<string, unknown> | null | undefined>;
 }
 export const pluginUiHostKey: InjectionKey<CorePluginHost> = Symbol("core-plugin-ui-host");
 

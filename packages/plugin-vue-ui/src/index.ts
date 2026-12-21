@@ -21,7 +21,7 @@ export { corePluginPageEntry, corePluginPageSession, type CorePluginPageEntry, t
 export { usePluginMemberSearch } from "./memberSearch";
 export { CORE_PLUGIN_STATE_CHANNEL, createCorePluginStateFeed, usePluginPostedCards, type CorePluginStateHub } from "./hostFeeds";
 export type {
-  CorePluginBundleHost, CorePluginConversationType, CorePluginDirectory, CorePluginErrorText, CorePluginHost, CorePluginOpenPage,
+  CorePluginBundleHost, CorePluginBundleProbeRequest, CorePluginConversationType, CorePluginDirectory, CorePluginErrorText, CorePluginHost, CorePluginOpenPage,
   CorePluginStateChange, CorePluginStateFeed,
 } from "./context";
 /** A contribution's web bundle variant (a page, a card's detail, a "+" form) in the kit's bundle host, with its fallback. */

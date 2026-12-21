@@ -20739,6 +20739,34 @@
             "en": "Suspend the open bundle while offline. The reconnect action asks the host to restore the connection.",
             "zh": "离线时挂起已打开的插件包。重连操作请求宿主恢复连接。"
           }
+        },
+        {
+          "name": "updateAvailable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": {
+            "en": "Show a gentle top banner announcing a new plugin bundle version while the current page stays open.",
+            "zh": "当前页面保持打开时，在顶部展示温和的「发现新版本，点击刷新」提示条。"
+          }
+        },
+        {
+          "name": "updateMessage",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "Optional custom copy for the update-ready banner; defaults to the kit's pluginBundle.updateReady string.",
+            "zh": "可选的新版本提示文案，默认使用 Kit 内置词条。"
+          }
+        },
+        {
+          "name": "updateActionLabel",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "Optional custom action label on the update-ready banner; defaults to the kit's pluginBundle.updateAction string.",
+            "zh": "可选的刷新按钮文案，默认使用 Kit 内置词条。"
+          }
         }
       ],
       "states": [
@@ -20760,7 +20788,8 @@
         "closed",
         "failed",
         "retry",
-        "reconnect"
+        "reconnect",
+        "refreshUpdate"
       ],
       "eventPlatforms": {
         "fallback": [

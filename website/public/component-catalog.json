@@ -12892,7 +12892,8 @@
         "resize",
         "failed",
         "retry",
-        "reconnect"
+        "reconnect",
+        "refreshUpdate"
       ],
       "states": [
         "opening",
@@ -12913,7 +12914,8 @@
         "closed",
         "failed",
         "retry",
-        "reconnect"
+        "reconnect",
+        "refreshUpdate"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -12954,7 +12956,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#PluginBundleHost",
-      "searchText": "pluginbundlehost plugin im-ui stable web bundle plugin bundle sandboxed page web 包 插件网页 沙箱页面 plugin plugin interfaces 插件界面 opening ready suspended crashed fallback closed offline fallback close navigate back title resize closed failed retry reconnect supportsconfiguration plugin web bundle host — a plugin's sandboxed web page (design 8.4): served only from the engine's verified cache on the plugin's own origin, its bridge carried to the engine, and the host requests it makes (title, toast, confirm, external link, clipboard, navigate, close) drawn with kit components. 插件 web 包宿主 —— 插件的沙箱网页（设计 8.4）：只从引擎已校验的缓存、在插件自己的源上提供文件，桥消息交给引擎，页面发起的宿主请求（标题、提示、确认、外链、剪贴板、跳转、关闭）用 kit 组件绘制。"
+      "searchText": "pluginbundlehost plugin im-ui stable web bundle plugin bundle sandboxed page web 包 插件网页 沙箱页面 plugin plugin interfaces 插件界面 opening ready suspended crashed fallback closed offline fallback close navigate back title resize closed failed retry reconnect refreshupdate supportsconfiguration plugin web bundle host — a plugin's sandboxed web page (design 8.4): served only from the engine's verified cache on the plugin's own origin, its bridge carried to the engine, and the host requests it makes (title, toast, confirm, external link, clipboard, navigate, close) drawn with kit components. 插件 web 包宿主 —— 插件的沙箱网页（设计 8.4）：只从引擎已校验的缓存、在插件自己的源上提供文件，桥消息交给引擎，页面发起的宿主请求（标题、提示、确认、外链、剪贴板、跳转、关闭）用 kit 组件绘制。"
     },
     {
       "name": "DocumentCapture",
