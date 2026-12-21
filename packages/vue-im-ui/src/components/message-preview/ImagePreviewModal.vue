@@ -513,7 +513,7 @@ const phoneFit = computed<{ mode: 'default' | 'small' | 'long' | 'wide' | 'fit';
   }
   const fitW = Math.min(nw, vw);
   const fitH = fitW * (nh / nw);
-  if (nh > nw && fitH > vh * 1.12) {
+  if (nh / nw >= 2.2 && fitH > vh * 1.12) {
     return {
       mode: 'long',
       isLong: true,

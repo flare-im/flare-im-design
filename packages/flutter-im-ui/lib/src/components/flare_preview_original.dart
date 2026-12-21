@@ -37,6 +37,7 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
   );
   bool _loading = false;
   int _attempt = 0;
+  int _loadGeneration = 0;
 
   ImageStream? _sizeStream;
   ImageStreamListener? _sizeListener;
@@ -44,7 +45,7 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _resolveNaturalSize();
+    if (!_loading && _sizeStream == null) _resolveNaturalSize();
   }
 
   @override
@@ -52,6 +53,7 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.original != widget.original ||
         oldWidget.local != widget.local) {
+      _loading = false;
       _provider = flareMediaImageProvider(
         widget.original,
         allowLocalFile: widget.local,
@@ -62,7 +64,7 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
 
   @override
   void dispose() {
-    _clearSizeStream();
+    _invalidateLoad();
     super.dispose();
   }
 
@@ -74,19 +76,45 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
     _sizeListener = null;
   }
 
-  void _resolveNaturalSize() {
+  void _invalidateLoad() {
+    _loadGeneration++;
     _clearSizeStream();
+  }
+
+  void _notifySize(Size size, int generation) {
+    final callback = widget.onImageSize;
+    if (callback == null || !mounted || generation != _loadGeneration) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || generation != _loadGeneration) return;
+      widget.onImageSize?.call(size);
+    });
+  }
+
+  void _resolveNaturalSize() {
+    _invalidateLoad();
+    final generation = _loadGeneration;
     final provider = _provider;
     final callback = widget.onImageSize;
-    if (provider == null || callback == null) return;
+    if (callback == null) return;
+    if (provider == null) {
+      _notifySize(Size.zero, generation);
+      return;
+    }
     final stream = provider.resolve(createLocalImageConfiguration(context));
-    final listener = ImageStreamListener((info, _) {
-      final scale = info.scale <= 0 ? 1.0 : info.scale;
-      final size = Size(info.image.width / scale, info.image.height / scale);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) widget.onImageSize?.call(size);
-      });
-    }, onError: (_, _) {});
+    final listener = ImageStreamListener(
+      (info, _) {
+        if (!mounted || generation != _loadGeneration) return;
+        final scale = info.scale <= 0 ? 1.0 : info.scale;
+        _notifySize(
+          Size(info.image.width / scale, info.image.height / scale),
+          generation,
+        );
+      },
+      onError: (_, _) {
+        if (!mounted || generation != _loadGeneration) return;
+        _notifySize(Size.zero, generation);
+      },
+    );
     _sizeStream = stream;
     _sizeListener = listener;
     stream.addListener(listener);
@@ -96,16 +124,22 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
     if (_loading) return;
     // Retry leaves the tree while loading. Keep its keyboard focus in the viewer.
     Focus.of(context).requestFocus();
+    _invalidateLoad();
+    final retryGeneration = _loadGeneration;
+    _notifySize(Size.zero, retryGeneration);
     setState(() => _loading = true);
+    ImageProvider? nextProvider = _provider;
     try {
       await _provider?.evict();
+      if (!mounted || retryGeneration != _loadGeneration) return;
       final refresh = widget.retryImage;
-      if (refresh != null && mounted) {
+      if (refresh != null) {
         final updated = await refresh();
+        if (!mounted || retryGeneration != _loadGeneration) return;
         final picture = updated == null
             ? null
             : flarePictureSource(updated, preferThumbnail: false);
-        _provider = picture == null
+        nextProvider = picture == null
             ? null
             : flareMediaImageProvider(
                 picture.src,
@@ -113,16 +147,16 @@ class _PreviewOriginalState extends State<_PreviewOriginal> {
               );
       }
     } catch (_) {
-      _provider = null;
-    } finally {
-      if (mounted) {
-        setState(() {
-          _attempt++;
-          _loading = false;
-        });
-        _resolveNaturalSize();
-      }
+      if (!mounted || retryGeneration != _loadGeneration) return;
+      nextProvider = null;
     }
+    if (!mounted || retryGeneration != _loadGeneration) return;
+    setState(() {
+      _provider = nextProvider;
+      _attempt++;
+      _loading = false;
+    });
+    _resolveNaturalSize();
   }
 
   @override

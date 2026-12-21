@@ -305,7 +305,7 @@ extension _FlareImagePreviewPhoneChrome on _FlareImagePreviewState {
       }
       final fitW = math.min(natural.width, vw);
       final fitH = fitW * (natural.height / natural.width);
-      if (natural.height > natural.width && fitH > vh * 1.12) {
+      if (natural.height >= natural.width * 2.2 && fitH > vh * 1.12) {
         return (size: Size(fitW, fitH), isLong: true);
       }
       final fitScale = math.min(
@@ -317,10 +317,14 @@ extension _FlareImagePreviewPhoneChrome on _FlareImagePreviewState {
         isLong: false,
       );
     }
+    // Only infer scrollable long-image height from aspectRatio when a custom
+    // imageBuilder owns rendering; _PreviewOriginal must stay viewport-bounded
+    // while loading or showing its failure/retry overlay so the retry control
+    // stays centered and hit-testable inside the visible viewport.
     final aspect = widget.aspectRatio;
-    if (!rotated && aspect != null && aspect > 0) {
+    if (widget.imageBuilder != null && !rotated && aspect != null && aspect > 0) {
       final fitH = vw / aspect;
-      if (aspect < 1.0 && fitH > vh * 1.12) {
+      if ((1.0 / aspect) >= 2.2 && fitH > vh * 1.12) {
         return (size: Size(vw, fitH), isLong: true);
       }
     }

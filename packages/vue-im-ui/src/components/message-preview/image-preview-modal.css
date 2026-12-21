@@ -328,6 +328,19 @@
   height: 100%;
 }
 
+.image-preview-modal--phone .image-preview-modal__state--overlay {
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--flare-safe-area-top, 0px)) + 52px);
+  padding-bottom: calc(
+    var(--flare-size-layout-touch-target) + 24px +
+    max(env(safe-area-inset-bottom, 0px), var(--flare-safe-area-bottom, 0px))
+  );
+  box-sizing: border-box;
+}
+
+.image-preview-modal--phone .image-preview-modal__fallback {
+  max-height: 40%;
+}
+
 .image-preview-modal--phone .image-preview-modal__viewport--long {
   align-items: flex-start;
   overflow-y: auto;

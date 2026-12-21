@@ -453,4 +453,49 @@ describe("image preview opened from a thumbnail", () => {
       }
     }
   });
+
+  it("keeps normal portrait photos in fit mode on landscape phone and keeps error retry clickable", async () => {
+    const onRetry = vi.fn();
+    const wrapper = mount(FlareUiProvider, {
+      attachTo: document.body,
+      props: {
+        themeMode: "light",
+        locale: "zh-CN",
+        layoutMode: "h5",
+      },
+      slots: {
+        default: () => h(ImagePreviewModal, {
+          show: true,
+          imageSrc: "blob:portrait-landscape",
+          thumbnail: "blob:portrait-thumb",
+          onRetry,
+        }),
+      },
+    });
+    try {
+      await flushPromises();
+      const surface = document.querySelector<HTMLElement>(".image-preview-modal")!;
+      const viewport = surface.querySelector<HTMLElement>(".image-preview-modal__viewport")!;
+      const img = surface.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      Object.defineProperty(viewport, "clientWidth", { value: 844, configurable: true });
+      Object.defineProperty(viewport, "clientHeight", { value: 390, configurable: true });
+      Object.defineProperty(img, "naturalWidth", { value: 900, configurable: true });
+      Object.defineProperty(img, "naturalHeight", { value: 1400, configurable: true });
+      img.dispatchEvent(new Event("load"));
+      await flushPromises();
+
+      expect(viewport.dataset.phoneFit).toBe("fit");
+      expect(viewport.classList.contains("image-preview-modal__viewport--long")).toBe(false);
+
+      img.dispatchEvent(new Event("error"));
+      await flushPromises();
+      const retryBtn = surface.querySelector<HTMLButtonElement>("button.image-preview-modal__retry")!;
+      expect(retryBtn).not.toBeNull();
+      expect(surface.querySelector<HTMLImageElement>(".image-preview-modal__fallback")?.getAttribute("src")).toBe("blob:portrait-thumb");
+      retryBtn.click();
+      expect(onRetry).toHaveBeenCalledTimes(1);
+    } finally {
+      wrapper.unmount();
+    }
+  });
 });

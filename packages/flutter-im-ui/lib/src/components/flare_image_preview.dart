@@ -271,6 +271,8 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
   final _viewer = GlobalKey();
   final _pointers = <int>{};
   Size? _naturalSize;
+  int _sizeGeneration = 0;
+  GlobalKey _originalKey = GlobalKey();
   bool _copyFocused = false;
   bool _prevFocused = false;
   bool _nextFocused = false;
@@ -308,8 +310,11 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
     if (page == previous &&
         widget.imageSrc == oldWidget.imageSrc &&
         widget.show == oldWidget.show &&
-        widget.allowLocalFile == oldWidget.allowLocalFile)
+        widget.allowLocalFile == oldWidget.allowLocalFile &&
+        widget.thumbnailOnly == oldWidget.thumbnailOnly)
       return;
+    _sizeGeneration++;
+    _originalKey = GlobalKey();
     final dx = _pull.dx;
     _reset();
     // A swipe commits the new index on release. Only the remaining distance
@@ -329,6 +334,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
 
   @override
   void dispose() {
+    _sizeGeneration++;
     _motion.dispose();
     _longScroll.dispose();
     _transform.dispose();
@@ -814,30 +820,29 @@ class _FlareImagePreviewState extends State<FlareImagePreview>
     ),
   );
 
-  Widget _rawImageChild() =>
-      widget.imageBuilder?.call(context, widget.imageSrc) ??
-      _PreviewOriginal(
-        key: ValueKey((
-          widget.imageSrc,
-          widget.allowLocalFile,
-          widget.thumbnailOnly,
-        )),
-        original: widget.thumbnailOnly ? '' : widget.imageSrc,
-        local: widget.allowLocalFile,
-        thumbnail: widget.thumbnailUrl,
-        localThumbnail: widget.allowLocalThumbnail,
-        placeholderDataUrl: widget.placeholderDataUrl,
-        aspectRatio: widget.aspectRatio,
-        alt: widget.alt,
-        turns: _turns,
-        retryImage: widget.retryImage,
-        onImageSize: _onNaturalSize,
-      );
+  Widget _rawImageChild() {
+    final generation = _sizeGeneration;
+    return widget.imageBuilder?.call(context, widget.imageSrc) ??
+        _PreviewOriginal(
+          key: _originalKey,
+          original: widget.thumbnailOnly ? '' : widget.imageSrc,
+          local: widget.allowLocalFile,
+          thumbnail: widget.thumbnailUrl,
+          localThumbnail: widget.allowLocalThumbnail,
+          placeholderDataUrl: widget.placeholderDataUrl,
+          aspectRatio: widget.aspectRatio,
+          alt: widget.alt,
+          turns: _turns,
+          retryImage: widget.retryImage,
+          onImageSize: (size) => _onNaturalSize(size, generation),
+        );
+  }
 
-  void _onNaturalSize(Size size) {
-    if (!mounted || size.width <= 0 || size.height <= 0) return;
-    if (_naturalSize == size) return;
-    setState(() => _naturalSize = size);
+  void _onNaturalSize(Size size, int generation) {
+    if (!mounted || generation != _sizeGeneration) return;
+    final next = (size.width <= 0 || size.height <= 0) ? null : size;
+    if (_naturalSize == next) return;
+    setState(() => _naturalSize = next);
   }
 
   void _setPrevFocused(bool focused) => setState(() => _prevFocused = focused);
