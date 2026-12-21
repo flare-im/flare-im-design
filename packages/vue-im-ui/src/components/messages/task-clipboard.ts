@@ -1,6 +1,138 @@
 const MAX_NAME_CODEPOINTS = 128;
 const MAX_MIME_LENGTH = 128;
 const MIME_RE = /^[A-Za-z0-9][A-Za-z0-9!#$&^_.\-+]*\/[A-Za-z0-9][A-Za-z0-9!#$&^_.\-+]*$/;
+const FILE_URI_RE = /^file:\/\//i;
+const WEB_OR_NON_FILE_URI_RE = /^(https?:\/\/|mailto:|tel:)\S+$/i;
+
+export type TaskClipboardErrorCode =
+  | "gesture_required"
+  | "iframe_active"
+  | "inactive"
+  | "busy"
+  | "timeout"
+  | "stale_snapshot"
+  | "invalid_token"
+  | "not_attachment"
+  | "count_limit"
+  | "size_limit"
+  | "empty_file"
+  | "permission_denied"
+  | "unreadable";
+
+export type TaskClipboardHostEvent =
+  | { status: "ready"; token: string; itemCount: number }
+  | { status: "not_attachment" }
+  | { status: "error"; code: TaskClipboardErrorCode };
+
+export interface TaskClipboardPasteAck {
+  accepted: boolean;
+  code?: TaskClipboardErrorCode;
+}
+
+export interface DesktopTaskClipboardBridge {
+  register(handler: (event: TaskClipboardHostEvent) => void): () => void;
+  requestPaste(remainingSlots: number): Promise<TaskClipboardPasteAck>;
+  claimDelivery(token: string): Promise<File[]>;
+  discardDelivery(token: string): Promise<void>;
+}
+
+export type DesktopPasteDecision =
+  | { kind: "native_passthrough" }
+  | { kind: "intercept_attachment" }
+  | { kind: "intercept_probe"; fallbackText: string };
+
+export interface FallbackTextSnapshot {
+  el: HTMLInputElement | HTMLTextAreaElement;
+  value: string;
+  start: number;
+  end: number;
+  text: string;
+}
+
+/** Whether a host clipboard error code corresponds to the attachment count/size limit alert. */
+export function isTaskClipboardLimitError(code: TaskClipboardErrorCode | undefined): boolean {
+  return code === "count_limit" || code === "size_limit" || code === "empty_file";
+}
+
+/**
+ * Two-tier lossless classification for desktop WebKitGTK paste events when standard
+ * `clipboardData.files`/`items` returned no files:
+ * - Plain text and web URLs (`https://`, `http://`, `mailto:`, `tel:`, non-`file://` uri-list)
+ *   always pass through natively with zero `preventDefault()` and zero host IPC.
+ * - Explicit `file://` URIs and empty screenshot payloads (`types.length === 0`) intercept synchronously.
+ * - Ambiguous redacted `text/uri-list` payloads intercept to prevent filename leakage while keeping
+ *   DOM-captured `fallbackText` for in-place restoration if the host classifies `not_attachment`.
+ */
+export function classifyDesktopPaste(data: DataTransfer | null | undefined): DesktopPasteDecision {
+  const types = Array.from(data?.types ?? []).map(type => type.split(";")[0].trim().toLowerCase());
+  if (types.length === 0) return { kind: "intercept_attachment" };
+  if (!types.includes("text/uri-list")) return { kind: "native_passthrough" };
+
+  const rawUriList = data?.getData?.("text/uri-list") ?? "";
+  const uriLines = rawUriList
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line.length > 0 && !line.startsWith("#"));
+  if (uriLines.length > 0) {
+    return uriLines.some(line => FILE_URI_RE.test(line))
+      ? { kind: "intercept_attachment" }
+      : { kind: "native_passthrough" };
+  }
+
+  const rawPlain = data?.getData?.("text/plain") ?? "";
+  if (WEB_OR_NON_FILE_URI_RE.test(rawPlain.trim())) {
+    return { kind: "native_passthrough" };
+  }
+  return { kind: "intercept_probe", fallbackText: rawPlain };
+}
+
+function isEditableTextControl(target: EventTarget | null): target is HTMLInputElement | HTMLTextAreaElement {
+  if (typeof HTMLTextAreaElement !== "undefined" && target instanceof HTMLTextAreaElement) {
+    return !target.disabled && !target.readOnly;
+  }
+  if (typeof HTMLInputElement !== "undefined" && target instanceof HTMLInputElement) {
+    return !target.disabled && !target.readOnly;
+  }
+  return false;
+}
+
+/** Capture editable control state before synchronous `preventDefault()` on an ambiguous `text/uri-list` paste. */
+export function captureFallbackRestoreTarget(
+  target: EventTarget | null,
+  fallbackText: string,
+): FallbackTextSnapshot | null {
+  if (!fallbackText || !isEditableTextControl(target) || !target.isConnected) return null;
+  const start = target.selectionStart ?? target.value.length;
+  const end = target.selectionEnd ?? start;
+  return { el: target, value: target.value, start, end, text: fallbackText };
+}
+
+/**
+ * Restore DOM-captured `fallbackText` in place when the host reports `not_attachment`,
+ * dispatching an `input` event so `FlareInput`'s controlled `v-model` and `maxLength` stay in sync.
+ */
+export function restoreFallbackText(snapshot: FallbackTextSnapshot | null): { restored: boolean; caret: number } {
+  if (!snapshot) return { restored: false, caret: 0 };
+  const { el, value, start, end, text } = snapshot;
+  if (!el.isConnected || el.disabled || el.readOnly) return { restored: false, caret: 0 };
+  if (document.activeElement !== el) return { restored: false, caret: 0 };
+  if (el.value !== value) return { restored: false, caret: 0 };
+  const curStart = el.selectionStart ?? el.value.length;
+  const curEnd = el.selectionEnd ?? curStart;
+  if (curStart !== start || curEnd !== end) return { restored: false, caret: 0 };
+
+  const targetCaret = start + text.length;
+  if (typeof el.setRangeText === "function") {
+    el.setRangeText(text, start, end, "end");
+  } else {
+    el.value = value.slice(0, start) + text + value.slice(end);
+    el.setSelectionRange?.(targetCaret, targetCaret);
+  }
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  const clampedCaret = Math.min(targetCaret, el.value.length);
+  el.setSelectionRange?.(clampedCaret, clampedCaret);
+  return { restored: true, caret: clampedCaret };
+}
 
 const EXTENSION_MIME: Record<string, string> = {
   png: "image/png",

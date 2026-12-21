@@ -20,6 +20,7 @@ class FlareTaskFiles extends StatelessWidget {
     super.key,
     required this.files,
     this.disabled = false,
+    this.invalid = false,
     this.onPreview,
     this.resolveImage,
     this.onAdd,
@@ -28,6 +29,7 @@ class FlareTaskFiles extends StatelessWidget {
   });
   final List<FlareTaskFile> files;
   final bool disabled;
+  final bool invalid;
   final VoidCallback? onAdd;
   final FlarePluginImageResolver? resolveImage;
   final ValueChanged<String>? onPreview, onRemove, onRetry;
@@ -70,7 +72,13 @@ class FlareTaskFiles extends StatelessWidget {
               _row(file, s, colors),
             ],
           ], padding: 0),
-        if (onRemove != null) Text(s.taskFileHint, style: _quiet(colors)),
+        if (onRemove != null)
+          Text(
+            s.taskFileHint,
+            style: invalid
+                ? _quiet(colors).copyWith(color: colors.errorText)
+                : _quiet(colors),
+          ),
         if (files.any((file) => file.failed))
           Text(s.taskUploadFailed, style: TextStyle(color: colors.errorText)),
       ],

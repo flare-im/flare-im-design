@@ -32,8 +32,13 @@ watch(() => props.files, files => {
   rows.value = files.map(remote => ({ remote, name: remote.name, size: remote.sizeBytes }));
 }, { immediate: true });
 const writable = computed(() => !props.disabled && Boolean(props.upload));
-const canAdd = computed(() => writable.value && rows.value.length < 5);
+const count = computed(() => rows.value.length);
+const remaining = computed(() => Math.max(0, 5 - rows.value.length));
+const canAdd = computed(() => writable.value && remaining.value > 0);
 const invalid = ref(false);
+function markInvalid() {
+  if (writable.value) invalid.value = true;
+}
 function changed() {
   const uploaded = rows.value.flatMap(row => row.remote ? [row.remote] : []);
   emit("change", uploaded, uploaded.length !== rows.value.length);
@@ -72,7 +77,7 @@ function picked() {
 const { dragging, enter, over, leave, dropped } = useFileDropTarget(() => canAdd.value, add);
 const preview = shallowRef<Entry>();
 const previewing = computed(() => Boolean(preview.value));
-defineExpose({ add, previewing });
+defineExpose({ add, previewing, count, remaining, markInvalid });
 const url = ref(""), text = ref(""), image = ref(false), failed = ref(false);
 function close() {
   if (url.value) URL.revokeObjectURL(url.value);

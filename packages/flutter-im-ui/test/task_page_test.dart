@@ -222,6 +222,26 @@ void main() {
     },
   );
 
+  testWidgets('invalid attachment limit highlights taskFileHint in error color', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlareTaskFiles(
+            files: const [],
+            invalid: true,
+            onAdd: () {},
+            onRemove: (_) {},
+          ),
+        ),
+      ),
+    );
+    final colors = FlareColors.of(tester.element(find.byType(FlareTaskFiles)));
+    final hint = tester.widget<Text>(find.text('最多添加 5 个附件，每个不超过 5 MiB'));
+    expect(hint.style?.color, colors.errorText);
+  });
+
   testWidgets('offline disables manage and reopen even for the creator', (
     tester,
   ) async {

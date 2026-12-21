@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { useFlareI18n } from "../../shared/i18n";
 import type { FlarePluginInput, FlarePluginMember } from "../../shared/contracts/plugin-ui";
 import FlareScreen from "../layout/FlareScreen.vue";
@@ -14,7 +14,17 @@ import FlareContactPicker from "../composer/FlareContactPicker.vue";
 import FlareDangerConfirm from "../scenes/FlareDangerConfirm.vue";
 import TaskRecipients from "./TaskRecipients.vue";
 import TaskFiles from "./TaskFiles.vue";
-import { extractClipboardFiles, isEditorPasteTarget } from "./task-clipboard";
+import {
+  captureFallbackRestoreTarget,
+  classifyDesktopPaste,
+  extractClipboardFiles,
+  isEditorPasteTarget,
+  isTaskClipboardLimitError,
+  restoreFallbackText,
+  type DesktopTaskClipboardBridge,
+  type FallbackTextSnapshot,
+  type TaskClipboardHostEvent,
+} from "./task-clipboard";
 import type { FlareTaskAttachment, FlareTaskDraft, FlareTaskReader, FlareTaskRecipient, FlareTaskRow } from "./task-page";
 
 const props = defineProps<{
@@ -30,6 +40,7 @@ const props = defineProps<{
   error?: string;
   upload: (file: File) => Promise<FlareTaskAttachment>;
   read?: FlareTaskReader;
+  desktopClipboardBridge?: DesktopTaskClipboardBridge;
 }>();
 const emit = defineEmits<{ close: []; plan: [assignees: string[]]; submit: [draft: FlareTaskDraft] }>();
 const { t } = useFlareI18n();
@@ -78,18 +89,157 @@ function confirmed() {
   else save(true);
   confirm.value = undefined;
 }
+const DESKTOP_PASTE_WATCHDOG_MS = 3500;
+let unmounted = false;
+let pendingDesktopPaste = false;
+let pendingFallback: FallbackTextSnapshot | null = null;
+let desktopPasteTimer: ReturnType<typeof setTimeout> | null = null;
+let unregisterDesktopBridge: (() => void) | null = null;
+
+function clearDesktopPasteState() {
+  pendingDesktopPaste = false;
+  pendingFallback = null;
+  if (desktopPasteTimer !== null) {
+    clearTimeout(desktopPasteTimer);
+    desktopPasteTimer = null;
+  }
+}
+
+function isEditorInteractiveForPaste(): boolean {
+  if (unmounted || offlineOrBusy.value || picking.value || confirm.value || taskFiles.value?.previewing) return false;
+  const active = document.activeElement;
+  if (active && active.tagName === "IFRAME") return false;
+  return true;
+}
+
+function applyPendingFallback(snapshot: FallbackTextSnapshot | null) {
+  if (!snapshot) return;
+  const { restored, caret } = restoreFallbackText(snapshot);
+  if (!restored) return;
+  // Re-sync caret after FlareInput's controlled `:value="modelValue"` update flushes.
+  void nextTick(() => {
+    if (unmounted || !snapshot.el.isConnected || document.activeElement !== snapshot.el) return;
+    const clamped = Math.min(caret, snapshot.el.value.length);
+    snapshot.el.setSelectionRange?.(clamped, clamped);
+  });
+}
+
+async function handleDesktopClipboardEvent(event: TaskClipboardHostEvent) {
+  const bridge = props.desktopClipboardBridge;
+  const fallback = pendingFallback;
+  clearDesktopPasteState();
+
+  if (!bridge || !isEditorInteractiveForPaste()) {
+    if (event.status === "ready" && bridge) {
+      void bridge.discardDelivery(event.token).catch(() => {});
+    }
+    return;
+  }
+
+  if (event.status === "not_attachment") {
+    applyPendingFallback(fallback);
+    return;
+  }
+
+  if (event.status === "error") {
+    if (isTaskClipboardLimitError(event.code)) taskFiles.value?.markInvalid();
+    return;
+  }
+
+  const liveRemaining = taskFiles.value?.remaining ?? 0;
+  if (event.itemCount <= 0 || event.itemCount > liveRemaining) {
+    void bridge.discardDelivery(event.token).catch(() => {});
+    if (event.itemCount > liveRemaining) taskFiles.value?.markInvalid();
+    return;
+  }
+
+  try {
+    const files = await bridge.claimDelivery(event.token);
+    if (!isEditorInteractiveForPaste() || !files.length) return;
+    const afterClaimRemaining = taskFiles.value?.remaining ?? 0;
+    if (files.length > afterClaimRemaining) {
+      taskFiles.value?.markInvalid();
+      return;
+    }
+    taskFiles.value?.add(files);
+  } catch {
+    // Deterministically settle without locking the form or leaking error text into inputs.
+  }
+}
+
+function startDesktopPasteRequest(bridge: DesktopTaskClipboardBridge, fallback: FallbackTextSnapshot | null) {
+  if (pendingDesktopPaste) return;
+  pendingDesktopPaste = true;
+  pendingFallback = fallback;
+  desktopPasteTimer = setTimeout(() => {
+    clearDesktopPasteState();
+  }, DESKTOP_PASTE_WATCHDOG_MS);
+  const requestedSlots = taskFiles.value?.remaining ?? 0;
+  void bridge.requestPaste(requestedSlots).then(ack => {
+    if (unmounted) return;
+    if (!ack.accepted) {
+      const saved = pendingFallback;
+      clearDesktopPasteState();
+      if (ack.code === "not_attachment") applyPendingFallback(saved);
+      else if (isTaskClipboardLimitError(ack.code)) taskFiles.value?.markInvalid();
+    }
+  }).catch(() => {
+    clearDesktopPasteState();
+  });
+}
+
 function onPaste(event: ClipboardEvent) {
-  if (offlineOrBusy.value || picking.value || confirm.value || taskFiles.value?.previewing) return;
+  if (!isEditorInteractiveForPaste()) return;
   const root = body.value?.closest<HTMLElement>(".flare-screen") ?? body.value ?? null;
   if (!isEditorPasteTarget(event.target, root)) return;
   const pasted = extractClipboardFiles(event.clipboardData);
-  if (!pasted.length) return;
+  if (pasted.length) {
+    event.preventDefault();
+    event.stopPropagation();
+    taskFiles.value?.add(pasted);
+    return;
+  }
+  const bridge = props.desktopClipboardBridge;
+  if (!bridge) return;
+  const decision = classifyDesktopPaste(event.clipboardData);
+  if (decision.kind === "native_passthrough") return;
   event.preventDefault();
   event.stopPropagation();
-  taskFiles.value?.add(pasted);
+  const fallback = decision.kind === "intercept_probe"
+    ? captureFallbackRestoreTarget(event.target, decision.fallbackText)
+    : null;
+  startDesktopPasteRequest(bridge, fallback);
 }
-onMounted(() => document.addEventListener("paste", onPaste, true));
-onBeforeUnmount(() => document.removeEventListener("paste", onPaste, true));
+
+function onWindowBlur() {
+  clearDesktopPasteState();
+}
+
+watch([offlineOrBusy, picking, confirm, () => taskFiles.value?.previewing], ([blockedState, pickState, confirmState, previewState]) => {
+  if (blockedState || pickState || confirmState || previewState) clearDesktopPasteState();
+});
+
+watch(() => props.desktopClipboardBridge, bridge => {
+  unregisterDesktopBridge?.();
+  unregisterDesktopBridge = null;
+  clearDesktopPasteState();
+  if (bridge && !unmounted) {
+    unregisterDesktopBridge = bridge.register(event => { void handleDesktopClipboardEvent(event); });
+  }
+}, { immediate: true });
+
+onMounted(() => {
+  document.addEventListener("paste", onPaste, true);
+  window.addEventListener("blur", onWindowBlur);
+});
+onBeforeUnmount(() => {
+  unmounted = true;
+  unregisterDesktopBridge?.();
+  unregisterDesktopBridge = null;
+  clearDesktopPasteState();
+  document.removeEventListener("paste", onPaste, true);
+  window.removeEventListener("blur", onWindowBlur);
+});
 defineExpose({ close });
 </script>
 
