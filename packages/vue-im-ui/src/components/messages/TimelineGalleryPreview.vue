@@ -118,6 +118,7 @@ const show = computed({
   <ImagePreviewModal
     v-model:show="show"
     :image-src="src"
+    :reload-key="resolved.revision.value"
     :loading="!src && resolved.loading.value"
     :alt="alt"
     :gallery-index="gallery.position.value ?? undefined"

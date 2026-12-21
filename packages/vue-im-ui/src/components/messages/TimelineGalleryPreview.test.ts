@@ -133,3 +133,110 @@ it("hides viewer fileName on PC while preserving save fileName and switches to p
     expect(savedNames).toEqual(["album_first.png", "album_second.png"]);
   } finally { phone.unmount(); }
 });
+
+it("remounts the preview image on retry when the resolver returns the same signed URL (sameUrl: true) and on a fresh URL (sameUrl: false)", async () => {
+  const single = (id: string) => ({
+    messageId: id, clientMsgId: id, timelineKey: id,
+    content: { contentType: "image", image: { source: { imageId: "orig-20" }, thumbnail: { imageId: "thumb-20" } } },
+  } as unknown as MessageLike);
+
+  // Case 1: sameUrl === true (e.g., AccessMemo cache hit after transient 503) — single and repeated retry.
+  {
+    const messages = ref([single("m20-same")]);
+    let pendingResolve!: (url: string) => void;
+    let calls = 0;
+    const lookup = vi.fn(() => {
+      calls += 1;
+      if (calls === 1) return Promise.resolve("https://media.local/obj/orig-20?sig=same");
+      return new Promise<string>((done) => { pendingResolve = done; });
+    });
+    const wrapper = mount(defineComponent({
+      setup() {
+        useFlareI18nProvider("zh-CN");
+        useFlareMediaProvider(lookup);
+        const gallery = provideTimelineImageGallery(() => messages.value);
+        gallery.report("m20-same", 0, { fullUrl: "", thumbnail: "https://media.local/obj/thumb-20?sig=t", alt: "seq20", download: null, downloading: false });
+        gallery.open("m20-same", 0);
+        return () => h(TimelineGalleryPreview, { gallery });
+      },
+    }));
+    try {
+      await flushPromises();
+      const view = document.querySelector(".image-preview-modal")!;
+      const img1 = document.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      expect(img1.getAttribute("src")).toBe("https://media.local/obj/orig-20?sig=same");
+      img1.dispatchEvent(new Event("error"));
+      await flushPromises();
+      expect(document.querySelector(".image-preview-modal__fallback")?.getAttribute("src")).toBe("https://media.local/obj/thumb-20?sig=t");
+      document.querySelector<HTMLButtonElement>(".image-preview-modal__retry")!.click();
+      await flushPromises();
+      expect(lookup).toHaveBeenCalledTimes(2);
+      expect(lookup).toHaveBeenLastCalledWith(expect.objectContaining({ skipLocalPreview: true, fileId: "orig-20", messageId: "m20-same" }));
+      // While re-resolve is still in flight, do not prematurely remount the failed <img>.
+      expect(document.querySelector<HTMLImageElement>(".image-preview-modal__img")).toBe(img1);
+
+      pendingResolve("https://media.local/obj/orig-20?sig=same");
+      await flushPromises();
+      const img2 = document.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      expect(img2).not.toBe(img1);
+      expect(img2.getAttribute("src")).toBe("https://media.local/obj/orig-20?sig=same");
+
+      // Second consecutive same-URL failure + retry also remounts cleanly.
+      img2.dispatchEvent(new Event("error"));
+      await flushPromises();
+      document.querySelector<HTMLButtonElement>(".image-preview-modal__retry")!.click();
+      await flushPromises();
+      pendingResolve("https://media.local/obj/orig-20?sig=same");
+      await flushPromises();
+      const img3 = document.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      expect(img3).not.toBe(img2);
+      Object.defineProperty(img3, "naturalWidth", { value: 93, configurable: true });
+      Object.defineProperty(img3, "naturalHeight", { value: 155, configurable: true });
+      img3.dispatchEvent(new Event("load"));
+      await flushPromises();
+      expect(document.querySelector(".image-preview-modal")).toBe(view);
+      expect(document.querySelector(".image-preview-modal__stage")?.getAttribute("data-image-state")).toBe("ready");
+    } finally { wrapper.unmount(); }
+  }
+
+  // Case 2: sameUrl === false (re-signed fresh URL) — single remount only after fresh URL arrives.
+  {
+    const messages = ref([single("m20-fresh")]);
+    let pendingResolve!: (url: string) => void;
+    let calls = 0;
+    const lookup = vi.fn(() => {
+      calls += 1;
+      if (calls === 1) return Promise.resolve("https://media.local/obj/orig-20?sig=v1");
+      return new Promise<string>((done) => { pendingResolve = done; });
+    });
+    const wrapper = mount(defineComponent({
+      setup() {
+        useFlareI18nProvider("zh-CN");
+        useFlareMediaProvider(lookup);
+        const gallery = provideTimelineImageGallery(() => messages.value);
+        gallery.report("m20-fresh", 0, { fullUrl: "", thumbnail: "https://media.local/obj/thumb-20?sig=t", alt: "seq20", download: null, downloading: false });
+        gallery.open("m20-fresh", 0);
+        return () => h(TimelineGalleryPreview, { gallery });
+      },
+    }));
+    try {
+      await flushPromises();
+      const img1 = document.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      img1.dispatchEvent(new Event("error"));
+      await flushPromises();
+      document.querySelector<HTMLButtonElement>(".image-preview-modal__retry")!.click();
+      await flushPromises();
+      expect(document.querySelector<HTMLImageElement>(".image-preview-modal__img")).toBe(img1);
+      pendingResolve("https://media.local/obj/orig-20?sig=v2");
+      await flushPromises();
+      const img2 = document.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      expect(img2).not.toBe(img1);
+      expect(img2.getAttribute("src")).toBe("https://media.local/obj/orig-20?sig=v2");
+      Object.defineProperty(img2, "naturalWidth", { value: 93, configurable: true });
+      Object.defineProperty(img2, "naturalHeight", { value: 155, configurable: true });
+      img2.dispatchEvent(new Event("load"));
+      await flushPromises();
+      expect(document.querySelector(".image-preview-modal__stage")?.getAttribute("data-image-state")).toBe("ready");
+    } finally { wrapper.unmount(); }
+  }
+});

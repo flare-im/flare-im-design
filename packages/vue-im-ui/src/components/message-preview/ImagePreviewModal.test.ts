@@ -58,6 +58,28 @@ describe("image preview opened from a thumbnail", () => {
     } finally { wrapper.unmount(); }
   });
 
+  it("remounts the preview image when reloadKey advances on the same imageSrc", async () => {
+    const wrapper = mount(ImagePreviewModal, { props: { show: true, imageSrc: "https://media.local/obj?sig=same", reloadKey: 1 } });
+    try {
+      await flushPromises();
+      const previous = document.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      previous.dispatchEvent(new Event("error"));
+      await flushPromises();
+      expect(document.querySelector(".image-preview-modal__stage")?.getAttribute("data-image-state")).toBe("error");
+      await wrapper.setProps({ reloadKey: 2 });
+      await flushPromises();
+      const next = document.querySelector<HTMLImageElement>(".image-preview-modal__img")!;
+      expect(next).not.toBe(previous);
+      expect(next.getAttribute("src")).toBe("https://media.local/obj?sig=same");
+      expect(document.querySelector(".image-preview-modal__stage")?.getAttribute("data-image-state")).toBe("loading");
+      Object.defineProperty(next, "naturalWidth", { value: 93, configurable: true });
+      Object.defineProperty(next, "naturalHeight", { value: 155, configurable: true });
+      next.dispatchEvent(new Event("load"));
+      await flushPromises();
+      expect(document.querySelector(".image-preview-modal__stage")?.getAttribute("data-image-state")).toBe("ready");
+    } finally { wrapper.unmount(); }
+  });
+
   it("re-centers double-click zoom and pinch, refits quarter turns, hides viewer fileName and resets on the next picture", async () => {
     const wrapper = mount(ImagePreviewModal, { attachTo: document.body, props: {
       show: true, imageSrc: "blob:one", galleryIndex: 0, galleryCount: 2, author: "Ada", timeLabel: "09:41", fileName: "local.png", zoomMax: 1.75,

@@ -178,7 +178,7 @@
               :style="[transformStyle, swipeStyle]"
             >
               <img
-                :key="imageSrc"
+                :key="imageRenderKey"
                 ref="imageRef"
                 :src="imageSrc"
                 :alt="alt"
@@ -365,6 +365,8 @@ const props = withDefaults(
     /** A smaller copy, drawn while the full size loads and in its place when that fails. */
     thumbnail?: string;
     retryOriginal?: () => void;
+    /** Bumped by a caller when a retry settles on the same URL so `<img>` remounts and re-fetches. */
+    reloadKey?: number | string;
     /** In a gallery: a thumbnail address per picture ("" draws a placeholder); two or more add a strip (`select`). */
     thumbnails?: readonly string[];
   }>(),
@@ -410,6 +412,7 @@ const naturalSize = ref<{ width: number; height: number } | null>(null);
 const viewportBox = ref<{ width: number; height: number }>({ width: 0, height: 0 });
 const stripEl = ref<HTMLElement | null>(null);
 const strip = computed(() => (props.thumbnails?.length ?? 0) > 1);
+const imageRenderKey = computed(() => `${props.imageSrc}\0${props.reloadKey ?? ''}`);
 
 function syncViewportBox() {
   const el = viewportRef.value;
@@ -672,7 +675,7 @@ watch(
 
 watch(() => props.galleryIndex, resetView);
 watch(
-  () => props.imageSrc,
+  [() => props.imageSrc, () => props.reloadKey],
   () => {
     naturalSize.value = null;
     imageState.value = 'loading';

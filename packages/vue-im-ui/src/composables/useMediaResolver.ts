@@ -46,6 +46,7 @@ export function useResolvedMediaUrl(request: Ref<FlareMediaResolveRequest | null
   const requestKey = computed(() => mediaRequestKey(request.value));
   const failedPreviewRequest = ref("");
   const attempt = ref(0);
+  const revision = ref(0);
   let version = 0;
 
   // Keyed by what the request says, not by the object: a timeline refresh maps every message into new request
@@ -71,10 +72,12 @@ export function useResolvedMediaUrl(request: Ref<FlareMediaResolveRequest | null
         const resolved = typeof result === "string" ? result : await result;
         if (current !== version) return;
         url.value = proxiedMediaUrl(resolved || fallback);
+        revision.value += 1;
       } catch (err) {
         if (current !== version) return;
         error.value = err instanceof Error ? err.message : String(err || "media resolve failed");
         url.value = proxiedMediaUrl(fallback);
+        revision.value += 1;
       } finally {
         if (current === version) {
           loading.value = false;
@@ -92,5 +95,5 @@ export function useResolvedMediaUrl(request: Ref<FlareMediaResolveRequest | null
     }
   }
 
-  return { url, loading, error, fallbackFromLocal, retry: () => { attempt.value++; } };
+  return { url, loading, error, revision, fallbackFromLocal, retry: () => { attempt.value++; } };
 }
