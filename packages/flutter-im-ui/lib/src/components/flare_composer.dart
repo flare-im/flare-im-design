@@ -280,6 +280,7 @@ class FlareComposerState extends State<FlareComposer> {
   bool _sending = false;
   int? _typedMentionOffset;
   TextEditingValue _lastValue = TextEditingValue.empty;
+  late String _committedText;
   bool _suppressTyping = false;
 
   List<FlareMentionCandidate> get _availableMentionCandidates =>
@@ -297,6 +298,7 @@ class FlareComposerState extends State<FlareComposer> {
     _focusNode.addListener(_focusEdgeChanged);
     _canSend = _controller.text.trim().isNotEmpty;
     _lastValue = _controller.value;
+    _committedText = _lastValue.text;
     _controller.addListener(_changed);
     FlareEmojiStickerCatalog.instance.addListener(_emojiCatalogChanged);
     FlareEmojiStickerCatalog.instance.ensureLoaded().then((_) {
@@ -320,6 +322,9 @@ class FlareComposerState extends State<FlareComposer> {
     }
   }
 
+  bool _isComposing(TextEditingValue value) =>
+      value.isComposingRangeValid && !value.composing.isCollapsed;
+
   void _changed() {
     final previous = _lastValue;
     final rowsBefore = _rowInputs(previous.text);
@@ -332,6 +337,7 @@ class FlareComposerState extends State<FlareComposer> {
     _lastValue = value;
     final can = value.text.trim().isNotEmpty;
     if (can != _canSend ||
+        _isComposing(previous) != _isComposing(value) ||
         rowsBefore != _rowInputs(value.text) ||
         (_typedMentionOffset != null && previous != value)) {
       setState(() {
@@ -341,7 +347,12 @@ class FlareComposerState extends State<FlareComposer> {
         }
       });
     }
-    if (textChanged && !_suppressTyping) widget.onTyping?.call(value.text);
+    // Keep marked text in the native editor. Committing a candidate can
+    // change only its composing range, and cancellation can restore the draft.
+    if (!_isComposing(value) && value.text != _committedText) {
+      _committedText = value.text;
+      if (!_suppressTyping) widget.onTyping?.call(value.text);
+    }
     if (typedAt != null && _availableMentionCandidates.isNotEmpty) {
       final revision = _panelRevision;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -535,6 +546,7 @@ class FlareComposerState extends State<FlareComposer> {
       _controller.addListener(_changed);
       _canSend = _controller.text.trim().isNotEmpty;
       _lastValue = _controller.value;
+      _committedText = _lastValue.text;
     }
     if (widget.focusNode != oldWidget.focusNode) {
       _focusNode.removeListener(_focusEdgeChanged);
@@ -581,6 +593,7 @@ class FlareComposerState extends State<FlareComposer> {
 
   Future<void> _send() async {
     final controller = _controller;
+    if (_isComposing(controller.value)) return;
     final input = controller.text;
     final text = input.trim();
     if (widget.disabled ||
@@ -632,13 +645,12 @@ class FlareComposerState extends State<FlareComposer> {
     final modifierPressed =
         HardwareKeyboard.instance.isControlPressed ||
         HardwareKeyboard.instance.isMetaPressed;
-    // Ask the shared contract instead of re-deciding: `composing.isValid` is the
-    // IME's half-typed word, and Enter belongs to it until the word is committed.
+    // Enter belongs to the IME while it owns a nonempty marked range.
     final intent = resolveFormKeyboardIntent(
       event.logicalKey == LogicalKeyboardKey.enter
           ? 'enter'
           : event.logicalKey.keyLabel,
-      composing: _controller.value.composing.isValid,
+      composing: _isComposing(_controller.value),
       submitOnEnter:
           widget.desktopSubmitMode == FlareComposerSubmitMode.enter ||
           modifierPressed,

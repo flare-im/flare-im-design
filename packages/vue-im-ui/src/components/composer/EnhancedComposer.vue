@@ -209,11 +209,34 @@ const formatStrip = ref<InstanceType<typeof ComposerFormatStrip> | null>(null);
 // shortcut. They report `user-input` (hosts drive typing indicators from it) and may open the member
 // picker. A text the host sets, such as a draft restored on a conversation switch, and the clear
 // after sending are not edits.
-let userEditPending = false;
+// NInput renders a controlled textarea even while the IME owns its DOM value.
+// Mirror the browser's current value locally, without publishing it as a draft.
+const preedit = ref<string>();
+function trackComposition(event: Event): void {
+  if (event.type === "compositionstart" || preedit.value !== undefined) {
+    preedit.value = event.target instanceof HTMLTextAreaElement ? event.target.value : "";
+  }
+}
+function finishComposition(event: CompositionEvent): void {
+  if (preedit.value === undefined) return;
+  preedit.value = undefined;
+  // A browser can flush the controlled textarea between capture and target.
+  // Read the committed DOM value before that render, including on cancellation.
+  if (event.target instanceof HTMLTextAreaElement) setPlainText(event.target.value);
+}
+function setPlainText(next: string): void {
+  if (preedit.value !== undefined || editingBlocked.value) return;
+  if (props.maxLength === undefined || next.length <= props.maxLength) setUserText(next);
+}
+watch([() => props.conversationKey, () => props.editing], () => { preedit.value = undefined; });
+
+let pendingEdit: string | undefined;
 function setUserText(next: string): void {
+  // Some hosts send a final input with the same value immediately after compositionend.
+  if (next === (pendingEdit ?? value.value)) return;
   value.value = next;
-  userEditPending = true;
-  void nextTick(() => { userEditPending = false; });
+  pendingEdit = next;
+  void nextTick(() => { pendingEdit = undefined; });
   emit("user-input", next);
 }
 const userText = computed({ get: () => value.value, set: setUserText });
@@ -225,7 +248,7 @@ const {
   focusInput(props.editing);
 });
 const { stripSlot, resizeInput } = useComposerMotion(root, inputExpanded, stripKey, () => props.conversationKey);
-const canSend = computed(() => !submissionBlocked.value && value.value.trim().length > 0);
+const canSend = computed(() => preedit.value === undefined && !submissionBlocked.value && value.value.trim().length > 0);
 // Clearing the last inline emoji must not replace a focused phone editor.
 const inlineEmojiEditor = computed<boolean>(previous =>
   /\[[a-z][a-z0-9_]*\]/.test(value.value) || (previous === true && mobilePanels.value && inputFocused.value));
@@ -349,7 +372,7 @@ const {
   mobilePanels,
   root,
   value,
-  userEditPending: () => userEditPending,
+  userEditPending: () => pendingEdit !== undefined,
   useRichEditor,
   editingBlocked,
   mentionToolAvailable,
@@ -381,6 +404,7 @@ defineExpose({
 });
 
 watch(useRichEditor, (enabled) => {
+  preedit.value = undefined;
   if (enabled && inputFocused.value) focusInput();
 });
 </script>
@@ -390,7 +414,7 @@ watch(useRichEditor, (enabled) => {
     ref="root"
     class="composer composer-studio"
     :aria-busy="sending || hasUploading"
-    @keydown.capture="onPanelEscape"
+    @keydown.capture="preedit === undefined && !$event.isComposing && $event.keyCode !== 229 && onPanelEscape($event)"
     @dragenter="drop.onDragEnter"
     @dragleave="drop.onDragLeave"
     @dragover="drop.onDragOver"
@@ -501,6 +525,9 @@ watch(useRichEditor, (enabled) => {
             'composer-input-row--rich-editable': useRichEditor,
           }"
           @mousedown="onInputRowMousedown"
+          @compositionstart.capture="trackComposition"
+          @input.capture="trackComposition"
+          @compositionend.capture="finishComposition"
         >
           <ComposerRichMarkdownInput
             v-if="useRichEditor"
@@ -514,12 +541,12 @@ watch(useRichEditor, (enabled) => {
             @focus="onInputFocus"
             @blur="inputFocused = false"
             @format-state-change="updateRichFormatState"
-            @keydown="handleKeydown"
+            @keydown="preedit === undefined && handleKeydown($event)"
             @update:model-value="setUserText"
           />
           <n-input
             v-else
-            :value="value"
+            :value="preedit ?? value"
             class="composer-input"
             type="textarea"
             :disabled="editingBlocked && !keepEditFocus"
@@ -529,8 +556,8 @@ watch(useRichEditor, (enabled) => {
             :placeholder="inputPlaceholder"
             @focus="onInputFocus"
             @blur="inputFocused = false"
-            @keydown="handleKeydown"
-            @update:value="!editingBlocked && setUserText($event)"
+            @keydown="preedit === undefined && handleKeydown($event)"
+            @update:value="setPlainText"
           />
           <button
             type="button"
@@ -604,7 +631,7 @@ watch(useRichEditor, (enabled) => {
           :label="sendTitle"
           :title="disabledReason || sendTitle"
           :aria-description="disabledReason"
-          @send="submit"
+          @send="preedit === undefined && submit()"
         />
       </div>
       </div>

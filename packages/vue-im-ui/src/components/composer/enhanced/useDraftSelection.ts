@@ -11,6 +11,25 @@ function nodePath(editor: Node, node: Node) {
   return path;
 }
 
+export function captureRichSelection(editor: HTMLElement, range: Range, text: string): Saved {
+  const sel = editor.ownerDocument.getSelection();
+  return { text, start: range.startOffset, end: range.endOffset,
+    backward: sel?.anchorNode === range.endContainer && sel.anchorOffset === range.endOffset,
+    paths: [nodePath(editor, range.startContainer), nodePath(editor, range.endContainer)] };
+}
+
+export function resolveRichSelection(editor: HTMLElement, saved: Saved): Range | undefined {
+  if (!saved.paths) return;
+  const [start, end] = saved.paths.map(path =>
+    path.reduce<Node | undefined>((node, i) => node?.childNodes[i], editor));
+  const length = (node: Node) => node.nodeType === Node.TEXT_NODE ? (node.textContent ?? "").length : node.childNodes.length;
+  if (!start || !end || saved.start > length(start) || saved.end > length(end)) return;
+  const range = document.createRange();
+  range.setStart(start, saved.start);
+  range.setEnd(end, saved.end);
+  return range;
+}
+
 export function useDraftSelection(
   props: { conversationKey?: string; draftSelections?: FlareDraftSelections; editing?: boolean },
   value: Ref<string>,
@@ -26,10 +45,7 @@ export function useDraftSelection(
     const range = rich.value?.selection();
     const editor = editable();
     if (!editor || !range) return;
-    const sel = editor.ownerDocument.getSelection();
-    return { text: rich.value!.serialize(), start: range.startOffset, end: range.endOffset,
-      backward: sel?.anchorNode === range.endContainer && sel.anchorOffset === range.endOffset,
-      paths: [nodePath(editor, range.startContainer), nodePath(editor, range.endContainer)] };
+    return captureRichSelection(editor, range, rich.value!.serialize());
   }
   function save(key?: string, cache?: FlareDraftSelections) {
     if (!key || !cache || props.editing) return;
@@ -51,18 +67,12 @@ export function useDraftSelection(
     }
     const editor = editable();
     if (!editor || !rich.value) return;
-    const range = document.createRange();
-    if (saved?.paths && saved.text === value.value) {
-      const [start, end] = saved.paths.map(path =>
-        path.reduce<Node | undefined>((node, i) => node?.childNodes[i], editor));
-      if (start && end && saved.start <= (start.textContent && start.nodeType === Node.TEXT_NODE ? start.textContent.length : start.childNodes.length)
-        && saved.end <= (end.textContent && end.nodeType === Node.TEXT_NODE ? end.textContent.length : end.childNodes.length)) {
-        range.setStart(start, saved.start);
-        range.setEnd(end, saved.end);
-        rich.value.restore(range, saved.backward);
-        return;
-      }
+    const previous = saved && saved.text === value.value && resolveRichSelection(editor, saved);
+    if (previous && saved) {
+      rich.value.restore(previous, saved.backward);
+      return;
     }
+    const range = document.createRange();
     range.selectNodeContents(editor);
     range.collapse(false);
     rich.value.restore(range, false);

@@ -1,5 +1,6 @@
 import 'package:extended_text_field/extended_text_field.dart';
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,6 +17,119 @@ Widget _host(Widget child) => MaterialApp(
 /// someone typing, and so would every text the host puts back — the original of a send that failed, for
 /// one. Vue has drawn this line since it had a composer (`user-input`); R7 drew it on the other three.
 void main() {
+  testWidgets(
+    'preedit stays visible but only the confirmed candidate reaches the draft',
+    (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      final edits = <String>[];
+      final sent = <String>[];
+      await tester.pumpWidget(
+        _host(
+          FlareComposer(
+            controller: controller,
+            onTyping: edits.add,
+            onSend: (text) {
+              sent.add(text);
+              return true;
+            },
+          ),
+        ),
+      );
+      await tester.tap(find.byType(ExtendedTextField));
+      await tester.pump();
+      for (final text in ['n', 'ni', '你']) {
+        final value = TextEditingValue(
+          text: text,
+          composing: TextRange(start: 0, end: text.length),
+          selection: TextSelection.collapsed(offset: text.length),
+        );
+        tester.testTextInput.updateEditingValue(value);
+        await tester.pump();
+        expect(controller.value, value);
+      }
+      expect(edits, isEmpty);
+      tester.testTextInput.updateEditingValue(
+        controller.value.copyWith(
+          composing: defaultTargetPlatform == TargetPlatform.iOS
+              ? const TextRange.collapsed(1)
+              : TextRange.empty,
+        ),
+      );
+      await tester.pump();
+      expect(edits, ['你']);
+      expect(sent, isEmpty);
+      await tester.tap(strokeGlyph('send'));
+      await tester.pumpAndSettle();
+      expect(sent, ['你']);
+      expect(edits, ['你']);
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
+  testWidgets(
+    'preedit cannot be sent by a tap or an early submit callback',
+    (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      final sent = <(String, TextRange)>[];
+      await tester.pumpWidget(
+        _host(
+          FlareComposer(
+            controller: controller,
+            onSend: (text) {
+              sent.add((text, controller.value.composing));
+              return false;
+            },
+          ),
+        ),
+      );
+      final input = find.byType(ExtendedTextField);
+      await tester.tap(input);
+      await tester.pump();
+      const marked = TextEditingValue(
+        text: 'ni',
+        selection: TextSelection.collapsed(offset: 2),
+        composing: TextRange(start: 0, end: 2),
+      );
+      tester.testTextInput.updateEditingValue(marked);
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.newline);
+      await tester.pump();
+      expect(sent, isEmpty);
+      final button = tester.widget<FlareComposerSendButton>(
+        find.byType(FlareComposerSendButton),
+      );
+      await tester.tap(strokeGlyph('send'), warnIfMissed: false);
+      await tester.pump();
+      tester.widget<ExtendedTextField>(input).onSubmitted!('ni');
+      await tester.pump();
+      expect(sent, isEmpty);
+      expect(button.active, isFalse);
+      expect(controller.value, marked);
+
+      // A real submit action finalizes the native composing range first.
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: '你',
+          selection: TextSelection.collapsed(offset: 1),
+          composing: TextRange(start: 0, end: 1),
+        ),
+      );
+      await tester.pump();
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pump();
+      expect(sent, [('你', TextRange.empty)]);
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
   testWidgets('the clear after a send is not an edit by the person', (
     tester,
   ) async {

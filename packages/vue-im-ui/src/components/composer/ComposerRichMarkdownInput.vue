@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { captureRichSelection, resolveRichSelection } from "./enhanced/useDraftSelection";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import {
   ZERO_WIDTH_SPACE,
@@ -471,8 +472,7 @@ function replaceRangeWithFormattedText(
   commitFromEditor();
 }
 
-function commitFromEditor(): void {
-  const next = normalizeAdjacentMarkdown(serializeEditor());
+function commitFromEditor(next = normalizeAdjacentMarkdown(serializeEditor())): void {
   if (props.maxLength && next.length > props.maxLength) {
     value.value = next.slice(0, props.maxLength);
     renderValue(value.value);
@@ -601,8 +601,35 @@ function insertPlainTextAtRange(range: Range, text: string): void {
   commitFromEditor();
 }
 
+let composition: { text: string; selection?: ReturnType<typeof captureRichSelection> } | undefined;
+function onCompositionStart(): void {
+  const editor = editorRef.value;
+  const range = currentSelectedRange();
+  composition = { text: value.value,
+    selection: editor && range ? captureRichSelection(editor, range, value.value) : undefined };
+}
+function onCompositionEnd(event: CompositionEvent): void {
+  const draft = composition;
+  composition = undefined;
+  const editor = editorRef.value;
+  if (!draft || !editor) return;
+  const next = normalizeAdjacentMarkdown(serializeEditor());
+  if (event.data === "" || (props.maxLength !== undefined && next.length > props.maxLength) || draft.text !== value.value) {
+    // Reject the entire replacement. Truncating the linearized document would
+    // remove the suffix and can split a formatting or emoji token.
+    if (next !== value.value) renderValue(value.value);
+    if (draft.selection && draft.text === value.value) {
+      const range = resolveRichSelection(editor, draft.selection);
+      if (range) restoreDraftRange(range, draft.selection.backward);
+    }
+    return;
+  }
+  commitFromEditor(next);
+  rememberSelection();
+}
+
 function onBeforeInput(event: InputEvent): void {
-  if (props.disabled || event.isComposing) return;
+  if (props.disabled || composition || event.isComposing) return;
   if (event.inputType !== "insertText" || !event.data) return;
   if (!activeInlineMarks.value.length && !activeHeadingLevel.value) {
     const range = commandRange();
@@ -623,6 +650,7 @@ function onBeforeInput(event: InputEvent): void {
 }
 
 function onInput(): void {
+  if (composition) return;
   commitFromEditor();
   rememberSelection();
 }
@@ -700,6 +728,8 @@ defineExpose({
       autocorrect="off"
       autocapitalize="off"
       inputmode="text"
+      @compositionstart="onCompositionStart"
+      @compositionend="onCompositionEnd"
       @beforeinput="onBeforeInput"
       @input="onInput"
       @paste="onPaste"

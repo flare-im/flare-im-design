@@ -371,6 +371,7 @@ extension _FlareComposerLayout on FlareComposerState {
         active:
             !widget.disabled &&
             !widget.sendBlocked &&
+            !_isComposing(_controller.value) &&
             (_canSend || _controller.text.trim().isNotEmpty) &&
             (widget.onSend != null || widget.onSendRich != null),
         disabledReason: _sendDisabledReason,

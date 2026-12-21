@@ -812,3 +812,103 @@ describe("FlareComposer interaction boundaries", () => {
     await nextTick();
   });
 });
+
+it.each([false, true])("keeps native preedit visible through a render and submits only the committed candidate (rich=%s)", async richMode => {
+  const props = reactive({ modelValue: "A", richMode, targetName: "test",
+    "onUpdate:modelValue": (text: string) => { props.modelValue = text; } });
+  const composer = setup(props);
+  const field = composer.get(richMode ? "[contenteditable=true]" : "textarea").element as HTMLElement;
+  const plain = field instanceof HTMLTextAreaElement;
+  const edit = (text: string, composing: boolean) => {
+    if (plain) field.value = text;
+    else field.textContent = text;
+    field.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: composing,
+      inputType: composing ? "insertCompositionText" : "insertText", data: text.slice(1) }));
+  };
+  field.focus();
+  field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  field.dispatchEvent(new CompositionEvent("compositionupdate", { bubbles: true, data: "ni" }));
+  edit("Ani", true);
+  props.targetName = "updated";
+  await nextTick();
+  expect.soft(plain ? field.value : field.textContent).toBe("Ani");
+  expect.soft(composer.emitted("user-input")).toBeUndefined();
+  const enter = () => field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  expect.soft(enter()).toBe(true);
+  expect.soft(composer.emitted("send")).toBeUndefined();
+  edit("A你", true);
+  field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "你" }));
+  edit("A你", false);
+  await nextTick();
+  expect.soft(composer.emitted("user-input")).toEqual([["A你"]]);
+  enter();
+  expect(composer.emitted("send")?.map(args => args[0])).toEqual(["A你"]);
+});
+
+it.each(["A", "A你好"])("keeps the prior draft after cancelled or oversized preedit (%s)", async text => {
+  const props = reactive({ modelValue: "A", maxLength: 2,
+    "onUpdate:modelValue": (next: string) => { props.modelValue = next; } });
+  const composer = setup(props);
+  const field = composer.get("textarea").element;
+  field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  field.value = text;
+  field.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+  await nextTick();
+  field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+  await nextTick();
+  expect(props.modelValue).toBe("A");
+  expect(field.value).toBe("A");
+  expect(composer.emitted("user-input")).toBeUndefined();
+});
+
+it.each([
+  { start: 1, end: 2, candidate: "你好", expected: "ABZ" },
+  { start: 0, end: 0, candidate: "你", expected: "ABZ" },
+  { start: 1, end: 2, candidate: "", expected: "ABZ" },
+  { start: 0, end: 2, candidate: "你好", expected: "你好Z" },
+  { start: 1, end: 2, candidate: "你", expected: "A你Z" },
+])("preserves the rich draft around a composition from $start to $end ($candidate)", async ({ start, end, candidate, expected }) => {
+  const props = reactive({ modelValue: "ABZ", richMode: true, maxLength: 3,
+    "onUpdate:modelValue": (next: string) => { props.modelValue = next; } });
+  const composer = setup(props);
+  const editor = composer.get<HTMLElement>("[contenteditable=true]").element;
+  editor.focus();
+  const selection = window.getSelection()!;
+  const select = (from: number, to: number) => {
+    const range = document.createRange();
+    range.setStart(editor.firstChild!, from);
+    range.setEnd(editor.firstChild!, to);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  };
+  select(start, end);
+  editor.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  const edit = (text: string) => {
+    editor.dispatchEvent(new CompositionEvent("compositionupdate", { data: text, bubbles: true }));
+    editor.textContent = "ABZ".slice(0, start) + text + "ABZ".slice(end);
+    select(start + text.length, start + text.length);
+    editor.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+  };
+  edit("nihao");
+  await nextTick();
+  expect(editor.textContent).toContain("nihao");
+  expect(props.modelValue).toBe("ABZ");
+  const enter = () => editor.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  expect(enter()).toBe(true);
+  edit(candidate);
+  // happy-dom aliases CompositionEvent to Event, which discards the data option.
+  const endEvent = new CompositionEvent("compositionend", { bubbles: true });
+  Object.defineProperty(endEvent, "data", { value: candidate });
+  editor.dispatchEvent(endEvent);
+  editor.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  await nextTick();
+  expect(composer.emitted("send")).toBeUndefined();
+  expect(props.modelValue).toBe(expected);
+  expect(editor.textContent).toBe(expected);
+  const accepted = expected !== "ABZ";
+  expect(composer.emitted("user-input") ?? []).toEqual(accepted ? [[expected]] : []);
+  const range = selection.getRangeAt(0);
+  expect([range.startOffset, range.endOffset]).toEqual(accepted ? [start + candidate.length, start + candidate.length] : [start, end]);
+  enter();
+  expect(composer.emitted("send")?.map(args => args[0])).toEqual([expected]);
+});
