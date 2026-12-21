@@ -324,6 +324,7 @@
   "conversation.unmuteFailed": { "zh-CN": "没有关闭免打扰", "en-US": "Could not unmute" },
   "conversation.unpinFailed": { "zh-CN": "没有取消置顶", "en-US": "Could not unpin" },
   "createGroup.confirm": { "zh-CN": "创建", "en-US": "Create" },
+  "createGroup.defaultName": { "zh-CN": "{creator}的群聊", "en-US": "{creator}’s group" },
   "createGroup.failed": { "zh-CN": "创建失败，请重试。", "en-US": "Could not create the group. Try again." },
   "createGroup.loadingFriends": { "zh-CN": "正在加载好友", "en-US": "Loading friends" },
   "createGroup.members": { "zh-CN": "选择群成员（{count}）", "en-US": "Select members ({count})" },

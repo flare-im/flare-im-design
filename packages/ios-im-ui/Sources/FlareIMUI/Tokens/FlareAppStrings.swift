@@ -1263,6 +1263,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 创建 · Create
     public var createGroupConfirm: String { text("createGroup.confirm") }
 
+    /// {creator}的群聊 · {creator}’s group
+    public func createGroupDefaultName(creator: Any) -> String { format("createGroup.defaultName", [("creator", creator)]) }
+
     /// 创建失败，请重试。 · Could not create the group. Try again.
     public var createGroupFailed: String { text("createGroup.failed") }
 
@@ -3698,6 +3701,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "conversation.unmuteFailed": "没有关闭免打扰",
     "conversation.unpinFailed": "没有取消置顶",
     "createGroup.confirm": "创建",
+    "createGroup.defaultName": "{creator}的群聊",
     "createGroup.failed": "创建失败，请重试。",
     "createGroup.loadingFriends": "正在加载好友",
     "createGroup.members": "选择群成员（{count}）",
@@ -4778,6 +4782,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "conversation.unmuteFailed": "Could not unmute",
     "conversation.unpinFailed": "Could not unpin",
     "createGroup.confirm": "Create",
+    "createGroup.defaultName": "{creator}’s group",
     "createGroup.failed": "Could not create the group. Try again.",
     "createGroup.loadingFriends": "Loading friends",
     "createGroup.members": "Select members ({count})",

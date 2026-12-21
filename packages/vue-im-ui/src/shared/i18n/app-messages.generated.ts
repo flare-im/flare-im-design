@@ -368,6 +368,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
     },
     "createGroup": {
       "confirm": "创建",
+      "defaultName": "{creator}的群聊",
       "failed": "创建失败，请重试。",
       "loadingFriends": "正在加载好友",
       "members": "选择群成员（{count}）",
@@ -1339,6 +1340,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
     },
     "createGroup": {
       "confirm": "Create",
+      "defaultName": "{creator}’s group",
       "failed": "Could not create the group. Try again.",
       "loadingFriends": "Loading friends",
       "members": "Select members ({count})",

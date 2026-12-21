@@ -1247,6 +1247,9 @@ class FlareAppStrings private constructor(
     /** 创建 · Create */
     val createGroupConfirm: String get() = text("createGroup.confirm")
 
+    /** {creator}的群聊 · {creator}’s group */
+    fun createGroupDefaultName(creator: Any): String = format("createGroup.defaultName", "creator" to creator)
+
     /** 创建失败，请重试。 · Could not create the group. Try again. */
     val createGroupFailed: String get() = text("createGroup.failed")
 
@@ -3687,6 +3690,7 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["conversation.unmuteFailed"] = "没有关闭免打扰"
     table["conversation.unpinFailed"] = "没有取消置顶"
     table["createGroup.confirm"] = "创建"
+    table["createGroup.defaultName"] = "{creator}的群聊"
     table["createGroup.failed"] = "创建失败，请重试。"
     table["createGroup.loadingFriends"] = "正在加载好友"
     table["createGroup.members"] = "选择群成员（{count}）"
@@ -3731,10 +3735,10 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["groupDetail.inviteMembersFailed"] = "邀请成员失败，请重试"
     table["groupDetail.joinPolicyUpdateFailed"] = "进群方式没有更新，请重试"
     table["groupDetail.joinRequestsLoadFailed"] = "入群申请加载失败，请重试"
-    table["groupDetail.leaveAction"] = "退出"
 }
 
 private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
+    table["groupDetail.leaveAction"] = "退出"
     table["groupDetail.leaveDescription"] = "退出后不再接收这个群的消息。"
     table["groupDetail.leaveFailed"] = "退出群聊失败，请重试。"
     table["groupDetail.loadFailed"] = "群资料加载失败"
@@ -3884,10 +3888,10 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["momentActivity.momentLabel"] = "{name} 的动态"
     table["momentActivity.new"] = "收到 {count} 条新的圈子互动，点击圈子中的互动消息查看"
     table["momentActivity.participatingComment"] = "{name} 评论了你参与的动态"
-    table["momentActivity.participatingLike"] = "{name} 赞了你参与的动态"
 }
 
 private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
+    table["momentActivity.participatingLike"] = "{name} 赞了你参与的动态"
     table["momentActivity.readFailed"] = "未读状态未确认，请重试"
     table["momentActivity.readLoaded"] = "将已加载消息标为已读"
     table["momentActivity.receivedComment"] = "{name} 评论了你的动态"
@@ -4037,10 +4041,10 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["profile.profileAndAvatar"] = "资料与头像"
     table["profile.removeFromListFailed"] = "没有移出名单，请重试"
     table["profile.thisBrowser"] = "Web · 本机"
-    table["profile.thisDevice"] = "Flutter · 本机"
 }
 
 private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
+    table["profile.thisDevice"] = "Flutter · 本机"
     table["profile.title"] = "个人资料"
     table["profile.visibleRange"] = "可见时间范围"
     table["profile.warning"] = "告警"
@@ -4190,10 +4194,10 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["settings.sectionPrivacy"] = "隐私"
     table["settings.selectedPreference"] = "当前使用"
     table["settings.servicePermissions"] = "服务权限"
-    table["settings.servicePermissionsScope"] = "本机"
 }
 
 private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
+    table["settings.servicePermissionsScope"] = "本机"
     table["settings.sessionLastActive"] = "最近活跃：{time}"
     table["settings.sessionPlatforms.android"] = "Android"
     table["settings.sessionPlatforms.flutter"] = "客户端"
@@ -4343,10 +4347,10 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["task.updated"] = "任务已更新"
     table["task.uploadFailed"] = "请重试或移除失败的附件"
     table["task.uploading"] = "上传中"
-    table["task.waiting"] = "你的部分已完成，任务仍在等待其他人。"
 }
 
 private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
+    table["task.waiting"] = "你的部分已完成，任务仍在等待其他人。"
     table["time.daysAgo"] = "{count}天前"
     table["time.hoursAgo"] = "{count}小时前"
     table["time.justNow"] = "刚刚"
@@ -4377,7 +4381,7 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(2154)
+    val table = HashMap<String, String>(2156)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -4801,6 +4805,7 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["conversation.unmuteFailed"] = "Could not unmute"
     table["conversation.unpinFailed"] = "Could not unpin"
     table["createGroup.confirm"] = "Create"
+    table["createGroup.defaultName"] = "{creator}’s group"
     table["createGroup.failed"] = "Could not create the group. Try again."
     table["createGroup.loadingFriends"] = "Loading friends"
     table["createGroup.members"] = "Select members ({count})"
@@ -4845,10 +4850,10 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["groupDetail.inviteMembersFailed"] = "Could not invite members. Try again."
     table["groupDetail.joinPolicyUpdateFailed"] = "Join mode was not updated. Try again."
     table["groupDetail.joinRequestsLoadFailed"] = "Could not load join requests. Try again."
-    table["groupDetail.leaveAction"] = "Leave"
 }
 
 private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
+    table["groupDetail.leaveAction"] = "Leave"
     table["groupDetail.leaveDescription"] = "You will stop receiving messages from this group."
     table["groupDetail.leaveFailed"] = "Could not leave the group. Try again."
     table["groupDetail.loadFailed"] = "Couldn't load group info"
@@ -4998,10 +5003,10 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["momentActivity.momentLabel"] = "{name}'s moment"
     table["momentActivity.new"] = "{count} new circle activities. Open Activity in Moments to view."
     table["momentActivity.participatingComment"] = "{name} commented on a post you participated in"
-    table["momentActivity.participatingLike"] = "{name} liked a post you participated in"
 }
 
 private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
+    table["momentActivity.participatingLike"] = "{name} liked a post you participated in"
     table["momentActivity.readFailed"] = "Read status was not confirmed. Try again."
     table["momentActivity.readLoaded"] = "Mark loaded activity as read"
     table["momentActivity.receivedComment"] = "{name} commented on your post"
@@ -5151,10 +5156,10 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["profile.profileAndAvatar"] = "Profile and avatar"
     table["profile.removeFromListFailed"] = "Could not remove from the list. Try again."
     table["profile.thisBrowser"] = "Web · This device"
-    table["profile.thisDevice"] = "Flutter · This device"
 }
 
 private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
+    table["profile.thisDevice"] = "Flutter · This device"
     table["profile.title"] = "Profile"
     table["profile.visibleRange"] = "Visible time range"
     table["profile.warning"] = "Warning"
@@ -5304,10 +5309,10 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["settings.sectionPrivacy"] = "Privacy"
     table["settings.selectedPreference"] = "Current"
     table["settings.servicePermissions"] = "Service permissions"
-    table["settings.servicePermissionsScope"] = "This device"
 }
 
 private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
+    table["settings.servicePermissionsScope"] = "This device"
     table["settings.sessionLastActive"] = "Last active: {time}"
     table["settings.sessionPlatforms.android"] = "Android"
     table["settings.sessionPlatforms.flutter"] = "App"
@@ -5457,10 +5462,10 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["task.updated"] = "Task updated"
     table["task.uploadFailed"] = "Retry or remove the failed attachment"
     table["task.uploading"] = "Uploading"
-    table["task.waiting"] = "You finished your part. Waiting for others."
 }
 
 private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
+    table["task.waiting"] = "You finished your part. Waiting for others."
     table["time.daysAgo"] = "{count}d ago"
     table["time.hoursAgo"] = "{count}h ago"
     table["time.justNow"] = "Just now"
@@ -5491,7 +5496,7 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(2154)
+    val table = HashMap<String, String>(2156)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)
