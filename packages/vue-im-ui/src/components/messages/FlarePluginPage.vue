@@ -22,6 +22,7 @@ import FlareRedPacketPage from "./FlareRedPacketPage.vue";
 import { flareRedPacketPagePlan } from "../../shared/contracts/red-packet";
 import FlarePluginUpgradeNotice from "./FlarePluginUpgradeNotice.vue";
 import { usePluginPaging } from "./plugin/pluginPaging";
+import { usePluginPullRefresh } from "./plugin/usePluginPullRefresh";
 import { provideFlarePluginWarnScope } from "./plugin/warnScope";
 import { provideFlarePluginFilterScope } from "./plugin/filterScope";
 import { flareIcons } from "../../shared/icons";
@@ -108,6 +109,8 @@ const props = withDefaults(
     pagingToken?: number;
     /** Draw the back key (emits back); the platform back does the same. */
     back?: boolean;
+    /** Hide FlareScreen's own header when a host container (such as FlareDrawer) draws the single header. */
+    hideHeader?: boolean;
     resolveUser?: FlarePluginResolveUser;
     /** The viewer's user id (the me tag in entries). */
     viewerId?: string;
@@ -140,7 +143,7 @@ const props = withDefaults(
     upgradeBusy?: boolean;
   }>(),
   {
-    visible: true, appearance: undefined, offline: false, contentMaxWidth: flareLayout.directoryContentMaxWidth, title: "", view: undefined, filters: () => ({}), loading: false, error: undefined, refreshing: false, loadingMore: false, pagingToken: 0, back: false,
+    visible: true, appearance: undefined, offline: false, contentMaxWidth: flareLayout.directoryContentMaxWidth, title: "", view: undefined, filters: () => ({}), loading: false, error: undefined, refreshing: false, loadingMore: false, pagingToken: 0, back: false, hideHeader: false,
     resolveUser: undefined, viewerId: undefined, busyActionId: undefined, actionError: undefined, formErrors: () => [],
     members: () => [], settleToken: 0, resolveImage: undefined, upgradeStatus: undefined, onUpdate: undefined, upgradeBusy: false,
   },
@@ -230,6 +233,8 @@ const visibleRefreshing = computed(() => props.refreshing && !automatic.value);
 const encodeQr = computed(() => props.encodePluginCode ? (token: string) => props.encodePluginCode!(props.page.pluginId, token) : undefined);
 const packetPage = ref<InstanceType<typeof FlareRedPacketPage>>();
 const heading = computed(() => packetPage.value?.stepTitle || props.view?.title || props.title);
+const canStepBack = computed(() => Boolean(packetPage.value?.canStepBack));
+function stepBack(): boolean { return Boolean(packetPage.value?.stepBack()); }
 // Opened as a host page: the host's bar shows the heading and the way back.
 const hostChrome = useFlareHostChrome(heading);
 // R12: the account layout follows the view's structure unless the host names one (never by plugin id).
@@ -308,8 +313,6 @@ const { nextCursor, pageBusy, loadMore } = usePluginPaging({
 });
 
 // ── pull to refresh ──────────────────────────────────────────────────────
-const PULL_THRESHOLD = 64;
-const PULL_MAX = 96;
 const scroller = ref<HTMLElement | null>(null);
 // One host reuses this page for its navigation stack. A fresh destination starts
 // at its heading; returning restores its list position and the action that opened it.
@@ -344,38 +347,14 @@ watch([pageKey, () => props.loading, () => props.view], async () => {
   scroller.value.scrollTop = position?.top ?? 0;
   pendingPosition = undefined;
 }, { flush: 'post' });
-const pull = ref(0);
-let startY: number | null = null;
-const armed = computed(() => pull.value >= PULL_THRESHOLD);
-const indicatorText = computed(() => {
-  return armed.value ? t("pluginView.releaseToRefresh") : t("pluginView.pullToRefresh");
+const { pull, armed, indicatorText, onTouchStart, onTouchMove, onTouchEnd, cancelPull } = usePluginPullRefresh({
+  scroller,
+  canRefresh,
+  refreshing: () => props.refreshing,
+  resetDeps: () => [pageKey.value, props.viewerId, canRefresh.value, props.visible],
+  t,
+  onPull: () => request("pull"),
 });
-function onTouchStart(event: TouchEvent): void {
-  if (!canRefresh.value || props.refreshing || (scroller.value?.scrollTop ?? 0) > 0) return;
-  startY = event.touches[0]?.clientY ?? null;
-}
-function onTouchMove(event: TouchEvent): void {
-  if (startY === null) return;
-  const dy = (event.touches[0]?.clientY ?? startY) - startY;
-  if (dy <= 0) {
-    pull.value = 0;
-    return;
-  }
-  // Resist the finger: half its travel, up to the cap.
-  pull.value = Math.min(PULL_MAX, dy / 2);
-  if (event.cancelable) event.preventDefault();
-}
-function onTouchEnd(): void {
-  if (startY === null) return;
-  const fire = armed.value && canRefresh.value;
-  cancelPull();
-  if (fire) request("pull");
-}
-function cancelPull(): void {
-  startY = null;
-  pull.value = 0;
-}
-watch([pageKey, () => props.viewerId, canRefresh, () => props.visible], cancelPull);
 // The host supplies loading flags on the next render. Ignore re-entry until then.
 let requesting = false;
 function request(reason: "retry" | "key" | "pull"): void {
@@ -406,6 +385,7 @@ watch(() => props.settleToken, (now, before) => {
 // Host content takes precedence over built-in renderers.
 const slots = useSlots();
 const packetPlan = computed(() => (slots.content || !props.view ? undefined : flareRedPacketPagePlan(props.view)));
+const composeDocked = computed(() => state.value === "loaded" && !offlineShown.value && packetPlan.value?.kind === "compose" && !canStepBack.value);
 const records = computed(() => !slots.content && props.view && flareRedPacketRecords(props.view));
 const hasContent = computed(() => Boolean(slots.content || records.value || packetPlan.value));
 // Keep the document's warnings and recovery actions when the renderer cannot bind the view.
@@ -481,22 +461,23 @@ function forwardFileAction(event: FlarePluginFileAction): void { emit("fileActio
 function forwardLocationAction(event: FlarePluginLocationAction): void { emit("locationAction", event); }
 function forwardProtectedMediaRead(read: FlarePluginProtectedMediaRead): void { emit("protectedMediaRead", read); }
 function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh", request); }
+defineExpose({ heading, canStepBack, stepBack });
 </script>
 
 <template>
   <FlareScreen
     class="flare-plugin-page"
-    :title="hostChrome ? undefined : heading"
+    :title="hostChrome || hideHeader ? undefined : heading"
     :class="{ 'is-account': isAccount, 'is-phone': phone }"
     :surface="isAccount ? 'surface' : 'canvas'"
-    :back="back && !hostChrome"
+    :back="back && !hostChrome && !hideHeader"
     :scroll="false"
-    :content-max-width="packetPlan?.kind === 'compose' ? 880 : contentMaxWidth"
+    :content-max-width="contentMaxWidth"
     :data-red-packet-cover="packetPage?.opening || undefined"
     :data-red-packet-compose="packetPlan?.kind === 'compose' || undefined"
     :aria-label="heading || undefined"
     :data-state="state"
-    @back="packetPage?.stepBack() || emit('back')"
+    @back="stepBack() || emit('back')"
   >
     <template v-if="(canRefresh && !coarse) || (headerActions.length && !hasContent)" #actions>
       <FlareButton
@@ -526,6 +507,7 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
     <div
       ref="scroller"
       class="flare-plugin-page__scroll"
+      :class="{ 'is-compose-docked': composeDocked }"
       tabindex="-1"
       :aria-label="heading || undefined"
       :aria-busy="state === 'loading' || visibleRefreshing"
@@ -719,7 +701,6 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
 
 <style scoped>
 .flare-plugin-page[data-red-packet-cover] { visibility: hidden; }
-.flare-plugin-page[data-red-packet-compose] { container: plugin-page / inline-size; }
 .flare-plugin-page__scroll {
   height: 100%;
   min-height: 0;
@@ -731,6 +712,18 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
   box-sizing: border-box;
 }
 .flare-plugin-page.is-phone .flare-plugin-page__scroll { padding-inline: var(--flare-size-spacing-lg); }
+.flare-plugin-page__scroll.is-compose-docked {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.flare-plugin-page__scroll.is-compose-docked .flare-plugin-page__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
 .flare-plugin-page__progress {
   position: sticky;
   top: calc(var(--flare-size-spacing-md) * -1);

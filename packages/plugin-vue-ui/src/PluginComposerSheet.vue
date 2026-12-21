@@ -34,6 +34,13 @@ const props = defineProps<{
   memberCount?: number;
   /** Web task editors can opt into a full page; compact sheet remains the default. */
   presentation?: "sheet" | "page";
+  /**
+   * Trusted entry contract hint: this composer item is expected to resolve to a direct page
+   * (`composerDirectPage`), so keep the sheet closed while initial `present()` / `invoke()` run
+   * instead of flashing a temporary drawer. If resolution fails or returns a non-direct view,
+   * the sheet opens normally to render the retry, unavailable, or form view.
+   */
+  deferOpen?: boolean;
 }>();
 const emit = defineEmits<{
   close: [];
@@ -96,8 +103,13 @@ const formErrors = shallowRef<FlarePluginFormError[]>([]);
 const settleToken = ref(0);
 const confirming = shallowRef<{ action: FlarePluginAction; payload: FlarePluginActionPayload } | null>(null);
 const loading = ref(false);
-/** Opening the page an entry is only a way into: the sheet keeps its loading state, never the one key. */
+/** Opening the page an entry is only a way into: never open the temporary sheet while redirecting. */
 const directing = ref(false);
+/** Once a deferred entry has settled to a non-direct view (e.g. retryable error), keep its sheet open during retries. */
+const settledNonDirect = ref(false);
+const sheetOpen = computed(() =>
+  Boolean(props.item) && !directing.value && (!props.deferOpen || settledNonDirect.value || !loading.value),
+);
 const pageMode = computed(() => props.presentation === "page");
 const title = computed(() => {
   const action = props.item?.label ?? "", name = props.conversationName?.trim();
@@ -131,17 +143,17 @@ const formInputs = computed<FlarePluginInput[]>(() => (formAction.value?.form ??
 const preface = computed<FlarePluginViewModel | null>(() => (view.value.fields.length || view.value.blocks?.length
   ? { ...view.value, actions: [] } : null));
 
-async function load(): Promise<void> {
+async function load(resetSettled = false): Promise<void> {
   const mine = ++generation, host = session.value, item = props.item;
   busyActionId.value = undefined; error.value = ""; formErrors.value = []; confirming.value = null;
   view.value = { available: false, title: item?.label ?? "", fields: [], actions: [] };
   bundleTitle.value = ""; bundleOffered.value = false; directing.value = false;
+  if (resetSettled) settledNonDirect.value = false;
   draft = undefined; pollFields.value = undefined;
   loading.value = Boolean(host && item);
   if (!host || !item) return;
   const result = await host.present(message(item), undefined, "composer-action");
   if (mine !== generation) return;
-  loading.value = false;
   view.value = result;
   bundleOffered.value = result.bundle === true;
   if (isPoll.value && formAction.value?.id === "create" && props.conversationId) {
@@ -151,9 +163,17 @@ async function load(): Promise<void> {
   }
   // Only a way into one page: open it now, no sheet with one key. A failure leaves the entry drawn, with its error.
   const direct = composerDirectPage(result);
-  if (!direct) return;
+  if (!direct) {
+    settledNonDirect.value = true;
+    loading.value = false;
+    return;
+  }
   directing.value = true;
-  if (!(await invoke(direct.id, {})) && mine === generation) directing.value = false;
+  loading.value = false;
+  if (!(await invoke(direct.id, {})) && mine === generation) {
+    directing.value = false;
+    settledNonDirect.value = true;
+  }
 }
 
 /** Runs a key of the drawn view; true when the action finished and the sheet asked to close. */
@@ -217,14 +237,14 @@ function close(): void {
   if (!busyActionId.value) emit("close");
 }
 
-watch(() => [props.item, props.conversationId, session.value], () => { void load(); }, { immediate: true });
+watch(() => [props.item, props.conversationId, session.value], () => { void load(true); }, { immediate: true });
 </script>
 
 <template>
   <slot v-if="$slots.task && !bundleShown && !loading && !directing && item?.pluginId === 'plugin.task'
       && item.contributionId === 'plugin.task.compose' && formAction?.id === 'create'" name="task"
       :inputs="formInputs" :members="members" />
-  <component v-else :is="pageMode ? FlareDrawer : FlareBottomSheet" :open="Boolean(item)" :title="title" :dismissible="!busyActionId"
+  <component v-else :is="pageMode ? FlareDrawer : FlareBottomSheet" :open="sheetOpen" :title="title" :dismissible="!busyActionId"
     v-bind="pageMode ? { titleHidden: true, showClose: false, contentPadding: 'none' } : {}" @close="close">
     <component :is="pageMode ? FlareScreen : 'div'" v-bind="pageMode ? { title, back: true, scroll: false, surface: 'surface' } : {}" @back="close">
     <div :class="{ 'core-plugin-entry__page': pageMode }">
@@ -243,7 +263,7 @@ watch(() => [props.item, props.conversationId, session.value], () => { void load
       @fallback="bundleFallback"
     />
     <FlareEmptyState v-else-if="retryable" icon="info" :title="t('pluginView.unavailable.catalogUnreachable')">
-      <template #actions><FlareButton :label="t('common.retry')" variant="secondary" @click="load" /></template>
+      <template #actions><FlareButton :label="t('common.retry')" variant="secondary" @click="load()" /></template>
     </FlareEmptyState>
     <template v-else-if="formAction">
       <FlarePluginView v-if="preface" :view="preface" embedded inset="sheetTop" :resolve-user="resolver" />

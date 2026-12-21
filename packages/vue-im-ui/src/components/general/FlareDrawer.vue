@@ -125,10 +125,21 @@ watch(
   () => [props.showBack, props.title] as const,
   ([back], [previousBack]) => {
     if (!props.open) return;
+    const previousFocus = document.activeElement;
     void nextTick(() => {
       const surface = surfaceEl.value;
       if (!surface) return;
-      if (back === previousBack && surface.contains(document.activeElement))
+      const active = document.activeElement as HTMLElement | null;
+      if (back === previousBack && surface.contains(active))
+        return;
+      if (
+        active &&
+        active !== surface &&
+        surface.contains(active) &&
+        !active.closest("[data-flare-overlay-chrome]") &&
+        (active !== previousFocus ||
+          active.matches("input, textarea, select, [contenteditable]"))
+      )
         return;
       (headingEl.value ?? surface).focus({ preventScroll: true });
     });
@@ -259,18 +270,22 @@ watch(
   padding-right: env(safe-area-inset-right, 0px);
   background: var(--flare-color-bg-primary);
   box-shadow: var(--flare-shadow-lg);
+  overflow: hidden;
   outline: none;
 }
 .flare-drawer--end {
+  border-inline-start: 1px solid var(--flare-color-border-primary);
   border-start-start-radius: var(--flare-size-radius-xl);
   border-end-start-radius: var(--flare-size-radius-xl);
 }
 .flare-drawer--start {
+  border-inline-end: 1px solid var(--flare-color-border-primary);
   border-start-end-radius: var(--flare-size-radius-xl);
   border-end-end-radius: var(--flare-size-radius-xl);
 }
 .flare-drawer--compact {
   width: 100%;
+  border-inline: none;
   border-radius: 0;
 }
 .flare-drawer__header {
@@ -279,6 +294,7 @@ watch(
   align-items: center;
   gap: var(--flare-size-spacing-xs);
   padding: var(--flare-size-spacing-sm);
+  border-bottom: 1px solid var(--flare-color-border-primary);
 }
 .flare-drawer__title {
   flex: 1 1 auto;
@@ -317,9 +333,6 @@ watch(
 .flare-drawer__body--padded {
   padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-md);
 }
-.flare-drawer__body--last {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
 .flare-drawer__body--padded.flare-drawer__body--last {
   padding-bottom: calc(
     var(--flare-size-spacing-sm) + env(safe-area-inset-bottom, 0px)
@@ -343,7 +356,7 @@ watch(
   max-width: 100%;
 }
 @media (max-width: 640px) {
-  .flare-drawer:not(.flare-drawer--docked) { width: 100%; border-radius: 0; }
+  .flare-drawer:not(.flare-drawer--docked) { width: 100%; border-inline: none; border-radius: 0; }
   .flare-drawer__footer:not(.flare-drawer__footer--compact) :deep(.n-button) {
     min-height: var(--flare-size-layout-touch-target);
   }

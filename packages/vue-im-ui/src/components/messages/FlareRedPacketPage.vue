@@ -4,7 +4,6 @@
 // FlareRedPacketComposer，确认页是 FlareRedPacketReview，红包详情是 FlareRedPacketDetail，能领时盖上 FlareRedPacketOpenSheet。数据和命令仍是这页的：表单值按页面的输入
 // 交回 onAction，领取、去钱包都是清单绑定的动作。视图映射不上（flareRedPacketPagePlan 为空）时什么也不画，页面画通用文档。
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
-import FlareRedPacketCard from "./FlareRedPacketCard.vue";
 import RedPacketRefund from "./RedPacketRefund.vue";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareDescriptionList from "../data/FlareDescriptionList.vue";
@@ -42,6 +41,7 @@ import {
 } from "../../shared/contracts/red-packet";
 import type { FlareContactPickerEntry } from "../../shared/contracts/contact-picker";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
+import { useFlareInsideSheet } from "../../shared/sheetHeader";
 
 const props = defineProps<{
   view: FlarePluginViewModel;
@@ -69,6 +69,7 @@ const props = defineProps<{
   onRefresh?: () => void;
 }>();
 const { t } = useFlareI18nOptional();
+const insideSheet = useFlareInsideSheet();
 const plan = computed(() => flareRedPacketComposePlan(props.view));
 const detail = computed(() => flareRedPacketDetailPlan(props.view));
 const review = computed(() => flareRedPacketReviewPlan(props.view));
@@ -88,10 +89,12 @@ const fieldFor = (input: string): PacketIssue["field"] =>
   ({ amount: "amount", shareCount: "count", greeting: "greeting", designatedUserIds: "recipient" } as const)[
     input as "amount" | "shareCount" | "greeting" | "designatedUserIds"] ?? "form";
 const chosen = ref<FlareContactPickerEntry>(), picking = ref(false), attempted = ref(false), hostErrors = ref(true);
+const initialFocused = ref(false);
 const draftOf = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 watch([() => plan.value?.action.id ?? "", () => props.contentState, () => props.viewerId, () => label("conversationId")], () => {
   reviewing.value = false;
+  initialFocused.value = false;
   const inputs = plan.value?.inputs ?? [];
   const saved = draftOf(props.contentState?.redPacketDraft);
   kind.value = plan.value?.kinds.includes(saved.kind as FlareRedPacketKind) ? (saved.kind as FlareRedPacketKind) : plan.value?.kinds[0] ?? "normal";
@@ -280,13 +283,56 @@ function refund(): void {
 }
 const stepTitle = computed(() => reviewing.value ? t("redPacket.pay") : refunding.value ? t("redPacket.refund")
   : pending.value ? t("redPacket.unknown") : undefined);
+const canStepBack = computed(() => reviewing.value || refunding.value);
 function stepBack(): boolean {
   if (!reviewing.value && !refunding.value) return false;
   reviewing.value = false;
   refunding.value = false;
   return true;
 }
-defineExpose({ stepTitle, stepBack, opening });
+// Opened inside a drawer/sheet: move initial focus once per compose session into the first editable control
+// (or server error field if present), so keyboard focus does not stay on header chrome.
+watch(
+  () => [insideSheet, Boolean(plan.value), reviewing.value, busy.value] as const,
+  ([inSheet, hasPlan, isReviewing, isBusy]) => {
+    if (!inSheet || !hasPlan || isReviewing || isBusy || initialFocused.value) return;
+    initialFocused.value = true;
+    void nextTick(() => {
+      if (reviewing.value || busy.value) return;
+      const root = composer.value?.$el as HTMLElement | undefined;
+      if (!root || (document.activeElement && root.contains(document.activeElement))) return;
+      const errorField = hostErrors.value && props.formErrors?.length ? fieldFor(props.formErrors[0]!.input) : undefined;
+      const target = errorField && errorField !== "form" ? errorField : (kind.value === "exclusive" ? "recipient" : "amount");
+      composer.value?.focusField(target);
+    });
+  },
+  { immediate: true },
+);
+// Returning from review or receiving server formErrors: focus the offending field first; otherwise restore form focus.
+watch(
+  () => [reviewing.value, props.settleToken] as const,
+  ([isReviewing], previous) => {
+    if (isReviewing || !plan.value || busy.value) return;
+    const returnedFromReview = previous?.[0] === true;
+    const errorField = hostErrors.value && props.formErrors?.length ? fieldFor(props.formErrors[0]!.input) : undefined;
+    if (errorField && errorField !== "form") {
+      void nextTick(() => {
+        if (!reviewing.value && !busy.value) composer.value?.focusField(errorField);
+      });
+      return;
+    }
+    if (returnedFromReview && insideSheet) {
+      void nextTick(() => {
+        if (reviewing.value || busy.value) return;
+        const root = composer.value?.$el as HTMLElement | undefined;
+        if (!root || (document.activeElement && root.contains(document.activeElement))) return;
+        composer.value?.focusField(kind.value === "exclusive" ? "recipient" : "amount");
+      });
+    }
+  },
+  { flush: "post" },
+);
+defineExpose({ stepTitle, canStepBack, stepBack, opening });
 </script>
 
 <template>
@@ -304,7 +350,12 @@ defineExpose({ stepTitle, stepBack, opening });
       :label="pending.observeAction.label" @click="checkResult" />
   </section>
   <template v-else-if="plan">
-    <FlarePluginView v-if="notes.blocks?.length" :view="notes" embedded :busy-action-id="busyActionId" :on-action="onAction" />
+    <div v-if="notes.blocks?.length" class="flare-rp-notes">
+      <FlarePluginView :view="notes" embedded :busy-action-id="busyActionId" :on-action="onAction" />
+    </div>
+    <div v-if="error && onRefresh" class="flare-rp-refresh">
+      <FlareButton size="sm" variant="text" :label="t('pluginView.refresh')" :loading="refreshing" :disabled="busy" @click="onRefresh" />
+    </div>
     <FlareRedPacketReview v-if="reviewing" :amount="total" :recipient-name="recipient" :blessing="blessing" editable
       :kind-label="t(`redPacket.kind.${kind}`) + ' · ' + t('redPacket.shares', { count: draft.shareCount })"
       :group-name="kind === 'exclusive' ? destination : undefined" :amount-each="kind === 'normal' && draft.shareCount > 1 ? money(amountMinor) : undefined"
@@ -321,13 +372,7 @@ defineExpose({ stepTitle, stepBack, opening });
           <FlareButton size="sm" variant="text" :label="chosen?.name || t('redPacket.member')" :disabled="busy" @click="openPicker" />
         </template>
       </FlareRedPacketComposer>
-      <aside inert>
-        <h2>{{ t("redPacket.preview") }}</h2>
-        <FlareRedPacketCard :blessing="blessing" :brand-name="label('brandName')" :kind="kind" :status-label="t('redPacket.ready')" />
-        <p>{{ t("redPacket.hidden") }}</p>
-      </aside>
     </div>
-    <FlareButton v-if="error && onRefresh" size="sm" variant="text" :label="t('pluginView.refresh')" :loading="refreshing" :disabled="busy" @click="onRefresh" />
     <FlareBottomSheet :open="picking" :title="t('redPacket.pick')" fill @close="picking = false">
       <FlareContactPicker v-if="picking" :groups="[{ id: 'groupMembers', entries: selectable }]" :title="t('redPacket.pick')" :caption="t('redPacket.pickOne')"
         :initial-selected="chosen ? [chosen] : []" :loading="membersLoading" :error="membersError" :on-search="onMemberSearch" :on-retry="onMembersRetry"
@@ -358,12 +403,15 @@ defineExpose({ stepTitle, stepBack, opening });
 </template>
 
 <style scoped>
-.flare-rp-layout { container: packet / inline-size; padding-top: var(--flare-size-spacing-sm); }
-.flare-rp-layout aside { display: none; color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-lg); }
-.flare-rp-layout h2 { font-size: var(--flare-size-font-size-xl); font-weight: var(--flare-size-font-weight-medium); }
-@container plugin-page (min-width: 830px) {
-  .flare-rp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 294px; gap: 44px; align-items: start; }
-  .flare-rp-layout aside { display: block; padding-block: var(--flare-size-spacing-xl); }
+.flare-rp-notes { flex: none; padding: var(--flare-size-spacing-md) var(--flare-size-spacing-lg) 0; }
+.flare-rp-refresh { flex: none; padding: 0 var(--flare-size-spacing-lg) var(--flare-size-spacing-sm); }
+.flare-rp-layout {
+  container: packet / inline-size;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
 }
 .flare-rp-stage { max-width: 480px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--flare-size-spacing-2xl); padding-top: var(--flare-size-spacing-sm); }
 .flare-rp-stage :deep(.flare-rp-intro) {

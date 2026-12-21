@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick, reactive } from "vue";
 import { flushPromises } from "@vue/test-utils";
 import { flareAppMessagesEnUS, registerFlareMessages } from "@flareim/design-vue/i18n";
-import { FlareButton, FlareDangerConfirm, FlareEmptyState, FlarePluginForm, FlarePluginView, provideFlareContentOffline } from "@flareim/design-vue";
+import { FlareButton, FlareDangerConfirm, FlareDrawer, FlareEmptyState, FlarePluginForm, FlarePluginView, provideFlareContentOffline } from "@flareim/design-vue";
 import {
   CLOSED_COMPOSER_MENU, PluginComposerSheet, composerDirectPage, composerPanelActions, parseComposerMenu, pluginPostedCard,
   routeComposerAction, useComposerMenu, type ComposerPluginItem,
@@ -124,23 +124,77 @@ describe("PluginComposerSheet", () => {
     await open("group-1");
     expect(form().props("values")).toBeUndefined();
   });
-  it("opens an entry that is only one page action at once, with no one-key sheet (no plugin id involved)", async () => {
-    const entry = { available: true, title: "Packet", fields: [], stateVersion: 0,
-      actions: [{ id: "compose", label: "Send", target: { kind: "page", page: "acme.task.page.compose" } }] };
-    // Core answers a page target as a host target; the chat session's navigator opens it.
-    const port = fakePort({ presentMessage: vi.fn(async () => entry), invokeAction: vi.fn(async () => ({ kind: "host", target: entry.actions[0]!.target, payload: {} })) });
-    const navigate = vi.fn();
-    const { wrapper, close } = render(port, {}, undefined, { navigate });
-    await flushPromises();
-    expect(port.invokeAction).toHaveBeenCalledWith(expect.objectContaining({ message: synthesized, actionId: "compose", conversationId: "group-1" }));
-    expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ pluginId: "acme.task", page: "acme.task.page.compose", conversationId: "group-1" }), {});
-    expect(close).toHaveBeenCalledOnce();
-    expect(wrapper.findComponent(FlarePluginView).exists()).toBe(false);
-    for (const extra of [{ fields: [{ label: "Note", value: "x" }] }, { blocks: [{ kind: "text", text: "x" }] }, { inputs }, { menuActions: [{ id: "m", label: "M" }] }, { bundle: true }])
-      expect(composerDirectPage({ ...entry, ...extra } as never)).toBeUndefined();
-    for (const action of [{ confirm: "Sure?" }, { form: ["title"] }, { disabledReason: "Later" }, { target: { kind: "operation", operation: "acme.task.create" } }])
-      expect(composerDirectPage({ ...entry, actions: [{ ...entry.actions[0], ...action }] } as never)).toBeUndefined();
-    expect(composerDirectPage({ ...entry, actions: [...entry.actions, { id: "help", label: "Help" }] } as never)).toBeUndefined();
+  it("opens a deferred direct-page entry after a slow (>120ms) present without ever opening a temporary drawer", async () => {
+    vi.useFakeTimers();
+    try {
+      const entry = { available: true, title: "Packet", fields: [], stateVersion: 0,
+        actions: [{ id: "compose", label: "Send", target: { kind: "page", page: "acme.task.page.compose" } }] };
+      // Core answers a page target as a host target; the chat session's navigator opens it.
+      const presentDeferred = deferred<unknown>();
+      const invokeDeferred = deferred<unknown>();
+      const port = fakePort({
+        presentMessage: vi.fn(() => presentDeferred.promise),
+        invokeAction: vi.fn(() => invokeDeferred.promise),
+      });
+      const navigate = vi.fn();
+      const { wrapper, close } = render(port, { presentation: "page", deferOpen: true }, undefined, { navigate });
+      expect(wrapper.findComponent(FlareDrawer).props("open")).toBe(false);
+      // Even when present() takes 400ms (>120ms), no temporary drawer opens.
+      vi.advanceTimersByTime(400);
+      await nextTick();
+      expect(wrapper.findComponent(FlareDrawer).props("open")).toBe(false);
+      presentDeferred.resolve(entry);
+      await flushPromises();
+      expect(wrapper.findComponent(FlareDrawer).props("open")).toBe(false);
+      invokeDeferred.resolve({ kind: "host", target: entry.actions[0]!.target, payload: {} });
+      await flushPromises();
+      expect(port.invokeAction).toHaveBeenCalledWith(expect.objectContaining({ message: synthesized, actionId: "compose", conversationId: "group-1" }));
+      expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ pluginId: "acme.task", page: "acme.task.page.compose", conversationId: "group-1" }), {});
+      expect(close).toHaveBeenCalledOnce();
+      expect(wrapper.findComponent(FlarePluginView).exists()).toBe(false);
+      for (const extra of [{ fields: [{ label: "Note", value: "x" }] }, { blocks: [{ kind: "text", text: "x" }] }, { inputs }, { menuActions: [{ id: "m", label: "M" }] }, { bundle: true }])
+        expect(composerDirectPage({ ...entry, ...extra } as never)).toBeUndefined();
+      for (const action of [{ confirm: "Sure?" }, { form: ["title"] }, { disabledReason: "Later" }, { target: { kind: "operation", operation: "acme.task.create" } }])
+        expect(composerDirectPage({ ...entry, actions: [{ ...entry.actions[0], ...action }] } as never)).toBeUndefined();
+      expect(composerDirectPage({ ...entry, actions: [...entry.actions, { id: "help", label: "Help" }] } as never)).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("opens the retry sheet once after a slow (>120ms) deferred present fails, then redirects on retry", async () => {
+    vi.useFakeTimers();
+    try {
+      const entry = { available: true, title: "Packet", fields: [], stateVersion: 0,
+        actions: [{ id: "compose", label: "Send", target: { kind: "page", page: "acme.task.page.compose" } }] };
+      const pending = deferred<unknown>();
+      const port = fakePort({
+        presentMessage: vi.fn(() => pending.promise),
+        invokeAction: vi.fn(async () => ({ kind: "host", target: entry.actions[0]!.target, payload: {} })),
+      });
+      const navigate = vi.fn();
+      const { wrapper, close } = render(port, { presentation: "page", deferOpen: true }, undefined, { navigate });
+      vi.advanceTimersByTime(350);
+      await nextTick();
+      expect(wrapper.findComponent(FlareDrawer).props("open")).toBe(false);
+      pending.resolve({ available: false, title: "Packet", fields: [], actions: [], unavailableReason: "catalog_unreachable", stateVersion: 0 });
+      await flushPromises();
+      expect(wrapper.findComponent(FlareDrawer).props("open")).toBe(true);
+      expect(wrapper.findComponent(FlareEmptyState).props("title")).toBe("Can't load this right now");
+      const retryDeferred = deferred<unknown>();
+      port.presentMessage.mockImplementationOnce(() => retryDeferred.promise);
+      const retry = wrapper.findAllComponents(FlareButton).find(button => button.props("label") === "Retry")!;
+      retry.vm.$emit("click");
+      await nextTick();
+      // While retrying from an already-shown error sheet, the sheet stays open showing loading instead of flickering.
+      expect(wrapper.findComponent(FlareDrawer).props("open")).toBe(true);
+      expect(wrapper.findComponent(FlareEmptyState).props("loading")).toBe(true);
+      retryDeferred.resolve(entry);
+      await flushPromises();
+      expect(navigate).toHaveBeenCalledOnce();
+      expect(close).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it.each([undefined, "catalog_unreachable"])("shows loading and a useful retry state for an unreachable plugin (%s)", async (unavailableReason) => {
     const pending = deferred<unknown>();

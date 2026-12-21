@@ -323,6 +323,23 @@ describe("FlareDrawer navigation and closing", () => {
     expect(document.activeElement).toBe(row);
   });
 
+  it("does not steal focus back to the heading when a child focuses a content input during showBack transition", async () => {
+    const { state } = mountDrawer(
+      { title: "Review", showBack: true },
+      { slots: { default: () => h("div", [h("button", { class: "row" }, "Edit"), h("input", { class: "amount" })]) } },
+    );
+    await nextTick();
+    await nextTick();
+    expect(document.activeElement).toBe(surface().querySelector(".row"));
+    state.showBack = false;
+    state.title = "Send red packet";
+    // Child explicitly focuses the error/amount input while returning from sub-step.
+    (surface().querySelector(".amount") as HTMLInputElement).focus();
+    await nextTick();
+    await nextTick();
+    expect(document.activeElement).toBe(surface().querySelector(".amount"));
+  });
+
   it("locks the page scroll while open and restores it when closed", async () => {
     const { state } = mountDrawer({ title: "Details" });
     await nextTick();

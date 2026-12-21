@@ -180,8 +180,9 @@ function requestSubmit(): void {
     :aria-busy="busy || undefined"
     :data-kind="activeKind"
   >
-    <FlareStatusBanner v-if="formError" :id="errorId" class="flare-rp-composer__banner" role="alert" tone="danger" :text="error!" />
-    <fieldset class="flare-rp-composer__fields" :disabled="busy || unavailable" :aria-describedby="error ? errorId : undefined">
+    <div class="flare-rp-composer__body">
+      <FlareStatusBanner v-if="formError" :id="errorId" class="flare-rp-composer__banner" role="alert" tone="danger" :text="error!" />
+      <fieldset class="flare-rp-composer__fields" :disabled="busy || unavailable" :aria-describedby="error ? errorId : undefined">
       <fieldset v-if="kinds.length > 1" class="flare-rp-composer__set" :disabled="locked">
         <FlareSegmentedControl
           class="flare-rp-composer__kinds"
@@ -204,6 +205,7 @@ function requestSubmit(): void {
             <slot name="recipient" />
           </fieldset>
         </div>
+        <p v-if="invalid('recipient')" :id="errorId" class="flare-rp-composer__field-error" role="alert">{{ error }}</p>
       </div>
       <div class="flare-rp-composer__group">
         <div class="flare-rp-composer__row flare-rp-composer__money" :class="{ 'is-invalid': invalid('amount'), 'has-currency': Boolean(currencySymbol) }">
@@ -278,23 +280,25 @@ function requestSubmit(): void {
         <p v-if="invalid('greeting')" :id="errorId" class="flare-rp-composer__field-error" role="alert">{{ error }}</p>
       </div>
     </fieldset>
-    <p v-if="showsRecipient && invalid('recipient')" :id="errorId" class="flare-rp-composer__field-error" role="alert">{{ error }}</p>
-    <div class="flare-rp-composer__summary">
-      <span>{{ t("redPacket.sum") }}</span>
-      <p class="flare-rp-composer__total" aria-live="polite">{{ total }}</p>
     </div>
-    <div class="flare-rp-composer__submit">
-      <FlareButton
-        block
-        size="lg"
-        variant="primary"
-        :label="submitLabel ?? t('redPacket.putMoneyIn')"
-        :loading="busy"
-        :disabled="locked || unavailable || blocked"
-        @click="requestSubmit"
-      />
-      <p class="flare-rp-composer__notice"><FlareIcon name="lock" size="sm" /> {{ t("redPacket.next") }}</p>
-    </div>
+    <footer class="flare-rp-composer__footer">
+      <div class="flare-rp-composer__summary">
+        <span>{{ t("redPacket.sum") }}</span>
+        <p class="flare-rp-composer__total" aria-live="polite">{{ total }}</p>
+      </div>
+      <div class="flare-rp-composer__submit">
+        <FlareButton
+          block
+          size="lg"
+          variant="primary"
+          :label="submitLabel ?? t('redPacket.putMoneyIn')"
+          :loading="busy"
+          :disabled="locked || unavailable || blocked"
+          @click="requestSubmit"
+        />
+        <p class="flare-rp-composer__notice"><FlareIcon name="lock" size="sm" /> {{ t("redPacket.next") }}</p>
+      </div>
+    </footer>
   </div>
 </template>
 
@@ -302,13 +306,37 @@ function requestSubmit(): void {
 .flare-rp-composer {
   display: flex;
   flex-direction: column;
-  gap: var(--flare-size-spacing-md);
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
   width: 100%;
   max-width: 480px;
   min-width: 0;
   margin-inline: auto;
   color: var(--flare-color-text-primary);
   font-size: var(--flare-size-font-size-xl);
+}
+.flare-rp-composer__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--flare-size-spacing-md);
+  padding: var(--flare-size-spacing-md) var(--flare-size-spacing-lg) var(--flare-size-spacing-lg);
+  box-sizing: border-box;
+}
+.flare-rp-composer__footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--flare-size-spacing-md);
+  padding: var(--flare-size-spacing-md) var(--flare-size-spacing-lg) calc(var(--flare-size-spacing-lg) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--flare-color-border-primary);
+  background: var(--flare-color-bg-primary);
+  box-sizing: border-box;
 }
 .flare-rp-composer__fields, .flare-rp-composer__set {
   border: none;
@@ -365,10 +393,10 @@ function requestSubmit(): void {
 .flare-rp-composer__currency { font-size: var(--flare-size-font-size-auth-title); }
 .flare-rp-composer__badge { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .flare-rp-composer__input::placeholder, .flare-rp-composer__unit, .flare-rp-composer.is-locked .flare-rp-composer__input { color: var(--flare-color-text-secondary); }
-.flare-rp-composer__money.is-invalid, .flare-rp-composer__group--greeting.is-invalid { background: var(--flare-color-message-failed-background); }
+.flare-rp-composer__row.is-invalid, .flare-rp-composer__group--greeting.is-invalid { background: var(--flare-color-message-failed-background); }
 .flare-rp-composer__field-error {
   margin: 0;
-  padding-inline: var(--flare-size-spacing-xs);
+  padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-lg);
   font-size: var(--flare-size-font-size-lg);
   color: var(--flare-color-error-text);
   overflow-wrap: anywhere;
@@ -382,7 +410,7 @@ function requestSubmit(): void {
 .flare-rp-composer__members span { margin-inline-start: var(--flare-size-spacing-sm); }
 .flare-rp-composer__greeting { text-align: start; }
 .flare-rp-composer__recipient { flex: 1; display: flex; align-items: center; justify-content: flex-end; }
-.flare-rp-composer__summary { margin: var(--flare-size-spacing-sm) var(--flare-size-spacing-xs) 0; flex-wrap: wrap; justify-content: space-between; }
+.flare-rp-composer__summary { margin: 0; flex-wrap: wrap; justify-content: space-between; }
 .flare-rp-composer__total {
   margin: 0;
   min-width: 0;
@@ -396,4 +424,10 @@ function requestSubmit(): void {
   --flare-color-primary-active: var(--flare-color-red-packet-end-active);
 }
 .flare-rp-composer__notice { margin-top: var(--flare-size-spacing-md); }
+@media (max-width: 640px) {
+  .flare-rp-composer__submit :deep(.flare-button) {
+    height: auto;
+    min-height: var(--flare-size-layout-touch-target);
+  }
+}
 </style>

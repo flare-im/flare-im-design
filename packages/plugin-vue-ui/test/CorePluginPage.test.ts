@@ -982,3 +982,35 @@ it("forwards the host conversation identity to the packet composer", async () =>
   await flushPromises();
   expect(host().props()).toMatchObject({ conversation: undefined });
 });
+
+it("forwards hideHeader and exposes title, canStepBack, busy, and stepBack for a host drawer", async () => {
+  const pendingAction = deferred<unknown>();
+  const port = pagePort(
+    async (request) => page({ title: request.page === "child" ? "Confirm" : "Send red packet" }),
+    async () => pendingAction.promise,
+  );
+  const { wrapper, host } = render(port, { hideHeader: true, rootBack: false });
+  await flushPromises();
+  expect(host().props("hideHeader")).toBe(true);
+  const vm = wrapper.getComponent(CorePluginPage).vm as unknown as {
+    title: string;
+    canStepBack: boolean;
+    busy: boolean;
+    stepBack: () => boolean;
+  };
+  expect(vm.title).toBe("Send red packet");
+  expect(vm.canStepBack).toBe(false);
+  expect(vm.busy).toBe(false);
+  host().vm.$emit("action", "next", { page: { pluginId: root.pluginId, page: root.page } });
+  await nextTick();
+  expect(vm.busy).toBe(true);
+  pendingAction.resolve({ kind: "host", target: { kind: "page", page: "child" }, payload: {} });
+  await flushPromises();
+  expect(vm.busy).toBe(false);
+  expect(vm.canStepBack).toBe(true);
+  expect(vm.title).toBe("Confirm");
+  expect(vm.stepBack()).toBe(true);
+  await flushPromises();
+  expect(vm.canStepBack).toBe(false);
+  expect(vm.stepBack()).toBe(false);
+});

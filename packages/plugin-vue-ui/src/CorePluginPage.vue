@@ -110,7 +110,9 @@ const props = withDefaults(defineProps<{
    * is (HIG split views); the pages it opens still go back to it.
    */
   rootBack?: boolean;
-}>(), { visible: true, rootBack: true });
+  /** Hide the inner FlarePluginPage header when the host surface (such as FlareDrawer) draws the single header. */
+  hideHeader?: boolean;
+}>(), { visible: true, rootBack: true, hideHeader: false });
 const emit = defineEmits<{
   surfaceHints: [hints: { secure: boolean; maxBrightness: boolean }];
   back: [];
@@ -654,6 +656,19 @@ function done(): void {
 const contentPresentation = computed(() => view.value && props.pageContent?.(
   { pluginId: top.value.pluginId, page: top.value.page }, view.value,
 ));
+const pluginPage = ref<InstanceType<typeof FlarePluginPage> | null>(null);
+const title = computed(() => pluginPage.value?.heading || top.value.title);
+const canStepBack = computed(() => Boolean(pluginPage.value?.canStepBack) || stack.value.length > 1);
+const busy = computed(() => Boolean(busyActionId.value));
+function stepBack(): boolean {
+  if (pluginPage.value?.stepBack()) return true;
+  if (stack.value.length > 1) {
+    back();
+    return true;
+  }
+  return false;
+}
+defineExpose({ title, canStepBack, busy, stepBack });
 </script>
 
 <template>
@@ -678,9 +693,11 @@ const contentPresentation = computed(() => view.value && props.pageContent?.(
     @unavailable="emit('flowUnavailable')"
   />
   <FlarePluginPage
+    ref="pluginPage"
     v-bind="$attrs"
     v-else
     class="core-plugin-page"
+    :hide-header="hideHeader"
     :page="{ pluginId: top.pluginId, page: top.page }"
     :title="top.title"
     :provider-name="top.providerName ?? (top.pluginId === root.pluginId ? root.providerName : undefined)"

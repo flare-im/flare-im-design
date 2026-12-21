@@ -3,7 +3,8 @@
 // the composition (moved from the web app's RedPacketPageContent) and the page's routing by renderer, never plugin id.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
-import { defineComponent, h } from "vue";
+import { defineComponent, h, nextTick, reactive, ref } from "vue";
+import FlareDrawer from "../general/FlareDrawer.vue";
 import FlarePluginPage from "./FlarePluginPage.vue";
 import FlareRedPacketComposer from "./FlareRedPacketComposer.vue";
 import FlareRedPacketDetail from "./FlareRedPacketDetail.vue";
@@ -290,18 +291,18 @@ describe("FlarePluginPage routes the red packet renderers", () => {
 });
 
 describe("red packet payment and refund states", () => {
-  it("previews only the blessing and type, resets money on switch and checks the smallest share live", async () => {
+  it("omits live card preview, resets money on switch and checks the smallest share live", async () => {
     const { wrapper, action } = render(compose(), { conversation: { name: "登山队" }, memberCount: 5 });
     const editor = wrapper.getComponent(FlareRedPacketComposer);
     expect(editor.text()).toContain("登山队");
+    expect(wrapper.find("aside").exists()).toBe(false);
+    expect(editor.find(".flare-rp-composer__body").exists()).toBe(true);
+    expect(editor.find("footer.flare-rp-composer__footer").exists()).toBe(true);
     const amount = editor.get('input[inputmode="decimal"]');
     const count = editor.get('input[inputmode="numeric"]');
     await amount.setValue("0.12");
     await count.setValue("4");
     await editor.get(".flare-rp-composer__greeting").setValue("周末快乐！");
-    const preview = wrapper.get("aside");
-    expect(preview.text()).toContain("周末快乐！");
-    expect(preview.text()).not.toMatch(/[¥0-9]/);
     await editor.findAll('[role="tab"]')[1].trigger("click");
     expect(editor.props("amount")).toBe("");
     await amount.setValue("0.03");
@@ -485,5 +486,82 @@ describe("guarded red packet flows inside the host page", () => {
     await wrapper.setProps({ conversation: { name: "B" } });
     expect(wrapper.find("[data-review-submit]").exists()).toBe(false);
     expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it("prioritizes server formErrors focus over exclusive recipient and drawer heading when returning from review", async () => {
+    const state = reactive<{
+      formErrors: Array<{ input: string; issue: "outOfRange" | "tooLong" }>;
+      settleToken: number;
+    }>({ formErrors: [], settleToken: 0 });
+    const pageRef = ref<InstanceType<typeof FlareRedPacketPage> | null>(null);
+    const view = compose();
+    const members = [{ userId: "u_su", name: "苏晚晴" }];
+    const conversation = { name: "产品设计组" };
+    const onAction = vi.fn();
+    const Host = defineComponent({
+      setup() {
+        useFlareI18nProvider("zh-CN");
+        return () =>
+          h(
+            FlareDrawer,
+            {
+              open: true,
+              title: pageRef.value?.stepTitle || "发红包",
+              showBack: Boolean(pageRef.value?.canStepBack),
+              contentPadding: "none",
+            },
+            {
+              default: () =>
+                h(FlareRedPacketPage, {
+                  ref: pageRef,
+                  view,
+                  members,
+                  viewerId: "u_me",
+                  conversation,
+                  formErrors: state.formErrors,
+                  settleToken: state.settleToken,
+                  onAction,
+                }),
+            },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    await nextTick();
+    await nextTick();
+    const drawer = document.body.querySelector<HTMLElement>('[data-flare-presentation="drawer"]')!;
+    // Switch to exclusive, select recipient, fill amount & greeting, enter review.
+    const tabs = drawer.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabs[2]!.click();
+    await nextTick();
+    // Pick recipient via FlareContactPicker
+    drawer.querySelector<HTMLButtonElement>(".flare-rp-composer__recipient button")!.click();
+    await flushPromises();
+    document.body.querySelector<HTMLButtonElement>('[data-user-id="u_su"]')!.click();
+    await flushPromises();
+    const composer = wrapper.getComponent(FlareRedPacketComposer);
+    composer.vm.$emit("update:amount", "5.00");
+    composer.vm.$emit("update:greeting", "测试祝福");
+    await flushPromises();
+    composer.vm.$emit("submit");
+    await flushPromises();
+    expect(drawer.querySelector("[data-review-submit]")).not.toBeNull();
+    // Server rejects amount on prepare -> returns to form and focuses amount (not recipient, not drawer h2).
+    state.formErrors = [{ input: "amount", issue: "outOfRange" }];
+    state.settleToken += 1;
+    await flushPromises();
+    expect(document.activeElement).toBe(drawer.querySelector('input[inputmode="decimal"]'));
+    // Enter review again, server rejects greeting -> focuses greeting (not recipient, not drawer h2).
+    wrapper.getComponent(FlareRedPacketComposer).vm.$emit("update:amount", "4.00");
+    await flushPromises();
+    wrapper.getComponent(FlareRedPacketComposer).vm.$emit("submit");
+    await flushPromises();
+    state.formErrors = [{ input: "greeting", issue: "tooLong" }];
+    state.settleToken += 1;
+    await flushPromises();
+    expect(document.activeElement).toBe(drawer.querySelector(".flare-rp-composer__greeting"));
+    wrapper.unmount();
+    document.body.innerHTML = "";
+    document.body.style.overflow = "";
   });
 });
