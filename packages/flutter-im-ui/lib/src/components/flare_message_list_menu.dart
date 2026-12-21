@@ -575,8 +575,17 @@ extension _FlareMessageListMenu on _FlareMessageListState {
       );
       switch (target.kind) {
         case _MessageMenuKind.sheet:
+          // A host with authoritative selection-time recheck may expire its
+          // synchronous snapshot (entries == null) while the sheet stays open;
+          // keep the sheet alive for the same valid row and recheck on tap.
+          if (entries == null && menu.readAvailability != null) break;
           if (!listEquals(items, _pointerItems.value)) _cancelMenu();
         case _MessageMenuKind.reactions:
+          if (menu.availability(message) == null &&
+              menu.readAvailability != null &&
+              _allows(FlareMessageIntentAction.react)) {
+            break;
+          }
           if (menu.availability(message)?.canReact != true ||
               !_allows(FlareMessageIntentAction.react))
             _cancelMenu();
