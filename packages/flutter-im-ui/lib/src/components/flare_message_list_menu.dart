@@ -24,6 +24,8 @@ class _MessageMenuTarget extends FlareRouteScope {
   _MessageMenuKind kind;
   Timer? waiting;
   bool asked = false;
+  bool resolving = false;
+  bool dispatched = false;
 
   static FlareImageContent? _pictureOf(FlareMessageData message, int? index) =>
       switch (message.content) {
@@ -109,15 +111,76 @@ extension _FlareMessageListMenu on _FlareMessageListState {
   bool _visible(_MessageMenuTarget target) =>
       _visibleAnchor(null, only: target.id) != null;
 
-  /// Before dispatch, re-read even when the host has not yet rebuilt the
-  /// list. The old painted entry may no longer be allowed.
-  FlareMessageData? _allowed(_MessageMenuTarget target, String id) {
+  /// Before dispatch, re-check current availability for [target]. When the
+  /// synchronous snapshot has expired (null) and the host supplies
+  /// [FlareMessageMenuSource.readAvailability], re-query authoritative
+  /// availability for the current message and conversation without falling back
+  /// to the expired snapshot, allowing at most one dispatch per target.
+  Future<FlareMessageData?> _resolveAllowed(
+    _MessageMenuTarget target,
+    String id,
+  ) async {
+    final menu = widget.menu;
     final message = _menuMessage(target);
-    if (message == null || !_visible(target)) return null;
-    final menu = _menuOf(widget.menu!, message, FlareStrings.of(context));
-    return menu.items.any((item) => item.id == id && item.enabled)
-        ? message
-        : null;
+    if (menu == null ||
+        message == null ||
+        target.resolving ||
+        target.dispatched ||
+        !_visible(target)) {
+      return null;
+    }
+    final strings = FlareStrings.of(context);
+    final cached = menu.availability(message);
+    if (cached != null) {
+      final items = _menuItemsFor(menu, message, cached, strings);
+      if (items.any((item) => item.id == id && item.enabled)) {
+        target.dispatched = true;
+        return message;
+      }
+      menu.onActionDenied?.call(message, id, cached);
+      return null;
+    }
+    final readAvailability = menu.readAvailability;
+    if (readAvailability == null) return null;
+
+    final conversation = widget.conversationId;
+    final user = widget.currentUserId;
+    final window = widget.windowId;
+    target.resolving = true;
+    FlareMessageActionAvailability? fresh;
+    try {
+      fresh = await readAvailability(message);
+    } catch (_) {
+      fresh = null;
+    } finally {
+      target.resolving = false;
+    }
+    if (!mounted ||
+        target != _menuTarget ||
+        target.revoked ||
+        target.dispatched ||
+        widget.conversationId != conversation ||
+        widget.currentUserId != user ||
+        widget.windowId != window) {
+      return null;
+    }
+    final currentMenu = widget.menu;
+    final current = _menuMessage(target);
+    if (currentMenu == null || current == null || !_visible(target)) {
+      return null;
+    }
+    final currentStrings = FlareStrings.of(context);
+    if (fresh == null) {
+      currentMenu.onActionDenied?.call(current, id, null);
+      return null;
+    }
+    final items = _menuItemsFor(currentMenu, current, fresh, currentStrings);
+    if (items.any((item) => item.id == id && item.enabled)) {
+      target.dispatched = true;
+      return current;
+    }
+    currentMenu.onActionDenied?.call(current, id, fresh);
+    return null;
   }
 
   void _openMenuSheet(FlareMessageData message, {int? focusedPicture}) {
@@ -193,18 +256,25 @@ extension _FlareMessageListMenu on _FlareMessageListState {
       ],
       selectedReactions: _ownReactions(message),
     );
-    if (!mounted || target != _menuTarget) return;
-    final action = selection?.actionId;
-    final reaction = selection?.reaction;
-    final current = selection == null
-        ? null
-        : _allowed(target, action ?? FlareMessageMenuSource.reactionsEntryId);
-    _menuTarget = null;
-    if (current == null) return;
-    if (action != null) {
-      _performMenuAction(current, action, picture, target.copyTarget);
-    } else if (reaction != null) {
-      _emitReaction(current, reaction);
+    if (!mounted || target != _menuTarget || selection == null) {
+      if (target == _menuTarget) _menuTarget = null;
+      return;
+    }
+    final action = selection.actionId;
+    final reaction = selection.reaction;
+    try {
+      final current = await _resolveAllowed(
+        target,
+        action ?? FlareMessageMenuSource.reactionsEntryId,
+      );
+      if (!mounted || current == null) return;
+      if (action != null) {
+        _performMenuAction(current, action, picture, target.copyTarget);
+      } else if (reaction != null) {
+        _emitReaction(current, reaction);
+      }
+    } finally {
+      if (target == _menuTarget) _menuTarget = null;
     }
   }
 
@@ -338,15 +408,37 @@ extension _FlareMessageListMenu on _FlareMessageListState {
     FlareMessageData message,
     FlareStrings strings,
   ) {
+    final availability = menu.availability(message);
+    return _menuEntriesAndItemsFor(menu, message, availability, strings);
+  }
+
+  List<FlareActionItem> _menuItemsFor(
+    FlareMessageMenuSource menu,
+    FlareMessageData message,
+    FlareMessageActionAvailability? availability,
+    FlareStrings strings,
+  ) => _menuEntriesAndItemsFor(menu, message, availability, strings).items;
+
+  ({List<FlareMessageMenuEntry>? entries, List<FlareActionItem> items})
+  _menuEntriesAndItemsFor(
+    FlareMessageMenuSource menu,
+    FlareMessageData message,
+    FlareMessageActionAvailability? availability,
+    FlareStrings strings,
+  ) {
     final picture = _menuTarget?.picture;
     final state = _mediaDownload(message, picture);
-    final entries = menu.entriesFor(
-      message,
-      strings,
-      saved: state?.isSaved ?? false,
-      compact: flareCapabilitiesOf(context).bottomSheet,
-      hidden: _albumHidden(message, picture),
-    );
+    final entries = availability == null
+        ? null
+        : messageMenuEntries(
+            availability,
+            strings,
+            hidden: {...menu.hiddenActions, ..._albumHidden(message, picture)},
+            extra: menu.extraActionsFor(message),
+            content: message.content,
+            saved: state?.isSaved ?? false,
+            compact: flareCapabilitiesOf(context).bottomSheet,
+          );
     final target = _menuTarget;
     final copy = target == null
         ? null
@@ -369,7 +461,7 @@ extension _FlareMessageListMenu on _FlareMessageListState {
         reactions:
             entries != null &&
             _allows(FlareMessageIntentAction.react) &&
-            menu.availability(message)?.canReact == true,
+            availability?.canReact == true,
       ),
     );
   }
@@ -422,8 +514,8 @@ extension _FlareMessageListMenu on _FlareMessageListState {
           width: FlareSizes.componentMessageContextMenuWidth,
         );
         if (!mounted || picked == null) return;
-        final current = _allowed(target, picked);
-        if (current == null) return;
+        final current = await _resolveAllowed(target, picked);
+        if (!mounted || current == null) return;
         if (picked != FlareMessageMenuSource.reactionsEntryId) {
           _performMenuAction(
             current,
@@ -433,6 +525,9 @@ extension _FlareMessageListMenu on _FlareMessageListState {
           );
           return;
         }
+        // Picking the reactions submenu opens the picker; reset dispatched so
+        // the final emoji selection runs through the same single-dispatch gate.
+        target.dispatched = false;
         target.kind = _MessageMenuKind.reactions;
         final emoji = await FlareMessageReactionPicker.show(
           context,
@@ -442,9 +537,9 @@ extension _FlareMessageListMenu on _FlareMessageListState {
           selected: _ownReactions(current),
         );
         if (!mounted || emoji == null) return;
-        final allowed = _allowed(target, picked);
-        if (allowed == null) return;
         if (emoji == FlareMessageReactionPicker.escaped) continue;
+        final allowed = await _resolveAllowed(target, picked);
+        if (!mounted || allowed == null) return;
         _emitReaction(allowed, emoji);
         return;
       }
@@ -471,6 +566,7 @@ extension _FlareMessageListMenu on _FlareMessageListState {
       return;
     }
     final menu = widget.menu!;
+    if (target.resolving) return;
     if (target.waiting == null) {
       final (:entries, :items) = _menuOf(
         menu,

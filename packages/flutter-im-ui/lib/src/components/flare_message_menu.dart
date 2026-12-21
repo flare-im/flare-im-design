@@ -37,6 +37,8 @@ import 'flare_message_action_sheet.dart';
 class FlareMessageMenuSource {
   const FlareMessageMenuSource({
     required this.availability,
+    this.readAvailability,
+    this.onActionDenied,
     this.prefetch,
     this.hiddenActions = const {},
     this.extraActions,
@@ -46,6 +48,25 @@ class FlareMessageMenuSource {
 
   final FlareMessageActionAvailability? Function(FlareMessageData message)
   availability;
+
+  /// Re-reads the authoritative availability for [message] when the
+  /// synchronous snapshot has expired by the time the user picks an entry.
+  /// When omitted, a missing snapshot rejects the selection synchronously.
+  final Future<FlareMessageActionAvailability?> Function(
+    FlareMessageData message,
+  )?
+  readAvailability;
+
+  /// Called when an authoritative check rejects or cannot confirm the picked
+  /// [actionId], so the host can show a denial notice instead of dropping the
+  /// selection silently. [available] is null when the authoritative read failed.
+  final void Function(
+    FlareMessageData message,
+    String actionId,
+    FlareMessageActionAvailability? available,
+  )?
+  onActionDenied;
+
   final void Function(List<String> messageIds)? prefetch;
   final Set<String> hiddenActions;
   final FlareImageCopySource? imageCopy;
